@@ -97,11 +97,13 @@ export class FileSound implements StartedSound {
     element.addEventListener('ended', () => report({ type: 'soundEnded' }), { signal });
     element.addEventListener('error', () => report({ type: 'fileUnplayable' }), { signal });
     element.addEventListener('pause', () => this.reportPause(), { signal });
-    element.addEventListener(
-      'timeupdate',
-      () => report({ type: 'soundMoved', seconds: element.currentTime }),
-      { signal }
-    );
+    element.addEventListener('timeupdate', () => this.reportPlace(), { signal });
+    element.addEventListener('seeking', () => this.reportPlace(), { signal });
+  }
+
+  private reportPlace(): void {
+    const { seeking, currentTime } = this.element;
+    this.report({ type: seeking ? 'soundJumped' : 'soundMoved', seconds: currentTime });
   }
 
   private reportPause(): void {

@@ -80,6 +80,8 @@ describe('values of a track in the library', () => {
       ['Language', 'None'],
       ['Length', '3:47'],
       ['Date added', 'Dec 1 2020'],
+      ['Plays', '0'],
+      ['Last played', 'None'],
     ] as const;
     for (const [label, value] of shown) {
       expect(within(details.getByLabelText(label)).getByText(value)).toBeOnTheScreen();

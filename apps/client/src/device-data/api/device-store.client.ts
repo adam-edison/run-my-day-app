@@ -9,6 +9,7 @@ import {
   toKeptCopy,
 } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
+import type { PlayedTrack, TrackPlay } from '@run-my-day/core/track-play';
 import type { TaskView } from '@run-my-day/core/task-view';
 import { eq, inArray } from 'drizzle-orm';
 
@@ -21,9 +22,10 @@ import type {
   DeviceTransaction,
   ServerCopy,
 } from '../device-data.domain';
-import { deviceLoad, deviceTask, deviceTaskView, outboxEntry } from '../device-data.schema';
+import { deviceTask, deviceTaskView, outboxEntry } from '../device-data.schema';
 import { readDeviceCopy, toDeviceCopy, writeDeviceCopy } from '../device-copy-rows.helpers';
 import { readLabelledTasks, readLabels, saveLabelRows } from '../device-label-rows.helpers';
+import { addPlayRow, readPlayedTracks } from '../device-played-track-rows.helpers';
 import {
   savePlaylistRow,
   saveRoutineRow,
@@ -41,6 +43,7 @@ import {
   toCurrentDeviceTask,
   toTaskFields,
   writeHistory,
+  writeLoad,
 } from '../device-store-rows.helpers';
 import {
   toTaskValuesMoment,
@@ -101,13 +104,15 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   readTaskViews(): TaskView[] {
-    const rows = readTaskViewRows(this.database);
-    return rows.map(row => row.taskView);
+    return readTaskViewRows(this.database).map(row => row.taskView);
   }
 
   readPlaylists(): Playlist[] {
-    const rows = readPlaylistRows(this.database);
-    return rows.map(row => row.playlist);
+    return readPlaylistRows(this.database).map(row => row.playlist);
+  }
+
+  readPlayedTracks(): PlayedTrack[] {
+    return readPlayedTracks(this.database);
   }
 
   readLabels(): Label[] {
@@ -168,6 +173,13 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     });
   }
 
+  savePlay(play: TrackPlay, change: DeviceChange): void {
+    this.database.transaction(transaction => {
+      addPlayRow(transaction, play);
+      queueChange(transaction, change);
+    });
+  }
+
   saveLabels(saved: LabelsAfterChange, change: DeviceChange): void {
     const history = this.readHistory();
     const moment = toTaskValuesMoment(history, this.momentSource);
@@ -203,10 +215,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       const moment = toTaskValuesMoment(copy.history, this.momentSource);
       const replacement = { before: device.tasks, after: kept.tasks };
       replaceTaskValues(transaction, replacement, moment);
-      transaction.delete(deviceLoad).run();
-      const loaded = { hasTaskViews: true, hasPlaylists: true, hasLabels: true };
-      const load = { id: 1, loadedAt: copy.loadedAt, ...loaded };
-      transaction.insert(deviceLoad).values(load).run();
+      writeLoad(transaction, copy.loadedAt);
       return 'replaced';
     });
   }

@@ -6,6 +6,7 @@ import { playlistListSchema } from '../playlist/playlist.domain';
 import { routineListSchema } from '../routine/routine.domain';
 import { taskViewListSchema } from '../task-view/task-view.domain';
 import { taskListSchema } from '../task/task.domain';
+import { playedTrackListSchema } from '../track-play/track-play.domain';
 
 export const CLIENT_ID_HEADER = 'X-Client-Id';
 
@@ -23,6 +24,7 @@ export const deviceCopySchema = z.strictObject({
   routines: routineListSchema,
   taskViews: taskViewListSchema,
   playlists: playlistListSchema,
+  playedTracks: playedTrackListSchema,
   labels: labelListSchema,
   history: dayAndTimeHistorySchema,
 });

@@ -181,6 +181,20 @@ export interface TrackDetail {
   label: string;
 }
 
+export interface TrackDetailValue {
+  label: string;
+  text: string;
+}
+
+export interface TrackDetailLineProps {
+  values: TrackDetailValue[];
+}
+
+export interface TrackPlaysLineProps {
+  track: LibraryTrack;
+  day: TrackDay;
+}
+
 export interface TrackDetailsDialogProps {
   track: LibraryTrack | null;
   day: TrackDay;

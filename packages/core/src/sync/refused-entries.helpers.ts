@@ -17,7 +17,7 @@ export function toItemId({ id, change }: OutboxEntry): string {
 }
 
 export function isSentWithoutChangeId(change: OutboxChange): boolean {
-  return isCreation(change) || isRunRecord(change);
+  return isCreation(change) || isRunRecord(change) || change.type === 'recordPlay';
 }
 
 export function toSendableEntries(entries: StoredOutboxEntry[]): OutboxEntry[] {

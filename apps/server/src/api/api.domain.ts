@@ -27,6 +27,7 @@ import type {
 import type { TaskCommentServiceInterface } from '../task-comment/task-comment.domain';
 import type { TaskImageServiceInterface } from '../task-image/task-image.domain';
 import type { TaskViewServiceInterface } from '../task-view/task-view.domain';
+import type { TrackPlayServiceInterface } from '../track-play/track-play.domain';
 
 interface ApiServices {
   appliedChangeService: AppliedChangeServiceInterface;
@@ -43,6 +44,7 @@ interface ApiServices {
   routineService: RoutineServiceInterface;
   taskViewService: TaskViewServiceInterface;
   playlistService: PlaylistServiceInterface;
+  trackPlayService: TrackPlayServiceInterface;
   labelService: LabelServiceInterface;
   activityLogService: ActivityLogServiceInterface;
   dayAndTimeService: DayAndTimeServiceInterface;
@@ -65,6 +67,7 @@ export interface ApiRouterInput {
   taskViewController: { routes: Router<typeof contract.taskViews, ApiContext> };
   labelController: { routes: Router<typeof contract.labels, ApiContext> };
   playlistController: { routes: Router<typeof contract.playlists, ApiContext> };
+  trackPlayController: { routes: Router<typeof contract.trackPlays, ApiContext> };
   activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };
   dayAndTimeController: { routes: Router<typeof contract.dayAndTime, ApiContext> };
   deviceSyncController: { routes: Router<typeof contract.deviceSync, ApiContext> };

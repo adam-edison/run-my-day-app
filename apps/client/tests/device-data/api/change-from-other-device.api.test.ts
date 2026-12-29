@@ -25,4 +25,33 @@ describe('a change on another device', () => {
       { timeout: 2000 }
     );
   }, 4000);
+
+  it('reaches the plays of this device within 2 seconds after the laptop plays a track', async () => {
+    const authenticationClient = new SignedInAuthenticationClientFake({ id: userId });
+    const origin = await startListeningServer({ authenticationClient });
+    const laptop = openDevice(origin, { userId, clientId: 'laptop' });
+    await laptop.createTask('Pay rent');
+    const { store } = await startSyncedDevice(origin);
+    await vi.waitFor(() => expect(store.readTasks()).toHaveLength(1));
+    const track = {
+      title: 'Second Cup',
+      artist: 'Lumen Trio',
+      album: 'Daylight',
+      lengthInSeconds: 206,
+      fileName: 'second-cup.mp3',
+    };
+    const playedAt = '2026-12-28T20:00:00.000Z';
+
+    await laptop.send('trackPlays/record', {
+      id: 'c1b2c3d4-0000-4000-8000-000000000003',
+      playedAt,
+      track,
+    });
+
+    await vi.waitFor(
+      () =>
+        expect(store.readPlayedTracks()).toEqual([{ track, playCount: 1, lastPlayedAt: playedAt }]),
+      { timeout: 2000 }
+    );
+  }, 4000);
 });

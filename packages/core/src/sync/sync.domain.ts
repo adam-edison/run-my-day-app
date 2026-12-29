@@ -23,6 +23,7 @@ import type {
   UpdateTaskViewRequest,
 } from '../task-view/task-view.domain';
 import type { RunEndRecord, RunStartRecord } from '../routine-run/run-record.domain';
+import type { TrackPlay } from '../track-play/track-play.domain';
 import type { CompleteTaskRequest, SetStepReadyRequest } from '../task/task-change.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import type {
@@ -61,7 +62,8 @@ export type OutboxChange =
   | { type: 'moveLabel'; request: MoveLabelRequest }
   | { type: 'deleteLabel'; request: DeleteLabelRequest }
   | { type: 'recordRunStart'; request: RunStartRecord }
-  | { type: 'recordRunEnd'; request: RunEndRecord };
+  | { type: 'recordRunEnd'; request: RunEndRecord }
+  | { type: 'recordPlay'; request: TrackPlay };
 
 export type TaskSave = Extract<OutboxChange, { type: 'updateTask' }>;
 

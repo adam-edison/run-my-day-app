@@ -6,32 +6,28 @@ import {
   type PickedMusicFolder,
   toCatalogTracks,
 } from '@run-my-day/core/music-library';
+import type { PlayedCatalogInterface } from '@run-my-day/core/music-player';
 import type {
   FolderScanResult,
   MusicCatalogInterface,
 } from '@run-my-day/core/music-library-screen';
-import {
-  type ChangedTrack,
-  findTrackFiles,
-  toChangedTracks,
-  type TrackFile,
-} from '@run-my-day/core/track-file';
+import { type ChangedTrack, toChangedTracks, type TrackFile } from '@run-my-day/core/track-file';
 import { asc, count, eq, max } from 'drizzle-orm';
 
-import type {
-  DeviceDatabase,
-  DeviceDataInterface,
-  DeviceTransaction,
-} from '../../device-data/device-data.domain';
-import { readLoads, readPlaylistRows } from '../../device-data/device-store-rows.helpers';
+import type { DeviceDataInterface, DeviceTransaction } from '../../device-data/device-data.domain';
+import { readPlaylistRows } from '../../device-data/device-store-rows.helpers';
 import type { MusicCatalogClientInput } from '../music-library.domain';
-import { catalogTracks, musicFolders, trackFiles, unaddedFiles } from '../music-library.schema';
-
-const ROWS_PER_INSERT = 50;
-const ROWS_PER_READ = 500;
+import { saveEarlierDetails } from '../earlier-details';
+import { catalogTracks, musicFolders, unaddedFiles } from '../music-library.schema';
+import { readInPages, ROWS_PER_READ, toPages } from '../table-pages';
+import { readTrackFiles, readTracks, updateTrackFiles } from '../track-files';
 
 export class MusicCatalogClient
-  implements MusicCatalogInterface, TrackCatalogInterface, ChangedTrackListInterface
+  implements
+    MusicCatalogInterface,
+    TrackCatalogInterface,
+    ChangedTrackListInterface,
+    PlayedCatalogInterface
 {
   private readonly deviceData: DeviceDataInterface;
 
@@ -73,6 +69,11 @@ export class MusicCatalogClient
     return readTracks(database);
   }
 
+  async listTrackFiles(): Promise<TrackFile[]> {
+    const { database } = await this.deviceData.whenOpen();
+    return readTrackFiles(database);
+  }
+
   async listChangedTracks(): Promise<ChangedTrack[]> {
     const { database } = await this.deviceData.whenOpen();
     const playlists = readPlaylistRows(database).map(row => row.playlist);
@@ -104,9 +105,11 @@ export class MusicCatalogClient
 
   async saveScan(results: FolderScanResult[], scannedAt: string): Promise<void> {
     const { database } = await this.deviceData.whenOpen();
-    database.transaction(transaction =>
-      results.forEach(result => saveFolderScan(transaction, result, scannedAt))
-    );
+    database.transaction(transaction => {
+      const before = readTracks(transaction);
+      results.forEach(result => saveFolderScan(transaction, result, scannedAt));
+      saveEarlierDetails(transaction, before);
+    });
     await updateTrackFiles(database);
   }
 }
@@ -131,40 +134,6 @@ function saveFolderScan(
   toPages(result.unaddedFiles).forEach(page => transaction.insert(unaddedFiles).values(page).run());
 }
 
-async function updateTrackFiles(database: DeviceDatabase): Promise<void> {
-  if (!readLoads(database).some(load => load.hasPlaylists)) {
-    return;
-  }
-
-  const entries = readPlaylistRows(database).flatMap(row => row.playlist.entries);
-  const savedFiles = readTrackFiles(database);
-  const files = await findTrackFiles({ entries, savedFiles, tracks: readTracks(database) });
-  database.transaction(transaction => {
-    transaction.delete(trackFiles).run();
-    toPages(files).forEach(page => transaction.insert(trackFiles).values(page).run());
-  });
-}
-
-function readTrackFiles(database: DeviceDatabase | DeviceTransaction): TrackFile[] {
-  const byEntry = asc(trackFiles.entryId);
-  return readInPages(offset =>
-    database.select().from(trackFiles).orderBy(byEntry).limit(ROWS_PER_READ).offset(offset).all()
-  );
-}
-
-function readTracks(database: DeviceDatabase | DeviceTransaction): CatalogTrack[] {
-  const byFile = [asc(catalogTracks.folderId), asc(catalogTracks.path)];
-  return readInPages(offset =>
-    database
-      .select()
-      .from(catalogTracks)
-      .orderBy(...byFile)
-      .limit(ROWS_PER_READ)
-      .offset(offset)
-      .all()
-  );
-}
-
 function readAddedDates(transaction: DeviceTransaction, folderId: string): Map<string, string> {
   const isInFolder = eq(catalogTracks.folderId, folderId);
   const byPath = asc(catalogTracks.path);
@@ -187,23 +156,4 @@ function removeFolderFiles(transaction: DeviceTransaction, folderId: string): vo
   const isUnaddedInFolder = eq(unaddedFiles.folderId, folderId);
   transaction.delete(catalogTracks).where(isTrackInFolder).run();
   transaction.delete(unaddedFiles).where(isUnaddedInFolder).run();
-}
-
-function readInPages<Row>(readPage: (offset: number) => Row[]): Row[] {
-  const rows: Row[] = [];
-  let page: Row[];
-
-  do {
-    page = readPage(rows.length);
-    rows.push(...page);
-  } while (page.length === ROWS_PER_READ);
-
-  return rows;
-}
-
-function toPages<Row>(rows: Row[]): Row[][] {
-  const pageCount = Math.ceil(rows.length / ROWS_PER_INSERT);
-  return Array.from({ length: pageCount }, (_, page) =>
-    rows.slice(page * ROWS_PER_INSERT, (page + 1) * ROWS_PER_INSERT)
-  );
 }

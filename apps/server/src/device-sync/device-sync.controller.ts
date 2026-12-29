@@ -18,14 +18,16 @@ export class DeviceSyncController {
     return {
       readCopy: readCopy.handler(async ({ context }) => {
         const { taskService, routineService, taskViewService } = context.scope.cradle;
-        const { playlistService, labelService, dayAndTimeService } = context.scope.cradle;
+        const { playlistService, trackPlayService } = context.scope.cradle;
+        const { labelService, dayAndTimeService } = context.scope.cradle;
         const tasks = await taskService.findTasks();
         const routines = await routineService.findRoutines();
         const taskViews = await taskViewService.findTaskViews();
         const playlists = await playlistService.findPlaylists();
+        const playedTracks = await trackPlayService.findPlayedTracks();
         const labels = await labelService.findLabels();
         const history = await dayAndTimeService.findHistory();
-        return { tasks, routines, taskViews, playlists, labels, history };
+        return { tasks, routines, taskViews, playlists, playedTracks, labels, history };
       }),
       watchChanges: watchChanges.handler(({ context }) =>
         changeNoticeClient.watch({

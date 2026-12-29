@@ -111,16 +111,37 @@ describe('playing a playlist', () => {
     expect(getMusicBar().getByText('Sunday Socks')).toBeOnTheScreen();
   });
 
+  it('shows the closest file in the music bar, and its own track in the playlist', async () => {
+    const kitchen = toPlaylist('Kitchen', [toTrack('Open Road')]);
+    const { user, musicSound } = await openMusic(`/playlists/${kitchen.id}`, {
+      titles: ['Open Road (Live)', 'Tide'],
+      playlistApi: new PlaylistApiFake([kitchen]),
+    });
+
+    await user.press(await screen.findByRole('button', { name: 'Play Open Road' }));
+
+    await screen.findByLabelText('Music bar');
+    expect(getMusicBar().getByText('Open Road (Live)')).toBeOnTheScreen();
+    expect(musicSound.startedPaths).toEqual(['open-road-(live).mp3']);
+    expect(screen.getByRole('button', { name: 'Pause Open Road' })).toBeOnTheScreen();
+  });
+
   it.each([
-    { name: 'Empty', tracks: [], message: 'This playlist has no tracks.' },
+    {
+      name: 'Empty',
+      titles: ['Sunday Socks'],
+      tracks: [],
+      message: 'This playlist has no tracks.',
+    },
     {
       name: 'Elsewhere',
+      titles: [],
       tracks: [toTrack('Second Cup')],
       message: 'None of the tracks of this playlist are on this device.',
     },
-  ])('says why the playlist $name does not play', async ({ name, tracks, message }) => {
+  ])('says why the playlist $name does not play', async ({ name, titles, tracks, message }) => {
     const { user } = await openMusic('/playlists', {
-      titles: ['Sunday Socks'],
+      titles,
       playlistApi: new PlaylistApiFake([toPlaylist(name, tracks)]),
     });
 

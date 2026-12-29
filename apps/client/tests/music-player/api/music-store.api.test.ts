@@ -1,9 +1,16 @@
+import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 
+import { MusicCatalogClient } from '../../../src/music-library/api/music-catalog.client';
 import { MusicStoreClient } from '../../../src/music-player/api/music-store.client';
-import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
+import {
+  createDeviceDatabase,
+  migrateDeviceDatabase,
+  openDeviceDatabase,
+} from '../../_fixtures/device-data/device-database';
 import { createOpenDeviceData } from '../../_fixtures/device-data/open-device-data';
 import { toQueuedTrack } from '../../_fixtures/music-player/queued-track';
+import { toTestPlaylist } from '../../_fixtures/playlist/device-playlist';
 
 describe('the kept music on SQLite', () => {
   it('has no music before anything played', async () => {
@@ -12,18 +19,19 @@ describe('the kept music on SQLite', () => {
     await expect(new MusicStoreClient({ deviceData }).readMusic()).resolves.toEqual([]);
   });
 
-  it('gives back the tracks, the playlist, and the place for the next opening of the app', async () => {
+  it('gives back the tracks, the playlist, the place, and what you heard for the next opening of the app', async () => {
     const deviceData = createOpenDeviceData(await openDeviceDatabase());
     const store = new MusicStoreClient({ deviceData });
     const source = { type: 'playlist' as const, playlistId: 'kitchen' };
     const tracks = [toQueuedTrack('Sunday Socks'), toQueuedTrack('Second Cup')];
 
     await store.saveTracks({ source, tracks });
-    await store.savePlace({ index: 1, seconds: 63.5, heldByRun: 'morning-run' });
+    const place = { index: 1, seconds: 63.5, heldByRun: 'morning-run' };
+    await store.savePlace({ ...place, heardSeconds: 28.5, isPlayRecorded: true });
 
     const reopened = new MusicStoreClient({ deviceData });
     await expect(reopened.readMusic()).resolves.toEqual([
-      { source, tracks, index: 1, seconds: 63.5, heldByRun: 'morning-run' },
+      { source, tracks, ...place, heardSeconds: 28.5, isPlayRecorded: true },
     ]);
   });
 
@@ -33,12 +41,21 @@ describe('the kept music on SQLite', () => {
     const source = { type: 'library' as const };
     const tracks = Array.from({ length: 1201 }, (_, index) => toQueuedTrack(`Track ${index}`));
     await store.saveTracks({ source, tracks: [toQueuedTrack('Sunday Socks')] });
-    await store.savePlace({ index: 0, seconds: 90, heldByRun: null });
+    const heardPart = { seconds: 90, heardSeconds: 90, isPlayRecorded: true };
+    await store.savePlace({ index: 0, ...heardPart, heldByRun: null });
 
     await store.saveTracks({ source, tracks });
 
     await expect(store.readMusic()).resolves.toEqual([
-      { source, tracks, index: 0, seconds: 0, heldByRun: null },
+      {
+        source,
+        tracks,
+        index: 0,
+        seconds: 0,
+        heardSeconds: 0,
+        isPlayRecorded: false,
+        heldByRun: null,
+      },
     ]);
   });
 
@@ -49,8 +66,58 @@ describe('the kept music on SQLite', () => {
     await store.saveTracks({ source: { type: 'library' }, tracks });
 
     await store.removeMusic();
-    await store.savePlace({ index: 0, seconds: 12, heldByRun: null });
+    const heardPart = { seconds: 12, heardSeconds: 12, isPlayRecorded: false };
+    await store.savePlace({ index: 0, ...heardPart, heldByRun: null });
 
     await expect(store.readMusic()).resolves.toEqual([]);
+  });
+
+  it('keeps the music, the playlists, and the saved files of an older device database', async () => {
+    const migrationCountBeforePlays = 15;
+    const database = createDeviceDatabase();
+    await migrateDeviceDatabase(database, migrationCountBeforePlays);
+    const track = {
+      title: 'Second Cup',
+      artist: 'Lumen Trio',
+      album: 'Daylight',
+      lengthInSeconds: 180,
+      fileName: 'second-cup.mp3',
+    };
+    const file = { folderId: 'music', path: 'second-cup.mp3' };
+    const queued = JSON.stringify({ key: 'music/second-cup.mp3', track, file });
+    const kitchen = toTestPlaylist('Kitchen', [track]);
+    const details = JSON.stringify({ ...track, fileName: '01 second-cup.mp3' });
+    database.run(sql`insert into queued_music (position, queued) values (0, ${queued})`);
+    database.run(sql`
+      insert into music_place (id, source, track_index, seconds)
+      values (1, '{"type":"library"}', 0, 63)
+    `);
+    database.run(sql`
+      insert into playlist (id, position, playlist)
+      values (${kitchen.id}, 0, ${JSON.stringify(kitchen)})
+    `);
+    database.run(sql`
+      insert into track_files (entry_id, details, earlier_details) values ('first', ${details}, '[]')
+    `);
+
+    await migrateDeviceDatabase(database);
+
+    const deviceData = createOpenDeviceData(database);
+    const { store } = await deviceData.whenOpen();
+    const trackFiles = await new MusicCatalogClient({ deviceData }).listTrackFiles();
+    await expect(new MusicStoreClient({ deviceData }).readMusic()).resolves.toEqual([
+      {
+        source: { type: 'library' },
+        tracks: [{ key: 'music/second-cup.mp3', track, playlistTrack: null, file }],
+        index: 0,
+        seconds: 63,
+        heardSeconds: 0,
+        isPlayRecorded: false,
+        heldByRun: null,
+      },
+    ]);
+    expect(store.readPlaylists()).toEqual([kitchen]);
+    expect(store.readPlayedTracks()).toEqual([]);
+    expect(trackFiles.map(saved => saved.details.fileName)).toEqual(['01 second-cup.mp3']);
   });
 });

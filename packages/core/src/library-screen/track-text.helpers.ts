@@ -34,7 +34,7 @@ const trackTexts: Record<TrackDetailProperty, (track: LibraryTrack, day: TrackDa
   key: track => track.key ?? '',
   language: track => track.language ?? '',
   length: track => toTrackLengthText(track.lengthInSeconds),
-  addedAt: toAddedText,
+  addedAt: (track, day) => toDayText(track.addedAt, day),
 };
 
 export function toQueryProperties(filter: TrackFilter, sorts: TrackSort[]): TrackQueryProperty[] {
@@ -65,6 +65,11 @@ export function toTrackText(
   return trackTexts[property](track, day);
 }
 
+export function toDayText(moment: string, { history, today }: TrackDay): string {
+  const date = toUserDate(history, moment);
+  return toMonthDayText(date, today);
+}
+
 function toFilterProperties({ conditions }: TrackFilter): TrackProperty[] {
   return conditions.flatMap(item =>
     item.type === 'group' ? toFilterProperties(item) : [item.property]
@@ -81,9 +86,4 @@ function toNamedText(property: TrackQueryProperty, text: string): string {
   }
 
   return property === 'addedAt' ? `Added ${text}` : text;
-}
-
-function toAddedText({ addedAt }: LibraryTrack, { history, today }: TrackDay): string {
-  const addedDate = toUserDate(history, addedAt);
-  return toMonthDayText(addedDate, today);
 }

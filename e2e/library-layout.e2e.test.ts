@@ -31,6 +31,7 @@ import {
   checkMusicDuringRunScreens,
   checkShortMusicScreens,
 } from './_fixtures/music-layout';
+import { checkPlayedTrackScreen } from './_fixtures/played-track-layout';
 import { checkEmptyPlaylistScreens, checkFullPlaylistScreens } from './_fixtures/playlist-layout';
 import { checkEmptyRangeScreen, checkLongRangesScreen } from './_fixtures/range-layout';
 import { checkScreen } from './_fixtures/screen-fit';
@@ -74,6 +75,7 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
   await checkLongTrackScreen(page, longAlbum);
   await checkLongMusicScreens(page);
   await checkTrackDetailsScreens(page);
+  await checkPlayedTrackScreen(page, longAlbum);
   await checkLibraryListScreens(page);
   await checkSortedRowsScreen(page);
   await checkEmptyPlaylistScreens(page);

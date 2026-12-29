@@ -12,6 +12,7 @@ import { DeviceCopyApiFake } from './device-copy-api.fake';
 import { DayAndTimeApiFake } from '../day-and-time/day-and-time-api.fake';
 import { IdClientFake } from '../id/id-client.fake';
 import { LabelServerFake } from '../label/label-server.fake';
+import { TrackPlayServerFake } from '../music-library/track-play-server.fake';
 import { PlaylistApiFake } from '../playlist/playlist-api.fake';
 import { CurrentTasksRoutineApiFake } from '../routine/current-tasks-routine-api.fake';
 import { RunLogServerFake } from '../routine-run/run-log-server.fake';
@@ -42,6 +43,7 @@ export class DeviceServerFake {
   readonly routineApi: CurrentTasksRoutineApiFake;
   readonly taskViewApi: TaskViewServerFake;
   readonly playlistApi: PlaylistApiFake;
+  readonly trackPlayApi = new TrackPlayServerFake();
   readonly labelApi: LabelServerFake;
   readonly runLogApi = new RunLogServerFake();
   readonly apis: DeviceServerApis;
@@ -67,6 +69,7 @@ export class DeviceServerFake {
       taskViewApi: this.toAnswering(this.taskViewApi),
       routineApi: this.toAnswering(this.routineApi),
       playlistApi: this.toAnswering(this.playlistApi),
+      trackPlayApi: this.toAnswering(this.trackPlayApi),
       labelApi: this.toAnswering(this.labelApi),
       dayAndTimeApi: this.toAnswering(new DayAndTimeApiFake()),
     };

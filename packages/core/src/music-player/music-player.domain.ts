@@ -8,11 +8,18 @@ import type {
   PlaylistRequest,
   QueuedTrack,
 } from '../music-queue/music-queue.domain';
+import type { TrackFile } from '../track-file/track-file.domain';
+import type { TrackPlayRecorderInterface } from '../track-play/track-play.domain';
 import type { createMusicPlayerMachine } from './music-player.machine';
 
-export interface MusicPlace {
-  index: number;
+export interface HeardPart {
   seconds: number;
+  heardSeconds: number;
+  isPlayRecorded: boolean;
+}
+
+export interface MusicPlace extends HeardPart {
+  index: number;
   heldByRun: string | null;
 }
 
@@ -37,6 +44,7 @@ export type SoundReport =
   | { type: 'soundPlaying' }
   | { type: 'soundPaused' }
   | { type: 'soundMoved'; seconds: number }
+  | { type: 'soundJumped'; seconds: number }
   | { type: 'soundEnded' }
   | { type: 'fileUnplayable' }
   | { type: 'accessRefused' };
@@ -53,19 +61,24 @@ export interface MusicSoundInterface {
   start(request: SoundRequest, report: (event: SoundReport) => void): StartedSound;
 }
 
+export interface PlayedCatalogInterface {
+  listTracks(): Promise<CatalogTrack[]>;
+  listTrackFiles(): Promise<TrackFile[]>;
+}
+
 export interface MusicPlayerPorts {
-  catalog: { listTracks(): Promise<CatalogTrack[]> };
+  catalog: PlayedCatalogInterface;
+  trackPlays: TrackPlayRecorderInterface;
   sound: MusicSoundInterface;
   store: MusicStoreInterface;
   random: () => number;
 }
 
 export type MusicMessage =
-  'emptyPlaylist' | 'noFiles' | 'noFilesFromHere' | 'catalogUnread' | 'nothingPlays' | 'noAccess';
+  'emptyPlaylist' | 'noFiles' | 'catalogUnread' | 'nothingPlays' | 'noAccess';
 
-export interface MusicPlayerContext {
+export interface MusicPlayerContext extends HeardPart {
   queue: MusicQueue;
-  seconds: number;
   hasPlayed: boolean;
   isRestored: boolean;
   heldByRun: string | null;

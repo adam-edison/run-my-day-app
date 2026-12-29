@@ -1,2 +1,3 @@
 export type { ChangedTrack, TrackFile, TrackFileDetail } from './track-file.domain';
-export { findTrackFiles, toChangedTracks } from './track-file.helpers';
+export { toDetailsKey } from './closest-file.helpers';
+export { findPlaylistFiles, findTrackFiles, toChangedTracks } from './track-file.helpers';

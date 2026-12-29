@@ -1,0 +1,113 @@
+import { describe, expect, it } from 'vitest';
+
+import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
+import { openDeviceMusic } from '../../_fixtures/device-data/device-music';
+import { toCatalogTrack } from '../../_fixtures/music-library/catalog-track';
+import { toScannedTrack } from '../../_fixtures/music-library/scanned-track';
+import { readPlayCount, toScan } from '../../_fixtures/music-library/track-plays';
+import { toTestPlaylist } from '../../_fixtures/playlist/device-playlist';
+
+const slowKettle = {
+  title: 'Slow Kettle',
+  artist: 'Mara Lindqvist',
+  album: 'Tides',
+  lengthInSeconds: 227,
+};
+
+describe('the plays of tracks on SQLite', () => {
+  it('counts a play without a connection after the app opens again, and waits to send it', async () => {
+    const database = await openDeviceDatabase();
+    const { trackPlays } = await openDeviceMusic(database);
+    const track = { ...slowKettle, fileName: 'slow-kettle.mp3' };
+    const file = toCatalogTrack('slow-kettle.mp3', slowKettle);
+
+    await trackPlays.recordPlay(track);
+    const reopened = await openDeviceMusic(database);
+
+    expect(await reopened.trackPlays.readFilePlays(file)).toEqual({
+      playCount: 1,
+      lastPlayedAt: '2026-12-18T06:00:00.000Z',
+    });
+    expect(reopened.outbox.readQueuedEntries()).toMatchObject([
+      { change: { type: 'recordPlay', request: { playedAt: '2026-12-18T06:00:00.000Z', track } } },
+    ]);
+  });
+
+  it('adds its own play to the plays from the server, and keeps it when a copy arrives before it is sent', async () => {
+    const { trackPlays, savePlaylists } = await openDeviceMusic(await openDeviceDatabase());
+    const track = { ...slowKettle, fileName: 'slow-kettle.mp3' };
+    const file = toCatalogTrack('slow-kettle.mp3', slowKettle);
+    const played = [{ track, playCount: 4, lastPlayedAt: '2026-12-28T06:00:00.000Z' }];
+    savePlaylists([], played);
+
+    await trackPlays.recordPlay(track);
+    const replacement = savePlaylists([], played);
+
+    expect(replacement).toBe('keptForQueuedChanges');
+    expect(await trackPlays.readFilePlays(file)).toEqual({
+      playCount: 5,
+      lastPlayedAt: '2026-12-28T06:00:00.000Z',
+    });
+  });
+
+  it('keeps 4 plays after a new name and a new album, and shows 0 after both change at once', async () => {
+    const { catalog, trackPlays, savePlaylists } = await openDeviceMusic(
+      await openDeviceDatabase()
+    );
+    const track = { ...slowKettle, fileName: 'slow-kettle.mp3' };
+    savePlaylists([], [{ track, playCount: 4, lastPlayedAt: '2026-12-17T06:00:00.000Z' }]);
+    await catalog.addFolder({ id: 'music', name: 'Music' });
+    const first = { ...toScannedTrack('music', 'slow-kettle.mp3'), ...slowKettle };
+    const renamed = { ...first, path: 'Tea/07 Slow Kettle.mp3' };
+    const retagged = { ...renamed, album: 'High Tides' };
+    const replaced = { ...retagged, path: 'kettle.mp3', title: 'Fast Kettle' };
+
+    await catalog.saveScan(toScan(first), '2026-12-18T08:00:00.000Z');
+    await catalog.saveScan(toScan(renamed), '2026-12-19T08:00:00.000Z');
+    const afterRename = await readPlayCount(trackPlays, renamed);
+    await catalog.saveScan(toScan(retagged), '2026-12-20T08:00:00.000Z');
+    const afterRetag = await readPlayCount(trackPlays, retagged);
+    await catalog.saveScan(toScan(replaced), '2026-12-21T08:00:00.000Z');
+
+    expect(afterRename).toBe(4);
+    expect(afterRetag).toBe(4);
+    expect(await readPlayCount(trackPlays, replaced)).toBe(0);
+  });
+
+  it('keeps the plays when a renamed file comes back after its folder was removed', async () => {
+    const { catalog, trackPlays, savePlaylists } = await openDeviceMusic(
+      await openDeviceDatabase()
+    );
+    const track = { ...slowKettle, fileName: 'slow-kettle.mp3' };
+    savePlaylists([], [{ track, playCount: 4, lastPlayedAt: '2026-12-17T06:00:00.000Z' }]);
+    await catalog.addFolder({ id: 'music', name: 'Music' });
+    const first = { ...toScannedTrack('music', 'slow-kettle.mp3'), ...slowKettle };
+    const renamed = { ...first, path: 'renamed.mp3' };
+    await catalog.saveScan(toScan(first), '2026-12-18T08:00:00.000Z');
+    await catalog.saveScan(toScan(renamed), '2026-12-19T08:00:00.000Z');
+
+    await catalog.removeFolder('music');
+    await catalog.addFolder({ id: 'music', name: 'Music' });
+    await catalog.saveScan(toScan(renamed), '2026-12-20T08:00:00.000Z');
+
+    const plays = await trackPlays.readFilePlays(toCatalogTrack('renamed.mp3', slowKettle));
+    expect(plays.playCount).toBe(4);
+  });
+
+  it('shows the plays of a playlist track for the closest file, which this device plays for it', async () => {
+    const { catalog, trackPlays, savePlaylists } = await openDeviceMusic(
+      await openDeviceDatabase()
+    );
+    const track = { ...slowKettle, fileName: 'slow-kettle.mp3' };
+    const kitchen = toTestPlaylist('Kitchen', [track]);
+    savePlaylists([kitchen], [{ track, playCount: 4, lastPlayedAt: '2026-12-17T06:00:00.000Z' }]);
+    await catalog.addFolder({ id: 'music', name: 'Music' });
+    const live = { ...slowKettle, title: 'Slow Kettle (Live)', lengthInSeconds: 300 };
+    const liveFile = { ...toScannedTrack('music', 'live.flac'), ...live };
+
+    await catalog.saveScan(toScan(liveFile), '2026-12-18T08:00:00.000Z');
+
+    const plays = await trackPlays.readFilePlays(toCatalogTrack('live.flac', live));
+    expect(plays.playCount).toBe(4);
+  });
+});

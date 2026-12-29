@@ -4,8 +4,8 @@ import { readMusic, startMusicPlayer } from '../_fixtures/music-player/started-p
 import { toCatalogOf, toPlaces } from '../_fixtures/music-queue/kitchen';
 
 describe('music that cannot play', () => {
-  it('keeps the current music and shows a message for an empty playlist and for one with no files', async () => {
-    const { actor } = await startMusicPlayer({ catalog: toCatalogOf('Green Hour') });
+  it('keeps the current music and shows a message for an empty playlist and for an empty library', async () => {
+    const { actor } = await startMusicPlayer({ catalog: [] });
     actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
     const kitchen = { id: 'kitchen', order: 'inOrder' as const, startKey: null };
 
@@ -17,17 +17,6 @@ describe('music that cannot play', () => {
     expect(empty).toMatchObject({ title: 'Green Hour', message: 'emptyPlaylist' });
     await vi.waitFor(() => expect(readMusic(actor).message).toBe('noFiles'));
     expect(readMusic(actor)).toMatchObject({ title: 'Green Hour', isPlaying: true });
-  });
-
-  it('names the pressed track when only the tracks above it are on the device', async () => {
-    const { actor } = await startMusicPlayer({ catalog: toCatalogOf('Sunday Socks') });
-    const places = toPlaces('Sunday Socks', 'Second Cup');
-    const kitchen = { id: 'kitchen', order: 'inOrder' as const, places, startKey: 'Second Cup' };
-
-    actor.send({ type: 'playlistRequested', playlist: kitchen });
-
-    await vi.waitFor(() => expect(readMusic(actor).message).toBe('noFilesFromHere'));
-    expect(readMusic(actor).title).toBeNull();
   });
 
   it('goes on to the next track and shows a message when the library cannot be read', async () => {

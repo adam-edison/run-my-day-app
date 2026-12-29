@@ -7,6 +7,7 @@ export type {
   MusicSoundInterface,
   MusicStoreInterface,
   NextTrack,
+  PlayedCatalogInterface,
   SavedMusic,
   SoundCommand,
   SoundReport,

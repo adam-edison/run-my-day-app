@@ -121,10 +121,12 @@ export class SyncServerClient implements SyncServerInterface {
 }
 
 function sendChange(
-  { taskApi, routineApi, taskViewApi, playlistApi, labelApi, runLogApi }: DeviceServerApis,
+  serverApis: DeviceServerApis,
   { id, change }: OutboxEntry,
   signal: AbortSignal
 ): Promise<ServerResult> {
+  const { taskApi, routineApi, taskViewApi, labelApi } = serverApis;
+  const { playlistApi, runLogApi, trackPlayApi } = serverApis;
   const senders: ChangeSenders = {
     createTask: request => taskApi.createTask(request, signal),
     updateTask: request => taskApi.saveTask(request, signal),
@@ -154,6 +156,7 @@ function sendChange(
     deleteLabel: request => labelApi.deleteLabel(request, signal),
     recordRunStart: request => runLogApi.recordRunStart(request, signal),
     recordRunEnd: request => runLogApi.recordRunEnd(request, signal),
+    recordPlay: request => trackPlayApi.recordPlay(request, signal),
   };
   const send = senders[change.type] as (request: OutboxChange['request']) => Promise<ServerResult>;
   return send(isSentWithoutChangeId(change) ? change.request : { ...change.request, changeId: id });

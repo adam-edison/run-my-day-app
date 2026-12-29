@@ -7,6 +7,13 @@ import {
   toPreviousIndex,
   withoutCurrentTrack,
 } from '../music-queue/music-queue.helpers';
+import {
+  isPlayDue,
+  nothingHeard,
+  toPlayedTrack,
+  withHeardEnd,
+  withHeardUntil,
+} from './heard-part.helpers';
 import { createMusicPlayerRequests, writeMusic } from './music-player-requests.helpers';
 import type {
   MusicPlayerContext,
@@ -18,7 +25,7 @@ const SAVE_EVERY_SECONDS = 5;
 
 export const noMusic: MusicPlayerContext = {
   queue: { source: { type: 'library' }, tracks: [], index: 0 },
-  seconds: 0,
+  ...nothingHeard,
   hasPlayed: false,
   isRestored: false,
   heldByRun: null,
@@ -28,7 +35,7 @@ export const noMusic: MusicPlayerContext = {
 };
 
 export function createMusicPlayerSetup(ports: MusicPlayerPorts) {
-  const { store } = ports;
+  const { store, trackPlays } = ports;
   return setup({
     types: {} as MusicPlayerMachineTypes,
     actors: createMusicPlayerRequests(ports),
@@ -48,6 +55,11 @@ export function createMusicPlayerSetup(ports: MusicPlayerPorts) {
         assertEvent(event, ['runResumed', 'runEnded']);
         return context.heldByRun === event.runId;
       },
+      isPlayDue: ({ context, event }) => {
+        assertEvent(event, 'soundMoved');
+        const heard = withHeardUntil(context, event.seconds);
+        return isPlayDue(heard);
+      },
       isSaveDue: ({ context, event }) => {
         assertEvent(event, 'soundMoved');
         const savedPart = Math.floor(context.seconds / SAVE_EVERY_SECONDS);
@@ -63,9 +75,9 @@ export function createMusicPlayerSetup(ports: MusicPlayerPorts) {
           return {};
         }
 
-        const { source, tracks, index, seconds, heldByRun } = music;
+        const { source, tracks, index, ...place } = music;
         const queue = { source, tracks, index };
-        return { queue, seconds, heldByRun, savedTracks: tracks, isRestored: true };
+        return { queue, ...place, savedTracks: tracks, isRestored: true };
       }),
       recordLibraryTracks: assign(({ event }) => {
         assertEvent(event, 'tracksRequested');
@@ -81,25 +93,37 @@ export function createMusicPlayerSetup(ports: MusicPlayerPorts) {
       }),
       goToNext: assign(({ context: { queue } }) => ({
         queue: { ...queue, index: queue.index + 1 },
-        seconds: 0,
+        ...nothingHeard,
       })),
       goToPrevious: assign(({ context: { queue, seconds } }) => ({
         queue: { ...queue, index: toPreviousIndex(queue, seconds) },
-        seconds: 0,
+        ...nothingHeard,
       })),
       goToChosen: assign(({ context: { queue }, event }) => {
         assertEvent(event, 'trackChosen');
-        return { queue: { ...queue, index: event.index }, seconds: 0 };
+        return { queue: { ...queue, index: event.index }, ...nothingHeard };
       }),
       dropTrack: assign(({ context }) => ({
         queue: withoutCurrentTrack(context.queue),
-        seconds: 0,
+        ...nothingHeard,
       })),
       clearQueue: assign(({ context }) => ({ ...noMusic, message: context.message })),
       recordMove: assign(({ event }) => {
-        assertEvent(event, ['soundMoved', 'seekRequested']);
+        assertEvent(event, ['soundJumped', 'seekRequested']);
         return { seconds: event.seconds };
       }),
+      recordHeardPart: assign(({ context, event }) => {
+        assertEvent(event, 'soundMoved');
+        return withHeardUntil(context, event.seconds);
+      }),
+      recordHeardEnd: assign(({ context }) => withHeardEnd(context)),
+      recordDuePlay: ({ context }) => {
+        if (isPlayDue(context)) {
+          const track = toPlayedTrack(context);
+          writeMusic(() => trackPlays.recordPlay(track));
+        }
+      },
+      closeCount: assign({ isPlayRecorded: true }),
       recordPlaying: assign({ hasPlayed: true }),
       holdForRun: assign(({ event }) => {
         assertEvent(event, 'runPaused');
@@ -119,8 +143,9 @@ export function createMusicPlayerSetup(ports: MusicPlayerPorts) {
         }
       },
       recordSavedTracks: assign(({ context }) => ({ savedTracks: context.queue.tracks })),
-      savePlace: ({ context: { queue, seconds, heldByRun } }) => {
-        writeMusic(() => store.savePlace({ index: queue.index, seconds, heldByRun }));
+      savePlace: ({ context: { queue, seconds, heardSeconds, isPlayRecorded, heldByRun } }) => {
+        const heardPart = { seconds, heardSeconds, isPlayRecorded };
+        writeMusic(() => store.savePlace({ index: queue.index, ...heardPart, heldByRun }));
       },
       removeMusic: () => writeMusic(() => store.removeMusic()),
       showEmptyPlaylist: assign({ message: 'emptyPlaylist' }),

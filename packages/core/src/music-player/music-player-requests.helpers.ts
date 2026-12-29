@@ -1,8 +1,9 @@
 import { fromCallback } from 'xstate';
 
-import { isQueueOver, toPlaylistQueue } from '../music-queue/music-queue.helpers';
+import { toCurrentTrack, toPlaylistQueue } from '../music-queue/music-queue.helpers';
 import type { PlaylistRequest } from '../music-queue/music-queue.domain';
 import { fromAttempt } from '../screen/attempt.helpers';
+import { findPlaylistFiles } from '../track-file/track-file.helpers';
 import type {
   MusicPlayerContext,
   MusicPlayerEvent,
@@ -35,13 +36,8 @@ export function toPlaylistRequest({ request }: MusicPlayerContext): PlaylistRequ
 }
 
 export function toSoundRequest({ queue, seconds }: MusicPlayerContext): SoundRequest {
-  const current = queue.tracks[queue.index];
-
-  if (current === undefined) {
-    throw new Error('Only a track of the queue can play.');
-  }
-
-  return { file: current.file, seconds };
+  const { file } = toCurrentTrack(queue);
+  return { file, seconds };
 }
 
 export function writeMusic(write: () => Promise<void>): void {
@@ -70,15 +66,19 @@ async function attemptPlaylistMatch(
   request: PlaylistRequest
 ): Promise<MusicPlayerEvent> {
   try {
-    const tracks = await catalog.listTracks();
-    const queue = toPlaylistQueue({ ...request, catalog: tracks, random });
+    const [tracks, savedFiles] = await Promise.all([
+      catalog.listTracks(),
+      catalog.listTrackFiles(),
+    ]);
 
-    if (!isQueueOver(queue)) {
-      return { type: 'queueReady', queue };
+    if (tracks.length === 0) {
+      return { type: 'matchFailed', message: 'noFiles' };
     }
 
-    const message = queue.tracks.length === 0 ? 'noFiles' : 'noFilesFromHere';
-    return { type: 'matchFailed', message };
+    const entries = request.places.map(({ key, track }) => ({ id: key, track }));
+    const files = await findPlaylistFiles({ entries, savedFiles, tracks });
+    const queue = toPlaylistQueue({ ...request, files, random });
+    return { type: 'queueReady', queue };
   } catch {
     return { type: 'matchFailed', message: 'catalogUnread' };
   }

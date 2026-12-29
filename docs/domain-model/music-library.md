@@ -39,7 +39,7 @@ BPM is between no lowest and 130   -> matches "Slow Kettle"
 BPM is between 140 and 120         -> matches no track
 ```
 
-A track in the list also shows each other value that a finished filter or a sort uses, in the order of the filters and then the sorts. A value shows once, and a tag that the track does not have is left out. The details of a track show all its values, with "None" for each one that it does not have.
+A track in the list also shows each other value that a finished filter or a sort uses, in the order of the filters and then the sorts. A value shows once, and a tag that the track does not have is left out. The details of a track show all its values, with "None" for each one that it does not have. They also show how many times the track has played, and the day it last played.
 
 ```text
 "Slow Kettle" by Mara Lindqvist has 88 BPM, the year 2020, and no mood.
@@ -151,6 +151,13 @@ shuffle, press play             -> each of the 4 tracks once, in a random order
 shuffle, press First Coffee     -> First Coffee, then each of the other 3 tracks once
 ```
 
+While a track of a playlist plays, the app shows the title, the artist, and the length of the file that the device plays for it. The playlist itself still shows its own track.
+
+```text
+"Kitchen" has Open Road, 3:31. The closest file on the phone is Open Road (Live), 4:50.
+you play "Kitchen" on the phone -> the phone plays and shows Open Road (Live), 4:50
+```
+
 The music skips a file that cannot be opened. When no track can play, nothing plays, and a message says why. When the app cannot open the library, the music that already plays goes on to its next tracks, and an error message says so.
 
 ```text
@@ -177,11 +184,43 @@ music plays, you pause the run, you stop the run         -> the music stays paus
 
 Reloading the app, or closing it and opening it again, keeps the track, the place in it, and the tracks that play next. The music is then paused until you press play. This is kept on the device and does not sync. Signing out stops the music and forgets it.
 
-## Dynamic playlists, plays, and playlist files
+## Plays
+
+A track counts as played once you have heard 30 seconds of it. A track that is shorter than 30 seconds counts once you have heard its entire length. Only the seconds that you hear count. A pause adds nothing, and moving to another place in the track adds nothing. A part that you hear twice counts both times.
+
+A track counts at most once each time it starts from its beginning. When you play it again, or go back to its start with previous, a new count starts from 0 seconds. Reloading the app keeps the seconds that you heard, and whether the track already counted.
+
+```text
+Second Cup is 3:26 long. Door Chime is 0:12 long.
+you hear Second Cup from 0:00 to 0:29, then press next       -> 0 plays
+you hear Second Cup from 0:00 to 0:30                        -> 1 play
+you hear all of Second Cup                                   -> 1 play
+you hear 0:00 to 0:10, move to 2:00, and hear up to 2:19     -> 0 plays
+you hear 0:00 to 0:10, move to 2:00, and hear up to 2:20     -> 1 play
+you hear 0:00 to 0:20, move to 0:00, and hear up to 0:10     -> 1 play
+you hear 0:00 to 0:20, reload the app, and hear 0:20 to 0:30 -> 1 play
+you hear Second Cup to its end, and play it again to its end -> 2 plays
+you hear Door Chime to its end                               -> 1 play
+you hear Door Chime from 0:00 to 0:11, then press next       -> 0 plays
+```
+
+A play belongs to the track with the same title, artist, album, length, and file name without the folder. A play of a playlist track belongs to the track in the playlist, whichever file the device plays. Every playlist with the same track shares its plays. Plays sync between your devices, and a play without a connection is sent later.
+
+The plays of a file are the plays of its own track, and of each playlist track that this device plays with that file. A file also keeps its plays when its name or its tags change, even when it is in no playlist. After each scan, the device compares its files with the files from before the scan. A new file is the same track as a file that is gone when the title, artist, album, and length are the same. Otherwise, a file at the same path with other tags is the same track. When the name and the tags of a file both change between two scans, its plays start again at 0. What the device finds in this way stays on that device.
+
+```text
+"Slow Kettle" is in no playlist, and has 4 plays from the file "slow-kettle.mp3".
+you rename the file to "07 Slow Kettle.mp3" and scan        -> 4 plays
+you then change its album from "Tides" to "High Tides", and scan -> 4 plays
+you play it once more                                       -> 5 plays
+you change its name and its title at once, and scan         -> 0 plays
+```
+
+## Dynamic playlists and playlist files
 
 A dynamic playlist is a saved filter with a sort and a limit, and it follows the catalog: its tracks are the matching tracks each time it plays. Filters combine with AND and OR, up to 3 levels deep. The limit is a number of tracks or a number of minutes.
 
-A track counts as played once at least half of it has played, whatever its length. Dynamic playlists can filter and sort by play count and last played time.
+Dynamic playlists can filter and sort by play count and last played time.
 
 You can export a playlist as an M3U file on a device. The file is UTF-8, starts with an `#EXTM3U` line, and lists the device's file path for each track. A device leaves out each track with no matching file.
 

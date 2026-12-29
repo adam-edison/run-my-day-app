@@ -6,6 +6,8 @@ const silenced = { target: 'silent', actions: ['clearQueue', 'removeMusic'] } as
 
 const saved = ['saveTracks', 'recordSavedTracks', 'savePlace'] as const;
 
+const endHeard = ['recordHeardEnd', 'recordDuePlay'] as const;
+
 const trackChoices = {
   nextRequested: [
     {
@@ -94,13 +96,23 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
                   ...trackChoices,
                   runEnded,
                   soundMoved: [
-                    { guard: 'isSaveDue', actions: ['recordMove', ...saved] },
-                    { actions: 'recordMove' },
+                    {
+                      guard: 'isPlayDue',
+                      actions: ['recordHeardPart', 'recordDuePlay', 'closeCount', ...saved],
+                    },
+                    { guard: 'isSaveDue', actions: ['recordHeardPart', ...saved] },
+                    { actions: 'recordHeardPart' },
                   ],
+                  soundJumped: { actions: 'recordMove' },
                   seekRequested: { actions: ['seekSound', 'recordMove', ...saved] },
                   soundEnded: [
-                    { guard: 'hasNext', target: 'sounding', reenter: true, actions: 'goToNext' },
-                    silenced,
+                    {
+                      guard: 'hasNext',
+                      target: 'sounding',
+                      reenter: true,
+                      actions: [...endHeard, 'goToNext'],
+                    },
+                    { ...silenced, actions: [...endHeard, ...silenced.actions] },
                   ],
                   fileUnplayable: [
                     { guard: 'hasNext', target: 'sounding', reenter: true, actions: 'dropTrack' },

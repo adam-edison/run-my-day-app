@@ -37,6 +37,7 @@ import { createRunClientsFake } from '../_fakes/routine-run/run-clients.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
 import { MusicCatalogFake } from '../_fakes/music-library/music-catalog.fake';
 import { MusicFolderAccessFake } from '../_fakes/music-library/music-folder-access.fake';
+import { TrackPlaysFake } from '../_fakes/music-library/track-plays.fake';
 import { MusicSoundFake } from '../_fakes/music-player/music-sound.fake';
 import { MusicStoreFake } from '../_fakes/music-player/music-store.fake';
 import { TracksPerPageFake } from '../_fakes/music-library/tracks-per-page.fake';
@@ -79,6 +80,7 @@ interface AppClientFakes {
   dayAndTimeApi?: DayAndTimeApiInterface;
   musicCatalog?: AppClients['musicCatalog'];
   musicFolderAccess?: AppClients['musicFolderAccess'];
+  trackPlays?: AppClients['trackPlays'];
   musicSound?: AppClients['musicSound'];
   musicStore?: AppClients['musicStore'];
   calendarApi?: AppClients['calendarApi'];
@@ -132,11 +134,12 @@ function createCalendarClientsFake({
 function createMusicClientsFake({
   musicCatalog = new MusicCatalogFake(),
   musicFolderAccess = new MusicFolderAccessFake(),
+  trackPlays = new TrackPlaysFake(),
   musicSound = new MusicSoundFake(),
   musicStore = new MusicStoreFake(),
 }: AppClientFakes) {
   const tracksPerPage = new TracksPerPageFake();
-  return { musicCatalog, musicFolderAccess, musicSound, musicStore, tracksPerPage };
+  return { musicCatalog, musicFolderAccess, trackPlays, musicSound, musicStore, tracksPerPage };
 }
 
 function createAppUpdateClientsFake({

@@ -12,10 +12,15 @@ import type {
   FolderScanResult,
   MusicCatalogInterface,
 } from '@run-my-day/core/music-library-screen';
-import type { ChangedTrack } from '@run-my-day/core/track-file';
+import type { PlayedCatalogInterface } from '@run-my-day/core/music-player';
+import type { ChangedTrack, TrackFile } from '@run-my-day/core/track-file';
 
 export class MusicCatalogFake
-  implements MusicCatalogInterface, TrackCatalogInterface, ChangedTrackListInterface
+  implements
+    MusicCatalogInterface,
+    TrackCatalogInterface,
+    ChangedTrackListInterface,
+    PlayedCatalogInterface
 {
   private summary: MusicLibrarySummary;
   private tracks: CatalogTrack[];
@@ -35,6 +40,10 @@ export class MusicCatalogFake
 
   async listTracks(): Promise<CatalogTrack[]> {
     return this.tracks;
+  }
+
+  async listTrackFiles(): Promise<TrackFile[]> {
+    return [];
   }
 
   async listChangedTracks(): Promise<ChangedTrack[]> {

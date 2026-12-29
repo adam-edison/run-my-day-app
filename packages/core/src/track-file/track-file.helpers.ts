@@ -15,7 +15,7 @@ import type {
   TrackFileScan,
 } from './track-file.domain';
 
-const ENTRIES_PER_TURN = 10;
+const SEARCHES_PER_TURN = 10;
 
 const nameOrder = new Intl.Collator();
 
@@ -35,25 +35,47 @@ export async function findTrackFiles({
   tracks,
 }: TrackFileScan): Promise<TrackFile[]> {
   const savedByEntry = toFilesByEntry(savedFiles);
-  const searchCatalog = createClosestFileSearch(tracks);
-  const search = rememberSearches(searchCatalog);
+  const search = createRememberedSearch(tracks);
   const catalogKeys = toCatalogKeys(tracks);
   const files: TrackFile[] = [];
+  let searchCount = 0;
 
-  for (const [index, entry] of entries.entries()) {
+  for (const entry of entries) {
     const saved = savedByEntry.get(entry.id);
     const knownFiles = toKnownFiles(entry, saved, catalogKeys);
     const searchKnownFiles = createDetailsSearch(knownFiles);
     const lastDetails = saved?.details ?? entry.track;
-    const found = knownFiles.length > 0 ? searchKnownFiles(entry.track) : search(lastDetails);
+    const isKnown = knownFiles.length > 0;
+    const found = isKnown ? searchKnownFiles(entry.track) : search(lastDetails);
     files.push(...toTrackFile(entry, saved, found));
+    searchCount += isKnown ? 0 : 1;
 
-    if ((index + 1) % ENTRIES_PER_TURN === 0) {
+    if (!isKnown && searchCount % SEARCHES_PER_TURN === 0) {
       await waitForNextTurn();
     }
   }
 
   return files;
+}
+
+export async function findPlaylistFiles(scan: TrackFileScan): Promise<Map<string, CatalogTrack>> {
+  const trackFiles = await findTrackFiles(scan);
+  const trackFilesByEntry = toFilesByEntry(trackFiles);
+  const tracksByKey = new Map<string, CatalogTrack>();
+
+  for (const track of scan.tracks) {
+    const details = toPlaylistTrack(track);
+    const key = toDetailsKey(details);
+    tracksByKey.set(key, tracksByKey.get(key) ?? track);
+  }
+
+  const pairs = scan.entries.flatMap(({ id, track }) => {
+    const details = trackFilesByEntry.get(id)?.details ?? track;
+    const key = toDetailsKey(details);
+    const file = tracksByKey.get(key);
+    return file === undefined ? [] : [[id, file] as const];
+  });
+  return new Map(pairs);
 }
 
 export function toChangedTracks(playlists: Playlist[], files: TrackFile[]): ChangedTrack[] {
@@ -141,12 +163,20 @@ function toChangedTrack(
   return [{ id, title: toPlaylistTrackTitle(track), playlistNames: [playlistName], changes }];
 }
 
-function rememberSearches(search: ClosestFileSearch): ClosestFileSearch {
+function createRememberedSearch(tracks: CatalogTrack[]): ClosestFileSearch {
   const foundByKey = new Map<string, PlaylistTrack>();
+  let search: ClosestFileSearch | null = null;
 
   return details => {
     const key = toDetailsKey(details);
-    const found = foundByKey.get(key) ?? search(details);
+    const remembered = foundByKey.get(key);
+
+    if (remembered !== undefined) {
+      return remembered;
+    }
+
+    search ??= createClosestFileSearch(tracks);
+    const found = search(details);
     foundByKey.set(key, found);
     return found;
   };
