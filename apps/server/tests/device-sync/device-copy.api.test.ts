@@ -26,8 +26,10 @@ describe('the copy of a user’s data for a device', () => {
       deviceId: 'd1b2c3d4-0000-4000-8000-000000000001',
       takenAt: Date.parse('2026-12-16T07:00:00.000Z'),
       savedAt: Date.parse('2026-12-16T07:00:30.000Z'),
+      runs: [],
+      background: [],
     };
-    await client.post('/rpc/runningDevice/save').send({ json: { ...phoneRuns, runs: [] } });
+    await client.post('/rpc/runningDevice/save').send({ json: phoneRuns });
 
     const copy = await client.post('/rpc/deviceSync/readCopy').send({ json: {} });
     const taskViews = await client.post('/rpc/taskViews/list').send({ json: {} });
@@ -39,7 +41,7 @@ describe('the copy of a user’s data for a device', () => {
       playlists: [expect.objectContaining({ name: 'Kitchen', entries: [] })],
       labels: [expect.objectContaining({ ...tag, id: operationId, parentId: null })],
       history: [expect.objectContaining({ timeZone: 'UTC' })],
-      runningDevice: { ...phoneRuns, runs: [] },
+      runningDevice: phoneRuns,
     });
   });
 });
