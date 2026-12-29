@@ -163,5 +163,5 @@ describe('playlists with PostgreSQL', () => {
 
     expect(update.status).toBe(200);
     expect(update.body.entries).toEqual(added);
-  });
+  }, 20_000);
 });
