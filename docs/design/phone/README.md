@@ -103,6 +103,12 @@ mockup are samples.
   - Its nested tags are hidden during the drag, and move with it.
 - A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
   no handles.
+- The three-dot menu of a view that you made has Plan, which opens the plan of that view (#961). The
+  other views do not have it.
+  - The plan shows 7 days, starting today, and the arrows move it by 7 days. A day without a task
+    says so. Tasks without a due date are below the days.
+  - A row shows the task and its time. An overdue task is under today, and shows its due date in red.
+    Pressing a row opens the task.
 
 ## Parts that wait for a rule
 
