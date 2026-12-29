@@ -42,6 +42,7 @@ const useStyles = themedStyles(colors => ({
     alignItems: 'center',
     gap: spacing.sm,
     height: 54,
+    marginTop: 'auto',
     paddingLeft: 20,
     paddingRight: 6,
     borderTopWidth: 1,

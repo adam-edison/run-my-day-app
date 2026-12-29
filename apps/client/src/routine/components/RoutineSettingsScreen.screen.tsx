@@ -21,10 +21,11 @@ export function RoutineSettingsScreen({ onBack }: RoutineSettingsScreenProps) {
     start: <IconButton label="Back to the routine" icon={ArrowLeft} isInBar onPress={onBack} />,
     end: null,
   });
-  const problem = toRoutineSaveProblem(state);
+  const isLoaded = phase !== 'loading' && phase !== 'loadFailed';
+  const problem = isLoaded ? toRoutineSaveProblem(state) : null;
   useSaveProblemToast(problem, saveStatus === 'saving');
 
-  if (phase === 'loading' || phase === 'loadFailed') {
+  if (!isLoaded) {
     return <RoutineLoadMessage />;
   }
 

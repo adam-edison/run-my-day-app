@@ -69,6 +69,8 @@ async function archiveOpenRoutine(page: Page): Promise<void> {
   await page.keyboard.press('Enter');
   await expect(page.getByRole('menuitem').first()).toBeFocused();
   await page.keyboard.press('End');
+  await expect(page.getByRole('menuitem', { name: 'Routine settings' })).toBeFocused();
+  await page.keyboard.press('ArrowUp');
   await expect(page.getByRole('menuitem', { name: 'Archive routine' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(question).toBeVisible();

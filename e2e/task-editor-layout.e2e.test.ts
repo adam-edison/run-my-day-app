@@ -192,6 +192,12 @@ test('nothing in the task editor, on the page of a step, in the choice of catego
   });
   await page.getByRole('button', { name: 'Cancel' }).click();
 
+  await checkScreen(page, 'the settings of the task', async () => {
+    await chooseInEditorMenu(page, 'Task settings');
+    await expect(page.getByRole('switch', { name: 'Say when it resumes' })).toBeVisible();
+  });
+  await page.getByRole('button', { name: 'Back to the task' }).click();
+
   await checkScreen(page, 'the question before the task is completed', async () => {
     await chooseStatus(page, 'Ready', 'Done');
     await expect(page.getByRole('button', { name: 'Complete all steps' })).toBeVisible();

@@ -21,10 +21,11 @@ export function TaskSettingsScreen({ onBack }: TaskSettingsScreenProps) {
     start: <IconButton label="Back to the task" icon={ArrowLeft} isInBar onPress={onBack} />,
     end: null,
   });
-  const problem = toStepPageProblem(state, false);
+  const isLoaded = phase !== 'loading' && phase !== 'loadFailed';
+  const problem = isLoaded ? toStepPageProblem(state, false) : null;
   useSaveProblemToast(problem, saveStatus === 'saving');
 
-  if (phase === 'loading' || phase === 'loadFailed') {
+  if (!isLoaded) {
     return <TaskLoadMessage state={state} onRetry={editor.retryLoad} />;
   }
 

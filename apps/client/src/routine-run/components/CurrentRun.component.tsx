@@ -36,7 +36,6 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
   });
   useScreenTools(
     <>
-      <VoiceRow />
       <WaitingRunLine
         waitingRuns={waitingRuns}
         onResume={runId => send({ type: 'runResumed', runId })}
@@ -46,10 +45,13 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
   );
 
   return (
-    <View style={styles.page}>
-      <RunNotice notes={state.notes} onClose={() => send({ type: 'noteClosed' })} />
-      <RunStepPanel state={state} now={now} send={send} />
-    </View>
+    <>
+      <View style={styles.page}>
+        <RunNotice notes={state.notes} onClose={() => send({ type: 'noteClosed' })} />
+        <RunStepPanel state={state} now={now} send={send} />
+      </View>
+      <VoiceRow />
+    </>
   );
 }
 
