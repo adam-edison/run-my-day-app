@@ -22,7 +22,7 @@ The laptop deletes "Errands".
 -> saving it as "Milk run" makes a new view with that filter
 ```
 
-Run My Day has a built-in task view called "Recently Added". It cannot be deleted, renamed, or have its filter edited.
+Run My Day has a built-in task view called "Recently Added". It cannot be deleted, renamed, or have its filter edited. It shows each task for 7 days, counting the day you added it, and the newest task comes first. A Done or Canceled task stays in it until its 7 days are over.
 
 ```text
 10:15  during the Housework block you quick capture "Call the dentist", tagged "calls"
@@ -31,6 +31,17 @@ Run My Day has a built-in task view called "Recently Added". It cannot be delete
        -> "Call the dentist" runs in the Admin block
 rename Recently Added to "New"   -> refused
 delete Recently Added            -> refused
+```
+
+```text
+Day starts at 4:00.
+
+Mon, December 21 at 10:15  you add "Call the dentist"  -> Recently Added: Call the dentist
+Mon, December 21 at 11:00  you add "Buy milk"          -> Recently Added: Buy milk, Call the dentist
+Mon, December 21 at 18:00  you complete "Buy milk"     -> Recently Added: Buy milk, Call the dentist
+Sun, December 27                                       -> Recently Added: Buy milk, Call the dentist
+Mon, December 28 at 3:00   your day is still Sunday    -> Recently Added: Buy milk, Call the dentist
+Mon, December 28 at 4:00   your Monday starts          -> Recently Added: no tasks
 ```
 
 A task created on the Tasks page with a view chosen takes a value that satisfies each filter condition of the view. A field keeps its default when the default already satisfies every condition on that field. Otherwise, it takes the first value from its conditions that satisfies all of them, in filter order. Each condition type offers these values:
@@ -327,7 +338,7 @@ Keep just one  -> due next Monday
 With **Skip it** or **Move it to the next day**, a task is never overdue. When its date passes without a completion, the task moves on:
 
 - **Move it to the next day:** a one-time task, or a task that repeats by completion date, moves to the next day. It keeps its due time, its done steps, and its status, so it stays due today until it is done.
-- **Skip it:** a task that repeats by due dates or by specific dates moves to its next date on or after today, and starts fresh: its steps go back to Ready, and a Started task goes back to Ready. An Inbox task keeps its status.
+- **Skip it:** a task that repeats by due dates or by specific dates moves to its next date on or after today, and starts fresh: its steps go back to Ready, and a Started task goes back to Ready.
 - When the repeat has no next date, because its end date or its last specific date has passed, the task becomes Canceled. It keeps the last date it reached, and its repeat stays as set.
 
 Moving past a date is not a completion, so it never uses up an end after a number of times. A Done or Canceled task does not move. The current due date is worked out from the saved due date, the repeat, and today whenever the task is read, so no job runs when the day ends.

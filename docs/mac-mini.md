@@ -44,9 +44,9 @@ The login stays in a Docker volume on the Mac mini, and every stream there uses 
 Google sends the browser back only to addresses that the OAuth client lists. In the Google Cloud console, add an authorized redirect URI for each stream that connects Google Calendar:
 
 - On the Mac mini, stream 1 uses `https://<the Tailscale name of the Mac mini>:4243/api/calendar/google/callback`.
-- On the MacBook Pro, stream 1 uses `http://localhost:3200/api/calendar/google/callback`.
+- On the MacBook Pro, stream 1 uses `https://<the Tailscale name of the MacBook Pro>:4243/api/calendar/google/callback`.
 
-Each further stream adds 100 to the port, such as 4343 and 3300 for stream 2.
+Each further stream adds 100 to the port, such as 4343 for stream 2.
 
 ## Check the setup
 

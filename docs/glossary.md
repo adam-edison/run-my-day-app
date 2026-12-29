@@ -486,7 +486,7 @@ Example: You confirm Dishes done at 6 minutes of a 10-minute estimate, so its re
 
 ### Recently Added
 
-Recently Added is a built-in task view. It cannot be deleted, renamed, or have its filter edited.
+Recently Added is a built-in task view of the tasks you added in the last 7 days, newest first. It cannot be deleted, renamed, or have its filter edited.
 
 Example: You quick capture "Call the dentist" during the Housework block, and it shows in Recently Added.
 

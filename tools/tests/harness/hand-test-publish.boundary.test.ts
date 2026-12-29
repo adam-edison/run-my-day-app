@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { publishHandTest } from '../../harness/hand-tests/publish-hand-test';
 import { freeStreamByNumber } from '../../harness/harness';
+import { withProgressStore } from '../../harness/progress-store';
 import {
   findHandTest,
   markCase,
@@ -26,6 +27,27 @@ describe('putting a hand test on the page', () => {
       'The hand test of #38 waits for the developer at https://mini.example.ts.net:4142/#38'
     );
     expect(requireHandTest(harness).isWaiting).toBe(true);
+  });
+
+  it('shows the setup of a test that was saved as a paragraph as steps', async () => {
+    const { harness } = await startWithTicketBranch();
+    await publishText(harness, TWO_CASES);
+    const saved = JSON.stringify({
+      title: 'Scan folders',
+      preconditions: 'Use a small window. Sign in as test@example.com.\n- Add a folder.',
+      cases: [{ title: 'Scan', steps: [{ text: 'Scan it.' }], expected: ['Its songs show.'] }],
+    });
+    withProgressStore(harness.databasePath, database =>
+      database.prepare('UPDATE hand_test_revisions SET content = ?').run(saved)
+    );
+
+    const { setup } = requireHandTest(harness);
+
+    expect(setup).toEqual([
+      { text: 'Use a small window.' },
+      { text: 'Sign in as test@example.com.' },
+      { text: 'Add a folder.' },
+    ]);
   });
 
   it('refuses a ticket with no hand test', async () => {

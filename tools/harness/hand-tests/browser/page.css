@@ -282,16 +282,17 @@ a {
   font-style: normal;
   font-weight: 500;
 }
-.before {
-  padding: 14px 15px;
+.revised {
+  margin: 0;
+  padding: 10px 15px;
+  color: var(--soft);
   border-bottom: 1px solid var(--line);
 }
-.before p,
-.before ul {
-  margin: 0 0 10px;
+.app {
+  padding: 6px 0 4px;
 }
-.before > :last-child {
-  margin-bottom: 0;
+.app p {
+  margin: 0 0 8px;
 }
 .main {
   display: flex;

@@ -64,7 +64,7 @@ describe('the rows of the task page', () => {
     await user.press(await screen.findByRole('button', { name: 'Status, Ready' }));
 
     const items = screen.getAllByRole('menuitem').map(item => item.props.accessibilityLabel);
-    expect(items).toEqual(['Inbox', 'Ready', 'Started', 'Done', 'Canceled', 'Archived']);
+    expect(items).toEqual(['Ready', 'Started', 'Done', 'Canceled', 'Archived']);
   });
 
   it('shows an overdue date in red in the Due row', async () => {

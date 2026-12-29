@@ -6,24 +6,28 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import { openAddWindow } from '../../_fixtures/task/add-window';
-import { openViews } from '../../_fixtures/task-view/view-tools';
+import { chooseView, openFilters, openViews } from '../../_fixtures/task-view/view-tools';
 
 describe('adding a task on the Tasks page with a view chosen', () => {
-  it('lists the Inbox view with its count, shows only Inbox tasks in it, and adds an Inbox task there', async () => {
+  it('lists Recently Added with its count and no menu, shows only the tasks of the last 7 days, and puts a new Ready task first', async () => {
     const user = userEvent.setup();
     const taskApi = new TaskApiFake([
-      toOneStepTask('a', 'Call the dentist', 'inbox'),
-      toOneStepTask('b', 'Prep slides', 'ready'),
+      {
+        ...toOneStepTask('a', 'Call the dentist', 'ready'),
+        createdAt: '2026-12-17T15:00:00.000Z',
+      },
+      { ...toOneStepTask('b', 'Prep slides', 'ready'), createdAt: '2026-12-10T10:00:00.000Z' },
     ]);
 
     await openTasks(createAppClientsFake({ taskApi, taskViewApi: new TaskViewApiFake([]) }));
     const views = await openViews(user);
-    const inbox = await within(views).findByRole('button', { name: 'Inbox' });
-    expect(within(inbox).getByText('1')).toBeOnTheScreen();
-    await user.press(inbox);
+    const recentlyAdded = await within(views).findByRole('button', { name: 'Recently Added' });
+    expect(within(recentlyAdded).getByText('1')).toBeOnTheScreen();
+    expect(within(views).queryByRole('button', { name: 'More for Recently Added' })).toBeNull();
+    await user.press(recentlyAdded);
 
     const list = screen.getByLabelText('Tasks');
-    expect(screen.getByRole('button', { name: 'View, Inbox, 1 task' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'View, Recently Added, 1 task' })).toBeOnTheScreen();
     expect(within(list).getAllByRole('link')).toHaveLength(1);
     expect(within(list).getByRole('link', { name: 'Call the dentist' })).toBeOnTheScreen();
 
@@ -31,11 +35,29 @@ describe('adding a task on the Tasks page with a view chosen', () => {
     await user.press(screen.getByRole('button', { name: 'Add task' }));
 
     expect(await within(list).findByRole('link', { name: 'Book flight' })).toBeOnTheScreen();
+    expect(
+      within(list)
+        .getAllByRole('link')
+        .map(link => link.props.accessibilityLabel)
+    ).toEqual(['Book flight', 'Call the dentist']);
     expect(taskApi.tasks.map(task => [task.title, task.status])).toEqual([
-      ['Call the dentist', 'inbox'],
+      ['Call the dentist', 'ready'],
       ['Prep slides', 'ready'],
-      ['Book flight', 'inbox'],
+      ['Book flight', 'ready'],
     ]);
+  });
+
+  it('shows the filter of Recently Added as created after 1 week ago', async () => {
+    const user = userEvent.setup();
+    const taskApi = new TaskApiFake([toOneStepTask('a', 'Prep slides', 'ready')]);
+    await openTasks(createAppClientsFake({ taskApi }));
+    await chooseView(user, 'Recently Added');
+
+    const filters = within(await openFilters(user));
+
+    expect(filters.getByText('Created')).toBeOnTheScreen();
+    expect(filters.getByText('after')).toBeOnTheScreen();
+    expect(filters.getByText('1 week ago')).toBeOnTheScreen();
   });
 
   it('starts the new task as Ready and due today in a view of Ready tasks with a due date, and keeps a status chosen before adding', async () => {
@@ -77,14 +99,14 @@ describe('adding a task on the Tasks page with a view chosen', () => {
 
     await user.type(await openAddWindow(user), 'Call bank');
     await user.press(screen.getByRole('button', { name: 'Status, Ready' }));
-    await user.press(await screen.findByRole('menuitem', { name: 'Inbox' }));
+    await user.press(await screen.findByRole('menuitem', { name: 'Started' }));
     await user.press(screen.getByRole('button', { name: 'Add task' }));
 
     await waitFor(() => expect(screen.queryByLabelText('Add a task')).toBeNull());
     expect(taskApi.tasks.map(task => [task.title, task.status, task.due])).toEqual([
       ['Prep slides', 'ready', null],
       ['Pay rent', 'ready', { date: '2026-12-17', time: null, isOptional: false }],
-      ['Call bank', 'inbox', { date: '2026-12-17', time: null, isOptional: false }],
+      ['Call bank', 'started', { date: '2026-12-17', time: null, isOptional: false }],
     ]);
   });
 

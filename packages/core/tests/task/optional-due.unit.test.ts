@@ -79,12 +79,12 @@ describe('a due date with "Skip it" or "Move it to the next day"', () => {
     expect([thursday.due?.date, thursday.repeat]).toEqual(['2026-12-18', stretch.repeat]);
   });
 
-  it('moves an Inbox task to its next date and keeps it in Inbox', () => {
+  it('moves a Ready task to its next date and keeps it Ready', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-01T10:00:00.000Z',
       title: 'Clean the gutters',
-      status: 'inbox' as const,
+      status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
       lastCompletedAt: null,
@@ -117,7 +117,7 @@ describe('a due date with "Skip it" or "Move it to the next day"', () => {
 
     expect([current.due?.date, current.status, current.repeat]).toEqual([
       '2026-12-20',
-      'inbox',
+      'ready',
       task.repeat,
     ]);
   });

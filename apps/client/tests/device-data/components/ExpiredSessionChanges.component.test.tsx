@@ -63,7 +63,7 @@ describe('changes on the device when the session expires', () => {
     await openSignedInScreens(createDeviceAppClients(database, server), '/tasks');
     await screen.findByText('No tasks yet.');
     await user.type(await openAddWindow(user), 'Call the bank');
-    await user.press(screen.getByRole('button', { name: 'Status, Inbox' }));
+    await user.press(screen.getByRole('button', { name: 'Status, Ready' }));
     await user.press(await screen.findByRole('menuitem', { name: 'Started' }));
     await user.press(screen.getByRole('button', { name: 'Priority' }));
     await user.press(await screen.findByRole('menuitem', { name: 'P1 - Urgent' }));

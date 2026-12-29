@@ -2,7 +2,6 @@ import type { TaskStatus } from '@run-my-day/core/task';
 import Archive from 'lucide-react-native/icons/archive';
 import Circle from 'lucide-react-native/icons/circle';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
-import CircleDotDashed from 'lucide-react-native/icons/circle-dot-dashed';
 import CircleX from 'lucide-react-native/icons/circle-x';
 import type { ComponentType } from 'react';
 
@@ -15,7 +14,6 @@ import { ProgressCircle } from './ProgressCircle.component';
 const SAMPLE_SHARE = 0.3;
 
 const statusIcons: Record<Exclude<TaskStatus, 'started'>, ComponentType<IconProps>> = {
-  inbox: CircleDotDashed,
   ready: Circle,
   done: CircleCheck,
   canceled: CircleX,
@@ -23,7 +21,6 @@ const statusIcons: Record<Exclude<TaskStatus, 'started'>, ComponentType<IconProp
 };
 
 const statusColors: Record<TaskStatus, ThemeColorName> = {
-  inbox: 'mutedForeground',
   ready: 'mutedForeground',
   started: 'mutedForeground',
   done: 'foreground',
