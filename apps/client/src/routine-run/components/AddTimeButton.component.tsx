@@ -17,12 +17,13 @@ import { RunLengthDialog } from './RunLengthDialog.component';
 const SECONDS_PER_MINUTE = 60;
 const MENU_MINUTES = [2, 5, 10, 15];
 
-export function AddTimeButton({ currentIndex, onExtend }: AddTimeButtonProps) {
+export function AddTimeButton({ currentIndex = 0, stepTitle, onExtend }: AddTimeButtonProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const menu = useMenuAnchor();
   const [menuIndex, setMenuIndex] = useState<number | null>(null);
   const [lengthIndex, setLengthIndex] = useState<number | null>(null);
+  const target = stepTitle === undefined ? '' : ` to ${stepTitle}`;
   const isMenuOpen = menu.isOpen && menuIndex === currentIndex;
 
   return (
@@ -30,7 +31,7 @@ export function AddTimeButton({ currentIndex, onExtend }: AddTimeButtonProps) {
       <View style={styles.buttons}>
         <Pressable
           role="button"
-          aria-label="Add 1 min"
+          aria-label={`Add 1 min${target}`}
           style={styles.minute}
           onPress={() => onExtend(SECONDS_PER_MINUTE)}
         >
@@ -39,7 +40,7 @@ export function AddTimeButton({ currentIndex, onExtend }: AddTimeButtonProps) {
         </Pressable>
         <Pressable
           role="button"
-          aria-label="Add more time"
+          aria-label={`Add more time${target}`}
           aria-haspopup="menu"
           aria-expanded={isMenuOpen}
           style={styles.more}

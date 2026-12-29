@@ -1,17 +1,5 @@
-import { or, stateIn } from 'xstate';
-
 import type { RoutineRunPieceInput } from './routine-run.domain';
-
-export const isRunGoing = or([
-  stateIn({ active: { run: 'running' } }),
-  stateIn({ active: { run: 'overtime' } }),
-  stateIn({ active: { run: 'paused' } }),
-]);
-
-const isRunEnded = or([
-  stateIn({ active: { run: 'complete' } }),
-  stateIn({ active: { run: 'stopped' } }),
-]);
+import { isRunEnded, isRunGoing } from './run-going.helpers';
 
 export const innerRunStates = {
   waitingForEnd: {

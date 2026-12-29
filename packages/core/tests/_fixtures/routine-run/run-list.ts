@@ -7,12 +7,13 @@ import {
   toRoutineRunState,
   toRunListState,
 } from '../../../src/routine-run/routine-run';
+import type { Routine } from '../../../src/routine/routine';
 import type { Task } from '../../../src/task/task';
 import { toRoutine } from '../routine-editor/ready-routine-editor';
 import { openRunActor, toRunLogApi, toRunStore } from './routine-run';
 
 export function openRunList(
-  tasksByRoutine: Record<string, Task[] | 'unreachable'>,
+  tasksByRoutine: Record<string, (Task | Routine)[] | 'unreachable'>,
   runStore: RoutineRunApis['runStore'] = toRunStore()
 ) {
   const runLogApi = toRunLogApi();
@@ -27,18 +28,27 @@ export function openRunList(
       ? Promise.resolve({ type: 'rejected', rejection: 'notFound' })
       : Promise.resolve({ type: 'loaded', routine: { ...toRoutine(id, tasks), id } });
   });
+  const getTask = vi.fn<RoutineRunApis['taskApi']['getTask']>(({ id }) => {
+    const items = Object.values(tasksByRoutine).flatMap(tasks =>
+      tasks === 'unreachable' ? [] : tasks
+    );
+    const task = items.filter(item => 'steps' in item).find(item => item.id === id);
+    return task === undefined
+      ? Promise.resolve({ type: 'rejected', rejection: 'notFound' })
+      : Promise.resolve({ type: 'loaded', task });
+  });
   const markStepDone = vi
     .fn<RoutineRunApis['taskApi']['markStepDone']>()
     .mockResolvedValue({ type: 'rejected', rejection: 'notFound' });
   const actor = openRunActor({
     routineApi: { getRoutine },
-    taskApi: { getTask: vi.fn(), markStepDone },
+    taskApi: { getTask, markStepDone },
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
     runLogApi,
     runStore,
     ids: { createId: () => crypto.randomUUID() },
   });
-  return { actor, runLogApi };
+  return { actor, runLogApi, markStepDone };
 }
 
 export function toRunRequest(id: string, runId: string): RunListEvent {

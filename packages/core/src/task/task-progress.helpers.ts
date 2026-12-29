@@ -1,7 +1,11 @@
 import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
 import { isKeepingDone } from './completion-record.helpers';
 import { toNextOccurrence } from './next-occurrence.helpers';
-import { defaultStepLoopCount, defaultStepWaitForDone } from './step-limits.domain';
+import {
+  defaultStepLoopCount,
+  defaultStepRunsInBackground,
+  defaultStepWaitForDone,
+} from './step-limits.domain';
 import type { StepProgress } from './step-loops.domain';
 import {
   finishEveryLoop,
@@ -124,7 +128,9 @@ export function keepStepSettings(savedSteps: Step[], stepRequests: StepRequest[]
     const saved = savedSteps.find(step => step.id === stepRequest.id);
     const loopCount = stepRequest.loopCount ?? saved?.loopCount ?? defaultStepLoopCount;
     const waitForDone = stepRequest.waitForDone ?? saved?.waitForDone ?? defaultStepWaitForDone;
-    return { ...stepRequest, loopCount, waitForDone };
+    const kept = saved === undefined ? defaultStepRunsInBackground : saved.runsInBackground;
+    const runsInBackground = stepRequest.runsInBackground ?? kept;
+    return { ...stepRequest, loopCount, waitForDone, runsInBackground };
   });
 }
 
@@ -150,7 +156,9 @@ export function isDoneStepChanged(savedSteps: Step[], stepEdits: StepEdit[]): bo
       (requested.title === doneStep.title &&
         requested.estimateSeconds === doneStep.estimateSeconds &&
         requested.loopCount === doneStep.loopCount &&
-        requested.waitForDone === doneStep.waitForDone);
+        requested.waitForDone === doneStep.waitForDone &&
+        (requested.runsInBackground ?? defaultStepRunsInBackground) ===
+          (doneStep.runsInBackground ?? defaultStepRunsInBackground));
     return !isSame;
   });
 }

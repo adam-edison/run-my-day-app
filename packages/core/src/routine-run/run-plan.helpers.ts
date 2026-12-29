@@ -9,14 +9,8 @@ import { toCompletionRecord } from '../task/completion-record.helpers';
 import { completeAllSteps, restartRecurringTask } from '../task/task-progress.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Step, Task, TaskStatus } from '../task/task.domain';
-import type {
-  PlayedTask,
-  RunGroup,
-  RunPlan,
-  RunRoutine,
-  RunStep,
-  StepSave,
-} from './routine-run.domain';
+import type { RunGroup, RunRoutine, RunStep, StepSave } from './routine-run.domain';
+import type { PlayedTask, RunPlan } from './run-plan.domain';
 import type { RunContent } from './run-source.domain';
 
 const runnableStatuses = new Set<TaskStatus>(['ready', 'started']);
@@ -41,6 +35,13 @@ export function toRunPlan(content: RunContent, history: DayAndTimeHistory, now: 
   return {
     steps: playedTasks.flatMap(toOpenRunSteps),
     saves: playedTasks.flatMap(toLooplessStepSaves),
+  };
+}
+
+export function toPlanWithoutTasks({ steps, saves }: RunPlan, taskIds: string[]): RunPlan {
+  return {
+    steps: steps.filter(({ taskId }) => !taskIds.includes(taskId)),
+    saves: saves.filter(({ request }) => !taskIds.includes(request.id)),
   };
 }
 
@@ -140,6 +141,7 @@ function toOpenRunSteps({ task, entryKey, routines }: PlayedTask): RunStep[] {
           stepTitle: step.title,
           estimateSeconds: step.estimateSeconds,
           waitForDone: step.waitForDone,
+          runsInBackground: step.runsInBackground,
           loopNumber: loop + 1,
           loopCount: step.loopCount,
           group,

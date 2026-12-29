@@ -1,9 +1,21 @@
 import type { RunLinePhase, RunPart } from './run-outline.domain';
 
+export function toStepPhase(
+  { index, backgroundEndsAt }: RunPart,
+  parts: RunPart[],
+  currentIndex: number
+): RunLinePhase {
+  if (index === currentIndex) {
+    return 'current';
+  }
+
+  return backgroundEndsAt === null ? toContainerPhase(parts, currentIndex) : 'background';
+}
+
 export function toContainerPhase(
   parts: RunPart[],
   currentIndex: number
-): Exclude<RunLinePhase, 'current'> {
+): Exclude<RunLinePhase, 'current' | 'background'> {
   return parts.every(({ index }) => index < currentIndex) ? toEndedPhase(parts) : 'left';
 }
 

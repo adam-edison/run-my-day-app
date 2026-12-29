@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "a94ad4f9-69cd-4c34-ac74-026c815401bc",
+  "id": "89fd9065-13c6-4526-9b97-981260b37315",
   "prevId": "ae4858c8-51c9-4da5-8d31-0bf60696d200",
   "tables": {
     "app_version": {
@@ -16,6 +16,30 @@
         },
         "version": {
           "name": "version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "background_tasks": {
+      "name": "background_tasks",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tasks": {
+          "name": "tasks",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -147,44 +171,6 @@
           "notNull": true,
           "autoincrement": false,
           "default": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "played_track": {
-      "name": "played_track",
-      "columns": {
-        "key": {
-          "name": "key",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "track": {
-          "name": "track",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "play_count": {
-          "name": "play_count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "last_played_at": {
-          "name": "last_played_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
         }
       },
       "indexes": {},
@@ -728,37 +714,6 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "earlier_track_details": {
-      "name": "earlier_track_details",
-      "columns": {
-        "key": {
-          "name": "key",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "details": {
-          "name": "details",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "earlier_details": {
-          "name": "earlier_details",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
     "music_folders": {
       "name": "music_folders",
       "columns": {
@@ -918,22 +873,6 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
-        },
-        "heard_seconds": {
-          "name": "heard_seconds",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "is_play_recorded": {
-          "name": "is_play_recorded",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
         },
         "held_by_run": {
           "name": "held_by_run",

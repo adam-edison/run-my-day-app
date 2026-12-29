@@ -8,9 +8,12 @@ import type {
   PlaylistRequest,
   QueuedTrack,
 } from '../music-queue/music-queue.domain';
+import type { GoingRun } from '../routine-run/run-list.domain';
 import type { TrackFile } from '../track-file/track-file.domain';
 import type { TrackPlayRecorderInterface } from '../track-play/track-play.domain';
 import type { createMusicPlayerMachine } from './music-player.machine';
+
+export type MusicRun = Pick<GoingRun, 'runId' | 'phase'>;
 
 export interface HeardPart {
   seconds: number;
