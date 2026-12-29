@@ -147,4 +147,13 @@ describe('page of a block', () => {
     expect(await screen.findByText(message, {}, { timeout: 4000 })).toBeOnTheScreen();
     expect(blockApi.savedBlocks[0]?.name).toBe('Morning');
   });
+
+  it('says that a block with an unknown address could not be found', async () => {
+    await openBlockPages('/blocks/0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e', {
+      blocks: [toBlock('Morning')],
+    });
+
+    expect(await screen.findByText('This block could not be found.')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Edit block')).toBeNull();
+  });
 });

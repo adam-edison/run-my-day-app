@@ -1,5 +1,9 @@
 import { screen, userEvent, within } from '@testing-library/react-native';
 
+import { SessionFake } from '../../_fakes/authentication/session.fake';
+import { BlockApiFake } from '../../_fakes/block/block-api.fake';
+import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { openBlockPages, readBlockRows, toBlock } from '../../_fixtures/block/block-pages';
 import { timed } from '../../_fixtures/day-timeline/day-pages';
 import { toTask } from '../../_fixtures/routine/routine-editor';
@@ -72,5 +76,19 @@ describe('blocks page', () => {
     expect(await screen.findByText('Events named "Evening"')).toBeOnTheScreen();
     expect(screen.getByText('Nothing in this block yet.')).toBeOnTheScreen();
     expect(screen.getByText('No event in your calendar')).toBeOnTheScreen();
+  });
+
+  it('shows a load failure, and the blocks after Try again', async () => {
+    const user = userEvent.setup();
+    const blockApi = new BlockApiFake([toBlock('Morning')]);
+    const failure = jest.spyOn(blockApi, 'listBlocks').mockRejectedValue(new Error('No answer'));
+    const session = new SessionFake('signed-in');
+    await openSignedInScreens(createAppClientsFake({ blockApi, session }), '/blocks');
+
+    expect(await screen.findByText('Your blocks could not be loaded.')).toBeOnTheScreen();
+    failure.mockRestore();
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('link', { name: /^Morning/ })).toBeOnTheScreen();
   });
 });

@@ -81,4 +81,27 @@ describe('a change of the items while a block runs', () => {
     expect(day.stepsAhead).toEqual(['Water plants']);
     day.close();
   });
+
+  it('passes over "Wipe mirror" when you finish it on another device', async () => {
+    const [plants, mirror, table] = [
+      toTask('Wipe plants', 600),
+      toTask('Wipe mirror', 600),
+      toTask('Wipe table', 600),
+    ];
+    const tidy = toViewOf('Tidy', ['Wipe']);
+    const day = new CalendarDay({
+      tasks: [plants, mirror, table],
+      taskViews: [tidy],
+      blocks: [toTestBlock('Morning', { entries: toEntries([tidy]) })],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '08:00'])]),
+    });
+    await day.openAt('07:00');
+    const steps = mirror.steps.map(step => ({ ...step, status: 'done' as const }));
+
+    await day.change({ tasks: [plants, { ...mirror, status: 'done', steps }, table] });
+    await day.playUntil('07:11');
+
+    expect(day.now).toBe('Morning: Wipe table, running');
+    day.close();
+  });
 });

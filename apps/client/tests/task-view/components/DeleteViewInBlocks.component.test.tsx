@@ -32,4 +32,20 @@ describe('deleting a task view that blocks use', () => {
       screen.getByText('This also takes the view out of the blocks Focus and Morning.')
     ).toBeOnTheScreen();
   });
+
+  it('keeps the view and its place in the block on Cancel', async () => {
+    const entries = [{ id: 'entry', taskViewId: 'errands' }];
+    const blockApi = new BlockApiFake([toBlock('Morning', { entries })]);
+    const taskViewApi = new TaskViewApiFake([toTaskView('errands', 'Errands')]);
+    const taskApi = new TaskApiFake([toOneStepTask('milk', 'Buy milk', 'ready')]);
+    await openTasks(createAppClientsFake({ blockApi, taskApi, taskViewApi }));
+    const user = userEvent.setup();
+    await openViewMenu(user, 'Errands');
+    await user.press(screen.getByRole('menuitem', { name: 'Delete' }));
+
+    await user.press(await screen.findByRole('button', { name: 'Cancel' }));
+
+    expect(await taskViewApi.listTaskViews()).toHaveLength(1);
+    expect(blockApi.savedBlocks[0]?.entries).toEqual(entries);
+  });
 });
