@@ -66,7 +66,7 @@ Example: The office says "call back in 30 minutes", so you send the "Call dentis
 
 ### Background step
 
-A background step is a step that sits between two steps of a task and runs in the background.
+A background step is a step that runs in the background, while its task waits and other tasks run.
 
 Example: In the Laundry task, "Dry, 90 min" is a background step between Load dryer and Fold.
 

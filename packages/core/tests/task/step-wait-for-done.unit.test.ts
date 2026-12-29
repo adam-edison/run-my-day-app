@@ -73,9 +73,27 @@ describe('wait for done on a step', () => {
     ];
 
     expect(keepStepSettings(savedSteps, stepRequests)).toEqual([
-      { id: packId, title: 'Pack gym bag', estimateSeconds: 300, loopCount: 1, waitForDone: true },
-      { title: 'Put on shoes', estimateSeconds: 60, loopCount: 1, waitForDone: false },
-      { title: 'Fill water bottle', estimateSeconds: 60, loopCount: 1, waitForDone: true },
+      {
+        id: packId,
+        title: 'Pack gym bag',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: true,
+      },
+      {
+        title: 'Put on shoes',
+        estimateSeconds: 60,
+        loopCount: 1,
+        waitForDone: false,
+        runsInBackground: false,
+      },
+      {
+        title: 'Fill water bottle',
+        estimateSeconds: 60,
+        loopCount: 1,
+        waitForDone: true,
+        runsInBackground: false,
+      },
     ]);
   });
 
