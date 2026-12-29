@@ -99,10 +99,6 @@ export function createMusicPlayerSetup(ports: MusicPlayerPorts) {
         queue: { ...queue, index: toPreviousIndex(queue, seconds) },
         ...nothingHeard,
       })),
-      goToChosen: assign(({ context: { queue }, event }) => {
-        assertEvent(event, 'trackChosen');
-        return { queue: { ...queue, index: event.index }, ...nothingHeard };
-      }),
       dropTrack: assign(({ context }) => ({
         queue: withoutCurrentTrack(context.queue),
         ...nothingHeard,

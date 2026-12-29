@@ -33,8 +33,7 @@ describe('the plays in Track details', () => {
     const { user, musicSound } = await openLibraryOnDevice([slowKettleFile]);
     await user.press(screen.getByRole('button', { name: 'Play Slow Kettle' }));
     const bar = within(screen.getByLabelText('Music bar'));
-    await user.press(bar.getByRole('button', { name: /^Open Now playing/ }));
-    await user.press(await screen.findByRole('button', { name: 'Track details' }));
+    await user.press(bar.getByRole('button', { name: /^Open Track details/ }));
     expect(await getTrackDetail('Plays').findByText('0')).toBeOnTheScreen();
     expect(getTrackDetail('Last played').getByText('None')).toBeOnTheScreen();
 
@@ -71,9 +70,23 @@ describe('the plays in Track details', () => {
     await act(async () => musicSound.report({ type: 'soundMoved', seconds: 30 }));
 
     expect(musicSound.startedPaths).toEqual(['07 Slow Kettle.mp3']);
-    await user.press(bar.getByRole('button', { name: /^Open Now playing/ }));
-    await user.press(await screen.findByRole('button', { name: 'Track details' }));
+    await user.press(bar.getByRole('button', { name: /^Open Track details/ }));
     expect(await getTrackDetail('Plays').findByText('1')).toBeOnTheScreen();
+  });
+
+  it('opens nothing from the music bar while the file is gone, and the details after it is back', async () => {
+    const { user, catalog } = await openLibraryOnDevice([slowKettleFile]);
+    await user.press(screen.getByRole('button', { name: 'Play Slow Kettle' }));
+    const title = screen.getByRole('button', { name: /^Open Track details, Slow Kettle/ });
+    await catalog.saveScan(toScan(), '2026-12-02T08:00:00.000Z');
+    await user.press(title);
+    await act(async () => undefined);
+    expect(screen.queryByLabelText('Track details')).toBeNull();
+
+    await catalog.saveScan(toScan(slowKettleFile), '2026-12-03T08:00:00.000Z');
+    await user.press(title);
+
+    expect(await getTrackDetail('Album').findByText('Tides')).toBeOnTheScreen();
   });
 
   it('shows no number when the plays cannot be read, and still shows the other values', async () => {

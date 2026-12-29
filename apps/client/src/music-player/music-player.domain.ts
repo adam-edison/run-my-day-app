@@ -3,7 +3,6 @@ import type {
   MusicFile,
   MusicPlayerEvent,
   MusicPlayerState,
-  NextTrack,
   PlaylistPlace,
   QueuedTrack,
 } from '@run-my-day/core/music-player';
@@ -62,7 +61,6 @@ export interface PlayingMusicProps extends MusicPlayer {
 
 export interface MusicButtonsProps {
   isPlaying: boolean;
-  isInSheet?: boolean;
   send: SendToMusic;
 }
 
@@ -70,16 +68,7 @@ export interface SeekSliderProps {
   lengthInSeconds: number;
 }
 
-export interface NowPlayingSheetProps extends PlayingMusicProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
-
-export interface NextTrackRowProps {
-  next: NextTrack;
-  onPlay: () => void;
-}
-
 export interface PlayingTrackDetailsProps {
   file: MusicFile;
+  onClose: () => void;
 }

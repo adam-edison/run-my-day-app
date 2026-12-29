@@ -102,7 +102,6 @@ export type MusicPlayerEvent =
   | { type: 'pauseRequested' }
   | { type: 'nextRequested' }
   | { type: 'previousRequested' }
-  | { type: 'trackChosen'; index: number }
   | { type: 'seekRequested'; seconds: number }
   | { type: 'runPaused'; runId: string }
   | { type: 'runResumed'; runId: string }
@@ -116,16 +115,10 @@ export interface MusicPlayerMachineTypes {
   events: MusicPlayerEvent;
 }
 
-export interface NextTrack {
-  queued: QueuedTrack;
-  index: number;
-}
-
 export interface MusicPlayerState {
   current: QueuedTrack | null;
   source: MusicSource;
   isPlaying: boolean;
-  nextTracks: NextTrack[];
   message: MusicMessage | null;
 }
 

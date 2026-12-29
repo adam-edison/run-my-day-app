@@ -21,7 +21,6 @@ const trackChoices = {
     reenter: true,
     actions: ['releaseFromRun', 'goToPrevious'],
   },
-  trackChosen: { target: 'sounding', reenter: true, actions: ['releaseFromRun', 'goToChosen'] },
 } as const;
 
 const pauses = {

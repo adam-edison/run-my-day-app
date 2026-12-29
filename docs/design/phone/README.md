@@ -68,6 +68,7 @@ mockup are samples.
   the track, the title, the artist, a slider, and buttons for previous, pause, and next. During a run,
   the music bar is above the bar of the running step.
   - The image is a music note until #915.
+  - Pressing the image, the title, or the artist opens Track details of the track that plays.
   - Only the pictures of Home and the Music pages show this music bar. The other pictures still show an
     older bar of the running step, with a music icon.
 - A track in the Library has a + button on its left, which adds it to a playlist, and a play button on

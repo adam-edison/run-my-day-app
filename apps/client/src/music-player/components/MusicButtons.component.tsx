@@ -11,18 +11,16 @@ import type { MusicButtonsProps } from '../music-player.domain';
 const smallIcon = { size: 19, strokeWidth: iconStrokeWidth };
 const largeIcon = { size: 22, strokeWidth: 2.25 };
 
-export function MusicButtons({ isPlaying, isInSheet = false, send }: MusicButtonsProps) {
+export function MusicButtons({ isPlaying, send }: MusicButtonsProps) {
   const { foreground } = useThemeColors();
   const ToggleIcon = isPlaying ? Pause : Play;
-  const toggleIcon = isInSheet ? smallIcon : largeIcon;
-  const buttonStyle = isInSheet ? styles.sheetButton : styles.barButton;
 
   return (
-    <View style={isInSheet ? styles.sheetButtons : styles.barButtons}>
+    <View style={styles.buttons}>
       <Pressable
         role="button"
         aria-label="Previous track"
-        style={buttonStyle}
+        style={styles.button}
         onPress={() => send({ type: 'previousRequested' })}
       >
         <SkipBack {...smallIcon} color={foreground} aria-hidden />
@@ -30,15 +28,15 @@ export function MusicButtons({ isPlaying, isInSheet = false, send }: MusicButton
       <Pressable
         role="button"
         aria-label={isPlaying ? 'Pause the music' : 'Play the music'}
-        style={buttonStyle}
+        style={styles.button}
         onPress={() => send({ type: isPlaying ? 'pauseRequested' : 'playRequested' })}
       >
-        <ToggleIcon {...toggleIcon} color={foreground} aria-hidden />
+        <ToggleIcon {...largeIcon} color={foreground} aria-hidden />
       </Pressable>
       <Pressable
         role="button"
         aria-label="Next track"
-        style={buttonStyle}
+        style={styles.button}
         onPress={() => send({ type: 'nextRequested' })}
       >
         <SkipForward {...smallIcon} color={foreground} aria-hidden />
@@ -48,8 +46,6 @@ export function MusicButtons({ isPlaying, isInSheet = false, send }: MusicButton
 }
 
 const styles = StyleSheet.create({
-  barButtons: { flexDirection: 'row', flexShrink: 0 },
-  barButton: { alignItems: 'center', justifyContent: 'center', width: 40, height: 40 },
-  sheetButtons: { flexDirection: 'row', flexShrink: 0, gap: 8 },
-  sheetButton: { alignItems: 'center', justifyContent: 'center', width: 42, height: 44 },
+  buttons: { flexDirection: 'row', flexShrink: 0 },
+  button: { alignItems: 'center', justifyContent: 'center', width: 40, height: 40 },
 });
