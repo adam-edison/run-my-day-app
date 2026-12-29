@@ -11,6 +11,13 @@ import type { StepListProps } from './step.domain';
 
 type StepRowMode = 'editing' | 'selecting' | 'inserting' | 'readOnly';
 
+export const groupEndIndents: Record<StepRowMode, number> = {
+  editing: 30,
+  inserting: 30,
+  selecting: 37,
+  readOnly: 15,
+};
+
 export interface StepRowColumns {
   loopsWidth: number;
   hasWaitMark: boolean;
@@ -52,6 +59,7 @@ export interface StepGroupRowProps {
 
 export interface StepGroupEndProps {
   row: StepListGroupEndRow;
+  mode: StepRowMode;
   height: number;
 }
 

@@ -14,6 +14,7 @@ export function useRowDrag(
   const [draggedKey, setDraggedKey] = useState<string | null>(null);
   const [shownDropGroupKey, setShownDropGroupKey] = useState<string | null>(null);
   const [heldHeight, setHeldHeight] = useState(0);
+  const [refusedDropCount, setRefusedDropCount] = useState(0);
   const listHeight = useRef(0);
   const hasStarted = useRef(false);
   const hasEndedBeforeStart = useRef(false);
@@ -30,6 +31,7 @@ export function useRowDrag(
     draggedKey,
     dropGroupKey: draggedKey === null ? null : shownDropGroupKey,
     heldHeight,
+    refusedDropCount,
     measureList(event: LayoutChangeEvent): void {
       listHeight.current = event.nativeEvent.layout.height;
     },
@@ -54,7 +56,11 @@ export function useRowDrag(
       dropGroupKey.set(null);
       setHeldHeight(0);
       setDraggedKey(null);
-      endDrag(key, indexToKey, groupKey === null ? null : { groupKey, isOpen });
+      const groupDrop = groupKey === null ? null : { groupKey, isOpen };
+
+      if (!endDrag(key, indexToKey, groupDrop)) {
+        setRefusedDropCount(count => count + 1);
+      }
     },
   };
 }

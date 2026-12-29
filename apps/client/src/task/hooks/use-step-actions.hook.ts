@@ -70,9 +70,9 @@ export function useStepActions(actor: TaskEditorActor, onDropRefused: () => void
     startDrag(): void {
       actor.send({ type: 'dragStarted' });
     },
-    endDrag(key: string, rowKeys: string[], groupDrop: StepGroupDrop | null): void {
+    endDrag(key: string, rowKeys: string[], groupDrop: StepGroupDrop | null): boolean {
       actor.send({ type: 'dragEnded' });
-      groupActions.dropItem(key, rowKeys, groupDrop);
+      return groupActions.dropItem(key, rowKeys, groupDrop);
     },
     startSelecting(): void {
       actor.send({ type: 'selectStarted' });

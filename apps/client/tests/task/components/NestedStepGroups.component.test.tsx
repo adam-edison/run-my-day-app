@@ -128,9 +128,11 @@ describe('a step group inside a step group', () => {
     const nested = ['Set x 3: (Rep x 10: Down, Up), Rest', 'Core x 2: '];
     expect(toStepOutline(taskApi.tasks[0])).toEqual(nested);
 
-    await dropRow(set!, [core.id, set!, `${core.id}:end`]);
+    const setRows = [set!, rep!, rest, `${set}:end`];
+    await dropRow(set!, [core.id, ...setRows, `${core.id}:end`]);
 
     expect(screen.getByText('A group inside a group cannot hold another group.')).toBeOnTheScreen();
+    expect(readRowTitles()).toEqual(['Set', 'Rep', 'Rest', 'Core']);
     expect(toStepOutline(taskApi.tasks[0])).toEqual(nested);
   });
 

@@ -35,7 +35,7 @@ export function useGroupActions(actor: TaskEditorActor, onDropRefused: () => voi
       const moved = moveDraftItem(draft, key, place);
       changeDraft(actor, moved, 'tapped');
     },
-    dropItem(key: string, rowKeys: string[], groupDrop: StepGroupDrop | null): void {
+    dropItem(key: string, rowKeys: string[], groupDrop: StepGroupDrop | null): boolean {
       const draft = readDraft(actor);
       const place =
         groupDrop === null
@@ -44,11 +44,12 @@ export function useGroupActions(actor: TaskEditorActor, onDropRefused: () => voi
 
       if (!isMoveAllowed(draft, key, place)) {
         onDropRefused();
-        return;
+        return false;
       }
 
       const moved = moveDraftItem(draft, key, place);
       changeDraft(actor, moved, 'tapped');
+      return true;
     },
     groupSelectedSteps(): void {
       const { selectedKeys } = actor.getSnapshot().context;
