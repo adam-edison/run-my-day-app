@@ -28,7 +28,7 @@ describe('the limit of a task view', () => {
   it.each([
     [{ unit: 'tasks' as const, count: 2 }, ['Buy milk', 'Call bank']],
     [{ unit: 'minutes' as const, count: 20 }, ['Buy milk', 'Call bank']],
-    [{ unit: 'minutes' as const, count: 5 }, ['Buy milk']],
+    [{ unit: 'minutes' as const, count: 5 }, []],
     [null, ['Buy milk', 'Call bank', 'Post letter', 'Return book']],
   ])('shows the Errands view with the limit %j as %j', (limit, titles) => {
     const view = toView('Errands view', { limit });
@@ -45,7 +45,7 @@ describe('the limit of a task view', () => {
     expect(toTitles(toTaskViewTasks(view, [dust, vacuum], monday))).toEqual(['Dust']);
   });
 
-  it('shows Call bank and Post letter once Buy milk is complete, with a limit of 2 tasks', () => {
+  it('shows Call bank and Post letter once Buy milk is complete, when the filter leaves out Done', () => {
     const [milk, ...others] = errands;
     const tasks = [{ ...milk!, status: 'done' as const }, ...others];
     const filter = toFilter({ property: 'status', operator: 'isNoneOf', value: ['done'] });
@@ -54,10 +54,10 @@ describe('the limit of a task view', () => {
     expect(toTitles(toTaskViewTasks(view, tasks, context))).toEqual(['Call bank', 'Post letter']);
   });
 
-  it('keeps a Done task that the view shows, and does not count it', () => {
+  it('counts the Done task Buy milk toward a limit of 2 tasks when the filter has no status', () => {
     const [milk, ...others] = errands;
     const tasks = [{ ...milk!, status: 'done' as const }, ...others];
-    const view = toView('Errands view', { limit: { unit: 'tasks', count: 1 } });
+    const view = toView('Errands view', { limit: { unit: 'tasks', count: 2 } });
 
     expect(toTitles(toTaskViewTasks(view, tasks, context))).toEqual(['Buy milk', 'Call bank']);
   });

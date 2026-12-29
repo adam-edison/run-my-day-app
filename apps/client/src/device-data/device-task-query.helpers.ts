@@ -15,17 +15,7 @@ import {
   type TaskViewProperty,
   type TaskViewSort,
 } from '@run-my-day/core/task-view';
-import {
-  and,
-  asc,
-  desc,
-  inArray,
-  notInArray,
-  or,
-  type SQL,
-  sql,
-  type SQLWrapper,
-} from 'drizzle-orm';
+import { and, asc, desc, notInArray, or, type SQL, sql, type SQLWrapper } from 'drizzle-orm';
 
 import type { ConditionTest, SqlOperand } from './device-data.domain';
 import { deviceTask, deviceTaskValues } from './device-data.schema';
@@ -73,8 +63,6 @@ export function toViewCondition(filter: TaskViewGroup, moment: TaskQueryMoment):
   const isMatch = toGroupCondition(nestedFilter, moment);
   return sql`(${isShown} and ${isMatch})`;
 }
-
-export const isLocked = inArray(deviceTaskValues.status, ['done', 'canceled', 'archived']);
 
 export const isUnarchived = notInArray(deviceTaskValues.status, ['archived']);
 

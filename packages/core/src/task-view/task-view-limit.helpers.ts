@@ -1,6 +1,5 @@
 import { toLoopTotal, toRoundCount } from '../task/step-loops.helpers';
 import { toTaskEstimateSeconds } from '../task/task-estimate.helpers';
-import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Task } from '../task/task.domain';
 import type { TaskViewLimit } from './task-view.domain';
 
@@ -20,15 +19,13 @@ export function toTasksWithinLimit<ViewTask extends Task>(
     return tasks;
   }
 
-  const openTasks = tasks.filter(task => !isLockedStatus(task.status));
   const most = toLimitAmount(limit);
   let amount = 0;
-  const firstOver = openTasks.findIndex((task, index) => {
+  const firstOver = tasks.findIndex(task => {
     amount += toTaskAmount(task, limit);
-    return index > 0 && amount > most;
+    return amount > most;
   });
-  const left = new Set(firstOver === -1 ? [] : openTasks.slice(firstOver));
-  return tasks.filter(task => !left.has(task));
+  return firstOver === -1 ? tasks : tasks.slice(0, firstOver);
 }
 
 export function toLimitAmount({ unit, count }: TaskViewLimit): number {

@@ -2,7 +2,7 @@ import { toRoutineMembers, toRoutineTaskIds } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskListRange } from '@run-my-day/core/task-screen';
 import { type TaskViewLimit, toTasksWithinLimit } from '@run-my-day/core/task-view';
-import { and, not, or, type SQL } from 'drizzle-orm';
+import { and, type SQL } from 'drizzle-orm';
 
 import type { DeviceDatabase } from './device-data.domain';
 import { deviceTaskValues } from './device-data.schema';
@@ -19,7 +19,7 @@ import type {
   TaskListMoment,
   TaskQueryMoment,
 } from './device-task-list.domain';
-import { isLocked, toIdListCondition, toViewCondition } from './device-task-query.helpers';
+import { toIdListCondition, toViewCondition } from './device-task-query.helpers';
 
 const LIMIT_PAGE_SIZE = 100;
 
@@ -74,17 +74,19 @@ export function toShownCondition(
     return isInView;
   }
 
-  const isOpen = not(isLocked);
-  const condition = and(isInView, isOpen);
   const taskIds = readIdsWithinLimit(limit, range => {
-    const rows = readPlacedRows(database, { view, moment: queryMoment, condition, range });
+    const rows = readPlacedRows(database, {
+      view,
+      moment: queryMoment,
+      condition: isInView,
+      range,
+    });
     const ids = rows.map(row => row.id);
     const tasks = readTasksById(database, ids);
     return tasks.map(task => toCurrentDeviceTask(task, moment));
   });
   const isWithinLimit = toIdListCondition(taskIds);
-  const isShown = or(isLocked, isWithinLimit);
-  return and(isInView, isShown);
+  return and(isInView, isWithinLimit);
 }
 
 function readIdsWithinLimit(

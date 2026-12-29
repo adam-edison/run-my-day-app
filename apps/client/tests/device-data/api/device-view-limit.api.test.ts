@@ -13,13 +13,13 @@ const isHigh = toConditionFilter({ property: 'priority', operator: 'isAnyOf', va
 const isInRoutine = toConditionFilter({ property: 'routine', operator: 'is', value: true });
 
 describe('the limit of a view on the device database', () => {
-  it('lists the first 2 of 3 open tasks by the sort and the Done task, and counts 3 tasks', async () => {
+  it('lists the first 2 of 4 tasks by the sort, the Done task Clean up included, and counts 2', async () => {
     const { taskList } = await openDeviceTaskList({
       tasks: [
         toDeviceTask('vacuum', 'Vacuum'),
         toDeviceTask('dust', 'Dust'),
         toDeviceTask('mop', 'Mop'),
-        { ...toDeviceTask('wash', 'Wash up'), status: 'done' },
+        { ...toDeviceTask('clean', 'Clean up'), status: 'done' },
       ],
     });
     const limit = { unit: 'tasks' as const, count: 2 };
@@ -27,8 +27,8 @@ describe('the limit of a view on the device database', () => {
 
     const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);
 
-    expect(page.tasks.map(task => task.title)).toEqual(['Dust', 'Mop', 'Wash up']);
-    expect(page.matchCount).toBe(3);
+    expect(page.tasks.map(task => task.title)).toEqual(['Clean up', 'Dust']);
+    expect(page.matchCount).toBe(2);
   });
 
   it('searches only the tasks within the limit', async () => {

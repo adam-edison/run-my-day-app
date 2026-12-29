@@ -24,16 +24,19 @@ The laptop deletes "Errands".
 
 A view that you made can have a limit: a number of tasks, a number of steps, or a number of minutes. The limit is at least 1, and it belongs to the view, not to the places that use the view. "All tasks" and the built-in views have no limit.
 
-The limit works like a filter. The list shows the tasks in the order of the view's sort, until the next task does not fit without going over the limit. A steps limit counts each loop of a step as one step. The first task always shows, also when it alone is over the limit. Done and Canceled tasks that the view shows do not count toward the limit.
+The limit works like a filter. The list shows the tasks in the order of the view's sort, until the next task does not fit without going over the limit. A steps limit counts each loop of a step as one step. When the first task alone is over the limit, the list is empty. Every task that matches the filter counts, also a Done or Canceled one. To leave those out, add a condition on the status to the filter.
 
 ```text
 Errands view, sorted by title: Buy milk 10 min, Call bank 5 min, Post letter 15 min, Return book 5 min
 
 limit 2 tasks      -> Buy milk, Call bank
 limit 20 minutes   -> Buy milk, Call bank; Post letter does not fit, so the list ends there
-limit 5 minutes    -> Buy milk
+limit 5 minutes    -> nothing; Buy milk does not fit, so the list is empty
 no limit           -> all four
-complete Buy milk with the limit of 2 tasks -> Call bank, Post letter
+
+complete Buy milk with the limit of 2 tasks:
+  filter without a status       -> Buy milk, Call bank
+  filter "status is not Done"   -> Call bank, Post letter
 ```
 
 In a run, the limit counts only the tasks that can run that day. blocks.md describes how a run reaches a limit.
