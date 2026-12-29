@@ -5,9 +5,9 @@ import { listStreamSessions } from '../session-store';
 import type { ClaudeSession } from '../stream-session.domain';
 import type { AnswerState, QuestionInList, StreamQuestion } from './hand-test.domain';
 import { writeAnswerMessage } from './hand-test-message.domain';
+import { hasQuestion } from './merge-question.domain';
 import { readStreamAnswer, type StreamAnswer } from './stream-answers';
 
-const ASKS_SOMETHING = /\?(?=[\s"')*]|$)/;
 const NOTHING: StreamWords = { question: undefined, answer: undefined };
 
 type StreamWords = Pick<QuestionInList, 'question' | 'answer'>;
@@ -71,7 +71,7 @@ function isAskingWhileWorking(
     hasEndedTurn &&
     newest !== undefined &&
     Date.parse(newest.writtenAt) > startedAt &&
-    ASKS_SOMETHING.test(newest.text)
+    hasQuestion(newest.text)
   );
 }
 
@@ -118,7 +118,7 @@ function chooseQuestion(
 ): StreamQuestion | undefined {
   const newest = messages.at(-1);
 
-  if (newest === undefined || (mayOnlyReport && !ASKS_SOMETHING.test(newest.text))) {
+  if (newest === undefined || (mayOnlyReport && !hasQuestion(newest.text))) {
     return undefined;
   }
 

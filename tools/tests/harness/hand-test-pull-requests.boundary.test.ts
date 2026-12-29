@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import { updateMergeReadiness } from '../../harness/hand-tests/merge-readiness-updates';
 import { checkStreams } from '../../harness/stream-check';
-import { makeGitHubPull, makeMergedGitHubPull } from '../_fixtures/harness/github';
+import {
+  makeGitHubPull,
+  makeMergedGitHubPull,
+  makePullReadinessAnswer,
+} from '../_fixtures/harness/github';
 import {
   markCase,
   publishText,
@@ -12,6 +17,7 @@ import {
   TWO_CASES,
 } from '../_fixtures/harness/hand-tests';
 import { answerGitHub, changeFakeSession, findFakeSession } from '../_fixtures/harness/harness';
+import { waitForDeveloper, writeByStream } from '../_fixtures/harness/transcripts';
 
 const SESSION = '#38 Scan folders';
 const PULL_URL = 'https://github.com/o/r/pull/801';
@@ -88,6 +94,29 @@ describe('the pull requests at the top of the hand test page', () => {
     expect(list).toMatchObject({
       pullRequests: [],
       tests: [{ progress: 'answered', chatAddress: `https://claude.ai/code/session_${id}` }],
+    });
+  });
+
+  it('lists the pull request in place of a question that only asks for its merge', async () => {
+    const { harness, address } = await startWithOpenPullRequest(PULL_URL);
+    const mergeQuestion = 'Can you approve and merge pull request #801?';
+    await waitForDeveloper(harness, [writeByStream('merge', mergeQuestion)]);
+    const whileReady = await readPageList(address);
+    answerGitHub(harness, { 'POST graphql': makePullReadinessAnswer('MERGEABLE', 'PENDING') });
+    await updateMergeReadiness(harness);
+    const whileChecking = await readPageList(address);
+    await waitForDeveloper(harness, [writeByStream('other', `${mergeQuestion} Which sound?`)]);
+
+    const withOtherQuestion = await readPageList(address);
+
+    expect(whileReady).toEqual({ pullRequests: [PULL_REQUEST], questions: [], tests: [] });
+    expect(whileChecking).toMatchObject({
+      pullRequests: [{ readiness: 'checking' }],
+      questions: [],
+    });
+    expect(withOtherQuestion).toMatchObject({
+      pullRequests: [],
+      questions: [{ question: { id: 'other' } }],
     });
   });
 
