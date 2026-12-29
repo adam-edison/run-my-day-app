@@ -5,6 +5,7 @@ import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 import { keptRunControls } from './_fixtures/kept-run';
 import { bottomEdge } from './_fixtures/layout';
+import { checkViewsInRoutine } from './_fixtures/routine-view-layout';
 import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
 import {
   expectColorOnlyUnderMovingPointer,
@@ -156,6 +157,9 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
     await page.getByRole('button', { name: /^Back to / }).click();
     await expect(page.getByRole('button', { name: 'Leave without them' })).toBeVisible();
   });
+
+  await page.getByRole('button', { name: 'Leave without them' }).click();
+  await checkViewsInRoutine(page, `Home ${longEnd}`.slice(0, 200).trim());
 
   await checkScreen(page, 'the bar of a run in overtime on the Tasks page', async () => {
     await startRoutine(page, morning);

@@ -46,10 +46,14 @@ export interface IncludedRoutine {
   routineId: string;
 }
 
+export interface IncludedView {
+  taskViewId: string;
+}
+
 export interface RoutineSetup {
   id: string;
   name: string;
-  contents: (CreatedTask | IncludedRoutine)[];
+  contents: (CreatedTask | IncludedRoutine | IncludedView)[];
 }
 
 export interface SavedTask {

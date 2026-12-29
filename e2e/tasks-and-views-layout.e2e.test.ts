@@ -19,6 +19,7 @@ import {
 import { createEmptyTaskView } from './_fixtures/task-views';
 import { completeTaskThroughApi, openAddWindow, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { checkViewDeletion, checkLimitOfOpenView } from './_fixtures/view-limit-layout';
 
 test('nothing on the Tasks page, in its views, or in their dialogs is cut off, overlaps, or lies under a bar', async ({
   page,
@@ -176,14 +177,6 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
   });
   await page.keyboard.press('Escape');
 
-  await checkScreen(page, 'the question before a view is deleted', async () => {
-    await openViews(page);
-    await viewMenu.click();
-    await page.getByRole('menuitem', { name: 'Delete' }).click();
-    await expect(page.getByRole('dialog', { name: 'Delete this view?' })).toBeVisible();
-  });
-  await page.getByRole('button', { name: 'Cancel' }).click();
-
   await checkScreen(page, 'a view in manual order', async () => {
     await chooseView(page, longView);
     await expect(page.getByLabel(`Move ${longTitle}`, { exact: true })).toBeAttached();
@@ -212,6 +205,8 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await expect(page.getByRole('button', { name: 'Reset' })).toBeVisible();
   });
 
+  await checkLimitOfOpenView(page);
+
   await checkScreen(page, 'the Sort sheet with Manual', () => openSorts(page));
   await closeSheet(page);
 
@@ -221,4 +216,6 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await page.getByRole('menuitem', { name: 'Manual', exact: true }).click();
     await expect(page.getByRole('dialog', { name: 'Use your last manual order?' })).toBeVisible();
   });
+
+  await checkViewDeletion(page, longView, [longView, `B ${longView}`.slice(0, 200)]);
 });

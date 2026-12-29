@@ -37,6 +37,21 @@ describe('a task view in a routine', () => {
     expect(screen.getByRole('link', { name: 'Housework, Task view, 25 min' })).toBeOnTheScreen();
   });
 
+  it('has no group of views, and no All tasks, in the picker of an account without views', async () => {
+    const shower = toTask('shower', 'Shower', [5]);
+    const morning = toRoutine('morning', 'Morning routine', []);
+    const { clients } = createRoutineClients([morning], [shower]);
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup();
+
+    await openAddPicker(user);
+
+    const matches = within(screen.getByLabelText('Matching tasks, routines, and views'));
+    const names = matches.getAllByRole('option').map(option => option.props.accessibilityLabel);
+    expect(names).toEqual(['Add Shower', 'Add Morning routine']);
+    expect(matches.queryByText('Task views')).toBeNull();
+  });
+
   it('gives a view with a limit of 1 task the length of its first task', async () => {
     const dust = toTask('dust', 'Dust', [10]);
     const vacuum = toTask('vacuum', 'Vacuum', [15]);

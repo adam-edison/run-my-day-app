@@ -44,12 +44,16 @@ export function toTask(title: string, estimateSeconds: number): Task {
   };
 }
 
-export function toRoutine(name: string, contents: (Task | Routine)[]): Routine {
-  const entries = contents.map(content =>
-    'title' in content
-      ? { id: crypto.randomUUID(), task: content }
-      : { id: crypto.randomUUID(), routine: content }
-  );
+export function toRoutine(name: string, contents: (Task | Routine | RoutineView)[]): Routine {
+  const entries = contents.map(content => {
+    const id = crypto.randomUUID();
+
+    if ('title' in content) {
+      return { id, task: content };
+    }
+
+    return 'filter' in content ? { id, view: content } : { id, routine: content };
+  });
   const createdAt = '2026-12-15T06:00:00.000Z';
   return { id: crypto.randomUUID(), createdAt, name, isArchived: false, lastRunAt: null, entries };
 }
