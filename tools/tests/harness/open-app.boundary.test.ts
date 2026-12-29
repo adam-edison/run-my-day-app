@@ -99,8 +99,8 @@ describe('opening the app of a stream', { timeout: TIMEOUT_MILLISECONDS }, () =>
         return [...(isCreation ? ['created'] : []), ...(isSignUp ? ['open'] : [])];
       });
       expect(results).toEqual([
-        'The app of #267 is open at http://localhost:3300/api/start-hand-test',
-        'The app of #267 is open at http://localhost:3300/api/start-hand-test',
+        'The app of #267 is open at https://mini.example.ts.net:4343/api/start-hand-test',
+        'The app of #267 is open at https://mini.example.ts.net:4343/api/start-hand-test',
       ]);
       expect(steps).toEqual(['created', 'open', 'created', 'open']);
     });
