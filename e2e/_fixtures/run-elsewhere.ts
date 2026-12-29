@@ -9,7 +9,7 @@ export async function checkRunElsewhere(phone: Page, laptop: Page): Promise<void
   const longName = `Morning ${'before the early train on weekdays '.repeat(8)}`
     .slice(0, 200)
     .trim();
-  const weekendId = await addRoutine(phone, 'Weekend', []);
+  await addRoutine(phone, 'Weekend', []);
   const hamstrings = await addTask(phone, { title: 'Hamstrings' });
   await addRoutine(phone, 'Stretch', [hamstrings]);
   await addRoutine(phone, longName, [hamstrings]);
@@ -23,7 +23,7 @@ export async function checkRunElsewhere(phone: Page, laptop: Page): Promise<void
 
   await checkScreen(laptop, 'the bar of the longest routine on another device', async () => {
     await startRoutine(phone, longName);
-    await laptop.goto('/tasks');
+    await laptop.goto('/routines');
     await expect(longBar).toBeVisible();
     await expect(runHere).toBeInViewport({ ratio: 1 });
     await expect.poll(() => isAbove(longBar, bottomBar)).toBe(true);
@@ -35,7 +35,7 @@ export async function checkRunElsewhere(phone: Page, laptop: Page): Promise<void
     laptop,
     'the bar above the tools of the routine editor, with an error',
     async () => {
-      await laptop.goto(`/routines/${weekendId}`);
+      await laptop.getByRole('link', { name: /^Weekend/ }).click();
       await laptop.getByRole('textbox', { name: 'Name' }).fill('');
       await expect(laptop.getByRole('alert')).toBeVisible();
       await expect(runHere).toBeInViewport({ ratio: 1 });
@@ -44,7 +44,7 @@ export async function checkRunElsewhere(phone: Page, laptop: Page): Promise<void
 
   await checkScreen(laptop, 'a short bar above the bar of the longest paused routine', async () => {
     await startRoutine(phone, 'Stretch');
-    await laptop.goto('/');
+    await laptop.goBack();
     await expect(shortBar).toBeInViewport({ ratio: 1 });
     await expect(longPausedBar).toBeInViewport({ ratio: 1 });
     await expect(runHere).toHaveCount(2);

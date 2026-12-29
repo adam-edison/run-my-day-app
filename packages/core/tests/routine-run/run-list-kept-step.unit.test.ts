@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toRoutineRunState } from '../../src/routine-run/routine-run';
 import { toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 import { waitingForDone } from '../_fixtures/routine-run/routine-run';
-import { openRunList, readRunList } from '../_fixtures/routine-run/run-list';
+import { openRunList, readRunList, toRunRequest } from '../_fixtures/routine-run/run-list';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -22,10 +22,10 @@ describe('the current step of a routine that waits behind another one', () => {
       Housework: [waitingForDone(toTask('Vacuum', 5 * 60))],
       Errands: [toTask('Buy stamps', 15 * 60)],
     });
-    actor.send({ type: 'runRequested', routineId: 'Housework', runId: 'housework-run' });
+    actor.send(toRunRequest('Housework', 'housework-run'));
     await vi.advanceTimersByTimeAsync(7 * MINUTE);
 
-    actor.send({ type: 'runRequested', routineId: 'Errands', runId: 'errands-run' });
+    actor.send(toRunRequest('Errands', 'errands-run'));
     await vi.advanceTimersByTimeAsync(10 * MINUTE);
     actor.send({ type: 'runResumed', runId: 'housework-run' });
     await vi.advanceTimersByTimeAsync(0);
@@ -42,12 +42,12 @@ describe('the current step of a routine that waits behind another one', () => {
       Housework: [toTask('Vacuum', 5 * 60), toTask('Mop', 5 * 60)],
       Errands: [toTask('Buy stamps', 15 * 60)],
     });
-    actor.send({ type: 'runRequested', routineId: 'Housework', runId: 'housework-run' });
+    actor.send(toRunRequest('Housework', 'housework-run'));
     await vi.advanceTimersByTimeAsync(0);
     actor.send({ type: 'stepSkipped' });
     actor.send({ type: 'extended', addedSeconds: 60 });
 
-    actor.send({ type: 'runRequested', routineId: 'Errands', runId: 'errands-run' });
+    actor.send(toRunRequest('Errands', 'errands-run'));
     await vi.advanceTimersByTimeAsync(10 * MINUTE);
     actor.send({ type: 'runResumed', runId: 'housework-run' });
     const state = toRoutineRunState(actor.getSnapshot());
@@ -63,9 +63,9 @@ describe('the current step of a routine that waits behind another one', () => {
       Housework: [toTask('Vacuum', 60 * 60)],
       Errands: [toTask('Buy stamps', 15 * 60)],
     });
-    actor.send({ type: 'runRequested', routineId: 'Housework', runId: 'housework-run' });
+    actor.send(toRunRequest('Housework', 'housework-run'));
     await vi.advanceTimersByTimeAsync(4 * MINUTE);
-    actor.send({ type: 'runRequested', routineId: 'Errands', runId: 'errands-run' });
+    actor.send(toRunRequest('Errands', 'errands-run'));
     await vi.advanceTimersByTimeAsync(10 * MINUTE);
     actor.send({ type: 'runResumed', runId: 'housework-run' });
     await vi.advanceTimersByTimeAsync(2 * MINUTE);
@@ -92,9 +92,9 @@ describe('the current step of a routine that waits behind another one', () => {
       Housework: [vacuum],
       Errands: [toTask('Buy stamps', 15 * 60)],
     });
-    actor.send({ type: 'runRequested', routineId: 'Housework', runId: 'housework-run' });
+    actor.send(toRunRequest('Housework', 'housework-run'));
     await vi.advanceTimersByTimeAsync(MINUTE);
-    actor.send({ type: 'runRequested', routineId: 'Errands', runId: 'errands-run' });
+    actor.send(toRunRequest('Errands', 'errands-run'));
     await vi.advanceTimersByTimeAsync(0);
 
     const stepId = vacuum.steps[0]?.id ?? '';

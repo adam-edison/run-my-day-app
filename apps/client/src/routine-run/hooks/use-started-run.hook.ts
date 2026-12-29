@@ -1,29 +1,32 @@
+import type { RunSource } from '@run-my-day/core/routine-run';
 import { router } from 'expo-router';
 import { useCallback } from 'react';
 
 import type { StartedRunPhase } from '../routine-run.domain';
+import { toRunPath } from '../run-paths';
 import { useRunningRoutine, useRunStart, useWaitingRuns } from './use-routine-run.hook';
 
-export function useStartedRoutine() {
+export function useStartedRun() {
   const { state, isGoing } = useRunningRoutine(false);
   const waitingRuns = useWaitingRuns();
   const startRun = useRunStart();
   const goingPhase: StartedRunPhase = state.phase === 'paused' ? 'paused' : 'running';
   const openRun = useCallback(
-    (routineId: string) => {
-      startRun(routineId);
-      router.push({ pathname: '/routines/[id]/run', params: { id: routineId } });
+    (source: RunSource) => {
+      const path = toRunPath(source);
+      startRun(source);
+      router.push(path);
     },
     [startRun]
   );
 
   return {
-    toRunPhase: (routineId: string): StartedRunPhase => {
-      if (isGoing && state.routineId === routineId) {
+    toRunPhase: (sourceId: string): StartedRunPhase => {
+      if (isGoing && state.source.id === sourceId) {
         return goingPhase;
       }
 
-      return waitingRuns.some(run => run.routineId === routineId) ? 'paused' : 'none';
+      return waitingRuns.some(run => run.source.id === sourceId) ? 'paused' : 'none';
     },
     openRun,
   };

@@ -13,8 +13,8 @@ export function toRestoredRuns(
   startActor: RunActorStart
 ): ListedRun[] {
   return toRunsInPauseOrder(savedRuns).map(savedRun => {
-    const { runId, routineId } = savedRun;
-    const input = { deviceTimeZone, runId, routineId, savedRun };
+    const { runId, source } = savedRun;
+    const input = { deviceTimeZone, runId, source, savedRun };
     const actor = startActor(input);
     return { actor, snapshot: actor.getSnapshot() };
   });

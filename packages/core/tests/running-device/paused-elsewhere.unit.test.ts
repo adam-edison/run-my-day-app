@@ -32,8 +32,8 @@ describe('a run that is paused on another device', () => {
     const { currentEndsAt } = toRoutineRunState(laptop.actor.getSnapshot());
 
     expect(beforeRunHere).toMatchObject([
-      { routineName: 'Stretch', isPaused: false },
-      { routineName: 'Morning', isPaused: true },
+      { name: 'Stretch', isPaused: false },
+      { name: 'Morning', isPaused: true },
     ]);
     expect(laptop.read()).toMatchObject({
       shown: 'Morning',
@@ -43,8 +43,8 @@ describe('a run that is paused on another device', () => {
     expect(currentEndsAt - Date.now()).toBe(25 * MINUTE);
     expect(phone.read().phase).toBe('idle');
     expect(phone.readRunsElsewhere()).toMatchObject([
-      { routineName: 'Morning', isPaused: false },
-      { routineName: 'Stretch', isPaused: true },
+      { name: 'Morning', isPaused: false },
+      { name: 'Stretch', isPaused: true },
     ]);
     expect(server.endedRunIds).toEqual([]);
   });
@@ -60,7 +60,7 @@ describe('a run that is paused on another device', () => {
     phone.start('Stretch');
     await vi.advanceTimersByTimeAsync(5 * MINUTE + SECOND);
 
-    expect(laptop.readRunsElsewhere()).toMatchObject([{ routineName: 'Morning', isPaused: true }]);
+    expect(laptop.readRunsElsewhere()).toMatchObject([{ name: 'Morning', isPaused: true }]);
     expect(phone.read()).toMatchObject({ shown: 'Morning', phase: 'paused' });
   });
 

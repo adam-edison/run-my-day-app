@@ -18,15 +18,15 @@ import { WaitingRunLine } from './WaitingRunLine.component';
 export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
   const styles = useStyles();
   const { state, waitingRuns, now, screenOn, send } = run;
-  useScreenTitle(state.routineName);
+  useScreenTitle(state.name);
   useScreenTitleNote({ text: `ends ${toRunEndText(state, now)}`, place: 'below' });
   useScreenHeaderActions({
-    start: <MinimizeButton onPress={onMinimize} />,
+    start: <MinimizeButton sourceType={state.source.type} onPress={onMinimize} />,
     end: (
       <>
         <KeepScreenOnButton screenOn={screenOn} />
         <RunMenu
-          key={state.routineId}
+          key={state.source.id}
           onPauseFor={lengthSeconds => send({ type: 'paused', lengthSeconds })}
           onSkipTask={() => send({ type: 'taskSkipped' })}
         />

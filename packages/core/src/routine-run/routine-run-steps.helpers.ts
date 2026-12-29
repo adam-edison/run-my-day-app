@@ -2,7 +2,7 @@ import type { RunLoop } from '../task/task-request.domain';
 import type { RoutineRunClock, RoutineRunContext, StepEnd } from './routine-run.domain';
 import type { RunStep, StepSave } from './saved-run.domain';
 import { toPauseEndsAt } from './run-pause.helpers';
-import type { RunEndRecord, RunStartRecord } from './run-record.domain';
+import type { RunEndRecord, RunFields, RunStartRecord } from './run-record.domain';
 import { toCurrentEndsAt, toRealSeconds } from './run-time.helpers';
 
 export function readNow(clock: RoutineRunClock): number {
@@ -54,25 +54,14 @@ export function toStoppedStepContents(context: RoutineRunContext, now: number) {
 }
 
 export function toRunStartRecord(context: RoutineRunContext): RunStartRecord {
-  const { runId, routineId, routineName, runStartedAt } = context;
-  return { runId, routineId, routineName, startedAt: runStartedAt };
+  return { ...toRunFields(context), startedAt: context.runStartedAt };
 }
 
 export function toRunEndRecord(context: RoutineRunContext): RunEndRecord {
-  const { runId, routineId, routineName, steps, currentIndex } = context;
-  const { stepRuns, pauseChanges, extensions } = context;
+  const { steps, currentIndex, stepRuns, pauseChanges, extensions } = context;
   const outcome = currentIndex < steps.length ? 'incomplete' : 'complete';
   const endedAt = new Date(context.currentStartedAt).toISOString();
-  return {
-    runId,
-    routineId,
-    routineName,
-    endedAt,
-    outcome,
-    stepRuns,
-    pauseChanges,
-    extensions,
-  };
+  return { ...toRunFields(context), endedAt, outcome, stepRuns, pauseChanges, extensions };
 }
 
 export function readFirstSave(context: RoutineRunContext): StepSave {
@@ -109,17 +98,31 @@ export function toStepRunContents(
   };
 }
 
-function toRunLoop(step: RunStep, { steps, currentIndex, skippedIndexes }: RoutineRunContext) {
+function toRunFields({ runId, source, name }: RoutineRunContext): RunFields {
+  if (source.type === 'routine') {
+    return { runId, routineId: source.id, routineName: name };
+  }
+
+  return source.type === 'task'
+    ? { runId, taskId: source.id }
+    : { runId, taskId: source.taskId, stepId: source.id };
+}
+
+function toRunLoop(
+  step: RunStep,
+  { source, steps, currentIndex, skippedIndexes }: RoutineRunContext
+) {
   const { entryKey, stepId, completionCount, loopCount, group } = step;
   const unfinished = steps.filter(
     (other, index) =>
       other.entryKey === entryKey && (index > currentIndex || skippedIndexes.includes(index))
   );
+  const isLastRound = group === null || group.roundNumber === group.roundCount;
   return {
     completionCount,
     roundCount: group?.roundCount ?? 1,
     loopCount,
-    isLastOfStep: unfinished.every(other => other.stepId !== stepId),
-    isLastOfTask: unfinished.length === 0,
+    isLastOfStep: isLastRound && unfinished.every(other => other.stepId !== stepId),
+    isLastOfTask: source.type !== 'step' && unfinished.length === 0,
   } satisfies RunLoop;
 }

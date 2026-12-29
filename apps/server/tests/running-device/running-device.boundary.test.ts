@@ -44,8 +44,8 @@ describe('the running device with PostgreSQL', () => {
 
     expect(body.runningDevice.deviceId).toBe(laptopId);
     expect(body.runningDevice.runs).toEqual([
-      expect.objectContaining({ routineName: 'Morning', pausedAt: at0712 }),
-      expect.objectContaining({ routineName: 'Errands', pausedAt: null }),
+      expect.objectContaining({ name: 'Morning', pausedAt: at0712 }),
+      expect.objectContaining({ name: 'Errands', pausedAt: null }),
     ]);
   });
 

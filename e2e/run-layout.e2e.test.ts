@@ -11,17 +11,16 @@ import {
   openRunSteps,
   startRoutine,
 } from './_fixtures/routine-run';
-import { checkRunElsewhere } from './_fixtures/run-elsewhere';
+import { checkRunsByHand } from './_fixtures/run-by-hand-layout';
 import { checkScreen } from './_fixtures/screen-fit';
 import { expect, test } from './_fixtures/test-with-server';
 import { openPauseLengthDialog } from './_fixtures/timed-pause';
 
-test('nothing on the screens of a running routine or in their dialogs is cut off, overlaps, or lies under a bar', async ({
+test('nothing on the screens of a running routine, step, or task or in their dialogs is cut off, overlaps, or lies under a bar', async ({
   page,
   context,
-  openOtherDevice,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(90_000);
   const longName = `Routine ${'before the early train on weekdays '.repeat(8)}`
     .slice(0, 200)
     .trim();
@@ -50,6 +49,7 @@ test('nothing on the screens of a running routine or in their dialogs is cut off
   await addRoutine(page, longName, [skipped, vitamins, workout]);
   const otherLongName = `Evening ${longName}`.slice(0, 200).trim();
   const read = await addTask(page, { title: 'Read' });
+  const stamps = await addTask(page, { title: 'Buy stamps' });
   await addRoutine(page, 'Bedtime', [read]);
   await addRoutine(page, otherLongName, [skipped]);
 
@@ -180,6 +180,5 @@ test('nothing on the screens of a running routine or in their dialogs is cut off
   });
 
   await context.setOffline(false);
-  const laptop = await openOtherDevice();
-  await checkRunElsewhere(page, laptop);
+  await checkRunsByHand(page, { shortTask: stamps, longTask: workout });
 });

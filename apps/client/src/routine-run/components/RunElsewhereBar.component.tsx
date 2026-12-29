@@ -6,14 +6,14 @@ import type { RunElsewhereBarProps } from '../routine-run.domain';
 
 export function RunElsewhereBar({ run, onRunHere }: RunElsewhereBarProps) {
   const styles = useStyles();
-  const { runId, routineName, isPaused } = run;
+  const { runId, name, isPaused } = run;
   const place = isPaused ? 'paused on another device' : 'on another device';
 
   return (
-    <View role="group" aria-label={`${routineName} ${place}`} style={styles.bar}>
+    <View role="group" aria-label={`${name} ${place}`} style={styles.bar}>
       <View style={styles.text}>
         <Text numberOfLines={1} style={styles.name}>
-          {routineName}
+          {name}
         </Text>
         <Text numberOfLines={1} style={styles.place}>
           {place}

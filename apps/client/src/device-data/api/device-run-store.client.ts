@@ -1,4 +1,4 @@
-import type { SavedRun } from '@run-my-day/core/routine-run';
+import { type SavedRun, type StoredRun, toRunWithSource } from '@run-my-day/core/routine-run';
 import {
   type DeviceRuns,
   type RunningDevice,
@@ -145,8 +145,9 @@ function readRun(transaction: DeviceTransaction, id: string): SavedRun {
     const text = sql<string>`substr(${deviceRun.run}, ${start}, ${LONGEST_PIECE})`;
     return transaction.select({ text }).from(deviceRun).where(isRun).get()?.text ?? '';
   });
-  const savedRun = pieces.join('');
-  return JSON.parse(savedRun) as SavedRun;
+  const text = pieces.join('');
+  const run = JSON.parse(text) as StoredRun;
+  return toRunWithSource(run);
 }
 
 function hasSameRuns(device: DeviceRuns, followed: DeviceRuns): boolean {

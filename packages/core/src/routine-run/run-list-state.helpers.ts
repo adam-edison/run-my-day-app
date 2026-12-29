@@ -5,8 +5,8 @@ import type { ListedRun, RunElsewhere, RunListSnapshot, RunListState } from './r
 import { toRunsInPauseOrder } from './saved-run.helpers';
 
 const noRunState: Omit<RoutineRunState, 'phase'> = {
-  routineId: '',
-  routineName: '',
+  source: { type: 'routine', id: '' },
+  name: '',
   steps: [],
   currentIndex: 0,
   skippedIndexes: [],
@@ -37,8 +37,8 @@ export function toRunListState(snapshot: RunListSnapshot): RunListState {
   const { context } = snapshot;
   const waiting = toWaitingRuns(context.runs);
   const waitingRuns = waiting.map(({ snapshot }) => {
-    const { runId, routineId, routineName } = snapshot.context;
-    return { runId, routineId, routineName };
+    const { runId, source, name } = snapshot.context;
+    return { runId, source, name };
   });
   const { phase } = toRoutineRunState(snapshot);
   const isStartLoading = phase === 'loading' && context.request?.type !== 'runHere';
@@ -66,9 +66,9 @@ export function isGoing({ snapshot }: ListedRun): boolean {
 
 function toRunsElsewhere(elsewhere: RunningDevice | null): RunElsewhere[] {
   const newestFirst = toRunsInPauseOrder(elsewhere?.runs ?? []).reverse();
-  return newestFirst.map(({ runId, routineName, pausedAt }) => ({
+  return newestFirst.map(({ runId, name, pausedAt }) => ({
     runId,
-    routineName,
+    name,
     isPaused: pausedAt !== null,
   }));
 }

@@ -38,12 +38,12 @@ describe('the running device on SQLite', () => {
   it('sends the end of a run before the save without that run', async () => {
     const { runs, outbox, runStore } = await openDeviceRun();
     const run = toSavedRun(morningRunId, 'Morning routine');
-    const { runId, routineId, routineName } = run;
+    const { runId, source, name: routineName } = run;
     await runs.saveRun(run);
 
     await runs.recordRunEnd({
       runId,
-      routineId,
+      routineId: source.id,
       routineName,
       endedAt: '2026-12-16T07:05:00.000Z',
       outcome: 'complete',
@@ -120,8 +120,10 @@ describe('the running device on SQLite', () => {
   it('keeps a run of an older app version, and counts its start as the moment this device took over', async () => {
     const database = createDeviceDatabase();
     const run = toSavedRun(morningRunId, 'Morning routine');
+    const { source, name, ...contents } = run;
+    const olderRun = { ...contents, routineId: source.id, routineName: name };
     await migrateDeviceDatabase(database, 14);
-    database.insert(deviceRun).values({ id: run.runId, run }).run();
+    database.insert(deviceRun).values({ id: run.runId, run: olderRun }).run();
 
     await migrateDeviceDatabase(database);
     const store = new DeviceRunStoreClient(database);

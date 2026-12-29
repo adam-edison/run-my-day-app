@@ -5,8 +5,8 @@ const routineId = '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d';
 export function toSavedRun(runId: string, routineName: string): SavedRun {
   return {
     runId,
-    routineId,
-    routineName,
+    source: { type: 'routine', id: routineId },
+    name: routineName,
     timeZone: 'America/New_York',
     steps: [
       {

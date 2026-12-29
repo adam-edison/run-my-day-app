@@ -60,7 +60,13 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
   async recordRunStart(request: RunStartRecord): Promise<void> {
     const { store } = await this.deviceLoader.whenOpen();
     const change = this.toDeviceChange({ type: 'recordRunStart', request });
-    store.saveRunStart(request, change);
+
+    if ('routineId' in request) {
+      store.saveRunStart(request, change);
+    } else {
+      store.queueChange(change);
+    }
+
     this.deviceLoader.queueChange();
   }
 

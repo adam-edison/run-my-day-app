@@ -44,6 +44,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
       isReadBeforeMove,
       isRequestElsewhere,
       hasRunsElsewhere: ({ context }) => hasRunsElsewhere(context),
+      isRoutineOpened: ({ event }) => event.type === 'runOpened' && event.source.type === 'routine',
       isFromStartingRun: ({ context, event }) =>
         event.type === `${SNAPSHOT_EVENT}${context.startingRun?.actor.id}`,
       isRunChanged: ({ context, event }) => {
@@ -119,9 +120,9 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
 
         enqueue.assign(({ event, spawn }) => {
           assertEvent(event, ['runRequested', 'runOpened', 'startConfirmed']);
-          const { runId, routineId } = event;
+          const { runId, source } = event;
           const { deviceTimeZone, runs } = context;
-          const input = { deviceTimeZone, runId, routineId, savedRun: null };
+          const input = { deviceTimeZone, runId, source, savedRun: null };
           const actor = spawn('routineRun', { id: runId, input, syncSnapshot: true });
           const started = { actor, snapshot: actor.getSnapshot() };
           return runs.some(isGoing)

@@ -7,12 +7,14 @@ import { StepGroupSettings } from './StepGroupSettings.component';
 import { StepSettings } from './StepSettings.component';
 
 export function StepEditor({
+  taskId,
   step,
   group,
   stepActions,
   nameError,
   isTaskOpen,
   statusAccess,
+  saveStatus,
   onBack,
 }: StepEditorProps) {
   const [isUngrouped, setIsUngrouped] = useState(false);
@@ -25,11 +27,13 @@ export function StepEditor({
     return (
       <View role="form" aria-label="Edit step">
         <StepSettings
+          taskId={taskId}
           step={step}
           stepActions={stepActions}
           nameError={nameError}
           canEdit={isTaskOpen && step.status !== 'done'}
           statusAccess={statusAccess}
+          saveStatus={saveStatus}
         />
       </View>
     );

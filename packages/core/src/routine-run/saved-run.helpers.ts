@@ -1,5 +1,5 @@
 import type { RoutineRunContext } from './routine-run.domain';
-import type { Downtime, SavedRun } from './saved-run.domain';
+import type { Downtime, SavedRun, StoredRun } from './saved-run.domain';
 import { toContextAfterPause, toPauseEndsAt } from './run-pause.helpers';
 
 export function toRunsInPauseOrder(runs: SavedRun[]): SavedRun[] {
@@ -13,8 +13,8 @@ export function toPauseOrder({ pausedAt }: Pick<SavedRun, 'pausedAt'>): number {
 export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRun {
   const {
     runId,
-    routineId,
-    routineName,
+    source,
+    name,
     timeZone,
     steps,
     currentIndex,
@@ -35,8 +35,8 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
   } = context;
   return {
     runId,
-    routineId,
-    routineName,
+    source,
+    name,
     timeZone,
     steps,
     currentIndex,
@@ -56,6 +56,15 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     saves,
     savedAt,
   };
+}
+
+export function toRunWithSource(run: StoredRun): SavedRun {
+  if ('source' in run) {
+    return run;
+  }
+
+  const { routineId, routineName, ...contents } = run;
+  return { ...contents, source: { type: 'routine', id: routineId }, name: routineName };
 }
 
 export function toRestoredContents(

@@ -36,8 +36,8 @@ describe('running device API', () => {
     const { runningDevice } = read.body.json;
     expect(runningDevice).toMatchObject({ deviceId: laptopId, takenAt: at0905 });
     expect(runningDevice.runs).toEqual([
-      expect.objectContaining({ routineName: 'Stretch', pausedAt: at0905 }),
-      expect.objectContaining({ routineName: 'Laundry', pausedAt: null }),
+      expect.objectContaining({ name: 'Stretch', pausedAt: at0905 }),
+      expect.objectContaining({ name: 'Laundry', pausedAt: null }),
     ]);
   });
 
@@ -58,7 +58,7 @@ describe('running device API', () => {
     const stretch = toSavedRun(stretchRunId, 'Stretch', '2026-12-16T09:00:00.000Z');
     const end = {
       runId: stretchRunId,
-      routineId: stretch.routineId,
+      routineId: stretch.source.id,
       routineName: 'Stretch',
       endedAt: '2026-12-16T09:10:00.000Z',
       outcome: 'complete',
@@ -72,6 +72,43 @@ describe('running device API', () => {
     await client.post('/rpc/runningDevice/save').send({ json: phone });
     const read = await client.post('/rpc/runningDevice/read').send({ json: {} });
 
+    expect(read.body.json).toEqual({ runningDevice: laptop });
+  });
+
+  it('drops the run of a step that has already ended', async () => {
+    const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
+    const taskId = '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f';
+    const stepId = '5d6e7f8a-9b0c-4d1e-8f2a-3b4c5d6e7f8a';
+    const stamps = {
+      ...toSavedRun(stretchRunId, 'Buy stamps', '2026-12-16T09:00:00.000Z'),
+      source: { type: 'step', id: stepId, taskId },
+    };
+    const stepRun = {
+      taskId,
+      stepId,
+      startedAt: '2026-12-16T09:00:00.000Z',
+      estimateSeconds: 1800,
+      realSeconds: 600,
+      outcome: 'done',
+    };
+    const end = {
+      runId: stretchRunId,
+      taskId,
+      stepId,
+      endedAt: '2026-12-16T09:10:00.000Z',
+      outcome: 'complete',
+      doneStepCount: 1,
+      stepRuns: [stepRun],
+    };
+    const laptop = { deviceId: laptopId, takenAt: at0905, savedAt: at0920, runs: [] };
+    const phone = { deviceId: phoneId, takenAt: at0900, savedAt: at0920, runs: [stamps] };
+
+    const recorded = await client.post('/rpc/activityLog/recordRunEnd').send({ json: end });
+    await client.post('/rpc/runningDevice/save').send({ json: laptop });
+    const saved = await client.post('/rpc/runningDevice/save').send({ json: phone });
+    const read = await client.post('/rpc/runningDevice/read').send({ json: {} });
+
+    expect([recorded.status, saved.status]).toEqual([200, 200]);
     expect(read.body.json).toEqual({ runningDevice: laptop });
   });
 

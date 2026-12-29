@@ -15,12 +15,13 @@ import type {
   RunLogApiInterface,
   RunStartRecord,
 } from './run-record.domain';
+import type { RunContentResult, RunSource } from './run-source.domain';
 
 export function createRoutineRunRequests(apis: RoutineRunApis) {
   return {
-    loadRoutine: fromCallback<RoutineRunEvent, string>(({ input, sendBack }) => {
+    loadContent: fromCallback<RoutineRunEvent, RunSource>(({ input, sendBack }) => {
       const controller = new AbortController();
-      const answer = attemptRoutineLoad(apis, input, controller.signal);
+      const answer = attemptContentLoad(apis, input, controller.signal);
       void answer.then(sendBack);
 
       return () => controller.abort();
@@ -90,24 +91,55 @@ async function attemptRecord(record: () => Promise<void>): Promise<void> {
   }
 }
 
-async function attemptRoutineLoad(
-  { routineApi, dayAndTimeApi }: RoutineRunApis,
-  id: string,
+async function attemptContentLoad(
+  apis: RoutineRunApis,
+  source: RunSource,
   signal: AbortSignal
 ): Promise<RoutineRunEvent> {
   try {
-    const loading = routineApi.getRoutine({ id }, signal);
-    const history = dayAndTimeApi.listDayAndTimeHistory(signal);
+    const loading = loadContent(apis, source, signal);
+    const history = apis.dayAndTimeApi.listDayAndTimeHistory(signal);
     const [result, dayAndTimeHistory] = await Promise.all([loading, history]);
 
     if (result.type === 'loaded') {
-      return { type: 'loaded', routine: result.routine, dayAndTimeHistory };
+      return { type: 'loaded', content: result.content, dayAndTimeHistory };
     }
 
     return result.rejection === 'notFound' ? { type: 'loadRefused' } : { type: 'loadFailed' };
   } catch {
     return { type: 'loadFailed' };
   }
+}
+
+async function loadContent(
+  { routineApi, taskApi }: RoutineRunApis,
+  source: RunSource,
+  signal: AbortSignal
+): Promise<RunContentResult> {
+  if (source.type === 'routine') {
+    const result = await routineApi.getRoutine({ id: source.id }, signal);
+    return result.type === 'loaded'
+      ? { type: 'loaded', content: { type: 'routine', routine: result.routine } }
+      : result;
+  }
+
+  const taskId = source.type === 'task' ? source.id : source.taskId;
+  const result = await taskApi.getTask({ id: taskId }, signal);
+
+  if (result.type === 'rejected') {
+    return result;
+  }
+
+  const { task } = result;
+
+  if (source.type === 'task') {
+    return { type: 'loaded', content: { type: 'task', task } };
+  }
+
+  const step = task.steps.find(({ id }) => id === source.id);
+  return step === undefined
+    ? { type: 'rejected', rejection: 'notFound' }
+    : { type: 'loaded', content: { type: 'step', task, step } };
 }
 
 async function attemptStepSave(

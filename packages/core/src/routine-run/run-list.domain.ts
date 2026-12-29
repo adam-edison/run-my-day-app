@@ -1,9 +1,15 @@
 import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
-import type { RoutineRunInput, RoutineRunSnapshot, RunCommand } from './routine-run.domain';
+import type {
+  RoutineRunInput,
+  RoutineRunSnapshot,
+  RunCommand,
+  RunEnding,
+} from './routine-run.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type { createRunListMachine } from './run-list.machine';
 import type { DeviceRuns, RunningDevice } from '../running-device/running-device.domain';
+import type { RunSource } from './run-source.domain';
 
 export const emptyRunList = {
   runs: [],
@@ -35,23 +41,22 @@ export type RunActorStart = (input: RoutineRunInput) => ListedRun['actor'];
 export type RunMessage =
   | {
       type: 'runEnded';
-      routineName: string;
-      outcome: 'complete' | 'stopped';
+      name: string;
+      outcome: RunEnding;
       waitingName: string;
     }
-  | { type: 'nothingPlays'; routineName: string }
-  | { type: 'notFound' }
-  | { type: 'loadFailed' };
+  | { type: 'nothingPlays'; sourceType: RunSource['type']; name: string }
+  | { type: 'notFound' | 'loadFailed'; sourceType: RunSource['type'] };
 
 export interface WaitingRun {
   runId: string;
-  routineId: string;
-  routineName: string;
+  source: RunSource;
+  name: string;
 }
 
 export interface RunElsewhere {
   runId: string;
-  routineName: string;
+  name: string;
   isPaused: boolean;
 }
 
@@ -64,7 +69,7 @@ export interface RunListState {
 
 interface RunStartRequest {
   type: 'runRequested' | 'runOpened';
-  routineId: string;
+  source: RunSource;
   runId: string;
 }
 
@@ -88,7 +93,7 @@ export type RunListEvent =
   | { type: 'closed' }
   | RunRequest
   | { type: 'runResumed'; runId: string }
-  | { type: 'startConfirmed'; routineId: string; runId: string }
+  | { type: 'startConfirmed'; source: RunSource; runId: string }
   | ({ type: 'runsRead' } & DeviceRuns)
   | { type: 'messageClosed' }
   | { type: `xstate.snapshot.${string}`; snapshot: RoutineRunSnapshot }

@@ -29,7 +29,7 @@ export function toMorningRun(tasks: Task[], secondsAgo: number): SavedRun {
   );
   const runStartedAt = new Date(startedAt).toISOString();
   const times = { currentStartedAt: startedAt, runStartedAt, savedAt: now };
-  return { ...run, routineId: morningId, steps, ...times };
+  return { ...run, source: { type: 'routine', id: morningId }, steps, ...times };
 }
 
 export function runOnLaptop(server: DeviceServerFake, runs: SavedRun[]): void {

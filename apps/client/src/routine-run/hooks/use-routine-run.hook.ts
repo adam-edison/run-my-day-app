@@ -1,6 +1,7 @@
 import {
   type RunListActor,
   type RunListEvent,
+  type RunSource,
   toRoutineRunState,
   toRunListState,
   type WaitingRun,
@@ -37,25 +38,26 @@ export function useRunPage(): RunPage {
   return page;
 }
 
-export function useRunStart(): (routineId: string) => void {
+export function useRunStart(): (source: RunSource) => void {
   const actor = useRoutineRunActorRef();
   const { ids } = useAppClients();
   return useCallback(
-    (routineId: string) => actor.send({ type: 'runRequested', routineId, runId: ids.createId() }),
+    (source: RunSource) => actor.send({ type: 'runRequested', source, runId: ids.createId() }),
     [actor, ids]
   );
 }
 
-export function useRunRequest(id: string, { state, send }: RunPage): void {
+export function useRunRequest(source: RunSource, { state, send }: RunPage): void {
   const { ids } = useAppClients();
+  const [requested] = useState(source);
   const isOver = state.phase === 'complete' || state.phase === 'stopped';
-  const [showsItsEnd] = useState(isOver && state.routineId === id);
+  const [showsItsEnd] = useState(isOver && state.source.id === source.id);
 
   useEffect(() => {
     if (!showsItsEnd) {
-      send({ type: 'runOpened', routineId: id, runId: ids.createId() });
+      send({ type: 'runOpened', source: requested, runId: ids.createId() });
     }
-  }, [send, id, ids, showsItsEnd]);
+  }, [send, requested, ids, showsItsEnd]);
 }
 
 export function useRunningRoutine(isShown: boolean) {

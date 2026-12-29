@@ -88,7 +88,7 @@ export async function pauseMoreRuns(page: Page, routineNames: string[]): Promise
   const added = routineNames.map((routineName, index) => ({
     ...run!,
     runId: randomUUID(),
-    routineName,
+    name: routineName,
     pausedAt: now + index,
   }));
   const data = { ...runningDevice, savedAt: now, runs: [...runningDevice.runs, ...added] };

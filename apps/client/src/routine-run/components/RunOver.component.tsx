@@ -10,20 +10,23 @@ import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, iconStrokeWidth, spacing } from '../../theme/theme.domain';
 import { useRunPage } from '../hooks/use-routine-run.hook';
+import { useRunLeave } from '../hooks/use-run-leave.hook';
 import type { RunOverProps } from '../routine-run.domain';
 import { RunNotice } from './RunNotice.component';
 
-export function RunOver({ page, onLeave }: RunOverProps) {
+export function RunOver({ page }: RunOverProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const { state, send } = useRunPage();
-  const { title, message, hint, icon: Icon } = page;
+  const { source, title, message, hint, icon: Icon } = page;
+  const isRoutine = source.type === 'routine';
+  const leaveRun = useRunLeave(source);
   useScreenTitle(title);
-  useScreenTitleNote({ text: 'Plan › Routines', place: 'above' });
+  useScreenTitleNote({ text: isRoutine ? 'Plan › Routines' : 'Plan › Tasks', place: 'above' });
 
   return (
     <View>
-      <BackButton onBack={onLeave} />
+      <BackButton onBack={leaveRun} />
       <RunNotice notes={state.notes} onClose={() => send({ type: 'noteClosed' })} />
       <View style={styles.contents}>
         {Icon !== undefined && (
@@ -34,7 +37,11 @@ export function RunOver({ page, onLeave }: RunOverProps) {
         </ThemedText>
         {hint !== undefined && <ThemedText variant="muted">{hint}</ThemedText>}
         <View style={styles.button}>
-          <Button title="Back to routines" variant="primary" onPress={onLeave} />
+          <Button
+            title={isRoutine ? 'Back to routines' : 'Back to the task'}
+            variant="primary"
+            onPress={leaveRun}
+          />
         </View>
       </View>
     </View>

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { toRoutineRunState } from '../../src/routine-run/routine-run';
+import { toRoutineRunState, toRunWithSource } from '../../src/routine-run/routine-run';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 import { toRunLines, toSavedByOlderApp } from '../_fixtures/routine-run/logged-run';
 import { reopenKeptRun, startKeptRunOf, toRunStore } from '../_fixtures/routine-run/routine-run';
@@ -55,7 +55,10 @@ describe('the run of a routine inside a routine, across a reload', () => {
     actor.send({ type: 'pageHidden' });
     actor.stop();
     const { runs: savedRuns } = await runStore.readRuns();
-    const olderRuns = { runs: savedRuns.map(toSavedByOlderApp), elsewhere: null };
+    const olderRuns = {
+      runs: savedRuns.map(run => toRunWithSource(toSavedByOlderApp(run))),
+      elsewhere: null,
+    };
     runStore.readRuns.mockResolvedValue(olderRuns);
     runStore.readNewestRuns.mockResolvedValue(olderRuns);
 

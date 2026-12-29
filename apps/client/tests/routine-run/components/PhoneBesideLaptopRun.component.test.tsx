@@ -190,9 +190,7 @@ describe('the phone while it runs a routine', () => {
     server.accept('saveRunningDevice');
     await passSeconds(60);
 
-    expect(server.runningDeviceApi.stored?.runs).toMatchObject([
-      { routineName: 'Morning routine' },
-    ]);
+    expect(server.runningDeviceApi.stored?.runs).toMatchObject([{ name: 'Morning routine' }]);
   });
 
   it('lets its screen turn off when the laptop takes the run over', async () => {

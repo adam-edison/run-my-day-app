@@ -4,10 +4,12 @@ import { markStepDoneRequestSchema } from '../task/task-request.domain';
 import {
   innerRunRecordSchema,
   pauseChangeSchema,
-  runStartRecordSchema,
+  type RoutineRunFields,
+  routineRunFieldsSchema,
   stepExtensionSchema,
   stepRunRecordSchema,
 } from './run-record.domain';
+import { runSourceSchema } from './run-source.domain';
 
 const countSchema = z.int().nonnegative();
 
@@ -46,7 +48,7 @@ const runStepSchema = z.strictObject({
 });
 
 const innerRunSchema = z.strictObject({
-  run: runStartRecordSchema.omit({ startedAt: true }),
+  run: routineRunFieldsSchema,
   earlierStepRunCount: countSchema,
 });
 
@@ -59,8 +61,8 @@ const stepSaveSchema = z.strictObject({
 
 export const savedRunSchema = z.strictObject({
   runId: z.uuid(),
-  routineId: z.uuid(),
-  routineName: z.string(),
+  source: runSourceSchema,
+  name: z.string(),
   timeZone: z.string(),
   steps: z.array(runStepSchema),
   currentIndex: countSchema,
@@ -94,3 +96,7 @@ export type Downtime = z.infer<typeof downtimeSchema>;
 export type StepSave = z.infer<typeof stepSaveSchema>;
 
 export type SavedRun = z.infer<typeof savedRunSchema>;
+
+type RunSavedWithoutSource = Omit<SavedRun, 'source' | 'name'> & RoutineRunFields;
+
+export type StoredRun = SavedRun | RunSavedWithoutSource;

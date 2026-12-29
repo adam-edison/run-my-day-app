@@ -11,12 +11,21 @@ import type { api } from '../api/api.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
 
+export const runEventTypes: ActivityEvent['eventType'][] = [
+  'runStarted',
+  'runEnded',
+  'run',
+  'paused',
+  'resumed',
+  'extended',
+];
+
 export interface ActivityLogRepositoryInterface {
   addEvents(events: NewActivityEvent[], userId: string): Promise<string[]>;
   addEventWithId(event: NewActivityEvent, id: string, userId: string): Promise<string[]>;
   findEvents(userId: string): Promise<ActivityEvent[]>;
   findSavedEventIds(ids: string[], userId: string): Promise<string[]>;
-  findLatestEvents(itemId: string, userId: string): Promise<ActivityEvent[]>;
+  findLatestChanges(itemId: string, userId: string): Promise<ActivityEvent[]>;
   findItemEvents(itemIds: string[], userId: string): Promise<ActivityEvent[]>;
   findLatestRunStarts(userId: string): Promise<RoutineRunStart[]>;
   replaceEvent(event: ActivityEvent, userId: string): Promise<void>;

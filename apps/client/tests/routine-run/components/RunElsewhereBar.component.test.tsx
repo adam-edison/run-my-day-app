@@ -53,7 +53,7 @@ describe('a routine that runs on the laptop', () => {
 
     expect(server.runningDeviceApi.stored?.deviceId).not.toBe(laptopId);
     expect(server.runningDeviceApi.stored?.runs).toMatchObject([
-      { routineName: 'Morning routine', pausedAt: null },
+      { name: 'Morning routine', pausedAt: null },
     ]);
   });
 
@@ -68,13 +68,13 @@ describe('a routine that runs on the laptop', () => {
     const laundry = {
       ...run,
       runId: '1a2b3c4d-0000-4000-8000-000000000001',
-      routineName: 'Laundry',
+      name: 'Laundry',
       pausedAt: Date.now() - 60_000,
     };
     const errands = {
       ...run,
       runId: '1a2b3c4d-0000-4000-8000-000000000002',
-      routineName: 'Errands',
+      name: 'Errands',
       pausedAt: Date.now() - 30_000,
     };
     runOnLaptop(server, [laundry, errands, run]);

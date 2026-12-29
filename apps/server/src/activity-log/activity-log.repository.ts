@@ -5,12 +5,13 @@ import {
   newActivityEventSchema,
 } from '@run-my-day/core/activity-log';
 import type { RoutineRunStart } from '@run-my-day/core/routine';
-import { and, desc, eq, inArray, max } from 'drizzle-orm';
+import { and, desc, eq, inArray, max, notInArray } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
-import type {
-  ActivityLogRepositoryInput,
-  ActivityLogRepositoryInterface,
+import {
+  type ActivityLogRepositoryInput,
+  type ActivityLogRepositoryInterface,
+  runEventTypes,
 } from './activity-log.domain';
 import { activityLog } from './activity-log.schema';
 
@@ -60,10 +61,11 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
     return added.map(({ id: addedId }) => addedId);
   }
 
-  async findLatestEvents(itemId: string, userId: string): Promise<ActivityEvent[]> {
+  async findLatestChanges(itemId: string, userId: string): Promise<ActivityEvent[]> {
     const matchesItem = eq(activityLog.itemId, itemId);
     const ownedByUser = eq(activityLog.userId, userId);
-    const ownedItem = and(matchesItem, ownedByUser);
+    const isNoRunEvent = notInArray(activityLog.eventType, runEventTypes);
+    const ownedItem = and(matchesItem, ownedByUser, isNoRunEvent);
     const latestFirst = [desc(activityLog.occurredAt), desc(activityLog.sequence)];
     const rows = await this.transaction
       .select(eventColumns)
@@ -88,8 +90,9 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
 
   async findLatestRunStarts(userId: string): Promise<RoutineRunStart[]> {
     const isRunStart = eq(activityLog.eventType, 'runStarted');
+    const isRoutine = eq(activityLog.itemType, 'routine');
     const ownedByUser = eq(activityLog.userId, userId);
-    const ownedRunStarts = and(isRunStart, ownedByUser);
+    const ownedRunStarts = and(isRunStart, isRoutine, ownedByUser);
     const rows = await this.transaction
       .select({ routineId: activityLog.itemId, startedAt: max(activityLog.occurredAt) })
       .from(activityLog)
