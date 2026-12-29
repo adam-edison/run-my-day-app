@@ -51,6 +51,7 @@
     "./list-query": "./src/list-query/list-query.ts",
     "./music-library": "./src/music-library/music-library.ts",
     "./music-library-screen": "./src/music-library-screen/music-library-screen.ts",
+    "./music-player": "./src/music-player/music-player.ts",
     "./task-view-picker": "./src/task-view-picker/task-view-picker.ts",
     "./task-view-builder": "./src/task-view-builder/task-view-builder.ts",
     "./theme": "./src/theme/theme.ts",

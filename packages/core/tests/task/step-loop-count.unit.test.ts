@@ -40,12 +40,20 @@ describe('loop counts on save', () => {
         waitForDone: false,
         groupId: null,
       },
-      { title: 'Rest', estimateSeconds: 30, loopCount: 1, waitForDone: false, groupId: null },
+      {
+        title: 'Rest',
+        estimateSeconds: 30,
+        loopCount: 1,
+        waitForDone: false,
+        runsInBackground: false,
+        groupId: null,
+      },
       {
         title: '10 push-ups',
         estimateSeconds: 120,
         loopCount: 2,
         waitForDone: false,
+        runsInBackground: false,
         groupId: null,
       },
     ]);

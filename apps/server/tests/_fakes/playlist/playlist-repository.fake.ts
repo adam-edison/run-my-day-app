@@ -13,10 +13,11 @@ export class PlaylistRepositoryFake implements PlaylistRepositoryInterface {
 
   async createPlaylist({ name, operationId, userId }: NewPlaylist): Promise<Playlist> {
     const createdAt = new Date().toISOString();
-    const playlist = { id: operationId ?? randomUUID(), createdAt, name, isArchived: false };
+    const id = operationId ?? randomUUID();
+    const values = { id, createdAt, name, isArchived: false, order: 'inOrder' as const };
     const playlists = this.playlistsByUser.get(userId) ?? [];
-    this.playlistsByUser.set(userId, [...playlists, { ...playlist, entries: [] }]);
-    return { ...playlist, entries: [] };
+    this.playlistsByUser.set(userId, [...playlists, { ...values, entries: [] }]);
+    return { ...values, entries: [] };
   }
 
   async findPlaylists(userId: string): Promise<Playlist[]> {

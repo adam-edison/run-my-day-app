@@ -71,6 +71,6 @@ When the developer has no more findings, check that the pull request can merge b
 node_modules/.bin/tsx tools/github/run-github.script.ts pulls can-merge <pull request>
 ```
 
-When it conflicts with main, run the script from section 1 again. Until the merge, the harness wakes this chat when a newer main conflicts with the branch. When it says that a check or a review is missing, see that every check passed with `checks list <pull request>`, and then ask for the merge. The rules of `main` ask for an approving review, and only the developer decides about that.
+When it conflicts with main, run the script from section 1 again. When it says that a check or a review is missing, wait for the checks with `checks wait <pull request> --minutes 25`, and ask for the merge only when every check passed. Until the merge, the harness wakes this chat when a check fails, or when a newer main conflicts with the branch. The hand test page shows the pull request under "Waiting for your approval" only while every check passed and nothing conflicts. The rules of `main` ask for an approving review, and only the developer decides about that.
 
 The developer reviews and merges the pull request. Never merge a pull request. After the merge, follow the "Finish the ticket" section of the `next-ticket` skill.

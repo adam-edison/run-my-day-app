@@ -2,6 +2,7 @@ interface StepSetup {
   title: string;
   estimateSeconds: number;
   waitForDone?: boolean;
+  runsInBackground?: boolean;
   loopCount?: number;
   groupId?: string;
 }

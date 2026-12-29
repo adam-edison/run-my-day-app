@@ -1,6 +1,13 @@
 import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
-import type { RoutineRunSnapshot, RunCommand, RunEnding, SavedRun } from './routine-run.domain';
+import type { BackgroundTask } from './background-task.domain';
+import type {
+  RoutineRunPhase,
+  RoutineRunSnapshot,
+  RunCommand,
+  RunEnding,
+  SavedRun,
+} from './routine-run.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type { createRunListMachine } from './run-list.machine';
 import type { RunSource } from './run-source.domain';
@@ -26,6 +33,12 @@ export interface WaitingRun {
   name: string;
 }
 
+export interface GoingRun {
+  runId: string;
+  sourceId: string;
+  phase: RoutineRunPhase;
+}
+
 export interface RunListState {
   waitingRuns: WaitingRun[];
   message: RunMessage | null;
@@ -46,6 +59,7 @@ export interface RunListContext extends RunListInput {
   startingRun: ListedRun | null;
   request: RunRequest | null;
   message: RunMessage | null;
+  background: BackgroundTask[];
 }
 
 export type RunListEvent =
@@ -53,7 +67,10 @@ export type RunListEvent =
   | { type: 'closed' }
   | RunRequest
   | { type: 'runResumed'; runId: string }
-  | { type: 'runsRead'; runs: SavedRun[] }
+  | { type: 'runsRead'; runs: SavedRun[]; background: BackgroundTask[] }
+  | { type: 'tasksLeft'; tasks: BackgroundTask[] }
+  | { type: 'backgroundTimeUp' }
+  | { type: 'backgroundExtended'; id: string; addedSeconds: number }
   | { type: 'messageClosed' }
   | { type: `xstate.snapshot.${string}`; snapshot: RoutineRunSnapshot }
   | RunCommand;

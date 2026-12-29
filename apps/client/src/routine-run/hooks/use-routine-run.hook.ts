@@ -1,10 +1,13 @@
 import {
+  type GoingRun,
+  isGoingPhase,
+  listGoingRuns,
   type RunListActor,
   type RunListEvent,
   type RunSource,
+  toBackgroundSteps,
   toRoutineRunState,
   toRunListState,
-  type WaitingRun,
 } from '@run-my-day/core/routine-run';
 import { useSelector } from '@xstate/react';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
@@ -22,7 +25,7 @@ export function useRunPages(): RunPage {
   const send = useCallback((event: RunListEvent) => actor.send(event), [actor]);
   const { waitingRuns } = useRunList(actor);
   useRefusedRunSteps(send);
-  const isGoing = state.phase === 'running' || state.phase === 'paused';
+  const isGoing = isGoingPhase(state.phase);
   const now = useRunTicker(isGoing);
   const screenOn = useKeptScreenOn(isGoing);
   return { state, waitingRuns, now, screenOn, isGoing, send };
@@ -63,15 +66,28 @@ export function useRunRequest(source: RunSource, { state, send }: RunPage): void
 export function useRunningRoutine(isShown: boolean) {
   const actor = useRoutineRunActorRef();
   const state = useRunningRoutineState(actor);
-  const isGoing = state.phase === 'running' || state.phase === 'paused';
+  const isGoing = isGoingPhase(state.phase);
   const now = useRunTicker(isShown && isGoing);
   return { state, now, isGoing };
 }
 
-export function useWaitingRuns(): WaitingRun[] {
+export function useBackgroundSteps() {
   const actor = useRoutineRunActorRef();
-  const { waitingRuns } = useRunList(actor);
-  return waitingRuns;
+  const state = useRunningRoutineState(actor);
+  const steps = toBackgroundSteps(state);
+  const now = useRunTicker(steps.length > 0);
+  const onExtend = useCallback(
+    (id: string, addedSeconds: number) =>
+      actor.send({ type: 'backgroundExtended', id, addedSeconds }),
+    [actor]
+  );
+  return { steps, now, onExtend };
+}
+
+export function useGoingRuns(): GoingRun[] {
+  const actor = useRoutineRunActorRef();
+  const snapshot = useSelector(actor, current => current);
+  return useMemo(() => listGoingRuns(snapshot), [snapshot]);
 }
 
 export function useRunMessage() {

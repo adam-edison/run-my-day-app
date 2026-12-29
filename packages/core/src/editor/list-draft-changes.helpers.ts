@@ -60,7 +60,7 @@ export function rebaseListDrafts<Entry extends KeyedDraft>(
   drafts: EditorDrafts<ListDraft<Entry>>,
   saved: ListDraft<Entry>
 ): EditorDrafts<ListDraft<Entry>> {
-  const latest = keepTypedName(saved, drafts.savedDraft);
+  const latest = withTypedName(saved, drafts.savedDraft);
   return rebaseDrafts(drafts, latest, mergeListDrafts);
 }
 
@@ -81,19 +81,19 @@ export function toListSaveRequest<Entry extends KeyedDraft, EntryRequest>(
   };
 }
 
+export function withTypedName<Draft extends { name: string }>(
+  saved: Draft,
+  typed: Pick<Draft, 'name'>
+): Draft {
+  return saved.name === typed.name.trim() ? { ...saved, name: typed.name } : saved;
+}
+
 function hasEntryChange<Entry extends KeyedDraft>({
   added,
   deletedKeys,
   order,
 }: ListDraftChange<Entry>): boolean {
   return added.length + deletedKeys.length > 0 || order !== undefined;
-}
-
-function keepTypedName<Entry extends KeyedDraft>(
-  saved: ListDraft<Entry>,
-  typed: ListDraft<Entry>
-): ListDraft<Entry> {
-  return saved.name === typed.name.trim() ? { ...saved, name: typed.name } : saved;
 }
 
 function toIdentified<Entry extends KeyedDraft>(entry: Entry) {
