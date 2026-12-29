@@ -32,6 +32,8 @@ jobs:
         run: npm run format:check
       - name: Check the lint rules
         run: npm run lint:check
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
       - name: Check the types
         run: npm run typecheck
       - name: Check for unused code
