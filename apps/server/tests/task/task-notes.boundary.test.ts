@@ -21,6 +21,8 @@ describe('task notes with PostgreSQL', () => {
           title: 'Fix sink',
           status: 'ready',
           priority: 'none',
+          categoryId: null,
+          tagIds: [],
           groups: [],
           steps: [
             {

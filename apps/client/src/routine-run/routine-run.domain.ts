@@ -1,14 +1,15 @@
 import type {
+  BackgroundStep,
   RoutineRunState,
   RunBarTime,
   RunListEvent,
   RunOutlineLine,
+  RunSource,
   RunStep,
   SaveNote,
   WaitingRun,
 } from '@run-my-day/core/routine-run';
-
-import type { Href } from 'expo-router';
+import type { SaveStatus } from '@run-my-day/core/task-editor';
 import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
@@ -29,14 +30,35 @@ export interface RunPage {
   send: (event: RunListEvent) => void;
 }
 
-export interface RoutineRunScreenProps {
-  id: string;
-  onLeave: () => void;
+export interface RunSourceProps {
+  source: RunSource;
+}
+
+export interface RunStartInput extends RunSourceProps {
+  canStart: boolean;
+  saveStatus: SaveStatus;
+  isSettled: boolean;
+}
+
+export interface RunTitleButtonProps {
+  action: 'restore' | 'start' | 'open' | 'resume';
+  isBusy: boolean;
+  canPress: boolean;
+  onPress: () => void;
+}
+
+export interface MinimizeButtonProps {
+  sourceType: RunSource['type'];
+  onPress: () => void;
+}
+
+export interface RoutineRunScreenProps extends RunSourceProps {
   onMinimize: () => void;
   onOpenSteps: () => void;
 }
 
 export interface RunStartProps {
+  sourceType: RunSource['type'];
   phase: RoutineRunState['phase'];
   onRetry: () => void;
   onMinimize: () => void;
@@ -46,11 +68,6 @@ export interface CurrentRunProps {
   run: RunPage;
   onMinimize: () => void;
   onOpenSteps: () => void;
-}
-
-export interface RunStepsScreenProps {
-  runPath: Href;
-  onLeave: () => void;
 }
 
 export interface RunLinkProps {
@@ -76,14 +93,15 @@ export interface RunMenuProps {
 }
 
 export interface StopRunDialogProps {
-  routineName: string;
+  name: string;
   isOpen: boolean;
   onStop: () => void;
   onClose: () => void;
 }
 
 export interface AddTimeButtonProps {
-  currentIndex: number;
+  currentIndex?: number;
+  stepTitle?: string;
   onExtend: (addedSeconds: number) => void;
 }
 
@@ -103,6 +121,40 @@ export interface RunLengthEntryProps {
 
 export interface RunStepNameProps {
   step: RunStep;
+}
+
+export type RunStepHeadingProps = PropsWithChildren<{
+  title: string;
+  reason: string | null;
+}>;
+
+export interface RunWaitPanelProps {
+  step: BackgroundStep;
+  now: number;
+  onExtend: (addedSeconds: number) => void;
+}
+
+type ExtendBackgroundStep = (id: string, addedSeconds: number) => void;
+
+export interface WaitingSheetProps {
+  steps: BackgroundStep[];
+  now: number;
+  isOpen: boolean;
+  onExtend: ExtendBackgroundStep;
+  onClose: () => void;
+}
+
+export interface WaitingSheetRowProps {
+  step: BackgroundStep;
+  now: number;
+  onExtend: ExtendBackgroundStep;
+}
+
+export interface BackgroundStepLineProps {
+  shownStep: BackgroundStep;
+  steps: BackgroundStep[];
+  now: number;
+  onExtend: ExtendBackgroundStep;
 }
 
 export interface RunNextStepProps {
@@ -148,10 +200,10 @@ export interface FirstScroll {
 
 export interface RunOverProps {
   page: RunOverPage;
-  onLeave: () => void;
 }
 
 export interface RunOverPage {
+  source: RunSource;
   title: string;
   message: string;
   hint?: string;
@@ -171,7 +223,7 @@ export interface CountdownProps {
 }
 
 export interface RunControlsProps {
-  routineName: string;
+  name: string;
   currentIndex: number;
   isPaused: boolean;
   onExtend: (addedSeconds: number) => void;

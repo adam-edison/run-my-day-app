@@ -69,7 +69,7 @@ the phone is online again                        -> Buy milk, Pay rent, Fix sink
 
 ## Two devices change the same item
 
-Each save of a task or a routine sends only what you changed. When two devices change different fields, both changes are kept, also when one device was offline. When they change the same field, the change that the server receives last wins. The due date, its time, and whether it is optional are one field. The repeat is another field.
+Each save of a task or a routine sends only what you changed. When two devices change different fields, both changes are kept, also when one device was offline. When they change the same field, the change that the server receives last wins. The due date, its time, and whether a missed date moves on, with "Skip it" or "Move it to the next day", are one field. The repeat, with "Keep them all" or "Keep just one", is another field.
 
 ```text
 The phone is offline.
@@ -105,6 +105,34 @@ A block follows the rules of a routine in this whole document too. Its name, its
 laptop  you add First Coffee
 phone   you move Second Cup to the top
 the phone is online again  -> Second Cup, First Coffee, Sunday Socks on both
+```
+
+The category of a task is one field. Each of its tags is an item of its own, so every tag that you add or remove is kept.
+
+```text
+"Water plants" has no tags. The phone is offline.
+laptop  you add the tag Garden
+phone   you add the tag Watering
+the phone is online again  -> Garden, Watering on both
+```
+
+The name, the color, and the place of a tag are three fields, and so are those of a category. A change to a tag or a category that was deleted on another device is dropped, because the deletion wins. When the same name is added in the same place on two devices, the two become one, as in tasks.md. When a device deletes a tag or a category that has become one with another device's, the other one stays, because the device deleted only the one it knew about. A move that another device's move has made impossible is refused.
+
+```text
+The phone is offline.
+laptop  you add the tag Calls, and tag "Call bank" with it
+phone   you add the tag Calls, and tag "Call the dentist" with it
+the phone is online again  -> one tag Calls on both, with both tasks
+
+The phone is offline.
+laptop  you add the tag Calls, and tag "Call bank" with it
+phone   you add the tag Calls, and delete it
+the phone is online again  -> "Call bank" still has the tag Calls on both
+
+Tags: Home, Work. The phone is offline.
+laptop  you move Home into Work
+phone   you move Work into Home
+the phone is online again  -> the phone's move is refused; Work/Home on both
 ```
 
 ## Open editors

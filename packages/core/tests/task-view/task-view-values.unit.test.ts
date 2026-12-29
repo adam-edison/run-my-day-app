@@ -10,6 +10,8 @@ describe('filter and sort values of a task', () => {
       status: 'started',
       priority: 'high',
       createdAt: '2026-12-10T08:30:00.000Z',
+      categoryId: 'a1b2c3d4-0000-4000-8000-000000000001',
+      tagIds: ['a1b2c3d4-0000-4000-8000-000000000003'],
       due: { date: '2026-12-18', time: '02:00', isOptional: false },
     });
     const { history, now } = toNewYorkContext('2026-12-15T15:00:00.000Z');
@@ -20,6 +22,8 @@ describe('filter and sort values of a task', () => {
       title: 'submit form',
       status: 'started',
       priority: 'high',
+      category: '["a1b2c3d4-0000-4000-8000-000000000001"]',
+      tags: '["a1b2c3d4-0000-4000-8000-000000000003"]',
       due: '2026-12-17',
       repeat: false,
       estimate: 300,
@@ -28,8 +32,10 @@ describe('filter and sort values of a task', () => {
     });
     expect(values.sortValues).toEqual({
       title: 'Submit FORM',
-      status: 2,
+      status: 1,
       priority: 3,
+      category: 'a1b2c3d4-0000-4000-8000-000000000001',
+      tags: 'a1b2c3d4-0000-4000-8000-000000000003',
       due: '2026-12-18T02:00',
       repeat: false,
       estimate: 300,

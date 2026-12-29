@@ -19,6 +19,7 @@ const emptyCopy: DeviceCopy = {
   taskViews: [],
   playlists: [],
   blocks: [],
+  labels: [],
   history: [],
 };
 

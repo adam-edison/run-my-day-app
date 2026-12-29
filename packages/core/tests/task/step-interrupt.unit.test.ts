@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toRunSteps } from '../../src/routine-run/run-plan.helpers';
+import { toRunPlan } from '../../src/routine-run/run-plan.helpers';
 import { toStepDone, toStepInterrupted, toStepReady, toTaskUpdate } from '../../src/task/task';
 import { toRoutine } from '../_fixtures/routine-editor/ready-routine-editor';
 import { newYorkHistory } from '../_fixtures/routine-run/routine-run';
@@ -37,6 +37,7 @@ describe('an interrupted step', () => {
     const interrupted = { ...dishes!, status: 'interrupted' as const, elapsedSeconds: 60 };
     const before = { ...task, steps: [interrupted, floor!] };
     const { id, title, priority, notes, groups, due, repeat } = before;
+    const labels = { categoryId: null, tagIds: [] };
     const { id: stepId, title: stepTitle, groupId } = interrupted;
     const steps = [
       { id: stepId, title: stepTitle, estimateSeconds: 30, groupId },
@@ -45,7 +46,7 @@ describe('an interrupted step', () => {
 
     const result = toTaskUpdate(
       before,
-      { id, title, priority, notes, groups, steps, due, repeat, editEventId: null },
+      { id, title, ...labels, priority, notes, groups, steps, due, repeat, editEventId: null },
       { previousRepeat: null, now }
     );
 
@@ -115,7 +116,7 @@ describe('an interrupted step', () => {
     );
     const routine = toRoutine('Morning routine', [{ ...tabata, steps }]);
 
-    const runSteps = toRunSteps(routine, newYorkHistory, now);
+    const { steps: runSteps } = toRunPlan({ type: 'routine', routine }, newYorkHistory, now);
 
     expect(
       runSteps.map(step => [step.stepTitle, step.group?.roundNumber, step.elapsedSeconds])

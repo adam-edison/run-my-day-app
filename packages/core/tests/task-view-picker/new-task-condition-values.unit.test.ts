@@ -5,8 +5,10 @@ import type { TaskViewCondition } from '../../src/task-view/task-view.domain';
 import { toAllFilter } from '../_fixtures/task-view/view-filters';
 
 const defaults = {
-  status: 'inbox' as const,
+  status: 'ready' as const,
   priority: 'none' as const,
+  categoryId: null,
+  tagIds: [],
   due: { date: '', time: '', isOptional: false },
   repeat: null,
 };
@@ -16,35 +18,35 @@ const today = '2026-12-16';
 describe('the status a new task takes from each status condition', () => {
   it.each<[string, Omit<TaskViewCondition, 'type'>[], string]>([
     ['is Ready', [{ property: 'status', operator: 'is', value: 'ready' }], 'ready'],
-    ['is not Inbox', [{ property: 'status', operator: 'isNot', value: 'inbox' }], 'ready'],
-    ['is not Ready', [{ property: 'status', operator: 'isNot', value: 'ready' }], 'inbox'],
+    ['is Started', [{ property: 'status', operator: 'is', value: 'started' }], 'started'],
+    ['is not Ready', [{ property: 'status', operator: 'isNot', value: 'ready' }], 'started'],
     [
       'is any of (Started, Ready)',
       [{ property: 'status', operator: 'isAnyOf', value: ['started', 'ready'] }],
-      'started',
-    ],
-    [
-      'is any of (Done, Ready)',
-      [{ property: 'status', operator: 'isAnyOf', value: ['done', 'ready'] }],
       'ready',
     ],
     [
-      'is none of (Inbox, Ready)',
-      [{ property: 'status', operator: 'isNoneOf', value: ['inbox', 'ready'] }],
+      'is any of (Done, Started)',
+      [{ property: 'status', operator: 'isAnyOf', value: ['done', 'started'] }],
       'started',
     ],
     [
-      'is none of (Inbox, Ready, Started)',
-      [{ property: 'status', operator: 'isNoneOf', value: ['inbox', 'ready', 'started'] }],
-      'inbox',
+      'is none of (Ready)',
+      [{ property: 'status', operator: 'isNoneOf', value: ['ready'] }],
+      'started',
     ],
-    ['is Done', [{ property: 'status', operator: 'is', value: 'done' }], 'inbox'],
-    ['is empty', [{ property: 'status', operator: 'isEmpty' }], 'inbox'],
-    ['is not empty', [{ property: 'status', operator: 'isNotEmpty' }], 'inbox'],
     [
-      'is not Inbox and is Started',
+      'is none of (Ready, Started)',
+      [{ property: 'status', operator: 'isNoneOf', value: ['ready', 'started'] }],
+      'ready',
+    ],
+    ['is Done', [{ property: 'status', operator: 'is', value: 'done' }], 'ready'],
+    ['is empty', [{ property: 'status', operator: 'isEmpty' }], 'ready'],
+    ['is not empty', [{ property: 'status', operator: 'isNotEmpty' }], 'ready'],
+    [
+      'is not Canceled and is Started',
       [
-        { property: 'status', operator: 'isNot', value: 'inbox' },
+        { property: 'status', operator: 'isNot', value: 'canceled' },
         { property: 'status', operator: 'is', value: 'started' },
       ],
       'started',
@@ -55,10 +57,15 @@ describe('the status a new task takes from each status condition', () => {
         { property: 'status', operator: 'is', value: 'ready' },
         { property: 'status', operator: 'is', value: 'started' },
       ],
-      'inbox',
+      'ready',
     ],
   ])('for "status %s" with %j takes "%s"', (_name, conditions, expected) => {
-    const values = toNewTaskValues({ filter: toAllFilter(...conditions), defaults, today });
+    const values = toNewTaskValues({
+      filter: toAllFilter(...conditions),
+      defaults,
+      labels: [],
+      today,
+    });
 
     expect(values.status).toBe(expected);
   });
@@ -81,7 +88,12 @@ describe('the priority a new task takes from each priority condition', () => {
     ['is not empty', [{ property: 'priority', operator: 'isNotEmpty' }], 'none'],
     ['is empty', [{ property: 'priority', operator: 'isEmpty' }], 'none'],
   ])('for "priority %s" with %j takes "%s"', (_name, conditions, expected) => {
-    const values = toNewTaskValues({ filter: toAllFilter(...conditions), defaults, today });
+    const values = toNewTaskValues({
+      filter: toAllFilter(...conditions),
+      defaults,
+      labels: [],
+      today,
+    });
 
     expect(values.priority).toBe(expected);
   });
@@ -149,7 +161,12 @@ describe('the due date a new task takes from each due condition, with today Dece
       '2026-12-19',
     ],
   ])('for "due %s" with %j takes "%s"', (_name, conditions, expected) => {
-    const values = toNewTaskValues({ filter: toAllFilter(...conditions), defaults, today });
+    const values = toNewTaskValues({
+      filter: toAllFilter(...conditions),
+      defaults,
+      labels: [],
+      today,
+    });
 
     expect(values.due).toEqual({ date: expected, time: '', isOptional: false });
   });
@@ -163,6 +180,6 @@ describe('fields a new task cannot set', () => {
       { property: 'createdAt', operator: 'is', value: { daysFromToday: 0 } }
     );
 
-    expect(toNewTaskValues({ filter, defaults, today })).toEqual(defaults);
+    expect(toNewTaskValues({ filter, defaults, labels: [], today })).toEqual(defaults);
   });
 });

@@ -1,4 +1,4 @@
-import { formatText, make, makeButton, makeIcon } from './elements';
+import { formatText, make, makeButton, makeIcon, makePictureButton } from './elements';
 import { isPassedBefore, type CaseResult, type TestStep } from '../hand-test.domain';
 import {
   addScreenshot,
@@ -31,10 +31,10 @@ export interface TestView {
   follow: (change: Promise<void>) => void;
 }
 
-export function makeCase(view: TestView, listed: OpenCase): HTMLElement {
+export function makeCase(view: TestView, listed: OpenCase, setup: HTMLElement[]): HTMLElement {
   const { number, testCase, label } = listed;
   const heading = `${number}. ${testCase.title}`;
-  const body = makeBody(view, listed);
+  const body = makeBody(view, listed, setup);
   const { passedAt } = listed.entry;
 
   if (!isPassedBefore(listed.entry) || passedAt === null) {
@@ -56,22 +56,7 @@ export function makeCase(view: TestView, listed: OpenCase): HTMLElement {
   return make('section', { 'aria-label': heading }, head, body);
 }
 
-function makeBody(view: TestView, listed: OpenCase): HTMLElement {
-  const { steps, expected } = listed.testCase;
-  return make(
-    'div',
-    { class: 'casebody' },
-    make('h3', {}, 'Steps'),
-    make('ol', {}, ...steps.map(makeStep)),
-    make('h3', {}, 'Expected'),
-    make('ul', {}, ...expected.map(text => make('li', {}, ...formatText(text)))),
-    makeResults(view, listed),
-    ...makeLastNotes(listed),
-    makeNotes(view, listed)
-  );
-}
-
-function makeStep({ text, code }: TestStep): HTMLElement {
+export function makeStep({ text, code }: TestStep): HTMLElement {
   const step = make('li', {}, ...formatText(text));
 
   if (code !== undefined) {
@@ -80,6 +65,21 @@ function makeStep({ text, code }: TestStep): HTMLElement {
   }
 
   return step;
+}
+
+function makeBody(view: TestView, listed: OpenCase, setup: HTMLElement[]): HTMLElement {
+  const { steps, expected } = listed.testCase;
+  return make(
+    'div',
+    { class: 'casebody' },
+    make('h3', {}, 'Steps'),
+    make('ol', {}, ...setup, ...steps.map(makeStep)),
+    make('h3', {}, 'Expected'),
+    make('ul', {}, ...expected.map(text => make('li', {}, ...formatText(text)))),
+    makeResults(view, listed),
+    ...makeLastNotes(listed),
+    makeNotes(view, listed)
+  );
 }
 
 async function copyCode(button: HTMLButtonElement, code: string): Promise<void> {
@@ -115,7 +115,7 @@ function makeLastNotes({ lastNotes }: OpenCase): HTMLElement[] {
   }
 
   const pictures = lastNotes.screenshots.map(name =>
-    make('div', { class: 'shot' }, makePictureButton(name))
+    make('div', { class: 'shot' }, makeScreenshotButton(name))
   );
   const title = make('h3', {}, 'Your last notes');
   const text = make('p', {}, lastNotes.notes);
@@ -185,18 +185,10 @@ function makePicture(view: TestView, listed: OpenCase, fileName: string): HTMLEl
     [makeIcon('cross', 14)],
     () => view.follow(removeScreenshot(listed, fileName).then(() => picture.remove()))
   );
-  const picture = make('div', { class: 'shot' }, makePictureButton(fileName), remove);
+  const picture = make('div', { class: 'shot' }, makeScreenshotButton(fileName), remove);
   return picture;
 }
 
-function makePictureButton(fileName: string): HTMLElement {
-  const source = `/screenshots/${fileName}`;
-  const image = make('img', { src: source, alt: 'Screenshot' });
-  return makeButton({ 'aria-label': 'Open the screenshot' }, [image], () => showFullSize(source));
-}
-
-function showFullSize(source: string): void {
-  const dialog = document.querySelector('dialog');
-  dialog?.querySelector('img')?.setAttribute('src', source);
-  dialog?.showModal();
+function makeScreenshotButton(fileName: string): HTMLElement {
+  return makePictureButton(`/screenshots/${fileName}`, 'screenshot');
 }

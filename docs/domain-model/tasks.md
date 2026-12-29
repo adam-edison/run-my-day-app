@@ -25,7 +25,7 @@ The laptop deletes "Errands".
 -> saving it as "Milk run" makes a new view with that filter
 ```
 
-Run My Day has a built-in task view called "Recently Added". It cannot be deleted, renamed, or have its filter edited.
+Run My Day has a built-in task view called "Recently Added". It cannot be deleted, renamed, or have its filter edited. It shows each task for 7 days, counting the day you added it, and the newest task comes first. A Done or Canceled task stays in it until its 7 days are over.
 
 ```text
 10:15  during the Housework block you quick capture "Call the dentist", tagged "calls"
@@ -34,6 +34,17 @@ Run My Day has a built-in task view called "Recently Added". It cannot be delete
        -> "Call the dentist" runs in the Admin block
 rename Recently Added to "New"   -> refused
 delete Recently Added            -> refused
+```
+
+```text
+Day starts at 4:00.
+
+Mon, December 21 at 10:15  you add "Call the dentist"  -> Recently Added: Call the dentist
+Mon, December 21 at 11:00  you add "Buy milk"          -> Recently Added: Buy milk, Call the dentist
+Mon, December 21 at 18:00  you complete "Buy milk"     -> Recently Added: Buy milk, Call the dentist
+Sun, December 27                                       -> Recently Added: Buy milk, Call the dentist
+Mon, December 28 at 3:00   your day is still Sunday    -> Recently Added: Buy milk, Call the dentist
+Mon, December 28 at 4:00   your Monday starts          -> Recently Added: no tasks
 ```
 
 A task created on the Tasks page with a view chosen takes a value that satisfies each filter condition of the view. A field keeps its default when the default already satisfies every condition on that field. Otherwise, it takes the first value from its conditions that satisfies all of them, in filter order. Each condition type offers these values:
@@ -62,6 +73,8 @@ status is Ready                            -> Ready
 status is Started                          -> Started
 status is not Ready                        -> Started
 status is any of (Started, Ready)          -> Ready, the default
+category is any of (Home, Work)            -> Home
+tag is any of (Calls, Town)                -> Calls
 status is none of (Ready)                  -> Started
 status is none of (Ready, Started)         -> Ready; no value can satisfy it
 status is Done                             -> Ready; a new task cannot be Done
@@ -219,7 +232,7 @@ sort by due date             -> sorts as due December 22
 
 The TickTick import leaves keep the moment off, so every imported task keeps its clock time.
 
-A recurring task is one task with a due date that moves forward each time you complete it. A missed recurring task stays overdue until you complete it or move its due date yourself.
+A recurring task is one task with a due date that moves forward each time you complete it. A missed recurring task stays overdue until you complete it or move its due date yourself, unless it has "Skip it" or "Move it to the next day".
 
 A recurring task's repeat follows TickTick's repeat model. The one difference is the day start: every repeat counts dates by your days, which start at "day starts at". The [task settings guide](task-settings-guide.md) explains each setting with examples.
 
@@ -303,34 +316,47 @@ Choosing a repeat for a task with no due date makes the task due today, so the r
   you choose monthly         -> due Dec 24, repeats monthly on the 24th
 ```
 
-A repeat by due dates has an "if missed" setting, which decides where the due date moves after a late completion. **Owe all**, the default, moves the due date to the next occurrence after the old due date, so every missed date is owed. **Stay overdue** moves it to the next occurrence after today, so the missed dates are not owed. A completion on or before the due date moves it to the next occurrence after the due date with either choice.
+A task with a due date has one setting for a missed due date. Its name and its choices depend on the repeat:
+
+| Task                       | Setting         | Choices, with the default first          |
+| -------------------------- | --------------- | ---------------------------------------- |
+| Repeats by due dates       | If you miss one | Keep them all, Keep just one, Skip it    |
+| Repeats by specific dates  | If you miss one | Keep them all, Skip it                   |
+| Repeats by completion date | If you miss it  | Keep it overdue, Move it to the next day |
+| One-time                   | If you miss it  | Keep it overdue, Move it to the next day |
+
+A task without a due date has no such setting. When you change the repeat, the setting changes to the closest choice of the new kind. "Skip it" and "Move it to the next day" become each other. "Keep them all" and "Keep it overdue" become each other. "Keep just one" becomes "Keep it overdue", or "Keep them all" for a repeat by specific dates. It comes back when you return to a repeat by due dates before you set the date, unless you chose something else in between.
+
+**Keep them all** moves the due date to the next occurrence after the old due date, so every missed one stays due. **Keep just one** moves it to the next occurrence after today, so one stays due, however many you missed. Both decide where the due date moves after a late completion. A completion on or before the due date moves it to the next occurrence after the due date with either choice.
 
 ```text
 "Push-ups", weekly on Monday, Wednesday, and Friday, due Monday, completed on Friday
 
-Owe all       -> due Wednesday, still overdue
-Stay overdue  -> due next Monday
+Keep them all  -> due Wednesday, still overdue
+Keep just one  -> due next Monday
 ```
 
-A due date can be optional. An optional task is never overdue. When the date of an optional task passes without a completion, the task moves on:
+**Keep it overdue** leaves the due date where it is until you complete the task.
 
-- A one-time task, or a task that repeats by completion date, moves to the next day. It keeps its due time, its done steps, and its status, so it stays due today until it is done.
-- A task that repeats by due dates or by specific dates moves to its next date on or after today, and starts fresh: its steps go back to Ready, and a Started task goes back to Ready. An Inbox task keeps its status.
+With **Skip it** or **Move it to the next day**, a task is never overdue. When its date passes without a completion, the task moves on:
+
+- **Move it to the next day:** a one-time task, or a task that repeats by completion date, moves to the next day. It keeps its due time, its done steps, and its status, so it stays due today until it is done.
+- **Skip it:** a task that repeats by due dates or by specific dates moves to its next date on or after today, and starts fresh: its steps go back to Ready, and a Started task goes back to Ready.
 - When the repeat has no next date, because its end date or its last specific date has passed, the task becomes Canceled. It keeps the last date it reached, and its repeat stays as set.
 
-Moving past a date is not a completion, so it never uses up an end after a number of times. A Done or Canceled task does not move. The "if missed" setting has no effect on an optional task. The current due date is worked out from the saved due date, the repeat, and today whenever the task is read, so no job runs when the day ends.
+Moving past a date is not a completion, so it never uses up an end after a number of times. A Done or Canceled task does not move. The current due date is worked out from the saved due date, the repeat, and today whenever the task is read, so no job runs when the day ends.
 
 ```text
-"Stretch", optional, weekly on Monday, Wednesday, and Friday, due Monday, Started, 1 of 3 steps done
+"Stretch", Skip it, weekly on Monday, Wednesday, and Friday, due Monday, Started, 1 of 3 steps done
 
 Tuesday   -> due Wednesday, Ready, 0 of 3 steps done
 Thursday  -> due Friday, Ready, 0 of 3 steps done
 
-"Call the bank", optional, one-time, due Monday 18:00, Started, 1 of 2 steps done
+"Call the bank", Move it to the next day, one-time, due Monday 18:00, Started, 1 of 2 steps done
 
 Tuesday   -> due Tuesday 18:00, Started, 1 of 2 steps done
 
-"Watch the lecture", optional, by specific dates Dec 16 and Dec 18, due Dec 16
+"Watch the lecture", Skip it, by specific dates Dec 16 and Dec 18, due Dec 16
 
 Dec 19    -> Canceled, due Dec 18, still by specific dates Dec 16 and Dec 18
 ```
@@ -353,7 +379,7 @@ Dec 18 19:00  Evening routine -> Stretch does not play
 
 A task has one status. There are five fixed statuses, in this order: Ready, Started, Done, Canceled, and Archived. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
 
-Done and Canceled are terminal statuses. A task with a terminal status cannot be edited, except its status. Its title, priority, due date, repeat, steps, and comments stay as they are until its status changes to one that is not terminal. A Done task changes back by undoing its completion, or by changing its status to any other status, Canceled included, which resets its steps to Ready, as in steps.md. Setting one of its done steps to Ready also opens it again, and its other steps keep their progress. Archiving a task with a terminal status stays possible, because archiving changes only its status. An archived Done task keeps its steps and their time spent, and undoing the archive brings back the Done task. Restoring an archived Done task to any status other than Done resets its steps to Ready, the same as leaving Done.
+Done and Canceled are terminal statuses. A task with a terminal status cannot be edited, except its status. Its title, priority, category, tags, due date, repeat, steps, and comments stay as they are until its status changes to one that is not terminal. A Done task changes back by undoing its completion, or by changing its status to any other status, Canceled included, which resets its steps to Ready, as in steps.md. Setting one of its done steps to Ready also opens it again, and its other steps keep their progress. Archiving a task with a terminal status stays possible, because archiving changes only its status. An archived Done task keeps its steps and their time spent, and undoing the archive brings back the Done task. Restoring an archived Done task to any status other than Done resets its steps to Ready, the same as leaving Done.
 
 A task with a terminal status, or an archived task, is never due or overdue. It keeps its due date.
 
@@ -411,6 +437,43 @@ filter on "Home"   -> matches "Water plants"
 filter on "Garden" -> matches "Water plants"
 ```
 
+A category or a tag has a name and one of 20 colors. A new one gets a random color, which you can change. A name must contain text, and the app trims it the same way as a task title. Upper and lower case count as the same name. Two categories cannot have the same name. Two tags can have the same name when they are nested in different tags. A new name, a rename, or a move that would put two tags with the same name in the same place is refused. A move that would nest a tag more than three levels deep, or inside itself, is refused too. A tag moves together with the tags nested under it.
+
+```text
+Work                 Home
++-- Planning         +-- Garden
+                         +-- Watering
+
+add "Planning" under Home          -> added; Work/Planning and Home/Planning are two tags
+add " planning " under Work        -> refused, Work/Planning exists
+move Home/Planning into Work       -> refused, Work/Planning exists
+move Home into Work                -> refused, Watering would be on the fourth level
+move Garden to the first level     -> Garden/Watering moves with it
+```
+
+Deleting a tag removes it from every task, and the tags nested in it move up one level into its place. Deleting a category leaves its tasks without a category. The app asks before it deletes one, and says how many tasks change. This also changes Done, Canceled, and Archived tasks, which cannot be edited in any other way.
+
+When a deletion or a change from another device puts two tags with the same name in the same place, they become one tag. Every task that had either one has the single tag, and the tags nested in either one are nested in it. The older tag keeps its color and its place. Two categories with the same name become one in the same way.
+
+```text
+Home                 "Water plants" is tagged Home/Garden and Home/Garden/Watering
++-- Garden           "Fix gate" is tagged Home/Watering
+|   +-- Watering
++-- Watering
+
+delete Garden  -> Home/Garden/Watering moves up and joins Home/Watering
+               -> "Water plants" is tagged Home/Watering, "Fix gate" is tagged Home/Watering
+```
+
+A filter can match the category or the tags of a task with "is any of", "is none of", "is empty", and "is not empty". When you delete a tag or a category, it is removed from each condition that lists it. A condition that listed only that one is removed, and so is a group that is left with no conditions.
+
+```text
+"Errands" matches all of (tag is any of (Calls, Town), status is Ready)
+
+delete Calls  -> tag is any of (Town), status is Ready
+delete Town   -> status is Ready
+```
+
 A task has notes: one Markdown text with the current facts. Notes can have headers, links, and embedded images. A task also has comments: a dated log of Markdown entries, each of which can have headers, links, and embedded images, like notes. You can add, edit, or delete a comment. The activity log records each comment add, and each comment edit and deletion with the old text. Each comment event records its task.
 
 Every header in notes and comments can collapse. A collapsed header hides everything up to the next header of the same or a higher level, so it also hides the smaller headers under it. Text above the first header always shows. A header inside a list item or a quote hides only the text inside that item or quote. A header with nothing under it does not collapse. HTML in notes and comments, such as the `details` and `summary` tags, shows as plain text.
@@ -448,7 +511,7 @@ another user opens the image's address     -> not found
 you add a 25 MB photo                      -> refused, larger than 20 MB
 ```
 
-A task's postpone count is the number of times you postponed it since you last completed it. The postpone count is a field on the task. You postpone a task when it is due today or overdue and you move its due date to a day after today. A move that leaves the task due today or overdue does not count. A move of a task that is due later does not count. When two devices move the task to the same day, that counts once. Removing the due date does not count, and it keeps the count. An optional task that moves on by itself does not count. A completion sets the count back to 0. Undoing a move or a completion brings back the count from before it.
+A task's postpone count is the number of times you postponed it since you last completed it. The postpone count is a field on the task. You postpone a task when it is due today or overdue and you move its due date to a day after today. A move that leaves the task due today or overdue does not count. A move of a task that is due later does not count. When two devices move the task to the same day, that counts once. Removing the due date does not count, and it keeps the count. A task that moves on by itself, with "Skip it" or "Move it to the next day", does not count. A completion sets the count back to 0. Undoing a move or a completion brings back the count from before it.
 
 ```text
 "Pay rent", due Dec 16, today is Dec 16
@@ -459,13 +522,13 @@ Dec 20  you move it to Dec 21   -> postpone count 2
 Dec 21  you complete it         -> postpone count 0
 ```
 
-"Next date" moves a recurring task to its next due date without a completion. The task gets the same due date that completing it would give, so the "if missed" setting decides. A repeat by completion date counts from today. The steps go back to Ready with no finished loops, and a Started task goes back to Ready. "Next date" does not change when the task was last completed, and it uses up nothing of "ends after N times". A repeat with no next due date has no "Next date".
+"Next date" moves a recurring task to its next due date without a completion. The task gets the same due date that completing it would give, so the "If you miss one" setting decides. A repeat by completion date counts from today. The steps go back to Ready with no finished loops, and a Started task goes back to Ready. "Next date" does not change when the task was last completed, and it uses up nothing of "ends after N times". A repeat with no next due date has no "Next date".
 
 ```text
 "Push-ups", weekly on Monday, Wednesday, and Friday, due Monday, today is Friday, 1 of 3 steps done
 
-Next date, Owe all       -> due Wednesday, still overdue, 0 of 3 steps done, postpone count 0
-Next date, Stay overdue  -> due next Monday, 0 of 3 steps done, postpone count 1
+Next date, Keep them all  -> due Wednesday, still overdue, 0 of 3 steps done, postpone count 0
+Next date, Keep just one  -> due next Monday, 0 of 3 steps done, postpone count 1
 
 "Watch the lecture", by specific dates Dec 16 and Dec 18, due Dec 18
                          -> it has no Next date

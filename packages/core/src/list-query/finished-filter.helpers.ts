@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { toListValueKind } from './filter-conditions.helpers';
 import type { ListCondition, ListFieldSet, ListFilterItem, ListGroup } from './list-query.domain';
+import { hasRangeEnd, toNumberRange } from './number-range.helpers';
 
 export function toFinishedListFilter<Property extends string>(
   fieldSet: ListFieldSet<Property>,
@@ -46,6 +47,11 @@ function isFinishedCondition<Property extends string>(
 
   if (valueKind === 'date' && typeof value === 'string') {
     return isoDateSchema.safeParse(value).success;
+  }
+
+  if (valueKind === 'numberRange') {
+    const range = toNumberRange(value);
+    return hasRangeEnd(range);
   }
 
   const isEmptyList = Array.isArray(value) && value.length === 0;

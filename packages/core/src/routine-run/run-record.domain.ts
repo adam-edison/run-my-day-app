@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import {
   addedSecondsSchema,
+  doneStepCountSchema,
   hasTimeUnlessSkipped,
   pauseLengthSecondsSchema,
   type StepRunEvent,
@@ -11,7 +12,11 @@ import { blockNameSchema } from '../block/block.domain';
 import { routineNameSchema } from '../routine/routine.domain';
 
 const stepRunRecordSchema = stepRunResultSchema
-  .extend({ taskId: z.uuid(), stepId: z.uuid(), startedAt: z.iso.datetime() })
+  .extend({
+    taskId: z.uuid(),
+    stepId: z.uuid(),
+    startedAt: z.iso.datetime(),
+  })
   .refine(hasTimeUnlessSkipped);
 
 const stepChangeFieldsSchema = z.strictObject({
@@ -30,6 +35,24 @@ const pauseChangeSchema = z.discriminatedUnion('type', [
 
 const stepExtensionSchema = stepChangeFieldsSchema.extend({ addedSeconds: addedSecondsSchema });
 
+const routineRunFieldsSchema = z.strictObject({
+  runId: z.uuid(),
+  routineId: z.uuid(),
+  routineName: routineNameSchema,
+});
+
+const taskRunFieldsSchema = z.strictObject({ runId: z.uuid(), taskId: z.uuid() });
+
+const stepRunFieldsSchema = taskRunFieldsSchema.extend({ stepId: z.uuid() });
+
+const blockRunFieldsSchema = z.strictObject({
+  runId: z.uuid(),
+  blockId: z.uuid(),
+  blockName: blockNameSchema,
+});
+
+const runStartShape = { startedAt: z.iso.datetime() };
+
 const runChangesShape = {
   endedAt: z.iso.datetime(),
   stepRuns: z.array(stepRunRecordSchema),
@@ -37,40 +60,37 @@ const runChangesShape = {
   extensions: z.array(stepExtensionSchema).default([]),
 };
 
-const routineOfRunShape = {
-  runId: z.uuid(),
-  routineId: z.uuid(),
-  routineName: routineNameSchema,
+const runEndShape = {
+  ...runChangesShape,
+  outcome: z.enum(['complete', 'incomplete']),
+  doneStepCount: doneStepCountSchema,
 };
 
-const blockOfRunShape = { runId: z.uuid(), blockId: z.uuid(), blockName: blockNameSchema };
+const ownRunStartRecordSchema = z.union([
+  routineRunFieldsSchema.extend(runStartShape),
+  taskRunFieldsSchema.extend(runStartShape),
+  stepRunFieldsSchema.extend(runStartShape),
+]);
 
-const routineRunStartRecordSchema = z.strictObject({
-  ...routineOfRunShape,
-  startedAt: z.iso.datetime(),
-});
+const ownRunEndRecordSchema = z.union([
+  routineRunFieldsSchema.extend({
+    ...runEndShape,
+    block: z.strictObject({ id: z.uuid(), name: blockNameSchema }).optional(),
+  }),
+  taskRunFieldsSchema.extend(runEndShape),
+  stepRunFieldsSchema.extend(runEndShape),
+]);
 
-const blockRunStartRecordSchema = z.strictObject({
-  ...blockOfRunShape,
-  startedAt: z.iso.datetime(),
+const blockRunStartRecordSchema = blockRunFieldsSchema.extend({
+  ...runStartShape,
   isRestart: z.boolean(),
 });
 
-const routineRunEndRecordSchema = z.strictObject({
-  ...routineOfRunShape,
-  ...runChangesShape,
-  outcome: z.enum(['complete', 'incomplete']),
-  block: z.strictObject({ id: z.uuid(), name: blockNameSchema }).optional(),
-});
+const blockRunEndRecordSchema = blockRunFieldsSchema.extend(runChangesShape);
 
-const blockRunEndRecordSchema = z.strictObject({ ...blockOfRunShape, ...runChangesShape });
+export const runStartRecordSchema = z.union([ownRunStartRecordSchema, blockRunStartRecordSchema]);
 
-export const runStartRecordSchema = z.union([
-  routineRunStartRecordSchema,
-  blockRunStartRecordSchema,
-]);
-
-export const runEndRecordSchema = z.union([routineRunEndRecordSchema, blockRunEndRecordSchema]);
+export const runEndRecordSchema = z.union([ownRunEndRecordSchema, blockRunEndRecordSchema]);
 
 export type StepRunRecord = z.infer<typeof stepRunRecordSchema>;
 
@@ -78,9 +98,14 @@ export type PauseChange = z.infer<typeof pauseChangeSchema>;
 
 export type StepExtension = z.infer<typeof stepExtensionSchema>;
 
-export type RunStartRecord = z.infer<typeof routineRunStartRecordSchema>;
+export type RoutineRunFields = z.infer<typeof routineRunFieldsSchema>;
 
-export type RunEndRecord = z.infer<typeof routineRunEndRecordSchema>;
+export type RunFields =
+  RoutineRunFields | z.infer<typeof taskRunFieldsSchema> | z.infer<typeof stepRunFieldsSchema>;
+
+export type RunStartRecord = z.infer<typeof ownRunStartRecordSchema>;
+
+export type RunEndRecord = z.infer<typeof ownRunEndRecordSchema>;
 
 export type LoggedRunStart = z.infer<typeof runStartRecordSchema>;
 
@@ -90,6 +115,9 @@ export type StepRunOwner = Pick<
   StepRunEvent['changes'],
   'runId' | 'routineId' | 'routineName' | 'blockId' | 'blockName'
 >;
+
+export type InnerRunRecord =
+  { type: 'started'; record: RunStartRecord } | { type: 'ended'; record: RunEndRecord };
 
 export interface RunLogApiInterface {
   recordRunStart(record: RunStartRecord): Promise<void>;

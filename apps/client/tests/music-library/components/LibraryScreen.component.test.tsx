@@ -32,9 +32,14 @@ describe('library page', () => {
     expect(await screen.findByRole('heading', { name: 'Music library' })).toBeOnTheScreen();
   });
 
-  it('lists tracks by title with no sort set, and shows only the title and the artist', async () => {
+  it('lists tracks by title with no sort set, each with its artist and its length', async () => {
     const tracks = [
-      toCatalogTrack('b.mp3', { title: 'Slow Kettle', artist: 'Ada', mood: 'calm' }),
+      toCatalogTrack('b.mp3', {
+        title: 'Slow Kettle',
+        artist: 'Ada',
+        mood: 'calm',
+        lengthInSeconds: 3725,
+      }),
       toCatalogTrack('01 - first coffee.mp3', { lengthInSeconds: 65.4 }),
     ];
     const musicCatalog = new MusicCatalogFake([], [], tracks);
@@ -45,7 +50,9 @@ describe('library page', () => {
     expect(titles[0]).toHaveTextContent('First Coffee');
     expect(titles[1]).toHaveTextContent('Slow Kettle');
     expect(screen.getByText('Ada')).toBeOnTheScreen();
-    expect(screen.queryByText(/calm|1:05|3:20/)).not.toBeOnTheScreen();
+    expect(screen.getByText('1:05')).toBeOnTheScreen();
+    expect(screen.getByText('1:02:05')).toBeOnTheScreen();
+    expect(screen.queryByText(/calm/)).not.toBeOnTheScreen();
     expect(screen.getByText('Tracks')).toBeOnTheScreen();
     expect(screen.getByText('2')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: '1 sort' })).not.toBeOnTheScreen();

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toRoutineRunState } from '../../src/routine-run/routine-run';
 import { toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 import { toRunStore } from '../_fixtures/routine-run/routine-run';
-import { openRunList, readRunList } from '../_fixtures/routine-run/run-list';
+import { openRunList, readRunList, toRunRequest } from '../_fixtures/routine-run/run-list';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -24,9 +24,9 @@ describe('paused routines across app downtime', () => {
       Errands: [toTask('Buy stamps', 15 * 60)],
     };
     const { actor } = openRunList(routines, runStore);
-    actor.send({ type: 'runRequested', routineId: 'Housework', runId: 'housework-run' });
+    actor.send(toRunRequest('Housework', 'housework-run'));
     await vi.advanceTimersByTimeAsync(MINUTE);
-    actor.send({ type: 'runRequested', routineId: 'Errands', runId: 'errands-run' });
+    actor.send(toRunRequest('Errands', 'errands-run'));
     await vi.advanceTimersByTimeAsync(MINUTE);
     actor.send({ type: 'closed' });
     actor.stop();
@@ -54,11 +54,11 @@ describe('paused routines across app downtime', () => {
       Errands: [toTask('Buy stamps', 15 * 60)],
     };
     const { actor } = openRunList(routines, runStore);
-    actor.send({ type: 'runRequested', routineId: 'Stretch', runId: 'stretch-run' });
+    actor.send(toRunRequest('Stretch', 'stretch-run'));
     await vi.advanceTimersByTimeAsync(MINUTE);
-    actor.send({ type: 'runRequested', routineId: 'Housework', runId: 'housework-run' });
+    actor.send(toRunRequest('Housework', 'housework-run'));
     await vi.advanceTimersByTimeAsync(MINUTE);
-    actor.send({ type: 'runRequested', routineId: 'Errands', runId: 'errands-run' });
+    actor.send(toRunRequest('Errands', 'errands-run'));
     await vi.advanceTimersByTimeAsync(MINUTE);
     actor.send({ type: 'runResumed', runId: 'stretch-run' });
     await vi.advanceTimersByTimeAsync(MINUTE);
@@ -81,14 +81,22 @@ describe('paused routines across app downtime', () => {
       Errands: [toTask('Buy stamps', 15 * 60)],
     };
     const { actor } = openRunList(routines, runStore);
-    actor.send({ type: 'runRequested', routineId: 'Housework', runId: 'housework-run' });
+    actor.send(toRunRequest('Housework', 'housework-run'));
     await vi.advanceTimersByTimeAsync(MINUTE);
     actor.send({ type: 'paused' });
     actor.stop();
 
     const { actor: reopened } = openRunList(routines, runStore);
-    reopened.send({ type: 'runRequested', routineId: 'Errands', runId: 'errands-run' });
-    reopened.send({ type: 'runOpened', routineId: 'Errands', runId: 'opened-run' });
+    reopened.send({
+      type: 'runRequested',
+      source: { type: 'routine', id: 'Errands' },
+      runId: 'errands-run',
+    });
+    reopened.send({
+      type: 'runOpened',
+      source: { type: 'routine', id: 'Errands' },
+      runId: 'opened-run',
+    });
     await vi.advanceTimersByTimeAsync(0);
 
     expect(readRunList(reopened)).toEqual({

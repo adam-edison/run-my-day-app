@@ -1,5 +1,7 @@
 import { Temporal } from 'temporal-polyfill';
 
+import { withNestedTags } from '../label/label-references.helpers';
+import { toOrderedLabels } from '../label/label-tree.helpers';
 import { type NewTaskDraft, newTaskStatusSchema } from '../task/new-task.domain';
 import { toPresetRepeat } from '../task/repeat-preset.helpers';
 import { taskPrioritySchema } from '../task/task-priority.domain';
@@ -45,9 +47,12 @@ const candidatesByOperator: Record<
   lessThan: () => [],
   greaterThanOrEqualTo: () => [],
   lessThanOrEqualTo: () => [],
+  isBetween: () => [],
 };
 
-export function toNewTaskValues({ filter, defaults, today }: NewTaskValuesInput): NewTaskValues {
+export function toNewTaskValues(input: NewTaskValuesInput): NewTaskValues {
+  const { defaults, labels, today } = input;
+  const filter = withNestedTags(input.filter, labels);
   const conditions = toConditions(filter);
   const statusValue = toFieldValue({
     conditions: toPropertyConditions(conditions, 'status'),
@@ -59,6 +64,19 @@ export function toNewTaskValues({ filter, defaults, today }: NewTaskValuesInput)
     conditions: toPropertyConditions(conditions, 'priority'),
     fallback: defaults.priority,
     options: taskPrioritySchema.options,
+    today,
+  });
+  const categoryId = toFieldValue({
+    conditions: toPropertyConditions(conditions, 'category'),
+    fallback: defaults.categoryId,
+    options: toOrderedLabels(labels, 'category').map(({ id }) => id),
+    today,
+  });
+  const [defaultTagId = null] = defaults.tagIds;
+  const tagId = toFieldValue({
+    conditions: toPropertyConditions(conditions, 'tags'),
+    fallback: defaultTagId,
+    options: toOrderedLabels(labels, 'tag').map(({ id }) => id),
     today,
   });
   const dueDate = defaults.due.date === '' ? null : defaults.due.date;
@@ -86,6 +104,8 @@ export function toNewTaskValues({ filter, defaults, today }: NewTaskValuesInput)
   return {
     status: status ?? defaults.status,
     priority: priority ?? defaults.priority,
+    categoryId: typeof categoryId === 'string' ? categoryId : null,
+    tagIds: typeof tagId === 'string' ? [tagId] : [],
     ...repeatValues,
   };
 }
@@ -103,6 +123,8 @@ export function withNewTaskValues(
     ...draft,
     status: chosenFields.includes('status') ? draft.status : values.status,
     priority: chosenFields.includes('priority') ? draft.priority : values.priority,
+    categoryId: chosenFields.includes('category') ? draft.categoryId : values.categoryId,
+    tagIds: chosenFields.includes('tags') ? draft.tagIds : values.tagIds,
     due: chosenFields.includes('due') ? draft.due : values.due,
     repeat: chosenFields.includes('due') ? draft.repeat : values.repeat,
   };
@@ -134,7 +156,7 @@ function isAllowed(value: TaskViewValue, options: readonly string[] | null): boo
     return typeof value !== 'number';
   }
 
-  return typeof value === 'string' && options.includes(value);
+  return value === null || (typeof value === 'string' && options.includes(value));
 }
 
 function toShiftedDate(operand: unknown, days: number): string[] {

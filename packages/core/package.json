@@ -24,6 +24,8 @@
     "./due-dialog": "./src/due-dialog/due-dialog.ts",
     "./editor": "./src/editor/editor.ts",
     "./health": "./src/health/health.ts",
+    "./label": "./src/label/label.ts",
+    "./label-screen": "./src/label-screen/label-screen.ts",
     "./playlist": "./src/playlist/playlist.ts",
     "./playlist-editor": "./src/playlist-editor/playlist-editor.ts",
     "./playlist-picker": "./src/playlist-picker/playlist-picker.ts",
@@ -48,13 +50,16 @@
     "./history-screen": "./src/history-screen/history-screen.ts",
     "./task-screen": "./src/task-screen/task-screen.ts",
     "./task-view": "./src/task-view/task-view.ts",
+    "./changed-tracks-screen": "./src/changed-tracks-screen/changed-tracks-screen.ts",
     "./library-screen": "./src/library-screen/library-screen.ts",
     "./list-query": "./src/list-query/list-query.ts",
     "./music-library": "./src/music-library/music-library.ts",
     "./music-library-screen": "./src/music-library-screen/music-library-screen.ts",
+    "./music-player": "./src/music-player/music-player.ts",
     "./task-view-picker": "./src/task-view-picker/task-view-picker.ts",
     "./task-view-builder": "./src/task-view-builder/task-view-builder.ts",
-    "./theme": "./src/theme/theme.ts"
+    "./theme": "./src/theme/theme.ts",
+    "./track-file": "./src/track-file/track-file.ts"
   },
   "dependencies": {
     "@orpc/contract": "^1.17.3",

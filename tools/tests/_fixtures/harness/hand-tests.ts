@@ -5,22 +5,30 @@ import { join } from 'node:path';
 
 import { onTestFinished } from 'vitest';
 
-import type { HandTestApp, ListedHandTest } from '../../../harness/hand-tests/hand-test.domain';
+import type {
+  HandTestApp,
+  ListedHandTest,
+  PageList,
+  TestInList,
+} from '../../../harness/hand-tests/hand-test.domain';
 import { readHandTest } from '../../../harness/hand-tests/hand-test-store';
 import { startPageServer } from '../../../harness/hand-tests/page-server';
+import { updateMergeReadiness } from '../../../harness/hand-tests/merge-readiness-updates';
 import {
   publishHandTest,
   type PublishOptions,
 } from '../../../harness/hand-tests/publish-hand-test';
 import type { Harness } from '../../../harness/harness.domain';
 import { withProgressStore } from '../../../harness/progress-store';
+import { checkStreams } from '../../../harness/stream-check';
 import { runGit } from '../secret-scan-folders';
-import { startIdleStreams } from './github';
+import { makeGitHubPull, makePullReadinessAnswer, startIdleStreams } from './github';
 import { answerGitHub } from './harness';
 
 export const TWO_CASES = [
   '## Hand test for #38: Scan folders',
-  'Preconditions: Sign in.',
+  'Setup:',
+  '1. Sign in.',
   '### 1. Scan a folder',
   'Steps:',
   '1. Scan the folder.',
@@ -49,6 +57,19 @@ export async function startWithTicketBranch(
   runGit(folder, ['switch', '--quiet', '--create', BRANCH, 'origin/main']);
   runGit(folder, ['push', '--quiet', '--set-upstream', 'origin', BRANCH]);
   return { harness, folder };
+}
+
+export async function startWithOpenPullRequest(
+  pullAddress: string
+): Promise<{ harness: Harness; address: string }> {
+  const { harness } = await startWithTicketBranch();
+  answerGitHub(harness, {
+    pulls: [makeGitHubPull(pullAddress)],
+    'POST graphql': makePullReadinessAnswer('MERGEABLE', 'SUCCESS'),
+  });
+  await checkStreams(harness);
+  await updateMergeReadiness(harness);
+  return { harness, address: await openPage(harness) };
 }
 
 export async function publishText(
@@ -138,11 +159,14 @@ export async function readProgress(address: string): Promise<string | undefined>
   return progress;
 }
 
-export async function readListedTest(
-  address: string
-): Promise<{ progress?: string; chatAddress?: string }> {
+export async function readPageList(address: string): Promise<PageList> {
   const response = await fetch(`${address}/api/tests`);
-  const [listed] = (await response.json()) as { progress?: string; chatAddress?: string }[];
+  return (await response.json()) as PageList;
+}
+
+export async function readListedTest(address: string): Promise<TestInList> {
+  const { tests } = await readPageList(address);
+  const [listed] = tests;
 
   if (listed === undefined) {
     throw new Error('The page lists no hand test');

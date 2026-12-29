@@ -7,10 +7,11 @@ import {
   type HistoryFieldMaker,
   historyKindLabels,
   type HistoryGroupEvent,
+  type HistoryLabelEvent,
   type HistoryStepEvent,
   type HistoryTaskEvent,
 } from './history-screen.domain';
-import { toKnownField, toText, toTextOr, toYesNo } from './history-value.helpers';
+import { isLabelEvent, toKnownField, toText, toTextOr, toYesNo } from './history-value.helpers';
 import { isStepOfRunEvent, toLoopFields, toRunFields } from './history-run-text.helpers';
 import {
   toDueFormat,
@@ -22,6 +23,7 @@ import {
   toStepOrderFormat,
   toStepStatus,
   toSteps,
+  toTags,
   toTaskStatus,
 } from './history-entry-format.helpers';
 
@@ -63,7 +65,16 @@ function toFields(event: ActivityEvent, moment: HistoryDetailsMoment): HistoryFi
     return toGroupFields(event, toField);
   }
 
+  if (isLabelEvent(event)) {
+    return toLabelFields(event, toField);
+  }
+
   return toField('Archived', event.changes.isArchived, toYesNo);
+}
+
+function toLabelFields(event: HistoryLabelEvent, toField: HistoryFieldMaker): HistoryField[] {
+  const toName = toTextOr('');
+  return toField('Name', event.changes.name, toName);
 }
 
 function toCommentFields(
@@ -90,6 +101,8 @@ function toTaskFields(
   const { changes } = event;
   const title = event.eventType === 'edited' ? changes.title : undefined;
   const status = 'status' in changes ? changes.status : undefined;
+  const category = 'category' in changes ? changes.category : undefined;
+  const tags = 'tags' in changes ? changes.tags : undefined;
   const notes = 'notes' in changes ? changes.notes : undefined;
   const stepOrder = 'stepOrder' in changes ? changes.stepOrder : undefined;
   const stepGroups = 'stepGroups' in changes ? changes.stepGroups : undefined;
@@ -99,6 +112,9 @@ function toTaskFields(
   const titleField = toField('Title', title, toTitle);
   const statusField = toField('Status', status, toTaskStatus);
   const priorityField = toField('Priority', changes.priority, toPriority);
+  const toCategory = toTextOr('No category');
+  const categoryField = toField('Category', category, toCategory);
+  const tagsField = toField('Tags', tags, toTags);
   const toDue = toDueFormat(moment.today);
   const dueField = toField('Due', changes.due, toDue);
   const repeatField = toField('Repeat', changes.repeat, toRepeat);
@@ -111,6 +127,8 @@ function toTaskFields(
     titleField,
     statusField,
     priorityField,
+    categoryField,
+    tagsField,
     dueField,
     repeatField,
     notesField,
@@ -133,7 +151,7 @@ function toStepFields(event: HistoryStepEvent, toField: HistoryFieldMaker): Hist
     return toLoopFields(event);
   }
 
-  const { estimateSeconds, loopCount, waitForDone } = event.changes;
+  const { estimateSeconds, loopCount, waitForDone, runsInBackground } = event.changes;
   const title = event.eventType === 'edited' ? event.changes.title : undefined;
   const toTitle = toTextOr('');
   return [
@@ -141,6 +159,7 @@ function toStepFields(event: HistoryStepEvent, toField: HistoryFieldMaker): Hist
     toField('Length', estimateSeconds, toLength),
     toField('Loops', loopCount, toLoops),
     toField('Wait for done', waitForDone, on => toText(on ? 'On' : 'Off')),
+    toField('Runs in the background', runsInBackground, on => toText(on ? 'On' : 'Off')),
   ].flat();
 }
 

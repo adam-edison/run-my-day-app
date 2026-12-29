@@ -1,5 +1,6 @@
 import { assertEvent, or, stateIn } from 'xstate';
 
+import { hasTagChanges } from '../label/label-references.helpers';
 import { rebaseDrafts, settleSentDraft } from '../editor/draft-rebase.helpers';
 import { toTaskProgress } from '../task/task-progress.helpers';
 import type { UpdateTaskRequest } from '../task/task-request.domain';
@@ -89,7 +90,7 @@ export function toSendingContents({ context }: TaskEditorPieceInput) {
 
 export function toSaveRequest({ context }: TaskEditorPieceInput): UpdateTaskRequest {
   const sent = context.sentDraft ?? context.draft;
-  const { fields, stepChanges } = toSendableChange(context.savedDraft, sent);
+  const { fields, tagChanges, stepChanges } = toSendableChange(context.savedDraft, sent);
   const values = toTaskChanges(sent);
   const names = Object.keys(fields) as (keyof typeof fields)[];
   const pairs = names.map(name => [name, values[name]] as const);
@@ -97,6 +98,7 @@ export function toSaveRequest({ context }: TaskEditorPieceInput): UpdateTaskRequ
   return {
     id: context.taskId,
     ...(Object.fromEntries(pairs) as Partial<UpdateTaskRequest>),
+    ...(hasTagChanges(tagChanges) ? { tagChanges } : {}),
     ...(hasStepChanges(stepChanges) ? { stepChanges } : {}),
     ...(isRemovalUndone ? { undoRepeatRemoval: true as const } : {}),
     ...(context.isDueUndone && 'due' in fields ? toPostponeUndo(context, sent) : {}),
@@ -153,8 +155,8 @@ function toUnsentErrors({ savedDraft, draft }: Pick<TaskEditorContext, 'savedDra
 }
 
 function toSendableChange(saved: TaskDraft, sent: TaskDraft): TaskDraftChange {
-  const { fields, stepChanges } = toDraftChange(saved, sent);
+  const { fields, ...listChanges } = toDraftChange(saved, sent);
   const { status, ...others } = fields;
   const isChosen = status !== undefined && status !== 'done';
-  return { fields: isChosen ? { ...others, status } : others, stepChanges };
+  return { fields: isChosen ? { ...others, status } : others, ...listChanges };
 }

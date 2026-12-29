@@ -75,8 +75,50 @@
     {
       "idx": 10,
       "version": "6",
-      "when": 1798420580825,
-      "tag": "0010_blocks",
+      "when": 1798428522708,
+      "tag": "0010_track_album_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1798450758412,
+      "tag": "0011_labels",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798475444223,
+      "tag": "0012_track_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1798475444224,
+      "tag": "0013_drop_inbox_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1798562821201,
+      "tag": "0014_kept_music",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1798568886697,
+      "tag": "0015_background_tasks",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1798570730943,
+      "tag": "0016_blocks",
       "breakpoints": true
     }
   ]

@@ -61,5 +61,6 @@ function toInput({
     tasks,
     routines: [],
     taskViews: [],
+    labels: [],
   };
 }

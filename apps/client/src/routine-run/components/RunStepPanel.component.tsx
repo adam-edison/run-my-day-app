@@ -11,7 +11,7 @@ import { RunStepName } from './RunStepName.component';
 const MILLISECONDS_PER_SECOND = 1000;
 
 export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
-  const { routineName, steps, currentIndex, pausedAt } = state;
+  const { name, steps, currentIndex, pausedAt } = state;
   const step = steps[currentIndex];
 
   if (step === undefined) {
@@ -37,7 +37,7 @@ export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
         onPress={() => send({ type: 'doneConfirmed' })}
       />
       <RunControls
-        routineName={routineName}
+        name={name}
         currentIndex={currentIndex}
         isPaused={isPaused}
         onExtend={addedSeconds => send({ type: 'extended', addedSeconds })}

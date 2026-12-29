@@ -69,12 +69,12 @@ function listPlannedSteps(
   input: BlockScreenMoment,
   startsAt: Temporal.Instant
 ): RunStep[] {
-  const { routines, taskViews, tasks, dayAndTimeHistory, deviceTimeZone } = input;
+  const { routines, taskViews, tasks, labels, dayAndTimeHistory, deviceTimeZone } = input;
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
   const startText = startsAt.toString();
   const now = Date.parse(startText) > Date.parse(input.now) ? startText : input.now;
   const plan = toBlockPlan(block, { routines, taskViews });
-  const lists = { tasks, routineTaskIds: toRoutineTaskIds(routines), history, now };
+  const lists = { tasks, routineTaskIds: toRoutineTaskIds(routines), labels, history, now };
   const moment = toBlockMoment(plan, lists);
   return listStepsAhead({ plan, progress: firstBlockProgress }, moment);
 }

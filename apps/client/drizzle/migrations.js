@@ -11,7 +11,13 @@ import m0006 from './0006_calendar_read.sql';
 import m0007 from './0007_track_genres.sql';
 import m0008 from './0008_drop_joined_genre.sql';
 import m0009 from './0009_playlists.sql';
-import m0010 from './0010_blocks.sql';
+import m0010 from './0010_track_album_order.sql';
+import m0011 from './0011_labels.sql';
+import m0012 from './0012_track_files.sql';
+import m0013 from './0013_drop_inbox_status.sql';
+import m0014 from './0014_kept_music.sql';
+import m0015 from './0015_background_tasks.sql';
+import m0016 from './0016_blocks.sql';
 
 export default {
   journal,
@@ -27,5 +33,11 @@ export default {
     m0008,
     m0009,
     m0010,
+    m0011,
+    m0012,
+    m0013,
+    m0014,
+    m0015,
+    m0016,
   },
 };

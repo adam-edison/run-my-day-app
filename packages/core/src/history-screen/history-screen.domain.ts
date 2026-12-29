@@ -7,11 +7,14 @@ import type {
 import type { Routine } from '../routine/routine.domain';
 import type { Task } from '../task/task.domain';
 
-export type HistoryTaskEvent = Extract<ActivityEvent, { itemType: 'task' }>;
+export type HistoryTaskEvent = Exclude<
+  Extract<ActivityEvent, { itemType: 'task' }>,
+  { eventType: 'runStarted' | 'runEnded' }
+>;
 
 export type HistoryStepOfRunEvent = Extract<
   ActivityEvent,
-  { eventType: 'run' | 'paused' | 'resumed' | 'extended' }
+  { itemType: 'step'; eventType: 'runStarted' | 'run' | 'paused' | 'resumed' | 'extended' }
 >;
 
 export type HistoryStepEvent = Exclude<
@@ -24,6 +27,8 @@ export type HistoryLoopEvent = Extract<ActivityEvent, { eventType: 'loopEnded' }
 export type HistoryCommentEvent = Extract<ActivityEvent, { itemType: 'comment' }>;
 
 export type HistoryGroupEvent = Extract<ActivityEvent, { itemType: 'group' }>;
+
+export type HistoryLabelEvent = Extract<ActivityEvent, { itemType: 'category' | 'tag' }>;
 
 export interface HistoryStepValue {
   title: string;
@@ -52,7 +57,8 @@ export interface HistoryScreenApis {
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
 }
 
-type HistoryItemKind = 'routine' | 'block' | 'task' | 'step' | 'group' | 'comment';
+type HistoryItemKind =
+  'routine' | 'block' | 'task' | 'step' | 'group' | 'comment' | 'category' | 'tag';
 
 export type HistoryKindFilter = 'all' | 'routine' | 'block' | 'step' | 'task' | 'metric';
 
@@ -87,6 +93,8 @@ export const historyKindLabels: Record<HistoryItemKind, string> = {
   step: 'Step',
   group: 'Step group',
   comment: 'Comment',
+  category: 'Category',
+  tag: 'Tag',
 };
 
 export type HistoryValue = { type: 'text'; text: string } | { type: 'list'; items: string[] };

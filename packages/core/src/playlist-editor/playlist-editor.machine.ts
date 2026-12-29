@@ -11,7 +11,7 @@ import { readPlaylistIdRequest, toSaveRequest } from './playlist-editor-contents
 import { setupPlaylistEditor } from './playlist-editor-setup.helpers';
 import type { PlaylistDraft, PlaylistEditorApiInterface } from './playlist-editor.domain';
 
-const emptyDraft: PlaylistDraft = { name: '', entries: [] };
+const emptyDraft: PlaylistDraft = { name: '', order: 'inOrder', entries: [] };
 
 const autosaveRegion = toAutosaveRegion('#playlistEditor.done', 'savePlaylist', toSaveRequest);
 
@@ -56,6 +56,7 @@ export function createPlaylistEditorMachine(
         type: 'parallel',
         on: {
           nameChanged: { guard: 'isUnlocked', actions: 'raiseNameChange' },
+          orderChosen: { guard: 'isUnlocked', actions: 'raiseOrderChange' },
           trackAdded: { guard: 'isUnlocked', actions: 'raiseAddedTrack' },
           draftRestored: { guard: 'isUnlocked', actions: 'raiseRestored' },
         },

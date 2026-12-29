@@ -6,7 +6,7 @@ import { toWeeklyTask } from '../_fixtures/block-run/block-play';
 import { toTimedEvent } from '../_fixtures/block-run/timed-events';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 
-const emptyLists = { routines: [], tasks: [], taskViews: [], dayAndTimeHistory: [] };
+const emptyLists = { routines: [], tasks: [], taskViews: [], labels: [], dayAndTimeHistory: [] };
 
 describe('the next event of a block', () => {
   it('says the time today, the day this week, the date later, and the end while it is on', () => {

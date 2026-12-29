@@ -12,6 +12,7 @@ This folder holds the approved phone design of every screen (#162). The desktop 
 - `screenshots/` has one light and one dark picture of each screen, at 393 by 659 pixels.
 - `tokens.json` has the colors of both themes, the corner radius, and the row height.
   - `raised` has the colors inside menus, dialogs, sheets, and drawers.
+  - `labels` has the 20 colors of categories and tags.
 
 The mockup shows how the app looks and where each control is. `docs/domain-model/` decides what the
 app does. When the two disagree, the domain model is right. The names, times, and numbers in the
@@ -22,7 +23,8 @@ mockup are samples.
 ### One question for each screen
 
 - Each screen answers one question, and its details are one tap away.
-- A row in a list shows its name and one more detail.
+- A row in a list shows its name and one more detail. A row of a track also shows its length,
+  and each value that the filter or the sort uses, such as "Lumen Trio · 118 BPM".
 - The task page is different: it shows the task's main fields at the top, above the steps. Rarely
   changed settings are on the Task settings page, in the three-dot menu.
 - Notes and comments have their own page. The Notes row on the task page shows how many comments
@@ -38,7 +40,8 @@ mockup are samples.
 - Lists go from edge to edge, without cards and without background glows.
 - Every second row has a light stripe. Progress and Trophies have no stripes.
 - A category header stays at the top of the list while its rows scroll.
-- Color shows what runs now, what is late or overbooked, a priority, and the main button of a screen.
+- Color shows what runs now, what is late or overbooked, a priority, a category, a tag, and the main
+  button of a screen.
   - Switches, progress bars, and charts use the accent color. Buttons that delete are red.
 - The dark theme is neutral gray, and never black.
 
@@ -52,12 +55,47 @@ mockup are samples.
   highlights the new item.
   - On the page of one task, it adds a step, a step group, or a task.
 - A page's less common actions are in its three-dot menu.
+- A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
+  every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.
   - Undo and Redo for these changes are in the line with the view name, left of the search button.
+- While music plays, every page has a music bar above the bottom bar. It has a space for the image of
+  the track, the title, the artist, a slider, and buttons for previous, pause, and next. During a run,
+  the music bar is above the bar of the running step.
+  - The image is a music note until #915.
+  - Only the pictures of Home and the Music pages show this music bar. The other pictures still show an
+    older bar of the running step, with a music icon.
+- A track in the Library has a + button on its left, which adds it to a playlist, and a play button on
+  its right. While the track plays, the play button is a pause button.
+- Pressing a track in the Library opens Track details. Holding it or right-clicking it does the same.
+  - Until #761, Track details only shows the values, as text without boxes and without Save. It also
+    shows the album artist, the disc number, the track number, the length, and the date added.
 - Steps move by dragging. They have no up and down buttons.
 - A step dropped anywhere on a group goes into the group. The group has an outline during the drag.
 - A row of the step list only shows its step. Pressing the row opens the step editor, which is a page
   of its own. A step group has the same kind of page.
+- The form of the + button has no boxes. Each value is an icon with text, two on a line, and "Add" is
+  the only solid button.
+  - A value is gray until it is chosen. A long value takes its own line and wraps, and is never cut
+    off.
+  - It always shows Date, Repeat, Status, Priority, Category, and Tags.
+- Each category and tag has one of 20 colors, which are Todoist's colors with some shades adjusted.
+  You choose the color where you add or edit it. A new one starts with a random color.
+  - The color is on an icon next to the name, a folder for a category and a tag for a tag. The name
+    keeps the text color, and there are 8 pixels between them.
+- Category and tags are separate fields. Each has its own row on the task page, and each row opens a
+  full page with a search box, like the picker of a routine.
+- A filter lists its categories or tags one below another, each with its icon and name, as on a task.
+  They have no border. Pressing one removes it, and a small ✕ on its right shows that. The "Add"
+  button is on the line above them, to the right of the condition, such as "is any of".
+- Categories and Tags each have a page to add, order, edit, and delete them. It opens from the
+  picker and from Settings. The "Choose a view" drawer can order, edit, and delete them too.
+- Every list of nested tags has expand and collapse arrows, and a button for all of them.
+- A tag moves by dragging, from any level to any other level. The tag follows the finger, the other
+  tags make room for it, and it is indented to the level it goes to.
+  - Moving left or right between two tags changes the level.
+  - Held over a tag, it settles underneath as the first tag inside it, and that tag has an outline.
+  - Its nested tags are hidden during the drag, and move with it.
 - A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
   no handles.
 
@@ -73,8 +111,8 @@ ticket.
 
 ## Not designed yet
 
-The domain model has these rules, but the mockup has no place for them. Ask the developer where each
-one goes before building it.
+The domain model has these rules, but the mockup has no place for them. The ticket that builds one
+draws it first, and shows the drawing to the developer with its plan.
 
 - Undoing the last done or skip during a run
 - Sending a task to the background, and "Start a timer"

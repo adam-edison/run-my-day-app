@@ -23,6 +23,7 @@ describe('device store on SQLite', () => {
       taskViews: [],
       playlists: [],
       blocks: [],
+      labels: [],
       history: [],
       loadedAt,
     });
@@ -46,6 +47,7 @@ describe('device store on SQLite', () => {
       taskViews: [],
       playlists: [],
       blocks: [],
+      labels: [],
       history: [],
       loadedAt,
     });
@@ -90,6 +92,7 @@ describe('device store on SQLite', () => {
       taskViews: [],
       playlists: [],
       blocks: [],
+      labels: [],
       history: [],
       loadedAt,
     });
@@ -112,6 +115,7 @@ describe('device store on SQLite', () => {
       taskViews: [],
       playlists: [],
       blocks: [],
+      labels: [],
       history: [],
       loadedAt,
     });

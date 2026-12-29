@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
+import { categoryIdSchema, tagIdsSchema } from '../label/label.domain';
 import { optionalRepeatSchema } from './repeat.domain';
 import { createRequiredTextSchemas } from './required-text.domain';
 import {
@@ -27,19 +28,11 @@ export const dueTimeSchema = z.iso.time({
   error: 'Enter the time as hours:minutes, such as 17:00.',
 });
 
-export const taskStatusSchema = z.enum([
-  'inbox',
-  'ready',
-  'started',
-  'done',
-  'canceled',
-  'archived',
-]);
+export const taskStatusSchema = z.enum(['ready', 'started', 'done', 'canceled', 'archived']);
 
 export const stepStatusSchema = z.enum(['ready', 'current', 'background', 'interrupted', 'done']);
 
 export const taskStatusLabels: Record<z.infer<typeof taskStatusSchema>, string> = {
-  inbox: 'Inbox',
   ready: 'Ready',
   started: 'Started',
   done: 'Done',
@@ -93,6 +86,7 @@ export const stepSchema = z.strictObject({
   estimateSeconds: stepEstimateSecondsSchema,
   loopCount: stepLoopCountSchema,
   waitForDone: z.boolean(),
+  runsInBackground: z.boolean().optional(),
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
   elapsedSeconds: elapsedSecondsSchema.optional(),
@@ -111,6 +105,8 @@ export const taskSchema = z.strictObject({
   title: storedTitleSchema,
   status: taskStatusSchema,
   priority: taskPrioritySchema,
+  categoryId: categoryIdSchema.optional(),
+  tagIds: tagIdsSchema.optional(),
   notes: taskNotesSchema,
   groups: z.array(stepGroupSchema).default([]),
   steps: z.array(stepSchema).min(1),

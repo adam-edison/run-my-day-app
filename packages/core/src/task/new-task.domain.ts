@@ -1,16 +1,19 @@
 import { z } from 'zod';
 
+import { categoryIdSchema, tagIdsSchema } from '../label/label.domain';
 import { optionalRepeatSchema } from './repeat.domain';
 import { taskPrioritySchema } from './task-priority.domain';
 import { dueDraftSchema, taskStatusSchema, taskTitleSchema } from './task.domain';
 import { withRepeatRules } from './task-request.domain';
 
-export const newTaskStatusSchema = taskStatusSchema.extract(['inbox', 'ready', 'started']);
+export const newTaskStatusSchema = taskStatusSchema.extract(['ready', 'started']);
 
 const newTaskDraftShape = z.strictObject({
   title: taskTitleSchema,
   status: newTaskStatusSchema,
   priority: taskPrioritySchema,
+  categoryId: categoryIdSchema,
+  tagIds: tagIdsSchema,
   due: dueDraftSchema,
   repeat: optionalRepeatSchema,
 });
@@ -28,8 +31,10 @@ export type NewTaskDraft = z.input<typeof newTaskDraftSchema>;
 
 export const emptyNewTaskDraft: NewTaskDraft = {
   title: '',
-  status: 'inbox',
+  status: 'ready',
   priority: 'none',
+  categoryId: null,
+  tagIds: [],
   due: { date: '', time: '', isOptional: false },
   repeat: null,
 };

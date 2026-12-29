@@ -1,6 +1,6 @@
 import type { Routine } from '../routine/routine.domain';
 import type { RunStep } from '../routine-run/routine-run.domain';
-import { toRoutineWithoutTasks, toRunSteps } from '../routine-run/run-plan.helpers';
+import { toRoutineWithoutTasks, toRunPlan } from '../routine-run/run-plan.helpers';
 import type { Task } from '../task/task.domain';
 import type { BlockLists, BlockProgress, PlannedRoutine } from './block-plan.domain';
 
@@ -18,7 +18,8 @@ export function toRoutineEntrySteps(
   const current = toCurrentRoutine(routine, tasksById);
   const playing = toRoutineWithoutTasks(current, outTaskIds);
   const outer = { key: `${playCount}:${routine.id}`, name: routine.name };
-  return toRunSteps(playing, history, now).map(step => ({
+  const { steps } = toRunPlan({ type: 'routine', routine: playing }, history, now);
+  return steps.map(step => ({
     ...step,
     entryKey: `${playCount}:${step.entryKey}`,
     routines: [outer, ...step.routines],

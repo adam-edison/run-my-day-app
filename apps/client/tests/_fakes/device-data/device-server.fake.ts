@@ -1,4 +1,5 @@
 import type { Block } from '@run-my-day/core/block';
+import type { Label } from '@run-my-day/core/label';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
@@ -12,6 +13,7 @@ import { ChangeStreamFake } from './change-stream.fake';
 import { DeviceCopyApiFake } from './device-copy-api.fake';
 import { DayAndTimeApiFake } from '../day-and-time/day-and-time-api.fake';
 import { IdClientFake } from '../id/id-client.fake';
+import { LabelServerFake } from '../label/label-server.fake';
 import { PlaylistApiFake } from '../playlist/playlist-api.fake';
 import { CurrentTasksRoutineApiFake } from '../routine/current-tasks-routine-api.fake';
 import { RunLogServerFake } from '../routine-run/run-log-server.fake';
@@ -25,6 +27,7 @@ interface DeviceServerContents {
   routines?: Routine[];
   playlists?: Playlist[];
   blocks?: Block[];
+  labels?: Label[];
 }
 
 type ServerMethod = {
@@ -43,6 +46,7 @@ export class DeviceServerFake {
   readonly taskViewApi: TaskViewServerFake;
   readonly playlistApi: PlaylistApiFake;
   readonly blockApi: BlockApiFake;
+  readonly labelApi: LabelServerFake;
   readonly runLogApi = new RunLogServerFake();
   readonly apis: DeviceServerApis;
   private readonly failing = new Set<string>();
@@ -56,18 +60,21 @@ export class DeviceServerFake {
     routines = [],
     playlists = [],
     blocks = [],
+    labels = [],
   }: DeviceServerContents = {}) {
     this.taskApi = new RunTaskApiFake(tasks);
     this.routineApi = new CurrentTasksRoutineApiFake(routines, this.taskApi);
     this.taskViewApi = new TaskViewServerFake(taskViews);
     this.playlistApi = new PlaylistApiFake(playlists);
     this.blockApi = new BlockApiFake(blocks);
+    this.labelApi = new LabelServerFake(labels);
     const listApis = {
       taskApi: this.toAnswering(this.taskApi),
       taskViewApi: this.toAnswering(this.taskViewApi),
       routineApi: this.toAnswering(this.routineApi),
       playlistApi: this.toAnswering(this.playlistApi),
       blockApi: this.toAnswering(this.blockApi),
+      labelApi: this.toAnswering(this.labelApi),
       dayAndTimeApi: this.toAnswering(new DayAndTimeApiFake()),
     };
     const deviceCopyApi = new DeviceCopyApiFake(listApis);

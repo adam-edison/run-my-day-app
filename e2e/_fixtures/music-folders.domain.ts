@@ -12,7 +12,18 @@ export interface MusicFolderPage {
 
 export type MusicTags = Partial<
   Record<
-    'title' | 'artist' | 'album' | 'genre' | 'mood' | 'date' | 'bpm' | 'key' | 'language',
+    | 'title'
+    | 'artist'
+    | 'album'
+    | 'albumartist'
+    | 'discnumber'
+    | 'tracknumber'
+    | 'genre'
+    | 'mood'
+    | 'date'
+    | 'bpm'
+    | 'key'
+    | 'language',
     string
   >
 >;

@@ -45,9 +45,9 @@ describe('adding a routine from the add window', () => {
     await user.press(screen.getByRole('tab', { name: 'Routine' }));
     expect(screen.queryByRole('button', { name: /^(Status|Date|Repeat|Priority)/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Add routine' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Add and open the editor' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add and open' })).toBeDisabled();
     await user.type(screen.getByLabelText('Routine name'), 'Morning routine');
-    await user.press(screen.getByRole('button', { name: 'Add and open the editor' }));
+    await user.press(screen.getByRole('button', { name: 'Add and open' }));
 
     expect(await screen.findByDisplayValue('Morning routine')).toBeOnTheScreen();
     expect(screen.getByText('No tasks or routines yet.')).toBeOnTheScreen();

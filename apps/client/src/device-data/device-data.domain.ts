@@ -4,6 +4,8 @@ import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { DayAndTimeHistory, DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
+import type { Label, LabelledTask, LabelsAfterChange } from '@run-my-day/core/label';
+import type { ListNumberRange } from '@run-my-day/core/list-query';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
 import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/core/sync';
@@ -18,6 +20,10 @@ import type { IdClientInterface } from '../id/id.domain';
 import type { DeviceServerApis } from './device-server.domain';
 
 export type DeviceDatabase = ReturnType<typeof drizzle>;
+
+export interface SignedInActor {
+  send: (event: { type: 'opened' | 'closed' | 'pageHidden' }) => void;
+}
 
 export interface DeviceMomentSource {
   clock: ClockClientInterface;
@@ -37,11 +43,14 @@ export interface TaskReplacement {
   after: Task[];
 }
 
-export type ConditionTest = (value: SQLWrapper, operand: unknown) => SQL;
+export type SqlOperand = string | number | string[] | ListNumberRange;
+
+export type ConditionTest = (value: SQLWrapper, operand: SqlOperand) => SQL;
 
 export interface TaskQueryMoment {
   today: string;
   routineTaskIds: string[];
+  labels: Label[];
 }
 
 export interface ServerCopy extends DeviceCopy {
@@ -64,6 +73,7 @@ export interface DeviceStoreInterface {
   hasLoadedTaskViews(): boolean;
   hasLoadedPlaylists(): boolean;
   hasLoadedBlocks(): boolean;
+  hasLoadedLabels(): boolean;
   hasTasks(): boolean;
   readTasks(): Task[];
   readTask(id: string): Task | null;
@@ -71,6 +81,8 @@ export interface DeviceStoreInterface {
   readTaskViews(): TaskView[];
   readPlaylists(): Playlist[];
   readBlocks(): Block[];
+  readLabels(): Label[];
+  readLabelledTasks(): LabelledTask[];
   readHistory(): DayAndTimeVersion[];
   saveTask(task: Task, change: DeviceChange): void;
   saveRoutine(routine: SavedRoutine, change: DeviceChange): void;
@@ -79,6 +91,7 @@ export interface DeviceStoreInterface {
   deleteTaskView(change: DeviceChange): void;
   savePlaylist(playlist: Playlist, change: DeviceChange): void;
   saveBlock(block: Block, change: DeviceChange): void;
+  saveLabels(saved: LabelsAfterChange, change: DeviceChange): void;
   queueChange(change: DeviceChange): void;
   saveHistory(history: DayAndTimeVersion[]): void;
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement;

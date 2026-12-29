@@ -67,6 +67,8 @@ describe('leaving after an unconfirmed save in the task editor machine', () => {
         title: 'Pay December rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        categoryId: null,
+        tagIds: [],
         notes: '',
         groups: [],
         steps,

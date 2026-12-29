@@ -1,5 +1,6 @@
 import { BlockApiClient } from '../block/api/block-api.client';
 import { DayAndTimeApiClient } from '../day-and-time/api/day-and-time-api.client';
+import { LabelApiClient } from '../label/api/label-api.client';
 import { PlaylistApiClient } from '../playlist/api/playlist-api.client';
 import { RoutineApiClient } from '../routine/api/routine-api.client';
 import { RunLogApiClient } from '../routine-run/api/run-log-api.client';
@@ -17,6 +18,7 @@ export function createDeviceServerApis(
     taskApi: new TaskApiClient({ serverConnection }),
     routineApi: new RoutineApiClient({ serverConnection }),
     taskViewApi: new TaskViewApiClient({ serverConnection }),
+    labelApi: new LabelApiClient({ serverConnection }),
     playlistApi: new PlaylistApiClient({ serverConnection }),
     blockApi: new BlockApiClient({ serverConnection }),
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),

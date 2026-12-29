@@ -16,6 +16,7 @@ export async function openDeviceTaskViews() {
     taskViews: [],
     playlists: [],
     blocks: [],
+    labels: [],
     history: [],
     loadedAt,
   });

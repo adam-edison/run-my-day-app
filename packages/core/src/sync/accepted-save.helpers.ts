@@ -5,6 +5,8 @@ import {
   withoutNewerItemChanges,
   withoutNewerOrder,
 } from '../change/superseded-item-changes.helpers';
+import { hasTagChanges } from '../label/label-references.helpers';
+import type { TagChanges } from '../label/label.domain';
 import type { StepChanges } from '../task/step-changes.domain';
 import { hasStepChanges } from '../task/step-changes.helpers';
 import type { UpdateTaskRequest } from '../task/task-request.domain';
@@ -95,7 +97,8 @@ function toTaskFieldsLeft(
 ): UpdateTaskRequest {
   const fields = listReplacedFields(accepted, stepFields);
   const replacedFields = fields.includes('due') ? [...fields, ...dueFields] : fields;
-  const left = withoutFields(refused, replacedFields);
+  const tagChanges = toTagChangesLeft(refused.tagChanges, accepted.tagChanges);
+  const left = { ...withoutFields(refused, [...replacedFields, 'tagChanges']), ...tagChanges };
 
   if (refused.stepChanges === undefined || accepted.stepChanges === undefined) {
     return left;
@@ -103,6 +106,17 @@ function toTaskFieldsLeft(
 
   const stepChanges = toStepChangesLeft(refused.stepChanges, accepted.stepChanges);
   return hasStepChanges(stepChanges) ? { ...left, stepChanges } : left;
+}
+
+function toTagChangesLeft(
+  refused: TagChanges | undefined,
+  accepted: TagChanges = { addedIds: [], removedIds: [] }
+): Pick<UpdateTaskRequest, 'tagChanges'> {
+  const settledIds = [...accepted.addedIds, ...accepted.removedIds];
+  const addedIds = refused?.addedIds.filter(id => !settledIds.includes(id)) ?? [];
+  const removedIds = refused?.removedIds.filter(id => !settledIds.includes(id)) ?? [];
+  const tagChanges = { addedIds, removedIds };
+  return hasTagChanges(tagChanges) ? { tagChanges } : {};
 }
 
 function isListSave(change: OutboxChange): change is ListSave {

@@ -45,7 +45,7 @@ export async function createHarness(
   const repositoryFolder = join(folder, 'original');
   await createOriginalCopy(repositoryFolder);
   const stateFolder = join(folder, 'claude');
-  const stateFolders = ['sessions', 'records', 'untrusted', 'failing'];
+  const stateFolders = ['sessions', 'records', 'projects', 'untrusted', 'failing'];
   await Promise.all(stateFolders.map(name => mkdir(join(stateFolder, name), { recursive: true })));
 
   const callsPath = join(stateFolder, PROGRAM_CALLS_FILE);
@@ -72,6 +72,7 @@ export async function createHarness(
     databasePath: join(repositoryFolder, '.harness', 'progress.sqlite'),
     cloneFolderPrefix: join(folder, 'stream-'),
     sessionRecordsFolder: join(stateFolder, 'records'),
+    transcriptsFolder: join(stateFolder, 'projects'),
     personalSkillsFolder: join(folder, 'skills'),
     check: {
       path: 'true',

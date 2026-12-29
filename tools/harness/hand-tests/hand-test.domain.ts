@@ -1,3 +1,5 @@
+import type { MergeReadiness } from '../../github/merge-readiness';
+
 export type CaseResult = 'passed' | 'failed';
 
 export type AppState = 'starting' | 'updating' | 'ready' | 'failed' | 'fixing';
@@ -15,7 +17,7 @@ export interface TestCase {
 
 export interface HandTest {
   title: string;
-  preconditions: string;
+  setup: TestStep[];
   cases: TestCase[];
 }
 
@@ -58,7 +60,7 @@ export interface HandTestApp {
 export interface ListedHandTest {
   ticketNumber: number;
   title: string;
-  preconditions: string;
+  setup: TestStep[];
   revision: number;
   revisedAt: string;
   needsApp: boolean;
@@ -73,6 +75,54 @@ export type ResultsProgress = 'undelivered' | 'undeliveredWhileBusy' | 'working'
 export interface TestInList extends ListedHandTest {
   progress: ResultsProgress | undefined;
   chatAddress: string | undefined;
+}
+
+export interface OpenPullRequest {
+  ticketNumber: number;
+  title: string;
+  number: number;
+  address: string;
+  readiness: MergeReadiness;
+}
+
+export interface PullRequestInList extends OpenPullRequest {
+  test: TestInList | undefined;
+}
+
+interface QuestionPicture {
+  address: string;
+  caption: string;
+}
+
+export interface StreamQuestion {
+  id: string;
+  text: string;
+  writtenAt: string;
+  earlier: string[];
+  pictures: QuestionPicture[];
+}
+
+export type AnswerState = 'undelivered' | 'undeliveredWhileBusy' | 'working' | 'delivered';
+
+export interface AnswerInList {
+  text: string;
+  state: AnswerState;
+}
+
+export interface QuestionInList {
+  ticketNumber: number;
+  title: string;
+  chatAddress: string | undefined;
+  question: StreamQuestion | undefined;
+  answer: AnswerInList | undefined;
+  test: TestInList | undefined;
+}
+
+export interface PageList {
+  pullRequests: PullRequestInList[];
+  questions: QuestionInList[];
+  tests: TestInList[];
+  streamProblem: string | undefined;
 }
 
 export const EMPTY_ENTRY: CaseEntry = {
@@ -93,6 +143,10 @@ export function hasNotes({ notes, screenshots }: LastNotes): boolean {
 
 export function isPassedBefore({ result, isSent, passedAt }: CaseEntry): boolean {
   return result === 'passed' && isSent && passedAt !== null;
+}
+
+export function isReadyToTest({ isWaiting, needsApp, app }: ListedHandTest): boolean {
+  return isWaiting && (!needsApp || app.state === 'ready');
 }
 
 export function isStarted({ cases }: ListedHandTest): boolean {

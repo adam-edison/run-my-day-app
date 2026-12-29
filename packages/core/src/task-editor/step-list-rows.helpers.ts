@@ -97,6 +97,7 @@ function toStepRow({ groups, steps }: StepListDraft, step: StepDraft): StepListS
     index: steps.findIndex(candidate => candidate.key === step.key),
     groupKey: step.groupId,
     loopsText: toLoopsText(step, roundCount),
+    isWaiting: step.waitForDone && step.runsInBackground !== true,
   };
 }
 

@@ -6,6 +6,7 @@ const creationTypes = [
   'createTaskView',
   'createPlaylist',
   'createBlock',
+  'createLabel',
 ] as const;
 
 export function toItemId({ id, change }: OutboxEntry): string {

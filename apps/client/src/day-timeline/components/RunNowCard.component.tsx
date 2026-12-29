@@ -7,9 +7,7 @@ export function RunNowCard() {
 
   return (
     <RunLink state={state} now={now}>
-      {(stepTitle, time) => (
-        <NowCard title={stepTitle} detail={state.routineName} time={time.text} />
-      )}
+      {(stepTitle, time) => <NowCard title={stepTitle} detail={state.name} time={time.text} />}
     </RunLink>
   );
 }

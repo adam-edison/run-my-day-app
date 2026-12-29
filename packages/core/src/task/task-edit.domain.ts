@@ -3,7 +3,7 @@ import type { Step, Task } from './task.domain';
 import type { StepGroupRequest, StepRequest } from './step-request.domain';
 
 export type StepEdit = Omit<StepRequest, 'groupId'> &
-  Pick<Step, 'loopCount' | 'waitForDone'> & { groupId?: string | null };
+  Pick<Step, 'loopCount' | 'waitForDone' | 'runsInBackground'> & { groupId?: string | null };
 
 export type StepUpdate = Omit<StepEdit, 'progress'> & StepProgress;
 
@@ -27,14 +27,17 @@ export type DoneState = Pick<Task, 'status' | 'statusBeforeDone'> & {
   steps: Pick<Step, 'status'>[];
 };
 
-export type TaskEdit = Pick<Task, 'title' | 'priority' | 'notes' | 'due' | 'repeat'> & {
+export type TaskEdit = Pick<
+  Task,
+  'title' | 'priority' | 'categoryId' | 'tagIds' | 'notes' | 'due' | 'repeat'
+> & {
   groups: StepGroupRequest[];
   steps: StepEdit[];
 };
 
 export type TaskUpdate = Pick<
   Task,
-  'id' | 'title' | 'status' | 'priority' | 'notes' | 'due' | 'repeat'
+  'id' | 'title' | 'status' | 'priority' | 'categoryId' | 'tagIds' | 'notes' | 'due' | 'repeat'
 > &
   CompletionRecord & {
     groups: StepGroupRequest[];

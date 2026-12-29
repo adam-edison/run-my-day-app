@@ -40,13 +40,6 @@ export interface RoutineEditorScreenProps {
   onDone: () => void;
 }
 
-export interface RoutineTitleButtonProps {
-  action: 'restore' | 'start' | 'open' | 'resume';
-  isBusy: boolean;
-  canPress: boolean;
-  onPress: () => void;
-}
-
 export interface RoutineTitleActionProps {
   id: string;
   isArchived: boolean;
@@ -55,8 +48,6 @@ export interface RoutineTitleActionProps {
   isSettled: boolean;
   onRestore: () => void;
 }
-
-export type RoutineStartInput = Pick<RoutineTitleActionProps, 'id' | 'saveStatus' | 'isSettled'>;
 
 export interface RoutineLastRunProps {
   text: string;

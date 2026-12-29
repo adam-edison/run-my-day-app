@@ -1,12 +1,15 @@
 import { createAccount } from './_fixtures/account';
 import { isTextWholeOnOneLine } from './_fixtures/boxes';
-import { keptRunControls } from './_fixtures/kept-run';
+import { checkBraveScreens } from './_fixtures/brave-layout';
+import {
+  checkManyChangedTracksScreen,
+  checkOneChangedTrackScreen,
+} from './_fixtures/changed-tracks-layout';
 import {
   chooseInMenu,
   openLibrary,
   openMusicLibrary,
   openTrackSearch,
-  scanAgain,
   scanMusicFolder,
   shownText,
 } from './_fixtures/library';
@@ -22,11 +25,22 @@ import {
   writeNumberedSongs,
   writeTaggedSong,
 } from './_fixtures/music-folders';
+import { checkLibraryListScreens } from './_fixtures/library-lists-layout';
+import {
+  checkLongMusicScreens,
+  checkMusicDuringRunScreens,
+  checkShortMusicScreens,
+} from './_fixtures/music-layout';
 import { checkEmptyPlaylistScreens, checkFullPlaylistScreens } from './_fixtures/playlist-layout';
-import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
+import { checkEmptyRangeScreen, checkLongRangesScreen } from './_fixtures/range-layout';
 import { checkScreen } from './_fixtures/screen-fit';
 import { closeSheet, openFilters, openSorts } from './_fixtures/task-view-tools';
 import { expect, test } from './_fixtures/test-with-server';
+import {
+  checkLongTrackScreen,
+  checkSortedRowsScreen,
+  checkTrackDetailsScreens,
+} from './_fixtures/track-details-layout';
 
 test('nothing in the Library, in its filters and sorts, in the playlists, or on the pages for music folders is cut off, overlaps, or lies under a bar', async ({
   page,
@@ -53,20 +67,17 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     await writeTaggedSong(page, 'Music/a.flac', { title: 'Go', album: 'Dawn' });
     await scanMusicFolder(page, '1 track');
     await openLibrary(page);
-    await expect(rows).toHaveText(['Go']);
+    await expect(rows).toHaveText(['Go3:20']);
   });
 
-  await checkScreen(page, 'a very long title and artist', async () => {
-    await writeTaggedSong(page, 'Music/b.flac', {
-      title: 'Zebra Song About Every Morning '.repeat(5),
-      artist: 'The Very Long Named Orchestra Of The Northern Coast '.repeat(4),
-      album: longAlbum,
-    });
-    await scanAgain(page);
-    await expect(rows).toHaveCount(2);
-  });
-
+  await checkShortMusicScreens(page);
+  await checkLongTrackScreen(page, longAlbum);
+  await checkLongMusicScreens(page);
+  await checkTrackDetailsScreens(page);
+  await checkLibraryListScreens(page);
+  await checkSortedRowsScreen(page);
   await checkEmptyPlaylistScreens(page);
+  await checkOneChangedTrackScreen(page);
   await checkFullPlaylistScreens(page);
 
   await checkScreen(page, 'the menu of the Library', async () => {
@@ -74,6 +85,8 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     await expect(page.getByRole('menuitem', { name: 'Music folders' })).toBeVisible();
   });
   await page.keyboard.press('Escape');
+
+  await checkEmptyRangeScreen(page);
 
   await checkScreen(page, 'three levels of filters', async () => {
     await openFilters(page);
@@ -106,6 +119,8 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     await expect(filters.getByRole('button', { name: longAlbum })).toBeVisible();
     await expect(filters.getByRole('button', { name: 'Dawn' })).toBeVisible();
   });
+
+  await checkLongRangesScreen(page);
   await closeSheet(page);
 
   await checkScreen(page, 'all eleven sorts', async () => {
@@ -143,6 +158,7 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
   });
   await releaseMusicFiles(page);
   await expect(shownText(page, '1,102 tracks')).toBeVisible({ timeout: 30_000 });
+  await checkManyChangedTracksScreen(page);
 
   await checkScreen(page, 'the end of the last page of 1,102 tracks', async () => {
     const range = pager.getByText('1,001–1,102 of 1,102');
@@ -154,15 +170,7 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     expect(await isTextWholeOnOneLine(range)).toBe(true);
   });
 
-  await checkScreen(page, 'the Library above the bar of a running routine', async () => {
-    const { minimize, runBar } = keptRunControls(page);
-    await addRoutine(page, 'Morning routine', [await addTask(page, { title: 'Shower' })]);
-    await startRoutine(page, 'Morning routine');
-    await minimize.click();
-    await page.getByRole('tab', { name: 'Music', exact: true }).click();
-    await expect(rows.first()).toBeVisible();
-    await expect(runBar).toBeVisible();
-  });
+  await checkMusicDuringRunScreens(page);
 
   await checkScreen(page, 'the message about a folder that needs access', async () => {
     await openMusicLibrary(page);
@@ -186,9 +194,11 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     await expect(page.getByRole('button', { name: `Remove 19 ${longName}` })).toBeEnabled();
     await deleteMusicEntry(page, `1 ${longName}`);
     await refuseMusicFolder(page, `2 ${longName}`);
+    await deleteMusicEntry(page, 'Music/go.flac');
     await scan.click();
     await expect(page.getByText('Not found')).toBeAttached({ timeout: 30_000 });
     await expect(page.getByText('No access')).toBeAttached();
+    await expect(page.getByRole('link', { name: '1 playlist track changed' })).toBeAttached();
     await pickMusicFolder(page, null);
     await expect(page.getByRole('alert')).toHaveText('You can add up to 20 music folders.');
   });
@@ -200,15 +210,5 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     ).toHaveCount(17);
   });
 
-  await checkScreen(page, 'the notice for Brave', async () => {
-    await useMusicFolders(page, 'brave');
-    await page.goto('/settings/music-library');
-    await expect(page.getByRole('link', { name: 'Show me how' })).toBeVisible();
-  });
-
-  await checkScreen(page, 'the instructions for Brave', async () => {
-    await page.goto('/brave-music-folders');
-    await expect(page.getByRole('heading', { name: 'Music folders in Brave' })).toBeVisible();
-    await expect(page.getByRole('listitem')).toHaveCount(4);
-  });
+  await checkBraveScreens(page);
 });

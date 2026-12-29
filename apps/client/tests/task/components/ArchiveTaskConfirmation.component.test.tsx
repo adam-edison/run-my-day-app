@@ -82,7 +82,7 @@ describe('archiving a task in the task editor', () => {
       ends: { type: 'never' as const },
     };
     const task = {
-      ...toOneStepTask('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', 'Renew passport', 'inbox'),
+      ...toOneStepTask('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', 'Renew passport', 'started'),
       priority: 'high' as const,
       due,
       repeat,

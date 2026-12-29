@@ -72,8 +72,8 @@ export function toNextTaskSteps(
 }
 
 function listViewTasks(view: PlannedView, lists: BlockLists): Task[] {
-  const { tasks, history, now, routineTaskIds } = lists;
-  const matching = toTaskViewTasks(view.query, tasks, { history, now, routineTaskIds });
+  const { tasks, history, now } = lists;
+  const matching = toTaskViewTasks(view.query, tasks, lists);
   return matching.filter(task =>
     task.repeat === null ? isTaskRunnable(task) : isTaskPlaying(task, history, now)
   );

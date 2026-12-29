@@ -80,7 +80,14 @@ export class OutboxFake implements OutboxInterface {
 }
 
 export function toTitleEntry(id: string, title: string): OutboxEntry {
-  const request = { title, status: 'ready' as const, priority: 'none' as const, due: null };
+  const labels = { categoryId: null, tagIds: [] };
+  const request = {
+    ...labels,
+    title,
+    status: 'ready' as const,
+    priority: 'none' as const,
+    due: null,
+  };
   return { id, change: { type: 'createTask', request: { ...request, repeat: null } } };
 }
 

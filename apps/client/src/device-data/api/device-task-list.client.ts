@@ -79,6 +79,7 @@ export class DeviceTaskListClient implements TaskListApiInterface {
     const versions = store.readHistory();
     const moment = toTaskValuesMoment(versions, this.momentSource);
     refreshTaskValues(database, moment);
-    return { database, moment: { ...moment, routineTaskIds: readRoutineTaskIds(database) } };
+    const routineTaskIds = readRoutineTaskIds(database);
+    return { database, moment: { ...moment, routineTaskIds, labels: store.readLabels() } };
   }
 }

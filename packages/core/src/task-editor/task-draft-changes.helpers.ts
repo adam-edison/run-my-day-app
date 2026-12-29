@@ -1,4 +1,10 @@
 import { joinItemEdits, toChangedFields } from '../change/item-changes.helpers';
+import {
+  applyTagChanges,
+  hasTagChanges,
+  toTagChanges,
+  toTaskLabels,
+} from '../label/label-references.helpers';
 import { keepCompletions } from '../task/repeat-completions.helpers';
 import type { StepChanges, StepList } from '../task/step-changes.domain';
 import { applyStepChanges, hasStepChanges, toStepChanges } from '../task/step-changes.helpers';
@@ -16,6 +22,7 @@ export function toTaskDraft(task: Task): TaskDraft {
     title,
     status,
     priority,
+    ...toTaskLabels(task),
     notes,
     groups: toGroupDrafts(groups),
     steps: toStepDrafts(steps),
@@ -31,12 +38,14 @@ export function toDraftChange(before: TaskDraft, after: TaskDraft): TaskDraftCha
   const stepsAfter = toDraftStepList(after);
   return {
     fields: toChangedFields(fieldsBefore, fieldsAfter),
+    tagChanges: toTagChanges(before.tagIds, after.tagIds),
     stepChanges: toStepChanges(stepsBefore, stepsAfter),
   };
 }
 
-export function hasDraftChange({ fields, stepChanges }: TaskDraftChange): boolean {
-  return Object.keys(fields).length > 0 || hasStepChanges(stepChanges);
+export function hasDraftChange({ fields, tagChanges, stepChanges }: TaskDraftChange): boolean {
+  const isFieldChanged = Object.keys(fields).length > 0;
+  return isFieldChanged || hasTagChanges(tagChanges) || hasStepChanges(stepChanges);
 }
 
 export function isTextOnlyChange({ stepChanges }: TaskDraftChange): boolean {
@@ -51,6 +60,7 @@ export function joinDraftChanges(older: TaskDraftChange, newer: TaskDraftChange)
   const changedSteps = joinItemEdits(steps.changed, newer.stepChanges.steps.changed);
   return {
     fields: { ...older.fields, ...newer.fields },
+    tagChanges: older.tagChanges,
     stepChanges: {
       ...older.stepChanges,
       groups: { ...groups, changed: changedGroups },
@@ -61,10 +71,11 @@ export function joinDraftChanges(older: TaskDraftChange, newer: TaskDraftChange)
 
 export function applyDraftChange(
   draft: TaskDraft,
-  { fields, stepChanges }: TaskDraftChange
+  { fields, tagChanges, stepChanges }: TaskDraftChange
 ): TaskDraft {
   const stepDrafts = hasStepChanges(stepChanges) ? toChangedSteps(draft, stepChanges) : {};
-  const changed = { ...draft, ...fields, ...stepDrafts };
+  const tagIds = applyTagChanges(draft.tagIds, tagChanges);
+  const changed = { ...draft, ...fields, tagIds, ...stepDrafts };
   return withRepeatOf(draft, changed, 'repeat' in fields);
 }
 
@@ -103,9 +114,9 @@ export function keepTypedText(saved: TaskDraft, typed: TaskDraft): TaskDraft {
   };
 }
 
-function toDraftFields({ title, status, priority, notes, due, repeat }: TaskDraft) {
-  const fields: TaskDraftFields = { title, status, priority, notes, due, repeat };
-  return fields;
+function toDraftFields(draft: TaskDraft): TaskDraftFields {
+  const { title, status, priority, categoryId, notes, due, repeat } = draft;
+  return { title, status, priority, categoryId, notes, due, repeat };
 }
 
 function toDraftStepList({ groups, steps }: TaskDraft): StepList {
@@ -117,9 +128,10 @@ function toChangedSteps(draft: TaskDraft, changes: StepChanges) {
   const { groups, steps } = applyStepChanges(before, changes);
   const stepDrafts = steps.map((step): StepDraft => {
     const { id, title, estimateSeconds, groupId = null, progress = freshProgress } = step;
-    const { loopCount = 1, waitForDone = false } = step;
+    const { loopCount = 1, waitForDone = false, runsInBackground } = step;
     const current = draft.steps.find(candidate => candidate.key === id);
-    const settings = { key: id, title, estimateSeconds, loopCount, waitForDone, groupId };
+    const flags = { waitForDone, runsInBackground };
+    const settings = { key: id, title, estimateSeconds, loopCount, ...flags, groupId };
     const currentProgress = toCurrentProgress(current, groupId);
     return { ...settings, ...progress, ...currentProgress };
   });

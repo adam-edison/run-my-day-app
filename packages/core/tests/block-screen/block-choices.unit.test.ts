@@ -18,6 +18,7 @@ describe('what you can add to a block', () => {
       routines: [routine, oldRoutine],
       tasks,
       taskViews: [],
+      labels: [],
       calendarRead: { events: [], lastReadAt: null, daysAhead: 2 },
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',

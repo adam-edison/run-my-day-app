@@ -3,18 +3,27 @@ import { expect, type Page } from '@playwright/test';
 import { readBox } from './boxes';
 
 export async function dragStepByTouch(page: Page, name: string, onto: string): Promise<void> {
+  const target = await readBox(page.getByLabel(`Move ${onto}`, { exact: true }));
+  await dragHandleByTouch(page, name, { y: target.y + 5, right: 0 });
+}
+
+export async function dragHandleByTouch(
+  page: Page,
+  name: string,
+  { y: end, right }: { y: number; right: number }
+): Promise<void> {
   const touch = await page.context().newCDPSession(page);
   const handle = await readBox(page.getByLabel(`Move ${name}`, { exact: true }));
-  const target = await readBox(page.getByLabel(`Move ${onto}`, { exact: true }));
-  const x = handle.x + 10;
+  const start = handle.x + 10;
   const from = handle.y + 15;
   await touch.send('Input.dispatchTouchEvent', {
     type: 'touchStart',
-    touchPoints: [{ x, y: from }],
+    touchPoints: [{ x: start, y: from }],
   });
   await page.waitForTimeout(400);
   for (let part = 1; part <= 10; part += 1) {
-    const y = from + ((target.y + 5 - from) * part) / 10;
+    const x = start + (right * part) / 10;
+    const y = from + ((end - from) * part) / 10;
     await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
     await page.waitForTimeout(30);
   }

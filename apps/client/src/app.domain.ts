@@ -3,6 +3,7 @@ import type { BlockApiInterface } from '@run-my-day/core/block';
 import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { CalendarEventsApiInterface } from '@run-my-day/core/day-timeline';
+import type { ChangedTrackListInterface } from '@run-my-day/core/changed-tracks-screen';
 import type { TrackCatalogInterface } from '@run-my-day/core/library-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
@@ -10,6 +11,8 @@ import type {
   MusicCatalogInterface,
   MusicFolderAccessInterface,
 } from '@run-my-day/core/music-library-screen';
+import type { MusicSoundInterface, MusicStoreInterface } from '@run-my-day/core/music-player';
+import type { LabelApiInterface } from '@run-my-day/core/label';
 import type { PlaylistApiInterface } from '@run-my-day/core/playlist';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
@@ -56,6 +59,7 @@ export interface AppClients {
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
   playlistApi: PlaylistApiInterface;
   blockApi: BlockApiInterface;
+  labelApi: LabelApiInterface;
   taskCommentApi: TaskCommentApiInterface;
   taskImageApi: TaskImageApiInterface;
   imagePicker: ImagePickerInterface;
@@ -65,9 +69,11 @@ export interface AppClients {
   healthApi: HealthApiInterface;
   connectionEvents: ConnectionEventsInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
-  musicCatalog: MusicCatalogInterface & TrackCatalogInterface;
+  musicCatalog: MusicCatalogInterface & TrackCatalogInterface & ChangedTrackListInterface;
   tracksPerPage: TracksPerPageInterface;
   musicFolderAccess: MusicFolderAccessInterface;
+  musicSound: MusicSoundInterface;
+  musicStore: MusicStoreInterface;
   calendarApi: CalendarApiInterface & CalendarEventsApiInterface;
   authorizationPage: AuthorizationPageInterface;
   deviceTimeZone: DeviceTimeZoneInterface;

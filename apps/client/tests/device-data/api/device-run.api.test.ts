@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { openDeviceRun, toSavedRun } from '../../_fixtures/device-data/device-run';
+import {
+  openDeviceRun,
+  toBackgroundTask,
+  toSavedRun,
+} from '../../_fixtures/device-data/device-run';
 
 const morningRunId = '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a';
 const eveningRunId = '1d2e3f4a-5b6c-4d7e-8f9a-0b1c2d3e4f5a';
@@ -39,7 +43,7 @@ describe('device run on SQLite', () => {
     await runs.removeRun(eveningRunId);
     const kept = await runs.readRuns();
 
-    expect(kept.map(run => run.routineName)).toEqual(['Morning routine']);
+    expect(kept).toMatchObject([{ name: 'Morning routine' }]);
   });
 
   it('reads no run after the run is removed', async () => {
@@ -49,6 +53,31 @@ describe('device run on SQLite', () => {
     await runs.removeRun(morningRunId);
 
     expect(await runs.readRuns()).toEqual([]);
+  });
+
+  it('reads no background task before one is saved, and reads back the two it saved', async () => {
+    const { runs } = await openDeviceRun();
+    const wash = toBackgroundTask('laundry', 'Wash');
+    const roast = toBackgroundTask('dinner', 'Roast');
+    const atFirst = await runs.readBackgroundTasks();
+
+    await runs.saveBackgroundTasks([wash, roast]);
+
+    expect(atFirst).toEqual([]);
+    expect(await runs.readBackgroundTasks()).toEqual([wash, roast]);
+  });
+
+  it('replaces the saved background tasks, and keeps the saved run', async () => {
+    const { runs } = await openDeviceRun();
+    const run = toSavedRun(morningRunId, 'Morning routine');
+    const roast = toBackgroundTask('dinner', 'Roast');
+    await runs.saveRun(run);
+    await runs.saveBackgroundTasks([toBackgroundTask('laundry', 'Wash'), roast]);
+
+    await runs.saveBackgroundTasks([roast]);
+
+    expect(await runs.readBackgroundTasks()).toEqual([roast]);
+    expect(await runs.readRuns()).toEqual([run]);
   });
 
   it('queues the run start and the run end in the outbox, in that order', async () => {
@@ -76,6 +105,32 @@ describe('device run on SQLite', () => {
     expect(queueChange).toHaveBeenCalledTimes(2);
   });
 
+  it('queues the start and the end of the run of a step, with its task and no routine', async () => {
+    const { runs, outbox, queueChange } = await openDeviceRun();
+    const run = {
+      runId: morningRunId,
+      taskId: '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f',
+      stepId: '5d6e7f8a-9b0c-4d1e-8f2a-3b4c5d6e7f8a',
+    };
+
+    await runs.recordRunStart({ ...run, startedAt: '2026-12-28T19:00:00.000Z' });
+    await runs.recordRunEnd({
+      ...run,
+      endedAt: '2026-12-28T19:35:00.000Z',
+      outcome: 'complete',
+      stepRuns: [],
+      pauseChanges: [],
+      extensions: [],
+    });
+
+    const changes = outbox.readQueuedEntries().map(entry => entry.change);
+    expect(changes).toMatchObject([
+      { type: 'recordRunStart', request: run },
+      { type: 'recordRunEnd', request: run },
+    ]);
+    expect(queueChange).toHaveBeenCalledTimes(2);
+  });
+
   it('sets the last run of the started routine and leaves the other routine without one', async () => {
     const { runs, store } = await openDeviceRun();
     const eveningId = '3b4c5d6e-7f8a-4b9c-8d1e-2f3a4b5c6d7e';
@@ -94,6 +149,7 @@ describe('device run on SQLite', () => {
       taskViews: [],
       playlists: [],
       blocks: [],
+      labels: [],
       history: [],
       loadedAt: '2026-12-16T06:00:00.000Z',
     });

@@ -19,6 +19,10 @@ interface RunHistoryInput {
   search: string;
 }
 
+export function toField(label: string, text: string) {
+  return { label, type: 'value', value: { type: 'text', text } };
+}
+
 export function toRunHistoryDetails({ events, tasks, kind, search }: RunHistoryInput) {
   return toRunHistoryDays({ events, tasks, kind, search }).flatMap(day =>
     day.entries.map(({ details }) => [details.heading, details.fields])
@@ -43,8 +47,10 @@ interface StepRunSetup {
   outcome?: 'done' | 'interrupted';
 }
 
-export function toStepRunEvent(runId: string, setup: StepRunSetup): ActivityEvent {
-  const { stepId, routineName, startedAt, estimateSeconds, realSeconds, outcome = 'done' } = setup;
+export function toStepRunEvent(
+  runId: string,
+  { stepId, startedAt, outcome = 'done', ...stepRun }: StepRunSetup
+): ActivityEvent {
   return {
     id: crypto.randomUUID(),
     occurredAt: startedAt,
@@ -54,11 +60,9 @@ export function toStepRunEvent(runId: string, setup: StepRunSetup): ActivityEven
     changes: {
       runId,
       routineId,
-      routineName,
       taskId: '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f',
-      estimateSeconds,
-      realSeconds,
       outcome,
+      ...stepRun,
     },
   };
 }
@@ -84,6 +88,13 @@ export function toRunStoppedEvent(runId: string, routineName: string, at: string
 
 export function toRunEndedEvent(runId: string, routineName: string, at: string): ActivityEvent {
   return toRunEndEvent({ runId, routineName, outcome: 'complete' }, at);
+}
+
+export function toInnerRunEndedEvent(
+  run: { runId: string; routineName: string; doneStepCount: number },
+  at: string
+): ActivityEvent {
+  return toRunEndEvent({ ...run, outcome: 'complete' }, at);
 }
 
 export function toTaskWithSteps(steps: { id: string; title: string }[]): Task {
@@ -127,7 +138,12 @@ function toRunHistoryDays({ events, tasks, kind, search }: RunHistoryInput) {
 }
 
 function toRunEndEvent(
-  changes: { runId: string; routineName: string; outcome: 'complete' | 'incomplete' },
+  changes: {
+    runId: string;
+    routineName: string;
+    outcome: 'complete' | 'incomplete';
+    doneStepCount?: number;
+  },
   occurredAt: string
 ): ActivityEvent {
   const id = crypto.randomUUID();

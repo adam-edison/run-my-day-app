@@ -91,6 +91,7 @@ calendarTest(
       await page.keyboard.press('Enter');
       await more.focus();
       await page.keyboard.press('Enter');
+      await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeFocused();
       await page.getByRole('menuitem', { name: 'Delete' }).focus();
       await page.keyboard.press('Enter');
       await question.getByRole('button', { name: 'Delete', exact: true }).focus();
@@ -167,6 +168,12 @@ calendarTest(
       ).toBeFocused();
       await page.keyboard.press('Escape');
       await expect(repeatRow(page)).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('button', { name: 'If missed, Keep them all' })).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('button', { name: 'Category, None' })).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('button', { name: 'Tags, None' })).toBeFocused();
       await page.keyboard.press('Tab');
       await expect(notesRow(page)).toBeFocused();
     });

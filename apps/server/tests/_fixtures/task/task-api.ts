@@ -7,6 +7,7 @@ import { SignedInAuthenticationClientFake } from '../../_fakes/authentication/au
 import { BlockRepositoryFake } from '../../_fakes/block/block-repository.fake';
 import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { DayAndTimeRepositoryFake } from '../../_fakes/day-and-time/day-and-time-repository.fake';
+import { LabelRepositoryFake } from '../../_fakes/label/label-repository.fake';
 import { PlaylistRepositoryFake } from '../../_fakes/playlist/playlist-repository.fake';
 import { RoutineRepositoryFake } from '../../_fakes/routine/routine-repository.fake';
 import { TaskRepositoryFake } from '../../_fakes/task/task-repository.fake';
@@ -33,6 +34,7 @@ export function createTaskApiContainer(userId: string, clockClient: ClockClientF
     routineRepository: asValue(new RoutineRepositoryFake()),
     playlistRepository: asValue(new PlaylistRepositoryFake()),
     blockRepository: asValue(new BlockRepositoryFake()),
+    labelRepository: asValue(new LabelRepositoryFake()),
     taskViewRepository: asValue(new TaskViewRepositoryFake()),
     activityLogRepository: asValue(new ActivityLogRepositoryFake()),
     appliedChangeRepository: asValue(new AppliedChangeRepositoryFake()),

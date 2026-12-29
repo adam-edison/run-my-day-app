@@ -17,7 +17,6 @@ import type {
   ScreenHeaderActions,
   ScreenSaveStatus,
   ScreenTitleNote,
-  ScreenToast,
 } from '../layout/screen.domain';
 
 interface NavigationPage {
@@ -90,7 +89,6 @@ export type ScreenPageProps = PropsWithChildren<{
   hasList: boolean;
   isWide: boolean;
   isOnPageColor: boolean;
-  toast: ScreenToast | null;
 }>;
 
 export interface ScreenTitlesProps {
@@ -223,3 +221,5 @@ export interface BackLabelInput {
   fallback: string;
   names: ReadonlyMap<string, string>;
 }
+
+export const holdableStyle = { userSelect: 'none', WebkitTouchCallout: 'none' } as ViewStyle;

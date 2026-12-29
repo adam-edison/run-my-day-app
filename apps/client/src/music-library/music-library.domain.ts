@@ -1,17 +1,27 @@
 import type {
+  LibraryList,
   LibraryTrack,
+  TrackDay,
+  TrackDetailProperty,
   TrackPage,
   TrackProperty,
+  TrackQueryProperty,
   TrackSortProperty,
   TracksPerPage,
 } from '@run-my-day/core/library-screen';
 import type { MusicFolder } from '@run-my-day/core/music-library';
 import type { MusicLibraryScreenState, TagsRead } from '@run-my-day/core/music-library-screen';
+import type { ChangedTrack } from '@run-my-day/core/track-file';
 import type { ComponentType, PropsWithChildren } from 'react';
 
+import type { LibraryPlayer } from '../music-player/music-player.domain';
 import type { DeviceDataInterface } from '../device-data/device-data.domain';
 import type { IconProps } from '../form/form.domain';
-import type { QueryMenuProps, QuerySheetsProps } from '../list-query/list-query.domain';
+import type {
+  QueryLineProps,
+  QueryMenuProps,
+  QuerySheetsProps,
+} from '../list-query/list-query.domain';
 
 export interface MusicCatalogClientInput {
   deviceData: DeviceDataInterface;
@@ -76,6 +86,11 @@ export interface MusicFolderRowProps {
   onRemove: () => void;
 }
 
+export interface ChangedTrackRowProps {
+  track: ChangedTrack;
+  index: number;
+}
+
 export interface TracksPerPageInterface {
   read(): TracksPerPage;
   save(choice: TracksPerPage): void;
@@ -101,10 +116,40 @@ export interface LibraryQuery extends LibraryQueryProps {
 }
 
 export interface LibraryLineProps extends Omit<QueryMenuProps, 'renderOtherItems'> {
-  foundCount: number;
-  trackCount: number;
+  list: LibraryList;
+  count: number;
+  foundText: string;
   search: string;
   onSearch: (text: string) => void;
+  onChooseList: (list: LibraryList) => void;
+}
+
+export interface LibraryTrackListProps {
+  library: LibraryTracksView;
+  counts: Omit<QueryLineProps, 'sortText' | 'children'>;
+  onClear: () => void;
+}
+
+interface LibraryTracksView {
+  view: LibraryView;
+  player: LibraryPlayer;
+  page: TrackPage;
+  scrollResetKey: string;
+  foundCount: number;
+  queryProperties: TrackQueryProperty[];
+  trackDay: TrackDay;
+  retry: () => void;
+  choosePage: (pageNumber: number) => void;
+}
+
+export interface LibraryTabsProps {
+  list: LibraryList;
+  count: number;
+  onChoose: (list: LibraryList) => void;
+}
+
+export interface MusicFoldersItemProps {
+  closeMenu: () => void;
 }
 
 export interface LibraryMessageProps {
@@ -121,5 +166,23 @@ export interface TrackPagerProps {
 export interface TrackRowProps {
   track: LibraryTrack;
   index: number;
+  queryText: string;
+  player: LibraryPlayer;
+  onOpen: (track: LibraryTrack) => void;
   onPickPlaylist: (track: LibraryTrack) => void;
+}
+
+export interface TrackRowTextProps extends Pick<TrackRowProps, 'track' | 'queryText'> {
+  isCurrent: boolean;
+}
+
+export interface TrackDetail {
+  property: TrackDetailProperty;
+  label: string;
+}
+
+export interface TrackDetailsDialogProps {
+  track: LibraryTrack | null;
+  day: TrackDay;
+  onClose: () => void;
 }

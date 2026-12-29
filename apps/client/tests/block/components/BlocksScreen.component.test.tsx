@@ -61,7 +61,7 @@ describe('blocks page', () => {
 
     await user.clear(screen.getByLabelText('Block name'));
     await user.type(screen.getByLabelText('Block name'), 'Evening');
-    await user.press(screen.getByRole('button', { name: 'Add and open the editor' }));
+    await user.press(screen.getByRole('button', { name: 'Add and open' }));
 
     expect(await screen.findByText('Events named "Evening"')).toBeOnTheScreen();
     expect(screen.getByText('Nothing in this block yet.')).toBeOnTheScreen();

@@ -1,4 +1,6 @@
 export * from './repeat.domain';
+export { missedChoiceSchema } from './missed-due.domain';
+export type { MissedSetting } from './missed-due.domain';
 export * from './new-task.domain';
 export * from './due-picker.domain';
 export * from './task.domain';

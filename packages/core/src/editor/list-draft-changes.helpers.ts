@@ -60,7 +60,7 @@ export function rebaseListDrafts<Entry extends KeyedDraft>(
   drafts: EditorDrafts<ListDraft<Entry>>,
   saved: ListDraft<Entry>
 ): EditorDrafts<ListDraft<Entry>> {
-  const latest = keepTypedName(saved, drafts.savedDraft);
+  const latest = withTypedName(saved, drafts.savedDraft);
   return rebaseDrafts(drafts, latest, mergeListDrafts);
 }
 
@@ -81,7 +81,10 @@ export function toListSaveRequest<Entry extends KeyedDraft, EntryRequest>(
   };
 }
 
-export function keepTypedName<Draft extends { name: string }>(saved: Draft, typed: Draft): Draft {
+export function withTypedName<Draft extends { name: string }>(
+  saved: Draft,
+  typed: Pick<Draft, 'name'>
+): Draft {
   return saved.name === typed.name.trim() ? { ...saved, name: typed.name } : saved;
 }
 

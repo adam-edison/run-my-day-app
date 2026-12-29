@@ -1,9 +1,8 @@
-import { useContext, useEffect } from 'react';
+import { type ReactNode, useContext, useEffect } from 'react';
 
-import type { ScreenToast } from '../screen.domain';
 import { ScreenSlotsContext } from '../screen-slots.context';
 
-export function useScreenToast(toast: ScreenToast | null): void {
+export function useScreenToast(toast: ReactNode): void {
   const slots = useContext(ScreenSlotsContext);
 
   useEffect(() => {

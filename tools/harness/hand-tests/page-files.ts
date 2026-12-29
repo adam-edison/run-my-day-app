@@ -10,12 +10,26 @@ const FONT_FOLDER = resolve(import.meta.dirname, '../../../node_modules/@expo-go
 const HTML = 'text/html; charset=utf-8';
 const SCRIPT = 'text/javascript; charset=utf-8';
 const FONT = 'font/ttf';
+const BROWSER_SCRIPTS = [
+  'page',
+  'list-view',
+  'pull-request-row',
+  'question-view',
+  'message-view',
+  'test-view',
+  'case-view',
+  'entries',
+  'elements',
+  'times',
+];
 
 const PAGE_FILES = new Map([
-  ['/hand-test.domain', { path: join(import.meta.dirname, 'hand-test.domain.ts'), type: SCRIPT }],
+  ...['hand-test.domain', 'message-text.domain'].map(
+    name => [`/${name}`, { path: join(import.meta.dirname, `${name}.ts`), type: SCRIPT }] as const
+  ),
   ['/', { path: join(BROWSER_FOLDER, 'index.html'), type: HTML }],
   ['/page.css', { path: join(BROWSER_FOLDER, 'page.css'), type: 'text/css; charset=utf-8' }],
-  ...['page', 'list-view', 'test-view', 'case-view', 'entries', 'elements', 'times'].map(
+  ...BROWSER_SCRIPTS.map(
     name => [`/${name}`, { path: join(BROWSER_FOLDER, `${name}.ts`), type: SCRIPT }] as const
   ),
   ...['400Regular', '500Medium', '600SemiBold'].map(

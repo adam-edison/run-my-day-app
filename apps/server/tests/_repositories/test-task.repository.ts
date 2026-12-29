@@ -107,6 +107,8 @@ export class TestTaskRepository {
       title,
       status: 'ready' as const,
       priority: 'none' as const,
+      categoryId: null,
+      tagIds: [],
       due: null,
       repeat: null,
       groups: [],

@@ -5,7 +5,7 @@ import type { EditorDrafts } from '../editor/editor.domain';
 import {
   applyListDraftChange,
   hasListDraftChange,
-  keepTypedName,
+  withTypedName,
   toListDraftChange,
   toListSaveRequest,
 } from '../editor/list-draft-changes.helpers';
@@ -52,7 +52,7 @@ export function rebaseBlockDrafts(
   drafts: EditorDrafts<BlockDraft>,
   saved: BlockDraft
 ): EditorDrafts<BlockDraft> {
-  const latest = keepTypedName(saved, drafts.savedDraft);
+  const latest = withTypedName(saved, drafts.savedDraft);
   return rebaseDrafts(drafts, latest, mergeBlockDrafts);
 }
 

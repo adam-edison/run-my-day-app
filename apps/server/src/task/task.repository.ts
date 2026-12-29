@@ -1,9 +1,7 @@
 import {
-  optionalRepeatSchema,
   type Repeat,
   repeatSchema,
   type Step,
-  type StepGroup,
   type StepUpdate,
   type Task,
   type TaskIdRequest,
@@ -18,6 +16,7 @@ import type {
   TaskCreation,
   StepGroupRepositoryInterface,
   TaskRepositoryInterface,
+  TaskTagRepositoryInterface,
   TaskUpdate,
 } from './task.domain';
 import { TaskNotFoundError } from './task.error';
@@ -25,18 +24,25 @@ import { step } from './step.schema';
 import { ownedOperation, ownedStepsOf, ownedTask, ownedTasks } from './task-ownership.schema';
 import { task } from './task.schema';
 import { stepColumns, taskColumns, toDueColumns } from './task-columns.schema';
+import { toStep, toTask } from './task-rows.schema';
 
 export class TaskRepository implements TaskRepositoryInterface {
   private readonly transaction: DatabaseTransaction;
   private readonly stepGroups: StepGroupRepositoryInterface;
+  private readonly taskTags: TaskTagRepositoryInterface;
 
-  constructor({ databaseTransaction, stepGroupRepository }: TaskRepositoryInput) {
+  constructor({
+    databaseTransaction,
+    stepGroupRepository,
+    taskTagRepository,
+  }: TaskRepositoryInput) {
     this.transaction = databaseTransaction;
     this.stepGroups = stepGroupRepository;
+    this.taskTags = taskTagRepository;
   }
 
   async createTask(newTask: NewTask): Promise<TaskCreation> {
-    const { groups, steps, userId, operationId } = newTask;
+    const { groups, steps, userId, operationId, tagIds } = newTask;
     const rows = await this.insertTask(newTask, operationId);
     const [row] = rows.length > 0 ? rows : await this.insertTask(newTask, undefined);
 
@@ -49,7 +55,9 @@ export class TaskRepository implements TaskRepositoryInterface {
     const groupedSteps = toStepsOfSavedGroups(steps, savedGroups);
     const savedSteps = await this.insertSteps(row.id, groupedSteps, userId);
     const newGroups = savedGroups.map(({ group }) => group);
-    return { task: this.toTask(row, newGroups, savedSteps), isNew: true };
+    const savedTagIds = await this.taskTags.saveTagIds({ taskId: row.id, tagIds, userId });
+    const parts = { groups: newGroups, steps: savedSteps, tagIds: savedTagIds };
+    return { task: toTask(row, parts), isNew: true };
   }
 
   findTasks(userId: string): Promise<Task[]> {
@@ -91,12 +99,13 @@ export class TaskRepository implements TaskRepositoryInterface {
 
   async updateTask(update: TaskUpdate, userId: string): Promise<Task> {
     const { id, groups, steps, due, lastCompletedAt, statusBeforeDone = null } = update;
-    const { title, status, priority, notes, repeat, removedRepeat } = update;
+    const { title, status, priority, categoryId, notes, repeat, removedRepeat } = update;
     const { completionCount, postponeCount } = update;
     const matchesTask = ownedTask(id, userId);
     const completedAt = lastCompletedAt === null ? null : new Date(lastCompletedAt);
     const counts = { completionCount, postponeCount };
-    const fields = { title, status, priority, notes, repeat, removedRepeat, ...counts };
+    const texts = { title, notes };
+    const fields = { ...texts, status, priority, categoryId, repeat, removedRepeat, ...counts };
     const [row] = await this.transaction
       .update(task)
       .set({ ...fields, ...toDueColumns(due), lastCompletedAt: completedAt, statusBeforeDone })
@@ -114,11 +123,21 @@ export class TaskRepository implements TaskRepositoryInterface {
     const groupedSteps = toStepsOfSavedGroups(steps, savedGroups);
     const savedSteps = await this.insertSteps(id, groupedSteps, userId);
     const newGroups = savedGroups.map(({ group }) => group);
-    return this.toTask(row, newGroups, savedSteps);
+    const tagIds = await this.saveTagIds(update, userId);
+    return toTask(row, { groups: newGroups, steps: savedSteps, tagIds });
+  }
+
+  private async saveTagIds({ id, tagIds }: TaskUpdate, userId: string): Promise<string[]> {
+    if (tagIds !== undefined) {
+      return this.taskTags.saveTagIds({ taskId: id, tagIds, userId });
+    }
+
+    const tagIdsByTask = await this.taskTags.findTagIds([id], userId);
+    return tagIdsByTask.get(id) ?? [];
   }
 
   private insertTask(
-    { groups: _groups, steps: _steps, due, repeat, ...fields }: NewTask,
+    { groups: _groups, steps: _steps, tagIds: _tagIds, due, repeat, ...fields }: NewTask,
     id: string | undefined
   ) {
     return this.transaction
@@ -148,7 +167,7 @@ export class TaskRepository implements TaskRepositoryInterface {
     const newRows = takenRows.length === 0 ? [] : await this.insertFreeSteps(rowsWithNewIds);
     const savedRows = [...keptRows, ...newRows];
     const orderedRows = savedRows.sort((first, second) => first.position - second.position);
-    return orderedRows.map(this.toStep);
+    return orderedRows.map(toStep);
   }
 
   private insertFreeSteps(rows: (typeof step.$inferInsert)[]) {
@@ -171,48 +190,17 @@ export class TaskRepository implements TaskRepositoryInterface {
       found.set(taskRow.id, entry);
 
       if (stepRow !== null) {
-        const savedStep = this.toStep(stepRow);
+        const savedStep = toStep(stepRow);
         entry.steps.push(savedStep);
       }
     }
 
     const groupsByTask = await this.stepGroups.findGroups([...found.keys()], userId);
-    return [...found].map(([id, { row, steps }]) =>
-      this.toTask(row, groupsByTask.get(id) ?? [], steps)
-    );
-  }
-
-  private toStep(row: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
-    const { taskId: _taskId, position: _position, elapsedSeconds, ...fields } = row;
-    return elapsedSeconds === null ? fields : { ...fields, elapsedSeconds };
-  }
-
-  private toTask(
-    {
-      createdAt,
-      dueDate,
-      dueTime,
-      isDueOptional,
-      repeat,
-      lastCompletedAt,
-      statusBeforeDone,
-      ...fields
-    }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
-    groups: StepGroup[],
-    steps: Step[]
-  ): Task {
-    const time = dueTime?.slice(0, 5) ?? null;
-    const due = dueDate === null ? null : { date: dueDate, time, isOptional: isDueOptional };
-    return {
-      ...fields,
-      createdAt: createdAt.toISOString(),
-      groups,
-      steps,
-      due,
-      repeat: optionalRepeatSchema.parse(repeat),
-      lastCompletedAt: lastCompletedAt?.toISOString() ?? null,
-      statusBeforeDone: statusBeforeDone ?? undefined,
-    };
+    const tagIdsByTask = await this.taskTags.findTagIds([...found.keys()], userId);
+    return [...found].map(([id, { row, steps }]) => {
+      const groups = groupsByTask.get(id) ?? [];
+      return toTask(row, { groups, steps, tagIds: tagIdsByTask.get(id) ?? [] });
+    });
   }
 }
 

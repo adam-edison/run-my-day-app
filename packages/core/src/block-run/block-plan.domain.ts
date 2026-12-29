@@ -1,5 +1,6 @@
 import type { ViewLimit } from '../block/block.domain';
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
+import type { Label } from '../label/label.domain';
 import type { Routine } from '../routine/routine.domain';
 import type { RunStep } from '../routine-run/routine-run.domain';
 import type { OrderedTaskViewQuery } from '../task-view/task-view.domain';
@@ -27,6 +28,7 @@ export interface BlockPlan {
 export interface BlockLists {
   tasks: Task[];
   routineTaskIds: ReadonlySet<string>;
+  labels: Label[];
   history: DayAndTimeHistory;
   now: string;
 }

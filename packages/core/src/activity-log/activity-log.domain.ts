@@ -1,14 +1,8 @@
 import { z } from 'zod';
 
-import { repeatSchema } from '../task/repeat.domain';
-import { stepLoopCountSchema, timeSpentSecondsSchema } from '../task/step-limits.domain';
-import {
-  dueSchema,
-  stepStatusSchema,
-  taskNotesSchema,
-  taskStatusSchema,
-} from '../task/task.domain';
-import { taskPrioritySchema } from '../task/task-priority.domain';
+import { timeSpentSecondsSchema } from '../task/step-limits.domain';
+import type { Label } from '../label/label.domain';
+import { stepStatusSchema, type Task } from '../task/task.domain';
 import { eventFieldsSchema } from './event-fields.domain';
 import { routineArchivedEventSchema, routineRestoredEventSchema } from './routine-events.domain';
 import {
@@ -21,6 +15,11 @@ import {
   commentDeletedEventSchema,
   commentEditedEventSchema,
 } from './comment-event-schemas.domain';
+import {
+  labelAddedEventSchema,
+  labelDeletedEventSchema,
+  labelEditedEventSchema,
+} from './label-events.domain';
 import { newRunEventSchemas, runEventSchemas } from './run-event.domain';
 import {
   stepAddedEventSchema,
@@ -28,87 +27,12 @@ import {
   stepEditedEventSchema,
   stepLoopEndedEventSchema,
 } from './step-event-schemas.domain';
-
-const taskTitleValueSchema = z.string().min(1);
-
-const taskStepValueSchema = z.strictObject({
-  id: z.uuid(),
-  title: z.string().min(1),
-  estimateSeconds: z.int().positive(),
-  loopCount: stepLoopCountSchema,
-  waitForDone: z.boolean(),
-});
-
-const taskStepsValueSchema = z.array(taskStepValueSchema).min(1);
-
-const taskDueValueSchema = dueSchema.nullable();
-
-const taskRepeatValueSchema = repeatSchema.nullable();
-
-const stepIdValueSchema = z.uuid();
-
-const stepOrderValueSchema = z.array(stepIdValueSchema);
-
-const stepGroupValueSchema = z.uuid().nullable();
-
-const stepGroupAssignmentSchema = z.strictObject({
-  stepId: stepIdValueSchema,
-  groupId: stepGroupValueSchema,
-});
-
-const stepGroupsValueSchema = z.array(stepGroupAssignmentSchema);
-
-const taskAddedEventSchema = eventFieldsSchema.extend({
-  eventType: z.literal('added'),
-  changes: z.strictObject({
-    title: z.strictObject({ old: z.null(), new: taskTitleValueSchema }),
-    steps: z.strictObject({ old: z.null(), new: taskStepsValueSchema }),
-    status: z.strictObject({ old: z.null(), new: taskStatusSchema }).optional(),
-    priority: z.strictObject({ old: z.null(), new: taskPrioritySchema }).optional(),
-    due: z.strictObject({ old: z.null(), new: dueSchema }).optional(),
-    repeat: z.strictObject({ old: z.null(), new: repeatSchema }).optional(),
-  }),
-});
-
-const taskDeletedEventSchema = eventFieldsSchema.extend({
-  eventType: z.literal('deleted'),
-  changes: z.strictObject({
-    title: z.strictObject({ old: taskTitleValueSchema, new: z.null() }),
-    steps: z.strictObject({ old: taskStepsValueSchema, new: z.null() }),
-    status: z.strictObject({ old: taskStatusSchema, new: z.null() }),
-    priority: z.strictObject({ old: taskPrioritySchema, new: z.null() }),
-    notes: z.strictObject({ old: taskNotesSchema, new: z.null() }),
-    due: z.strictObject({ old: taskDueValueSchema, new: z.null() }),
-    repeat: z.strictObject({ old: taskRepeatValueSchema, new: z.null() }),
-  }),
-});
-
-const taskEditedEventSchema = eventFieldsSchema.extend({
-  eventType: z.literal('edited'),
-  changes: z
-    .strictObject({
-      title: z.strictObject({ old: taskTitleValueSchema, new: taskTitleValueSchema }).optional(),
-      priority: z.strictObject({ old: taskPrioritySchema, new: taskPrioritySchema }).optional(),
-      notes: z.strictObject({ old: taskNotesSchema, new: taskNotesSchema }).optional(),
-      steps: z.strictObject({ old: taskStepsValueSchema, new: taskStepsValueSchema }).optional(),
-      stepOrder: z
-        .strictObject({ old: stepOrderValueSchema, new: stepOrderValueSchema })
-        .optional(),
-      stepGroups: z
-        .strictObject({ old: stepGroupsValueSchema, new: stepGroupsValueSchema })
-        .optional(),
-      due: z.strictObject({ old: taskDueValueSchema, new: taskDueValueSchema }).optional(),
-      repeat: z.strictObject({ old: taskRepeatValueSchema, new: taskRepeatValueSchema }).optional(),
-    })
-    .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
-});
-
-const taskStatusChangedEventSchema = eventFieldsSchema.extend({
-  eventType: z.literal('statusChanged'),
-  changes: z.strictObject({
-    status: z.strictObject({ old: taskStatusSchema, new: taskStatusSchema }),
-  }),
-});
+import {
+  taskAddedEventSchema,
+  taskDeletedEventSchema,
+  taskEditedEventSchema,
+  taskStatusChangedEventSchema,
+} from './task-event-schemas.domain';
 
 const stepStatusChangedEventSchema = eventFieldsSchema.extend({
   itemType: z.literal('step'),
@@ -140,6 +64,9 @@ export const newActivityEventSchema = z.union([
   commentAddedEventSchema,
   commentEditedEventSchema,
   commentDeletedEventSchema,
+  labelAddedEventSchema,
+  labelEditedEventSchema,
+  labelDeletedEventSchema,
 ]);
 
 export const taskEditedActivityEventSchema = taskEditedEventSchema.extend({ id: z.uuid() });
@@ -163,6 +90,9 @@ export const activityEventSchema = z.union([
   commentAddedEventSchema.extend({ id: z.uuid() }),
   commentEditedEventSchema.extend({ id: z.uuid() }),
   commentDeletedEventSchema.extend({ id: z.uuid() }),
+  labelAddedEventSchema.extend({ id: z.uuid() }),
+  labelEditedEventSchema.extend({ id: z.uuid() }),
+  labelDeletedEventSchema.extend({ id: z.uuid() }),
 ]);
 
 export const editEventWindowMilliseconds = 5 * 60 * 1000;
@@ -197,6 +127,13 @@ export interface UndoneCompletion {
   changedStepIds: string[];
   isTaskChange: boolean;
   isReopened: boolean;
+}
+
+export interface TaskSave {
+  before: Task;
+  after: Task;
+  labels: Label[];
+  occurredAt: string;
 }
 
 export interface OpenEditEventInput {

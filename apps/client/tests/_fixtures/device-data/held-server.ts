@@ -22,6 +22,7 @@ export async function openHeldServer({
     taskViews: [],
     playlists: [],
     blocks: [],
+    labels: [],
     history: [],
     loadedAt,
   };

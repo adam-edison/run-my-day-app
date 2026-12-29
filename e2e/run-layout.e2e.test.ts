@@ -2,8 +2,10 @@ import { randomUUID } from 'node:crypto';
 
 import { createAccount } from './_fixtures/account';
 import { addLongestTime } from './_fixtures/add-time';
+import { checkBackgroundStep, checkLongestBackgroundSteps } from './_fixtures/background-run';
 import { isAbove } from './_fixtures/boxes';
 import { keptRunControls } from './_fixtures/kept-run';
+import { waitForRequestsLeft } from './_fixtures/request-limit';
 import {
   addRoutine,
   addTask,
@@ -11,15 +13,16 @@ import {
   openRunSteps,
   startRoutine,
 } from './_fixtures/routine-run';
+import { checkRunsByHand } from './_fixtures/run-by-hand-layout';
 import { checkScreen } from './_fixtures/screen-fit';
 import { expect, test } from './_fixtures/test-with-server';
 import { openPauseLengthDialog } from './_fixtures/timed-pause';
 
-test('nothing on the screens of a running routine or in their dialogs is cut off, overlaps, or lies under a bar', async ({
+test('nothing on the screens of a running routine, step, or task or in their dialogs is cut off, overlaps, or lies under a bar', async ({
   page,
   context,
 }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(210_000);
   const longName = `Routine ${'before the early train on weekdays '.repeat(8)}`
     .slice(0, 200)
     .trim();
@@ -48,6 +51,7 @@ test('nothing on the screens of a running routine or in their dialogs is cut off
   await addRoutine(page, longName, [skipped, vitamins, workout]);
   const otherLongName = `Evening ${longName}`.slice(0, 200).trim();
   const read = await addTask(page, { title: 'Read' });
+  const stamps = await addTask(page, { title: 'Buy stamps' });
   await addRoutine(page, 'Bedtime', [read]);
   await addRoutine(page, otherLongName, [skipped]);
 
@@ -176,4 +180,10 @@ test('nothing on the screens of a running routine or in their dialogs is cut off
       ratio: 1,
     });
   });
+
+  await context.setOffline(false);
+  await checkRunsByHand(page, { shortTask: stamps, longTask: workout });
+  await waitForRequestsLeft(page, 110);
+  await checkBackgroundStep(page);
+  await checkLongestBackgroundSteps(page, longText);
 });

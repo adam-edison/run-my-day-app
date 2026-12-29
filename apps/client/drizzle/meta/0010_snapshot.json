@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "e1262fca-1b8b-4cd7-8f1e-7d7a72b4b3bb",
+  "id": "146407ef-7b23-4ecd-9b09-296073ff642e",
   "prevId": "bf8976ff-2478-4160-9c0d-f612bff9a2b7",
   "tables": {
     "app_version": {
@@ -16,37 +16,6 @@
         },
         "version": {
           "name": "version",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "block": {
-      "name": "block",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "position": {
-          "name": "position",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "block": {
-          "name": "block",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -134,14 +103,6 @@
         },
         "has_playlists": {
           "name": "has_playlists",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        },
-        "has_blocks": {
-          "name": "has_blocks",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -572,6 +533,27 @@
         "album": {
           "name": "album",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "album_artist": {
+          "name": "album_artist",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "disc_number": {
+          "name": "disc_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "track_number": {
+          "name": "track_number",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

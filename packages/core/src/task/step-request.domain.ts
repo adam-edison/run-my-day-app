@@ -33,6 +33,7 @@ export const stepRequestSchema = z.strictObject({
   estimateSeconds: stepEstimateSecondsSchema,
   loopCount: stepLoopCountSchema.optional(),
   waitForDone: z.boolean().optional(),
+  runsInBackground: z.boolean().optional(),
   groupId: z.uuid().nullable().optional(),
   progress: z.strictObject(progressShape).optional(),
 });

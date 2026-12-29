@@ -87,6 +87,7 @@ export type DialogProps = PropsWithChildren<{
   isFullScreenOnPhone?: boolean;
   hasHeaderBar?: boolean;
   isNearTop?: boolean;
+  isUnpadded?: boolean;
   onShow?: () => void;
   onDismiss?: () => void;
   onEscape?: () => void;
@@ -158,19 +159,6 @@ export type PageSearchLineProps = PropsWithChildren<{
 
 export interface MenuIconProps {
   icon: ComponentType<IconProps>;
-}
-
-export interface MenuItemProps {
-  label: string;
-  spokenLabel?: string;
-  leading?: ReactNode;
-  trailing?: ReactNode;
-  isBusy?: boolean;
-  isDisabled?: boolean;
-  isChosen?: boolean;
-  isSwitchedOn?: boolean;
-  isOption?: boolean;
-  onPress: () => void;
 }
 
 export type SheetHeadingProps = Pick<PanelHeaderProps, 'title'>;

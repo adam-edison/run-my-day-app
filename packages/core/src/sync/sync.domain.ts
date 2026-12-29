@@ -1,6 +1,12 @@
 import type { BlockIdRequest, CreateBlockRequest, UpdateBlockRequest } from '../block/block.domain';
 import type { EntryListChanges, Identified } from '../change/item-changes.domain';
 import type {
+  CreateLabelRequest,
+  DeleteLabelRequest,
+  MoveLabelRequest,
+  UpdateLabelRequest,
+} from '../label/label.domain';
+import type {
   CreatePlaylistRequest,
   PlaylistIdRequest,
   UpdatePlaylistRequest,
@@ -60,6 +66,10 @@ export type OutboxChange =
   | { type: 'updateBlock'; request: UpdateBlockRequest }
   | { type: 'archiveBlock'; request: BlockIdRequest }
   | { type: 'restoreBlock'; request: BlockIdRequest }
+  | { type: 'createLabel'; request: CreateLabelRequest }
+  | { type: 'updateLabel'; request: UpdateLabelRequest }
+  | { type: 'moveLabel'; request: MoveLabelRequest }
+  | { type: 'deleteLabel'; request: DeleteLabelRequest }
   | { type: 'recordRunStart'; request: LoggedRunStart }
   | { type: 'recordRunEnd'; request: LoggedRunEnd };
 

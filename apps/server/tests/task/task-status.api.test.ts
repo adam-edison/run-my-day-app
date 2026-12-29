@@ -13,7 +13,7 @@ describe('task status API', () => {
         due: null,
         repeat: null,
         title: 'Paint walls',
-        status: 'inbox',
+        status: 'started',
         groups: [],
         steps: [
           {
@@ -32,8 +32,8 @@ describe('task status API', () => {
     expect([create.status, update.status, get.status]).toEqual([200, 200, 200]);
     expect([create.body.json.status, update.body.json.task.status, get.body.json.status]).toEqual([
       'ready',
-      'inbox',
-      'inbox',
+      'started',
+      'started',
     ]);
   });
 
@@ -67,6 +67,39 @@ describe('task status API', () => {
     expect(get.body.json.status).toBe('ready');
   });
 
+  it('refuses the old Inbox status for a new task and for a saved task, which stays Ready', async () => {
+    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
+    const refused = await client
+      .post('/rpc/tasks/create')
+      .send({ json: { title: 'Buy milk', status: 'inbox' } });
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Paint walls' } });
+    const { id } = create.body.json;
+    const update = await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        due: null,
+        repeat: null,
+        title: 'Paint walls',
+        status: 'inbox',
+        groups: [],
+        steps: [
+          {
+            id: create.body.json.steps[0].id,
+            title: 'Paint walls',
+            estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
+            groupId: null,
+          },
+        ],
+      },
+    });
+    const get = await client.post('/rpc/tasks/get').send({ json: { id } });
+
+    expect([refused.status, create.status, update.status]).toEqual([400, 200, 400]);
+    expect(get.body.json.status).toBe('ready');
+  });
+
   it('marks the only step done with its time spent, and completes the task at the time of the mark', async () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Buy stamps' } });
@@ -95,6 +128,7 @@ describe('task status API', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          runsInBackground: false,
           groupId: null,
           status: 'done',
           timeSpentSeconds: 2100,

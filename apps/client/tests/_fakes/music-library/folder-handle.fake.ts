@@ -23,6 +23,8 @@ export function createFolderHandleFake(
     isSameEntry: async () => false,
     resolve: async () => null,
     requestPermission: async () => permission,
+    getFileHandle: async (childName: string) => findHandle(handles, childName, 'file'),
+    getDirectoryHandle: async (childName: string) => findHandle(handles, childName, 'directory'),
     async *entries() {
       yield* handles.map(child => [child.name, child]);
     },
@@ -45,6 +47,16 @@ export function createComparedFolderFake(path: string): FolderHandle {
       other.path.startsWith(`${path}/`) ? other.path.slice(path.length + 1).split('/') : null,
   };
   return handle as unknown as FolderHandle;
+}
+
+function findHandle(handles: { kind: string; name: string }[], name: string, kind: string) {
+  const handle = handles.find(child => child.name === name && child.kind === kind);
+
+  if (handle === undefined) {
+    throw new DOMException('A requested file or directory could not be found.', 'NotFoundError');
+  }
+
+  return handle;
 }
 
 function createFileHandle(name: string, { size, lastModified }: FakeFileContent) {

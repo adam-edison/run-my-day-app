@@ -2,6 +2,7 @@ import { isManualSort } from '@run-my-day/core/task-view';
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
 import { useState } from 'react';
 
+import { useLabelChange } from '../../label/hooks/use-label-change.hook';
 import { QuerySheets } from '../../list-query/components/QuerySheets.component';
 import type { QuerySheet } from '../../list-query/list-query.domain';
 import { ClosableToast } from '../../layout/components/ClosableToast.component';
@@ -25,9 +26,10 @@ export function TasksScreen() {
   const taskViews = useTaskViews();
   const list = useTaskScreen(taskViews.listQuery);
   const { state, items, areDoneAndCanceledShown, refreshTasks, showDoneAndCanceled } = list;
+  useLabelChange(taskViews.labelList, refreshTasks);
   const picker = useTaskViewPicker(taskViews, { page: state.page, query: list.query });
   const menu = useTaskMenu(state.page, refreshTasks);
-  useScreenToast({ edge: 'bottom', contents: <ClosableToast {...menu.toastProps} /> });
+  useScreenToast(<ClosableToast {...menu.toastProps} />);
   const [openSheet, setOpenSheet] = useState<QuerySheet | null>(null);
   useShareViewValues(picker.newTaskValues);
   const { matchCount, conditionCount, sortListProps } = picker;
@@ -83,6 +85,7 @@ export function TasksScreen() {
         saveViewProps={picker.saveViewProps}
         renameViewProps={picker.renameViewProps}
         deleteViewProps={picker.deleteViewProps}
+        labelDialogsProps={picker.labelDialogsProps}
       />
     </>
   );

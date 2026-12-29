@@ -1,16 +1,13 @@
-import { createLibraryScreenMachine, toFoundTracks } from '@run-my-day/core/library-screen';
-import { useMachine } from '@xstate/react';
-import { useMemo, useState } from 'react';
+import { toFoundTracks } from '@run-my-day/core/library-screen';
+import { useMemo } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { useLibraryTracks } from './use-library-tracks.hook';
 
 export function useFoundTracks() {
-  const { musicCatalog, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
-  const [machine] = useState(() =>
-    createLibraryScreenMachine({ catalog: musicCatalog, dayAndTimeApi })
-  );
-  const [snapshot, send] = useMachine(machine);
-  const { tracks, dayAndTimeHistory, search, filter, sorts } = snapshot.context;
+  const { deviceTimeZone, clock } = useAppClients();
+  const library = useLibraryTracks();
+  const { tracks, dayAndTimeHistory, search, filter, sorts } = library.snapshot.context;
   const foundTracks = useMemo(
     () =>
       toFoundTracks({
@@ -25,5 +22,5 @@ export function useFoundTracks() {
     [tracks, dayAndTimeHistory, search, filter, sorts, deviceTimeZone, clock]
   );
 
-  return { snapshot, send, foundTracks };
+  return { ...library, foundTracks };
 }

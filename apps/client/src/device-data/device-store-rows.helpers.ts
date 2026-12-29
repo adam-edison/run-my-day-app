@@ -9,12 +9,13 @@ import {
   toCurrentTask,
 } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
-import { asc, gt, inArray, max } from 'drizzle-orm';
+import { asc, eq, gt, inArray, max } from 'drizzle-orm';
 
 import type { DeviceDatabase, DeviceTransaction, TaskValuesMoment } from './device-data.domain';
 import {
   deviceBlock,
   deviceDayAndTimeVersion,
+  deviceLoad,
   devicePlaylist,
   deviceRoutine,
   deviceTask,
@@ -90,6 +91,16 @@ export function writeHistory(transaction: DeviceTransaction, history: DayAndTime
   history.forEach((version, position) =>
     transaction.insert(deviceDayAndTimeVersion).values({ position, version }).run()
   );
+}
+
+export function readHistory(database: DeviceDatabase): DayAndTimeVersion[] {
+  const byPosition = asc(deviceDayAndTimeVersion.position);
+  const rows = database.select().from(deviceDayAndTimeVersion).orderBy(byPosition).all();
+  return rows.map(row => row.version);
+}
+
+export function readLoads(database: DeviceDatabase | DeviceTransaction) {
+  return database.select().from(deviceLoad).all();
 }
 
 export function readTaskRows(database: DeviceDatabase | DeviceTransaction) {
@@ -175,12 +186,25 @@ export function readTaskViewRows(database: DeviceDatabase | DeviceTransaction) {
 
 export function readPlaylistRows(database: DeviceDatabase | DeviceTransaction) {
   const byPosition = asc(devicePlaylist.position);
-  return database.select().from(devicePlaylist).orderBy(byPosition).all();
+  const ids = database
+    .select({ id: devicePlaylist.id })
+    .from(devicePlaylist)
+    .orderBy(byPosition)
+    .all();
+  return ids.flatMap(({ id }) => {
+    const isPlaylist = eq(devicePlaylist.id, id);
+    const rows = database.select().from(devicePlaylist).where(isPlaylist).all();
+    return rows.map(row => ({ ...row, playlist: toPlaylistFields(row.playlist) }));
+  });
 }
 
 export function readBlockRows(database: DeviceDatabase | DeviceTransaction) {
   const byPosition = asc(deviceBlock.position);
   return database.select().from(deviceBlock).orderBy(byPosition).all();
+}
+
+function toPlaylistFields(playlist: Playlist): Playlist {
+  return { ...playlist, order: playlist.order ?? 'inOrder' };
 }
 
 function toRoutineFields(routine: SavedRoutine): SavedRoutine {

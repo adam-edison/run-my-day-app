@@ -15,7 +15,7 @@ import type { IconProps } from '../form/form.domain';
 import type { DetailRowProps } from '../layout/detail-row.domain';
 import type {
   CustomRepeatControls,
-  IfMissedControls,
+  MissedControls,
   RepeatControls,
   RepeatEndsControls,
 } from './repeat.domain';
@@ -39,7 +39,6 @@ type OpenRowProps = Required<Pick<DetailRowProps, 'arrow' | 'canPress' | 'onPres
 
 export interface DueRowProps extends Pick<TaskEditorDetails, 'dueText' | 'isOverdue'> {
   openProps: OpenRowProps;
-  isOptional: boolean;
   isCompleted: boolean;
   isSlidingIn: boolean;
   errorMessage: string | null;
@@ -48,9 +47,10 @@ export interface DueRowProps extends Pick<TaskEditorDetails, 'dueText' | 'isOver
 
 export interface RepeatRowsProps extends Pick<
   TaskEditorDetails,
-  'repeatText' | 'repeatEndText' | 'lastDoneText' | 'postponedText'
+  'repeatText' | 'missedText' | 'repeatEndText' | 'lastDoneText' | 'postponedText'
 > {
   repeatProps: OpenRowProps;
+  missedProps: OpenRowProps;
   endsProps: OpenRowProps;
 }
 
@@ -60,7 +60,7 @@ export interface DetailIconProps {
 
 export type DueFieldRef = RefObject<ComponentRef<typeof View> | null>;
 
-export type DueDialogPart = 'date' | 'repeat' | 'ends';
+export type DueDialogPart = 'date' | 'repeat' | 'missed' | 'ends';
 
 export interface DueDialogOpener {
   focusedPart: DueDialogPart;
@@ -95,19 +95,13 @@ export interface DueTimeFieldProps extends DueTimeControls {
   onSet: () => void;
 }
 
-export interface DueOptionalControls {
-  isOptional: boolean;
-  onChangeOptional: (isOptional: boolean) => void;
-}
-
 export type DueDialogControls = Omit<DueDialogProps, 'canEdit'>;
 
 export interface DueDialogProps {
   draft: string;
   error: string | null;
   canEdit: boolean;
-  optional: DueOptionalControls;
-  ifMissed: IfMissedControls | null;
+  missed: MissedControls | null;
   calendar: DueCalendarControls;
   time: DueTimeControls;
   repeat: RepeatControls;
@@ -144,6 +138,7 @@ export interface DueFormProps extends Omit<
 > {
   dateRef: DueDateFieldsProps['dateRef'];
   repeatRef: DueFieldRef;
+  missedRef: DueFieldRef;
   endsRef: DueFieldRef;
 }
 

@@ -83,6 +83,22 @@ describe('changes of a playlist', () => {
     expect(result).toEqual({ type: 'rejected', rejection: 'invalidName' });
   });
 
+  it('sets the order to shuffle, and keeps the name and the tracks', () => {
+    const kitchen = toTestPlaylist('Kitchen', [toTestTrack('Sunday Socks')]);
+
+    const result = applyPlaylistSave({ id: kitchen.id, order: 'shuffle' }, kitchen);
+
+    expect(result).toEqual({ type: 'changed', playlist: { ...kitchen, order: 'shuffle' } });
+  });
+
+  it('refuses a new order for an archived playlist', () => {
+    const kitchen = { ...toTestPlaylist('Kitchen', []), isArchived: true };
+
+    const result = applyPlaylistSave({ id: kitchen.id, order: 'shuffle' }, kitchen);
+
+    expect(result).toEqual({ type: 'rejected', rejection: 'playlistLocked' });
+  });
+
   it('refuses a new name for an archived playlist', () => {
     const kitchen = { ...toTestPlaylist('Kitchen', []), isArchived: true };
 

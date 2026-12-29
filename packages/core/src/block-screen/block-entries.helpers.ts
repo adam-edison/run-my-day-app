@@ -85,20 +85,20 @@ function toRoutineText(entries: Parameters<typeof toRoutineEstimateSeconds>[0]):
 }
 
 function toOpenTasksText(query: OrderedTaskViewQuery, input: BlockScreenMoment): string {
-  const { tasks, routines, dayAndTimeHistory, deviceTimeZone, now } = input;
+  const { tasks, routines, labels, dayAndTimeHistory, deviceTimeZone, now } = input;
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
   const routineTaskIds = toRoutineTaskIds(routines);
-  const viewTasks = toTaskViewTasks(query, tasks, { history, now, routineTaskIds });
+  const viewTasks = toTaskViewTasks(query, tasks, { history, now, routineTaskIds, labels });
   const open = viewTasks.filter(({ status }) => !closedStatuses.includes(status));
   return toCountText(open.length, 'task');
 }
 
 function toViewWorkText({ key, ...content }: ViewDraft, input: BlockScreenMoment): string {
-  const { routines, taskViews, tasks, dayAndTimeHistory, deviceTimeZone, now } = input;
+  const { routines, taskViews, tasks, labels, dayAndTimeHistory, deviceTimeZone, now } = input;
   const block = { isRepeating: false, entries: [{ id: key, ...content }] };
   const plan = toBlockPlan(block, { routines, taskViews });
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
-  const lists = { tasks, routineTaskIds: toRoutineTaskIds(routines), history, now };
+  const lists = { tasks, routineTaskIds: toRoutineTaskIds(routines), labels, history, now };
   const moment = toBlockMoment(plan, lists);
   const steps = listStepsAhead({ plan, progress: firstBlockProgress }, moment);
   const seconds = toWorkSeconds(steps);

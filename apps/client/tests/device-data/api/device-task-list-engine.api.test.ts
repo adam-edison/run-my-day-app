@@ -9,6 +9,7 @@ import {
   manualViews,
   taskLists,
 } from '../../_fixtures/device-data/task-query-arbitraries';
+import { queriedLabels } from '../../_fixtures/device-data/label-arbitraries';
 import { toEngineTaskList, toPickedInput } from '../../_fixtures/task/engine-task-list';
 
 const now = '2026-12-18T15:00:00.000Z';
@@ -38,6 +39,7 @@ describe('task list from SQL and from the task view engine', () => {
           taskViews: [],
           playlists: [],
           blocks: [],
+          labels: queriedLabels,
           history: [newYorkVersion],
           loadedAt: now,
         });
@@ -46,6 +48,7 @@ describe('task list from SQL and from the task view engine', () => {
         const engineTasks = {
           tasks: tasks.map(task => toCurrentTask(task, moment)),
           dayAndTimeHistory: [newYorkVersion],
+          labels: queriedLabels,
           routineTaskIds: routineTasks.map(task => task.id),
           deviceTimeZone: 'America/New_York',
           now,

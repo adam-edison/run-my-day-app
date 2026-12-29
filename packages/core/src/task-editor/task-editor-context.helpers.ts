@@ -9,6 +9,8 @@ const emptyDraft: TaskDraft = {
   title: '',
   status: 'ready',
   priority: 'none',
+  categoryId: null,
+  tagIds: [],
   notes: '',
   groups: [],
   steps: [],

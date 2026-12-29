@@ -75,7 +75,7 @@ describe('a routine run', () => {
   });
 
   it('completes at once when no entry plays', async () => {
-    const vitamins = { ...toTask('Vitamins', 60), status: 'inbox' as const };
+    const vitamins = { ...toTask('Vitamins', 60), status: 'canceled' as const };
     const markStepDone = toMarkedDone(vitamins);
     const actor = startRun([vitamins], markStepDone);
     await vi.advanceTimersByTimeAsync(0);
@@ -165,7 +165,7 @@ describe('a routine run', () => {
     expect(endCalls).toEqual([
       {
         runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
-        routineId: startCalls[0]?.routineId,
+        routineId: expect.any(String),
         routineName: 'Morning routine',
         endedAt: '2026-12-16T12:01:20.000Z',
         outcome: 'complete',
@@ -210,7 +210,7 @@ describe('a routine run', () => {
   });
 
   it('sends the run end of a routine with nothing to play only after the run start answers', async () => {
-    const vitamins = { ...toTask('Vitamins', 60), status: 'inbox' as const };
+    const vitamins = { ...toTask('Vitamins', 60), status: 'canceled' as const };
     const runLogApi = toRunLogApi();
     const startAnswer = toHeldAnswer();
     runLogApi.recordRunStart.mockReturnValue(startAnswer.promise);

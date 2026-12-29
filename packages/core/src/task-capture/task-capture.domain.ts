@@ -41,7 +41,15 @@ export interface TaskCapturePieceInput {
 
 export const initialTaskCaptureContents: TaskCaptureContext = {
   dayAndTimeHistory: [],
-  request: { title: '', status: 'inbox', priority: 'none', due: null, repeat: null },
+  request: {
+    title: '',
+    status: 'ready',
+    priority: 'none',
+    categoryId: null,
+    tagIds: [],
+    due: null,
+    repeat: null,
+  },
   isEditorWanted: false,
   unconfirmedRequest: null,
   isSaveUnconfirmed: false,

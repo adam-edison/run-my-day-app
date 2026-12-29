@@ -1,4 +1,4 @@
-import type { SavedRun } from '@run-my-day/core/routine-run';
+import type { BackgroundTask, SavedRun } from '@run-my-day/core/routine-run';
 import { vi } from 'vitest';
 
 import { DeviceRunClient } from '../../../src/device-data/api/device-run.client';
@@ -21,8 +21,8 @@ export async function openDeviceRun() {
 export function toSavedRun(runId: string, routineName: string): SavedRun {
   return {
     runId,
-    routineId,
-    routineName,
+    source: { type: 'routine', id: routineId },
+    name: routineName,
     timeZone: 'America/New_York',
     steps: [
       {
@@ -48,5 +48,24 @@ export function toSavedRun(runId: string, routineName: string): SavedRun {
     stepRuns: [],
     saves: [],
     savedAt: Date.parse('2026-12-16T07:01:00.000Z'),
+  };
+}
+
+export function toBackgroundTask(id: string, stepTitle: string): BackgroundTask {
+  const run = toSavedRun('9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a', 'Housework');
+  const { runId, source, name, timeZone, steps } = run;
+  return {
+    id,
+    hostRunId: runId,
+    origin: { runId, source, name, position: 1 },
+    timeZone,
+    steps: steps.map(step => ({ ...step, stepTitle, runsInBackground: true })),
+    currentIndex: 0,
+    startedAt: Date.parse('2026-12-16T09:05:00.000Z'),
+    extendedMilliseconds: 0,
+    extensions: [],
+    endedAt: null,
+    ends: [],
+    skippedStepIds: [],
   };
 }

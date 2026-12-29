@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { changeIdShape } from '../change/change-id.domain';
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
+import type { Label } from '../label/label.domain';
 import { createRequiredTextSchemas } from '../task/required-text.domain';
 import type { Task } from '../task/task.domain';
 import { taskViewProperties } from './task-view-properties.helpers';
@@ -9,6 +10,8 @@ import {
   dateOperators,
   emptyOperators,
   numberOperators,
+  numberRangeOperators,
+  numberRangeSchema,
   optionListOperators,
   relativeDateSchema,
   textOperators,
@@ -28,6 +31,8 @@ export const taskViewPropertySchema = z.enum([
   'title',
   'status',
   'priority',
+  'category',
+  'tags',
   'due',
   'repeat',
   'estimate',
@@ -43,6 +48,7 @@ export const taskViewOperatorSchema = z.enum([
   ...emptyOperators,
   ...dateOperators,
   ...numberOperators,
+  ...numberRangeOperators,
 ]);
 
 const textSchema = z.string();
@@ -55,6 +61,7 @@ const operandSchema = z.union([
   z.boolean(),
   textListSchema,
   relativeDateSchema,
+  numberRangeSchema,
 ]);
 
 export const taskViewConditionSchema = z
@@ -78,7 +85,7 @@ const firstLevelItemSchema = z.union([taskViewConditionSchema, secondLevelGroupS
 
 export const taskViewFilterSchema = toGroupSchema(firstLevelItemSchema);
 
-export const sortablePropertySchema = taskViewPropertySchema.exclude(['id']);
+export const sortablePropertySchema = taskViewPropertySchema.exclude(['id', 'category', 'tags']);
 
 export const manualSortProperty = 'manual';
 
@@ -206,6 +213,7 @@ export interface TaskViewContext {
   history: DayAndTimeHistory;
   now: string;
   routineTaskIds: ReadonlySet<string>;
+  labels: Label[];
 }
 
 export interface TaskViewMoment {

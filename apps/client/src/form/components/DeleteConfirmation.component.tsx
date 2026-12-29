@@ -7,11 +7,11 @@ import type { DeleteConfirmationProps } from '../editor.domain';
 
 export function DeleteConfirmation({
   title,
+  detail,
   actionTitle = 'Delete',
   busyTitle = 'Deleting…',
   isOpen,
   isDeleting,
-  detail = '',
   problem = null,
   onConfirm,
   onCancel,
@@ -25,7 +25,7 @@ export function DeleteConfirmation({
       onDismiss={onDismiss}
       onClose={onCancel}
     >
-      {detail !== '' && <ThemedText variant="muted">{detail}</ThemedText>}
+      {detail !== undefined && <ThemedText>{detail}</ThemedText>}
       <FormErrorMessage message={problem} />
       <SubmitButton
         title={actionTitle}

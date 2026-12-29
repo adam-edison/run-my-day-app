@@ -44,7 +44,7 @@ export function toPlan(entries: PlannedEntry[], isRepeating = false): BlockPlan 
 }
 
 export function toLists(tasks: Task[], now: string): BlockLists {
-  return { tasks, routineTaskIds: new Set(), history: newYorkHistory, now };
+  return { tasks, routineTaskIds: new Set(), labels: [], history: newYorkHistory, now };
 }
 
 export function toSteppedTask(title: string, estimates: number[]): Task {

@@ -24,6 +24,8 @@ export interface FilterFields<Property extends string> {
   minuteFields: readonly Property[];
   optionLabels: Record<string, string>;
   renderIds?: (props: FilterIdsProps<Property>) => ReactNode;
+  renderValues?: (props: FilterIdsProps<Property>) => ReactNode;
+  renderAddValue?: (props: FilterIdsProps<Property>) => ReactNode;
   listValues?: (property: Property) => string[];
 }
 
@@ -139,6 +141,14 @@ export interface FilterTextInputProps {
   value: string;
   placeholder?: string;
   onChangeText: (text: string) => void;
+}
+
+export interface FilterNumberInputProps {
+  label: string;
+  placeholder?: string;
+  value: number | undefined;
+  scale: number;
+  onChange: (value: number | undefined) => void;
 }
 
 export interface FilterAddButtonProps {

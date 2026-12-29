@@ -23,6 +23,7 @@ const FILTER_OPERATOR_LABELS: Record<ListOperator, string> = {
   lessThan: 'less than',
   greaterThanOrEqualTo: 'at least',
   lessThanOrEqualTo: 'at most',
+  isBetween: 'is between',
 };
 
 export const FILTER_MATCH_CHOICES: readonly FilterChoice<ListGroupMatch>[] = [

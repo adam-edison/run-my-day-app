@@ -37,10 +37,13 @@ import { createRunClientsFake } from '../_fakes/routine-run/run-clients.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
 import { MusicCatalogFake } from '../_fakes/music-library/music-catalog.fake';
 import { MusicFolderAccessFake } from '../_fakes/music-library/music-folder-access.fake';
+import { MusicSoundFake } from '../_fakes/music-player/music-sound.fake';
+import { MusicStoreFake } from '../_fakes/music-player/music-store.fake';
 import { TracksPerPageFake } from '../_fakes/music-library/tracks-per-page.fake';
 import { ClipboardFake } from '../_fakes/clipboard/clipboard.fake';
 import { ScreenWakeLockFake } from '../_fakes/screen-wake-lock/screen-wake-lock.fake';
 import { BlockApiFake } from '../_fakes/block/block-api.fake';
+import { LabelApiFake } from '../_fakes/label/label-api.fake';
 import { PlaylistApiFake } from '../_fakes/playlist/playlist-api.fake';
 import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
@@ -66,6 +69,7 @@ interface AppClientFakes {
   routineApi?: AppClients['routineApi'];
   playlistApi?: AppClients['playlistApi'];
   blockApi?: AppClients['blockApi'];
+  labelApi?: AppClients['labelApi'];
   taskCommentApi?: TaskCommentApiInterface;
   taskImageApi?: TaskImageApiInterface;
   imagePicker?: ImagePickerInterface;
@@ -77,6 +81,8 @@ interface AppClientFakes {
   dayAndTimeApi?: DayAndTimeApiInterface;
   musicCatalog?: AppClients['musicCatalog'];
   musicFolderAccess?: AppClients['musicFolderAccess'];
+  musicSound?: AppClients['musicSound'];
+  musicStore?: AppClients['musicStore'];
   calendarApi?: AppClients['calendarApi'];
   authorizationPage?: AuthorizationPageInterface;
   deviceTimeZone?: DeviceTimeZoneInterface;
@@ -100,7 +106,9 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
   const deviceClients = createDeviceClientsFake(fakes);
   const taskListApi =
     fakes.taskListApi ?? new TaskListApiFake({ ...dataClients, ...deviceClients });
-  const authenticationClients = createAuthenticationClientsFake(fakes);
+  const musicClients = createMusicClientsFake(fakes);
+  const { musicStore } = musicClients;
+  const authenticationClients = createAuthenticationClientsFake({ ...fakes, musicStore });
   const appUpdateClients = createAppUpdateClientsFake(fakes);
   const calendarClients = createCalendarClientsFake(fakes);
   return {
@@ -112,7 +120,7 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
     ...appUpdateClients,
     ...calendarClients,
     connectionEvents: fakes.connectionEvents ?? new ConnectionEventsFake(),
-    ...createMusicClientsFake(fakes),
+    ...musicClients,
   };
 }
 
@@ -126,8 +134,11 @@ function createCalendarClientsFake({
 function createMusicClientsFake({
   musicCatalog = new MusicCatalogFake(),
   musicFolderAccess = new MusicFolderAccessFake(),
+  musicSound = new MusicSoundFake(),
+  musicStore = new MusicStoreFake(),
 }: AppClientFakes) {
-  return { musicCatalog, musicFolderAccess, tracksPerPage: new TracksPerPageFake() };
+  const tracksPerPage = new TracksPerPageFake();
+  return { musicCatalog, musicFolderAccess, musicSound, musicStore, tracksPerPage };
 }
 
 function createAppUpdateClientsFake({
@@ -158,10 +169,11 @@ function createItemClientsFake({
   routineApi = new RoutineApiFake(),
   playlistApi = new PlaylistApiFake(),
   blockApi = new BlockApiFake(),
+  labelApi = new LabelApiFake(),
   taskCommentApi = new TaskCommentApiFake(),
   historyApi = new HistoryApiFake(),
 }: AppClientFakes) {
-  const listApis = { taskApi, taskViewApi, routineApi, playlistApi, blockApi };
+  const listApis = { taskApi, taskViewApi, routineApi, playlistApi, blockApi, labelApi };
   return { ...listApis, taskCommentApi, historyApi };
 }
 

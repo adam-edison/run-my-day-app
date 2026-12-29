@@ -20,6 +20,7 @@ export interface RowDragHandleProps {
   isDraggable: boolean;
   isSortable?: boolean;
   onMove?: (offset: number) => void;
+  onIndent?: (levels: number) => void;
 }
 
 export type MoveEvent = Extract<
@@ -68,6 +69,7 @@ export type SortableEntryRowProps = PropsWithChildren<{
   canEdit: boolean;
   isHandleShown?: boolean;
   isSelected: boolean;
+  isCurrent?: boolean;
   onMove: (toIndex: number) => void;
   onToggle: (() => void) | null;
 }>;

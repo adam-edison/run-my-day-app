@@ -8,6 +8,8 @@ import {
   defaultTracksPerPage,
   type FoundTracksInput,
   type LibraryTrack,
+  type TrackDay,
+  type TrackDayInput,
   type TrackPage,
   type TracksPerPage,
   tracksPerPageChoices,
@@ -29,16 +31,20 @@ export function toFoundTracks({
   deviceTimeZone,
   now,
 }: FoundTracksInput): LibraryTrack[] {
-  const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
-  const today = toUserDate(history, now);
+  const { history, today } = toTrackDay({ dayAndTimeHistory, deviceTimeZone, now });
   const addedDates = toAddedDates(tracks, history);
   const query = { filter: toFinishedListFilter(trackFieldSet, filter), sorts };
   const searchedTracks = toSearchedTracks(tracks, search);
   return toQueriedItems(query, searchedTracks, {
     fields: trackFields,
     moment: { addedDates, today },
-    compareTies,
+    compareTies: compareTracksByTitle,
   });
+}
+
+export function toTrackDay({ dayAndTimeHistory, deviceTimeZone, now }: TrackDayInput): TrackDay {
+  const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
+  return { history, today: toUserDate(history, now) };
 }
 
 export function toTrackPage(
@@ -66,6 +72,14 @@ export function toTracksPerPage(storedChoice: string | null): TracksPerPage {
   );
 }
 
+export function compareTracksByTitle(first: LibraryTrack, second: LibraryTrack): number {
+  return (
+    textOrder.compare(first.shownTitle, second.shownTitle) ||
+    textOrder.compare(first.addedAt, second.addedAt) ||
+    textOrder.compare(first.path, second.path)
+  );
+}
+
 function toAddedDates(tracks: LibraryTrack[], history: DayAndTimeHistory): Map<string, string> {
   const dates = new Map<string, string>();
 
@@ -83,13 +97,5 @@ function toSearchedTracks(tracks: LibraryTrack[], search: string): LibraryTrack[
   const text = search.trim().normalize('NFC').toLocaleLowerCase();
   return tracks.filter(({ shownTitle, artist, album }) =>
     [shownTitle, artist, album].some(value => (value ?? '').toLocaleLowerCase().includes(text))
-  );
-}
-
-function compareTies(first: LibraryTrack, second: LibraryTrack): number {
-  return (
-    textOrder.compare(first.shownTitle, second.shownTitle) ||
-    textOrder.compare(first.addedAt, second.addedAt) ||
-    textOrder.compare(first.path, second.path)
   );
 }

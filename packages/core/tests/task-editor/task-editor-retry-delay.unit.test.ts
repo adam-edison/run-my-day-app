@@ -63,6 +63,8 @@ describe('retry delays in the task editor machine', () => {
         title: 'Pay rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        categoryId: null,
+        tagIds: [],
         notes: '',
         groups: [],
         steps,

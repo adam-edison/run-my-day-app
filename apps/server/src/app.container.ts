@@ -51,8 +51,6 @@ import type { LogDestination, LoggerClientInterface } from './logging/logging.do
 import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
 import { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
-import { addBlockServices, type BlockServices } from './block/block.container';
-import { addPlaylistServices, type PlaylistServices } from './playlist/playlist.container';
 import { RoutineController } from './routine/routine.controller';
 import type { RoutineRepositoryInterface, RoutineServiceInterface } from './routine/routine.domain';
 import { TaskController } from './task/task.controller';
@@ -62,11 +60,6 @@ import type {
   TaskImageRepositoryInterface,
   TaskImageServiceInterface,
 } from './task-image/task-image.domain';
-import {
-  addTaskCommentServices,
-  type TaskCommentServices,
-} from './task-comment/task-comment.container';
-import { addTaskViewServices, type TaskViewServices } from './task-view/task-view.container';
 import type {
   CompletionUndoServiceInterface,
   OpenTaskLockServiceInterface,
@@ -79,13 +72,12 @@ import type {
 import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
 import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
 import { addAppClients } from './app-clients.container';
+import { addItemServices, type ItemServices } from './item-services.container';
 import { addRequestServices } from './request-services.container';
 import type {
   AppliedChangeRepositoryInterface,
   AppliedChangeServiceInterface,
 } from './applied-change/applied-change.domain';
-
-type ItemServices = TaskCommentServices & TaskViewServices & PlaylistServices & BlockServices;
 
 interface AppServices extends CalendarServices, ItemServices, DeviceSyncServices {
   appContainer: AppContainer;
@@ -167,10 +159,7 @@ export function createAppContainer(config: AppConfig): AppContainer {
   addServices(container);
   addRequestServices(container);
   addCalendarServices(container);
-  addTaskCommentServices(container);
-  addTaskViewServices(container);
-  addPlaylistServices(container);
-  addBlockServices(container);
+  addItemServices(container);
   addDeviceSyncServices(container);
   addMiddlewares(container);
 

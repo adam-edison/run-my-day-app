@@ -12,6 +12,7 @@ import type { MoveToNextDateResult } from '@run-my-day/core/task-menu';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import type { BlockServerInterface } from '../block/block.domain';
+import type { LabelServerInterface } from '../label/label.domain';
 import type { PlaylistServerInterface } from '../playlist/playlist.domain';
 import type { RunLogServerInterface } from '../routine-run/run-log.domain';
 import type { TaskViewServerInterface } from '../task-view/task-view.domain';
@@ -36,6 +37,7 @@ export interface DeviceServerApis {
   taskViewApi: TaskViewServerInterface;
   playlistApi: PlaylistServerInterface;
   blockApi: BlockServerInterface;
+  labelApi: LabelServerInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
   runLogApi: RunLogServerInterface;
 }

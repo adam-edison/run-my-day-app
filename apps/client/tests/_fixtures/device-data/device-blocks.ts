@@ -13,7 +13,7 @@ export async function openDeviceBlocks(blocks: Block[] = [], taskViews: TaskView
   const deviceData = createOpenDeviceData(database);
   const { store, outbox } = await deviceData.whenOpen();
   const loadedAt = '2026-12-27T08:00:00.000Z';
-  const otherLists = { tasks: [], routines: [], playlists: [], history: [], loadedAt };
+  const otherLists = { tasks: [], routines: [], playlists: [], labels: [], history: [], loadedAt };
   const serverCopy = { ...otherLists, taskViews, blocks };
   store.replaceWithServerCopy(serverCopy);
   const queueChange = vi.fn();

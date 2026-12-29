@@ -83,7 +83,7 @@ describe('saves of one block from two devices', () => {
     const allTasks = { id: crypto.randomUUID(), taskViewId: null, limit: null };
     const onDevice = toTestBlock('Early', { entries: [tidy, allTasks] });
     const onServer = { ...onDevice, name: 'Morning', entries: [allTasks] };
-    const noOthers = { tasks: [], routines: [], taskViews: [], playlists: [] };
+    const noOthers = { tasks: [], routines: [], taskViews: [], playlists: [], labels: [] };
     const server = { ...noOthers, blocks: [onServer] };
     const device = { ...noOthers, blocks: [onDevice] };
 

@@ -36,7 +36,7 @@ function isInRange(date: string, range: HistoryRange, today: string): boolean {
 }
 
 function toFilterKind(kind: HistoryEntry['kind']): HistoryKindFilter {
-  if (kind === 'comment') {
+  if (kind === 'comment' || kind === 'category' || kind === 'tag') {
     return 'task';
   }
   if (kind === 'group') {

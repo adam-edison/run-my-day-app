@@ -20,7 +20,7 @@ describe('quick add', () => {
     expect(screen.getByRole('button', { name: 'Add task' })).toBeEnabled();
   });
 
-  it('adds a task from the Tasks screen with the Inbox status and no priority', async () => {
+  it('adds a task from the Tasks screen with the Ready status and no priority', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByText('No tasks yet.');
@@ -31,8 +31,20 @@ describe('quick add', () => {
 
     expect(await screen.findByText('Pay rent')).toBeOnTheScreen();
     expect(taskApi.tasks.map(task => [task.title, task.status, task.priority])).toEqual([
-      ['Pay rent', 'inbox', 'none'],
+      ['Pay rent', 'ready', 'none'],
     ]);
+  });
+
+  it('offers only Ready and Started on the Status chip', async () => {
+    await openTasks(createAppClientsFake());
+    await screen.findByText('No tasks yet.');
+    const user = userEvent.setup();
+    await openAddWindow(user);
+
+    await user.press(screen.getByRole('button', { name: 'Status, Ready' }));
+
+    const items = await screen.findAllByRole('menuitem');
+    expect(items.map(item => item.props.accessibilityLabel)).toEqual(['Ready', 'Started']);
   });
 
   it('adds a task with the status chosen on the Status chip', async () => {
@@ -43,14 +55,14 @@ describe('quick add', () => {
     await openAddWindow(user);
 
     await user.type(screen.getByLabelText('Task title'), 'Pay rent');
-    await user.press(screen.getByRole('button', { name: 'Status, Inbox' }));
+    await user.press(screen.getByRole('button', { name: 'Status, Ready' }));
     await user.press(await screen.findByRole('menuitem', { name: 'Started' }));
     await user.press(screen.getByRole('button', { name: 'Add task' }));
 
     expect(await screen.findByText('Pay rent')).toBeOnTheScreen();
     expect(taskApi.tasks.map(task => [task.title, task.status])).toEqual([['Pay rent', 'started']]);
     expect(await openAddWindow(user)).toHaveDisplayValue('');
-    expect(screen.getByRole('button', { name: 'Status, Inbox' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
   });
 
   it('adds a task with the priority chosen on the Priority chip, then starts the next task with no priority', async () => {
@@ -74,7 +86,7 @@ describe('quick add', () => {
     expect(screen.getByRole('button', { name: 'Priority' })).toBeOnTheScreen();
   });
 
-  it('opens the editor of the new task when the user presses Add and open the editor', async () => {
+  it('opens the editor of the new task when the user presses Add and open', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByText('No tasks yet.');
@@ -82,7 +94,7 @@ describe('quick add', () => {
     await openAddWindow(user);
 
     await user.type(screen.getByLabelText('Task title'), 'Plan the trip');
-    await user.press(screen.getByRole('button', { name: 'Add and open the editor' }));
+    await user.press(screen.getByRole('button', { name: 'Add and open' }));
 
     expect(await screen.findByRole('button', { name: 'Back to tasks' })).toBeOnTheScreen();
     expect(screen.queryByLabelText('Add a task')).toBeNull();
@@ -133,12 +145,12 @@ describe('quick add', () => {
     await openAddWindow(user);
 
     await user.type(screen.getByLabelText('Task title'), 'Pay rent');
-    await user.press(screen.getByRole('button', { name: 'Status, Inbox' }));
+    await user.press(screen.getByRole('button', { name: 'Status, Ready' }));
     await user.press(await screen.findByRole('menuitem', { name: 'Started' }));
     await user.press(screen.getByRole('button', { name: 'Clear' }));
 
     expect(screen.getByLabelText('Task title')).toHaveDisplayValue('');
-    expect(screen.getByRole('button', { name: 'Status, Inbox' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(taskApi.createSignals).toEqual([]);
   });
 
@@ -155,20 +167,20 @@ describe('quick add', () => {
     expect(screen.queryByText('Enter a title.')).toBeNull();
   });
 
-  it('adds a task from Capture with the Inbox status', async () => {
+  it('adds a task from Capture with the Ready status', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }), '/history');
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('button', { name: 'Add' }));
-    expect(screen.getByRole('button', { name: 'Status, Inbox' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     await user.type(screen.getByLabelText('Task title'), 'Call the dentist', {
       submitEditing: true,
     });
 
     await waitFor(() => expect(screen.queryByLabelText('Add a task')).toBeNull());
     expect(taskApi.tasks.map(task => [task.title, task.status])).toEqual([
-      ['Call the dentist', 'inbox'],
+      ['Call the dentist', 'ready'],
     ]);
   });
 

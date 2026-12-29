@@ -1,5 +1,4 @@
 import { type ListOperand, toListValueKind } from '@run-my-day/core/list-query';
-import { useState } from 'react';
 
 import type { FilterValueFieldProps } from '../list-query.domain';
 import {
@@ -10,6 +9,8 @@ import {
 } from '../list-query.messages';
 import { ChoiceMenuButton } from './ChoiceMenuButton.component';
 import { FilterListedValues } from './FilterListedValues.component';
+import { FilterNumberInput } from './FilterNumberInput.component';
+import { FilterNumberRange } from './FilterNumberRange.component';
 import { FilterTextInput } from './FilterTextInput.component';
 import { ToggleChoices } from './ToggleChoices.component';
 
@@ -20,12 +21,13 @@ export function FilterValueField<Property extends string>(props: FilterValueFiel
     none: () => null,
     text: () => <TextValue {...props} />,
     number: () => <NumberValue {...props} />,
+    numberRange: () => <FilterNumberRange {...props} />,
     date: () => <DateValue {...props} />,
     option: () => <OptionValue {...props} />,
     options: () => <OptionsValue {...props} />,
     boolean: () => <YesNoValue {...props} />,
     ids: () => props.fields.renderIds?.(props) ?? null,
-    values: () => <FilterListedValues {...props} />,
+    values: () => props.fields.renderValues?.(props) ?? <FilterListedValues {...props} />,
   };
   return fields[valueKind]();
 }
@@ -50,24 +52,16 @@ function NumberValue<Property extends string>({
 }: FilterValueFieldProps<Property>) {
   const scale = toNumberScale(fields, condition.property);
   const isMinutes = scale !== 1;
-  const valueText = typeof condition.value === 'number' ? String(condition.value / scale) : '';
-  const [text, setText] = useState(valueText);
-  const typedNumber = toTypedNumber(text);
-  const isTextCurrent =
-    typedNumber === undefined ? valueText === '' : typedNumber * scale === condition.value;
 
   return (
-    <FilterTextInput
+    <FilterNumberInput
       label={isMinutes ? 'Minutes' : 'Value'}
-      value={isTextCurrent ? text : valueText}
       placeholder={isMinutes ? 'Minutes' : undefined}
-      onChangeText={nextText => {
-        setText(nextText);
-        const number = toTypedNumber(nextText);
-        onChange(
-          number === undefined ? { type: 'valueCleared' } : { type: 'value', value: number * scale }
-        );
-      }}
+      value={typeof condition.value === 'number' ? condition.value : undefined}
+      scale={scale}
+      onChange={value =>
+        onChange(value === undefined ? { type: 'valueCleared' } : { type: 'value', value })
+      }
     />
   );
 }
@@ -148,13 +142,8 @@ function YesNoValue<Property extends string>({
   );
 }
 
-function toTypedNumber(text: string): number | undefined {
-  const number = Number(text);
-  return text.trim() !== '' && Number.isFinite(number) ? number : undefined;
-}
-
 function toDaysChoice(value: ListOperand | undefined): string {
-  const isRelative = typeof value === 'object' && !Array.isArray(value);
+  const isRelative = typeof value === 'object' && 'daysFromToday' in value;
   return isRelative ? String(value.daysFromToday) : '0';
 }
 

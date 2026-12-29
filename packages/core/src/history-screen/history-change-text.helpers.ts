@@ -8,7 +8,6 @@ import {
   toStepRunSearchText,
   toStepRunText,
 } from './history-run-text.helpers';
-import type { HistoryTaskEvent } from './history-screen.domain';
 
 const eventTypeTexts = {
   added: 'Added',
@@ -89,7 +88,7 @@ function toEventSearchTexts(event: ActivityEvent, doneStepCounts: Map<string, nu
     : [eventTypeTexts[event.eventType]];
 }
 
-function isStepListEdit(event: HistoryTaskEvent): boolean {
+function isStepListEdit(event: Extract<ActivityEvent, { itemType: 'task' }>): boolean {
   const changedFields = Object.keys(event.changes);
   return (
     event.eventType === 'edited' && changedFields.every(field => stepListChanges.includes(field))

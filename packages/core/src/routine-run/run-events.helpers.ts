@@ -10,24 +10,24 @@ import type {
 
 export function toRunStartedEvent(record: LoggedRunStart): RunEvent {
   const { runId, startedAt } = record;
+  const fields = { occurredAt: startedAt, eventType: 'runStarted' } as const;
 
   if ('blockId' in record) {
-    return {
-      occurredAt: startedAt,
-      itemType: 'block',
-      itemId: record.blockId,
-      eventType: record.isRestart ? 'runRestarted' : 'runStarted',
-      changes: { runId, blockName: record.blockName },
-    };
+    const { blockId, blockName, isRestart } = record;
+    const eventType = isRestart ? 'runRestarted' : 'runStarted';
+    const changes = { runId, blockName };
+    return { ...fields, eventType, itemType: 'block', itemId: blockId, changes };
   }
 
-  return {
-    occurredAt: startedAt,
-    itemType: 'routine',
-    itemId: record.routineId,
-    eventType: 'runStarted',
-    changes: { runId, routineName: record.routineName },
-  };
+  if ('routineId' in record) {
+    const { routineId, routineName } = record;
+    return { ...fields, itemType: 'routine', itemId: routineId, changes: { runId, routineName } };
+  }
+
+  const { taskId } = record;
+  return 'stepId' in record
+    ? { ...fields, itemType: 'step', itemId: record.stepId, changes: { runId, taskId } }
+    : { ...fields, itemType: 'task', itemId: taskId, changes: { runId } };
 }
 
 export function toRunEndedEvents(record: LoggedRunEnd): RunEvent[] {
@@ -35,41 +35,46 @@ export function toRunEndedEvents(record: LoggedRunEnd): RunEvent[] {
   const pauseEvents = record.pauseChanges.map(change => toPauseEvent(owner, change));
   const extendedEvents = record.extensions.map(extension => toExtendedEvent(owner, extension));
   const stepRunEvents = record.stepRuns.map(stepRun => toStepRunEvent(owner, stepRun));
-  const endedEvent = toRunEndedEvent(record);
-  return [...pauseEvents, ...extendedEvents, ...stepRunEvents, endedEvent];
+  return [...pauseEvents, ...extendedEvents, ...stepRunEvents, ...toRunEndEvents(record)];
 }
 
-function toRunEndedEvent(record: LoggedRunEnd): RunEvent {
+function toRunEndEvents(record: LoggedRunEnd): RunEvent[] {
   const { runId, endedAt } = record;
+  const fields = { occurredAt: endedAt, eventType: 'runEnded' } as const;
 
   if ('blockId' in record) {
-    return {
-      occurredAt: endedAt,
-      itemType: 'block',
-      itemId: record.blockId,
-      eventType: 'runEnded',
-      changes: { runId, blockName: record.blockName },
-    };
+    const { blockId, blockName } = record;
+    return [{ ...fields, itemType: 'block', itemId: blockId, changes: { runId, blockName } }];
   }
 
-  return {
-    occurredAt: endedAt,
-    itemType: 'routine',
-    itemId: record.routineId,
-    eventType: 'runEnded',
-    changes: { runId, routineName: record.routineName, outcome: record.outcome },
-  };
+  const { outcome, doneStepCount } = record;
+  const changes = { runId, outcome, doneStepCount };
+
+  if ('routineId' in record) {
+    const { routineId, routineName } = record;
+    const routineChanges = { ...changes, routineName };
+    return [{ ...fields, itemType: 'routine', itemId: routineId, changes: routineChanges }];
+  }
+
+  return 'stepId' in record
+    ? []
+    : [{ ...fields, itemType: 'task', itemId: record.taskId, changes }];
 }
 
 function toStepRunOwner(record: LoggedRunEnd): StepRunOwner {
+  const { runId } = record;
+
   if ('blockId' in record) {
-    const { runId, blockId, blockName } = record;
-    return { runId, blockId, blockName };
+    return { runId, blockId: record.blockId, blockName: record.blockName };
   }
 
-  const { runId, routineId, routineName, block } = record;
-  const routine = { runId, routineId, routineName };
-  return block === undefined ? routine : { ...routine, blockId: block.id, blockName: block.name };
+  if ('routineId' in record) {
+    const { routineId, routineName, block } = record;
+    const routine = { runId, routineId, routineName };
+    return block === undefined ? routine : { ...routine, blockId: block.id, blockName: block.name };
+  }
+
+  return { runId };
 }
 
 function toPauseEvent(owner: StepRunOwner, change: PauseChange): RunEvent {

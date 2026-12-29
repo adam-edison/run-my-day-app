@@ -1,10 +1,7 @@
-import { useId } from 'react';
 import { View } from 'react-native';
 
-import { EditorTitleField } from '../../form/components/EditorTitleField.component';
-import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
-import { cardPadding } from '../../layout/layout.domain';
-import { themedStyles } from '../../theme/themed-styles.hook';
+import { EditorHeading } from '../../form/components/EditorHeading.component';
+import { TaskLabelRows } from '../../label/components/TaskLabelRows.component';
 import type { TaskEditorFormProps } from '../task.domain';
 import { DueFields } from './DueFields.component';
 import { NotesRow } from './NotesRow.component';
@@ -16,6 +13,7 @@ export function TaskEditorForm({
   title,
   titleError,
   errorMessage,
+  startAction,
   canEdit,
   canChangeStatus,
   isReadOnly,
@@ -27,6 +25,9 @@ export function TaskEditorForm({
   onCompleteTask,
   priority,
   onChangePriority,
+  categoryId,
+  tagIds,
+  onChangeLabels,
   notes,
   commentCount,
   onOpenNotes,
@@ -39,27 +40,18 @@ export function TaskEditorForm({
   onChangeDue,
   ...stepListProps
 }: TaskEditorFormProps) {
-  const styles = useStyles();
-  const titleErrorId = useId();
-  const hasError = titleError !== null || errorMessage !== null;
-
   return (
     <View>
-      <View style={styles.heading}>
-        <EditorTitleField
-          label="Title"
-          title={title}
-          errorId={titleError === null ? null : titleErrorId}
-          canEdit={canEdit}
-          onChangeTitle={onChangeTitle}
-        />
-        {hasError && (
-          <View style={styles.errors}>
-            <FormErrorMessage message={titleError} nativeID={titleErrorId} />
-            <FormErrorMessage message={errorMessage} />
-          </View>
-        )}
-      </View>
+      <EditorHeading
+        label="Title"
+        name={title}
+        nameError={titleError}
+        reasons={[errorMessage]}
+        canEdit={canEdit}
+        onChangeName={onChangeTitle}
+      >
+        {startAction}
+      </EditorHeading>
       <StatusMenu
         status={status}
         isRepeating={repeat !== null}
@@ -81,13 +73,14 @@ export function TaskEditorForm({
         calendarSettings={calendarSettings}
         onChangeDue={onChangeDue}
       />
+      <TaskLabelRows
+        categoryId={categoryId}
+        tagIds={tagIds}
+        canEdit={canEdit}
+        onChange={onChangeLabels}
+      />
       <NotesRow notes={notes} commentCount={commentCount} onPress={onOpenNotes} />
       <StepList {...stepListProps} canEdit={canEdit} isReadOnly={isReadOnly} />
     </View>
   );
 }
-
-const useStyles = themedStyles(colors => ({
-  heading: { borderBottomWidth: 1, borderColor: colors.border },
-  errors: { gap: 5, paddingHorizontal: cardPadding, paddingBottom: 9 },
-}));

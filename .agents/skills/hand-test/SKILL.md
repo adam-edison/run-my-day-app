@@ -28,7 +28,7 @@ Ask the developer to test only after this section has run for that branch, every
 2. Publish the screenshots with section 2 of the `pr-screenshots` skill. When a fix changed a screen, take them again first. When the branch has no screen, say so in the pull request description instead.
 3. Set up the data that the hand test needs, because a new app copy has only the hand test account and an empty database. Skip this step when the hand test does not use the app.
    - Open the app copy of this stream with the `harness-open-app` skill.
-   - Add everything that the "Preconditions:" line and the steps expect to be there already, such as routines, tasks, and their steps, to the hand test account. `e2e/_fixtures/routine-run.ts` shows the requests that add tasks and routines. Leave to the developer only what you cannot add, such as their own Google calendar, and say so in the "Preconditions:" line.
+   - Add everything that the setup and the steps expect to be there already, such as routines, tasks, and their steps, to the hand test account. `e2e/_fixtures/routine-run.ts` shows the requests that add tasks and routines. Leave to the developer only what you cannot add, such as their own Google calendar, and make each of those a step of the "Setup:" list.
    - Sign in to the app copy as the hand test account in a real browser. Check that the screens show each of those items. Never put the hand test on the page while one is missing.
    - Before a retest, do this step again, because the earlier test can have changed the data.
 4. Put the hand test on the hand test page, from the branch's worktree:
@@ -42,11 +42,11 @@ Ask the developer to test only after this section has run for that branch, every
    - When it names a problem in the hand test, correct the working comment and run it again.
    - Add `--without-app` when the hand test does not use the app.
    - After a fix, the page asks for each test case whose text changed. Add `--again <number>` for each other test case that the fix affects.
-   - A chat that is not a stream of the harness cannot use the page. It starts the app as `README.md` describes, and gives the developer the hand test steps in chat.
+   - A chat that is not a stream of the harness cannot use the page. It starts the app and shares it with `npm run share:start`, as "Open the web app on a phone" in `README.md` describes. Then it gives the developer the Tailscale address and the hand test steps in chat.
 
 ## 2. Hand over
 
-Report the pull request link, what the branch adds, which checks and test files passed, and each finding from the review with its fix. Then give the developer the address of the test on the hand test page. Never repeat its steps in chat. After a fix, report what changed and which checks passed, and give the address again.
+Report the pull request link, what the branch adds, which checks and test files passed, and each finding from the review with its fix. Also list each assumption that the developer has not seen yet, after the check in section 2 of the `decide` skill, and each behavior that no test checks. When you list an assumption, end the message with "Is one of these assumptions wrong?", because the hand test page shows a message beside a waiting hand test only when it holds a question. Before that line, give the developer the address of the test on the hand test page. Never repeat its steps in chat. After a fix, report what changed, which checks passed, and each new assumption in the same way, and give the address again.
 
 The developer marks each test case on the page. When they submit the test, the harness wakes this chat with every result, note, and screenshot path. Read each screenshot before handling its test case.
 
@@ -56,7 +56,7 @@ A branch that waits for its hand test stays as it is when `main` moves, so the d
 
 Never restart the plan for a finding.
 
-1. Follow the `ask` skill before changing any behavior. A finding is a bug, where the code breaks a rule, a changed rule, a case that no rule covers, or a detail of the screen, such as its look or its wording.
+1. Follow the `decide` skill before changing any behavior, and never answer a finding with a question. A finding is a bug, where the code breaks a rule, a changed rule, a case that no rule covers, or a detail of the screen, such as its look or its wording.
 2. For a changed or new rule, correct `docs/domain-model` first. For every changed behavior or screen detail, update the design files, the hand test steps, the automated steps, the ticket's scope, and the pull request description that no longer match.
 3. Fix the code and its tests. When a finding needs work outside the feature, add it to the working comment of the open ticket that covers it. When no ticket covers it, file one by following the `file-issue` skill.
 4. Follow the `verify-ticket` skill for the parts that the fix affects.
@@ -71,6 +71,6 @@ When the developer has no more findings, check that the pull request can merge b
 node_modules/.bin/tsx tools/github/run-github.script.ts pulls can-merge <pull request>
 ```
 
-When it conflicts with main, run the script from section 1 again. Until the merge, the harness wakes this chat when a newer main conflicts with the branch. When it says that a check or a review is missing, see that every check passed with `checks list <pull request>`, and then ask for the merge. The rules of `main` ask for an approving review, and only the developer decides about that.
+When it conflicts with main, run the script from section 1 again. When it says that a check or a review is missing, wait for the checks with `checks wait <pull request> --minutes 25`, and ask for the merge only when every check passed. Until the merge, the harness wakes this chat when a check fails, or when a newer main conflicts with the branch. The hand test page shows the pull request under "Waiting for your approval" only while every check passed and nothing conflicts. The rules of `main` ask for an approving review, and only the developer decides about that.
 
 The developer reviews and merges the pull request. Never merge a pull request. After the merge, follow the "Finish the ticket" section of the `next-ticket` skill.

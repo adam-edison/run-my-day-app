@@ -11,6 +11,12 @@ export interface PageListItemLayout {
   index: number;
 }
 
+export const pageListHeaderHeight = 31;
+
+export interface PageListHeaderProps {
+  label: string;
+}
+
 export interface PageListProps<Item> {
   label: string;
   itemHeight: number | ((item: Item) => number);

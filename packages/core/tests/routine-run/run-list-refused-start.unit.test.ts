@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toTask } from '../_fixtures/routine-editor/ready-routine-editor';
-import { openRunList, readRunList } from '../_fixtures/routine-run/run-list';
+import { openRunList, readRunList, toRunRequest } from '../_fixtures/routine-run/run-list';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -17,27 +17,27 @@ afterEach(() => {
 describe('a routine that cannot start while another one runs', () => {
   it('keeps Housework running when Errands has nothing to play', async () => {
     const { actor } = openRunList({ Housework: [toTask('Vacuum', 60 * 60)], Errands: [] });
-    actor.send({ type: 'runRequested', routineId: 'Housework', runId: 'housework-run' });
+    actor.send(toRunRequest('Housework', 'housework-run'));
     await vi.advanceTimersByTimeAsync(MINUTE);
 
-    actor.send({ type: 'runRequested', routineId: 'Errands', runId: 'errands-run' });
+    actor.send(toRunRequest('Errands', 'errands-run'));
     await vi.advanceTimersByTimeAsync(0);
 
     expect(readRunList(actor)).toEqual({
       shown: 'Housework',
       phase: 'running',
       waiting: [],
-      message: { type: 'nothingPlays', routineName: 'Errands' },
+      message: { type: 'nothingPlays', sourceType: 'routine', name: 'Errands' },
     });
     actor.stop();
   });
 
   it('keeps Housework running when the other routine does not exist', async () => {
     const { actor } = openRunList({ Housework: [toTask('Vacuum', 60 * 60)] });
-    actor.send({ type: 'runRequested', routineId: 'Housework', runId: 'housework-run' });
+    actor.send(toRunRequest('Housework', 'housework-run'));
     await vi.advanceTimersByTimeAsync(MINUTE);
 
-    actor.send({ type: 'runRequested', routineId: 'Deleted routine', runId: 'deleted-run' });
+    actor.send(toRunRequest('Deleted routine', 'deleted-run'));
     await vi.advanceTimersByTimeAsync(0);
     const refused = readRunList(actor);
     actor.send({ type: 'messageClosed' });
@@ -46,7 +46,7 @@ describe('a routine that cannot start while another one runs', () => {
       shown: 'Housework',
       phase: 'running',
       waiting: [],
-      message: { type: 'notFound' },
+      message: { type: 'notFound', sourceType: 'routine' },
     });
     expect(readRunList(actor).message).toBeNull();
     actor.stop();
@@ -57,17 +57,17 @@ describe('a routine that cannot start while another one runs', () => {
       Housework: [toTask('Vacuum', 60 * 60)],
       Errands: 'unreachable',
     });
-    actor.send({ type: 'runRequested', routineId: 'Housework', runId: 'housework-run' });
+    actor.send(toRunRequest('Housework', 'housework-run'));
     await vi.advanceTimersByTimeAsync(MINUTE);
 
-    actor.send({ type: 'runRequested', routineId: 'Errands', runId: 'errands-run' });
+    actor.send(toRunRequest('Errands', 'errands-run'));
     await vi.advanceTimersByTimeAsync(0);
 
     expect(readRunList(actor)).toEqual({
       shown: 'Housework',
       phase: 'running',
       waiting: [],
-      message: { type: 'loadFailed' },
+      message: { type: 'loadFailed', sourceType: 'routine' },
     });
     actor.stop();
   });
@@ -77,10 +77,14 @@ describe('a routine that cannot start while another one runs', () => {
       Housework: [toTask('Vacuum', 60 * 60)],
       Errands: [toTask('Buy stamps', 15 * 60)],
     });
-    actor.send({ type: 'runRequested', routineId: 'Housework', runId: 'housework-run' });
+    actor.send(toRunRequest('Housework', 'housework-run'));
     await vi.advanceTimersByTimeAsync(MINUTE);
 
-    actor.send({ type: 'runOpened', routineId: 'Errands', runId: 'errands-run' });
+    actor.send({
+      type: 'runOpened',
+      source: { type: 'routine', id: 'Errands' },
+      runId: 'errands-run',
+    });
     await vi.advanceTimersByTimeAsync(0);
 
     expect(readRunList(actor)).toEqual({

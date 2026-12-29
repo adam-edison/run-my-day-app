@@ -1,9 +1,11 @@
 import type { AuthenticationInterface } from '@run-my-day/core/authentication';
+import type { MusicStoreInterface } from '@run-my-day/core/music-player';
 
 import { AuthenticationEffectsClient } from '../../../src/authentication/api/authentication-effects.client';
 import { KeptInputClient } from '../../../src/authentication/api/kept-input.client';
 import { RememberedSessionStateClient } from '../../../src/authentication/api/remembered-session-state.client';
 import { AuthenticationFake } from '../../_fakes/authentication/authentication.fake';
+import { MusicStoreFake } from '../../_fakes/music-player/music-store.fake';
 import { PasswordStrengthFake } from '../../_fakes/authentication/password-strength.fake';
 import { RememberedSignInFake } from '../../_fakes/authentication/remembered-sign-in.fake';
 import { SessionFake } from '../../_fakes/authentication/session.fake';
@@ -21,6 +23,7 @@ interface AuthenticationClientFakes {
   rememberedSignIn?: RememberedSignInInterface;
   signInReload?: SignInReloadInterface;
   passwordStrength?: PasswordStrengthInterface;
+  musicStore?: MusicStoreInterface;
 }
 
 export function createAuthenticationClientsFake({
@@ -29,14 +32,16 @@ export function createAuthenticationClientsFake({
   rememberedSignIn = new RememberedSignInFake(),
   signInReload = new SignInReloadFake(),
   passwordStrength = new PasswordStrengthFake(),
+  musicStore = new MusicStoreFake(),
 }: AuthenticationClientFakes) {
   const keptInput = new KeptInputClient();
   const sessionState = new RememberedSessionStateClient(session, rememberedSignIn, keptInput);
-  const authenticationEffects = new AuthenticationEffectsClient(
+  const authenticationEffects = new AuthenticationEffectsClient({
     rememberedSignIn,
     signInReload,
-    keptInput
-  );
+    keptInput,
+    musicStore,
+  });
   return {
     keptInput,
     authentication,

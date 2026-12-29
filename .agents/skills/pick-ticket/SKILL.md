@@ -37,7 +37,16 @@ description: Clean up finished branches, check the pull request queue, and choos
    node_modules/.bin/tsx tools/harness/run-harness-pick.script.ts
    ```
 
-   The harness finishes one milestone before it starts the next. Within a milestone, it takes In Progress tickets first, and then Todo tickets in the order of the "Run My Day build order" GitHub project. It saves the ticket it picks as held by a stream. When it prints "Nothing picked", tell the developer the reason it gives, and stop. Never choose a ticket in another way.
+   The harness picks a ticket whenever a stream is free and any ticket can start. A ticket that waits for another open ticket cannot start. The harness chooses in this order:
+
+   1. It takes tickets of the current milestone first. That is the first open milestone, by title, with an open ticket.
+   2. Within the milestone, it takes In Progress tickets before Todo tickets.
+   3. Among those, it takes the ticket that shares the fewest `area: ` labels with unfinished work. A ticket without an `area: ` label counts as sharing every one of them.
+   4. When several tickets share equally few, it takes the first one in the "Run My Day build order" GitHub project.
+
+   When no ticket of the current milestone can start, it takes one in the same way from the first later milestone that has one. Tickets without a milestone come last. It first moves the ticket into the current milestone on GitHub. When GitHub does not confirm the move, no stream takes the ticket.
+
+   The harness saves the ticket it picks as held by a stream. When it prints "Nothing picked", or that GitHub did not confirm a move, tell the developer the reason it gives, and stop. Never choose a ticket in another way.
 
 5. Begin the ticket:
 

@@ -1,5 +1,6 @@
 import type { BlockApiInterface } from '@run-my-day/core/block';
 import type { DeviceCopy } from '@run-my-day/core/contract';
+import type { LabelApiInterface } from '@run-my-day/core/label';
 import type { PlaylistApiInterface } from '@run-my-day/core/playlist';
 
 import type {
@@ -10,6 +11,7 @@ import type {
 interface ListApis extends Omit<DeviceServerApis, 'deviceCopyApi' | 'runLogApi'> {
   playlistApi: PlaylistApiInterface;
   blockApi: BlockApiInterface;
+  labelApi: DeviceServerApis['labelApi'] & Pick<LabelApiInterface, 'listLabels'>;
 }
 
 export class DeviceCopyApiFake implements DeviceCopyApiInterface {
@@ -20,16 +22,17 @@ export class DeviceCopyApiFake implements DeviceCopyApiInterface {
   }
 
   async readCopy(signal: AbortSignal): Promise<DeviceCopy> {
-    const { taskApi, routineApi, taskViewApi, playlistApi, blockApi, dayAndTimeApi } =
-      this.listApis;
-    const [tasks, routines, taskViews, playlists, blocks, history] = await Promise.all([
+    const { taskApi, routineApi, taskViewApi, playlistApi } = this.listApis;
+    const { blockApi, labelApi, dayAndTimeApi } = this.listApis;
+    const [tasks, routines, taskViews, playlists, blocks, labels, history] = await Promise.all([
       taskApi.listTasks(signal),
       routineApi.listRoutines(signal),
       taskViewApi.listTaskViews(signal),
       playlistApi.listPlaylists(signal),
       blockApi.listBlocks(signal),
+      labelApi.listLabels(signal),
       dayAndTimeApi.listDayAndTimeHistory(signal),
     ]);
-    return { tasks, routines, taskViews, playlists, blocks, history };
+    return { tasks, routines, taskViews, playlists, blocks, labels, history };
   }
 }

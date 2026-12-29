@@ -7,7 +7,8 @@ import { toNextLoop, toRoundCount } from '../task/step-loops.helpers';
 import { toGroupEstimateSeconds } from '../task/task-estimate.helpers';
 import { completeAllSteps, restartRecurringTask } from '../task/task-progress.helpers';
 import type { Step, Task, TaskStatus } from '../task/task.domain';
-import type { PlayedTask, RunGroup, RunStep } from './routine-run.domain';
+import type { RunGroup, RunStep } from './routine-run.domain';
+import type { PlayedTask } from './run-plan.domain';
 
 const runnableStatuses = new Set<TaskStatus>(['ready', 'started']);
 
@@ -59,6 +60,7 @@ export function toOpenRunSteps({ task, entryKey, routines }: PlayedTask): RunSte
           estimateSeconds: step.estimateSeconds,
           elapsedSeconds: index === 0 ? toElapsedSeconds(step, round) : 0,
           waitForDone: step.waitForDone,
+          runsInBackground: step.runsInBackground,
           loopNumber: loop + 1,
           loopCount: step.loopCount,
           group,

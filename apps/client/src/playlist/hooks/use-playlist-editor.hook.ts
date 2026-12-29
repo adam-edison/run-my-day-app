@@ -1,5 +1,5 @@
 import type { CatalogTrack } from '@run-my-day/core/music-library';
-import { toPlaylistTrack } from '@run-my-day/core/playlist';
+import { type PlaylistOrder, toPlaylistTrack } from '@run-my-day/core/playlist';
 import {
   createPlaylistEditorMachine,
   toPlaylistEditorState,
@@ -56,6 +56,7 @@ export function usePlaylistEditor(id: string, onDone: () => void) {
     entryActions: toEntryActions(send),
     retryLoad: () => send({ type: 'retried' }),
     changeName: (name: string) => send({ type: 'nameChanged', name }),
+    chooseOrder: (order: PlaylistOrder) => send({ type: 'orderChosen', order }),
     addTrack(track: CatalogTrack): void {
       const playlistName = snapshot.context.savedDraft.name.trim();
       const message = toAddedNotice(playlistName);
