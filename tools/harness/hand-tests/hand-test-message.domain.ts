@@ -46,6 +46,16 @@ export function writeConflictMessage(ticketNumber: number): string {
   ].join('\n\n');
 }
 
+export function writeFailedCheckMessage(ticketNumber: number, pullNumber: number): string {
+  return [
+    `A check of pull request #${pullNumber} for #${ticketNumber} failed, so it cannot merge.`,
+    `Find the cause with \`checks list ${pullNumber}\` of the github skill, fix it, and push. ` +
+      'When the cause is outside the branch, such as a time limit, run the check again.',
+    'Then tell the developer in one sentence what you fixed. ' +
+      'Repeat what you last asked them, such as the merge or an open question.',
+  ].join('\n\n');
+}
+
 function describeCase(
   { number, testCase, entry }: ListedCase,
   toPath: (fileName: string) => string
