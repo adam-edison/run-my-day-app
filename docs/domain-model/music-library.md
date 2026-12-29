@@ -127,6 +127,58 @@ you add the same file from a copy in another folder -> it is the same track, twi
 
 A playlist is archived, and never deleted. An archived playlist keeps its name and its tracks, and it cannot be edited until it is restored. The Playlists page hides archived playlists and leads to a list of them.
 
+A playlist has an order, which is in order or shuffle. A new playlist plays in order. The order is part of the playlist, so it syncs between your devices. The order of an archived playlist cannot be changed. An archived playlist can still be played.
+
+## Playing music
+
+You can play a track from the library, or a playlist. The tracks that play next are set when you press play. A later change to the search, the filters, the sorts, or the playlist applies the next time you press play. The music stops after the last track, and it does not start again.
+
+A track from the library is followed by the tracks below it in the list, with the search, the filters, and the sorts of that list. The list continues past the page that shows. The same goes for the tracks of an artist, an album, or a genre.
+
+```text
+Library sorted by title: First Coffee, Green Hour, Harbor Lights, Slow Kettle
+play Green Hour -> Green Hour, Harbor Lights, Slow Kettle, then the music stops
+```
+
+A playlist in order plays its tracks from the first to the last. When you press a track of the playlist, it plays from that track on. A shuffled playlist plays in a random order, with a new order each time you play it, and no track repeats until every track has played. When you press a track of a shuffled playlist, it plays first, and the others follow in a random order.
+
+```text
+"Kitchen": Sunday Socks, Second Cup, First Coffee, Lindenstrasse
+
+in order, press play            -> Sunday Socks, Second Cup, First Coffee, Lindenstrasse
+in order, press First Coffee    -> First Coffee, Lindenstrasse
+shuffle, press play             -> each of the 4 tracks once, in a random order
+shuffle, press First Coffee     -> First Coffee, then each of the other 3 tracks once
+```
+
+The music skips a file that cannot be opened. When no track can play, nothing plays, and a message says why. When the app cannot open the library, the music that already plays goes on to its next tracks, and an error message says so.
+
+```text
+"Kitchen": Sunday Socks, Second Cup, First Coffee. The file of Second Cup cannot be opened.
+press play        -> Sunday Socks, First Coffee
+press Second Cup  -> First Coffee
+```
+
+Next plays the next track. Next on the last track stops the music. Previous starts the track again after its first 3 seconds. In its first 3 seconds, previous plays the track before it. Previous on the first track always starts it again.
+
+```text
+Second Cup plays after Sunday Socks
+previous at 0:10  -> Second Cup from the start
+previous at 0:02  -> Sunday Socks from the start
+```
+
+The music keeps playing while you move between pages. Starting, stopping, or finishing a run does not change music that you started yourself. Pausing a run pauses the music. Resuming the run resumes the music only when the pause of the run had paused it. You can start music yourself while a run is paused.
+
+```text
+music plays, you pause the run, you resume the run       -> the music plays again
+you pause the music, you pause and resume the run        -> the music stays paused
+music plays, you pause the run, you stop the run         -> the music stays paused
+```
+
+Reloading the app, or closing it and opening it again, keeps the track, the place in it, and the tracks that play next. The music is then paused until you press play. This is kept on the device and does not sync. Signing out stops the music and forgets it.
+
+## Dynamic playlists, plays, and playlist files
+
 A dynamic playlist is a saved filter with a sort and a limit, and it follows the catalog: its tracks are the matching tracks each time it plays. Filters combine with AND and OR, up to 3 levels deep. The limit is a number of tracks or a number of minutes.
 
 A track counts as played once at least half of it has played, whatever its length. Dynamic playlists can filter and sort by play count and last played time.

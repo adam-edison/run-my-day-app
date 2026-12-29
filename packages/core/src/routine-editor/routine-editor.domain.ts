@@ -1,5 +1,5 @@
 import type { EditorDrafts, EditorPhase, EntryListEvent } from '../editor/editor.domain';
-import type { ListDraft, ListFields } from '../editor/list-draft.domain';
+import type { ListDraft, ListDraftChange } from '../editor/list-draft.domain';
 import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
@@ -24,9 +24,9 @@ export type EntryContent = { task: Task } | { routine: Routine };
 
 export type EntryDraft = EntryContent & { key: string };
 
-export type RoutineFields = ListFields & RoutineAnnouncements;
+export interface RoutineDraft extends ListDraft<EntryDraft>, RoutineAnnouncements {}
 
-export type RoutineDraft = ListDraft<EntryDraft, RoutineFields>;
+export interface RoutineDraftChange extends ListDraftChange<EntryDraft>, RoutineAnnouncements {}
 
 export type RoutineEditorRejection =
   | RoutineRejection

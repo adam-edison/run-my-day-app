@@ -33,6 +33,10 @@ import type { TaskViewServerInterface } from '../task-view/task-view.domain';
 
 export type DeviceDatabase = ReturnType<typeof drizzle>;
 
+export interface SignedInActor {
+  send: (event: { type: 'opened' | 'closed' | 'pageHidden' }) => void;
+}
+
 export interface DeviceMomentSource {
   clock: ClockClientInterface;
   deviceTimeZone: DeviceTimeZoneInterface;

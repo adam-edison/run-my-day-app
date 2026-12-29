@@ -1,5 +1,5 @@
 {
-  "id": "c84b91ed-a08f-40ad-902b-02039bf7b9e4",
+  "id": "2f751e20-b48d-46a0-b080-c94044062e1a",
   "prevId": "880af7fd-7586-4547-af4c-7020d6f27d7a",
   "version": "7",
   "dialect": "postgresql",
@@ -1834,6 +1834,13 @@
             "cache": "1",
             "cycle": false
           }
+        },
+        "order": {
+          "name": "order",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'inOrder'"
         }
       },
       "indexes": {
@@ -1898,6 +1905,10 @@
         "playlist_name_is_nonblank": {
           "name": "playlist_name_is_nonblank",
           "value": "\"playlist\".\"name\" <> ''"
+        },
+        "playlist_order_is_known": {
+          "name": "playlist_order_is_known",
+          "value": "\"playlist\".\"order\" in ('inOrder', 'shuffle')"
         }
       },
       "isRLSEnabled": true
@@ -2266,20 +2277,6 @@
             "cache": "1",
             "cycle": false
           }
-        },
-        "announces_start": {
-          "name": "announces_start",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "announces_end": {
-          "name": "announces_end",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
         }
       },
       "indexes": {
@@ -3035,13 +3032,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "announces_start": {
-          "name": "announces_start",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
         "status": {
           "name": "status",
           "type": "text",
@@ -3427,13 +3417,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "''"
-        },
-        "announces_resuming": {
-          "name": "announces_resuming",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
         },
         "operation_id": {
           "name": "operation_id",

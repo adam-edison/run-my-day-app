@@ -1,10 +1,10 @@
 import { assertEvent } from 'xstate';
 
-import { applyListDraftChange, toListDraftChange } from '../editor/list-draft-changes.helpers';
 import type { Task } from '../task/task.domain';
 import { toTaskProgress } from '../task/task-progress.helpers';
 import { toStatusRequest } from '../task/task-status-request.helpers';
 import { refreshEntryDrafts } from './entry-draft.helpers';
+import { applyRoutineDraftChange, toRoutineDraftChange } from './routine-draft-merge.helpers';
 import type {
   RoutineDraft,
   RoutineEditorContext,
@@ -101,7 +101,7 @@ function toHistoryStep({
   history,
   changes,
 }: RoutineHistoryStepInput): RoutineHistoryStep {
-  const changed = applyListDraftChange(context.draft, change);
+  const changed = applyRoutineDraftChange(context.draft, change);
   const entries = refreshEntryDrafts(changed.entries, context.tasks, context.routines);
   const draft = { ...changed, entries };
   const keys = entries.map(({ key }) => key);
@@ -124,8 +124,8 @@ function toHistoryEntries(
   }
 
   const { previous, createdTask } = recorded;
-  const undo = toListDraftChange(draft, previous);
-  const redo = toListDraftChange(previous, draft);
+  const undo = toRoutineDraftChange(draft, previous);
+  const redo = toRoutineDraftChange(previous, draft);
   return [{ undo, redo, createdTask }];
 }
 

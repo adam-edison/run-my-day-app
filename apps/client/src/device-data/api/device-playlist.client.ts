@@ -35,10 +35,11 @@ export class DevicePlaylistClient implements PlaylistApiInterface {
     }
 
     const { store, request, item } = await startCreation(this.device, parsed.data);
+    const playlist: Playlist = { ...item, order: 'inOrder' };
     const entry = { id: item.id, change: { type: 'createPlaylist' as const, request } };
-    store.savePlaylist(item, { entry, itemId: item.id });
+    store.savePlaylist(playlist, { entry, itemId: item.id });
     this.device.deviceLoader.queueChange();
-    return { type: 'created', playlist: item };
+    return { type: 'created', playlist };
   }
 
   async getPlaylist({ id }: PlaylistIdRequest, signal: AbortSignal): Promise<LoadPlaylistResult> {

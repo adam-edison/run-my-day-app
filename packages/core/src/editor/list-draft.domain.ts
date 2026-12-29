@@ -1,23 +1,20 @@
 import type { ItemOrder } from '../change/item-changes.domain';
 import type { KeyedDraft } from './editor.domain';
 
-export interface ListFields {
+export interface ListDraft<Entry extends KeyedDraft> {
   name: string;
+  entries: Entry[];
 }
 
-export type ListDraft<Entry extends KeyedDraft, Fields extends ListFields = ListFields> = Fields & {
-  entries: Entry[];
-};
+export interface ListDraftChange<Entry extends KeyedDraft> {
+  name?: string;
+  added: Entry[];
+  deletedKeys: string[];
+  order?: ItemOrder;
+}
 
-export type ListDraftChange<
-  Entry extends KeyedDraft,
-  Fields extends ListFields = ListFields,
-> = Partial<Fields> & { added: Entry[]; deletedKeys: string[]; order?: ItemOrder };
-
-export type ListSaveRequest<
-  EntryRequest,
-  Fields extends ListFields = ListFields,
-> = Partial<Fields> & {
+export interface ListSaveRequest<EntryRequest> {
   id: string;
+  name?: string;
   entryChanges?: { added: EntryRequest[]; deletedIds: string[]; order?: ItemOrder };
-};
+}

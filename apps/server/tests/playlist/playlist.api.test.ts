@@ -53,6 +53,20 @@ describe('playlist API', () => {
     expect(saved.body.json).toMatchObject({ name: 'Cooking', isArchived: false });
   });
 
+  it('refuses an order that the app does not know', async () => {
+    const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
+    const created = await client.post('/rpc/playlists/create').send({ json: { name: 'Kitchen' } });
+    const { id } = created.body.json;
+
+    const refused = await client
+      .post('/rpc/playlists/update')
+      .send({ json: { id, order: 'backwards' } });
+    const get = await client.post('/rpc/playlists/get').send({ json: { id } });
+
+    expect(refused.status).toBe(400);
+    expect(get.body.json.order).toBe('inOrder');
+  });
+
   it('records no history for a playlist that is added, renamed, and archived', async () => {
     const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
     const created = await client.post('/rpc/playlists/create').send({ json: { name: 'Kitchen' } });

@@ -1,7 +1,6 @@
 import { assertEvent } from 'xstate';
 
 import { moveKeyedDraft, removeKeyedDrafts, toggleKey } from '../editor/keyed-draft.helpers';
-import { mergeListDrafts } from '../editor/list-draft-changes.helpers';
 import { toDayAndTimeHistory, toUserDate } from '../day-and-time/user-date.helpers';
 import { toPresetRepeat } from '../task/repeat-preset.helpers';
 import {
@@ -13,6 +12,7 @@ import {
 import { type Task, taskTitleSchema } from '../task/task.domain';
 import type { CreateTaskInput } from '../task/task-create.domain';
 import { addEntryDraft, refreshEntryDrafts } from './entry-draft.helpers';
+import { mergeRoutineDrafts } from './routine-draft-merge.helpers';
 import type {
   EntryDraft,
   RoutineEditorContext,
@@ -40,7 +40,7 @@ export function toAnnouncementsChange({
 
 export function toRestoredChange({ context, event }: RoutineEditorPieceInput): RoutineEditorEvent {
   assertEvent(event, 'draftRestored');
-  const draft = mergeListDrafts(event.saved, event.draft, context.draft);
+  const draft = mergeRoutineDrafts(event.saved, event.draft, context.draft);
   return { type: 'draftChanged', draft, timing: 'tapped', recorded: null };
 }
 

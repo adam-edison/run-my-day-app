@@ -37,6 +37,11 @@ export interface WaitingRun {
   name: string;
 }
 
+export interface GoingRun {
+  runId: string;
+  isPaused: boolean;
+}
+
 export interface RunListState {
   waitingRuns: WaitingRun[];
   message: RunMessage | null;

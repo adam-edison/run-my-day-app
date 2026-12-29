@@ -12,7 +12,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('announcement settings migration', () => {
   it('turns all four settings on for a step, a task, and a routine saved before it', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0052_announcement_settings');
+    await migrateBefore(settings, '0053_announcement_settings');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });

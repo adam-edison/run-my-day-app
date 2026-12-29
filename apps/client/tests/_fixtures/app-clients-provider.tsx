@@ -4,6 +4,7 @@ import type { AppClients } from '../../src/app.domain';
 import { AnnouncementProvider } from '../../src/announcement/components/AnnouncementProvider.component';
 import { AppClientsContext } from '../../src/app.context';
 import { MusicLibraryProvider } from '../../src/music-library/components/MusicLibraryProvider.component';
+import { MusicPlayerProvider } from '../../src/music-player/components/MusicPlayerProvider.component';
 import { RoutineRunProvider } from '../../src/routine-run/components/RoutineRunProvider.component';
 import { ThemeChoiceProvider } from '../../src/theme/components/ThemeChoiceProvider.component';
 
@@ -20,7 +21,9 @@ function FakeAppLayout(clients: AppClients, { children }: PropsWithChildren): Re
     children: (
       <MusicLibraryProvider isShown>
         <RoutineRunProvider isShown>
-          <AnnouncementProvider isShown>{children}</AnnouncementProvider>
+          <AnnouncementProvider isShown>
+            <MusicPlayerProvider isShown>{children}</MusicPlayerProvider>
+          </AnnouncementProvider>
         </RoutineRunProvider>
       </MusicLibraryProvider>
     ),

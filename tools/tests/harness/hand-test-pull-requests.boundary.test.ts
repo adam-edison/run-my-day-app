@@ -15,7 +15,13 @@ import { answerGitHub, changeFakeSession, findFakeSession } from '../_fixtures/h
 
 const SESSION = '#38 Scan folders';
 const PULL_URL = 'https://github.com/o/r/pull/801';
-const PULL_REQUEST = { ticketNumber: 38, title: 'Scan folders', number: 801, address: PULL_URL };
+const PULL_REQUEST = {
+  ticketNumber: 38,
+  title: 'Scan folders',
+  number: 801,
+  address: PULL_URL,
+  readiness: 'ready',
+};
 
 describe('the pull requests at the top of the hand test page', () => {
   it('lists the pull request of a ticket without a hand test once its stream is done', async () => {

@@ -13,6 +13,7 @@ const FONT = 'font/ttf';
 const BROWSER_SCRIPTS = [
   'page',
   'list-view',
+  'pull-request-row',
   'question-view',
   'message-view',
   'test-view',

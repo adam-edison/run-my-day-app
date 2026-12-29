@@ -12,31 +12,38 @@ export function PlaylistTrackRow({
   canEdit,
   isArchived,
   isSelected,
+  player,
   onMoveEntry,
   onToggleSelected,
 }: PlaylistTrackRowProps) {
   const styles = useStyles();
   const { key, track } = entry;
+  const title = toPlaylistTrackTitle(track);
+  const isCurrent = key === player.currentKey;
   const onToggle = onToggleSelected === null ? null : () => onToggleSelected(key);
+  const playProps = {
+    role: 'button',
+    'aria-label': `${isCurrent && player.isPlaying ? 'Pause' : 'Play'} ${title}`,
+    onPress: () => player.togglePlace(key),
+  } as const;
 
   return (
     <SortableEntryRow
-      name={toPlaylistTrackTitle(track)}
+      name={title}
       index={index}
       height={playlistTrackHeight}
       canEdit={canEdit}
       isHandleShown={!isArchived}
       isSelected={isSelected}
+      isCurrent={isCurrent}
       onMove={toIndex => onMoveEntry(key, toIndex)}
       onToggle={onToggle}
     >
       <Pressable
-        tabIndex={-1}
-        disabled={onToggle === null}
         style={styles.contents}
-        onPress={() => onToggle?.()}
+        {...(onToggle === null ? playProps : { tabIndex: -1, onPress: onToggle })}
       >
-        <TrackText track={track} />
+        <TrackText track={track} isCurrent={isCurrent} />
       </Pressable>
     </SortableEntryRow>
   );
