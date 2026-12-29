@@ -4,7 +4,7 @@ import { OptionRow } from '../../layout/components/OptionRow.component';
 import type { SwitchRowProps } from '../form.domain';
 import { SwitchMark } from './SwitchMark.component';
 
-export function SwitchRow({ label, info, isOn, isDisabled, onChange }: SwitchRowProps) {
+export function SwitchRow({ label, isOn, isDisabled, onChange }: SwitchRowProps) {
   return (
     <Pressable
       role="switch"
@@ -14,7 +14,7 @@ export function SwitchRow({ label, info, isOn, isDisabled, onChange }: SwitchRow
       style={isDisabled && styles.disabled}
       onPress={() => onChange(!isOn)}
     >
-      <OptionRow label={label} info={info}>
+      <OptionRow label={label}>
         <SwitchMark isOn={isOn} />
       </OptionRow>
     </Pressable>

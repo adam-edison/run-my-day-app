@@ -3,8 +3,8 @@ import { toRunPhase, toRunState } from './routine-run-state.helpers';
 import type { GoingRun, ListedRun, RunListSnapshot, RunListState } from './run-list.domain';
 
 const noRunState: Omit<RoutineRunState, 'phase'> = {
-  routineId: '',
-  routineName: '',
+  source: { type: 'routine', id: '' },
+  name: '',
   steps: [],
   currentIndex: 0,
   skippedIndexes: [],
@@ -31,8 +31,8 @@ export function toRoutineRunState({ context, value }: RunListSnapshot): RoutineR
 export function toRunListState({ context }: RunListSnapshot): RunListState {
   const waiting = toWaitingRuns(context.runs);
   const waitingRuns = waiting.map(({ snapshot }) => {
-    const { runId, routineId, routineName } = snapshot.context;
-    return { runId, routineId, routineName };
+    const { runId, source, name } = snapshot.context;
+    return { runId, source, name };
   });
   return { waitingRuns, message: context.message };
 }

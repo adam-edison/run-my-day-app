@@ -6,6 +6,8 @@ import {
   toUserDate,
 } from '../day-and-time/user-date.helpers';
 import { toCalendarMonth } from '../task/due-picker.helpers';
+import type { DueKind, MissedSetting } from '../task/missed-due.domain';
+import { toMissedSetting } from '../task/missed-due.helpers';
 import type { IfMissed, Repeat, RepeatChange, RepeatPreset } from '../task/repeat.domain';
 import { customLabel, toPresetRepeat, toRepeatPreset } from '../task/repeat-preset.helpers';
 import { toRepeatPatternLabel } from '../task/task-details-text.helpers';
@@ -18,9 +20,9 @@ import type {
   DueCalendarSettingsInput,
   DueDialogEffects,
   DueDialogPieceInput,
-  IfMissedShownInput,
   ShadedDialogDatesInput,
   ShownEndsInput,
+  ShownMissedInput,
   ShownPresetInput,
 } from './due-dialog.domain';
 import { toCustomRepeat } from './custom-repeat.helpers';
@@ -52,15 +54,17 @@ export function toShownPreset({ draft, repeat, preset }: ShownPresetInput): Repe
 }
 
 export function isEndsShown(context: ShownPresetInput): boolean {
-  const preset = toShownPreset(context);
-  const type = context.custom === null ? context.repeat?.type : context.custom.type;
-  const isSpecificDates = preset === 'custom' && type === 'specificDates';
-  return preset !== 'none' && !isSpecificDates;
+  const kind = toShownKind(context);
+  return kind !== 'oneTime' && kind !== 'specificDates';
 }
 
-export function isIfMissedShown(context: IfMissedShownInput): boolean {
-  const { repeat } = toDraftRepeat(context);
-  return repeat?.type === 'dueDates' && !context.isOptional;
+export function isMissedShown({ draft }: Pick<ShownPresetInput, 'draft'>): boolean {
+  return draft.trim() !== '';
+}
+
+export function toShownMissedSetting(context: ShownMissedInput): MissedSetting {
+  const { isOptional, ifMissed } = context;
+  return toMissedSetting({ kind: toShownKind(context), isOptional, ifMissed });
 }
 
 export function toCustomBoxText(context: ShownEndsInput): string {
@@ -134,6 +138,17 @@ export function toDraftRepeat(input: ShownEndsInput): RepeatChange {
   const ended = withDraftEnds(chosen, ends);
   const kept = keepCompletions(repeat, ended);
   return { repeat: withIfMissed(kept, input.ifMissed) };
+}
+
+function toShownKind(context: ShownPresetInput): DueKind {
+  const preset = toShownPreset(context);
+
+  if (preset === 'none') {
+    return 'oneTime';
+  }
+
+  const type = context.custom === null ? context.repeat?.type : context.custom.type;
+  return preset === 'custom' && type !== undefined ? type : 'dueDates';
 }
 
 function toDialogDue(input: DialogDueInput): DueDraft {

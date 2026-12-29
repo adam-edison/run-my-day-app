@@ -3,12 +3,19 @@ import { useScreenHeaderActions } from '../../layout/hooks/use-screen-header-act
 import type { RunStartProps } from '../routine-run.domain';
 import { MinimizeButton } from './MinimizeButton.component';
 
-export function RunStart({ phase, onRetry, onMinimize }: RunStartProps) {
-  useScreenHeaderActions({ start: <MinimizeButton onPress={onMinimize} />, end: null });
+export function RunStart({ sourceType, phase, onRetry, onMinimize }: RunStartProps) {
+  useScreenHeaderActions({
+    start: <MinimizeButton sourceType={sourceType} onPress={onMinimize} />,
+    end: null,
+  });
 
   return phase === 'loadFailed' ? (
-    <PageMessage kind="failed" message="The routine could not be loaded." onRetry={onRetry} />
+    <PageMessage
+      kind="failed"
+      message={`The ${sourceType} could not be loaded.`}
+      onRetry={onRetry}
+    />
   ) : (
-    <PageMessage kind="loading" message="Loading the routine…" />
+    <PageMessage kind="loading" message={`Loading the ${sourceType}…`} />
   );
 }

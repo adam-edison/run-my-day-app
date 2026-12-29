@@ -56,13 +56,13 @@ describe('a run with a routine inside the routine', () => {
     await act(async () => server.connectionEvents.change(true));
     await passSeconds(5);
 
-    expect(server.runLogApi.starts.map(start => start.routineName)).toEqual([
-      'Morning routine',
-      'Cleaning routine',
+    expect(server.runLogApi.starts).toMatchObject([
+      { routineName: 'Morning routine' },
+      { routineName: 'Cleaning routine' },
     ]);
-    expect(server.runLogApi.ends.map(end => [end.routineName, end.outcome])).toEqual([
-      ['Cleaning routine', 'complete'],
-      ['Morning routine', 'complete'],
+    expect(server.runLogApi.ends).toMatchObject([
+      { routineName: 'Cleaning routine', outcome: 'complete' },
+      { routineName: 'Morning routine', outcome: 'complete' },
     ]);
   });
 });

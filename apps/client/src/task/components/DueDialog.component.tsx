@@ -18,6 +18,7 @@ export function DueDialog({
 }: DueDialogProps) {
   const dateRef = useRef<ComponentRef<typeof TextInput>>(null);
   const repeatRef = useRef<ComponentRef<typeof View>>(null);
+  const missedRef = useRef<ComponentRef<typeof View>>(null);
   const endsRef = useRef<ComponentRef<typeof View>>(null);
   const isPhone = useScreenSizeName() === 'phone';
   const isCustomOpen = custom !== null;
@@ -36,6 +37,8 @@ export function DueDialog({
   useEffect(() => {
     if (focusedPart === 'repeat') {
       repeatRef.current?.focus();
+    } else if (focusedPart === 'missed') {
+      missedRef.current?.focus();
     } else if (focusedPart === 'ends') {
       endsRef.current?.focus();
     } else if (!isPhone) {
@@ -70,6 +73,7 @@ export function DueDialog({
           canEdit={canEdit}
           dateRef={dateRef}
           repeatRef={repeatRef}
+          missedRef={missedRef}
           endsRef={endsRef}
         />
       ) : (

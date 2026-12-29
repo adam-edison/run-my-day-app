@@ -13,7 +13,7 @@ import { AddTimeButton } from './AddTimeButton.component';
 import { StopRunDialog } from './StopRunDialog.component';
 
 export function RunControls({
-  routineName,
+  name,
   currentIndex,
   isPaused,
   onExtend,
@@ -57,7 +57,7 @@ export function RunControls({
         </View>
       </View>
       <StopRunDialog
-        routineName={routineName}
+        name={name}
         isOpen={isStopOpen}
         onStop={onStop}
         onClose={() => setIsStopOpen(false)}

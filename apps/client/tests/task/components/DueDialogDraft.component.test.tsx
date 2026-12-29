@@ -134,7 +134,7 @@ describe('changes in the due date dialog before Set date', () => {
     expect(taskApi.savedRequests).toEqual([]);
   });
 
-  it('keeps the date and the time after Back on the custom repeat page, and takes If missed away for an optional due date', async () => {
+  it('keeps the date and the time after Back on the custom repeat page, and shows "Skip it" on the task page after it is set', async () => {
     const taskApi = new TaskApiFake([toOneStepTask(taskId, 'Water the plants', 'ready')]);
     const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
     await openTasks(createAppClientsFake({ taskApi, clock }), `/tasks/${taskId}`);
@@ -153,14 +153,15 @@ describe('changes in the due date dialog before Set date', () => {
     await replaceText(user, 'Every', '4');
     await user.press(dialog.getByRole('button', { name: 'Set repeat' }));
     expect(dialog.getByRole('button', { name: 'Repeat, Every 4 days' })).toBeOnTheScreen();
-    expect(dialog.getByRole('button', { name: /^If missed, / })).toBeOnTheScreen();
-    await user.press(dialog.getByRole('switch', { name: 'Optional' }));
-    expect(dialog.queryByRole('button', { name: /^If missed, / })).toBeNull();
+    await chooseInDueDialog(
+      user,
+      'If you miss one, Keep them all',
+      'Skip it, It moves to its next date'
+    );
     await setDueDate(user);
 
-    expect(
-      screen.getByRole('button', { name: 'Due, Today (Fri 18th) 09:30, optional' })
-    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Due, Today (Fri 18th) 09:30' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'If missed, Skip it' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Repeat, Every 4 days' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /^Ends, / })).toBeNull();
   });

@@ -62,6 +62,7 @@ export interface EditorTitleFieldProps {
 }
 
 export type EditorHeadingProps = PropsWithChildren<{
+  label?: string;
   name: string;
   nameError: string | null;
   reasons: (string | null)[];

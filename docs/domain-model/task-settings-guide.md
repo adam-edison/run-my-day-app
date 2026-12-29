@@ -40,7 +40,7 @@ Example: "Water plants", due Monday the 1st.
 
 ### Finishing late by due dates
 
-By due dates, the next due date comes after the old due date, even when that date has passed. Each missed date is owed.
+By due dates, the next due date comes after the old due date, even when that date has passed. With "Keep them all", each missed date is owed.
 
 | Task                     | Due             | Completed     | Next due date                |
 | ------------------------ | --------------- | ------------- | ---------------------------- |
@@ -109,29 +109,31 @@ A repeat needs a due date. Clearing the due date of a recurring task also remove
 
 Canceling a recurring task keeps its repeat. The task stays Canceled and does not come back while it is Canceled. Its due date does not move. "Stretch", daily, due Monday, canceled on Monday, stays Canceled and due Monday. Set back to Ready and completed on Tuesday, it is next due Tuesday.
 
-### If missed: owe all or stay overdue
+### If you miss one: keep them all, keep just one, or skip it
 
-This setting applies only to repeats by due dates. It decides where the due date moves after a late completion.
+This setting applies to repeats by due dates and by specific dates. "Keep just one" is only for repeats by due dates. The setting decides what happens to the dates you miss.
 
-Example: "Push-ups", weekly on Monday, Wednesday, and Friday. You were sick, and on Friday the task is overdue from Monday.
+Example: "Push-ups", weekly on Monday, Wednesday, and Friday. You were sick on Monday and Wednesday, and today is Friday.
 
-- **Owe all** (default): the due date moves to the next occurrence after the old due date, which is Wednesday. That date has passed, so the task is overdue again, and you work through each missed date.
-- **Stay overdue:** the due date moves to the next occurrence after today, which is next Monday. Wednesday and Friday are not owed.
+- **Keep them all** (default): every missed one stays due. The task is overdue from Monday. Completing it moves the due date to Wednesday, the next occurrence after the old due date. That date has passed, so the task is overdue again, and you work through each missed date.
+- **Keep just one:** one stays due, however many you missed. The task is overdue from Monday. Completing it moves the due date to next Monday, the next occurrence after today.
+- **Skip it:** the missed ones are dropped, and the task is never overdue. It is due Friday on Friday. Its steps start fresh, and a Started task goes back to Ready.
 
-| Obligations: owe all                                      | Practices: stay overdue                          |
+| Obligations: keep them all                                | Practices: keep just one                         |
 | --------------------------------------------------------- | ------------------------------------------------ |
 | Rent: March and April are both still owed                 | Push-ups: three sessions on Friday help nobody   |
 | Client invoice: each month bills different hours          | Water plants: watering twice today drowns them   |
 | Timesheet: each week is a separate record                 | Clean kitchen: one clean covers the missed weeks |
 | Quarterly tax estimate: Q1 does not go away when Q2 comes | Vitamins: never double up on a missed dose       |
 
-### Optional
+A repeat by specific dates offers "Keep them all" and "Skip it". "Watch the lecture", with "Skip it", by specific dates Dec 16 and Dec 18, becomes Canceled on Dec 19, because it has no next date. Its repeat stays as set.
 
-An optional due date never makes its task overdue. When the date passes without a completion, the task moves on, and the "if missed" setting has no effect.
+### If you miss it: keep it overdue, or move it to the next day
 
-- **One-time, or by completion date:** "Call the bank", due Monday 18:00, is due Tuesday 18:00 on Tuesday, with its done steps and status kept.
-- **By due dates or by specific dates:** "Push-ups", optional, weekly on Monday, Wednesday, and Friday, is due Friday on Friday. Its steps start fresh, and a Started task goes back to Ready.
-- **No next date:** "Watch the lecture", optional, by specific dates Dec 16 and Dec 18, becomes Canceled on Dec 19. Its repeat stays as set.
+This setting applies to one-time tasks and to repeats by completion date.
+
+- **Keep it overdue** (default): "Pay rent", due Monday, is overdue on Tuesday, and it stays overdue until you do it.
+- **Move it to the next day:** "Call the bank", due Monday 18:00, is due Tuesday 18:00 on Tuesday, with its done steps and status kept. It is never overdue.
 
 ## Extra completions
 

@@ -19,7 +19,7 @@ export function useRefreshedTask(
     const controller = new AbortController();
     const read = { taskApi, id, signal: controller.signal, onRefresh };
     const stop = deviceData.subscribe(event => {
-      if (event === 'copyReplaced') {
+      if (event === 'copyReplaced' || event === 'changeQueued') {
         void sendRefreshedTask(read);
       }
     });

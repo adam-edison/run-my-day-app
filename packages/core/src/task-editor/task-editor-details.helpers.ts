@@ -1,6 +1,7 @@
 import { toDayAndTimeHistory, toUserDate } from '../day-and-time/user-date.helpers';
 import { toDueText } from '../task/due-text.helpers';
 import { toDueStatus } from '../task/due-status.helpers';
+import { toMissedText } from '../task/missed-due.helpers';
 import { toRepeatEndLabel, toRepeatPatternLabel } from '../task/task-details-text.helpers';
 import { toCountText } from '../task/task-estimate.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
@@ -28,6 +29,7 @@ export function toTaskEditorDetails(
     isOverdue: completedDue === null && isDraftOverdue({ due, status }, moment),
     repeatText: repeat === null ? '' : toRepeatPatternLabel(repeat),
     repeatEndText: repeat === null ? '' : toRepeatEndLabel(repeat, today),
+    missedText: due.date.trim() === '' ? '' : toMissedText(due.isOptional, repeat),
     lastDoneText:
       repeat === null || doneDate === null
         ? ''

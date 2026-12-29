@@ -1,20 +1,21 @@
-import type { RunMessage, SaveNote } from '@run-my-day/core/routine-run';
+import type { RunMessage, RunSource, SaveNote } from '@run-my-day/core/routine-run';
 
 const LONGEST_NAME = 30;
 
 export function toRunMessageText(message: RunMessage): string {
   if (message.type === 'runEnded') {
-    const { routineName, outcome, waitingName } = message;
-    return `${toShortName(routineName)} ${outcome}. ${toShortName(waitingName)} is waiting.`;
+    const { name, outcome, waitingName } = message;
+    return `${toShortName(name)} ${outcome}. ${toShortName(waitingName)} is waiting.`;
   }
 
   if (message.type === 'nothingPlays') {
-    return `No task in ${toShortName(message.routineName)} plays now.`;
+    const name = toShortName(message.name);
+    return toNothingPlaysText(message.sourceType, name);
   }
 
   return message.type === 'notFound'
-    ? 'The routine you started could not be found.'
-    : 'The routine you started could not be loaded.';
+    ? `The ${message.sourceType} you started could not be found.`
+    : `The ${message.sourceType} you started could not be loaded.`;
 }
 
 export function toSaveNoteText({ stepTitle, reason }: SaveNote): string {
@@ -31,6 +32,14 @@ export function toSaveNoteText({ stepTitle, reason }: SaveNote): string {
   }
 
   return `“${stepTitle}” was not saved, because the server refused it.`;
+}
+
+function toNothingPlaysText(sourceType: RunSource['type'], name: string): string {
+  if (sourceType === 'step') {
+    return `${name} has nothing left to play.`;
+  }
+
+  return sourceType === 'task' ? `No step in ${name} plays now.` : `No task in ${name} plays now.`;
 }
 
 function toShortName(name: string): string {

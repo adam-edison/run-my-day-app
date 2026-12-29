@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type RoutineRunApis, toRoutineRunState } from '../../src/routine-run/routine-run';
 import { toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 import { startRun } from '../_fixtures/routine-run/routine-run';
+import { toRunRequest } from '../_fixtures/routine-run/run-list';
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date('2026-12-16T12:00:00.000Z') });
@@ -47,7 +48,7 @@ describe('the notes about steps that were not saved', () => {
     await vi.advanceTimersByTimeAsync(0);
     const notesAtTheEnd = toRoutineRunState(actor.getSnapshot()).notes;
 
-    actor.send({ type: 'runRequested', routineId: 'evening', runId: 'second-run' });
+    actor.send(toRunRequest('evening', 'second-run'));
 
     expect(notesAtTheEnd).toEqual([{ stepTitle: 'Do it', reason: 'deleted' }]);
     expect(toRoutineRunState(actor.getSnapshot()).notes).toEqual([]);

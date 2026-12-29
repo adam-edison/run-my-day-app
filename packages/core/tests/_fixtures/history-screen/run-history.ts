@@ -19,6 +19,10 @@ interface RunHistoryInput {
   search: string;
 }
 
+export function toField(label: string, text: string) {
+  return { label, type: 'value', value: { type: 'text', text } };
+}
+
 export function toRunHistoryDetails({ events, tasks, kind, search }: RunHistoryInput) {
   return toRunHistoryDays({ events, tasks, kind, search }).flatMap(day =>
     day.entries.map(({ details }) => [details.heading, details.fields])

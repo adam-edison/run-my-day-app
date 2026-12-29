@@ -3,19 +3,20 @@ import { ScrollView } from 'react-native';
 import { BackButton } from '../../navigation/components/BackButton.component';
 import { PageMessage } from '../../layout/components/PageMessage.component';
 import { useRunPage } from '../hooks/use-routine-run.hook';
-import type { RunStepsScreenProps } from '../routine-run.domain';
-import { nothingRunningPage, toEndPage } from '../run-over-page';
+import type { RunSourceProps } from '../routine-run.domain';
+import { toEndPage, toNothingRunningPage } from '../run-over-page';
+import { toRunPath } from '../run-paths';
 import { RunOver } from './RunOver.component';
 import { RunSteps } from './RunSteps.component';
 
-export function RunStepsScreen({ runPath, onLeave }: RunStepsScreenProps) {
+export function RunStepsScreen({ source }: RunSourceProps) {
   const { state, now, isGoing } = useRunPage();
 
   if (state.phase === 'loading') {
     return (
       <>
-        <BackButton fallback={runPath} />
-        <PageMessage kind="loading" message="Loading the routine…" />
+        <BackButton fallback={toRunPath(source)} />
+        <PageMessage kind="loading" message={`Loading the ${source.type}…`} />
       </>
     );
   }
@@ -23,15 +24,15 @@ export function RunStepsScreen({ runPath, onLeave }: RunStepsScreenProps) {
   if (!isGoing) {
     return (
       <ScrollView>
-        <RunOver page={toEndPage(state) ?? nothingRunningPage} onLeave={onLeave} />
+        <RunOver page={toEndPage(state) ?? toNothingRunningPage(source)} />
       </ScrollView>
     );
   }
 
   return (
     <>
-      <BackButton fallback={runPath} />
-      <RunSteps key={state.routineId} state={state} now={now} />
+      <BackButton fallback={toRunPath(source)} />
+      <RunSteps key={state.source.id} state={state} now={now} />
     </>
   );
 }

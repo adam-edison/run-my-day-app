@@ -9,7 +9,7 @@ import { RunStepRows } from './RunStepRows.component';
 export function RunSteps({ state, now }: RunStepsProps) {
   const { scrollRef, measure } = useFirstScroll();
   useScreenTitle(`Step ${state.currentIndex + 1} of ${state.steps.length}`);
-  useScreenTitleNote({ text: state.routineName, place: 'above' });
+  useScreenTitleNote({ text: state.name, place: 'above' });
 
   return (
     <ScrollView

@@ -161,19 +161,6 @@ export interface MenuIconProps {
   icon: ComponentType<IconProps>;
 }
 
-export interface MenuItemProps {
-  label: string;
-  spokenLabel?: string;
-  leading?: ReactNode;
-  trailing?: ReactNode;
-  isBusy?: boolean;
-  isDisabled?: boolean;
-  isChosen?: boolean;
-  isSwitchedOn?: boolean;
-  isOption?: boolean;
-  onPress: () => void;
-}
-
 export type SheetHeadingProps = Pick<PanelHeaderProps, 'title'>;
 
 export type SectionHeaderProps = PropsWithChildren<{
