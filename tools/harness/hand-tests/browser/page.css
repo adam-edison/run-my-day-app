@@ -106,14 +106,13 @@ a {
   display: flex;
   align-items: center;
   min-height: 52px;
-  background: var(--page);
-  border-bottom: 1px solid var(--line);
+  background: var(--outside);
 }
 .top h1 {
   margin: 0;
   padding: 0 15px;
-  font-size: 19px;
-  line-height: 24px;
+  font-size: 22px;
+  line-height: 28px;
   font-weight: 600;
 }
 .back {
@@ -140,14 +139,22 @@ a {
   line-height: 20px;
 }
 .group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
-  padding: 10px 15px 5px;
-  font-size: 13px;
-  line-height: 17px;
+  padding: 26px 15px 10px;
+  font-size: 19px;
+  line-height: 24px;
   font-weight: 600;
-  color: var(--soft);
-  background: var(--page);
+  color: var(--focus);
+  background: var(--outside);
   border-bottom: 1px solid var(--line);
+}
+.group em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--soft);
 }
 .empty {
   margin: 0;
@@ -307,6 +314,22 @@ a {
 .main:disabled {
   opacity: 0.42;
   cursor: default;
+}
+.send {
+  flex-direction: column;
+  gap: 0;
+  line-height: 19px;
+}
+.send span {
+  display: none;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 14px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .send span {
+    display: block;
+  }
 }
 .casehead {
   display: flex;

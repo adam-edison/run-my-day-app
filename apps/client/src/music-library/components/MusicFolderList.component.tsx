@@ -9,6 +9,7 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontSize } from '../../theme/theme.domain';
 import type { MusicFolderListProps } from '../music-library.domain';
 import { toTrackCountText } from '../music-library.messages';
+import { ChangedTracksLink } from './ChangedTracksLink.component';
 import { MusicFolderRow } from './MusicFolderRow.component';
 import { MusicLibraryButton } from './MusicLibraryButton.component';
 import { IconSettingRow } from '../../layout/components/IconSettingRow.component';
@@ -65,6 +66,7 @@ export function MusicFolderList({ state, addFolder, removeFolder, scan }: MusicF
       {phase !== 'scanning' && unaddedFiles.length > 0 && (
         <UnaddedFilesLink fileCount={unaddedFiles.length} />
       )}
+      {phase !== 'scanning' && <ChangedTracksLink />}
     </>
   );
 }

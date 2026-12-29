@@ -5,7 +5,7 @@ description: File a GitHub issue of this repository in the standard format, with
 
 # File an issue
 
-When the developer asks for the ticket, such as in a note of a hand test, file it right away without showing a draft. File a ticket that is your own idea only after the developer approves the draft.
+When the developer asks for the ticket, such as in a note of a hand test, file it right away without showing a draft. File a ticket that is your own idea only after the developer approves it.
 
 ## 1. Draft the issue
 
@@ -58,6 +58,10 @@ Choose the open ticket that the new issue goes after. Put it behind the tickets 
 ## 5. Ask for approval of your own idea
 
 Skip this section when the developer asked for the ticket.
+
+While you work on a ticket, never stop for this approval. Add the title and one sentence about it to the assumptions of that ticket, as the `decide` skill describes. File it after the developer has seen the list and has not refused it.
+
+In any other chat, do this:
 
 Show the developer the title, the body, the milestone, the area labels, and the place, such as "after #123, Add a search field". Give the reason for the place in one sentence. Ask for approval, and wait. After a change from the developer, show the draft again.
 

@@ -3,6 +3,7 @@ import { removeOwnPostMarker } from './own-post.domain';
 export const WORKING_COMMENT_TITLE = '# Working comment';
 const PLACES = [
   ['answers'],
+  ['assumptions'],
   ['plan', 'confirmed plan'],
   ['hand test'],
   ['automated steps'],
