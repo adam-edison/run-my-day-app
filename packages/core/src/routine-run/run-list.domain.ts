@@ -1,8 +1,16 @@
 import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
-import type { RoutineRunSnapshot, RunCommand, SavedRun } from './routine-run.domain';
+import type { BackgroundTask } from './background-task.domain';
+import type {
+  RoutineRunPhase,
+  RoutineRunSnapshot,
+  RunCommand,
+  RunEnding,
+  SavedRun,
+} from './routine-run.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type { createRunListMachine } from './run-list.machine';
+import type { RunSource } from './run-source.domain';
 
 export interface ListedRun {
   actor: ActorRefFrom<ReturnType<typeof createRoutineRunMachine>>;
@@ -12,18 +20,23 @@ export interface ListedRun {
 export type RunMessage =
   | {
       type: 'runEnded';
-      routineName: string;
-      outcome: 'complete' | 'stopped';
+      name: string;
+      outcome: RunEnding;
       waitingName: string;
     }
-  | { type: 'nothingPlays'; routineName: string }
-  | { type: 'notFound' }
-  | { type: 'loadFailed' };
+  | { type: 'nothingPlays'; sourceType: RunSource['type']; name: string }
+  | { type: 'notFound' | 'loadFailed'; sourceType: RunSource['type'] };
 
 export interface WaitingRun {
   runId: string;
-  routineId: string;
-  routineName: string;
+  source: RunSource;
+  name: string;
+}
+
+export interface GoingRun {
+  runId: string;
+  sourceId: string;
+  phase: RoutineRunPhase;
 }
 
 export interface RunListState {
@@ -33,7 +46,7 @@ export interface RunListState {
 
 interface RunRequest {
   type: 'runRequested' | 'runOpened';
-  routineId: string;
+  source: RunSource;
   runId: string;
 }
 
@@ -46,6 +59,7 @@ export interface RunListContext extends RunListInput {
   startingRun: ListedRun | null;
   request: RunRequest | null;
   message: RunMessage | null;
+  background: BackgroundTask[];
 }
 
 export type RunListEvent =
@@ -53,7 +67,10 @@ export type RunListEvent =
   | { type: 'closed' }
   | RunRequest
   | { type: 'runResumed'; runId: string }
-  | { type: 'runsRead'; runs: SavedRun[] }
+  | { type: 'runsRead'; runs: SavedRun[]; background: BackgroundTask[] }
+  | { type: 'tasksLeft'; tasks: BackgroundTask[] }
+  | { type: 'backgroundTimeUp' }
+  | { type: 'backgroundExtended'; id: string; addedSeconds: number }
   | { type: 'messageClosed' }
   | { type: `xstate.snapshot.${string}`; snapshot: RoutineRunSnapshot }
   | RunCommand;

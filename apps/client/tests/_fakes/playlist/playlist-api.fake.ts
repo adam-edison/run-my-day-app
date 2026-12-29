@@ -35,7 +35,14 @@ export class PlaylistApiFake implements PlaylistApiInterface {
     const id = operationId ?? `playlist-${this.nextId}`;
     this.nextId += 1;
     const createdAt = '2026-12-27T08:00:00.000Z';
-    const playlist = { id, createdAt, name: name.trim(), isArchived: false, entries: [] };
+    const playlist: Playlist = {
+      id,
+      createdAt,
+      name: name.trim(),
+      isArchived: false,
+      order: 'inOrder',
+      entries: [],
+    };
     this.playlists.push(playlist);
     return { type: 'created', playlist: structuredClone(playlist) };
   }

@@ -3,6 +3,7 @@ import type { ListDraft } from '../editor/list-draft.domain';
 import type {
   Playlist,
   PlaylistApiInterface,
+  PlaylistOrder,
   PlaylistRejection,
   PlaylistTrack,
 } from '../playlist/playlist.domain';
@@ -13,7 +14,9 @@ export interface PlaylistEntryDraft {
   track: PlaylistTrack;
 }
 
-export type PlaylistDraft = ListDraft<PlaylistEntryDraft>;
+export interface PlaylistDraft extends ListDraft<PlaylistEntryDraft> {
+  order: PlaylistOrder;
+}
 
 export interface KeptPlaylistDraft {
   saved: PlaylistDraft;
@@ -51,6 +54,7 @@ export type PlaylistEditorEvent =
   | { type: 'itemRefreshed'; playlist: Playlist }
   | { type: 'refreshFailed' }
   | { type: 'nameChanged'; name: string }
+  | { type: 'orderChosen'; order: PlaylistOrder }
   | { type: 'trackAdded'; key: string; track: PlaylistTrack }
   | ({ type: 'draftRestored' } & KeptPlaylistDraft)
   | { type: 'draftChanged'; draft: PlaylistDraft; timing: SaveTiming }

@@ -8,6 +8,7 @@ import { EditorTitleField } from './EditorTitleField.component';
 import { FormErrorMessage } from './FormErrorMessage.component';
 
 export function EditorHeading({
+  label = 'Name',
   name,
   nameError,
   reasons,
@@ -24,7 +25,7 @@ export function EditorHeading({
       <View style={styles.row}>
         <View style={styles.name}>
           <EditorTitleField
-            label="Name"
+            label={label}
             title={name}
             errorId={nameError === null ? null : nameErrorId}
             canEdit={canEdit}

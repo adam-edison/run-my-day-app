@@ -13,7 +13,7 @@ const history: DayAndTimeHistory = [
   },
 ];
 
-describe('an optional due date that passes without a completion', () => {
+describe('a due date with "Skip it" or "Move it to the next day" that passes without a completion', () => {
   it('moves "Call the bank", one-time, to Tuesday 18:00 and keeps it Started with its done step', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
@@ -128,7 +128,7 @@ describe('an optional due date that passes without a completion', () => {
     ]);
   });
 
-  it('leaves a task that is not optional where it is', () => {
+  it('leaves a task with "Keep it overdue" where it is', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-01T10:00:00.000Z',

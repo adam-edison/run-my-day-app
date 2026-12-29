@@ -10,7 +10,7 @@ export function keptRunControls(page: Page): KeptRunControls {
     done: page.getByRole('button', { name: 'Done', exact: true }),
     pause: page.getByRole('button', { name: 'Pause', exact: true }),
     resume: page.getByRole('button', { name: 'Resume', exact: true }),
-    minimize: page.getByRole('button', { name: 'Minimize routine' }),
+    minimize: page.getByRole('button', { name: /^Minimize / }),
     tasksTab: page.getByRole('tab', { name: 'Tasks' }),
     bottomBar: page.getByRole('tablist', { name: 'Areas' }),
     runBar: findRunBar(page),

@@ -71,7 +71,7 @@ describe('a music catalog from an older version of the app', () => {
   });
 
   it('keeps the track of an older catalog, and knows no size or change date of its file', async () => {
-    const migrationCountBeforeScannedFiles = 14;
+    const migrationCountBeforeScannedFiles = 16;
     const database = createDeviceDatabase();
     await migrateDeviceDatabase(database, migrationCountBeforeScannedFiles);
     database.run(

@@ -12,6 +12,7 @@ import { readEditorRefusalLayout } from './_fixtures/refusal-layout';
 import { checkScreen } from './_fixtures/screen-fit';
 import { openTask } from './_fixtures/step-groups';
 import { addToSteps, closeStep, openAdd } from './_fixtures/step-list';
+import { checkMessageBelowStepName } from './_fixtures/step-message';
 import { checkLabelPickers, checkLabelsOnTasksPage } from './_fixtures/label-layout';
 import { openStatusesInLowWindow } from './_fixtures/low-window';
 import { checkPlainTask, checkStepsFromOtherDevice } from './_fixtures/task-from-elsewhere';
@@ -32,7 +33,9 @@ test('nothing in the task editor, on the page of a step, in the choice of catego
   const selectionBar = page.getByRole('toolbar', { name: 'Selected steps' });
   const insertBar = page.getByRole('toolbar', { name: 'Insert between steps' });
   const settings = page.getByRole('button', { name: /^Settings of / });
+  const start = page.getByRole('button', { name: 'Start', exact: true });
   const outline = page.getByRole('dialog', { name: 'Outline' });
+  const background = page.getByRole('switch', { name: 'Runs in the background' });
 
   await createAccount(page, 'editor-layout@example.com');
   await checkPlainTask(page);
@@ -41,6 +44,7 @@ test('nothing in the task editor, on the page of a step, in the choice of catego
   await checkScreen(page, 'a task with every field at its longest', async () => {
     await openTask(page, task);
     await expect(page.getByRole('button', { name: /^Expand First / })).toBeVisible();
+    await expect(start).toBeInViewport({ ratio: 1 });
   });
 
   await checkLabelPickers(page);
@@ -111,6 +115,9 @@ test('nothing in the task editor, on the page of a step, in the choice of catego
   await checkScreen(page, 'the page of a step', async () => {
     await settings.nth(1).click();
     await expect(page.getByRole('form', { name: 'Edit step' })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Wait for done' })).toBeVisible();
+    await expect(background).not.toBeChecked();
+    await expect(page.getByRole('button', { name: 'Start this step now' })).toBeVisible();
   });
 
   await checkScreen(page, 'the statuses of a step', async () => {
@@ -144,6 +151,19 @@ test('nothing in the task editor, on the page of a step, in the choice of catego
   await page.keyboard.press('Escape');
   await closeStep(page);
 
+  await checkScreen(
+    page,
+    'the page of a step with a short name that runs in the background',
+    async () => {
+      await settings.last().click();
+      await background.click();
+      await expect(background).toBeChecked();
+      await expect(page.getByRole('switch', { name: 'Wait for done' })).toBeHidden();
+    }
+  );
+  await checkMessageBelowStepName(page, appBar);
+  await closeStep(page);
+
   await checkScreen(page, 'the page of a group', async () => {
     await settings.first().click();
     await expect(page.getByRole('textbox', { name: 'Group name' })).toBeVisible();
@@ -165,6 +185,7 @@ test('nothing in the task editor, on the page of a step, in the choice of catego
   await checkScreen(page, 'the task with an error under an empty title', async () => {
     await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill('');
     await expect(page.getByText('Enter a title.', { exact: true })).toBeVisible();
+    await expect(start).toBeDisabled();
   });
   await checkStepsFromOtherDevice(page, task);
 

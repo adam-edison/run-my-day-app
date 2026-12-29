@@ -53,10 +53,10 @@ export type TagsRead =
 
 export interface MusicFileEntry {
   path: string;
-  open(): Promise<OpenedMusicFile>;
+  open(): Promise<OpenedListedFile>;
 }
 
-export type OpenedMusicFile =
+export type OpenedListedFile =
   | { type: 'opened'; version: FileVersion; readTags(): Promise<TagsRead> }
   | { type: 'notRead' }
   | { type: 'gone' };

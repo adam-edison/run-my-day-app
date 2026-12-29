@@ -94,7 +94,7 @@ describe('task details that change in the editor', () => {
     expect(screen.getByLabelText('Due, Wed 08:00')).toBeOnTheScreen();
   });
 
-  it('marks a past due date overdue only while the task is Ready, and never when it is optional', async () => {
+  it('marks a past due date overdue only while the task is Ready, and never with "Move it to the next day"', async () => {
     const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
     const due = { date: '2026-12-15', time: null, isOptional: false };
     const rent = toOneStepTask('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', 'Pay rent', 'ready');

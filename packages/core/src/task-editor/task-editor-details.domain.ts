@@ -16,6 +16,7 @@ export interface TaskEditorDetails {
   isOverdue: boolean;
   repeatText: string;
   repeatEndText: string;
+  missedText: string;
   lastDoneText: string;
   postponedText: string;
 }

@@ -1,16 +1,20 @@
 import type {
+  BackgroundTask,
   RunEndRecord,
   RunLogApiInterface,
   RunStartRecord,
   RunStoreInterface,
   SavedRun,
+  StoredRun,
 } from '@run-my-day/core/routine-run';
 import type { OutboxChange } from '@run-my-day/core/sync';
 import { eq } from 'drizzle-orm';
 
 import type { IdClientInterface } from '../../id/id.domain';
 import type { DeviceChange, DeviceLoaderInterface } from '../device-data.domain';
-import { deviceRun } from '../device-data.schema';
+import { deviceBackgroundTasks, deviceRun } from '../device-data.schema';
+
+const BACKGROUND_TASKS_ID = 1;
 
 export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
   private readonly deviceLoader: DeviceLoaderInterface;
@@ -21,7 +25,7 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
     this.ids = ids;
   }
 
-  async readRuns(): Promise<SavedRun[]> {
+  async readRuns(): Promise<StoredRun[]> {
     const { database } = await this.deviceLoader.whenOpen();
     const saved = database.select({ id: deviceRun.id }).from(deviceRun).all();
     const rows = saved.flatMap(({ id }) => {
@@ -46,10 +50,31 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
     database.delete(deviceRun).where(isRun).run();
   }
 
+  async readBackgroundTasks(): Promise<BackgroundTask[]> {
+    const { database } = await this.deviceLoader.whenOpen();
+    const saved = database.select().from(deviceBackgroundTasks).get();
+    return saved?.tasks ?? [];
+  }
+
+  async saveBackgroundTasks(tasks: BackgroundTask[]): Promise<void> {
+    const { database } = await this.deviceLoader.whenOpen();
+    database
+      .insert(deviceBackgroundTasks)
+      .values({ id: BACKGROUND_TASKS_ID, tasks })
+      .onConflictDoUpdate({ target: deviceBackgroundTasks.id, set: { tasks } })
+      .run();
+  }
+
   async recordRunStart(request: RunStartRecord): Promise<void> {
     const { store } = await this.deviceLoader.whenOpen();
     const change = this.toDeviceChange({ type: 'recordRunStart', request });
-    store.saveRunStart(request, change);
+
+    if ('routineId' in request) {
+      store.saveRunStart(request, change);
+    } else {
+      store.queueChange(change);
+    }
+
     this.deviceLoader.queueChange();
   }
 

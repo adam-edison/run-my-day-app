@@ -15,7 +15,9 @@ import m0010 from './0010_track_album_order.sql';
 import m0011 from './0011_labels.sql';
 import m0012 from './0012_track_files.sql';
 import m0013 from './0013_drop_inbox_status.sql';
-import m0014 from './0014_scanned_files.sql';
+import m0014 from './0014_kept_music.sql';
+import m0015 from './0015_background_tasks.sql';
+import m0016 from './0016_scanned_files.sql';
 
 export default {
   journal,
@@ -35,5 +37,7 @@ export default {
     m0012,
     m0013,
     m0014,
+    m0015,
+    m0016,
   },
 };

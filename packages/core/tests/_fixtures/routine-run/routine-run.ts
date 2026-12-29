@@ -8,6 +8,7 @@ import type {
 import type { Routine } from '../../../src/routine/routine';
 import {
   createRunListMachine,
+  type BackgroundTask,
   type RoutineRunApis,
   type RunLogApiInterface,
   type RunStoreInterface,
@@ -15,7 +16,7 @@ import {
   toRoutineRunState,
   toRunEndText,
 } from '../../../src/routine-run/routine-run';
-import { toRunSteps } from '../../../src/routine-run/run-plan.helpers';
+import { toRunPlan } from '../../../src/routine-run/run-plan.helpers';
 import {
   markStepDone,
   restartRecurringTask,
@@ -40,7 +41,7 @@ export const newYorkHistory: DayAndTimeHistory = [
 
 export function toPlayingTitles(tasks: Task[], now: string): string[] {
   const routine = toRoutine('Morning routine', tasks);
-  const steps = toRunSteps(routine, newYorkHistory, now);
+  const steps = toRunPlan({ type: 'routine', routine }, newYorkHistory, now).steps;
   return steps.map(step => step.taskTitle);
 }
 
@@ -130,7 +131,7 @@ export function startRunOf(routine: Routine, fakes: RunFakes) {
 }
 
 export function toRunStore() {
-  const kept: { runs: SavedRun[] } = { runs: [] };
+  const kept: { runs: SavedRun[]; background: BackgroundTask[] } = { runs: [], background: [] };
   return {
     readRuns: vi.fn<RunStoreInterface['readRuns']>(() => Promise.resolve(kept.runs)),
     saveRun: vi.fn<RunStoreInterface['saveRun']>(run => {
@@ -140,6 +141,13 @@ export function toRunStore() {
     }),
     removeRun: vi.fn<RunStoreInterface['removeRun']>(removedId => {
       kept.runs = kept.runs.filter(({ runId }) => runId !== removedId);
+      return Promise.resolve();
+    }),
+    readBackgroundTasks: vi.fn<RunStoreInterface['readBackgroundTasks']>(() =>
+      Promise.resolve(kept.background)
+    ),
+    saveBackgroundTasks: vi.fn<RunStoreInterface['saveBackgroundTasks']>(tasks => {
+      kept.background = tasks;
       return Promise.resolve();
     }),
   };
@@ -181,7 +189,7 @@ export function openRunActor(apis: RoutineRunApis) {
 function toApis({ getRoutine, markStepDone, runLogApi = toRunLogApi() }: RunFakes): RoutineRunApis {
   return {
     routineApi: { getRoutine },
-    taskApi: { markStepDone },
+    taskApi: { getTask: vi.fn(), markStepDone },
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
     runLogApi,
     runStore: toRunStore(),
@@ -191,6 +199,6 @@ function toApis({ getRoutine, markStepDone, runLogApi = toRunLogApi() }: RunFake
 
 function startRunWith(routine: Routine, apis: RoutineRunApis) {
   const actor = openRunActor(apis);
-  actor.send({ type: 'runRequested', routineId: routine.id, runId: RUN_ID });
+  actor.send({ type: 'runRequested', source: { type: 'routine', id: routine.id }, runId: RUN_ID });
   return actor;
 }

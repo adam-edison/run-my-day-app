@@ -1,7 +1,13 @@
 import type { CatalogTrack } from '@run-my-day/core/music-library';
-import type { Playlist, PlaylistApiInterface, PlaylistTrack } from '@run-my-day/core/playlist';
+import type {
+  Playlist,
+  PlaylistApiInterface,
+  PlaylistOrder,
+  PlaylistTrack,
+} from '@run-my-day/core/playlist';
 import type { PlaylistEditorState, PlaylistEntryDraft } from '@run-my-day/core/playlist-editor';
 
+import type { PlaylistPlayer } from '../music-player/music-player.domain';
 import type { EntryActions } from '../form/row-controls.domain';
 import type { Notice } from '../layout/screen.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
@@ -75,6 +81,7 @@ export interface PlaylistEditorMessageProps {
 export interface PlaylistTrackListProps {
   state: PlaylistEditorState;
   canEdit: boolean;
+  player: PlaylistPlayer;
   entryActions: EntryActions;
   onOpenTracks: () => void;
 }
@@ -85,12 +92,20 @@ export interface PlaylistTrackRowProps {
   canEdit: boolean;
   isArchived: boolean;
   isSelected: boolean;
+  player: PlaylistPlayer;
   onMoveEntry: (key: string, toIndex: number) => void;
   onToggleSelected: ((key: string) => void) | null;
 }
 
+export interface PlaylistOrderRowProps {
+  order: PlaylistOrder;
+  canEdit: boolean;
+  onChoose: (order: PlaylistOrder) => void;
+}
+
 export interface TrackTextProps {
   track: PlaylistTrack;
+  isCurrent?: boolean;
 }
 
 export interface TrackAdderProps {

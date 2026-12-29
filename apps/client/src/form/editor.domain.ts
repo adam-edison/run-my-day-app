@@ -1,5 +1,5 @@
 import type { EditorPhase } from '@run-my-day/core/editor';
-import type { ComponentType, PropsWithChildren } from 'react';
+import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
 
 import type { IconProps } from './form.domain';
 
@@ -32,6 +32,7 @@ export interface EditorHeaderActionsProps {
   backLabel: string;
   undoControls: UndoControls | null;
   menuItems: EditorMenuItem[];
+  extraAction?: ReactNode;
   onLeave: () => void;
   onClose: () => void;
 }
@@ -61,6 +62,7 @@ export interface EditorTitleFieldProps {
 }
 
 export type EditorHeadingProps = PropsWithChildren<{
+  label?: string;
   name: string;
   nameError: string | null;
   reasons: (string | null)[];

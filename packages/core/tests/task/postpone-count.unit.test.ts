@@ -51,7 +51,7 @@ describe('postpone count of a task', () => {
     expect(toPostponeCount(task, { dueDate: '2026-12-18', change: 1 })).toBe(2);
   });
 
-  it('stays the same when an optional daily task moves on by itself', () => {
+  it('stays the same when a daily task with "Skip it" moves on by itself', () => {
     const task = toCleanKitchen({
       due: { date: '2026-12-16', time: null, isOptional: true },
       repeat: {

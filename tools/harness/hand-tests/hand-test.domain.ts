@@ -1,3 +1,5 @@
+import type { MergeReadiness } from '../../github/merge-readiness';
+
 export type CaseResult = 'passed' | 'failed';
 
 export type AppState = 'starting' | 'updating' | 'ready' | 'failed' | 'fixing';
@@ -80,6 +82,7 @@ export interface OpenPullRequest {
   title: string;
   number: number;
   address: string;
+  readiness: MergeReadiness;
 }
 
 export interface PullRequestInList extends OpenPullRequest {

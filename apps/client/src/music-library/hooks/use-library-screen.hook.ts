@@ -8,6 +8,7 @@ import {
 import { toConditionCount } from '@run-my-day/core/list-query';
 import { useEffect, useMemo } from 'react';
 
+import { useLibraryPlayer } from '../../music-player/hooks/use-library-player.hook';
 import {
   toFoundCountText,
   toMatchCountText,
@@ -24,6 +25,7 @@ import { useTracksPerPage } from './use-tracks-per-page.hook';
 export function useLibraryScreen() {
   const { snapshot, send, foundTracks, trackDay } = useFoundTracks();
   const refresh = useLibraryRefresh(send);
+  const player = useLibraryPlayer(foundTracks);
   const { tracksPerPage } = useTracksPerPage();
   useEffect(() => send({ type: 'tracksPerPageChanged' }), [send, tracksPerPage]);
 
@@ -58,6 +60,7 @@ export function useLibraryScreen() {
 
   return {
     view: toLibraryView(snapshot.value, tracks.length, foundTracks.length),
+    player,
     page,
     scrollResetKey: JSON.stringify([page.pageNumber, search, filter, sorts]),
     list,

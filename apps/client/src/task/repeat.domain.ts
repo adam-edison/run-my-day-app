@@ -1,7 +1,7 @@
 import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
 import type { CustomRepeatDraft } from '@run-my-day/core/due-dialog';
 import type {
-  IfMissed,
+  MissedSetting,
   RepeatEndsDraft,
   RepeatPreset,
   RepeatPresetChoice,
@@ -94,20 +94,9 @@ export interface RepeatEndDateDialogProps extends RepeatEndCalendarControls {
 
 export type RepeatEndCountDialogProps = RepeatEndCountControls;
 
-export interface IfMissedControls {
-  ifMissed: IfMissed;
-  onChooseIfMissed: (ifMissed: string) => void;
+export interface MissedControls extends MissedSetting {
+  onChooseMissed: (choice: string) => void;
 }
-
-export const ifMissedChoices: Choice[] = [
-  { value: 'oweAll', label: 'Owe all' },
-  { value: 'stayOverdue', label: 'Stay overdue' },
-];
-
-export const ifMissedExplanations: Record<IfMissed, string> = {
-  oweAll: 'every missed date stays owed',
-  stayOverdue: 'missed dates are not owed',
-};
 
 export const repeatEndsChoices: Choice[] = [
   { value: 'never', label: 'Endless' },

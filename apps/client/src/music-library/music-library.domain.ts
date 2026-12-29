@@ -14,6 +14,7 @@ import type { MusicLibraryScreenState, TagsRead } from '@run-my-day/core/music-l
 import type { ChangedTrack } from '@run-my-day/core/track-file';
 import type { ComponentType, PropsWithChildren } from 'react';
 
+import type { LibraryPlayer } from '../music-player/music-player.domain';
 import type { DeviceDataInterface } from '../device-data/device-data.domain';
 import type { IconProps } from '../form/form.domain';
 import type {
@@ -173,6 +174,7 @@ export interface LibraryTrackListProps {
 
 interface LibraryTracksView {
   view: LibraryView;
+  player: LibraryPlayer;
   page: TrackPage;
   scrollResetKey: string;
   foundCount: number;
@@ -207,8 +209,13 @@ export interface TrackRowProps {
   track: LibraryTrack;
   index: number;
   queryText: string;
+  player: LibraryPlayer;
   onOpen: (track: LibraryTrack) => void;
   onPickPlaylist: (track: LibraryTrack) => void;
+}
+
+export interface TrackRowTextProps extends Pick<TrackRowProps, 'track' | 'queryText'> {
+  isCurrent: boolean;
 }
 
 export interface TrackDetail {

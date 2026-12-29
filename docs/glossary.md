@@ -66,7 +66,7 @@ Example: The office says "call back in 30 minutes", so you send the "Call dentis
 
 ### Background step
 
-A background step is a step that sits between two steps of a task and runs in the background.
+A background step is a step that runs in the background, while its task waits and other tasks run.
 
 Example: In the Laundry task, "Dry, 90 min" is a background step between Load dryer and Fold.
 
@@ -250,11 +250,17 @@ A habit level is a level of a habit, with its own condition over its own window.
 
 Example: The water habit's first habit level is 60 oz a day. After 7 days in a row at or above 60 oz, the habit moves up to the 70 oz habit level.
 
-### If missed
+### If you miss it
 
-If missed is a setting on a repeat by due date that sets where the due date moves after a late completion.
+If you miss it is a setting on the due date of a one-time task, or of a repeat by completion date. It sets whether a missed task stays overdue or moves to the next day.
 
-Example: "Push-ups" repeats Monday, Wednesday, and Friday, and on Friday it is still due Monday.
+Example: "Call the bank" is due Monday and set to "Move it to the next day". On Tuesday it is due Tuesday.
+
+### If you miss one
+
+If you miss one is a setting on a repeat by due dates or by specific dates that sets what happens to the dates you miss.
+
+Example: "Push-ups" repeats Monday, Wednesday, and Friday, and you miss Monday. With "Skip it", it is due Wednesday on Tuesday.
 
 ### Interval metric
 
@@ -274,11 +280,29 @@ An interruption stops a running step before it ends.
 
 Example: The Work block ends 12 minutes into the 30-minute step "Draft", and on Tuesday Draft resumes at 12 minutes.
 
+### Keep it overdue
+
+Keep it overdue is the default choice of If you miss it. A missed task stays overdue until you complete it.
+
+Example: "Pay rent" is due Monday. On Tuesday it is overdue.
+
+### Keep just one
+
+Keep just one is a choice of If you miss one under which one missed date stays due, however many you missed.
+
+Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday it is overdue, you complete it once, and it is due Friday.
+
 ### Keep the moment
 
 Keep the moment is a due time setting under which the due time stays the same moment, in the time zone it was set in, after the time zone in your settings changes.
 
 Example: "Call the New York office" is due 9:00 with keep the moment on, set in New York, so in London it is due 14:00.
+
+### Keep them all
+
+Keep them all is the default choice of If you miss one. Every missed date of a repeat stays due.
+
+Example: Rent is missed for March and April, so each missed month stays overdue until it is paid.
 
 ### Learned estimate
 
@@ -334,6 +358,12 @@ A miss allowance is a number of missed days that a habit allows in a window with
 
 Example: With 1 miss per 7 days allowed, one sick day keeps a 20-day streak at 20.
 
+### Move it to the next day
+
+Move it to the next day is a choice of If you miss it under which a missed task becomes due the next day, and is never overdue.
+
+Example: "Call the bank" is due Monday 18:00. On Tuesday it is due Tuesday 18:00.
+
 ### Move-down conditions
 
 Move-down conditions are conditions on a level that move a progression or habit down one level when they pass.
@@ -388,23 +418,11 @@ A one-time task is a task without a repeat.
 
 Example: "Pay rent" is a one-time task due Dec 1.
 
-### Optional due date
-
-An optional due date is a due date that never makes its task overdue. When the date passes without a completion, the task moves on.
-
-Example: "Stretch" is optional and repeats Monday, Wednesday, and Friday. You miss Monday, and on Tuesday it is due Wednesday.
-
 ### Overtime
 
 Overtime is the time a step with wait for done runs past its estimate until you confirm it done.
 
 Example: Pack gym bag has an estimate of 5 minutes, and you confirm done at 7:15, so overtime is 2:15.
-
-### Owe all
-
-Owe all is the default if missed choice under which every missed date of a repeat is owed.
-
-Example: Rent is owed for March and April, so each missed month stays overdue until it is paid.
 
 ### Pause
 
@@ -558,6 +576,12 @@ A skip passes a step, a task, or a session without doing it.
 
 Example: You skip "Water plants" on Monday, so it stays due Monday and plays again on Tuesday.
 
+### Skip it
+
+Skip it is a choice of If you miss one under which a missed date is dropped, and the task moves to its next date.
+
+Example: "Stretch" is set to "Skip it" and repeats Monday, Wednesday, and Friday. You miss Monday, and on Tuesday it is due Wednesday.
+
 ### Sleep block
 
 The Sleep block is a built-in block. While it runs, nothing runs and Run My Day is silent.
@@ -587,12 +611,6 @@ Example: The 4-second step "In" plays "soft chime" at 0 seconds and "In" at 0.15
 A status is a task's state: Ready, Started, Done, Canceled, or Archived.
 
 Example: You set "Fix sink" to Started when you start on it.
-
-### Stay overdue
-
-Stay overdue is an if missed choice under which a missed task stays overdue until you complete it once.
-
-Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday it is overdue, you complete it once, and it is due Friday.
 
 ### Step
 

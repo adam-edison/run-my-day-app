@@ -163,4 +163,34 @@ describe('music folders in the browser', () => {
 
     expect(file).toMatchObject({ type: 'opened', version: { size: 500, modifiedAt: 42 } });
   });
+
+  it('opens the file "Rock/Live/song.mp3" of a listed folder', async () => {
+    const live = { 'song.mp3': { size: 7, lastModified: 1 } };
+    const music = createFolderHandleFake('Music', { Rock: { Live: live } });
+    const access = new MusicFolderAccessClient({ handles: new FolderHandleStoreFake({ music }) });
+
+    const opened = await access.openFile({ folderId: 'music', path: 'Rock/Live/song.mp3' });
+
+    expect(opened).toMatchObject({ type: 'opened', file: { name: 'song.mp3', size: 7 } });
+  });
+
+  it('finds no file that is gone, and none in a folder that is not listed', async () => {
+    const music = createFolderHandleFake('Music', {});
+    const access = new MusicFolderAccessClient({ handles: new FolderHandleStoreFake({ music }) });
+
+    const gone = await access.openFile({ folderId: 'music', path: 'Rock/song.mp3' });
+    const unlisted = await access.openFile({ folderId: 'other', path: 'song.mp3' });
+
+    expect([gone, unlisted]).toEqual([{ type: 'notFound' }, { type: 'notFound' }]);
+  });
+
+  it('opens no file when access to the folder is denied', async () => {
+    const content = { 'song.mp3': { size: 7, lastModified: 1 } };
+    const music = createFolderHandleFake('Music', content, 'denied');
+    const access = new MusicFolderAccessClient({ handles: new FolderHandleStoreFake({ music }) });
+
+    const opened = await access.openFile({ folderId: 'music', path: 'song.mp3' });
+
+    expect(opened).toEqual({ type: 'refused' });
+  });
 });

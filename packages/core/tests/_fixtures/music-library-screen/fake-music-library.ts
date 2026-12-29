@@ -15,7 +15,7 @@ import type {
   MusicFolderAccessInterface,
   MusicFolderPick,
   MusicFolderSupport,
-  OpenedMusicFile,
+  OpenedListedFile,
   OpenedMusicFolder,
   SavedFile,
   TagsRead,
@@ -161,7 +161,7 @@ export class FakeMusicFolderAccess implements MusicFolderAccessInterface {
     path: string,
     read: TagsRead | Promise<TagsRead>,
     access: MusicFolderProblem | 'open'
-  ): OpenedMusicFile {
+  ): OpenedListedFile {
     if (access !== 'open') {
       return { type: access === 'notFound' ? 'gone' : 'notRead' };
     }

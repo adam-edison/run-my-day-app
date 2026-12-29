@@ -14,6 +14,7 @@ export interface StepListStepRow extends StepListRowBase {
   index: number;
   groupKey: string | null;
   loopsText: string;
+  isWaiting: boolean;
 }
 
 export interface StepListGroupRow extends StepListRowBase {

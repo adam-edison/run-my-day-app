@@ -35,6 +35,17 @@ export function makeGitHubPull(url: string, changes: object = {}): object {
   };
 }
 
+export function makePullReadinessAnswer(
+  mergeable: 'MERGEABLE' | 'CONFLICTING' | 'UNKNOWN',
+  checks: 'SUCCESS' | 'PENDING' | 'FAILURE' | null,
+  commit = 'abc123'
+): object {
+  const statusCheckRollup = checks === null ? null : { state: checks };
+  const commits = { nodes: [{ commit: { statusCheckRollup } }] };
+  const nodes = [{ number: 801, mergeable, headRefOid: commit, commits }];
+  return { data: { repository: { pullRequests: { nodes } } } };
+}
+
 export function makeMergedGitHubPull(url: string): object {
   const mergedAt = minutesFromNow(-1);
   return makeGitHubPull(url, { state: 'closed', merged_at: mergedAt, closed_at: mergedAt });

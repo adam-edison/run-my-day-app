@@ -14,7 +14,7 @@ export type {
   MusicFolderSupport,
   MusicLibraryNotice,
   MusicLibraryScreenState,
-  OpenedMusicFile,
+  OpenedListedFile,
   OpenedMusicFolder,
   SavedFile,
   ScanProgress,

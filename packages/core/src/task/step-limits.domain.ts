@@ -12,6 +12,8 @@ export const defaultStepLoopCount = 1;
 
 export const defaultStepWaitForDone = false;
 
+export const defaultStepRunsInBackground = false;
+
 export const fewerThanOneSecondMessage = 'Enter at least 1 second.';
 
 export const fewerThanOneLoopMessage = 'Enter at least 1 loop.';

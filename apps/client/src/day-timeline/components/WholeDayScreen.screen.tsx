@@ -22,6 +22,7 @@ export function WholeDayScreen() {
   return (
     <WholeDay
       page={toDayPage(input)}
+      isToday={daysFromToday === 0}
       onRetry={retry}
       onMove={days => setDaysFromToday(shown => shown + days)}
     />

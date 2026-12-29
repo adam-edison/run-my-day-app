@@ -2,11 +2,12 @@
 
 The activity log records each event with its time, the item it is about, and the old and new values of each field that changed. It records these events:
 
-- Steps: each add and delete, each edit of a step's title, estimate, loop count, or wait for done setting, each step run with its estimate at the time it ran, its real time, and whether it ended Done, Skipped, or Interrupted, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
+- Steps: each add and delete, each edit of a step's title, estimate, loop count, wait for done setting, or runs in the background setting, each step run with its estimate at the time it ran, its real time, and whether it ended Done, Skipped, or Interrupted, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
 - Step groups: each add and delete, and each edit of a group's name or loop count.
 - Tasks: every task status change, archives and restores included, each add, each extra completion, each missed step, each due date move, each edit of a task field such as its title, each move of its steps into a new order, and each unscheduling with its reason, such as Overbooked.
 - Categories and tags: each add, each rename, and each delete. A delete is one event, not one for each task that had it.
 - Blocks and routines: each archive and restore of a routine, each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete. The run of a routine inside another routine is recorded with its own start and end.
+- Runs that you start by hand: the start of the run of a task or a step, and the end of the run of a task as complete or incomplete. The run of a step ends with its step run.
 - Progressions and habits: each session skip, and each level move up or down.
 - Goals and achievements: each goal reached and each achievement earned.
 - Definitions: each edit to a condition, a level, a habit, or a goal.
@@ -49,7 +50,7 @@ Step "10 push-ups", estimate 2 min, x 3 loops
                                           -> event: "10 push-ups", loop 3 of 3, 2 min, the step is Done
 ```
 
-A step is an item of its own. Adding, deleting, renaming, or changing the estimate, the loop count, or the wait for done setting of a step is an event on that step, not on its task. The task records only the new order when its steps move. A step's events in one editing session merge the same way: a step added and then renamed in one session is one added event with its last title, and a step added and then deleted in the same session leaves no event.
+A step is an item of its own. Adding, deleting, renaming, or changing the estimate, the loop count, the wait for done setting, or the runs in the background setting of a step is an event on that step, not on its task. The task records only the new order when its steps move. A step's events in one editing session merge the same way: a step added and then renamed in one session is one added event with its last title, and a step added and then deleted in the same session leaves no event.
 
 ```text
 11:00  in "Clean kitchen", you add the step "Floor"
@@ -111,7 +112,7 @@ Some values are fields on their item, updated by the item's own events:
 
 Every other value that a feature shows is computed when it is read, from the activity log, the metric entries, and the definition versions. Such values include a streak, the percentage of passing days, a progression's run count toward a level, and an average or a total over any window.
 
-History lists the activity log's events by day, newest first. Each event shows its time, the item it is about, and what happened. A search filters the events by their item's title, what happened, and the kind of item. Filters narrow the events by kind of item and by date range. The kinds of item are routines, steps, tasks, and metrics. The row of a step run shows its start time, its name, and its real time, or Skipped or Interrupted instead of the real time. Its details show its task, its routine, its estimate at the time, its real time, and its result. A Group by run switch groups the step runs under each run, with the run's total real time.
+History lists the activity log's events by day, newest first. Each event shows its time, the item it is about, and what happened. A search filters the events by their item's title, what happened, and the kind of item. Filters narrow the events by kind of item and by date range. The kinds of item are routines, steps, tasks, and metrics. The row of a step run shows its start time, its name, and its real time, or Skipped or Interrupted instead of the real time. Its details show its task, its routine when it has one, its estimate at the time, its real time, and its result. A Group by run switch groups the step runs under each run, with the run's total real time.
 
 ```text
 Search "stretch", Group by run on

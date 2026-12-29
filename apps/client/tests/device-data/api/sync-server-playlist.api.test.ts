@@ -9,6 +9,7 @@ const kitchen = {
   createdAt: '2026-12-27T08:00:00.000Z',
   name: 'Kitchen',
   isArchived: false,
+  order: 'inOrder',
   entries: [],
 };
 const renameEntry: OutboxEntry = {

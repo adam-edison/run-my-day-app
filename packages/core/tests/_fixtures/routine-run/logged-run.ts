@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 
 import type { Routine } from '../../../src/routine/routine';
-import type { SavedRun } from '../../../src/routine-run/routine-run';
+import type { StoredRun } from '../../../src/routine-run/routine-run';
 import { startRunOf, toMarkedDone, toRunLogApi } from './routine-run';
 import { toTask } from '../routine-editor/ready-routine-editor';
 
@@ -17,23 +17,31 @@ export function startLoggedRun(routine: Routine) {
 export function toRunLines({ recordRunStart, recordRunEnd }: RunLogMock): string[] {
   const starts = recordRunStart.mock.calls.map(([record], index) => ({
     order: recordRunStart.mock.invocationCallOrder[index] ?? 0,
-    line: `${toClock(record.startedAt)} ${record.routineName} started`,
+    line: `${toClock(record.startedAt)} ${toRecordedName(record)} started`,
   }));
   const ends = recordRunEnd.mock.calls.map(([record], index) => ({
     order: recordRunEnd.mock.invocationCallOrder[index] ?? 0,
-    line: `${toClock(record.endedAt)} ${record.routineName} ${record.outcome}`,
+    line: `${toClock(record.endedAt)} ${toRecordedName(record)} ${record.outcome}`,
   }));
   const calls = [...starts, ...ends].sort((one, other) => one.order - other.order);
   return calls.map(({ line }) => line);
 }
 
-export function toSavedByOlderApp(run: SavedRun): SavedRun {
-  const { innerRuns: _innerRuns, innerRunRecords: _innerRunRecords, ...older } = run;
+export function toRecordedName(record: object): string {
+  return 'routineName' in record ? String(record.routineName) : '';
+}
+
+export function toSavedByOlderApp(run: StoredRun): StoredRun {
+  if (!('source' in run)) {
+    return run;
+  }
+
+  const { innerRuns: _innerRuns, innerRunRecords: _innerRunRecords, source, name, ...older } = run;
   const steps = run.steps.map(step => ({
     ...step,
     routines: step.routines.map(({ key, name }) => ({ key, name })),
   }));
-  return { ...older, steps };
+  return { ...older, routineId: source.id, routineName: name, steps };
 }
 
 function toClock(moment: string): string {

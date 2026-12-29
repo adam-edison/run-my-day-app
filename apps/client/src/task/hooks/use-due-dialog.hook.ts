@@ -2,8 +2,8 @@ import {
   type ClockMode,
   createDueDialogMachine,
   isEndsShown,
-  isIfMissedShown,
   isLastTimeChosen,
+  isMissedShown,
   lastTimeNote,
   toCustomBoxText,
   toDraftCompletedCount,
@@ -12,12 +12,13 @@ import {
   toEndsBoxText,
   toFirstEndDate,
   toShadedDialogDates,
+  toShownMissedSetting,
   toShownPreset,
 } from '@run-my-day/core/due-dialog';
 import {
   type DateShortcut,
   type DueDraft,
-  ifMissedSchema,
+  missedChoiceSchema,
   type Repeat,
   repeatEndsChoiceSchema,
   repeatPresetSchema,
@@ -31,11 +32,10 @@ import type {
   DueDialogControls,
   DueDialogInput,
   DueFieldRef,
-  DueOptionalControls,
   DueTimeControls,
 } from '../due.domain';
 import {
-  type IfMissedControls,
+  type MissedControls,
   type RepeatControls,
   type RepeatEndsControls,
   toChoiceLabel,
@@ -136,14 +136,10 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
   const custom = useCustomRepeat(snapshot.children.customRepeat, calendarSettings, () =>
     send({ type: 'customLeft' })
   );
-  const optional: DueOptionalControls = {
-    isOptional: snapshot.context.isOptional,
-    onChangeOptional: (isOptional: boolean) => send({ type: 'optionalSwitched', isOptional }),
-  };
-  const ifMissed: IfMissedControls = {
-    ifMissed: snapshot.context.ifMissed,
-    onChooseIfMissed: (chosen: string) =>
-      send({ type: 'ifMissedChosen', ifMissed: ifMissedSchema.parse(chosen) }),
+  const missed: MissedControls = {
+    ...toShownMissedSetting(snapshot.context),
+    onChooseMissed: (choice: string) =>
+      send({ type: 'missedChosen', choice: missedChoiceSchema.parse(choice) }),
   };
 
   useEffect(() => {
@@ -162,8 +158,7 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     calendar,
     time,
     repeat: repeatControls,
-    optional,
-    ifMissed: isIfMissedShown(snapshot.context) ? ifMissed : null,
+    missed: isMissedShown(snapshot.context) ? missed : null,
     repeatEnds: isEndsShown(snapshot.context) ? repeatEnds : null,
     custom,
     setPresses,

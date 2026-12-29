@@ -22,6 +22,7 @@ export function toPlaylist(name: string, tracks: PlaylistTrack[] = []): Playlist
     createdAt: '2026-12-20T08:00:00.000Z',
     name,
     isArchived: false,
+    order: 'inOrder',
     entries,
   };
 }

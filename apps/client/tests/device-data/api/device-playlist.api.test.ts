@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 
 import { deviceLoad } from '../../../src/device-data/device-data.schema';
@@ -37,6 +38,7 @@ describe('device playlists on SQLite', () => {
       createdAt: '2026-12-27T08:00:00.000Z',
       name: 'Kitchen',
       isArchived: false,
+      order: 'inOrder' as const,
       entries: [],
     };
     expect(created).toEqual({ type: 'created', playlist: kitchen });
@@ -137,12 +139,31 @@ describe('device playlists on SQLite', () => {
     );
   });
 
+  it('reads a playlist that was saved before playlists had an order as in order', async () => {
+    const kitchen = {
+      id: kitchenId,
+      createdAt: '2026-12-27T08:00:00.000Z',
+      name: 'Kitchen',
+      isArchived: false,
+      order: 'shuffle' as const,
+      entries: [],
+    };
+    const { client, database } = await openDevicePlaylists([kitchen]);
+    const { signal } = new AbortController();
+    database.run(sql`update playlist set playlist = json_remove(playlist, '$.order')`);
+
+    const playlists = await client.listPlaylists(signal);
+
+    expect(playlists).toEqual([{ ...kitchen, order: 'inOrder' }]);
+  });
+
   it('takes the playlists of the server, and keeps the device version of a refused change', async () => {
     const kitchen = {
       id: kitchenId,
       createdAt: '2026-12-27T08:00:00.000Z',
       name: 'Kitchen',
       isArchived: false,
+      order: 'inOrder' as const,
       entries: [],
     };
     const { client, store, outbox, emptyCopy } = await openDevicePlaylists([kitchen]);

@@ -5,7 +5,6 @@ import {
   checkManyChangedTracksScreen,
   checkOneChangedTrackScreen,
 } from './_fixtures/changed-tracks-layout';
-import { keptRunControls } from './_fixtures/kept-run';
 import {
   chooseInMenu,
   openLibrary,
@@ -23,8 +22,12 @@ import {
   writeTaggedSong,
 } from './_fixtures/music-folders';
 import { checkLibraryListScreens } from './_fixtures/library-lists-layout';
+import {
+  checkLongMusicScreens,
+  checkMusicDuringRunScreens,
+  checkShortMusicScreens,
+} from './_fixtures/music-layout';
 import { checkEmptyPlaylistScreens, checkFullPlaylistScreens } from './_fixtures/playlist-layout';
-import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
 import { checkEmptyRangeScreen, checkLongRangesScreen } from './_fixtures/range-layout';
 import {
   checkClearLibraryScreens,
@@ -68,7 +71,9 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     await expect(rows).toHaveText(['Go3:20']);
   });
 
+  await checkShortMusicScreens(page);
   await checkLongTrackScreen(page, longAlbum);
+  await checkLongMusicScreens(page);
   await checkTrackDetailsScreens(page);
   await checkLibraryListScreens(page);
   await checkSortedRowsScreen(page);
@@ -155,15 +160,7 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     expect(await isTextWholeOnOneLine(range)).toBe(true);
   });
 
-  await checkScreen(page, 'the Library above the bar of a running routine', async () => {
-    const { minimize, runBar } = keptRunControls(page);
-    await addRoutine(page, 'Morning routine', [await addTask(page, { title: 'Shower' })]);
-    await startRoutine(page, 'Morning routine');
-    await minimize.click();
-    await page.getByRole('tab', { name: 'Music', exact: true }).click();
-    await expect(rows.first()).toBeVisible();
-    await expect(runBar).toBeVisible();
-  });
+  await checkMusicDuringRunScreens(page);
 
   await checkScreen(page, 'the message about a folder that needs access', async () => {
     await openMusicLibrary(page);

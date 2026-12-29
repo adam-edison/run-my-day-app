@@ -1,15 +1,17 @@
 import type { MusicFolder, MusicFolderProblem } from '@run-my-day/core/music-library';
+import type { MusicFile } from '@run-my-day/core/music-player';
 import type {
   FolderAccessAnswer,
   FolderListing,
   MusicFolderAccessInterface,
   MusicFolderPick,
   MusicFolderSupport,
-  OpenedMusicFile,
+  OpenedListedFile,
   OpenedMusicFolder,
 } from '@run-my-day/core/music-library-screen';
 
-import { listFolderFiles } from '../folder-files';
+import type { MusicFilesInterface, OpenedMusicFile } from '../../music-player/music-player.domain';
+import { findFolderFile, listFolderFiles } from '../folder-files';
 import { findFolderOverlap } from '../folder-overlap';
 import type {
   FolderAccess,
@@ -30,7 +32,7 @@ const refusalTypes = {
   contains: 'containsListed',
 } as const;
 
-export class MusicFolderAccessClient implements MusicFolderAccessInterface {
+export class MusicFolderAccessClient implements MusicFolderAccessInterface, MusicFilesInterface {
   private readonly tags: MusicTagsInterface;
   private readonly handles: FolderHandleStoreInterface;
 
@@ -103,6 +105,22 @@ export class MusicFolderAccessClient implements MusicFolderAccessInterface {
     return Promise.all(openings);
   }
 
+  async openFile({ folderId, path }: MusicFile): Promise<OpenedMusicFile> {
+    const access = await this.askForAccess(folderId);
+
+    if (access.type !== 'allowed') {
+      return access;
+    }
+
+    try {
+      const handle = await findFolderFile(access.handle, path);
+      const file = await handle.getFile();
+      return { type: 'opened', file };
+    } catch (error) {
+      return { type: hasName(error, 'NotAllowedError') ? 'refused' : 'notFound' };
+    }
+  }
+
   private async askForAccess(folderId: string): Promise<FolderAccess> {
     const handle = await this.handles.read(folderId);
 
@@ -131,7 +149,7 @@ export class MusicFolderAccessClient implements MusicFolderAccessInterface {
       const folderFiles = await listFolderFiles(access.handle, progress);
       const files = folderFiles.map(({ path, handle }) => ({
         path,
-        open: () => this.openFile(handle),
+        open: () => this.openListedFile(handle),
       }));
       return { type: 'opened', files, checkAccess: () => checkFolderAccess(access.handle) };
     } catch (error) {
@@ -139,7 +157,7 @@ export class MusicFolderAccessClient implements MusicFolderAccessInterface {
     }
   }
 
-  private async openFile(handle: FileSystemFileHandle): Promise<OpenedMusicFile> {
+  private async openListedFile(handle: FileSystemFileHandle): Promise<OpenedListedFile> {
     try {
       const file = await handle.getFile();
       const version = { size: file.size, modifiedAt: file.lastModified };

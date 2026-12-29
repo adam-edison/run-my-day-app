@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { toRunPlace } from '../../src/routine-run/routine-run';
-import { toRunSteps } from '../../src/routine-run/run-plan.helpers';
+import { toRunPlan } from '../../src/routine-run/run-plan.helpers';
 import { toRoutine } from '../_fixtures/routine-editor/ready-routine-editor';
 import { newYorkHistory } from '../_fixtures/routine-run/routine-run';
 import { toTabata } from '../_fixtures/routine-run/tabata';
@@ -16,7 +16,11 @@ describe('the round and the loop under the name of the current step', () => {
     const tasks = [tabata, { ...tabata, steps: looped }, once];
 
     const places = tasks.map(task => {
-      const steps = toRunSteps(toRoutine('Morning routine', [task]), newYorkHistory, now);
+      const steps = toRunPlan(
+        { type: 'routine', routine: toRoutine('Morning routine', [task]) },
+        newYorkHistory,
+        now
+      ).steps;
       const shown = [...steps.slice(0, 1), ...steps.slice(-1)];
       return shown.map(toRunPlace);
     });

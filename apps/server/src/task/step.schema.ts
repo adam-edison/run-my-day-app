@@ -23,6 +23,7 @@ export const step = pgTable(
     estimateSeconds: integer('estimate_seconds').notNull(),
     loopCount: integer('loop_count').notNull(),
     waitForDone: boolean('wait_for_done').notNull(),
+    runsInBackground: boolean('runs_in_background').notNull().default(false),
     status: text('status').$type<StepStatus>().notNull(),
     timeSpentSeconds: integer('time_spent_seconds'),
     finishedRounds: integer('finished_rounds').notNull().default(0),

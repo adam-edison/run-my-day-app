@@ -1,5 +1,6 @@
 import {
   type Playlist,
+  type PlaylistOrder,
   type PlaylistRejection,
   type PlaylistTrack,
   toTotalLengthText,
@@ -69,6 +70,11 @@ export function toPickerError(problem: PlaylistPickerProblem | null): string | n
 export const ARCHIVE_NOTICES: Record<PlaylistArchiveChange, string> = {
   archive: 'Archived. Find it in the three-dot menu.',
   restore: 'Restored.',
+};
+
+export const ORDER_LABELS: Record<PlaylistOrder, string> = {
+  inOrder: 'In order',
+  shuffle: 'Shuffle',
 };
 
 export function toAddedNotice(playlistName: string): string {

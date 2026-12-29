@@ -13,6 +13,7 @@ import type {
 } from '../../../harness/hand-tests/hand-test.domain';
 import { readHandTest } from '../../../harness/hand-tests/hand-test-store';
 import { startPageServer } from '../../../harness/hand-tests/page-server';
+import { updateMergeReadiness } from '../../../harness/hand-tests/merge-readiness-updates';
 import {
   publishHandTest,
   type PublishOptions,
@@ -21,7 +22,7 @@ import type { Harness } from '../../../harness/harness.domain';
 import { withProgressStore } from '../../../harness/progress-store';
 import { checkStreams } from '../../../harness/stream-check';
 import { runGit } from '../secret-scan-folders';
-import { makeGitHubPull, startIdleStreams } from './github';
+import { makeGitHubPull, makePullReadinessAnswer, startIdleStreams } from './github';
 import { answerGitHub } from './harness';
 
 export const TWO_CASES = [
@@ -62,8 +63,12 @@ export async function startWithOpenPullRequest(
   pullAddress: string
 ): Promise<{ harness: Harness; address: string }> {
   const { harness } = await startWithTicketBranch();
-  answerGitHub(harness, { pulls: [makeGitHubPull(pullAddress)] });
+  answerGitHub(harness, {
+    pulls: [makeGitHubPull(pullAddress)],
+    'POST graphql': makePullReadinessAnswer('MERGEABLE', 'SUCCESS'),
+  });
   await checkStreams(harness);
+  await updateMergeReadiness(harness);
   return { harness, address: await openPage(harness) };
 }
 

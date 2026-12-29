@@ -50,6 +50,26 @@ describe('the page of a step', () => {
     ]);
   });
 
+  it('turns on Runs in the background, hides Wait for done, and saves only that step', async () => {
+    const taskApi = new TaskApiFake([toGymTask('ready')]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    await openStep(user, 'Pack gym bag');
+    const backgroundSwitch = await screen.findByRole('switch', { name: 'Runs in the background' });
+    expect(backgroundSwitch).not.toBeChecked();
+    await user.press(backgroundSwitch);
+    await act(() => jest.runOnlyPendingTimersAsync());
+
+    expect(backgroundSwitch).toBeChecked();
+    expect(screen.getByText('Do other tasks while it runs.')).toBeOnTheScreen();
+    expect(screen.queryByRole('switch', { name: 'Wait for done' })).toBeNull();
+    expect(taskApi.tasks[0]?.steps.map(step => step.runsInBackground ?? false)).toEqual([
+      true,
+      false,
+    ]);
+  });
+
   it('renames "Pack gym bag", and shows the new name in the list after Back', async () => {
     const taskApi = new TaskApiFake([toGymTask('ready')]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');

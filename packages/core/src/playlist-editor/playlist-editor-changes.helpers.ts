@@ -1,7 +1,7 @@
 import { assertEvent } from 'xstate';
 
 import { moveKeyedDraft, removeKeyedDrafts, toggleKey } from '../editor/keyed-draft.helpers';
-import { mergeListDrafts } from '../editor/list-draft-changes.helpers';
+import { mergePlaylistDrafts } from './playlist-editor-merge.helpers';
 import type {
   PlaylistEditorContext,
   PlaylistEditorEvent,
@@ -15,12 +15,18 @@ export function toNameChange({ context, event }: PlaylistEditorPieceInput): Play
   return { type: 'draftChanged', draft, timing: 'typed' };
 }
 
+export function toOrderChange({ context, event }: PlaylistEditorPieceInput): PlaylistEditorEvent {
+  assertEvent(event, 'orderChosen');
+  const draft = { ...context.draft, order: event.order };
+  return { type: 'draftChanged', draft, timing: 'tapped' };
+}
+
 export function toRestoredChange({
   context,
   event,
 }: PlaylistEditorPieceInput): PlaylistEditorEvent {
   assertEvent(event, 'draftRestored');
-  const draft = mergeListDrafts(event.saved, event.draft, context.draft);
+  const draft = mergePlaylistDrafts(event.saved, event.draft, context.draft);
   return { type: 'draftChanged', draft, timing: 'tapped' };
 }
 
