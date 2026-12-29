@@ -9,13 +9,16 @@ import {
   writeComment,
 } from './_fixtures/notes-page';
 import { readConfirmationDialogLayout } from './_fixtures/routine-archive';
+import { checkRunElsewhere } from './_fixtures/run-elsewhere';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('task comment layout', () => {
-  test('keeps a short, a 2,000-character, a long-header, and an open comment apart and inside the page at phone size, also when a long comment arrives from another device, and shows the comment where editing ended', async ({
+  test('keeps a short, a 2,000-character, a long-header, and an open comment apart and inside the page at phone size, also when a long comment arrives from another device, shows the comment where editing ended, and keeps the bars of runs on another device apart and above the bottom bar', async ({
     page,
+    openOtherDevice,
   }) => {
+    test.setTimeout(90_000);
     const rows = commentRows(page);
     const laidOut = {
       isPageInsideScreenWidth: true,
@@ -79,5 +82,9 @@ test.describe('task comment layout', () => {
     await expect
       .poll(() => readConfirmationDialogLayout(page, 'Delete this comment?', 'Delete'))
       .toEqual(dialogLaidOut);
+    await page.keyboard.press('Escape');
+
+    const laptop = await openOtherDevice();
+    await checkRunElsewhere(page, laptop);
   });
 });

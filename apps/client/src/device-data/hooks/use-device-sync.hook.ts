@@ -18,6 +18,11 @@ export function useDeviceSync(isShown: boolean): void {
       return;
     }
 
+    if (area === 'runs') {
+      actor.send({ type: 'runsNoticed' });
+      return;
+    }
+
     deviceData.notify('changeNoticed');
     actor.send({ type: 'changeNoticed' });
   });

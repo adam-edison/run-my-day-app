@@ -1,35 +1,39 @@
-import type { RunStep, StepSave } from './routine-run.domain';
-import type { StepExtension, StepRunRecord } from './run-record.domain';
-import type { RunSource } from './run-source.domain';
+import { z } from 'zod';
 
-export interface TaskOrigin {
-  runId: string;
-  source: RunSource;
-  name: string;
-  position: number;
-}
+import { stepExtensionSchema, stepRunRecordSchema } from './run-record.domain';
+import { type RunStep, runStepSchema, stepSaveSchema, taskOriginSchema } from './saved-run.domain';
 
-export interface BackgroundTask {
-  id: string;
-  hostRunId: string;
-  origin: TaskOrigin;
-  timeZone: string;
-  steps: RunStep[];
-  currentIndex: number;
-  startedAt: number;
-  extendedMilliseconds: number;
-  extensions: StepExtension[];
-  endedAt: number | null;
-  ends: BackgroundStepEnd[];
-  skippedStepIds: string[];
-}
+const momentSchema = z.int();
 
-export interface BackgroundStepEnd {
-  endedAt: number;
-  stepRun: StepRunRecord;
-  extensions: StepExtension[];
-  save: StepSave;
-}
+const stepIdSchema = z.string();
+
+const backgroundStepEndSchema = z.strictObject({
+  endedAt: momentSchema,
+  stepRun: stepRunRecordSchema,
+  extensions: z.array(stepExtensionSchema),
+  save: stepSaveSchema,
+});
+
+export const backgroundTaskSchema = z.strictObject({
+  id: z.string(),
+  hostRunId: z.string(),
+  origin: taskOriginSchema,
+  timeZone: z.string(),
+  steps: z.array(runStepSchema),
+  currentIndex: z.int().nonnegative(),
+  startedAt: momentSchema,
+  extendedMilliseconds: z.int().nonnegative(),
+  extensions: z.array(stepExtensionSchema),
+  endedAt: momentSchema.nullable(),
+  ends: z.array(backgroundStepEndSchema),
+  skippedStepIds: z.array(stepIdSchema),
+});
+
+export type TaskOrigin = z.infer<typeof taskOriginSchema>;
+
+export type BackgroundStepEnd = z.infer<typeof backgroundStepEndSchema>;
+
+export type BackgroundTask = z.infer<typeof backgroundTaskSchema>;
 
 export interface TaskPlacement {
   ends: BackgroundStepEnd[];

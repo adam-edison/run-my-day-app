@@ -1,13 +1,16 @@
 import { matchesState } from 'xstate';
 
-import type { RoutineRunSnapshot, SavedRun } from './routine-run.domain';
+import type { RoutineRunSnapshot } from './routine-run.domain';
 import { toRunEnding, toRunPhase, toRunState } from './routine-run-state.helpers';
-import type { ListedRun, RunListContext, RunListPieceInput, RunMessage } from './run-list.domain';
+import type {
+  ListedRun,
+  RunListContext,
+  RunListEvent,
+  RunListPieceInput,
+  RunMessage,
+} from './run-list.domain';
+import { hasRunsElsewhere } from './run-list-moves.helpers';
 import { isGoing, listShownRun } from './run-list-state.helpers';
-
-export function toRunsInPauseOrder(runs: SavedRun[]): SavedRun[] {
-  return [...runs].sort((one, other) => toPauseOrder(one) - toPauseOrder(other));
-}
 
 export function listRequestedRun({ context, event }: RunListPieceInput): ListedRun[] {
   const going = context.runs.filter(isGoing);
@@ -35,7 +38,45 @@ export function isStarting({ context, event }: RunListPieceInput): boolean {
 export function isOccupied({ context }: RunListPieceInput): boolean {
   const [shown] = listShownRun(context.runs);
   const isShownLoading = shown !== undefined && toRunPhase(shown.snapshot) === 'loading';
-  return isShownLoading || context.startingRun !== null || context.runs.some(isGoing);
+  const isStartingRun = isShownLoading || context.startingRun !== null;
+  return isStartingRun || hasRunsElsewhere(context) || context.runs.some(isGoing);
+}
+
+export function isReadBeforeMove({ context, event }: RunListPieceInput): boolean {
+  if (event.type !== 'runsRead' || event.elsewhere === null) {
+    return false;
+  }
+
+  return event.elsewhere.takenAt <= context.movedFromTakenAt;
+}
+
+export function isRequestElsewhere({ context, event }: RunListPieceInput): boolean {
+  const { request } = context;
+
+  if (event.type !== 'runsRead' || request === null) {
+    return false;
+  }
+
+  const runs = event.elsewhere?.runs ?? [];
+  return request.type === 'runHere'
+    ? runs.some(run => run.runId === request.runId)
+    : runs.some(run => run.source.id === request.source.id);
+}
+
+export function toMovedRequests(context: RunListContext): RunListEvent[] {
+  const { request } = context;
+
+  if (request?.type === 'runHere') {
+    const resumed = { type: 'runResumed', runId: request.runId } as const;
+    return listRequestedRun({ context, event: resumed }).map(() => resumed);
+  }
+
+  if (request?.type !== 'runRequested') {
+    return [];
+  }
+
+  const isListed = listRequestedRun({ context, event: request }).length > 0;
+  return [isListed ? request : { ...request, type: 'startConfirmed' }];
 }
 
 export function isPlainPaused({ actor }: ListedRun): boolean {
@@ -129,11 +170,6 @@ function isEndedByOtherStop(before: ListedRun, { snapshot }: ListedRun): boolean
 
 function isWaiting({ snapshot }: ListedRun): boolean {
   return toRunPhase(snapshot) === 'waiting';
-}
-
-function toPauseOrder({ pausedAt, steps, currentIndex, currentStartedAt }: SavedRun): number {
-  const isWaiting = currentIndex >= steps.length;
-  return isWaiting ? currentStartedAt : (pausedAt ?? Number.MAX_SAFE_INTEGER);
 }
 
 function toEndedMessage(ended: RoutineRunSnapshot, waiting: ListedRun): RunMessage {

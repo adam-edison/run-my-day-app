@@ -13,7 +13,7 @@ import {
   toReturnedRuns,
   toUnstartedTasks,
 } from './run-list-background.helpers';
-import { createRunListSetup } from './run-list-setup.helpers';
+import { createDeviceListSetup } from './run-list-device-setup.helpers';
 
 const BACKGROUND_TIMER_ID = 'backgroundTimer';
 
@@ -22,7 +22,7 @@ export const placedTasks = ['takeStartedTasks', 'placeTasks', 'startReturnedRun'
 export const changedBackground = ['keepBackground', 'startBackgroundTimer'] as const;
 
 export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRunClock) {
-  return createRunListSetup(apis, clock).extend({
+  return createDeviceListSetup(apis, clock).extend({
     actions: {
       addBackgroundTasks: assign(({ context, event }) => {
         assertEvent(event, 'tasksLeft');

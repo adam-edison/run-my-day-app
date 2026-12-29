@@ -27,8 +27,8 @@ export function createDeviceAppClients(
   const deviceData = createOpenDeviceData(database, { clock, deviceTimeZone });
   const syncServer = new SyncServerClient({ deviceData, serverApis: apis, clock });
   const deviceLoader = new DeviceLoaderClient(deviceData, syncServer);
-  const deviceRun = new DeviceRunClient(deviceLoader, ids);
   const changeInput = { deviceLoader, ids, clock };
+  const deviceRun = new DeviceRunClient(changeInput);
   return {
     ...clients,
     deviceData,
