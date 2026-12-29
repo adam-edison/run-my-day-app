@@ -2,6 +2,7 @@ import type { AuthenticationInterface } from '@run-my-day/core/authentication';
 import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { CalendarEventsApiInterface } from '@run-my-day/core/day-timeline';
+import type { ChangedTrackListInterface } from '@run-my-day/core/changed-tracks-screen';
 import type { TrackCatalogInterface } from '@run-my-day/core/library-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
@@ -65,7 +66,7 @@ export interface AppClients {
   healthApi: HealthApiInterface;
   connectionEvents: ConnectionEventsInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
-  musicCatalog: MusicCatalogInterface & TrackCatalogInterface;
+  musicCatalog: MusicCatalogInterface & TrackCatalogInterface & ChangedTrackListInterface;
   tracksPerPage: TracksPerPageInterface;
   musicFolderAccess: MusicFolderAccessInterface;
   calendarApi: CalendarApiInterface & CalendarEventsApiInterface;
