@@ -7,17 +7,38 @@ afterEach(() => {
 });
 
 describe('speech worker', () => {
-  it('makes speech on the processor, also when the device has a graphics chip', async () => {
-    const requestAdapter = vi.fn().mockResolvedValue({});
-    vi.stubGlobal('navigator', { gpu: { requestAdapter } });
-    const { loadVoice, answers } = await openSpeechWorker();
+  it('makes speech on the processor of a phone with a Qualcomm graphics chip', async () => {
+    const { devices, answers } = await openSpeechWorker({ chipMaker: 'qualcomm' });
 
     await vi.waitFor(() => expect(answers).toEqual([{ type: 'opened' }]));
 
-    expect(loadVoice).toHaveBeenCalledOnce();
-    expect(loadVoice).toHaveBeenCalledWith(
-      'kokoro-test',
-      expect.objectContaining({ device: 'wasm', dtype: 'fp32' })
-    );
+    expect(devices).toEqual(['wasm']);
+  });
+
+  it('makes speech on the processor of a device without a graphics chip', async () => {
+    const { devices, answers } = await openSpeechWorker({ chipMaker: null });
+
+    await vi.waitFor(() => expect(answers).toEqual([{ type: 'opened' }]));
+
+    expect(devices).toEqual(['wasm']);
+  });
+
+  it('makes speech on the graphics chip of an Apple device', async () => {
+    const { devices, answers } = await openSpeechWorker({ chipMaker: 'apple' });
+
+    await vi.waitFor(() => expect(answers).toEqual([{ type: 'opened' }]));
+
+    expect(devices).toEqual(['webgpu']);
+  });
+
+  it('turns to the processor when the graphics chip of an Apple device fails', async () => {
+    const { devices, answers } = await openSpeechWorker({
+      chipMaker: 'apple',
+      failingDevice: 'webgpu',
+    });
+
+    await vi.waitFor(() => expect(answers).toEqual([{ type: 'opened' }]));
+
+    expect(devices).toEqual(['webgpu', 'wasm']);
   });
 });

@@ -1,4 +1,5 @@
 const WARM_UP_TEXT = 'Ready';
+const CHIP_MAKERS_WITH_RIGHT_SPEECH = ['apple'];
 
 let voice = null;
 let voiceName = '';
@@ -16,13 +17,27 @@ async function openVoice({ modelFolder, runtimeFolder, voice: name }) {
   const { KokoroTTS, env } = await import(`/speech/${runtimeFolder}/kokoro.web.js`);
   env.wasmPaths = `/speech/${runtimeFolder}/`;
   voiceName = name;
-  voice = await KokoroTTS.from_pretrained(modelFolder, {
-    dtype: 'fp32',
-    device: 'wasm',
-    progress_callback: createProgressReport(),
-  });
-  await speak(WARM_UP_TEXT);
+  const load = async device => {
+    voice = await KokoroTTS.from_pretrained(modelFolder, {
+      dtype: 'fp32',
+      device,
+      progress_callback: createProgressReport(),
+    });
+    await speak(WARM_UP_TEXT);
+  };
+
+  if (await isGraphicsChipRight()) {
+    await load('webgpu').catch(() => load('wasm'));
+  } else {
+    await load('wasm');
+  }
+
   return { type: 'opened' };
+}
+
+async function isGraphicsChipRight() {
+  const adapter = await globalThis.navigator.gpu?.requestAdapter().catch(() => null);
+  return CHIP_MAKERS_WITH_RIGHT_SPEECH.includes(adapter?.info.vendor);
 }
 
 async function speak(text) {

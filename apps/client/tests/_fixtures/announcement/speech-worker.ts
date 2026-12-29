@@ -1,16 +1,23 @@
 import { vi } from 'vitest';
 
+import { VoiceLibraryFake } from '../../_fakes/announcement/voice-library.fake';
+
 const WORKER_FILE = new URL('../../../public/speech-worker.js', import.meta.url).href;
 
-export async function openSpeechWorker() {
+export async function openSpeechWorker({
+  chipMaker,
+  failingDevice = '',
+}: {
+  chipMaker: string | null;
+  failingDevice?: string;
+}) {
   const answers: unknown[] = [];
-  const generate = vi.fn().mockResolvedValue({ audio: new Float32Array(1), sampling_rate: 24_000 });
-  const loadVoice = vi.fn().mockResolvedValue({ generate });
   const worker = new EventTarget();
-  vi.doMock('/speech/runtime-test/kokoro.web.js', () => ({
-    KokoroTTS: { from_pretrained: loadVoice },
-    env: {},
-  }));
+  const voiceLibrary = new VoiceLibraryFake(failingDevice);
+  const adapter = chipMaker === null ? null : { info: { vendor: chipMaker } };
+  const requestAdapter = vi.fn().mockResolvedValue(adapter);
+  vi.doMock('/speech/runtime-test/kokoro.web.js', () => ({ KokoroTTS: voiceLibrary, env: {} }));
+  vi.stubGlobal('navigator', { gpu: { requestAdapter } });
   vi.stubGlobal('addEventListener', worker.addEventListener.bind(worker));
   vi.stubGlobal('postMessage', (answer: unknown) => answers.push(answer));
   vi.resetModules();
@@ -22,5 +29,5 @@ export async function openSpeechWorker() {
     voice: 'af_heart',
   };
   worker.dispatchEvent(new MessageEvent('message', { data }));
-  return { loadVoice, answers };
+  return { devices: voiceLibrary.devices, answers };
 }
