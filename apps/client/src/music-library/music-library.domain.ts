@@ -11,6 +11,7 @@ import type {
 } from '@run-my-day/core/library-screen';
 import type { MusicFolder } from '@run-my-day/core/music-library';
 import type { MusicLibraryScreenState, TagsRead } from '@run-my-day/core/music-library-screen';
+import type { ChangedTrack } from '@run-my-day/core/track-file';
 import type { ComponentType, PropsWithChildren } from 'react';
 
 import type { LibraryPlayer } from '../music-player/music-player.domain';
@@ -83,6 +84,11 @@ export interface MusicFolderRowProps {
   folder: MusicFolder;
   isDisabled: boolean;
   onRemove: () => void;
+}
+
+export interface ChangedTrackRowProps {
+  track: ChangedTrack;
+  index: number;
 }
 
 export interface TracksPerPageInterface {

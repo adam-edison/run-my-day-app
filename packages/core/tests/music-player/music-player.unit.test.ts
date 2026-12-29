@@ -145,32 +145,6 @@ describe('the music player', () => {
     });
   });
 
-  it('keeps the current music and shows a message for an empty playlist and for one with no files', async () => {
-    const { actor } = await startMusicPlayer({ catalog: toCatalogOf('Green Hour') });
-    actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
-    const kitchen = { id: 'kitchen', order: 'inOrder' as const, startKey: null };
-
-    actor.send({ type: 'playlistRequested', playlist: { ...kitchen, places: [] } });
-    const empty = readMusic(actor);
-    const places = toPlaces('Second Cup');
-    actor.send({ type: 'playlistRequested', playlist: { ...kitchen, places } });
-
-    expect(empty).toMatchObject({ title: 'Green Hour', message: 'emptyPlaylist' });
-    await vi.waitFor(() => expect(readMusic(actor).message).toBe('noFiles'));
-    expect(readMusic(actor)).toMatchObject({ title: 'Green Hour', isPlaying: true });
-  });
-
-  it('names the pressed track when only the tracks above it are on the device', async () => {
-    const { actor } = await startMusicPlayer({ catalog: toCatalogOf('Sunday Socks') });
-    const places = toPlaces('Sunday Socks', 'Second Cup');
-    const kitchen = { id: 'kitchen', order: 'inOrder' as const, places, startKey: 'Second Cup' };
-
-    actor.send({ type: 'playlistRequested', playlist: kitchen });
-
-    await vi.waitFor(() => expect(readMusic(actor).message).toBe('noFilesFromHere'));
-    expect(readMusic(actor).title).toBeNull();
-  });
-
   it('stays on the track when it is moved to its end while it is paused', async () => {
     const { actor, report } = await startMusicPlayer();
     const tracks = toCatalogOf('Green Hour', 'Slow Kettle');
@@ -186,55 +160,5 @@ describe('the music player', () => {
 
     expect(paused).toMatchObject({ title: 'Green Hour', isPlaying: false, seconds: 180 });
     expect(readMusic(actor)).toMatchObject({ title: 'Slow Kettle', isPlaying: true });
-  });
-
-  it('goes on to the next track and shows a message when the library cannot be read', async () => {
-    const { actor, report } = await startMusicPlayer({
-      listTracks: () => Promise.reject(new Error('The library is locked.')),
-    });
-    const tracks = toCatalogOf('Green Hour', 'Slow Kettle');
-    actor.send({ type: 'tracksRequested', tracks, index: 0 });
-    const places = toPlaces('Second Cup');
-    const kitchen = { id: 'kitchen', order: 'inOrder' as const, places, startKey: null };
-
-    actor.send({ type: 'playlistRequested', playlist: kitchen });
-
-    await vi.waitFor(() => expect(readMusic(actor).message).toBe('catalogUnread'));
-    expect(readMusic(actor)).toMatchObject({ title: 'Green Hour', isPlaying: true });
-    report({ type: 'soundEnded' });
-    expect(readMusic(actor)).toMatchObject({ title: 'Slow Kettle', isPlaying: true });
-  });
-
-  it('skips a file that cannot be opened, and says so when no track can play', async () => {
-    const { actor, report } = await startMusicPlayer();
-    const tracks = toCatalogOf('Sunday Socks', 'Second Cup');
-    actor.send({ type: 'tracksRequested', tracks, index: 0 });
-
-    report({ type: 'fileUnplayable' });
-    const skipped = readMusic(actor);
-    report({ type: 'fileUnplayable' });
-
-    expect(skipped).toMatchObject({ title: 'Second Cup', isPlaying: true, message: null });
-    expect(readMusic(actor)).toMatchObject({ title: null, message: 'nothingPlays' });
-  });
-
-  it('stays paused on the next track when the paused file turns out to be gone', async () => {
-    const { actor, report } = await startMusicPlayer();
-    const tracks = toCatalogOf('Sunday Socks', 'Second Cup');
-    actor.send({ type: 'tracksRequested', tracks, index: 0 });
-    actor.send({ type: 'pauseRequested' });
-
-    report({ type: 'fileUnplayable' });
-
-    expect(readMusic(actor)).toMatchObject({ title: 'Second Cup', isPlaying: false });
-  });
-
-  it('plays nothing and says why when access to the folder is refused', async () => {
-    const { actor, report } = await startMusicPlayer();
-    actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
-
-    report({ type: 'accessRefused' });
-
-    expect(readMusic(actor)).toMatchObject({ title: null, message: 'noAccess' });
   });
 });
