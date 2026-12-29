@@ -69,10 +69,11 @@ export async function openAppCopy(
 }
 
 export async function isAppCopyOpen(harness: Harness, place: StreamPlace): Promise<boolean> {
-  const { name, port } = nameAppCopy(place);
+  const { name, port, httpsPort } = nameAppCopy(place);
+  const format = quoteForShell(`{{.State.Running}} {{index .Config.Labels "${HTTPS_PORT_LABEL}"}}`);
   const script = [
-    `running=$(docker inspect --format '{{.State.Running}}' ${name}-app 2>/dev/null || true)`,
-    `if [ "$running" != true ]; then exit 0; fi`,
+    `state=$(docker inspect --format ${format} ${name}-app 2>/dev/null || true)`,
+    `if [ "$state" != 'true ${httpsPort}' ]; then exit 0; fi`,
     `if curl -fs --max-time 5 -o /dev/null http://localhost:${port}/api/health; then echo ${READY}; fi`,
   ].join('\n');
   const output = await runOnComputer(harness, place.computer, { script, isQuick: true });
@@ -80,22 +81,19 @@ export async function isAppCopyOpen(harness: Harness, place: StreamPlace): Promi
 }
 
 async function planAppCopy(harness: Harness, place: StreamPlace, folder: string): Promise<AppCopy> {
-  const { name, worktree, port } = nameAppCopy(place);
-  const httpsPort = 4043 + worktree * 100;
-  const address =
-    place.computer === 'macMini'
-      ? `https://${await readTailscaleHost(harness, place.computer)}:${httpsPort}`
-      : `http://localhost:${port}`;
-  return { ...place, folder, name, worktree, port, httpsPort, address };
+  const names = nameAppCopy(place);
+  const host = await readTailscaleHost(harness, place.computer);
+  return { ...place, ...names, folder, address: `https://${host}:${names.httpsPort}` };
 }
 
 function nameAppCopy({
   stream,
   appCopyId,
-}: StreamPlace): Pick<AppCopy, 'name' | 'worktree' | 'port'> {
+}: StreamPlace): Pick<AppCopy, 'name' | 'worktree' | 'port' | 'httpsPort'> {
   const worktree = stream + 1;
   const port = 3000 + worktree * 100;
-  return { name: `run-my-day-app-${stream}-${appCopyId}`, worktree, port };
+  const httpsPort = 4043 + worktree * 100;
+  return { name: `run-my-day-app-${stream}-${appCopyId}`, worktree, port, httpsPort };
 }
 
 async function createAppCopy(harness: Harness, copy: AppCopy): Promise<void> {
@@ -134,7 +132,7 @@ async function createAppCopy(harness: Harness, copy: AppCopy): Promise<void> {
     `docker cp ${name}-app:/app/docker/garage/garage.toml - | docker cp - ${name}-storage:/etc`,
 
     `docker start ${name}-database ${name}-storage ${name}-app >/dev/null`,
-    ...(computer === 'macMini' ? [writeSharing(harness, copy)] : []),
+    writeSharing(harness, copy),
   ].join('\n');
   await runOnComputer(harness, computer, { input: writeFilePacking(copy.folder), script });
 }
@@ -151,7 +149,7 @@ function writeAppStart({ port, appCopyId }: AppCopy): string {
 }
 
 function writeAppOptions(copy: AppCopy): string {
-  const { computer, worktree, port, httpsPort, address } = copy;
+  const { worktree, port, httpsPort, address } = copy;
   const settings = {
     WORKTREE: String(worktree),
     PORT: String(APP_PORT),
@@ -159,13 +157,13 @@ function writeAppOptions(copy: AppCopy): string {
     DATABASE_PORT: String(DATABASE_PORT),
     IMAGE_STORAGE_ENDPOINT: `http://storage:${STORAGE_PORT}`,
     BETTER_AUTH_URL: address,
-    ...(computer === 'macMini' ? { TAILSCALE_HOST: new URL(address).hostname } : {}),
+    TAILSCALE_HOST: new URL(address).hostname,
   };
   const settingOptions = Object.entries(settings).flatMap(([name, value]) => [
     '--env',
     `${name}=${value}`,
   ]);
-  const portLabel = computer === 'macMini' ? ['--label', `${HTTPS_PORT_LABEL}=${httpsPort}`] : [];
+  const portLabel = ['--label', `${HTTPS_PORT_LABEL}=${httpsPort}`];
   const publish = ['--publish', `127.0.0.1:${port}:${port}`];
   return quoteWords(['--init', ...portLabel, ...publish, ...settingOptions]);
 }

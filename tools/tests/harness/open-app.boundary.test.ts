@@ -38,7 +38,7 @@ describe('opening the app of a stream', { timeout: TIMEOUT_MILLISECONDS }, () =>
   });
 
   describe('when the stream uses the MacBook Pro', () => {
-    it('gives an address on localhost, and never calls ssh', async () => {
+    it('gives the Tailscale address, and never calls ssh', async () => {
       const harness = await startWithTickets(
         { 38: 'Scan folders', 267: 'Show tasks' },
         { macMini: 0, macBookPro: 4 }
@@ -47,7 +47,8 @@ describe('opening the app of a stream', { timeout: TIMEOUT_MILLISECONDS }, () =>
       const result = await openStreamApp(harness, '2');
 
       const calls = await listContainerCalls(harness);
-      expect(result).toBe('The app of #267 is open at http://localhost:3300');
+      expect(result).toBe('The app of #267 is open at https://mini.example.ts.net:4343');
+      expect(calls).toContain('tailscale serve --bg --https=4343 3300 ');
       expect(calls.filter(call => call.startsWith('ssh'))).toEqual([]);
     });
   });

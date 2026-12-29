@@ -150,6 +150,7 @@ case "$1" in
       [ -d "$state/container/$name" ] || exit 1
       case $3 in
         *Status*) echo "$(cat "$state/container/$name/status") $(cat "$state/container/$name/exit-code" 2>/dev/null || echo 0)" ;;
+        *Running*https-port*) echo "$([ -f "$state/app-fails" ] && echo false || echo true) $(read_label "container/$name" run-my-day.https-port)" ;;
         *Running*) [ -f "$state/app-fails" ] && echo false || echo true ;;
         *) read_label "container/$name" run-my-day.https-port ;;
       esac
