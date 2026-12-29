@@ -1,4 +1,5 @@
 import {
+  type RoutineRunState,
   type RunListActor,
   type RunListEvent,
   toRoutineRunState,
@@ -15,8 +16,23 @@ import type { RunPage } from '../routine-run.domain';
 import { useRefusedRunSteps } from './use-refused-run-steps.hook';
 import { useRunTicker } from './use-run-ticker.hook';
 
+export function useRunListActor(): RunListActor {
+  const actor = useContext(RoutineRunContext);
+
+  if (actor === null) {
+    throw new Error('RoutineRunContext provider is missing');
+  }
+
+  return actor;
+}
+
+export function useCurrentRunState(): RoutineRunState {
+  const actor = useRunListActor();
+  return useRunningRoutineState(actor);
+}
+
 export function useRunPages(): RunPage {
-  const actor = useRoutineRunActorRef();
+  const actor = useRunListActor();
   const state = useRunningRoutineState(actor);
   const send = useCallback((event: RunListEvent) => actor.send(event), [actor]);
   const { waitingRuns } = useRunList(actor);
@@ -38,7 +54,7 @@ export function useRunPage(): RunPage {
 }
 
 export function useRunStart(): (routineId: string) => void {
-  const actor = useRoutineRunActorRef();
+  const actor = useRunListActor();
   const { ids } = useAppClients();
   return useCallback(
     (routineId: string) => actor.send({ type: 'runRequested', routineId, runId: ids.createId() }),
@@ -59,7 +75,7 @@ export function useRunRequest(id: string, { state, send }: RunPage): void {
 }
 
 export function useRunningRoutine(isShown: boolean) {
-  const actor = useRoutineRunActorRef();
+  const actor = useRunListActor();
   const state = useRunningRoutineState(actor);
   const isGoing = state.phase === 'running' || state.phase === 'paused';
   const now = useRunTicker(isShown && isGoing);
@@ -67,13 +83,13 @@ export function useRunningRoutine(isShown: boolean) {
 }
 
 export function useWaitingRuns(): WaitingRun[] {
-  const actor = useRoutineRunActorRef();
+  const actor = useRunListActor();
   const { waitingRuns } = useRunList(actor);
   return waitingRuns;
 }
 
 export function useRunMessage() {
-  const actor = useRoutineRunActorRef();
+  const actor = useRunListActor();
   const { message } = useRunList(actor);
   return { message, onClose: () => actor.send({ type: 'messageClosed' }) };
 }
@@ -86,14 +102,4 @@ function useRunList(actor: RunListActor) {
 function useRunningRoutineState(actor: RunListActor) {
   const snapshot = useSelector(actor, current => current);
   return useMemo(() => toRoutineRunState(snapshot), [snapshot]);
-}
-
-function useRoutineRunActorRef(): RunListActor {
-  const actor = useContext(RoutineRunContext);
-
-  if (actor === null) {
-    throw new Error('RoutineRunContext provider is missing');
-  }
-
-  return actor;
 }

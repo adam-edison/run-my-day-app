@@ -1,6 +1,9 @@
 import { ServerConnectionClient } from './server-connection/api/server-connection.client';
 import { readServerOrigin } from './server-connection/server-origin.config';
 import type { AppClients } from './app.domain';
+import { AnnouncementPlayerClient } from './announcement/api/announcement-player.client';
+import { SpeechLibraryClient } from './announcement/api/speech-library.client';
+import { VoiceClient } from './announcement/api/voice.client';
 import { AppUpdateClient } from './app-update/api/app-update.client';
 import { ContractVersionCheckClient } from './app-update/api/contract-version-check.client';
 import { AuthenticationClient } from './authentication/api/authentication.client';
@@ -84,6 +87,7 @@ export function createAppClients(): AppClients {
   const syncServer = new SyncServerClient({ deviceData, serverApis, clock });
   const deviceLoader = new DeviceLoaderClient(deviceData, syncServer);
   const deviceRun = new DeviceRunClient(deviceLoader, ids);
+  const speechLibrary = new SpeechLibraryClient();
 
   return {
     taskApi: new DeviceTaskClient({ deviceLoader, ids, clock }),
@@ -132,5 +136,8 @@ export function createAppClients(): AppClients {
     passwordStrength: new PasswordStrengthClient(),
     themeChoice: new ThemeChoiceClient(),
     tracksPerPage: new TracksPerPageClient(),
+    voice: new VoiceClient(),
+    speechLibrary,
+    announcementPlayer: new AnnouncementPlayerClient({ speechLibrary, clock }),
   };
 }

@@ -22,6 +22,7 @@ import type { ClockClientInterface } from '../../src/clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../../src/day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../../src/id/id.domain';
 import { createAuthenticationClientsFake } from './authentication/authentication-clients.fake';
+import { createAnnouncementClientsFake } from '../_fakes/announcement/announcement-clients.fake';
 import { AuthorizationPageFake } from '../_fakes/calendar/authorization-page.fake';
 import { CalendarApiFake } from '../_fakes/calendar/calendar-api.fake';
 import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
@@ -93,6 +94,9 @@ interface AppClientFakes {
   passwordStrength?: PasswordStrengthInterface;
   themeChoice?: ThemeChoiceInterface;
   changeStream?: AppClients['changeStream'];
+  voice?: AppClients['voice'];
+  speechLibrary?: AppClients['speechLibrary'];
+  announcementPlayer?: AppClients['announcementPlayer'];
 }
 
 export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
@@ -113,6 +117,7 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
     ...calendarClients,
     connectionEvents: fakes.connectionEvents ?? new ConnectionEventsFake(),
     ...createMusicClientsFake(fakes),
+    ...createAnnouncementClientsFake(fakes),
   };
 }
 

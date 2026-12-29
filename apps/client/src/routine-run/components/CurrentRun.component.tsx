@@ -1,6 +1,7 @@
 import { toRunEndText } from '@run-my-day/core/routine-run';
 import { View } from 'react-native';
 
+import { VoiceRow } from '../../announcement/components/VoiceRow.component';
 import { useScreenHeaderActions } from '../../layout/hooks/use-screen-header-actions.hook';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
@@ -35,6 +36,7 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
   });
   useScreenTools(
     <>
+      <VoiceRow />
       <WaitingRunLine
         waitingRuns={waitingRuns}
         onResume={runId => send({ type: 'runResumed', runId })}
