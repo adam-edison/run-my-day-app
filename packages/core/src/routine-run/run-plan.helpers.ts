@@ -7,6 +7,7 @@ import { toLoopsLeft, toNextLoop, toRoundCount } from '../task/step-loops.helper
 import { toGroupEstimateSeconds } from '../task/task-estimate.helpers';
 import { toCompletionRecord } from '../task/completion-record.helpers';
 import { completeAllSteps, restartRecurringTask } from '../task/task-progress.helpers';
+import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Step, Task, TaskStatus } from '../task/task.domain';
 import type {
   PlayedTask,
@@ -62,9 +63,7 @@ function toSaveOfOneStep({
 }
 
 function toStartedTasks(task: Task): PlayedTask[] {
-  return runnableStatuses.has(task.status)
-    ? [{ task, entryKey: `0:${task.id}`, routines: [] }]
-    : [];
+  return isLockedStatus(task.status) ? [] : [{ task, entryKey: `0:${task.id}`, routines: [] }];
 }
 
 function toLooplessStepSaves({ task }: PlayedTask) {

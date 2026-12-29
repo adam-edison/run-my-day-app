@@ -13,6 +13,51 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('the status of a task that you start by hand', () => {
+  it.each(['inbox', 'ready', 'started'] as const)(
+    'plays the step Buy stamps, and then the rest of the task, when the task has the status %s',
+    async status => {
+      const task = toTaskOf(
+        'Post office',
+        [
+          { title: 'Buy stamps', estimateSeconds: 60 },
+          { title: 'Mail the letter', estimateSeconds: 60 },
+        ],
+        { status }
+      );
+      const { actor, start, readTask } = openRunsByHand(task);
+
+      start(toStepSource(task, 'Buy stamps'));
+      await vi.advanceTimersByTimeAsync(0);
+      const stepRun = toRoutineRunState(actor.getSnapshot());
+      await vi.advanceTimersByTimeAsync(MINUTE);
+      start({ type: 'task', id: task.id });
+      await vi.advanceTimersByTimeAsync(0);
+      const taskRun = toRoutineRunState(actor.getSnapshot());
+      await vi.advanceTimersByTimeAsync(MINUTE);
+
+      expect(stepRun.steps.map(step => step.stepTitle)).toEqual(['Buy stamps']);
+      expect(taskRun.steps.map(step => step.stepTitle)).toEqual(['Mail the letter']);
+      expect(readTask().status).toBe('done');
+      actor.stop();
+    }
+  );
+
+  it.each(['done', 'canceled', 'archived'] as const)(
+    'plays nothing when the task has the status %s',
+    async status => {
+      const task = toTaskOf('Post office', [{ title: 'Buy stamps' }], { status });
+      const { actor, start } = openRunsByHand(task);
+
+      start({ type: 'task', id: task.id });
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(toRoutineRunState(actor.getSnapshot()).steps).toEqual([]);
+      actor.stop();
+    }
+  );
+});
+
 describe('the loops and rounds of a step that you start by hand', () => {
   it('plays loops 2 and 3 of 10 push-ups when 1 of its 3 loops is finished', async () => {
     const task = toTaskOf('Workout', [

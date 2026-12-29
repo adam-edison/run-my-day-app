@@ -22,6 +22,22 @@ afterEach(() => {
 });
 
 describe('running a task by hand', () => {
+  it('starts a new task that you just added on the Tasks page', async () => {
+    const user = userEvent.setup();
+    const server = new DeviceServerFake();
+    await openSignedInApp(await openDeviceDatabase(), server, '/tasks');
+    await user.press(await screen.findByRole('button', { name: 'Add' }));
+    await user.type(await screen.findByLabelText('Task title'), 'Post office', {
+      submitEditing: true,
+    });
+    await user.press(await screen.findByRole('link', { name: 'Post office' }));
+
+    await user.press(await screen.findByRole('button', { name: 'Start' }));
+
+    expect(await screen.findByLabelText('Current step')).toBeOnTheScreen();
+    expect(screen.queryByText('No step in this task plays now.')).not.toBeOnTheScreen();
+  });
+
   it('starts Clean kitchen at Dishes with Counters next, and opens it again from the running bar', async () => {
     const user = userEvent.setup();
     const server = new DeviceServerFake({ tasks: [toKitchenTask()] });
