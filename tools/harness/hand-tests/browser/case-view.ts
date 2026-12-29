@@ -31,10 +31,10 @@ export interface TestView {
   follow: (change: Promise<void>) => void;
 }
 
-export function makeCase(view: TestView, listed: OpenCase): HTMLElement {
+export function makeCase(view: TestView, listed: OpenCase, setup: HTMLElement[]): HTMLElement {
   const { number, testCase, label } = listed;
   const heading = `${number}. ${testCase.title}`;
-  const body = makeBody(view, listed);
+  const body = makeBody(view, listed, setup);
   const { passedAt } = listed.entry;
 
   if (!isPassedBefore(listed.entry) || passedAt === null) {
@@ -56,22 +56,7 @@ export function makeCase(view: TestView, listed: OpenCase): HTMLElement {
   return make('section', { 'aria-label': heading }, head, body);
 }
 
-function makeBody(view: TestView, listed: OpenCase): HTMLElement {
-  const { steps, expected } = listed.testCase;
-  return make(
-    'div',
-    { class: 'casebody' },
-    make('h3', {}, 'Steps'),
-    make('ol', {}, ...steps.map(makeStep)),
-    make('h3', {}, 'Expected'),
-    make('ul', {}, ...expected.map(text => make('li', {}, ...formatText(text)))),
-    makeResults(view, listed),
-    ...makeLastNotes(listed),
-    makeNotes(view, listed)
-  );
-}
-
-function makeStep({ text, code }: TestStep): HTMLElement {
+export function makeStep({ text, code }: TestStep): HTMLElement {
   const step = make('li', {}, ...formatText(text));
 
   if (code !== undefined) {
@@ -80,6 +65,21 @@ function makeStep({ text, code }: TestStep): HTMLElement {
   }
 
   return step;
+}
+
+function makeBody(view: TestView, listed: OpenCase, setup: HTMLElement[]): HTMLElement {
+  const { steps, expected } = listed.testCase;
+  return make(
+    'div',
+    { class: 'casebody' },
+    make('h3', {}, 'Steps'),
+    make('ol', {}, ...setup, ...steps.map(makeStep)),
+    make('h3', {}, 'Expected'),
+    make('ul', {}, ...expected.map(text => make('li', {}, ...formatText(text)))),
+    makeResults(view, listed),
+    ...makeLastNotes(listed),
+    makeNotes(view, listed)
+  );
 }
 
 async function copyCode(button: HTMLButtonElement, code: string): Promise<void> {

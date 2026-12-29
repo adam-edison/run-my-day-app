@@ -2,14 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import { readHandTestText } from '../../harness/hand-tests/hand-test-format.domain';
 
-const START = '## Hand test for #38: Scan folders\n\nPreconditions: Sign in.\n\n';
+const START = '## Hand test for #38: Scan folders\n\nSetup:\n1. Sign in.\n\n';
 
 describe('the hand test format', () => {
-  it('reads preconditions, steps, code to copy, expected results, and assumptions', () => {
+  it('reads the setup, steps, code to copy, expected results, and assumptions', () => {
     const text = [
       '## Hand test for #38: Scan folders',
       '',
-      'Preconditions: Sign in.',
+      'Setup:',
+      '1. Use a small window.',
+      '2. Sign in.',
       '',
       '### 1. Add notes',
       '',
@@ -33,7 +35,7 @@ describe('the hand test format', () => {
     expect(problems).toEqual([]);
     expect(handTest).toEqual({
       title: 'Scan folders',
-      preconditions: 'Sign in.',
+      setup: [{ text: 'Use a small window.' }, { text: 'Sign in.' }],
       cases: [
         {
           title: 'Add notes',
@@ -117,12 +119,51 @@ describe('the hand test format', () => {
     expect(problems).toEqual([]);
   });
 
-  it('refuses a text with no title, preconditions, or test case', () => {
+  it('refuses a setup in a paragraph', () => {
+    const { problems } = readHandTestText(
+      [
+        '## Hand test for #38: Scan folders',
+        'Preconditions: Use a small window. Sign in.',
+        '### 1. Scan a folder',
+        'Steps:',
+        '1. Scan it.',
+        'Expected:',
+        '- Its songs show.',
+      ].join('\n')
+    );
+
+    expect(problems).toEqual([
+      'Write "Preconditions: Use a small window. Sign in." as numbered steps under "Setup:".',
+      'Add a "Setup:" list under the title.',
+    ]);
+  });
+
+  it('refuses a setup step with two actions', () => {
+    const { problems } = readHandTestText(
+      [
+        '## Hand test for #38: Scan folders',
+        'Setup:',
+        '1. Sign in.',
+        '2. Create a playlist and add a song.',
+        '### 1. Play a song',
+        'Steps:',
+        '1. Play it.',
+        'Expected:',
+        '- It plays.',
+      ].join('\n')
+    );
+
+    expect(problems).toEqual([
+      'Setup has a step with two actions: Create a playlist and add a song.',
+    ]);
+  });
+
+  it('refuses a text with no title, setup, or test case', () => {
     const { problems } = readHandTestText('');
 
     expect(problems).toEqual([
       'Start with "## Hand test for #<number>: <title>".',
-      'Add a "Preconditions:" line under the title.',
+      'Add a "Setup:" list under the title.',
       'Add a test case, such as "### 1. <goal>".',
     ]);
   });
