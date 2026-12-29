@@ -30,14 +30,19 @@ export class QuestionView {
   private readonly problem = make('p', { class: 'bad', role: 'status' });
   private readonly choices = make('div', { class: 'choices' });
   private readonly form: HTMLElement;
-  private readonly send = makeButton({ class: 'main' }, ['Send'], () => void this.sendText());
+  private readonly send = makeButton(
+    { class: 'main send', 'aria-keyshortcuts': 'Meta+Enter' },
+    ['Send', make('span', { 'aria-hidden': 'true' }, '⌘ Enter')],
+    () => void this.sendText()
+  );
   private shown = '';
   private question: StreamQuestion | undefined;
   private draftQuestionId: string | undefined;
+  private answeredQuestionId: string | undefined;
 
   constructor(
     private readonly ticketNumber: number,
-    private readonly refresh: () => Promise<void>
+    private readonly followAnswer: () => Promise<void>
   ) {
     const label = `Answer to #${ticketNumber}`;
     const placeholder = 'Answer, or ask for simpler words or designs.';
@@ -48,6 +53,12 @@ export class QuestionView {
       const draft: Draft = { text: this.field.value, questionId: this.draftQuestionId };
       localStorage.setItem(this.key, JSON.stringify(draft));
       this.problem.textContent = '';
+    });
+    this.field.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && event.metaKey) {
+        event.preventDefault();
+        this.send.click();
+      }
     });
     this.form = make('div', { class: 'notes' }, this.field);
     this.element = make(
@@ -61,6 +72,10 @@ export class QuestionView {
     );
   }
 
+  get isOpen(): boolean {
+    return this.question !== undefined;
+  }
+
   get hasText(): boolean {
     return this.field.value.trim() !== '';
   }
@@ -68,7 +83,10 @@ export class QuestionView {
   update(listed: QuestionInList): void {
     const newest = JSON.stringify(listed);
 
-    if (newest === this.shown) {
+    const { question } = listed;
+    const isAnswered = question !== undefined && question.id === this.answeredQuestionId;
+
+    if (newest === this.shown || isAnswered) {
       return;
     }
 
@@ -77,18 +95,18 @@ export class QuestionView {
 
     if (listed.answer !== undefined) {
       this.showAnswer(listed.answer);
-    } else if (listed.question !== undefined && listed.question.id !== this.question?.id) {
-      this.showQuestion(listed.question);
+    } else if (question !== undefined && question.id !== this.question?.id) {
+      this.showQuestion(question);
     }
 
-    this.question = listed.question;
+    this.question = question;
     this.showControls(listed);
   }
 
   pause(): void {
     this.shown = '';
     this.question = undefined;
-    this.send.disabled = true;
+    this.showBox();
     this.problem.textContent = '';
     this.body.replaceChildren(make('p', { class: 'soft', role: 'status' }, NOT_WAITING));
   }
@@ -113,7 +131,7 @@ export class QuestionView {
     this.body.replaceChildren(...makeQuestion(question));
   }
 
-  private showControls({ ticketNumber, chatAddress, question, test }: QuestionInList): void {
+  private showControls({ ticketNumber, chatAddress, test }: QuestionInList): void {
     const chat = {
       class: 'main plain',
       href: chatAddress ?? '',
@@ -130,11 +148,14 @@ export class QuestionView {
       ...(test === undefined ? [] : [make('a', steps, 'Test steps')]),
       ...(chatAddress === undefined ? [] : [make('a', chat, 'Claude chat', makeIcon('open', 16))]),
     ];
-    const isAsked = question !== undefined;
-    this.send.disabled = !isAsked;
-    this.send.hidden = !isAsked && !this.hasText;
-    this.form.hidden = this.send.hidden;
+    this.showBox();
     this.choices.replaceChildren(...links, this.send);
+  }
+
+  private showBox(): void {
+    this.send.disabled = !this.isOpen;
+    this.send.hidden = !this.isOpen && !this.hasText;
+    this.form.hidden = this.send.hidden;
   }
 
   private async sendText(): Promise<void> {
@@ -151,15 +172,17 @@ export class QuestionView {
 
     try {
       await sendAnswer(this.ticketNumber, question.id, text);
+      this.answeredQuestionId = question.id;
       this.shown = '';
       this.question = undefined;
       this.showAnswer({ text, state: 'undelivered' });
+      this.showBox();
     } catch (error) {
       this.problem.textContent = `Not sent. ${(error as Error).message}`;
       this.send.disabled = false;
     }
 
-    await this.refresh();
+    await this.followAnswer();
   }
 
   private readDraft(): void {

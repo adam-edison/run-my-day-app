@@ -1,4 +1,5 @@
 import type { MusicFolderProblem, UnaddedFileReason } from '@run-my-day/core/music-library';
+import type { PlaylistTrack } from '@run-my-day/core/playlist';
 import { integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 export const musicFolders = sqliteTable('music_folders', {
@@ -45,6 +46,13 @@ export const scannedFiles = sqliteTable(
   },
   table => [primaryKey({ columns: [table.folderId, table.path] })]
 );
+
+export const trackFiles = sqliteTable('track_files', {
+  entryId: text('entry_id').primaryKey(),
+  details: text('details', { mode: 'json' }).$type<PlaylistTrack>().notNull(),
+  previousDetails: text('previous_details', { mode: 'json' }).$type<PlaylistTrack>(),
+  earlierDetails: text('earlier_details', { mode: 'json' }).$type<PlaylistTrack[]>().notNull(),
+});
 
 export const unaddedFiles = sqliteTable(
   'unadded_files',

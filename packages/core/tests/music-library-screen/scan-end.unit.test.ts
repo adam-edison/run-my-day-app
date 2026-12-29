@@ -38,6 +38,7 @@ describe('a scan that ends early', () => {
     actor.send({ type: 'stopRequested' });
     const stopped = await waitUntilReady(actor);
     expect(catalog.listPaths()).toEqual(['a.mp3', 'b.mp3']);
+    expect(catalog.matchedPaths).toEqual([['a.mp3', 'b.mp3']]);
     expect(stopped).toMatchObject({ summary: { trackCount: 2 }, progress: null, notice: null });
 
     folderAccess.readPaths = [];
@@ -63,6 +64,7 @@ describe('a scan that ends early', () => {
     folderAccess.setFolder('Music', { 'b.mp3': song, 'c.mp3': song, 'd.mp3': song });
     await scan(actor);
     expect(catalog.listPaths()).toEqual(['b.mp3', 'c.mp3', 'd.mp3']);
+    expect(catalog.matchedPaths.at(-1)).toEqual(['b.mp3', 'c.mp3', 'd.mp3']);
 
     folderAccess.readPaths = [];
     actor.send({ type: 'clearRequested' });
@@ -130,6 +132,7 @@ describe('a scan that ends early', () => {
     const { summary } = await waitUntilReady(actor);
 
     expect(summary.trackCount).toBe(2);
+    expect(catalog.matchedPaths).toEqual([]);
   });
 
   it('says that it failed, and can start again, after 60 seconds without progress', async () => {

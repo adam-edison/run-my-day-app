@@ -1,3 +1,4 @@
+import type { ChangedTrackListInterface } from '@run-my-day/core/changed-tracks-screen';
 import type { TrackCatalogInterface } from '@run-my-day/core/library-screen';
 import type {
   CatalogTrack,
@@ -12,8 +13,11 @@ import type {
   MusicCatalogInterface,
   SavedFile,
 } from '@run-my-day/core/music-library-screen';
+import type { ChangedTrack } from '@run-my-day/core/track-file';
 
-export class MusicCatalogFake implements MusicCatalogInterface, TrackCatalogInterface {
+export class MusicCatalogFake
+  implements MusicCatalogInterface, TrackCatalogInterface, ChangedTrackListInterface
+{
   private summary: MusicLibrarySummary;
   private tracks: CatalogTrack[];
 
@@ -32,6 +36,10 @@ export class MusicCatalogFake implements MusicCatalogInterface, TrackCatalogInte
 
   async listTracks(): Promise<CatalogTrack[]> {
     return this.tracks;
+  }
+
+  async listChangedTracks(): Promise<ChangedTrack[]> {
+    return [];
   }
 
   async addFolder(folder: PickedMusicFolder): Promise<void> {
@@ -62,12 +70,19 @@ export class MusicCatalogFake implements MusicCatalogInterface, TrackCatalogInte
     }
   }
 
-  async saveFolder(result: FolderScanResult): Promise<void> {
-    const problem = result.type === 'read' ? null : result.problem;
-    const folders = this.summary.folders.map(folder =>
-      folder.id === result.folderId ? { ...folder, problem } : folder
+  async finishScan(results: FolderScanResult[]): Promise<void> {
+    const problems = new Map(
+      results.map(result => [result.folderId, result.type === 'read' ? null : result.problem])
     );
+    const folders = this.summary.folders.map(folder => ({
+      ...folder,
+      problem: problems.get(folder.id) ?? null,
+    }));
     this.summary = { ...this.summary, folders };
+  }
+
+  async matchPlaylistTracks(): Promise<void> {
+    return;
   }
 
   async clearTracks(): Promise<void> {

@@ -12,3 +12,15 @@ export async function saveTracks(
     await catalog.saveFile({ scannedFile: { type: 'track', track }, version }, scannedAt);
   }
 }
+
+export async function saveFinishedScan(
+  catalog: MusicCatalogClient,
+  tracks: ScannedTrack[],
+  scannedAt: string
+): Promise<void> {
+  await saveTracks(catalog, tracks, scannedAt);
+  await catalog.finishScan([
+    { type: 'read', folderId: 'music', paths: tracks.map(track => track.path) },
+  ]);
+  await catalog.matchPlaylistTracks();
+}

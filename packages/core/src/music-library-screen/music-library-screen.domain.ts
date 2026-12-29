@@ -34,7 +34,8 @@ export interface MusicCatalogInterface {
   removeFolder(folderId: string): Promise<void>;
   readSavedFiles(folderId: string): Promise<SavedFile[]>;
   saveFile(result: FileScanResult, scannedAt: string): Promise<void>;
-  saveFolder(result: FolderScanResult): Promise<void>;
+  finishScan(results: FolderScanResult[]): Promise<void>;
+  matchPlaylistTracks(): Promise<void>;
   clearTracks(): Promise<void>;
 }
 
@@ -207,8 +208,10 @@ export type ScanOrder =
 export interface ScanControl {
   signal: AbortSignal;
   isStopped(): boolean;
+  isClosed(): boolean;
   stop(): void;
   giveUp(): void;
+  close(): void;
   untilEnd<Result>(work: Promise<Result>): Promise<Result>;
 }
 

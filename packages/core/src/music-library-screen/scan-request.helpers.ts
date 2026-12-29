@@ -6,6 +6,7 @@ import { countFiles, scanFolder, toFolderScans } from './folder-scan.helpers';
 import type {
   FileProgress,
   FolderScanResult,
+  MusicCatalogInterface,
   MusicLibraryClock,
   MusicLibraryPorts,
   MusicLibraryRequestEvent,
@@ -20,21 +21,17 @@ export function createScanRequest(ports: MusicLibraryPorts) {
   return fromCallback<ScanOrder, MusicFolder[]>(({ input, sendBack, receive }) => {
     const control = createScanControl();
     const report = createScanReport(ports.clock, sendBack);
-    let isClosed = false;
     receive(({ type }) =>
       type === 'pause' || type === 'resume' ? report[type]() : control[type]()
     );
     const answer = runScan(ports, input, { control, report });
     void answer.then(event => {
-      if (!isClosed) {
+      if (!control.isClosed()) {
         sendBack(event);
       }
     });
 
-    return () => {
-      isClosed = true;
-      control.giveUp();
-    };
+    return () => control.close();
   });
 }
 
@@ -103,10 +100,18 @@ async function runScan(
     () => control.isStopped()
   );
   control.giveUp();
+  const isMatched = control.isClosed() || (await matchPlaylistTracks(ports.catalog));
   const summary = await ports.catalog.readSummary().catch(() => null);
-  return isDone && summary !== null
+  return isDone && isMatched && summary !== null
     ? { type: 'scanned', summary }
     : { type: 'scanFailed', summary };
+}
+
+function matchPlaylistTracks(catalog: MusicCatalogInterface): Promise<boolean> {
+  return catalog.matchPlaylistTracks().then(
+    () => true,
+    () => false
+  );
 }
 
 async function scanFolders(
@@ -133,7 +138,5 @@ async function scanFolders(
 
   signal.throwIfAborted();
 
-  for (const result of results) {
-    await catalog.saveFolder(result);
-  }
+  await catalog.finishScan(results);
 }

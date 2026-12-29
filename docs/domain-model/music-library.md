@@ -99,7 +99,24 @@ missing metadata is none of artist        -> matches "Slow Kettle"
 
 Run My Day plays only files that are stored on the device. In the browser, the music folders are on the browser's computer. Run My Day ships free music as samples. Run My Day suggests sync and download apps for copying files from cloud storage, such as Google Drive and OneDrive, to each device.
 
-Playlists and play history sync between your devices. Each device matches a playlist track to its own file by tags, length, and file name. A file that matches all of them is an exact match. Otherwise, the device plays the closest file and marks the track as an inexact match. An inexact match keeps its playlist places and its play history. The library has an Inexact matches section that lists every inexact match on the device, with the playlists that include each track. Each playlist also marks its inexact matches. A track stays in the section and keeps its mark until you pick the right file or accept the match. A device skips the track only when its catalog has no file close enough to match.
+Playlists and play history sync between your devices. Each device matches a playlist track to its own file by title, artist, album, length, and file name without the folder. A file that is the same in all five is the match. Otherwise, the device plays the closest file. Each of the five counts the same, and the file with the smallest total difference is the closest. A track keeps its playlist places and its play history, whichever file plays. A device skips the track only when its catalog is empty.
+
+After each scan, also one that ends early, the device finds the closest file for each track of every playlist, and saves the five values of that file. When the app closes during a scan, the next scan does this. Clearing the library leaves these values as they are. The next search for the track uses the saved values. The device also remembers the earlier files of the track. When its files from before are in the catalog, the device plays the one that is closest to the playlist track, so a track goes back to its original file when that file returns. All of this stays on that device, so the playlist and the other devices do not change. This works the same after a file is renamed, gets new tags, or is deleted. A track that you remove from a playlist and add again starts without saved values.
+
+The Music library settings list each playlist track that the last scan changed, with its playlists, and the old and the new value of each difference. You can only read this list. A scan that changes nothing empties it.
+
+```text
+"Kitchen" has Open Road, 3:31, from the file "open-road.mp3".
+
+you rename the file to "02 - Open Road.mp3" and scan
+-> the device plays the renamed file
+-> the list shows Open Road, file name "open-road.mp3" -> "02 - Open Road.mp3"
+you scan again                             -> the list is empty
+you delete the file and scan, and the closest file is Open Road (Live), 4:50
+-> the device plays Open Road (Live), and the list shows each difference
+-> "Kitchen" still shows Open Road, 3:31
+you put the file back and scan             -> the device plays "02 - Open Road.mp3" again, and the list shows it
+```
 
 A playlist has a name. A name must contain text, and the app trims it the same way as a task title. Two playlists can have the same name.
 
@@ -140,8 +157,8 @@ Playlist "Workout" includes "Eye of the Tiger" by Survivor
 -> the phone plays the MP3, the laptop plays the FLAC
 
 You rename the phone file to "Music/Gym/01 - Eye of the Tiger.mp3". The tags are unchanged.
--> after the next scan, the phone plays it as an inexact match, with its 12 plays kept
--> "Workout" marks the track, and the library's Inexact matches section lists it, until you accept the match
+-> after the next scan, the phone plays it, with its 12 plays kept
+-> the phone lists the track with its old and its new file name; "Workout" does not change
 
 Dynamic playlist "Fresh rock": genre is Rock AND not played yet, sorted by date added, limit 60 min
 ```

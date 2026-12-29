@@ -30,7 +30,7 @@ describe('a music catalog from an older version of the app', () => {
     const olderTracks = await catalog.listTracks();
     const scanned = { ...toScannedTrack('music', 'a.mp3'), genres: ['Rock', 'Pop'] };
     await saveTracks(catalog, [scanned], '2026-12-21T09:00:00.000Z');
-    await catalog.saveFolder({ type: 'read', folderId: 'music', paths: ['a.mp3'] });
+    await catalog.finishScan([{ type: 'read', folderId: 'music', paths: ['a.mp3'] }]);
     const scannedTracks = await catalog.listTracks();
 
     expect(olderTracks.map(({ genres }) => genres)).toEqual([['Rock, Pop'], []]);
@@ -60,7 +60,7 @@ describe('a music catalog from an older version of the app', () => {
       trackNumber: 3,
     };
     await saveTracks(catalog, [scanned], '2026-12-21T09:00:00.000Z');
-    await catalog.saveFolder({ type: 'read', folderId: 'music', paths: ['a.mp3'] });
+    await catalog.finishScan([{ type: 'read', folderId: 'music', paths: ['a.mp3'] }]);
 
     expect(olderTracks).toMatchObject([
       { album: 'Winter Mix', albumArtist: null, discNumber: null, trackNumber: null },
@@ -71,7 +71,7 @@ describe('a music catalog from an older version of the app', () => {
   });
 
   it('keeps the track of an older catalog, and knows no size or change date of its file', async () => {
-    const migrationCountBeforeScannedFiles = 12;
+    const migrationCountBeforeScannedFiles = 13;
     const database = createDeviceDatabase();
     await migrateDeviceDatabase(database, migrationCountBeforeScannedFiles);
     database.run(

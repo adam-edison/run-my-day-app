@@ -18,11 +18,13 @@ describe('music catalog on SQLite', () => {
 
     const newTracks = [{ ...kept, title: 'New title' }, toScannedTrack('music', 'new.mp3')];
     await saveTracks(catalog, newTracks, '2026-12-21T09:00:00.000Z');
-    await catalog.saveFolder({
-      type: 'read',
-      folderId: 'music',
-      paths: ['kept.mp3', 'new.mp3'],
-    });
+    await catalog.finishScan([
+      {
+        type: 'read',
+        folderId: 'music',
+        paths: ['kept.mp3', 'new.mp3'],
+      },
+    ]);
 
     const rows = database.select().from(catalogTracks).orderBy(catalogTracks.path).all();
     expect(rows.map(({ path, title, addedAt }) => [path, title, addedAt])).toEqual([
@@ -47,7 +49,7 @@ describe('music catalog on SQLite', () => {
     const listedTracks = await catalog.listTracks();
     const { trackCount, unaddedFiles } = await catalog.readSummary();
     const keptPaths = ['1000.mp3', 'live 1000.mp3'];
-    await catalog.saveFolder({ type: 'read', folderId: 'music', paths: keptPaths });
+    await catalog.finishScan([{ type: 'read', folderId: 'music', paths: keptPaths }]);
     const kept = await catalog.readSummary();
 
     expect(listedTracks.map(track => track.path)).toEqual(paths);
@@ -64,9 +66,9 @@ describe('music catalog on SQLite', () => {
     await catalog.addFolder({ id: 'card', name: 'Card' });
     await saveTracks(catalog, tracks, '2026-12-01T08:00:00.000Z');
 
-    await catalog.saveFolder({ type: 'notOpened', folderId: 'card', problem: 'notFound' });
+    await catalog.finishScan([{ type: 'notOpened', folderId: 'card', problem: 'notFound' }]);
     const missing = await catalog.readSummary();
-    await catalog.saveFolder(readResult);
+    await catalog.finishScan([readResult]);
     const found = await catalog.readSummary();
 
     expect([missing.folders[0]?.problem, missing.trackCount]).toEqual(['notFound', 1]);

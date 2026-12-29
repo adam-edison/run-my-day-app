@@ -22,6 +22,7 @@ import type {
 } from '../../../src/music-library-screen/music-library-screen.domain';
 
 export class MemoryMusicCatalog implements MusicCatalogInterface {
+  matchedPaths: string[][] = [];
   folders: MusicFolder[];
   tracks: CatalogTrack[] = [];
   unaddedFiles: UnaddedFile[] = [];
@@ -69,7 +70,21 @@ export class MemoryMusicCatalog implements MusicCatalogInterface {
     }
   }
 
-  async saveFolder(result: FolderScanResult): Promise<void> {
+  async finishScan(results: FolderScanResult[]): Promise<void> {
+    results.forEach(result => this.saveFolder(result));
+  }
+
+  async matchPlaylistTracks(): Promise<void> {
+    this.matchedPaths.push(this.listPaths());
+  }
+
+  async clearTracks(): Promise<void> {
+    this.tracks = [];
+    this.unaddedFiles = [];
+    this.savedFiles = [];
+  }
+
+  private saveFolder(result: FolderScanResult): void {
     const problem = result.type === 'read' ? null : result.problem;
     this.folders = this.folders.map(folder =>
       folder.id === result.folderId ? { ...folder, problem } : folder
@@ -78,12 +93,6 @@ export class MemoryMusicCatalog implements MusicCatalogInterface {
     if (result.type === 'read') {
       this.removeFiles(result.folderId, path => !result.paths.includes(path));
     }
-  }
-
-  async clearTracks(): Promise<void> {
-    this.tracks = [];
-    this.unaddedFiles = [];
-    this.savedFiles = [];
   }
 
   private removeFiles(folderId: string, isRemoved: (path: string) => boolean): void {

@@ -8,15 +8,21 @@ export function createScanControl(): ScanControl {
   });
   end.catch(() => undefined);
   let isStopped = false;
+  let isClosed = false;
 
   return {
     signal,
     isStopped: () => isStopped,
+    isClosed: () => isClosed,
     stop() {
       isStopped = true;
       controller.abort();
     },
     giveUp: () => controller.abort(),
+    close() {
+      isClosed = true;
+      controller.abort();
+    },
     async untilEnd(work) {
       const result = await Promise.race([work, end]);
       signal.throwIfAborted();

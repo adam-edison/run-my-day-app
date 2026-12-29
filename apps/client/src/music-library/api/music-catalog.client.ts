@@ -1,3 +1,4 @@
+import type { ChangedTrackListInterface } from '@run-my-day/core/changed-tracks-screen';
 import type { TrackCatalogInterface } from '@run-my-day/core/library-screen';
 import type {
   CatalogTrack,
@@ -10,9 +11,11 @@ import type {
   MusicCatalogInterface,
   SavedFile,
 } from '@run-my-day/core/music-library-screen';
+import { type ChangedTrack, toChangedTracks } from '@run-my-day/core/track-file';
 import { asc, count, eq, max } from 'drizzle-orm';
 
-import type { DeviceDataInterface } from '../../device-data/device-data.domain';
+import type { DeviceDataInterface, DeviceTransaction } from '../../device-data/device-data.domain';
+import { readPlaylistRows } from '../../device-data/device-store-rows.helpers';
 import type { MusicCatalogClientInput } from '../music-library.domain';
 import { catalogTracks, musicFolders, scannedFiles, unaddedFiles } from '../music-library.schema';
 import {
@@ -23,8 +26,11 @@ import {
   saveScannedFile,
 } from '../saved-files';
 import { readInPages, ROWS_PER_READ } from '../table-pages';
+import { readTrackFiles, readTracks, updateTrackFiles } from '../track-files';
 
-export class MusicCatalogClient implements MusicCatalogInterface, TrackCatalogInterface {
+export class MusicCatalogClient
+  implements MusicCatalogInterface, TrackCatalogInterface, ChangedTrackListInterface
+{
   private readonly deviceData: DeviceDataInterface;
 
   constructor({ deviceData }: MusicCatalogClientInput) {
@@ -62,16 +68,14 @@ export class MusicCatalogClient implements MusicCatalogInterface, TrackCatalogIn
 
   async listTracks(): Promise<CatalogTrack[]> {
     const { database } = await this.deviceData.whenOpen();
-    const byFile = [asc(catalogTracks.folderId), asc(catalogTracks.path)];
-    return readInPages(offset =>
-      database
-        .select()
-        .from(catalogTracks)
-        .orderBy(...byFile)
-        .limit(ROWS_PER_READ)
-        .offset(offset)
-        .all()
-    );
+    return readTracks(database);
+  }
+
+  async listChangedTracks(): Promise<ChangedTrack[]> {
+    const { database } = await this.deviceData.whenOpen();
+    const playlists = readPlaylistRows(database).map(row => row.playlist);
+    const files = readTrackFiles(database);
+    return toChangedTracks(playlists, files);
   }
 
   async addFolder(folder: PickedMusicFolder): Promise<void> {
@@ -122,22 +126,31 @@ export class MusicCatalogClient implements MusicCatalogInterface, TrackCatalogIn
     });
   }
 
-  async saveFolder(result: FolderScanResult): Promise<void> {
+  async finishScan(results: FolderScanResult[]): Promise<void> {
     const { database } = await this.deviceData.whenOpen();
-    const { folderId } = result;
-    const problem = result.type === 'read' ? null : result.problem;
-    const isFolder = eq(musicFolders.id, folderId);
-    database.transaction(transaction => {
-      transaction.update(musicFolders).set({ problem }).where(isFolder).run();
+    database.transaction(transaction =>
+      results.forEach(result => saveFolderResult(transaction, result))
+    );
+  }
 
-      if (result.type === 'read') {
-        removeOtherFiles(transaction, folderId, new Set(result.paths));
-      }
-    });
+  async matchPlaylistTracks(): Promise<void> {
+    const { database } = await this.deviceData.whenOpen();
+    await updateTrackFiles(database);
   }
 
   async clearTracks(): Promise<void> {
     const { database } = await this.deviceData.whenOpen();
     database.transaction(removeAllFiles);
+  }
+}
+
+function saveFolderResult(transaction: DeviceTransaction, result: FolderScanResult): void {
+  const { folderId } = result;
+  const problem = result.type === 'read' ? null : result.problem;
+  const isFolder = eq(musicFolders.id, folderId);
+  transaction.update(musicFolders).set({ problem }).where(isFolder).run();
+
+  if (result.type === 'read') {
+    removeOtherFiles(transaction, folderId, new Set(result.paths));
   }
 }

@@ -89,8 +89,15 @@
     {
       "idx": 12,
       "version": "6",
-      "when": 1798471237740,
-      "tag": "0012_scanned_files",
+      "when": 1798475444223,
+      "tag": "0012_track_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1798528882649,
+      "tag": "0013_scanned_files",
       "breakpoints": true
     }
   ]

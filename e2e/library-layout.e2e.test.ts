@@ -1,5 +1,10 @@
 import { createAccount } from './_fixtures/account';
 import { isTextWholeOnOneLine } from './_fixtures/boxes';
+import { checkBraveScreens } from './_fixtures/brave-layout';
+import {
+  checkManyChangedTracksScreen,
+  checkOneChangedTrackScreen,
+} from './_fixtures/changed-tracks-layout';
 import { keptRunControls } from './_fixtures/kept-run';
 import {
   chooseInMenu,
@@ -68,6 +73,7 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
   await checkLibraryListScreens(page);
   await checkSortedRowsScreen(page);
   await checkEmptyPlaylistScreens(page);
+  await checkOneChangedTrackScreen(page);
   await checkFullPlaylistScreens(page);
 
   await checkScreen(page, 'the menu of the Library', async () => {
@@ -136,6 +142,7 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
 
   await checkScanScreens(page);
+  await checkManyChangedTracksScreen(page);
   await checkClearLibraryScreens(page);
 
   await checkScreen(page, 'the end of the last page of 1,102 tracks', async () => {
@@ -185,9 +192,11 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
   await checkScreen(page, '20 folders, both marks, and the message about the limit', async () => {
     await deleteMusicEntry(page, `1 ${longName}`);
     await refuseMusicFolder(page, `2 ${longName}`);
+    await deleteMusicEntry(page, 'Music/go.flac');
     await scan.click();
     await expect(page.getByText('Not found')).toBeAttached({ timeout: 30_000 });
     await expect(page.getByText('No access')).toBeAttached();
+    await expect(page.getByRole('link', { name: '1 playlist track changed' })).toBeAttached();
     await pickMusicFolder(page, null);
     await expect(page.getByRole('alert')).toHaveText('You can add up to 20 music folders.');
   });
@@ -199,15 +208,5 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     ).toHaveCount(17);
   });
 
-  await checkScreen(page, 'the notice for Brave', async () => {
-    await useMusicFolders(page, 'brave');
-    await page.goto('/settings/music-library');
-    await expect(page.getByRole('link', { name: 'Show me how' })).toBeVisible();
-  });
-
-  await checkScreen(page, 'the instructions for Brave', async () => {
-    await page.goto('/brave-music-folders');
-    await expect(page.getByRole('heading', { name: 'Music folders in Brave' })).toBeVisible();
-    await expect(page.getByRole('listitem')).toHaveCount(4);
-  });
+  await checkBraveScreens(page);
 });
