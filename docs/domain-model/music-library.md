@@ -134,7 +134,7 @@ shuffle, press play             -> each of the 4 tracks once, in a random order
 shuffle, press First Coffee     -> First Coffee, then each of the other 3 tracks once
 ```
 
-The music skips a track with no file on the device, and a file that cannot be opened. When no track can play, nothing plays, and a message says why.
+The music skips a track with no file on the device, and a file that cannot be opened. When no track can play, nothing plays, and a message says why. When the app cannot open the library, the music that already plays goes on to its next tracks, and an error message says so.
 
 ```text
 "Kitchen": Sunday Socks, Second Cup, First Coffee. This device has no file for Second Cup.

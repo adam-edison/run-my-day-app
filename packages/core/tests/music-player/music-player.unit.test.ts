@@ -188,11 +188,12 @@ describe('the music player', () => {
     expect(readMusic(actor)).toMatchObject({ title: 'Slow Kettle', isPlaying: true });
   });
 
-  it('keeps the current music and shows a message when the library cannot be read', async () => {
-    const { actor } = await startMusicPlayer({
+  it('goes on to the next track and shows a message when the library cannot be read', async () => {
+    const { actor, report } = await startMusicPlayer({
       listTracks: () => Promise.reject(new Error('The library is locked.')),
     });
-    actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
+    const tracks = toCatalogOf('Green Hour', 'Slow Kettle');
+    actor.send({ type: 'tracksRequested', tracks, index: 0 });
     const places = toPlaces('Second Cup');
     const kitchen = { id: 'kitchen', order: 'inOrder' as const, places, startKey: null };
 
@@ -200,6 +201,8 @@ describe('the music player', () => {
 
     await vi.waitFor(() => expect(readMusic(actor).message).toBe('catalogUnread'));
     expect(readMusic(actor)).toMatchObject({ title: 'Green Hour', isPlaying: true });
+    report({ type: 'soundEnded' });
+    expect(readMusic(actor)).toMatchObject({ title: 'Slow Kettle', isPlaying: true });
   });
 
   it('skips a file that cannot be opened, and says so when no track can play', async () => {
