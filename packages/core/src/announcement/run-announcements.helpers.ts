@@ -1,5 +1,6 @@
 import { listRoutines, listRoutinesOfTask } from '../routine-run/inner-run.helpers';
-import type { RoutineRunPhase, RunRoutine, RunStep } from '../routine-run/routine-run.domain';
+import type { RoutineRunPhase } from '../routine-run/routine-run.domain';
+import type { RunRoutine, RunStep } from '../routine-run/saved-run.domain';
 import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import type {
   AnnouncedRun,

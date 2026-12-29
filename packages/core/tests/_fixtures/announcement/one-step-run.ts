@@ -58,7 +58,12 @@ export function followAt(
   runs: { runId: string; state: AnnouncedRun }[],
   now: number
 ) {
-  return followRuns(queues, { runs, background: [] }, { openedAt: 0, now, sounds });
+  const listed = runs.map(run => ({ ...run, isRestored: false }));
+  return followRuns(
+    queues,
+    { runs: listed, background: [], isElsewhere: false },
+    { openedAt: 0, now, sounds }
+  );
 }
 
 export function toLines(queues: RunQueues): string[] {

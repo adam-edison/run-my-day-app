@@ -1,9 +1,13 @@
-import type { InnerRunRecord, RoutineRunFields } from './run-record.domain';
+import { z } from 'zod';
 
-export interface InnerRun {
-  run: RoutineRunFields;
-  earlierStepRunCount: number;
-}
+import { type InnerRunRecord, routineRunFieldsSchema } from './run-record.domain';
+
+export const innerRunSchema = z.strictObject({
+  run: routineRunFieldsSchema,
+  earlierStepRunCount: z.int().nonnegative(),
+});
+
+export type InnerRun = z.infer<typeof innerRunSchema>;
 
 export interface CompletedInnerRun {
   runId: string;

@@ -1,3 +1,5 @@
+import type { RunListSnapshot } from '../routine-run/run-list.domain';
+import { listRunStates } from '../routine-run/run-list-state.helpers';
 import type {
   AnnouncementMoment,
   AnnouncementPlay,
@@ -10,11 +12,20 @@ import type {
 import { followRun, openAnnouncementQueue } from './announcement-queue.helpers';
 import { listPausedRun, followBackgroundTask } from './background-queue.helpers';
 
+export function toFollowedRuns(snapshot: RunListSnapshot): FollowedRuns {
+  const { background, elsewhere } = snapshot.context;
+  return { runs: listRunStates(snapshot), background, isElsewhere: elsewhere !== null };
+}
+
 export function followRuns(
   queues: RunQueues,
-  { runs, background }: FollowedRuns,
+  { runs, background, isElsewhere }: FollowedRuns,
   { openedAt, now, sounds }: AnnouncementMoment & { openedAt: number }
 ): RunQueues {
+  if (isElsewhere) {
+    return new Map();
+  }
+
   const listed = [
     ...runs.map(run => ({ id: run.runId, run })),
     ...background.map(task => ({ id: task.id, task })),
@@ -28,7 +39,8 @@ export function followRuns(
   const followed = new Map(leftEntries);
 
   for (const { id, ...source } of listed) {
-    const queue = queues.get(id) ?? openAnnouncementQueue(openedAt);
+    const isRestored = 'run' in source && source.run.isRestored;
+    const queue = queues.get(id) ?? openAnnouncementQueue(isRestored ? now : openedAt);
     const othersEndAt = toOthersEnd({ id, queues, followed }, now);
     const moment = { now, sounds, freeAt: Math.max(now, othersEndAt) };
     const next =

@@ -117,8 +117,15 @@
     {
       "idx": 16,
       "version": "6",
-      "when": 1798572661493,
-      "tag": "0016_task_speech_texts",
+      "when": 1798570802918,
+      "tag": "0016_running_device",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798574573059,
+      "tag": "0017_task_speech_texts",
       "breakpoints": true
     }
   ]

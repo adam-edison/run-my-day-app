@@ -1,5 +1,5 @@
 import { toSentPlace, toStepsWithoutTask } from '../routine-run/background-task.helpers';
-import type { RunStep } from '../routine-run/routine-run.domain';
+import type { RunStep } from '../routine-run/saved-run.domain';
 import { toPauseEndsAt } from '../routine-run/run-pause.helpers';
 import type { AnnouncedRun, PlayOrder, StepMoment } from './announcement.domain';
 

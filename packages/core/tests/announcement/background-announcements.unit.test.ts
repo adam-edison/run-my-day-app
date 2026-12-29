@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { isSoundAhead } from '../../src/announcement/announcement';
-import { listRunStates } from '../../src/routine-run/routine-run';
+import { isSoundAhead, toFollowedRuns } from '../../src/announcement/announcement';
 import { BackgroundListener } from '../_fixtures/announcement/background-listener';
 import { toRoutine } from '../_fixtures/routine-editor/ready-routine-editor';
 import {
@@ -100,7 +99,7 @@ describe('what a run says about tasks in the background', () => {
 
     await playUntil('09:31');
     const whileWaiting = listener.readHeard();
-    const isAwake = isSoundAhead({ runs: listRunStates(actor.getSnapshot()), background: [] });
+    const isAwake = isSoundAhead({ ...toFollowedRuns(actor.getSnapshot()), background: [] });
     await playUntil('09:56');
 
     expect(whileWaiting).toEqual([

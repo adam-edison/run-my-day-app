@@ -128,6 +128,17 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
     return rows.map(this.toEvent);
   }
 
+  async findSavedEventIds(ids: string[], userId: string): Promise<string[]> {
+    const matchesIds = inArray(activityLog.id, ids);
+    const ownedByUser = eq(activityLog.userId, userId);
+    const isOwnEvent = and(matchesIds, ownedByUser);
+    const rows = await this.transaction
+      .select({ id: activityLog.id })
+      .from(activityLog)
+      .where(isOwnEvent);
+    return rows.map(({ id }) => id);
+  }
+
   private toRow(event: NewActivityEvent, userId: string): typeof activityLog.$inferInsert {
     const { occurredAt, ...checkedEvent } = newActivityEventSchema.parse(event);
     return { ...checkedEvent, occurredAt: new Date(occurredAt), userId };

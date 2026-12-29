@@ -6,6 +6,7 @@ import { ScreenSlotsContext } from '../../layout/screen-slots.context';
 import { MusicBar } from '../../music-player/components/MusicBar.component';
 import { MusicMessage } from '../../music-player/components/MusicMessage.component';
 import { RunBar } from '../../routine-run/components/RunBar.component';
+import { RunElsewhereBars } from '../../routine-run/components/RunElsewhereBars.component';
 import { RunMessage } from '../../routine-run/components/RunMessage.component';
 import { pageColumn } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -54,6 +55,7 @@ export function ScreenLayout({
         <MusicMessage />
         <MusicBar />
         <RunBar isShown={!hidesRunBar} />
+        <RunElsewhereBars />
         {tools !== null && (
           <View style={styles.tools}>
             <View style={columnStyle}>{tools}</View>

@@ -3,8 +3,9 @@ import {
   isSoundAhead,
   listPlannedSounds,
   type RunQueues,
+  toFollowedRuns,
 } from '@run-my-day/core/announcement';
-import { listRunStates, type RunListActor } from '@run-my-day/core/routine-run';
+import type { RunListActor } from '@run-my-day/core/routine-run';
 import type { SpeechPreparationActor } from '@run-my-day/core/speech-preparation';
 import { useEffect } from 'react';
 
@@ -35,17 +36,13 @@ function createRunFollower(
   speech: SpeechPreparationActor
 ): () => void {
   const { defaultSoundMilliseconds } = announcementPlayer;
-  let openedAt = clock.now().getTime();
-  let wasClosed = runList.getSnapshot().matches('closed');
+  const openedAt = clock.now().getTime();
   let queues: RunQueues = new Map();
 
   return () => {
     const now = clock.now().getTime();
     const snapshot = runList.getSnapshot();
-    const isClosed = snapshot.matches('closed');
-    openedAt = wasClosed && !isClosed ? now : openedAt;
-    wasClosed = isClosed;
-    const followed = { runs: listRunStates(snapshot), background: snapshot.context.background };
+    const followed = toFollowedRuns(snapshot);
     const { lengths: speechMilliseconds } = speech.getSnapshot().context;
     const sounds = { speechMilliseconds, defaultSoundMilliseconds };
     queues = followRuns(queues, followed, { openedAt, now, sounds });

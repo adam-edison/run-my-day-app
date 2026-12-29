@@ -3,8 +3,9 @@ import {
   listPlannedSounds,
   type PlannedSound,
   type RunQueues,
+  toFollowedRuns,
 } from '../../../src/announcement/announcement';
-import { listRunStates, type RunListActor } from '../../../src/routine-run/routine-run';
+import type { RunListActor } from '../../../src/routine-run/routine-run';
 
 const sounds = { speechMilliseconds: new Map<string, number>(), defaultSoundMilliseconds: 1000 };
 
@@ -34,13 +35,8 @@ export class BackgroundListener {
     const now = Date.now();
     this.hear(sound => sound.startsAt < now);
     const snapshot = this.actor.getSnapshot();
-    const runs = listRunStates(snapshot);
-    const { background } = snapshot.context;
-    this.queues = followRuns(
-      this.queues,
-      { runs, background },
-      { openedAt: this.openedAt, now, sounds }
-    );
+    const followed = toFollowedRuns(snapshot);
+    this.queues = followRuns(this.queues, followed, { openedAt: this.openedAt, now, sounds });
     this.planned = listPlannedSounds(this.queues);
   }
 

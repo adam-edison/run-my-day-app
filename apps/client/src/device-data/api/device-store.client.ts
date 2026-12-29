@@ -188,7 +188,9 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement {
     return this.database.transaction(transaction => {
       const entries = readStoredEntries(transaction);
-      const queuedEntries = toSendableEntries(entries);
+      const queuedEntries = toSendableEntries(entries).filter(
+        ({ change }) => change.type !== 'saveRunningDevice'
+      );
 
       if (queuedEntries.length > 0) {
         return 'keptForQueuedChanges';

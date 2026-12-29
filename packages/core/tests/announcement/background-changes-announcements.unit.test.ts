@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { isSoundAhead } from '../../src/announcement/announcement';
-import { listRunStates } from '../../src/routine-run/routine-run';
+import { isSoundAhead, toFollowedRuns } from '../../src/announcement/announcement';
 import { BackgroundListener } from '../_fixtures/announcement/background-listener';
 import {
   openRunAt,
@@ -95,10 +94,7 @@ describe('what a run says when a background step meets loops, a pause, or a stop
     actor.send({ type: 'stopConfirmed' });
     await playUntil('09:11');
     const snapshot = actor.getSnapshot();
-    const isAwake = isSoundAhead({
-      runs: listRunStates(snapshot),
-      background: snapshot.context.background,
-    });
+    const isAwake = isSoundAhead(toFollowedRuns(snapshot));
 
     await playUntil('09:56');
 
