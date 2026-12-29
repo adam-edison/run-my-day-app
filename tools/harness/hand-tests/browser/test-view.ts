@@ -1,13 +1,9 @@
-import { isStarted, type AppState } from '../hand-test.domain';
-import { makeCase, type TestView } from './case-view';
-import { formatText, make, makeButton, makeIcon, makeProblem, writeTestTitle } from './elements';
+import { isPassedBefore, isStarted, type AppState } from '../hand-test.domain';
+import { makeCase, makeStep, type TestView } from './case-view';
+import { make, makeButton, makeIcon, makeProblem, writeTestTitle } from './elements';
 import { loadJson, saveUnsavedEntries, submitResults, type OpenTest } from './entries';
 import { describeAge, describeTime } from './times';
 
-const NEW_TAB = [
-  'Use a new browser tab.',
-  'An old tab can keep a setting from another test, such as Offline.',
-].join(' ');
 const APP_LINES: Record<Exclude<AppState, 'ready'>, string> = {
   starting: 'The app is starting.',
   updating: 'The app is getting the newest changes from main.',
@@ -17,7 +13,7 @@ const APP_LINES: Record<Exclude<AppState, 'ready'>, string> = {
 
 export class OpenTestView implements TestView {
   private readonly count = make('span', { role: 'status' });
-  private readonly appArea = make('div');
+  private readonly appArea = make('div', { class: 'app' });
   private readonly submit = makeButton({ class: 'main' }, ['Submit results'], () => {
     this.sendResults();
   });
@@ -26,10 +22,12 @@ export class OpenTestView implements TestView {
     main: HTMLElement,
     readonly test: OpenTest
   ) {
+    const setup = makeSetup(test, this.appArea);
+    const firstToTest = test.cases.find(({ entry }) => !isPassedBefore(entry)) ?? test.cases[0];
     main.replaceChildren(
       makeHeader(test),
-      makeStart(test, this.appArea),
-      ...test.cases.map(listed => makeCase(this, listed)),
+      makeRevised(test),
+      ...test.cases.map(listed => makeCase(this, listed, listed === firstToTest ? setup : [])),
       make('footer', { class: 'foot' }, this.count, this.submit)
     );
     showApp(this.appArea, test);
@@ -96,17 +94,14 @@ function makeHeader(test: OpenTest | undefined): HTMLElement {
   return make('header', { class: 'top' }, back, make('div', {}, crumb, title));
 }
 
-function makeStart(
-  { revisedAt, needsApp, preconditions }: OpenTest,
-  appArea: HTMLElement
-): HTMLElement {
+function makeRevised({ revisedAt }: OpenTest): HTMLElement {
   const revised = `Steps revised ${describeTime(revisedAt)} (${describeAge(revisedAt)})`;
-  const lines = [
-    make('p', { class: 'soft' }, revised),
-    ...(needsApp ? [make('p', {}, NEW_TAB)] : []),
-    ...preconditions.split('\n').map(line => make('p', {}, ...formatText(line))),
-  ];
-  return make('div', { class: 'before' }, ...lines, ...(needsApp ? [appArea] : []));
+  return make('p', { class: 'revised' }, revised);
+}
+
+function makeSetup({ needsApp, setup }: OpenTest, appArea: HTMLElement): HTMLElement[] {
+  const openApp = make('li', {}, 'Open the app in a new browser tab.', appArea);
+  return [...(needsApp ? [openApp] : []), ...setup.map(makeStep)];
 }
 
 function showApp(appArea: HTMLElement, { ticketNumber, app, isWaiting }: OpenTest): void {
