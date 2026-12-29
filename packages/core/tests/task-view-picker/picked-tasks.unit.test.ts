@@ -45,7 +45,7 @@ describe('tasks picked by a view and a search', () => {
     const tasks = [
       toViewTask({ title: 'Reply to boss', status: 'started' }),
       toViewTask({ title: 'Reply to Sam', status: 'ready' }),
-      toViewTask({ title: 'Call the dentist', status: 'inbox' }),
+      toViewTask({ title: 'Call the dentist', status: 'ready' }),
     ];
     const startedView = {
       id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',

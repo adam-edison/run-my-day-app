@@ -12,10 +12,10 @@ afterEach(() => {
 });
 
 describe('what a run plays', () => {
-  it('passes over an Inbox task and a task due in two days, and moves the due date of an overdue weekly task past today', async () => {
+  it('passes over a Canceled task and a task due in two days, and moves the due date of an overdue weekly task past today', async () => {
     jest.useFakeTimers({ now: new Date('2026-12-18T12:00:00.000Z') });
     const user = userEvent.setup();
-    const vitamins = { ...toRunTask('Vitamins'), status: 'inbox' as const };
+    const vitamins = { ...toRunTask('Vitamins'), status: 'canceled' as const };
     const stretch = {
       ...toRunTask('Stretch'),
       due: { date: '2026-12-20', time: null, isOptional: false },

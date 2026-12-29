@@ -1,5 +1,5 @@
 {
-  "id": "32d230f7-81ac-420d-ba3b-1d81e3fec6e0",
+  "id": "880af7fd-7586-4547-af4c-7020d6f27d7a",
   "prevId": "c58d550c-d3a7-4d10-b3a0-d5ca47876dc6",
   "version": "7",
   "dialect": "postgresql",
@@ -2334,103 +2334,6 @@
       },
       "isRLSEnabled": true
     },
-    "public.running_device": {
-      "name": "running_device",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "device_id": {
-          "name": "device_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "taken_at": {
-          "name": "taken_at",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "saved_at": {
-          "name": "saved_at",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "runs": {
-          "name": "runs",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "running_device_user_id_user_id_fk": {
-          "name": "running_device_user_id_user_id_fk",
-          "tableFrom": "running_device",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "running_device_user_id_unique": {
-          "name": "running_device_user_id_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "user_id"
-          ]
-        }
-      },
-      "policies": {
-        "row_of_signed_in_user": {
-          "name": "row_of_signed_in_user",
-          "as": "PERMISSIVE",
-          "for": "ALL",
-          "to": [
-            "public"
-          ],
-          "using": "\"running_device\".\"user_id\" = signed_in_user_id()",
-          "withCheck": "\"running_device\".\"user_id\" = signed_in_user_id()"
-        }
-      },
-      "checkConstraints": {},
-      "isRLSEnabled": true
-    },
     "public.task_comment": {
       "name": "task_comment",
       "schema": "",
@@ -3639,11 +3542,11 @@
         },
         "task_status_is_known": {
           "name": "task_status_is_known",
-          "value": "\"task\".\"status\" in ('inbox', 'ready', 'started', 'done', 'canceled', 'archived')"
+          "value": "\"task\".\"status\" in ('ready', 'started', 'done', 'canceled', 'archived')"
         },
         "task_status_before_done_is_known": {
           "name": "task_status_before_done_is_known",
-          "value": "\"task\".\"status_before_done\" in ('inbox', 'ready', 'started', 'done', 'canceled', 'archived')"
+          "value": "\"task\".\"status_before_done\" in ('ready', 'started', 'done', 'canceled', 'archived')"
         },
         "task_priority_is_known": {
           "name": "task_priority_is_known",

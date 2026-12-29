@@ -16,8 +16,8 @@ import {
   openViews,
   showDoneAndCanceled,
 } from './_fixtures/task-view-tools';
-import { createTaskView } from './_fixtures/task-views';
-import { completeTaskThroughApi, openAddWindow } from './_fixtures/tasks';
+import { createEmptyTaskView } from './_fixtures/task-views';
+import { completeTaskThroughApi, openAddWindow, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test('nothing on the Tasks page, in its views, or in their dialogs is cut off, overlaps, or lies under a bar', async ({
@@ -38,15 +38,23 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     expect(emptyText.x + emptyText.width / 2).toBeCloseTo(393 / 2, 0);
   });
 
-  await checkScreen(page, 'the Tasks page with 14 tasks in five statuses', async () => {
-    const statuses = ['inbox', 'ready', 'started', 'canceled'] as const;
+  const first = await addTask(page, { title: 'Water the plants', status: 'ready' });
+  await checkScreen(page, 'the list of views without a saved view', async () => {
+    await page.reload();
+    const views = await openViews(page);
+    await expect(views.getByRole('button', { name: 'Recently Added', exact: true })).toBeVisible();
+  });
+  await page.keyboard.press('Escape');
+  await expect(viewDialog).toBeHidden();
+
+  await checkScreen(page, 'the Tasks page with 14 tasks in four statuses', async () => {
+    const statuses = ['ready', 'started', 'canceled'] as const;
     for (let number = 1; number <= 11; number += 1) {
-      const status = statuses[number % 4] ?? 'ready';
+      const status = statuses[number % 3] ?? 'ready';
       await addTask(page, { title: `Task ${number}`, status, due: late, priority: 'high' });
     }
     const taxes = await addTask(page, { title: 'File taxes', status: 'ready', due: late });
     await completeTaskThroughApi(page, taxes.id);
-    const first = await addTask(page, { title: 'Water the plants', status: 'ready' });
     const last = await addTask(page, { title: longTitle, status: 'ready', due: late });
     await createManualView(page, longView, [first.id, last.id]);
     await page.reload();
@@ -78,13 +86,27 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
   });
   await page.getByRole('button', { name: 'Close search' }).click();
 
+  await checkScreen(page, 'Recently Added, with a task captured on the Plan page', async () => {
+    const list = page.getByRole('list', { name: 'Tasks', exact: true });
+    await openPlan(page);
+    const dialog = await openAddWindow(page);
+    await dialog.getByLabel('Task title').fill('Call the dentist');
+    await dialog.getByLabel('Task title').press('Enter');
+    await expect(dialog).toBeHidden();
+    await page.goto('/tasks');
+    await chooseView(page, 'Recently Added');
+    await expect(list.getByRole('link').first()).toHaveAccessibleName('Call the dentist');
+    await expect(list.getByRole('link').first().getByLabel('Ready')).toBeVisible();
+  });
+  await chooseView(page, 'All tasks');
+
   await checkScreen(page, 'the window to capture a task', async () => {
     const dialog = await openAddWindow(page);
     await dialog.getByLabel('Task title').fill(longTitle);
   });
 
   await checkScreen(page, 'the status menu of the capture window', async () => {
-    await page.getByRole('button', { name: 'Status, Inbox' }).click();
+    await page.getByRole('button', { name: 'Status, Ready' }).click();
     await expect(page.getByRole('menu', { name: 'Status' })).toBeVisible();
   });
   await page.keyboard.press('Escape');
@@ -121,9 +143,8 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
 
   await checkScreen(page, 'the list of 32 views, one with a name of 200 letters', async () => {
     const names = Array.from({ length: 28 }, (_, index) => `View ${index + 1}`);
-    const filter = { type: 'group', match: 'all', conditions: [] };
     for (const name of names) {
-      await createTaskView(page, name, filter);
+      await createEmptyTaskView(page, name);
     }
     await page.reload();
     await openViews(page);

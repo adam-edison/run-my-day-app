@@ -120,7 +120,7 @@ describe('the running device on SQLite', () => {
   it('keeps a run of an older app version, and counts its start as the moment this device took over', async () => {
     const database = createDeviceDatabase();
     const run = toSavedRun(morningRunId, 'Morning routine');
-    await migrateDeviceDatabase(database, 13);
+    await migrateDeviceDatabase(database, 14);
     database.insert(deviceRun).values({ id: run.runId, run }).run();
 
     await migrateDeviceDatabase(database);

@@ -14,7 +14,7 @@ describe('a new task draft', () => {
   it('puts a blank title message under the title', () => {
     const draft = {
       title: '  ',
-      status: 'inbox' as const,
+      status: 'ready' as const,
       priority: 'none' as const,
       categoryId: null,
       tagIds: [],
@@ -28,7 +28,7 @@ describe('a new task draft', () => {
   it('puts a repeat without a due date message under the date', () => {
     const draft = {
       title: 'Take out recycling',
-      status: 'inbox' as const,
+      status: 'ready' as const,
       priority: 'none' as const,
       categoryId: null,
       tagIds: [],
@@ -64,12 +64,12 @@ describe('a new task draft', () => {
     });
   });
 
-  it('starts a quick-added task in Inbox with no priority, due date, or repeat', () => {
+  it('starts a quick-added task as Ready with no priority, due date, or repeat', () => {
     const draft = { ...emptyNewTaskDraft, title: 'Call the dentist' };
 
     expect(toCreateTaskRequest(draft)).toEqual({
       title: 'Call the dentist',
-      status: 'inbox',
+      status: 'ready',
       priority: 'none',
       categoryId: null,
       tagIds: [],

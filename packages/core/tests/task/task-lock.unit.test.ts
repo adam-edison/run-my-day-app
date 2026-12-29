@@ -122,7 +122,6 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
   it('counts only Done and Canceled as terminal statuses', () => {
     expect(isTerminalStatus('done')).toBe(true);
     expect(isTerminalStatus('canceled')).toBe(true);
-    expect(isTerminalStatus('inbox')).toBe(false);
     expect(isTerminalStatus('ready')).toBe(false);
     expect(isTerminalStatus('started')).toBe(false);
   });
