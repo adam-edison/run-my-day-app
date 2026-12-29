@@ -24,12 +24,13 @@ export {
 } from './due-clock.helpers';
 export {
   isEndsShown,
-  isIfMissedShown,
   isLastTimeChosen,
+  isMissedShown,
   toDueCalendarSettings,
   toCustomBoxText,
   toDraftCompletedCount,
   toShadedDialogDates,
+  toShownMissedSetting,
   toShownPreset,
 } from './due-dialog.helpers';
 export { lastTimeNote } from './due-dialog.domain';

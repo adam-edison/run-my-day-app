@@ -10,6 +10,7 @@ import type {
   RuleRepeat,
 } from '../task/repeat.domain';
 import type { DateShortcut } from '../task/due-picker.domain';
+import type { MissedChoice, MissedDue } from '../task/missed-due.domain';
 import type { DueDraft } from '../task/task.domain';
 import type { CustomRepeatDraft } from './custom-repeat.domain';
 
@@ -57,8 +58,7 @@ type DueDialogEvent =
   | { type: 'draftChanged'; draft: string }
   | { type: 'dateCleared' }
   | { type: 'timeChanged'; time: string }
-  | { type: 'optionalSwitched'; isOptional: boolean }
-  | { type: 'ifMissedChosen'; ifMissed: IfMissed }
+  | { type: 'missedChosen'; choice: MissedChoice }
   | { type: 'clockOpened' }
   | { type: 'clockSet' }
   | { type: 'clockClosed' }
@@ -127,9 +127,7 @@ export interface ShownEndsInput extends ShownPresetInput {
   ends: RepeatEndsDraft | null;
 }
 
-export interface IfMissedShownInput extends ShownEndsInput {
-  isOptional: boolean;
-}
+export type ShownMissedInput = ShownPresetInput & MissedDue;
 
 export interface EndsIssueInput extends DueCalendarSettings {
   repeat: Repeat | null;
