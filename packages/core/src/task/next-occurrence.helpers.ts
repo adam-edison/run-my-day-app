@@ -25,6 +25,8 @@ const weekdayCodes: Record<DayOfTheWeek, string> = {
 
 const saturday = 6;
 
+const mostRulePeriods = 200_000;
+
 const ended = { type: 'ended' } as const;
 
 export function toNextOccurrence(input: NextOccurrenceInput): NextOccurrence {
@@ -51,7 +53,13 @@ export function toRuleCalendar(
   const wkst = weekdayCodes[firstDayOfWeek];
   const dtstart = toRuleMoment(dueDate);
   const parts = toRuleParts(rule);
-  return new RRuleTemporal({ ...parts, wkst, tzid: 'UTC', dtstart });
+  return new RRuleTemporal({
+    ...parts,
+    wkst,
+    tzid: 'UTC',
+    dtstart,
+    maxIterations: mostRulePeriods,
+  });
 }
 
 export function isWeekend(date: string): boolean {

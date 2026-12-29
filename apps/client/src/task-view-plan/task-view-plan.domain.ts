@@ -1,9 +1,11 @@
 import type {
   PlanCell,
+  PlanClock,
   PlanDay,
+  PlanPlace,
   PlanRow,
   PlanSpan,
-  TaskViewPlanPage,
+  TaskViewPlanRead,
   TaskViewPlanState,
 } from '@run-my-day/core/task-view-plan';
 
@@ -22,9 +24,10 @@ export interface PlanActions {
   onChooseCell: (id: string) => void;
 }
 
-export interface TaskViewPlanProps extends PlanActions {
-  viewName: string;
-  page: TaskViewPlanPage;
+export interface LoadedPlanProps extends PlanActions {
+  read: TaskViewPlanRead;
+  place: PlanPlace;
+  moment: PlanClock;
 }
 
 export interface PlanArrowsProps {

@@ -42,7 +42,7 @@ export function toTasksWithoutDay(
 }
 
 export function toTasksOnDay(
-  { view, moment, plannedTasks }: PlanSource,
+  { view, moment, plannedTasks }: Pick<PlanSource, 'view' | 'moment' | 'plannedTasks'>,
   wantedDay: string
 ): Task[] {
   const dayTasks = plannedTasks.filter(({ day }) => day === wantedDay).map(({ task }) => task);
@@ -77,8 +77,14 @@ function toOccurrences(
     return [];
   }
 
-  const input = { dueDate: due.date, repeat, today, lastDate, firstDayOfWeek };
-  const [, ...laterDates] = toOccurrenceDates(input);
+  const [, ...laterDates] = toOccurrenceDates({
+    dueDate: due.date,
+    repeat,
+    today,
+    lastDate,
+    firstDayOfWeek,
+    toDay: date => readDueDay({ ...due, date }),
+  });
   const dueDay = readDueDay(due);
   const firstDay = dueDay < today ? today : dueDay;
   const laterTasks = laterDates.map(date => {

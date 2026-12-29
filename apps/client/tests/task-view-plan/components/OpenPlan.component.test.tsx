@@ -1,13 +1,25 @@
 import { screen, userEvent, within } from '@testing-library/react-native';
 
 import {
+  homeId,
+  toCategory,
+  toTag,
+  workId,
+} from '../../../../../packages/core/tests/_fixtures/label/labels';
+import { openWithLabels } from '../../_fixtures/label/label-screens';
+import {
   createPlanClients,
   everyWeeks,
   planPath,
   toDueTask,
 } from '../../_fixtures/task-view-plan/plan-page';
 import { openTasks } from '../../_fixtures/task/task-routes';
-import { chooseView, closeSheet, openFilters } from '../../_fixtures/task-view/view-tools';
+import {
+  chooseView,
+  closeSheet,
+  openFilters,
+  openViews,
+} from '../../_fixtures/task-view/view-tools';
 
 describe('opening the plan of a view from the menu of the Tasks page', () => {
   it('offers Plan only for a view that you made, and goes back to that view', async () => {
@@ -37,6 +49,25 @@ describe('opening the plan of a view from the menu of the Tasks page', () => {
     expect(screen).toHavePathname('/tasks');
     expect(screen.getByRole('button', { name: 'View, Cleaning, 1 task' })).toBeOnTheScreen();
     expect(screen.queryByRole('menuitem', { name: 'Plan' })).toBeNull();
+  });
+
+  it('does not offer Plan for a category or a tag', async () => {
+    const { user } = await openWithLabels(
+      {
+        labels: [toCategory(workId, 'Work'), toTag(homeId, 'Home')],
+        tasks: [toDueTask(['Pay rent', 5], '2026-12-23')],
+      },
+      '/tasks'
+    );
+
+    for (const name of ['Work', 'Home']) {
+      await openViews(user);
+      await user.press(await screen.findByRole('button', { name }));
+      await user.press(screen.getByRole('button', { name: 'More' }));
+      expect(screen.getByRole('menuitem', { name: /^Filter/ })).toBeOnTheScreen();
+      expect(screen.queryByRole('menuitem', { name: 'Plan' })).toBeNull();
+      await user.press(screen.getByRole('button', { name: 'More' }));
+    }
   });
 
   it('forgets Undo of the Tasks page', async () => {

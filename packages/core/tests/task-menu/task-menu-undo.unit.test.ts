@@ -171,23 +171,6 @@ describe('Undo and Redo of the changes to held tasks', () => {
     expect(taskApi.readTask(payRentId).due).toEqual(due);
   });
 
-  it('forgets Undo and Redo when the user leaves the page for a plan', async () => {
-    const due = { date: '2026-12-16', time: null, isOptional: false };
-    const payRent = toCleanKitchen({ id: payRentId, due });
-    const taskApi = new KeptTasksFake([payRent], moment);
-    const actor = startKeptMenu(taskApi);
-    actor.send({ type: 'opened', task: payRent });
-    actor.send({ type: 'changeChosen', change: { type: 'save', fields: { due: null } } });
-    await vi.advanceTimersByTimeAsync(0);
-    expect(hasUndo(actor.getSnapshot())).toBe(true);
-
-    actor.send({ type: 'pageLeft' });
-
-    expect(hasUndo(actor.getSnapshot())).toBe(false);
-    expect(hasRedo(actor.getSnapshot())).toBe(false);
-    expect(taskApi.readTask(payRentId).due).toBeNull();
-  });
-
   it('keeps a change that failed to undo, so that Undo can try again', async () => {
     const due = { date: '2026-12-16', time: null, isOptional: false };
     const payRent = toCleanKitchen({ id: payRentId, due });

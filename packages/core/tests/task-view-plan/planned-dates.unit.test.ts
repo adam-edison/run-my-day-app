@@ -60,6 +60,31 @@ describe('the days when a task comes up', () => {
     expect(readDates(toPlanInput([overdue], onFriday)).slice(0, 4)).toEqual(expected);
   });
 
+  it('counts a repeat by completion date from your day when the time is before the start of the day', () => {
+    const daily = {
+      type: 'completionDate',
+      interval: 1,
+      unit: 'days',
+      ends: { type: 'never' },
+    } as const;
+    const due = { date: '2026-12-24', time: '02:00', isOptional: false };
+    const water = toPlanTask(['Water plants', 5, null], { ...daily, interval: 3 }, { due });
+    const stretch = toPlanTask(['Stretch', 5, null], daily, { due });
+
+    expect(readDates(toPlanInput([water])).slice(0, 4)).toEqual([
+      '2026-12-23',
+      '2026-12-25',
+      '2026-12-27',
+      '2026-12-29',
+    ]);
+    expect(readDates(toPlanInput([stretch])).slice(0, 4)).toEqual([
+      '2026-12-23',
+      '2026-12-24',
+      '2026-12-25',
+      '2026-12-26',
+    ]);
+  });
+
   it('stops after the number of times that is left, and after an end date', () => {
     const afterCount = { type: 'afterCount', count: 3, completedCount: 1 } as const;
     const onDate = { type: 'onDate', date: '2026-12-20' } as const;

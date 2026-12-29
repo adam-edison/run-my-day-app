@@ -6,25 +6,28 @@ import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hoo
 import { BackButton } from '../../navigation/components/BackButton.component';
 import { PageList } from '../../navigation/components/PageList.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
+import { usePlanPage } from '../hooks/use-plan-page.hook';
 import { toPlanItemHeight, toPlanItems } from '../plan-items.helpers';
-import type { TaskViewPlanProps } from '../task-view-plan.domain';
+import type { LoadedPlanProps } from '../task-view-plan.domain';
 import { PLAN_SPAN_CHOICES } from '../task-view-plan.messages';
 import { PlanArrows } from './PlanArrows.component';
 import { PlanCalendar } from './PlanCalendar.component';
 import { PlanListItem } from './PlanListItem.component';
 
 export function TaskViewPlan({
-  viewName,
-  page,
+  read,
+  place,
+  moment,
   onChooseSpan,
   onMove,
   onChooseCell,
-}: TaskViewPlanProps) {
+}: LoadedPlanProps) {
   const styles = useStyles();
+  const page = usePlanPage({ read, place, moment });
   const { title, canMoveBack, content } = page;
   const { span } = content;
   useScreenTitle(title);
-  useScreenTitleNote({ text: `Tasks › ${viewName}`, place: 'above' });
+  useScreenTitleNote({ text: `Tasks › ${read.view.name}`, place: 'above' });
 
   return (
     <>

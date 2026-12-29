@@ -51,4 +51,29 @@ describe('loading and moving through a plan', () => {
       place: { span: 'month', move: 0, chosenId: null },
     });
   });
+
+  it('keeps saying that the view was deleted while the plan loads again', async () => {
+    const { deviceTimeZone, now, view, ...openTasks } = toPlanInput([]);
+    const taskViewApi = { listTaskViews: vi.fn().mockResolvedValueOnce([view]) };
+    const actor = createActor(
+      createTaskViewPlanMachine({
+        viewId: planView.id,
+        taskViewApi,
+        openTaskApi: { readOpenTasks: vi.fn().mockResolvedValue(openTasks) },
+        readClock: () => ({ deviceTimeZone, now }),
+      })
+    ).start();
+    onTestFinished(() => {
+      actor.stop();
+    });
+    await vi.waitFor(() => expect(actor.getSnapshot().matches('ready')).toBe(true));
+
+    taskViewApi.listTaskViews.mockResolvedValue([]);
+    actor.send({ type: 'refreshed' });
+    await vi.waitFor(() => expect(actor.getSnapshot().matches('missing')).toBe(true));
+    actor.send({ type: 'refreshed' });
+
+    expect(actor.getSnapshot().matches('loading')).toBe(true);
+    expect(toTaskViewPlanState(actor.getSnapshot())).toEqual({ phase: 'deletedElsewhere' });
+  });
 });

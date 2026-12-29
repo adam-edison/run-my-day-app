@@ -80,7 +80,7 @@ export function createTaskMenuMachine(taskApi: TaskMenuApiInterface, effects: Ta
         initial: 'idle',
         on: {
           changeChosen: { target: '.sending', actions: 'recordRequest' },
-          pageLeft: { actions: 'forgetChanges' },
+          pageLeft: { target: '.idle', actions: 'forgetChanges' },
         },
         states: {
           idle: { entry: 'clearNotice', on: historyPresses },

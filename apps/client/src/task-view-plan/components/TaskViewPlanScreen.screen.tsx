@@ -16,5 +16,6 @@ export function TaskViewPlanScreen({ viewId }: TaskViewPlanScreenProps) {
     );
   }
 
-  return <TaskViewPlan viewName={plan.viewName} page={plan.page} {...plan.actions} />;
+  const { read, place, moment, actions } = plan;
+  return <TaskViewPlan read={read} place={place} moment={moment} {...actions} />;
 }

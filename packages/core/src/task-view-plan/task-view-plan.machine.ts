@@ -17,8 +17,13 @@ export function createTaskViewPlanMachine(source: TaskViewPlanSource) {
         assertEvent(event, 'loaded');
         const { read } = event;
         const span = context.place?.span ?? toFittingSpan({ ...read, ...source.readClock() });
-        return { read, place: context.place ?? { span, move: 0, chosenId: null } };
+        const place = context.place ?? { span, move: 0, chosenId: null };
+        return { read, place, isDeletedElsewhere: false };
       }),
+      recordMissing: assign(({ context }) => ({
+        read: null,
+        isDeletedElsewhere: context.isDeletedElsewhere || context.read !== null,
+      })),
       chooseSpan: assign(({ event }) => {
         assertEvent(event, 'spanChosen');
         return { place: { span: event.span, move: 0, chosenId: null } };
@@ -35,7 +40,7 @@ export function createTaskViewPlanMachine(source: TaskViewPlanSource) {
       }),
     },
   }).createMachine({
-    context: { read: null, place: null },
+    context: { read: null, place: null, isDeletedElsewhere: false },
     initial: 'loading',
     on: {
       refreshed: { target: '.loading', reenter: true },
@@ -48,7 +53,7 @@ export function createTaskViewPlanMachine(source: TaskViewPlanSource) {
         invoke: { src: 'loadPlan' },
         on: {
           loaded: { target: 'ready', actions: 'recordRead' },
-          missing: 'missing',
+          missing: { target: 'missing', actions: 'recordMissing' },
           loadFailed: 'loadFailed',
         },
       },
@@ -62,14 +67,18 @@ export function createTaskViewPlanMachine(source: TaskViewPlanSource) {
 export function toTaskViewPlanState(
   snapshot: SnapshotFrom<ReturnType<typeof createTaskViewPlanMachine>>
 ): TaskViewPlanState {
-  const { read, place } = snapshot.context;
-
-  if (snapshot.matches('missing')) {
-    return { phase: read === null ? 'notFound' : 'deletedElsewhere' };
-  }
+  const { read, place, isDeletedElsewhere } = snapshot.context;
 
   if (snapshot.matches('loadFailed')) {
     return { phase: 'loadFailed' };
+  }
+
+  if (isDeletedElsewhere) {
+    return { phase: 'deletedElsewhere' };
+  }
+
+  if (snapshot.matches('missing')) {
+    return { phase: 'notFound' };
   }
 
   return read === null || place === null ? { phase: 'loading' } : { phase: 'ready', read, place };

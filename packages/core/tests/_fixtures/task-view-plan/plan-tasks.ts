@@ -2,7 +2,7 @@ import type { Repeat } from '../../../src/task/repeat.domain';
 import type { Task } from '../../../src/task/task.domain';
 import type { TaskView, TaskViewCondition } from '../../../src/task-view/task-view.domain';
 import { toFittingSpan } from '../../../src/task-view-plan/fitting-span.helpers';
-import { toTaskViewPlanPage } from '../../../src/task-view-plan/plan-page.helpers';
+import { toPlanSource, toTaskViewPlanPage } from '../../../src/task-view-plan/plan-page.helpers';
 import type {
   PlanPlace,
   PlanRow,
@@ -65,7 +65,9 @@ export function readFittingSpan(tasks: Task[]): string {
 }
 
 export function openPlan(input: TaskViewPlanInput, place: Partial<PlanPlace> = {}) {
-  return toTaskViewPlanPage(input, { span: 'week', move: 0, chosenId: null, ...place });
+  const { chosenId = null, span = 'week', move = 0 } = place;
+  const source = toPlanSource(input, { span, move });
+  return toTaskViewPlanPage(source, chosenId);
 }
 
 export function readWeek(input: TaskViewPlanInput, move = 0): string[] {

@@ -15,20 +15,36 @@ import type {
   TaskViewPlanPage,
 } from './task-view-plan.domain';
 
-export function toTaskViewPlanPage(input: TaskViewPlanInput, place: PlanPlace): TaskViewPlanPage {
+export function toPlanSource(
+  input: TaskViewPlanInput,
+  { span, move }: Pick<PlanPlace, 'span' | 'move'>
+): PlanSource {
   const moment = toPlanMoment(input);
-  const range = toPlanRange(place, moment);
-  const plannedTasks = toPlannedTasks(input, moment, range);
-  const undated = toTasksWithoutDay(input, moment);
+  const range = toPlanRange({ span, move }, moment);
   return {
-    title: toRangeTitle(range, place.span, moment.today),
-    canMoveBack: place.move > 0,
-    content: toContent({ view: input.view, moment, range, plannedTasks }, place),
-    anyDay: undated.map(task => toDayRow(task, moment)),
+    span,
+    move,
+    view: input.view,
+    moment,
+    range,
+    plannedTasks: toPlannedTasks(input, moment, range),
+    anyDayTasks: toTasksWithoutDay(input, moment),
   };
 }
 
-function toContent(source: PlanSource, { span, chosenId }: PlanPlace): PlanContent {
+export function toTaskViewPlanPage(source: PlanSource, chosenId: string | null): TaskViewPlanPage {
+  const { span, move, moment, range, anyDayTasks } = source;
+  return {
+    title: toRangeTitle(range, span, moment.today),
+    canMoveBack: move > 0,
+    content: toContent(source, chosenId),
+    anyDay: anyDayTasks.map(task => toDayRow(task, moment)),
+  };
+}
+
+function toContent(source: PlanSource, chosenId: string | null): PlanContent {
+  const { span, range } = source;
+
   if (span === 'month') {
     return toMonthContent(source, chosenId);
   }
@@ -37,7 +53,7 @@ function toContent(source: PlanSource, { span, chosenId }: PlanPlace): PlanConte
     return toYearContent(source, chosenId);
   }
 
-  const days = toDaysOfRange(source.range);
+  const days = toDaysOfRange(range);
   return { span, days: days.map(day => toPlanDay(source, day)) };
 }
 

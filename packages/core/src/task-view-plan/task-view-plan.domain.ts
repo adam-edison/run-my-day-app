@@ -24,12 +24,12 @@ export interface OpenTaskApiInterface {
   readOpenTasks(signal: AbortSignal): Promise<OpenTasks>;
 }
 
-interface PlanClock {
+export interface PlanClock {
   deviceTimeZone: string;
   now: string;
 }
 
-interface TaskViewPlanRead extends OpenTasks {
+export interface TaskViewPlanRead extends OpenTasks {
   view: TaskView;
 }
 
@@ -62,10 +62,13 @@ export interface PlannedTask {
 export type DueDayReader = (due: Due) => string;
 
 export interface PlanSource {
+  span: PlanSpan;
+  move: number;
   view: TaskView;
   moment: PlanMoment;
   range: PlanRange;
   plannedTasks: PlannedTask[];
+  anyDayTasks: Task[];
 }
 
 export interface PlanCellSource {
@@ -128,6 +131,7 @@ export interface TaskViewPlanSource {
 interface TaskViewPlanContext {
   read: TaskViewPlanRead | null;
   place: PlanPlace | null;
+  isDeletedElsewhere: boolean;
 }
 
 export type TaskViewPlanEvent =

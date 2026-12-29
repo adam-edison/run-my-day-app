@@ -1,7 +1,7 @@
 import { toDayAndTimeHistory, toUserDate } from '@run-my-day/core/day-and-time';
 import {
   createTaskViewPlanMachine,
-  toTaskViewPlanPage,
+  type PlanClock,
   toTaskViewPlanState,
 } from '@run-my-day/core/task-view-plan';
 import { useMachine } from '@xstate/react';
@@ -13,6 +13,8 @@ import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
 import type { DeviceDataEvent } from '../../device-data/device-data.domain';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import type { PlanActions } from '../task-view-plan.domain';
+
+const minuteMilliseconds = 60_000;
 
 const changeEvents: DeviceDataEvent[] = ['copyReplaced', 'changeQueued'];
 
@@ -54,10 +56,13 @@ export function useTaskViewPlan(viewId: string) {
     return { phase: state.phase, refresh };
   }
 
-  const page = toTaskViewPlanPage({ ...state.read, ...moment }, state.place);
-  return { phase: state.phase, viewName: state.read.view.name, page, actions, refresh };
+  return { phase: state.phase, read: state.read, place: state.place, moment, actions, refresh };
 }
 
-function readMoment({ deviceTimeZone, clock }: Pick<AppClients, 'deviceTimeZone' | 'clock'>) {
-  return { deviceTimeZone: deviceTimeZone.readTimeZone(), now: clock.now().toISOString() };
+function readMoment({
+  deviceTimeZone,
+  clock,
+}: Pick<AppClients, 'deviceTimeZone' | 'clock'>): PlanClock {
+  const minute = Math.floor(clock.now().getTime() / minuteMilliseconds) * minuteMilliseconds;
+  return { deviceTimeZone: deviceTimeZone.readTimeZone(), now: new Date(minute).toISOString() };
 }

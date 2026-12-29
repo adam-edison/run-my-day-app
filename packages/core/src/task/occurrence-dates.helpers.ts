@@ -37,20 +37,27 @@ function toLaterCount(ends: RepeatEnds): number {
 
 function toDatesAfterCompletion(
   { interval, unit }: CompletionRepeat,
-  { dueDate, today, lastDate }: OccurrenceDatesInput
+  { dueDate, today, lastDate, toDay }: OccurrenceDatesInput
 ): string[] {
   const dates: string[] = [];
-  const completed = Temporal.PlainDate.from(dueDate > today ? dueDate : today);
-  let next = completed.add({ [unit]: interval });
-  let date = next.toString();
+  const firstDay = toDay(dueDate);
+  let completed = Temporal.PlainDate.from(firstDay > today ? firstDay : today);
+  let date = completed.add({ [unit]: interval }).toString();
 
   while (date <= lastDate) {
     dates.push(date);
-    next = next.add({ [unit]: interval });
-    date = next.toString();
+    const day = toDay(date);
+    const nextDay = completed.add({ days: 1 });
+    const dueDay = Temporal.PlainDate.from(day);
+    completed = toLater(nextDay, dueDay);
+    date = completed.add({ [unit]: interval }).toString();
   }
 
   return dates;
+}
+
+function toLater(day: Temporal.PlainDate, other: Temporal.PlainDate): Temporal.PlainDate {
+  return Temporal.PlainDate.compare(day, other) > 0 ? day : other;
 }
 
 function toCalendarDates(

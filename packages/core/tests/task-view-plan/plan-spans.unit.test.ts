@@ -68,6 +68,12 @@ describe('the days of a span', () => {
     expect(openPlan(input, { span: 'year', move: 1 }).title).toBe('Dec 2027 to Nov 2028');
   });
 
+  it('still shows a daily task 60 years from now', () => {
+    const input = toPlanInput([toPlanTask(['Daily', 5, today], daily)]);
+
+    expect(readCalendar(input, { span: 'year', move: 60 }).times).toHaveLength(12);
+  });
+
   it('includes February 29 of a leap year', () => {
     const input = toPlanInput([toPlanTask(['Leap', 5, '2028-02-29'])]);
 
