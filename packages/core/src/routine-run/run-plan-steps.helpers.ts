@@ -1,7 +1,7 @@
 import { toLoopsLeft, toNextLoop, toRoundCount } from '../task/step-loops.helpers';
 import { toGroupEstimateSeconds } from '../task/task-estimate.helpers';
 import type { Step, Task } from '../task/task.domain';
-import type { RunGroup, RunStep } from './routine-run.domain';
+import type { RunGroup, RunStep } from './saved-run.domain';
 import type { PlayedTask } from './run-plan.domain';
 
 export function toOpenRunSteps({ task, entryKey, routines }: PlayedTask): RunStep[] {

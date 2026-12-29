@@ -9,7 +9,7 @@ import {
 } from '../activity-log/run-event.domain';
 import { routineNameSchema } from '../routine/routine.domain';
 
-const stepRunRecordSchema = stepRunResultSchema
+export const stepRunRecordSchema = stepRunResultSchema
   .extend({
     taskId: z.uuid(),
     stepId: z.uuid(),
@@ -23,7 +23,7 @@ const stepChangeFieldsSchema = z.strictObject({
   occurredAt: z.iso.datetime(),
 });
 
-const pauseChangeSchema = z.discriminatedUnion('type', [
+export const pauseChangeSchema = z.discriminatedUnion('type', [
   stepChangeFieldsSchema.extend({
     type: z.literal('paused'),
     lengthSeconds: pauseLengthSecondsSchema.nullable(),
@@ -31,9 +31,11 @@ const pauseChangeSchema = z.discriminatedUnion('type', [
   stepChangeFieldsSchema.extend({ type: z.literal('resumed') }),
 ]);
 
-const stepExtensionSchema = stepChangeFieldsSchema.extend({ addedSeconds: addedSecondsSchema });
+export const stepExtensionSchema = stepChangeFieldsSchema.extend({
+  addedSeconds: addedSecondsSchema,
+});
 
-const routineRunFieldsSchema = z.strictObject({
+export const routineRunFieldsSchema = z.strictObject({
   runId: z.uuid(),
   routineId: z.uuid(),
   routineName: routineNameSchema,
@@ -66,6 +68,11 @@ export const runEndRecordSchema = z.union([
   stepRunFieldsSchema.extend(runEndShape),
 ]);
 
+export const innerRunRecordSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('started'), record: runStartRecordSchema }),
+  z.strictObject({ type: z.literal('ended'), record: runEndRecordSchema }),
+]);
+
 export type StepRunRecord = z.infer<typeof stepRunRecordSchema>;
 
 export type PauseChange = z.infer<typeof pauseChangeSchema>;
@@ -81,8 +88,7 @@ export type RunStartRecord = z.infer<typeof runStartRecordSchema>;
 
 export type RunEndRecord = z.infer<typeof runEndRecordSchema>;
 
-export type InnerRunRecord =
-  { type: 'started'; record: RunStartRecord } | { type: 'ended'; record: RunEndRecord };
+export type InnerRunRecord = z.infer<typeof innerRunRecordSchema>;
 
 export interface RunLogApiInterface {
   recordRunStart(record: RunStartRecord): Promise<void>;

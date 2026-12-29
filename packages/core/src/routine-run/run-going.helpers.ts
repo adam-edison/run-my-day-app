@@ -1,6 +1,7 @@
 import { or, stateIn } from 'xstate';
 
-import type { RoutineRunContext, StepSave } from './routine-run.domain';
+import type { RoutineRunContext } from './routine-run.domain';
+import type { StepSave } from './saved-run.domain';
 import { readFirstSave } from './routine-run-steps.helpers';
 
 export const isRunGoing = or([

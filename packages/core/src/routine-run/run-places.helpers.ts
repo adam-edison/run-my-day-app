@@ -1,8 +1,8 @@
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
-import type { RunStep } from './routine-run.domain';
 import { toPlannedTask } from './run-plan.helpers';
-import type { PlacedRun, PlannedTask, RunPlace, RunView, ViewTasks } from './run-place.domain';
+import type { PlacedRun, ViewTasks } from './run-place.domain';
 import { toStepsWithinLimit } from './run-view-limit.helpers';
+import type { PlannedTask, RunPlace, RunStep, RunView } from './saved-run.domain';
 
 export function toReplannedContents(run: PlacedRun, fixedCount: number) {
   const { places, steps, saves } = run;

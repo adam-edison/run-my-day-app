@@ -5,7 +5,8 @@ This folder holds the approved phone design of every screen (#162). The desktop 
 ## Folder contents
 
 - `index.html` is a clickable mockup of the whole app. Open it in a browser and press anything.
-  - The buttons beside the phone show the dark theme, a running routine, music, and offline.
+  - The buttons beside the phone show the dark theme, a running routine, a routine on
+    another device, music, and offline.
   - They also show how pages look while loading, after a failure, with nothing in them, and with
     problems.
 - `screenshots/` has one light and one dark picture of each screen, at 393 by 659 pixels.
@@ -31,6 +32,11 @@ mockup are samples.
 - Every header in notes and comments has an arrow on its left, and starts expanded. Notes and
   Comments each have an icon in their bar that collapses or expands all of their headers.
 - Home shows what runs now and what comes next. The whole day has its own page.
+- While a routine runs on another device, a bar above the bottom bar shows its name and "Run here"
+  on every page. It shows no step and no time. Pressing "Run here" moves the run to this device.
+- Each paused run has a bar of its own below it, the newest first. That bar says "paused on another
+  device". "Run here" runs that routine on this device, and the other runs wait as paused. More than
+  three bars scroll.
 
 ### Look
 
@@ -121,6 +127,5 @@ draws it first, and shows the drawing to the developer with its plan.
 - Undoing the last done or skip during a run
 - Sending a task to the background, and "Start a timer"
 - The sound mode, and the return reminder after an appointment
-- Running on this device, "Run here": #634
 - Keeping the moment of a due time after a time zone change: #646
 - The start date of a task

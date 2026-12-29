@@ -8,7 +8,7 @@ export const deviceSyncContract = {
     .route({
       method: 'GET',
       path: '/device-sync/copy',
-      summary: 'Read the tasks, routines, task views, and settings that a device keeps',
+      summary: 'Read the tasks, routines, task views, settings, and runs that a device keeps',
     })
     .input(z.strictObject({}))
     .output(deviceCopySchema),

@@ -1,14 +1,13 @@
 export type {
   RoutineRunApis,
   RoutineRunState,
-  RunStep,
   RunStoreInterface,
   SaveNote,
-  SavedRun,
-  StoredRun,
 } from './routine-run.domain';
+export type { RunStep, RunView, SavedRun, StoredRun } from './saved-run.domain';
+export { toRunWithSource } from './saved-run.helpers';
 export type { RunLinePhase, RunOutlineLine } from './run-outline.domain';
-export type { RunView, RunViewApiInterface, ViewTasks } from './run-place.domain';
+export type { RunViewApiInterface, ViewTasks } from './run-place.domain';
 export type { RunSource } from './run-source.domain';
 export { toRunPlace } from './run-outline-text.helpers';
 export { toRunOutline } from './run-outline.helpers';
@@ -17,12 +16,14 @@ export type { BackgroundStep, BackgroundTask } from './background-task.domain';
 export { listNextSteps, toBackgroundSteps, toBackgroundTimeLeft } from './background-step.helpers';
 export type {
   GoingRun,
+  RunElsewhere,
   RunListActor,
   RunListEvent,
   RunMessage,
   WaitingRun,
 } from './run-list.domain';
 export { createRunListMachine } from './run-list.machine';
+export { moveRunHere } from './run-here.helpers';
 export { toRunEnding } from './routine-run-state.helpers';
 export {
   isGoingPhase,

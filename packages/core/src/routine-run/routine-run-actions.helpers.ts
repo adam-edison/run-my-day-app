@@ -70,6 +70,7 @@ const emptyRunContents = {
   runStartedAt: '',
   stepRuns: [],
   pauseChanges: [],
+  downtimes: [],
   extensions: [],
   skippedIndexes: [],
   awayTaskIds: [],

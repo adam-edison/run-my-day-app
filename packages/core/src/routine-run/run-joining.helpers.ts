@@ -9,8 +9,8 @@ import type {
   RoutineRunPieceInput,
 } from './routine-run.domain';
 import { isRunGoing } from './run-going.helpers';
-import type { RunView } from './run-place.domain';
 import { listOpenViews, toJoinedPlaces, toReplannedContents } from './run-places.helpers';
+import type { RunView } from './saved-run.domain';
 
 const changedTasks = {
   tasksChanged: { guard: 'hasOpenView', target: 'loading', reenter: true },

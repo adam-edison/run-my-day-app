@@ -102,6 +102,7 @@ async function listQuestions(
       ...stream,
       ticketNumber,
       mayOnlyReport: isFinished || test?.isWaiting === true,
+      submittedAt: test?.submission?.submittedAt,
     });
     const pid = stream.session?.pid;
     const chatAddress = pid === undefined ? undefined : await findChatAddress(harness, pid);

@@ -1,24 +1,7 @@
-import type { MatchingView } from '../routine/routine-views.domain';
 import type { Task } from '../task/task.domain';
-import type { TaskView } from '../task-view/task-view.domain';
-import type { RoutineRunContext, RunRoutine, RunStep, StepSave } from './routine-run.domain';
+import type { RoutineRunContext } from './routine-run.domain';
 import type { StepRunRecord } from './run-record.domain';
-
-export type RunView = MatchingView & Pick<TaskView, 'limit'>;
-
-export interface PlannedTask {
-  entryKey: string;
-  taskId: string;
-  steps: RunStep[];
-  saves: StepSave[];
-}
-
-export interface RunPlace {
-  place: number;
-  routines: RunRoutine[];
-  view: RunView | null;
-  tasks: PlannedTask[];
-}
+import type { RunStep, RunView } from './saved-run.domain';
 
 export interface StartedInView {
   started: RunStep[];
