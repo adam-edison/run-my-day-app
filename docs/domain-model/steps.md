@@ -297,6 +297,15 @@ Group "Core", x 3 loops, with the steps "Plank" and "Rest"
                                              rounds 2 and 3
 ```
 
+A step that runs in the background goes to the background when you start it by hand, and its run waits until it ends.
+
+```text
+Laundry: Load washer 5 min, Wash 45 min in the background, Load dryer 5 min
+10:00  you start "Wash" by hand -> Wash goes to the background, and its run waits
+10:45  Wash ends                -> Wash is Done with 45 min real time, and its run is complete
+                                   "Load dryer" does not play
+```
+
 "Start a timer" is a shortcut. You give a name and a length. Run My Day creates a one-time task with the Ready status and one background step of that length. You can start it at once, or first edit the task like any other, such as to add steps, sounds, or a metric, and then start it. A background step is not a run, so starting a timer pauses nothing, and whatever else is running stays in the foreground. When the background step ends, its announcements play, and the task completes like any other.
 
 ```text
@@ -529,7 +538,7 @@ Undo reverses your latest done or skip of a step, with no time limit. Only the l
 
 ## Background steps
 
-A background step is a kind of step that sits between two steps of a task, such as "Dry, 90 min" between "Load dryer" and "Fold". A background step always has a normal step after it in the same task, so a task can never end with a background step. It differs from a normal step in these ways:
+A background step is a step with the "runs in the background" setting on, such as "Dry, 90 min" between "Load dryer" and "Fold". The setting is off for a new step. A background step differs from a normal step in these ways:
 
 |                        | Normal step                         | Background step                                  |
 | ---------------------- | ----------------------------------- | ------------------------------------------------ |
@@ -539,7 +548,7 @@ A background step is a kind of step that sits between two steps of a task, such 
 | Pause and appointments | its timer stops                     | its timer keeps running                          |
 | After it ends          | the next step starts at once        | the next step returns when the current step ends |
 
-When a background step starts, its task goes to the background, and Run My Day runs the block's other work in the foreground. When the background step's time runs out, the task returns into whatever is running when its current step ends, even when the task's own run is paused. The returning task does not cut the current step short. The task's resuming announcement plays, and its next step becomes the current step. A background step that ends during a pause returns its task when you resume.
+When a background step starts, its task goes to the background, and Run My Day runs the block's other work in the foreground. When the background step's time runs out, the task returns into whatever is running when its current step ends, even when the task's own run is paused. The returning task does not cut the current step short. The task's resuming announcement plays, and its next step becomes the current step. A background step that ends during a pause returns its task when you resume. A background step has no wait for done, because it ends only when its time runs out.
 
 ```text
 Laundry task
@@ -560,6 +569,20 @@ Laundry task
 10:30  you resume
 11:27  Dry ends on time -> Fold is ready
 ```
+
+A task can end with a background step. The task is done when the step's time runs out, and nothing returns.
+
+```text
+Dishwasher task
+  Load it   step, 10 min
+  Run it    background step, 90 min
+
+19:00  Load it starts
+19:10  Load it done -> Run it starts, and the run goes on with its next task
+20:40  Run it ends -> Dishwasher is Done, and nothing returns
+```
+
+A background step can loop, and it can be in a group. Its loops run one after another in the background, and then the task returns.
 
 A background step has an "interrupt when done" setting, off by default. With it off, the task returns when the current step ends. With it on, the background step's end interrupts the current step at once. The interrupted step keeps its elapsed time and resumes later, as with any interruption.
 
@@ -598,6 +621,27 @@ Housework block 09:00-11:00: Laundry task, Tidy view
 09:50  Wash ends while "Hamstrings" runs in Stretch
 09:52  "Hamstrings" ends -> "Resuming Laundry", "Load dryer, 5 minutes"
 09:57  Load dryer done -> Dry starts; Stretch continues with its next step
+```
+
+Stopping a run yourself stops only what is running now. A background step goes on, and its task returns later.
+
+A run that starts leaves a task in the background alone, and plays its other tasks. The task returns when its background step ends.
+
+```text
+Housework routine: Laundry task, Vacuum task, Dust task
+09:05  Wash starts, ends 09:50; Vacuum starts
+09:10  you stop Housework -> Wash goes on
+09:30  you start Housework again -> Vacuum starts; Laundry stays in the background
+09:50  Wash ends -> when the current step ends, "Resuming Laundry", and Load dryer runs
+```
+
+An on-demand run that has nothing left but a background step stays open and waits. The next step starts at once when the background step ends. The time when the run ends counts this wait. When the task finishes in another run, the waiting run is complete.
+
+```text
+Housework routine, on demand: Laundry task, Vacuum task
+09:05  Wash starts, ends 09:50; Vacuum starts
+09:30  Vacuum done -> Housework waits for Wash, 20 min left
+09:50  Wash ends -> Load dryer starts at once
 ```
 
 Background steps take no foreground time, so they do not count toward a block's room. Only normal steps count.

@@ -1,5 +1,5 @@
 {
-  "id": "4310703f-de83-4ae6-baf5-1e5cffecfaa2",
+  "id": "98b754b5-1267-4363-8384-9c14ac9ece29",
   "prevId": "2f751e20-b48d-46a0-b080-c94044062e1a",
   "version": "7",
   "dialect": "postgresql",
@@ -2277,20 +2277,6 @@
             "cache": "1",
             "cycle": false
           }
-        },
-        "announces_start": {
-          "name": "announces_start",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "announces_end": {
-          "name": "announces_end",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
         }
       },
       "indexes": {
@@ -3046,12 +3032,12 @@
           "primaryKey": false,
           "notNull": true
         },
-        "announces_start": {
-          "name": "announces_start",
+        "runs_in_background": {
+          "name": "runs_in_background",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
-          "default": true
+          "default": false
         },
         "status": {
           "name": "status",
@@ -3438,13 +3424,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "''"
-        },
-        "announces_resuming": {
-          "name": "announces_resuming",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
         },
         "operation_id": {
           "name": "operation_id",

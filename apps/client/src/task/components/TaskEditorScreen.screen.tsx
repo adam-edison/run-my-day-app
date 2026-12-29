@@ -39,17 +39,14 @@ export function TaskEditorScreen({
     saveStatus,
     access.isReadOnly ? `${taskStatusLabels[state.status]}, read-only` : null
   );
-  useScreenToast({
-    edge: 'bottom',
-    contents: (
-      <CompletionToast
-        nextDueText={completion.nextDueText}
-        canUndo={state.canUndo}
-        onUndo={editor.undo}
-        onClose={editor.closeCompletion}
-      />
-    ),
-  });
+  useScreenToast(
+    <CompletionToast
+      nextDueText={completion.nextDueText}
+      canUndo={state.canUndo}
+      onUndo={editor.undo}
+      onClose={editor.closeCompletion}
+    />
+  );
   const undoControls = {
     canUndo: state.canUndo,
     canRedo: state.canRedo,

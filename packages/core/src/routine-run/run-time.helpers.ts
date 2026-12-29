@@ -1,6 +1,4 @@
-import { Temporal } from 'temporal-polyfill';
-
-import { toClockText } from '../day-and-time/user-date.helpers';
+import { formatEstimate } from '../task/task-estimate.helpers';
 import type { RoutineRunContext, RoutineRunState } from './routine-run.domain';
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -27,22 +25,6 @@ export function toStepTimeLeft(
   return state.currentEndsAt - (state.pausedAt ?? Math.max(now, state.currentCountsFrom));
 }
 
-export function toRunEndText(
-  state: Pick<
-    RoutineRunState,
-    'steps' | 'currentIndex' | 'currentEndsAt' | 'pausedAt' | 'timeZone'
-  >,
-  now: number
-): string {
-  const pausedMilliseconds = state.pausedAt === null ? 0 : now - state.pausedAt;
-  const currentEndsAt = Math.max(state.currentEndsAt + pausedMilliseconds, now);
-  const laterSteps = state.steps.slice(state.currentIndex + 1);
-  const laterSeconds = laterSteps.reduce((sum, step) => sum + step.estimateSeconds, 0);
-  const endsAt = currentEndsAt + laterSeconds * MILLISECONDS_PER_SECOND;
-  const instant = Temporal.Instant.fromEpochMilliseconds(endsAt);
-  return toClockText(instant, state.timeZone);
-}
-
 export function toRealSeconds(elapsedMilliseconds: number): number {
   const seconds = Math.round(elapsedMilliseconds / MILLISECONDS_PER_SECOND);
   return Math.max(1, seconds);
@@ -56,6 +38,11 @@ export function toStepTimeText(
   return state.isOvertime
     ? toOvertimeText(-leftMilliseconds)
     : `${toCountdownText(leftMilliseconds)} left`;
+}
+
+export function toMinutesLeftText(leftMilliseconds: number): string {
+  const minutes = Math.ceil(leftMilliseconds / (MILLISECONDS_PER_SECOND * SECONDS_PER_MINUTE));
+  return `${formatEstimate(Math.max(1, minutes) * SECONDS_PER_MINUTE)} left`;
 }
 
 export function toCountdownText(leftMilliseconds: number): string {

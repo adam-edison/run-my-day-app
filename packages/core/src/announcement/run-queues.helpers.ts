@@ -43,6 +43,15 @@ export function listPlannedSounds(queues: RunQueues): PlannedSound[] {
   );
 }
 
+export function isSoundAhead(
+  runs: { state: AnnouncedRun }[],
+  background: AnnouncedRun['background']
+): boolean {
+  const phases = runs.map(({ state }) => state.phase);
+  const isPlaying = phases.includes('running') || phases.includes('waiting');
+  return isPlaying || (background.length > 0 && !phases.includes('paused'));
+}
+
 function toDueQueue(queue: AnnouncementQueue, now: number): AnnouncementQueue {
   return { ...queue, announcements: queue.announcements.filter(({ dueAt }) => dueAt <= now) };
 }

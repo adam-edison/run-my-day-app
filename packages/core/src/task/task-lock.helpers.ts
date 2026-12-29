@@ -1,3 +1,4 @@
+import { defaultStepRunsInBackground } from './step-limits.domain';
 import { toTaskLabels } from '../label/label-references.helpers';
 import { isAnnouncementOn } from './announcement-setting.helpers';
 import type { TaskEdit } from './task-edit.domain';
@@ -25,6 +26,7 @@ function toEditedFields(edit: TaskEdit): string {
     loopCount: step.loopCount,
     waitForDone: step.waitForDone,
     announcesStart: isAnnouncementOn(step.announcesStart),
+    runsInBackground: step.runsInBackground ?? defaultStepRunsInBackground,
     groupId: step.groupId ?? null,
   }));
   const groupFields = groups.map(group => ({

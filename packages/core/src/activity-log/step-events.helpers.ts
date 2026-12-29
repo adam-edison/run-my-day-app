@@ -1,4 +1,5 @@
 import { isAnnouncementOn } from '../task/announcement-setting.helpers';
+import { defaultStepRunsInBackground } from '../task/step-limits.domain';
 import type { Task } from '../task/task.domain';
 import type { ActivityEvent, EditEventAction } from './activity-log.domain';
 import { toMergedEditAction } from './edit-merging.helpers';
@@ -60,13 +61,15 @@ function toVisitStart(open: ActivityEvent, beforeSave: StepState): StepState {
   }
 
   if (open.eventType === 'deleted') {
-    const { title, estimateSeconds, loopCount, waitForDone, announcesStart } = open.changes;
+    const { title, estimateSeconds, loopCount, waitForDone } = open.changes;
+    const { runsInBackground, announcesStart } = open.changes;
     return {
       type: 'present',
       title: title.old,
       estimateSeconds: estimateSeconds.old,
       loopCount: loopCount.old,
       waitForDone: waitForDone.old,
+      runsInBackground: runsInBackground?.old,
       announcesStart: isAnnouncementOn(announcesStart?.old),
     };
   }
@@ -85,16 +88,18 @@ function toEditStart(changes: StepEditedChanges, beforeSave: PresentStepState): 
     estimateSeconds: toOldValue(changes.estimateSeconds, beforeSave.estimateSeconds),
     loopCount: toOldValue(changes.loopCount, beforeSave.loopCount),
     waitForDone: toOldValue(changes.waitForDone, beforeSave.waitForDone),
+    runsInBackground: toOldValue(changes.runsInBackground, beforeSave.runsInBackground),
     announcesStart: toOldValue(changes.announcesStart, beforeSave.announcesStart),
   };
 }
 
-function toOldValue<Value>(change: { old: Value } | undefined, unchanged: Value): Value {
-  return change === undefined ? unchanged : change.old;
+function toOldValue<Value>(change: { old: Value } | undefined, savedValue: Value): Value {
+  return change === undefined ? savedValue : change.old;
 }
 
-function toAddedChanges(added: PresentStepState) {
-  const { title, estimateSeconds, loopCount, waitForDone, announcesStart } = added;
+function toAddedChanges(step: PresentStepState) {
+  const { title, estimateSeconds, loopCount, waitForDone } = step;
+  const { runsInBackground, announcesStart } = step;
   return {
     eventType: 'added' as const,
     changes: {
@@ -102,13 +107,15 @@ function toAddedChanges(added: PresentStepState) {
       estimateSeconds: { old: null, new: estimateSeconds },
       loopCount: { old: null, new: loopCount },
       waitForDone: { old: null, new: waitForDone },
+      ...(runsInBackground === true ? { runsInBackground: { old: null, new: true } } : {}),
       announcesStart: { old: null, new: announcesStart },
     },
   };
 }
 
-function toDeletedChanges(deleted: PresentStepState) {
-  const { title, estimateSeconds, loopCount, waitForDone, announcesStart } = deleted;
+function toDeletedChanges(step: PresentStepState) {
+  const { title, estimateSeconds, loopCount, waitForDone } = step;
+  const { runsInBackground, announcesStart } = step;
   return {
     eventType: 'deleted' as const,
     changes: {
@@ -116,17 +123,21 @@ function toDeletedChanges(deleted: PresentStepState) {
       estimateSeconds: { old: estimateSeconds, new: null },
       loopCount: { old: loopCount, new: null },
       waitForDone: { old: waitForDone, new: null },
+      ...(runsInBackground === true ? { runsInBackground: { old: true, new: null } } : {}),
       announcesStart: { old: announcesStart, new: null },
     },
   };
 }
 
 function toFieldChanges(before: PresentStepState, after: PresentStepState) {
+  const { runsInBackground: ranBefore = defaultStepRunsInBackground } = before;
+  const { runsInBackground: runsAfter = defaultStepRunsInBackground } = after;
   return {
     ...toFieldChange('title', before.title, after.title),
     ...toFieldChange('estimateSeconds', before.estimateSeconds, after.estimateSeconds),
     ...toFieldChange('loopCount', before.loopCount, after.loopCount),
     ...toFieldChange('waitForDone', before.waitForDone, after.waitForDone),
+    ...toFieldChange('runsInBackground', ranBefore, runsAfter),
     ...toFieldChange('announcesStart', before.announcesStart, after.announcesStart),
   };
 }
@@ -140,7 +151,9 @@ function toStepState(task: Task, stepId: string): StepState {
 
   const { title, estimateSeconds, loopCount, waitForDone } = step;
   const announcesStart = isAnnouncementOn(step.announcesStart);
-  return { type: 'present', title, estimateSeconds, loopCount, waitForDone, announcesStart };
+  const settings = { title, estimateSeconds, loopCount, waitForDone, announcesStart };
+  const state = { type: 'present' as const, ...settings };
+  return step.runsInBackground === true ? { ...state, runsInBackground: true } : state;
 }
 
 function isSameState(first: StepState, second: StepState): boolean {

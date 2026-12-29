@@ -131,12 +131,12 @@ function toChangedSteps(draft: TaskDraft, changes: StepChanges) {
   const { groups, steps } = applyStepChanges(before, changes);
   const stepDrafts = steps.map((step): StepDraft => {
     const { id, title, estimateSeconds, groupId = null, progress = freshProgress } = step;
-    const { loopCount = 1, waitForDone = false, announcesStart } = step;
+    const { loopCount = 1, waitForDone = false, runsInBackground, announcesStart } = step;
     const current = draft.steps.find(candidate => candidate.key === id);
-    const settings = { loopCount, waitForDone, announcesStart };
-    const fields = { key: id, title, estimateSeconds, ...settings, groupId };
+    const flags = { waitForDone, runsInBackground, announcesStart };
+    const settings = { key: id, title, estimateSeconds, loopCount, ...flags, groupId };
     const currentProgress = toCurrentProgress(current, groupId);
-    return { ...fields, ...progress, ...currentProgress };
+    return { ...settings, ...progress, ...currentProgress };
   });
   return { groups: toGroupDrafts(groups), steps: stepDrafts };
 }

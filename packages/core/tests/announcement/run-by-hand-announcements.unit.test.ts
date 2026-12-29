@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { toAnnouncementsLeft } from '../../src/announcement/run-announcements.helpers';
+import { toPlannedAnnouncements } from '../../src/announcement/run-announcements.helpers';
 import { toRoutineRunState } from '../../src/routine-run/routine-run';
 import { openRunsByHand, toStepSource, toTaskOf } from '../_fixtures/routine-run/run-by-hand';
 
@@ -24,7 +24,7 @@ describe('announcements of a run that you start by hand', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     const run = toRoutineRunState(actor.getSnapshot());
-    expect(toAnnouncementsLeft(run).map(({ text }) => text)).toEqual([
+    expect(toPlannedAnnouncements(run).map(({ text }) => text)).toEqual([
       'Buy stamps, 1 minute',
       'Mail the letter, 2 minutes',
     ]);
@@ -42,7 +42,7 @@ describe('announcements of a run that you start by hand', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     const run = toRoutineRunState(actor.getSnapshot());
-    expect(toAnnouncementsLeft(run).map(({ text }) => text)).toEqual([
+    expect(toPlannedAnnouncements(run).map(({ text }) => text)).toEqual([
       'Resuming Post office',
       'Mail the letter, 2 minutes',
     ]);
@@ -60,7 +60,7 @@ describe('announcements of a run that you start by hand', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     const run = toRoutineRunState(actor.getSnapshot());
-    expect(toAnnouncementsLeft(run).map(({ text }) => text)).toEqual([
+    expect(toPlannedAnnouncements(run).map(({ text }) => text)).toEqual([
       'Mail the letter, 2 minutes',
     ]);
     actor.stop();

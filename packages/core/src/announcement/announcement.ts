@@ -7,7 +7,6 @@ export type {
   RunQueues,
   DueAnnouncement,
   QueuedAnnouncement,
-  SpeechSources,
 } from './announcement.domain';
 export {
   toResumingText,
@@ -16,6 +15,6 @@ export {
   toStepStartText,
 } from './announcement-texts.helpers';
 export { followRun, openAnnouncementQueue } from './announcement-queue.helpers';
-export { followRuns, listPlannedSounds } from './run-queues.helpers';
+export { followRuns, isSoundAhead, listPlannedSounds } from './run-queues.helpers';
 export { toRunAnnouncements } from './run-announcements.helpers';
-export { toSpeechTexts } from './speech-texts.helpers';
+export { toRunnableTexts, toSpeechTexts, toTaskTexts } from './speech-texts.helpers';

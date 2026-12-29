@@ -58,6 +58,8 @@ mockup are samples.
   downloaded, or a "Try again" button after a failed download.
 - Settings has the page "Announcements". It shows the download of the voice, and how many
   announcements are prepared, with the same progress bar as the scan of the music library.
+- A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
+  every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.
   - Undo and Redo for these changes are in the line with the view name, left of the search button.
 - While music plays, every page has a music bar above the bottom bar. It has a space for the image of

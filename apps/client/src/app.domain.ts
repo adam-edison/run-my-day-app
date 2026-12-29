@@ -30,6 +30,7 @@ import type { ChangeStreamInterface, SyncApis } from '@run-my-day/core/sync';
 import type {
   AnnouncementPlayerInterface,
   SpeechLibraryInterface,
+  SpeechTextApiInterface,
 } from './announcement/announcement.domain';
 import type {
   KeptInputInterface,
@@ -99,5 +100,6 @@ export interface AppClients {
   themeChoice: ThemeChoiceInterface;
   voice: VoiceInterface;
   speechLibrary: SpeechLibraryInterface;
+  speechTextApi: SpeechTextApiInterface;
   announcementPlayer: AnnouncementPlayerInterface;
 }

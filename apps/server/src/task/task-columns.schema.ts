@@ -40,6 +40,7 @@ export const stepColumns = {
   loopCount: step.loopCount,
   waitForDone: step.waitForDone,
   announcesStart: step.announcesStart,
+  runsInBackground: step.runsInBackground,
   status: step.status,
   timeSpentSeconds: step.timeSpentSeconds,
   finishedRounds: step.finishedRounds,

@@ -1,9 +1,9 @@
 import { screen, userEvent } from '@testing-library/react-native';
 
+import { SpeechTextApiFake } from '../../_fakes/announcement/speech-text-api.fake';
 import { VoiceFake } from '../../_fakes/announcement/voice.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
-import { createRoutineClients, toRoutine, toTask } from '../../_fixtures/routine/routine-editor';
 
 describe('announcements page', () => {
   it('shows "130 / 326 MB" while the voice downloads', async () => {
@@ -30,9 +30,8 @@ describe('announcements page', () => {
   it('says that a voice on the device could not start, and prepares after "Try again"', async () => {
     const voice = new VoiceFake();
     voice.isStartRefused = true;
-    const dishes = toTask('dishes', 'Dishes', [5]);
-    const { clients } = createRoutineClients([], [dishes], { voice });
-    await openSettings(clients, '/settings/announcements');
+    const speechTextApi = new SpeechTextApiFake(['Resuming Dishes', 'Dishes, 5 minutes']);
+    await openSettings(createAppClientsFake({ voice, speechTextApi }), '/settings/announcements');
     const user = userEvent.setup();
     expect(await screen.findByText('Could not start')).toBeOnTheScreen();
     expect(screen.getByText('0 / 2')).toBeOnTheScreen();
@@ -44,14 +43,15 @@ describe('announcements page', () => {
     expect(screen.queryByText('Could not start')).not.toBeOnTheScreen();
   });
 
-  it('counts the prepared announcements of every routine and task', async () => {
-    const shower = toTask('shower', 'Shower', [10]);
-    const dishes = toTask('dishes', 'Dishes', [5]);
-    const routine = toRoutine('morning', 'Morning routine', [shower]);
-    const { clients } = createRoutineClients([routine], [shower, dishes]);
-    await openSettings(clients, '/settings/announcements');
+  it('counts the prepared announcements', async () => {
+    const speechTextApi = new SpeechTextApiFake([
+      'Morning routine',
+      'Shower, 10 minutes',
+      'Morning routine complete',
+    ]);
+    await openSettings(createAppClientsFake({ speechTextApi }), '/settings/announcements');
 
-    expect(await screen.findByText('6 announcements')).toBeOnTheScreen();
+    expect(await screen.findByText('3 announcements')).toBeOnTheScreen();
   });
 
   it('is listed in the settings as "Announcements" with the state "Ready"', async () => {

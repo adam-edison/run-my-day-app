@@ -30,6 +30,7 @@ const useStyles = themedStyles(colors => ({
   done: { color: colors.mutedForeground },
   skipped: { color: colors.mutedForeground },
   current: { color: colors.focus },
+  background: { color: colors.foreground },
   left: { color: colors.foreground },
   name: { flex: 1, minWidth: 0 },
   strong: { fontFamily: fontFamily.semibold },

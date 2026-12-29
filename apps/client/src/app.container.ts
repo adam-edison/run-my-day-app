@@ -28,6 +28,7 @@ import { DevicePlaylistClient } from './device-data/api/device-playlist.client';
 import { DeviceRoutineClient } from './device-data/api/device-routine.client';
 import { DeviceRunClient } from './device-data/api/device-run.client';
 import { DeviceTaskClient } from './device-data/api/device-task.client';
+import { DeviceSpeechTextClient } from './device-data/api/device-speech-text.client';
 import { DeviceTaskListClient } from './device-data/api/device-task-list.client';
 import { DeviceTaskViewClient } from './device-data/api/device-task-view.client';
 import { DeviceUserClient } from './device-data/api/device-user.client';
@@ -97,6 +98,7 @@ export function createAppClients(): AppClients {
   return {
     taskApi: new DeviceTaskClient({ deviceLoader, ids, clock }),
     taskListApi: new DeviceTaskListClient({ deviceLoader, clock, deviceTimeZone }),
+    speechTextApi: new DeviceSpeechTextClient({ deviceLoader, clock, deviceTimeZone }),
     copiedSteps: new CopiedStepsClient(),
     taskViewApi: new DeviceTaskViewClient({ deviceLoader, ids, clock }),
     routineApi: new DeviceRoutineClient({ deviceLoader, ids, clock }),

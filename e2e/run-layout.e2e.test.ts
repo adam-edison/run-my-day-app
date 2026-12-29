@@ -2,8 +2,10 @@ import { randomUUID } from 'node:crypto';
 
 import { createAccount } from './_fixtures/account';
 import { addLongestTime } from './_fixtures/add-time';
+import { checkBackgroundStep, checkLongestBackgroundSteps } from './_fixtures/background-run';
 import { isAbove } from './_fixtures/boxes';
 import { keptRunControls } from './_fixtures/kept-run';
+import { waitForRequestsLeft } from './_fixtures/request-limit';
 import {
   addRoutine,
   addTask,
@@ -20,7 +22,7 @@ test('nothing on the screens of a running routine, step, or task or in their dia
   page,
   context,
 }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(210_000);
   const longName = `Routine ${'before the early train on weekdays '.repeat(8)}`
     .slice(0, 200)
     .trim();
@@ -182,4 +184,7 @@ test('nothing on the screens of a running routine, step, or task or in their dia
 
   await context.setOffline(false);
   await checkRunsByHand(page, { shortTask: stamps, longTask: workout });
+  await waitForRequestsLeft(page, 110);
+  await checkBackgroundStep(page);
+  await checkLongestBackgroundSteps(page, longText);
 });

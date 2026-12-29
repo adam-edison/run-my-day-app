@@ -1,4 +1,4 @@
-import type { PlannedSound, SpeechSources } from '@run-my-day/core/announcement';
+import type { PlannedSound } from '@run-my-day/core/announcement';
 import type { SpeechStoreInterface, SpokenAudio } from '@run-my-day/core/speech-preparation';
 import type { PropsWithChildren } from 'react';
 
@@ -17,7 +17,9 @@ export interface VoiceProblem {
   retryLabel: string;
 }
 
-export type RunnableItems = Pick<SpeechSources, 'routines' | 'tasks'>;
+export interface SpeechTextApiInterface {
+  listRunnableTexts(signal: AbortSignal): Promise<string[]>;
+}
 
 export interface PlayerPlan {
   sounds: PlannedSound[];

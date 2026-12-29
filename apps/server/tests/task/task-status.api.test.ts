@@ -128,6 +128,7 @@ describe('task status API', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          runsInBackground: false,
           groupId: null,
           status: 'done',
           timeSpentSeconds: 2100,

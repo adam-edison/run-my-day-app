@@ -100,6 +100,7 @@ interface AppClientFakes {
   changeStream?: AppClients['changeStream'];
   voice?: AppClients['voice'];
   speechLibrary?: AppClients['speechLibrary'];
+  speechTextApi?: AppClients['speechTextApi'];
   announcementPlayer?: AppClients['announcementPlayer'];
 }
 

@@ -49,6 +49,7 @@ export {
   changeStepAnnouncesStartDraft,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
+  changeStepRunsInBackgroundDraft,
   changeStepWaitForDoneDraft,
   renameStepDraft,
   toStepDrafts,

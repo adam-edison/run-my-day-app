@@ -47,6 +47,7 @@ describe('repeated task saves in the activity log', () => {
           ...create.body.json.steps,
           {
             ...addedStep,
+            runsInBackground: false,
             status: 'ready',
             timeSpentSeconds: null,
             finishedRounds: 0,

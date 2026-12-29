@@ -6,9 +6,5 @@ import { useScreenToast } from './use-screen-toast.hook';
 
 export function useNoticeToast({ message, close }: Notice): void {
   const isFocused = useIsFocused();
-
-  useScreenToast({
-    edge: 'bottom',
-    contents: <ClosableToast message={isFocused ? message : null} onClose={close} />,
-  });
+  useScreenToast(<ClosableToast message={isFocused ? message : null} onClose={close} />);
 }

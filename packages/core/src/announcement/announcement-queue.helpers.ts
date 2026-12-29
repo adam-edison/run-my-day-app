@@ -27,9 +27,11 @@ export function followRun(
   }
 
   const pause = isPausedAt(run, now) ? toQueuePause(run, now) : null;
-  const started = queue.announcements.filter(({ play }) => isStarted(play, pause, now));
-  const unsaid = toUnsaid(run, openedAt, started);
-  const waiting = toWaiting(queue, run, pause?.startedAt ?? now);
+  const announced = toRunAnnouncements(run);
+  const right = withoutWrongGuesses(queue.announcements, announced, { run, now });
+  const started = right.filter(({ play }) => isStarted(play, pause, now));
+  const unsaid = toUnsaid(announced, openedAt, started);
+  const waiting = toWaiting({ ...queue, announcements: right }, run, pause?.startedAt ?? now);
   const waitingLonger = withoutKeysOf(waiting, [...started, ...unsaid]);
   const startedEnds = started.map(({ play }) => play?.endsAt ?? 0);
   const nextFreeAt = Math.max(pause?.endsAt ?? freeAt, ...startedEnds);
@@ -57,9 +59,22 @@ function isStarted(play: AnnouncementPlay | null, pause: QueuePause | null, now:
   return pause === null ? play.startsAt <= now : play.endsAt <= pause.startedAt;
 }
 
-function toUnsaid(run: AnnouncedRun, openedAt: number, started: DueAnnouncement[]) {
-  const announced = toRunAnnouncements(run).filter(({ dueAt }) => dueAt >= openedAt);
-  return withoutKeysOf(announced, started);
+function withoutWrongGuesses(
+  queued: QueuedAnnouncement[],
+  announced: DueAnnouncement[],
+  { run, now }: { run: AnnouncedRun; now: number }
+): QueuedAnnouncement[] {
+  const announcedKeys = announced.map(({ key }) => key);
+  const known = new Set(announcedKeys);
+  return queued.filter(({ key, dueAt, play }) => {
+    const isSaid = play !== null && play.endsAt <= now;
+    return isSaid || dueAt !== run.currentStartedAt || known.has(key);
+  });
+}
+
+function toUnsaid(announced: DueAnnouncement[], openedAt: number, started: DueAnnouncement[]) {
+  const sinceOpened = announced.filter(({ dueAt }) => dueAt >= openedAt);
+  return withoutKeysOf(sinceOpened, started);
 }
 
 function toWaiting(queue: AnnouncementQueue, run: AnnouncedRun, dueBy: number) {

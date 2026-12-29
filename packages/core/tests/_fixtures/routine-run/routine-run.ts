@@ -8,6 +8,7 @@ import type {
 import type { Routine } from '../../../src/routine/routine';
 import {
   createRunListMachine,
+  type BackgroundTask,
   type RoutineRunApis,
   type RunLogApiInterface,
   type RunStoreInterface,
@@ -130,7 +131,7 @@ export function startRunOf(routine: Routine, fakes: RunFakes) {
 }
 
 export function toRunStore() {
-  const kept: { runs: SavedRun[] } = { runs: [] };
+  const kept: { runs: SavedRun[]; background: BackgroundTask[] } = { runs: [], background: [] };
   return {
     readRuns: vi.fn<RunStoreInterface['readRuns']>(() => Promise.resolve(kept.runs)),
     saveRun: vi.fn<RunStoreInterface['saveRun']>(run => {
@@ -140,6 +141,13 @@ export function toRunStore() {
     }),
     removeRun: vi.fn<RunStoreInterface['removeRun']>(removedId => {
       kept.runs = kept.runs.filter(({ runId }) => runId !== removedId);
+      return Promise.resolve();
+    }),
+    readBackgroundTasks: vi.fn<RunStoreInterface['readBackgroundTasks']>(() =>
+      Promise.resolve(kept.background)
+    ),
+    saveBackgroundTasks: vi.fn<RunStoreInterface['saveBackgroundTasks']>(tasks => {
+      kept.background = tasks;
       return Promise.resolve();
     }),
   };

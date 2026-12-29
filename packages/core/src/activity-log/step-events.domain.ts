@@ -16,6 +16,7 @@ export type StepState =
       loopCount: number;
       waitForDone: boolean;
       announcesStart: boolean;
+      runsInBackground?: boolean;
     };
 
 export type PresentStepState = Extract<StepState, { type: 'present' }>;

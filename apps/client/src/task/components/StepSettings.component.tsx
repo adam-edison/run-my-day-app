@@ -23,6 +23,7 @@ export function StepSettings({
 }: StepSettingsProps) {
   const [openEntry, setOpenEntry] = useState<StepDigitEntry | null>(null);
   const { key, title, estimateSeconds, loopCount, waitForDone, announcesStart } = step;
+  const { runsInBackground = false } = step;
 
   return (
     <>
@@ -46,12 +47,21 @@ export function StepSettings({
         canEdit={canEdit}
         onPress={() => setOpenEntry('loops')}
       />
+      {!runsInBackground && (
+        <SettingSwitch
+          label="Wait for done"
+          note="The timer goes on until you press Done."
+          isOn={waitForDone}
+          isDisabled={!canEdit}
+          onChange={isOn => stepActions.changeStepWaitForDone(key, isOn)}
+        />
+      )}
       <SettingSwitch
-        label="Wait for done"
-        note="The timer goes on until you press Done."
-        isOn={waitForDone}
+        label="Runs in the background"
+        note="Do other tasks while it runs."
+        isOn={runsInBackground}
         isDisabled={!canEdit}
-        onChange={isOn => stepActions.changeStepWaitForDone(key, isOn)}
+        onChange={isOn => stepActions.changeStepRunsInBackground(key, isOn)}
       />
       <SectionHeader title="Say" />
       <SettingSwitch

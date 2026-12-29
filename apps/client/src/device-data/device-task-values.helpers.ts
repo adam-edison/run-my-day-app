@@ -1,3 +1,4 @@
+import { toTaskTexts } from '@run-my-day/core/announcement';
 import {
   type DayAndTimeVersion,
   toDayAndTimeHistory,
@@ -150,6 +151,7 @@ function toValuesRow(task: Task, moment: TaskValuesMoment) {
     id: task.id,
     searchText,
     staleAfter,
+    speechTexts: toTaskTexts(current),
     ...filterValues,
     statusOrder: sortValues.status,
     priorityOrder: sortValues.priority,

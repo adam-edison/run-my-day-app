@@ -3,6 +3,7 @@ import {
   changeStepAnnouncesStartDraft,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
+  changeStepRunsInBackgroundDraft,
   changeStepWaitForDoneDraft,
   pasteItems,
   renameStepDraft,
@@ -65,6 +66,11 @@ export function useStepActions(actor: TaskEditorActor) {
     changeStepAnnouncesStart(key: string, announcesStart: boolean): void {
       const steps = readSteps(actor);
       const changed = changeStepAnnouncesStartDraft(steps, key, announcesStart);
+      changeSteps(actor, changed, 'tapped');
+    },
+    changeStepRunsInBackground(key: string, runsInBackground: boolean): void {
+      const steps = readSteps(actor);
+      const changed = changeStepRunsInBackgroundDraft(steps, key, runsInBackground);
       changeSteps(actor, changed, 'tapped');
     },
     startDrag(): void {

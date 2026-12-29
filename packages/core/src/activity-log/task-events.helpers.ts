@@ -149,12 +149,13 @@ function toStepStatusChangedEvents(
 }
 
 function toStepDefinitions(steps: Step[]) {
-  return steps.map(({ id, title, estimateSeconds, loopCount, waitForDone }) => ({
+  return steps.map(({ id, title, estimateSeconds, loopCount, waitForDone, runsInBackground }) => ({
     id,
     title,
     estimateSeconds,
     loopCount,
     waitForDone,
+    ...(runsInBackground ? { runsInBackground } : {}),
   }));
 }
 

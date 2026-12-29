@@ -1,4 +1,9 @@
-import { followRuns, listPlannedSounds, type RunQueues } from '@run-my-day/core/announcement';
+import {
+  followRuns,
+  isSoundAhead,
+  listPlannedSounds,
+  type RunQueues,
+} from '@run-my-day/core/announcement';
 import { listRunStates, type RunListActor } from '@run-my-day/core/routine-run';
 import type { SpeechPreparationActor } from '@run-my-day/core/speech-preparation';
 import { useEffect } from 'react';
@@ -44,7 +49,7 @@ function createRunFollower(
     const { lengths: speechMilliseconds } = speech.getSnapshot().context;
     const sounds = { speechMilliseconds, defaultSoundMilliseconds };
     queues = followRuns(queues, runs, { openedAt, now, sounds });
-    const isRunGoing = runs.some(({ state }) => state.phase === 'running');
+    const isRunGoing = isSoundAhead(runs, snapshot.context.background);
     announcementPlayer.follow({ sounds: listPlannedSounds(queues), isRunGoing });
   };
 }

@@ -86,6 +86,7 @@ export const stepSchema = z.strictObject({
   loopCount: stepLoopCountSchema,
   waitForDone: z.boolean(),
   announcesStart: z.boolean().optional(),
+  runsInBackground: z.boolean().optional(),
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
   finishedRounds: finishedLoopsSchema,

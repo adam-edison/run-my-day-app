@@ -1,10 +1,10 @@
-import type { Routine } from '../routine/routine.domain';
-import type { RoutineRunState } from '../routine-run/routine-run.domain';
-import type { Task } from '../task/task.domain';
+import type { SavedRoutine } from '../routine/routine.domain';
+import type { RoutineRunState, RunStep } from '../routine-run/routine-run.domain';
 
 export type AnnouncedRun = Pick<
   RoutineRunState,
   | 'phase'
+  | 'runId'
   | 'name'
   | 'announcesStart'
   | 'announcesEnd'
@@ -14,20 +14,33 @@ export type AnnouncedRun = Pick<
   | 'currentEndsAt'
   | 'pausedAt'
   | 'pauseSeconds'
+  | 'openTaskIds'
+  | 'completedInnerRuns'
+  | 'background'
 >;
 
-export interface Announcement {
+export interface DueAnnouncement {
   key: string;
   text: string;
+  dueAt: number;
 }
 
-export interface DueAnnouncement extends Announcement {
-  dueAt: number;
+export type AnnouncementKind = 'end' | 'start' | 'resuming' | 'step';
+
+export interface PlannedAnnouncement extends DueAnnouncement {
+  kind: AnnouncementKind;
 }
 
 export interface StepMoment {
   index: number;
   dueAt: number;
+  endedIndex: number | null;
+}
+
+export interface PlayOrder {
+  steps: RunStep[];
+  moments: StepMoment[];
+  openTaskIds: string[];
 }
 
 export interface AnnouncementPlay {
@@ -69,8 +82,12 @@ export interface PlannedSound extends AnnouncementPlay {
   text: string;
 }
 
-export interface SpeechSources {
-  run: AnnouncedRun;
-  routines: Routine[];
-  tasks: Task[];
+export interface RunnableItems {
+  routines: SavedRoutine[];
+  textsByTask: ReadonlyMap<string, string[]>;
+}
+
+export interface RunnableTextSources {
+  routinesById: ReadonlyMap<string, SavedRoutine>;
+  textsByTask: ReadonlyMap<string, string[]>;
 }

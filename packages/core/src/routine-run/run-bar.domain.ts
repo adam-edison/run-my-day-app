@@ -12,3 +12,8 @@ export interface RunBarTime {
   label: string;
   fillPercent: number;
 }
+
+export interface RunBarStep {
+  stepTitle: string;
+  time: RunBarTime;
+}

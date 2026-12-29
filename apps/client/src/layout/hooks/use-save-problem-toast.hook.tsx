@@ -11,5 +11,5 @@ export function useSaveProblemToast(problem: string | null, isSaving: boolean): 
     setLastProblem(shownProblem);
   }
 
-  useScreenToast({ edge: 'top', contents: <Toast message={shownProblem} /> });
+  useScreenToast(<Toast message={shownProblem} />);
 }

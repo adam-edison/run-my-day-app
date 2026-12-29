@@ -39,6 +39,10 @@ export function toOneStepRun({ routineName, stepTitle, startedAt }: OneStepRun):
   };
   return {
     phase: 'running',
+    runId: routineName,
+    openTaskIds: [],
+    completedInnerRuns: [],
+    background: [],
     name: routineName,
     steps: [step],
     currentIndex: 0,

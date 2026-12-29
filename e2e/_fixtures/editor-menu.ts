@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect } from './test-with-server';
+import { checkScreen } from './screen-fit';
 
 export async function chooseInEditorMenu(page: Page, name: string): Promise<void> {
   const item = page.getByRole('menuitem', { name, exact: true });
@@ -12,6 +13,14 @@ export async function chooseInEditorMenu(page: Page, name: string): Promise<void
     await openEditorMenu(page);
   }
   await item.click();
+}
+
+export async function checkTaskSettings(page: Page): Promise<void> {
+  await checkScreen(page, 'the settings of the task', async () => {
+    await chooseInEditorMenu(page, 'Task settings');
+    await expect(page.getByRole('switch', { name: 'Say when it resumes' })).toBeVisible();
+  });
+  await page.getByRole('button', { name: 'Back to the task' }).click();
 }
 
 async function openEditorMenu(page: Page): Promise<void> {

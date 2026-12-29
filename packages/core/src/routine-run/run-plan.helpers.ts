@@ -3,21 +3,14 @@ import { Temporal } from 'temporal-polyfill';
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { toUserDate } from '../day-and-time/user-date.helpers';
 import type { Routine, RoutineAnnouncements } from '../routine/routine.domain';
-import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import { hasProgress, toLoopsLeft, toNextLoop, toRoundCount } from '../task/step-loops.helpers';
 import { toGroupEstimateSeconds } from '../task/task-estimate.helpers';
 import { toCompletionRecord } from '../task/completion-record.helpers';
 import { completeAllSteps, restartRecurringTask } from '../task/task-progress.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Step, Task, TaskStatus } from '../task/task.domain';
-import type {
-  PlayedTask,
-  RunGroup,
-  RunPlan,
-  RunRoutine,
-  RunStep,
-  StepSave,
-} from './routine-run.domain';
+import type { RunGroup, RunRoutine, RunStep, StepSave } from './routine-run.domain';
+import type { PlayedTask, RunPlan } from './run-plan.domain';
 import type { RunContent } from './run-source.domain';
 
 const runnableStatuses = new Set<TaskStatus>(['ready', 'started']);
@@ -54,10 +47,17 @@ export function toRunPlan(content: RunContent, history: DayAndTimeHistory, now: 
   };
 }
 
+export function toPlanWithoutTasks({ steps, saves }: RunPlan, taskIds: string[]): RunPlan {
+  return {
+    steps: steps.filter(({ taskId }) => !taskIds.includes(taskId)),
+    saves: saves.filter(({ request }) => !taskIds.includes(request.id)),
+  };
+}
+
 function toTaskRunSteps(played: PlayedTask): RunStep[] {
   const [first, ...later] = toOpenRunSteps(played);
-  const announcesResuming = isResumingAnnounced(played.task);
-  return first === undefined ? [] : [{ ...first, announcesResuming }, ...later];
+  const isResumed = played.task.steps.some(hasProgress);
+  return first === undefined ? [] : [{ ...first, isResumed }, ...later];
 }
 
 function toOneStepPlan(task: Task, stepId: string): RunPlan {
@@ -157,18 +157,16 @@ function toOpenRunSteps({ task, entryKey, routines }: PlayedTask): RunStep[] {
           stepTitle: step.title,
           estimateSeconds: step.estimateSeconds,
           waitForDone: step.waitForDone,
+          runsInBackground: step.runsInBackground,
           loopNumber: loop + 1,
           loopCount: step.loopCount,
           group,
           announcesStart: step.announcesStart,
+          announcesResuming: task.announcesResuming,
         }));
       })
     );
   });
-}
-
-function isResumingAnnounced({ steps, announcesResuming }: Task): boolean {
-  return isAnnouncementOn(announcesResuming) && steps.some(hasProgress);
 }
 
 function toLoopsOfRound(step: Step, round: number): number[] {

@@ -1,4 +1,5 @@
-import type { PausedStep, RoutineRunState } from './routine-run.domain';
+import type { RoutineRunState } from './routine-run.domain';
+import type { PausedStep } from './run-pause.domain';
 import type { PauseChange } from './run-record.domain';
 import { toCountdownText } from './run-time.helpers';
 

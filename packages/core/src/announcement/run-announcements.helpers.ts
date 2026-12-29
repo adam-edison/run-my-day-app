@@ -1,10 +1,12 @@
+import { listRoutines, listRoutinesOfTask } from '../routine-run/inner-run.helpers';
 import type { RoutineRunPhase, RunRoutine, RunStep } from '../routine-run/routine-run.domain';
-import { toPauseEndsAt } from '../routine-run/run-pause.helpers';
 import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import type {
   AnnouncedRun,
-  Announcement,
+  AnnouncementKind,
   DueAnnouncement,
+  PlannedAnnouncement,
+  PlayOrder,
   StepMoment,
 } from './announcement.domain';
 import {
@@ -13,100 +15,135 @@ import {
   toRoutineStartText,
   toStepStartText,
 } from './announcement-texts.helpers';
+import { toPlayOrder } from './play-order.helpers';
 
-const MILLISECONDS_PER_SECOND = 1000;
+const announcedPhases = new Set<RoutineRunPhase>(['running', 'paused', 'waiting', 'complete']);
 
-const announcedPhases = new Set<RoutineRunPhase>(['running', 'paused', 'complete']);
+const kindsInOrder: AnnouncementKind[] = ['end', 'start', 'resuming', 'step'];
 
 export function isRunAnnounced({ phase }: Pick<AnnouncedRun, 'phase'>): boolean {
   return announcedPhases.has(phase);
 }
 
 export function toRunAnnouncements(run: AnnouncedRun): DueAnnouncement[] {
-  const moments = isRunAnnounced(run) ? toStepMoments(run) : [];
-  return moments.flatMap(({ index, dueAt }) => {
-    const announcements = toAnnouncementsAt(run, index);
-    return announcements.map(announcement => ({ ...announcement, dueAt }));
-  });
-}
-
-export function toAnnouncementsLeft(run: AnnouncedRun): Announcement[] {
   if (!isRunAnnounced(run)) {
     return [];
   }
 
-  const { steps, currentIndex } = run;
-  const momentCount = steps.length + 1 - currentIndex;
-  const indexes = Array.from({ length: momentCount }, (_, offset) => currentIndex + offset);
-  return indexes.flatMap(index => toAnnouncementsAt(run, index));
+  const planned = [...toPastEnds(run), ...toPlannedAnnouncements(run)];
+  const timed = planned.filter(({ dueAt }) => Number.isFinite(dueAt));
+  const inOrder = timed.sort(
+    (one, other) =>
+      one.dueAt - other.dueAt || kindsInOrder.indexOf(one.kind) - kindsInOrder.indexOf(other.kind)
+  );
+  return inOrder.map(({ key, text, dueAt }) => ({ key, text, dueAt }));
 }
 
-function toStepMoments(run: AnnouncedRun): StepMoment[] {
-  const { steps, currentIndex, currentStartedAt } = run;
-  const moments = [{ index: currentIndex, dueAt: currentStartedAt }];
-  const stepsLeft = steps.slice(currentIndex);
-  const waitingOffset = stepsLeft.findIndex(step => step.waitForDone);
-  const endingSteps = waitingOffset === -1 ? stepsLeft : stepsLeft.slice(0, waitingOffset);
-  let dueAt = toEndAfterPause(run);
-
-  if (!Number.isFinite(dueAt)) {
-    return moments;
-  }
-
-  for (const offset of endingSteps.keys()) {
-    moments.push({ index: currentIndex + offset + 1, dueAt });
-    const nextStep = stepsLeft[offset + 1];
-    dueAt += (nextStep?.estimateSeconds ?? 0) * MILLISECONDS_PER_SECOND;
-  }
-
-  return moments;
-}
-
-function toEndAfterPause(run: AnnouncedRun): number {
-  const { currentEndsAt, pausedAt } = run;
-  return pausedAt === null ? currentEndsAt : currentEndsAt + toPauseEndsAt(run) - pausedAt;
-}
-
-function toAnnouncementsAt(run: AnnouncedRun, index: number): Announcement[] {
-  const step = run.steps[index];
-  const before = toRoutinePath(run, run.steps[index - 1]);
-  const after = toRoutinePath(run, step);
-  const changedDepth = before.findIndex(({ key }, depth) => after[depth]?.key !== key);
-  const sharedCount = changedDepth === -1 ? before.length : changedDepth;
-  const ended = before.slice(sharedCount).reverse();
-  const started = after.slice(sharedCount);
-  const announcedEnds = ended.filter(({ announcesEnd }) => isAnnouncementOn(announcesEnd));
-  const announcedStarts = started.filter(({ announcesStart }) => isAnnouncementOn(announcesStart));
-  return [
-    ...announcedEnds.map(({ key, name }) => ({
-      key: `${index}:end:${key}`,
-      text: toRoutineCompleteText(name),
-    })),
-    ...announcedStarts.map(({ key, name }) => ({
-      key: `${index}:start:${key}`,
-      text: toRoutineStartText(name),
-    })),
-    ...toStepAnnouncements(step, index),
-  ];
-}
-
-function toRoutinePath(run: AnnouncedRun, step: RunStep | undefined): RunRoutine[] {
-  const { name, announcesStart, announcesEnd } = run;
-  return step === undefined
-    ? []
-    : [{ key: 'run', name, announcesStart, announcesEnd }, ...step.routines];
-}
-
-function toStepAnnouncements(step: RunStep | undefined, index: number): Announcement[] {
-  if (step === undefined) {
+export function toPlannedAnnouncements(run: AnnouncedRun): PlannedAnnouncement[] {
+  if (!isRunAnnounced(run)) {
     return [];
   }
 
-  const { taskTitle, stepTitle, estimateSeconds, announcesStart, announcesResuming } = step;
-  const resuming = { key: `${index}:resuming`, text: toResumingText(taskTitle) };
-  const start = { key: `${index}:step`, text: toStepStartText(stepTitle, estimateSeconds) };
+  const order = toPlayOrder(run);
+  const played = { ...run, steps: order.steps };
+  const paths = order.steps.map(step => toRoutinePath(played, step));
+  const span = toRoutineSpan(paths);
+  const openKeys = listOpenKeys(played, order);
+  return order.moments.flatMap(moment => {
+    const { index, dueAt, endedIndex } = moment;
+    const ended = endedIndex === null ? [] : (paths[endedIndex] ?? []);
+    const over = ended.filter(
+      ({ key }) => span.lastIndexes.get(key) === endedIndex && !openKeys.has(key)
+    );
+    const innerFirst = [...over].reverse();
+    const started = (paths[index] ?? []).filter(({ key }) => span.firstIndexes.get(key) === index);
+    return [
+      ...toEnds(innerFirst, dueAt),
+      ...toStarts(started, dueAt),
+      ...order.steps.slice(index, index + 1).flatMap(step => toStepAnnouncements(step, moment)),
+    ];
+  });
+}
+
+export function toStepAnnouncements(
+  step: RunStep,
+  { index, dueAt }: Pick<StepMoment, 'index' | 'dueAt'>
+): PlannedAnnouncement[] {
+  const { entryKey, taskTitle, stepTitle, estimateSeconds, isResumed } = step;
+  const key = `${index}:${entryKey}`;
+  const startText = toStepStartText(stepTitle, estimateSeconds);
+  const resuming = {
+    kind: 'resuming' as const,
+    key: `${key}:resuming`,
+    text: toResumingText(taskTitle),
+    dueAt,
+  };
+  const start = { kind: 'step' as const, key: `${key}:step`, text: startText, dueAt };
   return [
-    ...(announcesResuming === true ? [resuming] : []),
-    ...(isAnnouncementOn(announcesStart) ? [start] : []),
+    ...(isResumed === true && isAnnouncementOn(step.announcesResuming) ? [resuming] : []),
+    ...(isAnnouncementOn(step.announcesStart) ? [start] : []),
   ];
+}
+
+function toPastEnds(run: AnnouncedRun): PlannedAnnouncement[] {
+  const routines = run.steps.flatMap(step => step.routines);
+  const innerEnds = run.completedInnerRuns.flatMap(({ runId, completedAt }) => {
+    const routine = routines.find(candidate => candidate.runId === runId);
+    return routine === undefined ? [] : toEnds([{ ...routine, key: runId }], completedAt);
+  });
+  const isOver = run.phase === 'complete' && run.steps.length > 0;
+  const root = isOver ? [toRootRoutine(run)] : [];
+  return [...innerEnds, ...toEnds(root, run.currentStartedAt)];
+}
+
+function toEnds(routines: RunRoutine[], dueAt: number): PlannedAnnouncement[] {
+  const announced = routines.filter(({ announcesEnd }) => isAnnouncementOn(announcesEnd));
+  return announced.map(({ key, name }) => ({
+    kind: 'end',
+    key: `end:${key}`,
+    text: toRoutineCompleteText(name),
+    dueAt,
+  }));
+}
+
+function toStarts(routines: RunRoutine[], dueAt: number): PlannedAnnouncement[] {
+  const announced = routines.filter(({ announcesStart }) => isAnnouncementOn(announcesStart));
+  return announced.map(({ key, name }) => ({
+    kind: 'start',
+    key: `start:${key}`,
+    text: toRoutineStartText(name),
+    dueAt,
+  }));
+}
+
+function toRoutineSpan(paths: RunRoutine[][]) {
+  const firstIndexes = new Map<string, number>();
+  const lastIndexes = new Map<string, number>();
+
+  for (const [index, path] of paths.entries()) {
+    for (const { key } of path) {
+      firstIndexes.set(key, firstIndexes.get(key) ?? index);
+      lastIndexes.set(key, index);
+    }
+  }
+
+  return { firstIndexes, lastIndexes };
+}
+
+function listOpenKeys(run: AnnouncedRun, { openTaskIds }: PlayOrder): Set<string> {
+  const paths = openTaskIds.map(id => [toRootRoutine(run), ...listRoutinesOfTask(run, id)]);
+  const keys = paths.flat().map(({ key, runId = key }) => runId);
+  return new Set(keys);
+}
+
+function toRoutinePath(run: AnnouncedRun, step: RunStep): RunRoutine[] {
+  const inner = listRoutines(run, step).map(routine => ({
+    ...routine,
+    key: routine.runId ?? routine.key,
+  }));
+  return [toRootRoutine(run), ...inner];
+}
+
+function toRootRoutine({ name, announcesStart, announcesEnd }: AnnouncedRun): RunRoutine {
+  return { key: 'run', name, announcesStart, announcesEnd };
 }

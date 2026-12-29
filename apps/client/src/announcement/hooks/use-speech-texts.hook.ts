@@ -2,28 +2,27 @@ import { toSpeechTexts } from '@run-my-day/core/announcement';
 import { useEffect, useMemo, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { AppClients } from '../../app.domain';
 import type { DeviceDataEvent } from '../../device-data/device-data.domain';
 import { useSignedInUserId } from '../../device-data/hooks/use-signed-in-user-id.hook';
 import { useCurrentRunState } from '../../routine-run/hooks/use-routine-run.hook';
-import type { RunnableItems } from '../announcement.domain';
+import type { SpeechTextApiInterface } from '../announcement.domain';
 
 const changeEvents: DeviceDataEvent[] = ['copyReplaced', 'changeQueued'];
 
 export function useSpeechTexts(isShown: boolean): string[] | null {
   const run = useCurrentRunState();
-  const items = useRunnableItems(isShown);
+  const runnableTexts = useRunnableTexts(isShown);
   const text = useMemo(
-    () => JSON.stringify(items === null ? null : toSpeechTexts({ run, ...items })),
-    [run, items]
+    () => JSON.stringify(runnableTexts === null ? null : toSpeechTexts(run, runnableTexts)),
+    [run, runnableTexts]
   );
   return useMemo<string[] | null>(() => JSON.parse(text), [text]);
 }
 
-function useRunnableItems(isShown: boolean): RunnableItems | null {
-  const { routineApi, taskApi, deviceData } = useAppClients();
+function useRunnableTexts(isShown: boolean): string[] | null {
+  const { speechTextApi, deviceData } = useAppClients();
   const userId = useSignedInUserId();
-  const [items, setItems] = useState<RunnableItems | null>(null);
+  const [texts, setTexts] = useState<string[] | null>(null);
 
   useEffect(() => {
     if (!isShown || userId === null) {
@@ -31,28 +30,28 @@ function useRunnableItems(isShown: boolean): RunnableItems | null {
     }
 
     const controller = new AbortController();
-    const readItems = createItemReader({ routineApi, taskApi }, controller.signal, setItems);
+    const readTexts = createTextReader(speechTextApi, controller.signal, setTexts);
     const stopListening = deviceData.subscribe(event => {
       if (changeEvents.includes(event)) {
-        void readItems();
+        void readTexts();
       }
     });
-    void readItems();
+    void readTexts();
 
     return () => {
       controller.abort();
       stopListening();
-      setItems(null);
+      setTexts(null);
     };
-  }, [isShown, userId, routineApi, taskApi, deviceData]);
+  }, [isShown, userId, speechTextApi, deviceData]);
 
-  return items;
+  return texts;
 }
 
-function createItemReader(
-  { routineApi, taskApi }: Pick<AppClients, 'routineApi' | 'taskApi'>,
+function createTextReader(
+  speechTextApi: SpeechTextApiInterface,
   signal: AbortSignal,
-  setItems: (items: RunnableItems) => void
+  setTexts: (texts: string[]) => void
 ): () => Promise<void> {
   let latestRead = 0;
 
@@ -61,13 +60,10 @@ function createItemReader(
     const read = latestRead;
 
     try {
-      const [routines, tasks] = await Promise.all([
-        routineApi.listRoutines(signal),
-        taskApi.listTasks(signal),
-      ]);
+      const texts = await speechTextApi.listRunnableTexts(signal);
 
       if (!signal.aborted && read === latestRead) {
-        setItems({ routines, tasks });
+        setTexts(texts);
       }
     } catch {
       return;
