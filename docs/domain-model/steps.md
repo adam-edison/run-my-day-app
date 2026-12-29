@@ -126,6 +126,15 @@ Stretch, 10 min, halfway on, time-left warning 5 min; the block ends at 07:30
                                  3. "Halfway through Stretch"
 ```
 
+When the speech of an announcement is not ready at the moment the announcement starts, a default sound plays in its place. The speech is never said late.
+
+```text
+Dishes starts at 07:00:00, and its speech is ready at 07:00:03
+
+07:00:00  the default sound   <- in place of "Dishes, 10 minutes"
+07:00:03  nothing             <- the speech came too late
+```
+
 Every announcement's text is a template you can edit. A template is limited to 200 characters, so an announcement lasts under about 15 seconds of speech. Each announcement has its own variables:
 
 | Announcement      | Variables                                               | Default template                                                                                             |
@@ -409,6 +418,18 @@ Dishes, estimate 10 min
 
 0 ---- 4 min [paused 6 min] ---- resume at 4 min elapsed, 6 min left
 ```
+
+A pause cuts off the announcement that is playing. When the run resumes, that announcement plays again from its beginning. The announcements that waited behind it play next, in the same order.
+
+```text
+Morning routine, whose first step is Shower
+
+07:00:00  "Morning rou..."       you pause at 07:00:01
+07:05:00  you resume          -> 1. "Morning routine"
+                                 2. "Shower, 10 minutes"
+```
+
+Confirming done or skipping while paused drops the announcement that the pause cut off, and those that waited behind it. Only the announcements that fall due at that moment play.
 
 A pause can have a length, any positive length in seconds, minutes, or hours. No length is suggested, so the length is empty until you enter one. During a timed pause, the run shows the time until it resumes, and counts it down. A timed pause ends when its length runs out, and the run resumes. You can pause again during a pause, with another length. The new length counts from that moment and replaces the old pause.
 
