@@ -11,7 +11,6 @@ import {
   createRunContents,
   createRunDelays,
   createRunGuards,
-  createRunWrites,
   endedAtTimeUp,
   endedCountdown,
   extendedStep,
@@ -23,6 +22,7 @@ import { innerRunStates } from './run-log-states.helpers';
 import { pauseStates } from './run-pause.helpers';
 import { createSkipContents, skipTransitions } from './run-skip.helpers';
 import { innerRunContents } from './inner-run.helpers';
+import { createRunWrites } from './run-writes.helpers';
 import { readFirstSave, toRunEndRecord, toRunStartRecord } from './routine-run-steps.helpers';
 import {
   createRoutineRunRequests,
@@ -78,7 +78,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       loading: {
         invoke: { src: 'loadContent', input: ({ context }) => context.source },
         on: {
-          loaded: { target: 'active', actions: ['startRun', 'saveRun'] },
+          loaded: { target: 'active', actions: ['startRun', 'takeRuns', 'saveRun'] },
           loadRefused: 'notFound',
           loadFailed: 'loadFailed',
         },

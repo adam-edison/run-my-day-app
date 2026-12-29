@@ -5,65 +5,64 @@ import type {
   RunStartRecord,
   RunStoreInterface,
   SavedRun,
-  StoredBackgroundTask,
-  StoredRun,
 } from '@run-my-day/core/routine-run';
+import type { DeviceRuns } from '@run-my-day/core/running-device';
 import type { OutboxChange } from '@run-my-day/core/sync';
-import { eq } from 'drizzle-orm';
 
+import type { ClockClientInterface } from '../../clock/clock.domain';
 import type { IdClientInterface } from '../../id/id.domain';
-import type { DeviceChange, DeviceLoaderInterface } from '../device-data.domain';
-import { deviceBackgroundTasks, deviceRun } from '../device-data.schema';
+import type { DeviceChange, DeviceClientInput, DeviceLoaderInterface } from '../device-data.domain';
+import type { RunsSave } from '../device-run.domain';
 
-const BACKGROUND_TASKS_ID = 1;
+const LONGEST_NEWEST_READ_MILLISECONDS = 2000;
 
 export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
   private readonly deviceLoader: DeviceLoaderInterface;
   private readonly ids: IdClientInterface;
+  private readonly clock: ClockClientInterface;
 
-  constructor(deviceLoader: DeviceLoaderInterface, ids: IdClientInterface) {
-    this.deviceLoader = deviceLoader;
-    this.ids = ids;
+  constructor(input: DeviceClientInput) {
+    this.clock = input.clock;
+    this.deviceLoader = input.deviceLoader;
+    this.ids = input.ids;
   }
 
-  async readRuns(): Promise<StoredRun[]> {
-    const { database } = await this.deviceLoader.whenOpen();
-    const saved = database.select({ id: deviceRun.id }).from(deviceRun).all();
-    const rows = saved.flatMap(({ id }) => {
-      const isRun = eq(deviceRun.id, id);
-      return database.select().from(deviceRun).where(isRun).all();
-    });
-    return rows.map(row => row.run);
+  async readRuns(): Promise<DeviceRuns> {
+    const { runs } = await this.deviceLoader.whenOpen();
+    return runs.readRuns();
+  }
+
+  async readNewestRuns(): Promise<DeviceRuns> {
+    const deadline = AbortSignal.timeout(LONGEST_NEWEST_READ_MILLISECONDS);
+    return this.deviceLoader.refreshRuns(deadline).catch(() => this.readRuns());
+  }
+
+  async takeRuns(takenAt: number): Promise<void> {
+    const { runs } = await this.deviceLoader.whenOpen();
+    runs.takeRuns({ ...this.toRunsSave(), now: takenAt });
+    this.deviceLoader.noticeTakenRuns();
+    this.deviceLoader.queueChange();
   }
 
   async saveRun(run: SavedRun): Promise<void> {
-    const { database } = await this.deviceLoader.whenOpen();
-    database
-      .insert(deviceRun)
-      .values({ id: run.runId, run })
-      .onConflictDoUpdate({ target: deviceRun.id, set: { run } })
-      .run();
+    const { runs } = await this.deviceLoader.whenOpen();
+    const save = this.toRunsSave();
+    runs.saveRun(run, save);
+    this.deviceLoader.queueChange();
   }
 
   async removeRun(runId: string): Promise<void> {
-    const { database } = await this.deviceLoader.whenOpen();
-    const isRun = eq(deviceRun.id, runId);
-    database.delete(deviceRun).where(isRun).run();
-  }
-
-  async readBackgroundTasks(): Promise<StoredBackgroundTask[]> {
-    const { database } = await this.deviceLoader.whenOpen();
-    const saved = database.select().from(deviceBackgroundTasks).get();
-    return saved?.tasks ?? [];
+    const { runs } = await this.deviceLoader.whenOpen();
+    const save = this.toRunsSave();
+    runs.removeRun(runId, save);
+    this.deviceLoader.queueChange();
   }
 
   async saveBackgroundTasks(tasks: BackgroundTask[]): Promise<void> {
-    const { database } = await this.deviceLoader.whenOpen();
-    database
-      .insert(deviceBackgroundTasks)
-      .values({ id: BACKGROUND_TASKS_ID, tasks })
-      .onConflictDoUpdate({ target: deviceBackgroundTasks.id, set: { tasks } })
-      .run();
+    const { runs } = await this.deviceLoader.whenOpen();
+    const save = this.toRunsSave();
+    runs.saveBackgroundTasks(tasks, save);
+    this.deviceLoader.queueChange();
   }
 
   async recordRunStart(request: RunStartRecord): Promise<void> {
@@ -84,6 +83,11 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
     const change = this.toDeviceChange({ type: 'recordRunEnd', request });
     store.queueChange(change);
     this.deviceLoader.queueChange();
+  }
+
+  private toRunsSave(): RunsSave {
+    const now = this.clock.now();
+    return { changeId: this.ids.createId(), now: now.getTime() };
   }
 
   private toDeviceChange(

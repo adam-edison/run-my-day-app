@@ -18,6 +18,7 @@ import type { HealthReaderInterface } from '../health/health.domain';
 import type { LabelServiceInterface } from '../label/label.domain';
 import type { PlaylistServiceInterface } from '../playlist/playlist.domain';
 import type { RoutineServiceInterface } from '../routine/routine.domain';
+import type { RunningDeviceServiceInterface } from '../running-device/running-device.domain';
 import type {
   CompletionUndoServiceInterface,
   TaskProgressServiceInterface,
@@ -45,6 +46,7 @@ interface ApiServices {
   playlistService: PlaylistServiceInterface;
   labelService: LabelServiceInterface;
   activityLogService: ActivityLogServiceInterface;
+  runningDeviceService: RunningDeviceServiceInterface;
   dayAndTimeService: DayAndTimeServiceInterface;
   calendarService: CalendarServiceInterface;
   calendarSettingsService: CalendarSettingsServiceInterface;
@@ -66,6 +68,7 @@ export interface ApiRouterInput {
   labelController: { routes: Router<typeof contract.labels, ApiContext> };
   playlistController: { routes: Router<typeof contract.playlists, ApiContext> };
   activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };
+  runningDeviceController: { routes: Router<typeof contract.runningDevice, ApiContext> };
   dayAndTimeController: { routes: Router<typeof contract.dayAndTime, ApiContext> };
   deviceSyncController: { routes: Router<typeof contract.deviceSync, ApiContext> };
   calendarController: { routes: Router<typeof contract.calendar, ApiContext> };

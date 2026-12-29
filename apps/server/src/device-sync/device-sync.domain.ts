@@ -36,4 +36,5 @@ export const CHANGED_AREAS: Partial<Record<keyof typeof contract, ChangedArea>> 
   dayAndTime: 'copy',
   activityLog: 'copy',
   taskComments: 'comments',
+  runningDevice: 'runs',
 };

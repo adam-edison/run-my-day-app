@@ -5,6 +5,7 @@ import type { Playlist } from '@run-my-day/core/playlist';
 import type { SavedRoutine } from '@run-my-day/core/routine';
 import type { StoredBackgroundTask, StoredRun } from '@run-my-day/core/routine-run';
 import type { OutboxChange } from '@run-my-day/core/sync';
+import type { RunningDevice } from '@run-my-day/core/running-device';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
 import type { ListSingleValue } from '@run-my-day/core/list-query';
@@ -99,6 +100,16 @@ export const outboxEntry = sqliteTable('outbox_entry', {
 export const deviceRun = sqliteTable('routine_run', {
   id: text('id').primaryKey(),
   run: text('run', { mode: 'json' }).$type<StoredRun>().notNull(),
+});
+
+export const deviceRunningDevice = sqliteTable('running_device', {
+  id: integer('id').primaryKey(),
+  deviceId: text('device_id').notNull(),
+  takenAt: integer('taken_at').notNull(),
+  savedAt: integer('saved_at').notNull(),
+  elsewhere: text('elsewhere', { mode: 'json' }).$type<
+    Omit<RunningDevice, 'runs' | 'background'>
+  >(),
 });
 
 export const deviceBackgroundTasks = sqliteTable('background_tasks', {

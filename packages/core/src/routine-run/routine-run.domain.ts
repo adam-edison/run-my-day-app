@@ -9,8 +9,7 @@ import type {
   TaskEditorApiInterface,
   TaskEditorRejection,
 } from '../task-editor/task-editor-api.domain';
-import type { MarkStepDoneRequest } from '../task/task-request.domain';
-import type { BackgroundTask, TaskOrigin, TaskPlacement } from './background-task.domain';
+import type { BackgroundTask, TaskPlacement } from './background-task.domain';
 import type { InnerRun, RunIdsInterface } from './inner-run.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type {
@@ -20,45 +19,9 @@ import type {
   StepExtension,
   StepRunRecord,
 } from './run-record.domain';
-import type { StoredBackgroundTask, StoredRun } from './stored-run.domain';
+import type { DeviceRuns } from '../running-device/running-device.domain';
+import type { Downtime, RunStep, SavedRun } from './saved-run.domain';
 import type { RunContent, RunSource } from './run-source.domain';
-
-export interface RunGroup {
-  id: string;
-  name: string;
-  roundNumber: number;
-  roundCount: number;
-  estimateSeconds: number;
-}
-
-export interface RunRoutine {
-  key: string;
-  name: string;
-  routineId?: string;
-  runId?: string;
-}
-
-export interface RunStep {
-  entryKey: string;
-  routines: RunRoutine[];
-  taskId: string;
-  taskTitle: string;
-  completionCount: number;
-  stepId: string;
-  stepTitle: string;
-  estimateSeconds: number;
-  waitForDone: boolean;
-  runsInBackground?: boolean;
-  loopNumber: number;
-  loopCount: number;
-  groups: RunGroup[];
-  returned?: { origin: TaskOrigin; skippedStepIds: string[] };
-}
-
-export interface StepSave {
-  request: MarkStepDoneRequest;
-  stepTitle: string;
-}
 
 export interface StepEnd {
   outcome: StepRunRecord['outcome'];
@@ -73,36 +36,12 @@ export interface SaveNote {
   reason: SaveNoteReason;
 }
 
-export interface SavedRun {
-  runId: string;
-  source: RunSource;
-  name: string;
-  timeZone: string;
-  steps: RunStep[];
-  currentIndex: number;
-  currentStartedAt: number;
-  pausedAt: number | null;
-  pauseSeconds?: number | null;
-  pausedMilliseconds: number;
-  extendedMilliseconds?: number;
-  runStartedAt: string;
-  stepRuns: StepRunRecord[];
-  pauseChanges?: PauseChange[];
-  extensions?: StepExtension[];
-  skippedIndexes?: number[];
-  awayTaskIds?: string[];
-  stoppedTaskIds?: string[];
-  innerRuns?: InnerRun[];
-  innerRunRecords?: InnerRunRecord[];
-  saves: StepSave[];
-  savedAt: number;
-}
-
 export interface RunStoreInterface {
-  readRuns(): Promise<StoredRun[]>;
+  readRuns(): Promise<DeviceRuns>;
+  readNewestRuns(): Promise<DeviceRuns>;
+  takeRuns(takenAt: number): Promise<void>;
   saveRun(run: SavedRun): Promise<void>;
   removeRun(runId: string): Promise<void>;
-  readBackgroundTasks(): Promise<StoredBackgroundTask[]>;
   saveBackgroundTasks(tasks: BackgroundTask[]): Promise<void>;
 }
 
@@ -132,6 +71,7 @@ export interface RoutineRunContext extends Omit<SavedRun, 'savedAt'> {
   deviceTimeZone: string;
   pauseSeconds: number | null;
   pauseChanges: PauseChange[];
+  downtimes: Downtime[];
   extendedMilliseconds: number;
   extensions: StepExtension[];
   skippedIndexes: number[];

@@ -12,9 +12,9 @@ import { toCompletionRecord } from '../task/completion-record.helpers';
 import { completeAllSteps, restartRecurringTask } from '../task/task-progress.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Step, StepGroup, Task, TaskStatus } from '../task/task.domain';
-import type { RunGroup, RunRoutine, RunStep, StepSave } from './routine-run.domain';
 import type { PlayedTask, RunPlan } from './run-plan.domain';
 import type { RunContent } from './run-source.domain';
+import type { RunGroup, RunRoutine, RunStep, StepSave } from './saved-run.domain';
 
 const runnableStatuses = new Set<TaskStatus>(['ready', 'started']);
 
