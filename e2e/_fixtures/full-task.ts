@@ -51,6 +51,7 @@ export async function addFullTask(page: Page): Promise<CreatedTask> {
         name: `Second ${longTitle}`.slice(0, 200).trim(),
         loopCount: 2,
         position: 4,
+        parentGroupId: groupIds[0],
       },
     ],
   });
