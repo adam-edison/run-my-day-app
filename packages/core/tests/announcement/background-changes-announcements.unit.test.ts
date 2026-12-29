@@ -8,6 +8,7 @@ import {
   playUntil,
   startByHand,
   startRoutine,
+  toSoakTask,
   toStepTask,
   toWashingTask,
 } from '../_fixtures/routine-run/background-run';
@@ -22,15 +23,8 @@ afterEach(() => {
 
 describe('what a run says when a background step meets loops, a pause, or a stop', () => {
   it('says each loop of "Soak" in the background, and then "Resuming" once', async () => {
-    const curtains = toStepTask('Curtains', [
-      ['Soak', 10, 'background'],
-      ['Rinse', 5],
-    ]);
-    const steps = curtains.steps.map(step =>
-      step.title === 'Soak' ? { ...step, loopCount: 2 } : step
-    );
     const vacuum = toStepTask('Vacuum', [['Vacuum', 25]]);
-    const { actor } = await openRunAt('09:00', { Housework: [{ ...curtains, steps }, vacuum] });
+    const { actor } = await openRunAt('09:00', { Housework: [toSoakTask(), vacuum] });
     const listener = new BackgroundListener(actor);
     await startRoutine(actor, 'Housework');
 
@@ -101,7 +95,10 @@ describe('what a run says when a background step meets loops, a pause, or a stop
     actor.send({ type: 'stopConfirmed' });
     await playUntil('09:11');
     const snapshot = actor.getSnapshot();
-    const isAwake = isSoundAhead(listRunStates(snapshot), snapshot.context.background);
+    const isAwake = isSoundAhead({
+      runs: listRunStates(snapshot),
+      background: snapshot.context.background,
+    });
 
     await playUntil('09:56');
 

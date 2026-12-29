@@ -100,7 +100,7 @@ describe('what a run says about tasks in the background', () => {
 
     await playUntil('09:31');
     const whileWaiting = listener.readHeard();
-    const isAwake = isSoundAhead(listRunStates(actor.getSnapshot()), []);
+    const isAwake = isSoundAhead({ runs: listRunStates(actor.getSnapshot()), background: [] });
     await playUntil('09:56');
 
     expect(whileWaiting).toEqual([

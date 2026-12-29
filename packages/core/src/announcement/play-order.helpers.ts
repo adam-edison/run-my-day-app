@@ -35,10 +35,10 @@ export function toPlayOrder(run: AnnouncedRun): PlayOrder {
 
 function listBackgroundMoments(run: AnnouncedRun): StepMoment[] {
   const own = run.background.filter(({ hostRunId }) => hostRunId === run.runId);
-  const counting = own.filter(({ endedAt }) => endedAt === null);
-  return counting.map(task => {
+  const inFirstStep = own.filter(task => task.endedAt === null && task.currentIndex === 0);
+  return inFirstStep.map(task => {
     const { firstIndex } = toSentPlace(task, run);
-    return { index: firstIndex + task.currentIndex, dueAt: task.startedAt, endedIndex: null };
+    return { index: firstIndex, dueAt: task.startedAt, endedIndex: null };
   });
 }
 

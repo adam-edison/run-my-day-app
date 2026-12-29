@@ -33,8 +33,14 @@ export class BackgroundListener {
   private follow(): void {
     const now = Date.now();
     this.hear(sound => sound.startsAt < now);
-    const runs = listRunStates(this.actor.getSnapshot());
-    this.queues = followRuns(this.queues, runs, { openedAt: this.openedAt, now, sounds });
+    const snapshot = this.actor.getSnapshot();
+    const runs = listRunStates(snapshot);
+    const { background } = snapshot.context;
+    this.queues = followRuns(
+      this.queues,
+      { runs, background },
+      { openedAt: this.openedAt, now, sounds }
+    );
     this.planned = listPlannedSounds(this.queues);
   }
 

@@ -6,6 +6,7 @@ import type {
   AnnouncementQueue,
   AnnouncementSounds,
   DueAnnouncement,
+  FollowedPlace,
   QueuedAnnouncement,
   QueuePause,
 } from './announcement.domain';
@@ -20,18 +21,25 @@ export function followRun(
   run: AnnouncedRun,
   { now, sounds, freeAt = now }: AnnouncementMoment & { freeAt?: number }
 ): AnnouncementQueue {
-  const { openedAt } = queue;
-
   if (!isRunAnnounced(run)) {
-    return openAnnouncementQueue(openedAt);
+    return openAnnouncementQueue(queue.openedAt);
   }
 
-  const pause = isPausedAt(run, now) ? toQueuePause(run, now) : null;
   const announced = toRunAnnouncements(run);
-  const right = withoutWrongGuesses(queue.announcements, announced, { run, now });
+  return followAnnouncements(queue, { announced, place: run }, { now, sounds, freeAt });
+}
+
+export function followAnnouncements(
+  queue: AnnouncementQueue,
+  { announced, place }: { announced: DueAnnouncement[]; place: FollowedPlace },
+  { now, sounds, freeAt }: AnnouncementMoment & { freeAt: number }
+): AnnouncementQueue {
+  const { openedAt } = queue;
+  const pause = isPausedAt(place, now) ? toQueuePause(place, now) : null;
+  const right = withoutWrongGuesses(queue.announcements, announced, { place, now });
   const started = right.filter(({ play }) => isStarted(play, pause, now));
   const unsaid = toUnsaid(announced, openedAt, started);
-  const waiting = toWaiting({ ...queue, announcements: right }, run, pause?.startedAt ?? now);
+  const waiting = toWaiting({ ...queue, announcements: right }, place, pause?.startedAt ?? now);
   const waitingLonger = withoutKeysOf(waiting, [...started, ...unsaid]);
   const startedEnds = started.map(({ play }) => play?.endsAt ?? 0);
   const nextFreeAt = Math.max(pause?.endsAt ?? freeAt, ...startedEnds);
@@ -39,15 +47,15 @@ export function followRun(
   return { openedAt, pause, announcements };
 }
 
-function isPausedAt(run: AnnouncedRun, now: number): boolean {
-  return run.pausedAt !== null && toPauseEndsAt(run) > now;
+function isPausedAt(place: FollowedPlace, now: number): boolean {
+  return place.pausedAt !== null && toPauseEndsAt(place) > now;
 }
 
-function toQueuePause(run: AnnouncedRun, now: number): QueuePause {
+function toQueuePause(place: FollowedPlace, now: number): QueuePause {
   return {
-    stepIndex: run.currentIndex,
-    startedAt: run.pausedAt ?? now,
-    endsAt: toPauseEndsAt(run),
+    stepIndex: place.currentIndex,
+    startedAt: place.pausedAt ?? now,
+    endsAt: toPauseEndsAt(place),
   };
 }
 
@@ -62,13 +70,13 @@ function isStarted(play: AnnouncementPlay | null, pause: QueuePause | null, now:
 function withoutWrongGuesses(
   queued: QueuedAnnouncement[],
   announced: DueAnnouncement[],
-  { run, now }: { run: AnnouncedRun; now: number }
+  { place, now }: { place: FollowedPlace; now: number }
 ): QueuedAnnouncement[] {
   const announcedKeys = announced.map(({ key }) => key);
   const known = new Set(announcedKeys);
   return queued.filter(({ key, dueAt, play }) => {
     const isSaid = play !== null && play.endsAt <= now;
-    return isSaid || dueAt !== run.currentStartedAt || known.has(key);
+    return isSaid || dueAt !== place.currentStartedAt || known.has(key);
   });
 }
 
@@ -77,15 +85,15 @@ function toUnsaid(announced: DueAnnouncement[], openedAt: number, started: DueAn
   return withoutKeysOf(sinceOpened, started);
 }
 
-function toWaiting(queue: AnnouncementQueue, run: AnnouncedRun, dueBy: number) {
-  return isPauseEndedByStep(queue.pause, run)
+function toWaiting(queue: AnnouncementQueue, place: FollowedPlace, dueBy: number) {
+  return isPauseEndedByStep(queue.pause, place)
     ? []
     : queue.announcements.filter(({ dueAt }) => dueAt <= dueBy);
 }
 
-function isPauseEndedByStep(pause: QueuePause | null, run: AnnouncedRun): boolean {
+function isPauseEndedByStep(pause: QueuePause | null, place: FollowedPlace): boolean {
   return (
-    pause !== null && run.currentIndex > pause.stepIndex && run.currentStartedAt < pause.endsAt
+    pause !== null && place.currentIndex > pause.stepIndex && place.currentStartedAt < pause.endsAt
   );
 }
 

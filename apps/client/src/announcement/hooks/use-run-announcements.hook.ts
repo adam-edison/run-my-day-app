@@ -45,11 +45,11 @@ function createRunFollower(
     const isClosed = snapshot.matches('closed');
     openedAt = wasClosed && !isClosed ? now : openedAt;
     wasClosed = isClosed;
-    const runs = listRunStates(snapshot);
+    const followed = { runs: listRunStates(snapshot), background: snapshot.context.background };
     const { lengths: speechMilliseconds } = speech.getSnapshot().context;
     const sounds = { speechMilliseconds, defaultSoundMilliseconds };
-    queues = followRuns(queues, runs, { openedAt, now, sounds });
-    const isRunGoing = isSoundAhead(runs, snapshot.context.background);
+    queues = followRuns(queues, followed, { openedAt, now, sounds });
+    const isRunGoing = isSoundAhead(followed);
     announcementPlayer.follow({ sounds: listPlannedSounds(queues), isRunGoing });
   };
 }

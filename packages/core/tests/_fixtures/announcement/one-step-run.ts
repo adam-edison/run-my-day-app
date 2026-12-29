@@ -58,7 +58,7 @@ export function followAt(
   runs: { runId: string; state: AnnouncedRun }[],
   now: number
 ) {
-  return followRuns(queues, runs, { openedAt: 0, now, sounds });
+  return followRuns(queues, { runs, background: [] }, { openedAt: 0, now, sounds });
 }
 
 export function toLines(queues: RunQueues): string[] {
