@@ -105,10 +105,12 @@ mockup are samples.
   no handles.
 - The three-dot menu of a view that you made has Plan, which opens the plan of that view (#961). The
   other views do not have it.
-  - The plan shows 7 days, starting today, and the arrows move it by 7 days. A day without a task
-    says so. Tasks without a due date are below the days.
-  - A row shows the task and its time. An overdue task is under today, and shows its due date in red.
-    Pressing a row opens the task.
+  - The plan shows 7 days, starting today, and the arrows move it by 7 days. Each day is on the left,
+    with its tasks beside it, so that a week with a task or two each day fits on one screen.
+  - Today has the color of what runs now. A day without a task says so. Tasks without a due date are
+    below the days, beside "Any day".
+  - A task shows only its name. An overdue task is beside today, and shows its due date in red.
+    Pressing a task opens it.
 
 ## Parts that wait for a rule
 
