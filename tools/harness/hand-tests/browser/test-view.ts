@@ -1,6 +1,6 @@
 import { isStarted, type AppState } from '../hand-test.domain';
 import { makeCase, type TestView } from './case-view';
-import { formatText, make, makeButton, makeIcon, writeTestTitle } from './elements';
+import { formatText, make, makeButton, makeIcon, makeProblem, writeTestTitle } from './elements';
 import { loadJson, saveUnsavedEntries, submitResults, type OpenTest } from './entries';
 import { describeAge, describeTime } from './times';
 
@@ -85,8 +85,7 @@ export class OpenTestView implements TestView {
 }
 
 export function showTestProblem(main: HTMLElement, message: string): void {
-  const line = make('p', { class: 'empty', role: 'alert' }, message);
-  main.replaceChildren(makeHeader(undefined), line);
+  main.replaceChildren(makeHeader(undefined), makeProblem(message));
 }
 
 function makeHeader(test: OpenTest | undefined): HTMLElement {

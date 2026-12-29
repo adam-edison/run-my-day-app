@@ -26,8 +26,8 @@ describe('the pull requests at the top of the hand test page', () => {
 
     const whenDone = await readPageList(address);
 
-    expect(whileWorking).toEqual({ pullRequests: [], tests: [] });
-    expect(whenDone).toEqual({ pullRequests: [PULL_REQUEST], tests: [] });
+    expect(whileWorking).toEqual({ pullRequests: [], questions: [], tests: [] });
+    expect(whenDone).toEqual({ pullRequests: [PULL_REQUEST], questions: [], tests: [] });
   });
 
   it('remembers after a restart whether the stream was done or waited for an answer', async () => {

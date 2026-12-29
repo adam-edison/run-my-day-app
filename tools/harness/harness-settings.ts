@@ -36,6 +36,7 @@ export function readHarness(longestWaitSeconds = COMMAND_WAIT_SECONDS): Harness 
     databasePath: join(repositoryFolder, '.harness/progress.sqlite'),
     cloneFolderPrefix: join(repositoriesFolder, CLONE_NAME),
     sessionRecordsFolder: join(claudeFolder, 'sessions'),
+    transcriptsFolder: join(claudeFolder, 'projects'),
     personalSkillsFolder: join(claudeFolder, 'skills'),
     check: {
       path: join(repositoryFolder, 'node_modules/.bin/tsx'),

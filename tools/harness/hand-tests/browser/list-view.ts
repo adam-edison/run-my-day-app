@@ -1,13 +1,16 @@
 import {
   isPassedBefore,
+  isReadyToTest,
   type AppState,
   type ListedHandTest,
   type PageList,
   type PullRequestInList,
+  type QuestionInList,
   type ResultsProgress,
   type TestInList,
 } from '../hand-test.domain';
-import { make, makeIcon, writeTestTitle } from './elements';
+import { keepChildren, make, makeIcon, makeProblem, showGroup, writeTestTitle } from './elements';
+import { QuestionView } from './question-view';
 import { describeAge, describeTime } from './times';
 
 const APP_LINES: Partial<Record<AppState, string>> = {
@@ -22,19 +25,62 @@ const PROGRESS_LINES: Partial<Record<ResultsProgress, string>> = {
   undeliveredWhileBusy: 'Not delivered yet, its stream is busy',
 };
 
+const WORKING = 'Working';
 const SUBMITTED_GROUPS: { title: string; progress: (ResultsProgress | undefined)[] }[] = [
   { title: 'Needs your answers', progress: ['answered'] },
-  { title: 'Working', progress: ['working', 'undelivered', 'undeliveredWhileBusy'] },
+  { title: WORKING, progress: ['working', 'undelivered', 'undeliveredWhileBusy'] },
   { title: 'Already submitted', progress: [undefined] },
 ];
 
-export function showList(main: HTMLElement, { pullRequests, tests }: PageList): void {
-  const waiting = tests.filter(test => test.isWaiting);
-  const submitted = tests.filter(test => !test.isWaiting);
+const questionViews = new Map<number, QuestionView>();
+let newestList: PageList | undefined;
+
+export function showList(
+  main: HTMLElement,
+  pageList: PageList,
+  refresh: () => Promise<void>
+): void {
+  newestList = pageList;
+
+  if (pageList.streamProblem === undefined) {
+    updateQuestions(pageList.questions, () => followAnswer(main, refresh));
+  }
+
+  arrangeList(main, pageList);
+}
+
+export function showListProblem(main: HTMLElement, message: string): void {
+  keepChildren(main, [
+    makeHeader(),
+    makeProblem(message),
+    ...main.querySelectorAll<HTMLElement>('.list'),
+  ]);
+}
+
+async function followAnswer(main: HTMLElement, refresh: () => Promise<void>): Promise<void> {
+  if (newestList !== undefined && main.querySelector('.list') !== null) {
+    arrangeList(main, newestList);
+  }
+
+  await refresh();
+}
+
+function arrangeList(main: HTMLElement, { pullRequests, tests, streamProblem }: PageList): void {
+  const { activeElement } = document;
+  const waiting = tests.filter(isReadyToTest);
+  const others = tests.filter(
+    test => !isReadyToTest(test) && !questionViews.has(test.ticketNumber)
+  );
+  const unready = others.filter(test => test.isWaiting);
+  const submitted = others.filter(test => !test.isWaiting);
   const nothing = make('p', { class: 'empty' }, 'Nothing waits for you.');
-  const isNothingWaiting = pullRequests.length === 0 && waiting.length === 0;
+  const questionRows = listQuestionRows(view => view.isOpen);
+  const answeredRows = listQuestionRows(view => !view.isOpen);
+  const isNothingWaiting =
+    pullRequests.length === 0 && questionRows.length === 0 && waiting.length === 0;
   const waitingGroups = [
     { title: 'Waiting for your approval', rows: pullRequests.map(makePullRequestRow) },
+    { title: 'Questions', rows: questionRows },
     {
       title: 'Waiting for you',
       rows: isNothingWaiting ? [nothing] : waiting.map(makeWaitingRow),
@@ -42,27 +88,52 @@ export function showList(main: HTMLElement, { pullRequests, tests }: PageList): 
   ];
   const submittedGroups = SUBMITTED_GROUPS.map(({ title, progress }) => {
     const listed = submitted.filter(test => progress.includes(test.progress));
-    return { title, rows: listed.map(makeSubmittedRow) };
+    const workingRows = title === WORKING ? [...answeredRows, ...unready.map(makeWaitingRow)] : [];
+    return { title, rows: [...workingRows, ...listed.map(makeSubmittedRow)] };
   });
   const groups = [...waitingGroups, ...submittedGroups].filter(({ rows }) => rows.length > 0);
-  main.replaceChildren(makeHeader(), ...groups.map(({ title, rows }) => makeGroup(title, rows)));
-}
+  const sections = groups.map(({ title, rows }) => showGroup(main, title, rows));
+  const problems = streamProblem === undefined ? [] : [makeProblem(streamProblem)];
+  keepChildren(main, [makeHeader(), ...problems, ...sections]);
 
-export function showListProblem(main: HTMLElement, message: string): void {
-  main.replaceChildren(makeHeader(), make('p', { class: 'empty', role: 'alert' }, message));
+  if (activeElement instanceof HTMLTextAreaElement && activeElement !== document.activeElement) {
+    activeElement.focus();
+  }
 }
 
 function makeHeader(): HTMLElement {
   return make('header', { class: 'top' }, make('h1', {}, 'Hand tests'));
 }
 
-function makeGroup(title: string, rows: HTMLElement[]): HTMLElement {
-  return make('section', { 'aria-label': title }, make('h2', { class: 'group' }, title), ...rows);
+function updateQuestions(questions: QuestionInList[], follow: () => Promise<void>): void {
+  questions.forEach(question => {
+    const { ticketNumber } = question;
+    const view = questionViews.get(ticketNumber) ?? new QuestionView(ticketNumber, follow);
+    questionViews.delete(ticketNumber);
+    questionViews.set(ticketNumber, view);
+    view.update(question);
+  });
+  questionViews.forEach((view, ticketNumber) => {
+    if (questions.some(question => question.ticketNumber === ticketNumber)) {
+      return;
+    }
+
+    if (view.hasText) {
+      view.pause();
+    } else {
+      questionViews.delete(ticketNumber);
+    }
+  });
+}
+
+function listQuestionRows(isWanted: (view: QuestionView) => boolean): HTMLElement[] {
+  return [...questionViews.values()].filter(isWanted).map(view => view.element);
 }
 
 function makeWaitingRow(test: TestInList): HTMLElement {
   const revised = `Steps revised ${describeTime(test.revisedAt)} (${describeAge(test.revisedAt)})`;
-  const lines = [countCases(test), APP_LINES[test.app.state] ?? revised];
+  const appLine = isReadyToTest(test) ? undefined : APP_LINES[test.app.state];
+  const lines = [countCases(test), appLine ?? revised];
   return makeRow(
     test,
     lines.map(line => make('span', {}, line))
@@ -113,14 +184,14 @@ function describeSubmission({ submission }: TestInList): HTMLElement {
 }
 
 function makeRow(test: TestInList, lines: HTMLElement[]): HTMLElement {
-  const { chatAddress, isWaiting, ticketNumber } = test;
+  const { chatAddress, ticketNumber } = test;
   const stepsAddress = `#${ticketNumber}`;
   const title = make('b', {}, writeTestTitle(test));
   const buttons = [makeStepsButton(test)];
 
   if (chatAddress !== undefined) {
     const chatButton = {
-      class: isWaiting ? 'main plain' : 'main',
+      class: isReadyToTest(test) ? 'main plain' : 'main',
       href: chatAddress,
       target: '_blank',
       rel: 'noopener',
@@ -133,9 +204,10 @@ function makeRow(test: TestInList, lines: HTMLElement[]): HTMLElement {
   return make('div', { class: 'row' }, link, make('div', { class: 'choices' }, ...buttons));
 }
 
-function makeStepsButton({ isWaiting, ticketNumber }: TestInList): HTMLAnchorElement {
+function makeStepsButton(test: TestInList): HTMLAnchorElement {
+  const { ticketNumber } = test;
   const attributes = {
-    class: isWaiting ? 'main' : 'main plain',
+    class: isReadyToTest(test) ? 'main' : 'main plain',
     href: `#${ticketNumber}`,
     'aria-label': `Test steps of #${ticketNumber}`,
   };

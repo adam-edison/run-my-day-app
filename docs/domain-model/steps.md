@@ -178,7 +178,7 @@ Breathing task
 13 s  "In"
 ```
 
-Each of a step's announcements plays an ordered list that you build on that step: any number of sounds, the announcement's speech, and vibrations, in any order. Each item starts when the one before it ends. The first item plays on the announcement's mark. A sound is a sound file. Run My Day ships a set of sounds to choose from. You can also pick your own sound file from a device's folders. Each device matches your sound file to its own file the same way as a music track: by tags, length, and file name. A sound with no exact match plays the closest file and is marked as an inexact match, as the music library describes for tracks. These lists are separate from background music.
+Each of a step's announcements plays an ordered list that you build on that step: any number of sounds, the announcement's speech, and vibrations, in any order. Each item starts when the one before it ends. The first item plays on the announcement's mark. A sound is a sound file. Run My Day ships a set of sounds to choose from. You can also pick your own sound file from a device's folders. Each device matches your sound file to its own file the same way as a music track: by tags, length, and file name. A sound with no exact match plays the closest file, as the music library describes for tracks. These lists are separate from background music.
 
 ```text
 Step "Plank", step start announcement

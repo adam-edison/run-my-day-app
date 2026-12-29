@@ -35,7 +35,7 @@ export function readPlaces(harness: Harness): StreamPlace[] {
   return saved.filter(place => place.isRunning).map(toStreamPlace);
 }
 
-export function listSavedPlaces(harness: Harness): SavedPlace[] {
+export function listSavedPlaces(harness: Pick<Harness, 'databasePath'>): SavedPlace[] {
   return withProgressStore(harness.databasePath, readRows);
 }
 

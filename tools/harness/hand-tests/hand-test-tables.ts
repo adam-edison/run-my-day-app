@@ -35,6 +35,13 @@ export const CREATE_HAND_TEST_TABLES = `
     address TEXT NOT NULL,
     was_session_done INTEGER NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS stream_answers (
+    ticket_number INTEGER PRIMARY KEY,
+    question TEXT NOT NULL,
+    text TEXT NOT NULL,
+    answered_at TEXT NOT NULL,
+    is_delivered INTEGER NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS stream_messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ticket_number INTEGER NOT NULL,
