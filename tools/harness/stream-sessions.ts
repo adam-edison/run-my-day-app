@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, realpathSync } from 'node:fs';
 
+import { endBackgroundWork, isSessionBusy } from './background-work';
 import {
   isConnectedToPhone,
   launchSession,
@@ -23,6 +24,7 @@ import { toCloneFolder } from './stream-clones';
 import {
   chooseSessionStep,
   hasSameOptions,
+  isStarted,
   type ClaudeSession,
   type SessionStep,
   type StartedSession,
@@ -117,7 +119,7 @@ export async function deliverMessage(
   const session = sessions.find(listed => listed.sessionId === saved.sessionId);
   const isRunning = session?.pid !== undefined;
 
-  if (isRunning && (session.isWorking || session.hasBackgroundWork)) {
+  if (isRunning && (await isSessionBusy(harness, session))) {
     return 'busy';
   }
 
@@ -128,7 +130,9 @@ export async function deliverMessage(
   }
 
   const wasWorking = !isRunning && saved.wasWorking;
-  await wakeStreamSession(harness, { ...saved, wasWorking }, message);
+  const isInterrupted = isRunning && session.hasBackgroundWork;
+  const text = isInterrupted ? await endBackgroundWork(harness, saved.tag, message) : message;
+  await wakeStreamSession(harness, { ...saved, wasWorking }, text);
   clearReconnectWaiting(harness, saved.stream);
   return 'delivered';
 }
@@ -223,10 +227,6 @@ function nameSession(harness: Harness, stream: number): string {
   return held === undefined
     ? `Stream ${stream}`
     : describeTicket(held.ticketNumber, held.ticketTitle);
-}
-
-function isStarted(session: StreamSession): session is StartedSession {
-  return session.sessionId !== null;
 }
 
 function saveSession(harness: Harness, session: StreamSession): void {

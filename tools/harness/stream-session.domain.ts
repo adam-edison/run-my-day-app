@@ -55,6 +55,10 @@ export interface SessionView {
   now: number;
 }
 
+export function isStarted(session: StreamSession): session is StartedSession {
+  return session.sessionId !== null;
+}
+
 export function hasSameOptions(started: SessionOptions | null, wanted: SessionOptions): boolean {
   return started?.model === wanted.model && started.effort === wanted.effort;
 }

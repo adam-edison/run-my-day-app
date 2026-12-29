@@ -17,29 +17,33 @@ interface WaitingTicket {
   session: ClaudeSession | undefined;
   hasMessages: boolean;
   mayOnlyReport: boolean;
+  submittedAt: string | undefined;
 }
 
 export async function readStreamWords(
   harness: PageHarness,
   ticket: WaitingTicket
 ): Promise<StreamWords> {
-  const { ticketNumber, session, hasMessages } = ticket;
+  const { ticketNumber, session } = ticket;
   const answer = withProgressStore(harness.databasePath, database =>
     readStreamAnswer(database, ticketNumber)
   );
 
-  if (session === undefined || (session.isWorking && answer === undefined)) {
+  if (session === undefined) {
     return NOTHING;
   }
 
   const conversation = await readConversation(harness, session.sessionId);
-  const state = answer && chooseAnswerState(answer, session, conversation);
+  const isAsking = isAskingWhileWorking(session, conversation);
+  const isWorking = session.isWorking && !isAsking;
+  const isBusy = session.isWorking || session.hasBackgroundWork;
+  const state = answer && chooseAnswerState(answer, { isWorking, isBusy }, conversation);
 
   if (answer !== undefined && state !== undefined) {
     return { question: undefined, answer: { text: answer.text, state } };
   }
 
-  return session.isWorking || hasMessages
+  return isWorking || hasMessageOnItsWay(ticket, conversation)
     ? NOTHING
     : { question: chooseQuestion(ticket, conversation), answer: undefined };
 }
@@ -58,15 +62,35 @@ export async function findSentPicture(
   return conversation?.pictures.find(({ id }) => id === pictureId);
 }
 
+function isAskingWhileWorking(
+  { startedAt }: ClaudeSession,
+  { messages, hasEndedTurn }: Conversation
+): boolean {
+  const newest = messages.at(-1);
+  return (
+    hasEndedTurn &&
+    newest !== undefined &&
+    Date.parse(newest.writtenAt) > startedAt &&
+    ASKS_SOMETHING.test(newest.text)
+  );
+}
+
+function hasMessageOnItsWay(
+  { session, hasMessages, submittedAt = '' }: WaitingTicket,
+  { messages }: Conversation
+): boolean {
+  const isWaitingLong = session?.isWorking === true || session?.hasBackgroundWork === true;
+  const isAnsweredByResults = (messages.at(-1)?.writtenAt ?? '') < submittedAt;
+  return hasMessages && (!isWaitingLong || isAnsweredByResults);
+}
+
 function chooseAnswerState(
   answer: StreamAnswer,
-  session: ClaudeSession,
+  { isWorking, isBusy }: { isWorking: boolean; isBusy: boolean },
   conversation: Conversation
 ): AnswerState | undefined {
-  const { isWorking, hasBackgroundWork } = session;
-
   if (!answer.isDelivered) {
-    return isWorking || hasBackgroundWork ? 'undeliveredWhileBusy' : 'undelivered';
+    return isBusy ? 'undeliveredWhileBusy' : 'undelivered';
   }
 
   if (!isUnanswered(answer, conversation, isWorking)) {
