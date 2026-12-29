@@ -49,10 +49,7 @@ export function toTaskUpdate(
   const requestedStatus = status ?? before.status;
   const savedSteps = keepStepProgress(before, stepEdits, requestedStatus);
   const savedStatus = toStatusAfterSteps(savedSteps, requestedStatus);
-  const postponeCount = toPostponeCount(before, {
-    dueDate: due?.date,
-    change: request.postponeChange,
-  });
+  const postponeCount = toPostponeCount(before, { due, change: request.postponeChange });
   const completion = toCompletionRecord({ ...before, postponeCount }, savedStatus, now);
   const removal = toRemovedRepeatChange(before.repeat, savedRepeat);
   const update = {

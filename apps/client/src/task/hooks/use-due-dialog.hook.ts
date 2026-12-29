@@ -6,6 +6,9 @@ import {
   isMissedShown,
   lastTimeNote,
   toCustomBoxText,
+  toDueHereText,
+  toDueTimeZoneOptions,
+  toDueTimeZoneText,
   toDraftCompletedCount,
   toEditedEnds,
   toEndCalendarHint,
@@ -14,6 +17,7 @@ import {
   toShadedDialogDates,
   toShownMissedSetting,
   toShownPreset,
+  whereverTimeZone,
 } from '@run-my-day/core/due-dialog';
 import {
   type DateShortcut,
@@ -33,6 +37,7 @@ import type {
   DueDialogInput,
   DueFieldRef,
   DueTimeControls,
+  DueTimeZoneControls,
 } from '../due.domain';
 import {
   type MissedControls,
@@ -43,7 +48,7 @@ import {
 import { useCustomRepeat } from './use-custom-repeat.hook';
 
 export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: DueDialogInput) {
-  const { today, firstDayOfWeek } = calendarSettings;
+  const { moment, today, firstDayOfWeek } = calendarSettings;
   const changeDue = useRef(onChangeDue);
   changeDue.current = onChangeDue;
   const [fieldRef] = useState<DueFieldRef>(() => createRef());
@@ -72,6 +77,14 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
       send({ type: mode === 'hour' ? 'hourModeChosen' : 'minuteModeChosen' }),
     onSetClock: () => send({ type: 'clockSet' }),
     onCloseClock: () => send({ type: 'clockClosed' }),
+  };
+  const timeZone: DueTimeZoneControls = {
+    valueText: toDueTimeZoneText(snapshot.context.timeZone),
+    selectedValue: snapshot.context.timeZone ?? whereverTimeZone,
+    readOptions: () =>
+      toDueTimeZoneOptions(moment).map(choice => ({ ...choice, isChoosable: true })),
+    onChoose: (value: string) =>
+      send({ type: 'timeZoneChosen', timeZone: value === whereverTimeZone ? null : value }),
   };
   const calendar: DueCalendarControls = {
     today,
@@ -157,6 +170,8 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     error,
     calendar,
     time,
+    timeZone: time.draft.trim() === '' ? null : timeZone,
+    hereText: toDueHereText(snapshot.context, moment),
     repeat: repeatControls,
     missed: isMissedShown(snapshot.context) ? missed : null,
     repeatEnds: isEndsShown(snapshot.context) ? repeatEnds : null,
@@ -165,7 +180,7 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     onChangeDraft: (text: string) => send({ type: 'draftChanged', draft: text }),
     onClearDraft: () => send({ type: 'dateCleared' }),
     onSet: () => {
-      send({ type: 'setPressed', repeat, today, firstDayOfWeek });
+      send({ type: 'setPressed', repeat });
       setSetPresses(count => count + 1);
     },
     onDismiss: () => send({ type: 'dismissed' }),

@@ -1,3 +1,4 @@
+import { toTimeZonePlace } from '../day-and-time/time-zone.helpers';
 import { toMonthDayText } from '../task/due-text.helpers';
 import { toRepeatText } from '../task/repeat-text.helpers';
 import type { Repeat } from '../task/repeat.domain';
@@ -107,5 +108,6 @@ function toDueText(due: Due | null, today: string): string {
     return 'No due date';
   }
   const time = due.time === null ? '' : ` ${due.time}`;
-  return `${toMonthDayText(due.date, today)}${time}`;
+  const place = due.timeZone === undefined ? '' : `, ${toTimeZonePlace(due.timeZone)}`;
+  return `${toMonthDayText(due.date, today)}${time}${place}`;
 }

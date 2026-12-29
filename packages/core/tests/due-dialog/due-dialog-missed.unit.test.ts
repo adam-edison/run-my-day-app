@@ -14,7 +14,7 @@ describe('the setting for a missed due date in the due date dialog', () => {
       today: '2026-12-14',
     });
     actor.send({ type: 'missedChosen', choice: 'moveToNextDay' });
-    actor.send({ type: 'setPressed', repeat: null, today: '2026-12-14', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat: null });
 
     expect(effects.setDue).toHaveBeenCalledWith(
       { date: '2026-12-14', time: '18:00', isOptional: true },
@@ -34,7 +34,7 @@ describe('the setting for a missed due date in the due date dialog', () => {
     actor.send({ type: 'presetChosen', preset: 'daily' });
     actor.send({ type: 'missedChosen', choice: 'keepOne' });
     actor.send({ type: 'presetChosen', preset: 'weekly' });
-    actor.send({ type: 'setPressed', repeat: null, today: '2026-12-14', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat: null });
 
     expect(effects.setDue).toHaveBeenCalledWith(
       { date: '2026-12-14', time: '', isOptional: false },

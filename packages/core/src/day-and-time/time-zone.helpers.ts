@@ -9,6 +9,8 @@ const MINUTES_PER_HOUR = 60;
 
 const utcTimeZone = 'UTC';
 
+const offsetTimeZone = /^[+-]/;
+
 const gmtOffsetTimeZone = /^Etc\/GMT([+-])(\d{1,2})$/;
 
 const utcZone: RawTimeZone = {
@@ -98,6 +100,10 @@ export function toDeviceRuleTimeZone(deviceTimeZone: string): string {
   const [, sign, hours = ''] = match;
   const offsetSign = sign === '+' ? '-' : '+';
   return `${offsetSign}${hours.padStart(2, '0')}:00`;
+}
+
+export function toTimeZonePlace(timeZone: string): string {
+  return offsetTimeZone.test(timeZone) ? `GMT${timeZone}` : toPlaceName(timeZone);
 }
 
 export function listTimeZoneChoices(

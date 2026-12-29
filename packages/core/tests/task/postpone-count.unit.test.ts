@@ -47,8 +47,18 @@ describe('postpone count of a task', () => {
       postponeCount: 1,
     });
 
-    expect(toPostponeCount(task, { dueDate: '2026-12-17', change: 1 })).toBe(1);
-    expect(toPostponeCount(task, { dueDate: '2026-12-18', change: 1 })).toBe(2);
+    expect(
+      toPostponeCount(task, {
+        due: { date: '2026-12-17', time: null, isOptional: false },
+        change: 1,
+      })
+    ).toBe(1);
+    expect(
+      toPostponeCount(task, {
+        due: { date: '2026-12-18', time: null, isOptional: false },
+        change: 1,
+      })
+    ).toBe(2);
   });
 
   it('stays the same when a daily task with "Skip it" moves on by itself', () => {

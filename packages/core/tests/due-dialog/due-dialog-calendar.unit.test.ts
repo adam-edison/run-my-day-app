@@ -74,8 +74,6 @@ describe('due dialog calendar', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-13',
-      firstDayOfWeek: 'monday',
     });
     actor.send({ type: 'shortcutChosen', shortcut: 'today', today: '2026-12-13' });
 
@@ -143,8 +141,6 @@ describe('due dialog calendar', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-13',
-      firstDayOfWeek: 'monday',
     });
 
     expect(effects.setDue).toHaveBeenCalledWith(

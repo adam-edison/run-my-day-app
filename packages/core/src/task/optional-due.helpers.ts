@@ -1,5 +1,6 @@
 import type { DayOfTheWeek } from '../day-and-time/day-and-time.domain';
 import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
+import { toDueHere, toDueOnDay } from './due-zone.helpers';
 import { isAfter, toNextOccurrence } from './next-occurrence.helpers';
 import type { Repeat } from './repeat.domain';
 import { isLockedStatus } from './task-lock.helpers';
@@ -15,16 +16,18 @@ export function toCurrentTask(task: Task, moment: CompletionMoment): Task {
 
   const today = toUserDate(moment.history, moment.now);
 
-  if (!isAfter(today, due.date)) {
+  if (!isAfter(today, toDueHere(due, moment).date)) {
     return task;
   }
 
+  const dueToday = toDueOnDay(due, today, moment);
+
   if (repeat === null || repeat.type === 'completionDate') {
-    return { ...task, due: { ...due, date: today } };
+    return { ...task, due: dueToday };
   }
 
   const firstDayOfWeek = toFirstDayOfWeekAt(moment.history, moment.now);
-  return toCaughtUpTask(task, { due, repeat, today, firstDayOfWeek });
+  return toCaughtUpTask(task, { due, repeat, today: dueToday.date, firstDayOfWeek });
 }
 
 export function toUncountedRepeat(repeat: Repeat): Repeat {

@@ -7,11 +7,10 @@ import type {
   RepeatEndsChoice,
   RepeatEndsDraft,
   RepeatPreset,
-  RuleRepeat,
 } from '../task/repeat.domain';
 import type { DateShortcut } from '../task/due-picker.domain';
 import type { MissedChoice, MissedDue } from '../task/missed-due.domain';
-import type { DueDraft } from '../task/task.domain';
+import type { CompletionMoment, Due, DueDraft } from '../task/task.domain';
 import type { CustomRepeatDraft } from './custom-repeat.domain';
 
 export interface DueDialogEffects {
@@ -25,6 +24,7 @@ interface DueDialogContext {
   draft: string;
   error: string | null;
   timeDraft: string;
+  timeZone: string | null;
   isOptional: boolean;
   timeError: string | null;
   clockStartTime: string;
@@ -46,6 +46,7 @@ export interface DialogDueInput {
   openedDate: string;
   draft: string;
   timeDraft: string;
+  timeZone: string | null;
   isOptional: boolean;
 }
 
@@ -58,6 +59,7 @@ type DueDialogEvent =
   | { type: 'draftChanged'; draft: string }
   | { type: 'dateCleared' }
   | { type: 'timeChanged'; time: string }
+  | { type: 'timeZoneChosen'; timeZone: string | null }
   | { type: 'missedChosen'; choice: MissedChoice }
   | { type: 'clockOpened' }
   | { type: 'clockSet' }
@@ -78,12 +80,7 @@ type DueDialogEvent =
   | { type: 'endThisMonthPressed'; today: string }
   | { type: 'endDatePressed'; date: string }
   | { type: 'endCalendarClosed' }
-  | {
-      type: 'setPressed';
-      repeat: Repeat | null;
-      today: string;
-      firstDayOfWeek: DayOfTheWeek;
-    }
+  | { type: 'setPressed'; repeat: Repeat | null }
   | { type: 'dismissed' };
 
 export type ClockMode = 'hour' | 'minute';
@@ -129,12 +126,16 @@ export interface ShownEndsInput extends ShownPresetInput {
 
 export type ShownMissedInput = ShownPresetInput & MissedDue;
 
-export interface EndsIssueInput extends DueCalendarSettings {
+export interface EndsIssueInput {
   repeat: Repeat | null;
   dueDate: string;
 }
 
-export type RuleEndsIssueInput = Omit<EndsIssueInput, 'repeat'> & { repeat: RuleRepeat };
+export interface LastTimeInput {
+  repeat: Repeat | null;
+  due: Due;
+  moment: CompletionMoment;
+}
 
 export interface ShadedDialogDatesInput extends ShownEndsInput {
   month: string;
@@ -164,9 +165,12 @@ export interface DueCalendarSettingsInput {
 }
 
 export interface DueCalendarSettings {
+  moment: CompletionMoment;
   today: string;
   firstDayOfWeek: DayOfTheWeek;
 }
+
+export const whereverTimeZone = 'wherever';
 
 export const lastTimeNote = 'This will be the last time this task comes due.';
 
@@ -178,6 +182,7 @@ export const initialDueDialogContents: DueDialogContext = {
   draft: '',
   error: null,
   timeDraft: '',
+  timeZone: null,
   isOptional: false,
   timeError: null,
   clockStartTime: '',

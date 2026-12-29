@@ -1,4 +1,4 @@
-import { joinItemEdits, toChangedFields } from '../change/item-changes.helpers';
+import { isSameValue, joinItemEdits, toChangedFields } from '../change/item-changes.helpers';
 import {
   applyTagChanges,
   hasTagChanges,
@@ -92,8 +92,7 @@ export function keepTypedText(saved: TaskDraft, typed: TaskDraft): TaskDraft {
   }
 
   const sentDue = toDueDraft(sent.due);
-  const isSameDue = saved.due.date === sentDue.date && saved.due.time === sentDue.time;
-  const isDueKept = isSameDue && saved.due.isOptional === sentDue.isOptional;
+  const isDueKept = isSameValue(saved.due, sentDue);
   const steps = saved.steps.map(step => {
     const index = typed.steps.findIndex(candidate => candidate.key === step.key);
     const isSameTitle = sent.steps[index]?.title === step.title;
