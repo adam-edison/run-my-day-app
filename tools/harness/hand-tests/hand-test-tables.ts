@@ -35,6 +35,12 @@ export const CREATE_HAND_TEST_TABLES = `
     address TEXT NOT NULL,
     was_session_done INTEGER NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS pull_request_readiness (
+    number INTEGER PRIMARY KEY,
+    commit_id TEXT NOT NULL,
+    readiness TEXT NOT NULL,
+    is_told INTEGER NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS stream_answers (
     ticket_number INTEGER PRIMARY KEY,
     question TEXT NOT NULL,
