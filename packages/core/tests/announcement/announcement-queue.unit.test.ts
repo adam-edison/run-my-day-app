@@ -1,0 +1,164 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { startAnnouncedRun, toTaskWithSteps } from '../_fixtures/announcement/announced-run';
+import { toRoutine } from '../_fixtures/routine-editor/ready-routine-editor';
+
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date('2026-12-16T07:00:00.000Z') });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('announcements that wait for each other', () => {
+  it('says each one after the one before it, also when its step is already over', async () => {
+    const circuit = toTaskWithSteps('Circuit', [
+      { title: 'Breathe in', estimateSeconds: 2 },
+      { title: 'Breathe out', estimateSeconds: 2 },
+      { title: 'Rest', estimateSeconds: 60 },
+    ]);
+    const { actor, listener } = await startAnnouncedRun(toRoutine('Workout', [circuit]), {
+      Workout: 3,
+      'Breathe in, 2 seconds': 3,
+      'Breathe out, 2 seconds': 3,
+      'Rest, 1 minute': 3,
+    });
+
+    await vi.advanceTimersByTimeAsync(30 * SECOND);
+
+    expect(listener.readPlayed()).toEqual([
+      '07:00:00 Workout',
+      '07:00:03 Breathe in, 2 seconds',
+      '07:00:06 Breathe out, 2 seconds',
+      '07:00:09 Rest, 1 minute',
+    ]);
+    actor.stop();
+  });
+});
+
+describe('speech that is not ready', () => {
+  it('plays the default sound in place of "Dishes, 10 minutes", and nothing when the speech is ready 3 seconds later', async () => {
+    const dishes = toTaskWithSteps('Dishes', [{ title: 'Dishes', estimateSeconds: 600 }]);
+    const routine = { ...toRoutine('Cleaning', [dishes]), announcesStart: false };
+    const { actor, listener } = await startAnnouncedRun(routine, {});
+
+    await vi.advanceTimersByTimeAsync(3 * SECOND);
+    listener.addSpeech('Dishes, 10 minutes', 2);
+    await vi.advanceTimersByTimeAsync(MINUTE);
+
+    expect(listener.readPlayed()).toEqual(['07:00:00 default sound']);
+    actor.stop();
+  });
+
+  it('plays one sound for each of two missing announcements, and says a later one that is ready in time', async () => {
+    const chores = toTaskWithSteps('Chores', [
+      { title: 'Dishes', estimateSeconds: 60 },
+      { title: 'Floor', estimateSeconds: 60 },
+    ]);
+    const { actor, listener } = await startAnnouncedRun(toRoutine('Cleaning', [chores]), {});
+
+    await vi.advanceTimersByTimeAsync(30 * SECOND);
+    listener.addSpeech('Floor, 1 minute', 2);
+    await vi.advanceTimersByTimeAsync(MINUTE);
+
+    expect(listener.readPlayed()).toEqual([
+      '07:00:00 default sound',
+      '07:00:01 default sound',
+      '07:01:00 Floor, 1 minute',
+    ]);
+    actor.stop();
+  });
+});
+
+describe('announcements around a pause', () => {
+  it('says "Morning routine" again from its beginning when you resume, then "Shower, 10 minutes"', async () => {
+    const shower = toTaskWithSteps('Shower', [{ title: 'Shower', estimateSeconds: 600 }]);
+    const { actor, listener } = await startAnnouncedRun(toRoutine('Morning routine', [shower]), {
+      'Morning routine': 2,
+      'Shower, 10 minutes': 2,
+      'Morning routine complete': 2,
+    });
+
+    await vi.advanceTimersByTimeAsync(SECOND);
+    const playedBefore = listener.readPlayed();
+    actor.send({ type: 'paused' });
+    const plannedDuring = listener.readPlanned();
+    await vi.advanceTimersByTimeAsync(5 * MINUTE - SECOND);
+    actor.send({ type: 'resumed' });
+
+    expect(playedBefore).toEqual(['07:00:00 Morning routine']);
+    expect(plannedDuring).toEqual(['waits: Morning routine', 'waits: Shower, 10 minutes']);
+    expect(listener.readPlanned()).toEqual([
+      '07:05:00 Morning routine',
+      '07:05:02 Shower, 10 minutes',
+      '07:14:59 Morning routine complete',
+    ]);
+    actor.stop();
+  });
+
+  it('does not repeat a sentence that ended before the pause, and moves the next one to after a timed pause', async () => {
+    const chores = toTaskWithSteps('Chores', [
+      { title: 'Dishes', estimateSeconds: 60 },
+      { title: 'Floor', estimateSeconds: 60, waitForDone: true },
+    ]);
+    const { actor, listener } = await startAnnouncedRun(toRoutine('Cleaning', [chores]), {
+      Cleaning: 1,
+      'Dishes, 1 minute': 3,
+      'Floor, 1 minute': 1,
+    });
+
+    await vi.advanceTimersByTimeAsync(2 * SECOND);
+    actor.send({ type: 'paused', lengthSeconds: 300 });
+    const plannedDuring = listener.readPlanned();
+    await vi.advanceTimersByTimeAsync(7 * MINUTE);
+
+    expect(plannedDuring).toEqual([
+      '07:00:00 Cleaning',
+      '07:05:02 Dishes, 1 minute',
+      '07:06:00 Floor, 1 minute',
+    ]);
+    expect(listener.readPlayed()).toEqual(plannedDuring);
+    actor.stop();
+  });
+
+  it('says only the next step when you confirm done during the pause', async () => {
+    const chores = toTaskWithSteps('Chores', [
+      { title: 'Dishes', estimateSeconds: 60 },
+      { title: 'Floor', estimateSeconds: 60, waitForDone: true },
+    ]);
+    const { actor, listener } = await startAnnouncedRun(toRoutine('Cleaning', [chores]), {
+      Cleaning: 2,
+      'Dishes, 1 minute': 2,
+      'Floor, 1 minute': 2,
+    });
+
+    await vi.advanceTimersByTimeAsync(SECOND);
+    actor.send({ type: 'paused' });
+    await vi.advanceTimersByTimeAsync(MINUTE);
+    actor.send({ type: 'doneConfirmed' });
+
+    expect(listener.readPlanned()).toEqual(['07:01:01 Floor, 1 minute']);
+    actor.stop();
+  });
+
+  it('says only the end of the routine when you skip the last step during a timed pause', async () => {
+    const chores = toTaskWithSteps('Chores', [{ title: 'Dishes', estimateSeconds: 60 }]);
+    const { actor, listener } = await startAnnouncedRun(toRoutine('Cleaning', [chores]), {
+      Cleaning: 2,
+      'Dishes, 1 minute': 2,
+      'Cleaning complete': 2,
+    });
+
+    await vi.advanceTimersByTimeAsync(SECOND);
+    actor.send({ type: 'paused', lengthSeconds: 600 });
+    await vi.advanceTimersByTimeAsync(MINUTE);
+    actor.send({ type: 'stepSkipped' });
+
+    expect(listener.readPlanned()).toEqual(['07:01:01 Cleaning complete']);
+    actor.stop();
+  });
+});

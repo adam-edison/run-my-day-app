@@ -94,7 +94,7 @@ export function toDurationText(totalSeconds: number): string {
   return `${hours}:${minutesText.padStart(2, '0')}:${seconds}`;
 }
 
-function toSpokenDuration(totalSeconds: number): string {
+export function toSpokenDuration(totalSeconds: number): string {
   const hours = Math.floor(totalSeconds / SECONDS_PER_HOUR);
   const minutes = Math.floor((totalSeconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE);
   const seconds = totalSeconds % SECONDS_PER_MINUTE;
