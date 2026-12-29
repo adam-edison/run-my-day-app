@@ -1,5 +1,5 @@
 import type { RunLoop } from '../task/task-request.domain';
-import type { RunStep } from './routine-run.domain';
+import type { RunStep } from './run-step.domain';
 import type { RunSource } from './run-source.domain';
 
 export function toRunLoop(

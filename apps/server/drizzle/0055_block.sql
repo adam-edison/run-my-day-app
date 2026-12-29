@@ -27,6 +27,7 @@ CREATE TABLE "block" (
 );
 --> statement-breakpoint
 ALTER TABLE "block" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "running_device" ADD COLUMN "event_memory" jsonb DEFAULT '{"blocks":[],"toldEventIds":[]}'::jsonb NOT NULL;--> statement-breakpoint
 ALTER TABLE "step" ADD COLUMN "elapsed_seconds" integer;--> statement-breakpoint
 ALTER TABLE "block_entry" ADD CONSTRAINT "block_entry_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "block_entry" ADD CONSTRAINT "block_entry_block_id_block_id_fk" FOREIGN KEY ("block_id") REFERENCES "public"."block"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

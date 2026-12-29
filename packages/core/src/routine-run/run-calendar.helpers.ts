@@ -17,6 +17,7 @@ import { toPlannedContents } from './run-block-plan.helpers';
 import { toContextAfterPause } from './run-pause.helpers';
 import { skipTransitions } from './run-skip.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
+import { withStepReleased } from './saved-run.helpers';
 
 export const notFittingState = {
   on: { ...skipTransitions, paused: { target: 'paused', actions: ['pauseStep', 'saveRun'] } },
@@ -49,9 +50,8 @@ export function createCalendarContents(clock: RoutineRunClock, ids: RunIdsInterf
       return toPlannedContents(context, ids, now);
     },
     stepReleased: ({ context }: RoutineRunPieceInput) => {
-      const isWaitingToStart =
-        context.pausedAt === null && context.currentIndex < context.steps.length;
-      return isWaitingToStart ? { currentStartedAt: readNow(clock) } : {};
+      const now = readNow(clock);
+      return withStepReleased(context, now);
     },
     stepStarted: { isStepStarted: true },
     blockEnded: ({ context, event }: RoutineRunPieceInput) => {

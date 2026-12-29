@@ -1,5 +1,5 @@
 import type { Routine } from '../routine/routine.domain';
-import type { RunStep } from '../routine-run/routine-run.domain';
+import type { RunStep } from '../routine-run/run-step.domain';
 import { toRoutineWithoutTasks, toRunPlan } from '../routine-run/run-plan.helpers';
 import type { Task } from '../task/task.domain';
 import type { BlockLists, BlockProgress, PlannedRoutine } from './block-plan.domain';

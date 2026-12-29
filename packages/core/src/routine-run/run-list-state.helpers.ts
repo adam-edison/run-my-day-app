@@ -1,6 +1,14 @@
 import type { RoutineRunPhase, RoutineRunState } from './routine-run.domain';
+import type { RunningDevice } from '../running-device/running-device.domain';
 import { toRunPhase, toRunState } from './routine-run-state.helpers';
-import type { GoingRun, ListedRun, RunListSnapshot, RunListState } from './run-list.domain';
+import type {
+  GoingRun,
+  ListedRun,
+  RunElsewhere,
+  RunListSnapshot,
+  RunListState,
+} from './run-list.domain';
+import { isRunWaiting, toRunsInPauseOrder } from './saved-run.helpers';
 
 const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
   runId: '',
@@ -22,26 +30,37 @@ const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
 
 const goingPhases = new Set<RoutineRunPhase>(['running', 'paused', 'waiting', 'notFitting']);
 
-export function toRoutineRunState({ context, value }: RunListSnapshot): RoutineRunState {
+export function toRoutineRunState(snapshot: RunListSnapshot): RoutineRunState {
+  const { context } = snapshot;
   const { background } = context;
   const [shown] = listShownRun(context.runs);
+  const isSettled = snapshot.matches({ open: 'settled' });
+  const isStartMoving = !isSettled && context.request?.type === 'runRequested';
 
-  if (shown === undefined) {
-    return { ...noRunState, background, phase: value === 'open' ? 'idle' : 'loading' };
+  if (shown === undefined || isStartMoving) {
+    return { ...noRunState, background, phase: isSettled ? 'idle' : 'loading' };
   }
 
   const notes = context.runs.flatMap(run => run.snapshot.context.notes);
   return { ...toRunState(shown.snapshot), background, notes };
 }
 
-export function toRunListState({ context }: RunListSnapshot): RunListState {
+export function toRunListState(snapshot: RunListSnapshot): RunListState {
+  const { context } = snapshot;
   const waiting = toWaitingRuns(context.runs).filter(run => toRunPhase(run.snapshot) === 'paused');
   const waitingRuns = waiting.map(({ snapshot }) => {
     const { runId, source, name } = snapshot.context;
     return { runId, source, name };
   });
   const [blockMessage = null] = context.blockMessages;
-  return { waitingRuns, message: context.message ?? blockMessage };
+  const { phase } = toRoutineRunState(snapshot);
+  const isStartLoading = phase === 'loading' && context.request?.type !== 'runHere';
+  return {
+    waitingRuns,
+    runsElsewhere: isStartLoading ? [] : toRunsElsewhere(context.elsewhere),
+    hasOtherRunningDevice: context.elsewhere !== null,
+    message: context.message ?? blockMessage,
+  };
 }
 
 export function listGoingRuns({ context }: RunListSnapshot): GoingRun[] {
@@ -68,4 +87,14 @@ export function isGoingPhase(phase: RoutineRunPhase): boolean {
 export function isGoing({ snapshot }: ListedRun): boolean {
   const phase = toRunPhase(snapshot);
   return isGoingPhase(phase);
+}
+
+function toRunsElsewhere(elsewhere: RunningDevice | null): RunElsewhere[] {
+  const newestFirst = toRunsInPauseOrder(elsewhere?.runs ?? []).reverse();
+  const listed = newestFirst.filter((run, index) => index === 0 || !isRunWaiting(run));
+  return listed.map(({ runId, name, pausedAt }) => ({
+    runId,
+    name,
+    isPaused: pausedAt !== null,
+  }));
 }

@@ -1,3 +1,4 @@
+import type { DeviceRuns } from '@run-my-day/core/running-device';
 import type { SyncServerInterface } from '@run-my-day/core/sync';
 
 import type {
@@ -43,8 +44,20 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
     return stores;
   }
 
+  refreshRuns(signal: AbortSignal): Promise<DeviceRuns> {
+    return this.syncServer.refreshRuns(signal);
+  }
+
   queueChange(): void {
     this.deviceData.notify('changeQueued');
+  }
+
+  queueRuns(): void {
+    this.deviceData.notify('runsQueued');
+  }
+
+  noticeTakenRuns(): void {
+    this.deviceData.notify('runsChanged');
   }
 
   private startRefresh(stores: DeviceStores): Promise<void> {

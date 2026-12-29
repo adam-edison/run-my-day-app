@@ -1,6 +1,4 @@
 import type { Block } from '@run-my-day/core/block';
-import type { CalendarEventsRead } from '@run-my-day/core/calendar';
-import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { DayAndTimeHistory, DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
@@ -17,7 +15,9 @@ import type { drizzle } from 'drizzle-orm/expo-sqlite';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../id/id.domain';
+import type { DeviceRuns } from '@run-my-day/core/running-device';
 import type { DeviceServerApis } from './device-server.domain';
+import type { DeviceRunStoreInterface } from './device-run.domain';
 
 export type DeviceDatabase = ReturnType<typeof drizzle>;
 
@@ -53,7 +53,7 @@ export interface TaskQueryMoment {
   labels: Label[];
 }
 
-export interface ServerCopy extends DeviceCopy {
+export interface ServerCopy extends Omit<DeviceCopy, 'runningDevice'> {
   loadedAt: string;
 }
 
@@ -111,6 +111,7 @@ export interface DeviceStores {
   database: DeviceDatabase;
   store: DeviceStoreInterface;
   outbox: DeviceOutboxInterface;
+  runs: DeviceRunStoreInterface;
 }
 
 export interface DeviceDataInterface {
@@ -123,9 +124,11 @@ export interface DeviceDataInterface {
 
 export type DeviceDataEvent =
   | 'changeQueued'
+  | 'runsQueued'
   | 'changeSent'
   | 'changeNoticed'
   | 'copyReplaced'
+  | 'runsChanged'
   | 'refusalRecorded'
   | 'calendarRead'
   | 'calendarDisconnected'
@@ -147,23 +150,16 @@ export interface DeviceLoaderInterface {
   whenOpen(): Promise<DeviceStores>;
   whenCopied(signal: AbortSignal): Promise<DeviceStores>;
   whenLoaded(signal: AbortSignal): Promise<DeviceStores>;
+  refreshRuns(signal: AbortSignal): Promise<DeviceRuns>;
   queueChange(): void;
+  queueRuns(): void;
+  noticeTakenRuns(): void;
 }
 
 export interface DeviceClientInput {
   deviceLoader: DeviceLoaderInterface;
   ids: IdClientInterface;
   clock: ClockClientInterface;
-}
-
-export interface DeviceCalendarClientInput {
-  deviceData: DeviceDataInterface;
-  serverApi: CalendarApiInterface;
-}
-
-export interface OpenCalendarRead {
-  database: DeviceDatabase;
-  answer: Promise<CalendarEventsRead>;
 }
 
 export interface DeviceDayAndTimeClientInput {
@@ -176,9 +172,11 @@ export interface DeviceTaskListInput extends DeviceMomentSource {
   deviceLoader: DeviceLoaderInterface;
 }
 
+export type RequestChange = Exclude<OutboxChange, { type: 'saveRunningDevice' }>;
+
 export type ChangeSenders = {
-  [Type in OutboxChange['type']]: (
-    request: Extract<OutboxChange, { type: Type }>['request']
+  [Type in RequestChange['type']]: (
+    request: Extract<RequestChange, { type: Type }>['request']
   ) => Promise<ServerResult>;
 };
 

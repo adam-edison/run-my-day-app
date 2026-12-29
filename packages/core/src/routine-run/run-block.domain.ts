@@ -1,19 +1,28 @@
-import type { BlockLists, BlockPlan, BlockProgress } from '../block-run/block-plan.domain';
+import { z } from 'zod';
 
-export interface RunBlock {
-  eventId: string;
-  endsAt: number;
-  bufferMinutes: number;
-  isRestart: boolean;
-  plan: BlockPlan;
-  progress: BlockProgress;
-  opened: BlockProgress;
-}
+import {
+  type BlockLists,
+  blockPlanSchema,
+  blockProgressSchema,
+} from '../block-run/block-plan.domain';
 
-export interface NextBlock {
-  name: string;
-  startsAt: number;
-}
+const momentSchema = z.int();
+
+export const runBlockSchema = z.strictObject({
+  eventId: z.string(),
+  endsAt: momentSchema,
+  bufferMinutes: z.int().nonnegative(),
+  isRestart: z.boolean(),
+  plan: blockPlanSchema,
+  progress: blockProgressSchema,
+  opened: blockProgressSchema,
+});
+
+export const nextBlockSchema = z.strictObject({ name: z.string(), startsAt: momentSchema });
+
+type RunBlock = z.infer<typeof runBlockSchema>;
+
+export type NextBlock = z.infer<typeof nextBlockSchema>;
 
 export type PlayableLists = Omit<BlockLists, 'now'>;
 

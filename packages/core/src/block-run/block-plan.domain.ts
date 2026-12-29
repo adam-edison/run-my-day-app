@@ -1,33 +1,89 @@
+import { z } from 'zod';
+
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import type { Label } from '../label/label.domain';
-import type { Routine } from '../routine/routine.domain';
-import type { RunStep } from '../routine-run/routine-run.domain';
-import type { OrderedTaskViewQuery } from '../task-view/task-view.domain';
+import { routineSchema } from '../routine/routine.domain';
+import { type RunStep, runStepSchema } from '../routine-run/run-step.domain';
+import { taskViewSchema } from '../task-view/task-view.domain';
 import type { Task } from '../task/task.domain';
 
-export interface PlannedRoutine {
-  id: string;
-  routine: Routine;
-}
+const countSchema = z.int().nonnegative();
 
-export interface ViewLimit {
-  unit: 'tasks' | 'steps' | 'minutes';
-  count: number;
-}
+const secondsSchema = z.number().nonnegative();
 
-export interface PlannedView {
-  id: string;
-  viewKey: string;
-  query: OrderedTaskViewQuery;
-  limit: ViewLimit | null;
-}
+const taskIdSchema = z.string();
 
-export type PlannedEntry = PlannedRoutine | PlannedView;
+const taskIdsSchema = z.array(taskIdSchema);
 
-export interface BlockPlan {
-  isRepeating: boolean;
-  entries: PlannedEntry[];
-}
+const plannedRoutineSchema = z.strictObject({ id: z.string(), routine: routineSchema });
+
+const viewLimitSchema = z.strictObject({
+  unit: z.enum(['tasks', 'steps', 'minutes']),
+  count: countSchema,
+});
+
+const plannedViewSchema = z.strictObject({
+  id: z.string(),
+  viewKey: z.string(),
+  query: taskViewSchema
+    .pick({ filter: true, sorts: true, manualOrder: true })
+    .partial({ manualOrder: true }),
+  limit: viewLimitSchema.nullable(),
+});
+
+const plannedEntrySchema = z.union([plannedRoutineSchema, plannedViewSchema]);
+
+export const blockPlanSchema = z.strictObject({
+  isRepeating: z.boolean(),
+  entries: z.array(plannedEntrySchema),
+});
+
+const entryRunSchema = z.strictObject({
+  steps: z.array(runStepSchema),
+  taskIds: taskIdsSchema,
+  stepCount: countSchema,
+  playedSeconds: secondsSchema,
+});
+
+const skippedLoopSchema = z.strictObject({ taskId: z.string(), stepId: z.string() });
+
+const stoppedTaskSchema = z.strictObject({
+  viewKey: z.string(),
+  taskId: z.string(),
+  entryKey: z.string(),
+});
+
+export const blockProgressSchema = z.strictObject({
+  position: countSchema,
+  hasPassPlayed: z.boolean(),
+  playCount: countSchema,
+  entryRun: entryRunSchema.nullable(),
+  completedTaskIds: taskIdsSchema,
+  outTaskIds: taskIdsSchema,
+  skippedLoops: z.array(skippedLoopSchema),
+  stoppedTasks: z.array(stoppedTaskSchema),
+});
+
+export const blockPlaySchema = z.strictObject({
+  plan: blockPlanSchema,
+  progress: blockProgressSchema,
+});
+
+export type PlannedRoutine = z.infer<typeof plannedRoutineSchema>;
+
+export type PlannedView = z.infer<typeof plannedViewSchema>;
+
+export type PlannedEntry = z.infer<typeof plannedEntrySchema>;
+
+export type BlockPlan = z.infer<typeof blockPlanSchema>;
+
+export type EntryRun = z.infer<typeof entryRunSchema>;
+
+export type SkippedLoop = z.infer<typeof skippedLoopSchema>;
+
+export type BlockProgress = z.infer<typeof blockProgressSchema>;
+
+export type BlockPlay = z.infer<typeof blockPlaySchema>;
 
 export interface BlockLists {
   tasks: Task[];
@@ -39,40 +95,6 @@ export interface BlockLists {
 
 export interface BlockMoment extends BlockLists {
   viewTasks: ReadonlyMap<string, Task[]>;
-}
-
-export interface EntryRun {
-  steps: RunStep[];
-  taskIds: string[];
-  stepCount: number;
-  playedSeconds: number;
-}
-
-export interface SkippedLoop {
-  taskId: string;
-  stepId: string;
-}
-
-interface StoppedTask {
-  viewKey: string;
-  taskId: string;
-  entryKey: string;
-}
-
-export interface BlockProgress {
-  position: number;
-  hasPassPlayed: boolean;
-  playCount: number;
-  entryRun: EntryRun | null;
-  completedTaskIds: string[];
-  outTaskIds: string[];
-  skippedLoops: SkippedLoop[];
-  stoppedTasks: StoppedTask[];
-}
-
-export interface BlockPlay {
-  plan: BlockPlan;
-  progress: BlockProgress;
 }
 
 export type NextStep =

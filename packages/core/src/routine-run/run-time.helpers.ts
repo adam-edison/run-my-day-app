@@ -1,5 +1,6 @@
 import { formatEstimate } from '../task/task-estimate.helpers';
-import type { RoutineRunContext, RoutineRunState, RunStep } from './routine-run.domain';
+import type { RoutineRunContext, RoutineRunState } from './routine-run.domain';
+import type { RunStep } from './run-step.domain';
 
 const MILLISECONDS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;

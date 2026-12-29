@@ -1,5 +1,5 @@
 import type { RunOutlineLine } from '../../../src/routine-run/run-outline.domain';
-import type { RunStep } from '../../../src/routine-run/routine-run.domain';
+import type { RunStep } from '../../../src/routine-run/run-step.domain';
 import { toTask } from '../routine-editor/ready-routine-editor';
 
 export function toTabata(loopCount: number, finished: { work: number; rest: number }) {

@@ -7,7 +7,7 @@ import { toNextLoop, toRoundCount } from '../task/step-loops.helpers';
 import { toGroupEstimateSeconds } from '../task/task-estimate.helpers';
 import { completeAllSteps, restartRecurringTask } from '../task/task-progress.helpers';
 import type { Step, Task, TaskStatus } from '../task/task.domain';
-import type { RunGroup, RunStep } from './routine-run.domain';
+import type { RunGroup, RunStep } from './run-step.domain';
 import type { PlayedTask } from './run-plan.domain';
 
 const runnableStatuses = new Set<TaskStatus>(['ready', 'started']);

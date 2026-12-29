@@ -20,6 +20,7 @@ import {
   toRunEndText,
 } from '../../../src/routine-run/routine-run';
 import { toRunPlan } from '../../../src/routine-run/run-plan.helpers';
+import type { DeviceRuns } from '../../../src/running-device/running-device';
 import {
   markStepDone,
   restartRecurringTask,
@@ -141,7 +142,9 @@ export function toRunStore() {
     eventMemory: { blocks: [], toldEventIds: [] },
   };
   return {
-    readRuns: vi.fn<RunStoreInterface['readRuns']>(() => Promise.resolve(kept.runs)),
+    readRuns: vi.fn<RunStoreInterface['readRuns']>(async () => toKeptRuns(kept)),
+    readNewestRuns: vi.fn<RunStoreInterface['readNewestRuns']>(async () => toKeptRuns(kept)),
+    takeRuns: vi.fn<RunStoreInterface['takeRuns']>().mockResolvedValue(),
     saveRun: vi.fn<RunStoreInterface['saveRun']>(run => {
       const others = kept.runs.filter(({ runId }) => runId !== run.runId);
       kept.runs = [...others, run];
@@ -151,16 +154,10 @@ export function toRunStore() {
       kept.runs = kept.runs.filter(({ runId }) => runId !== removedId);
       return Promise.resolve();
     }),
-    readBackgroundTasks: vi.fn<RunStoreInterface['readBackgroundTasks']>(() =>
-      Promise.resolve(kept.background)
-    ),
     saveBackgroundTasks: vi.fn<RunStoreInterface['saveBackgroundTasks']>(tasks => {
       kept.background = tasks;
       return Promise.resolve();
     }),
-    readEventMemory: vi.fn<RunStoreInterface['readEventMemory']>(() =>
-      Promise.resolve(kept.eventMemory)
-    ),
     saveEventMemory: vi.fn<RunStoreInterface['saveEventMemory']>(memory => {
       kept.eventMemory = memory;
       return Promise.resolve();
@@ -217,4 +214,8 @@ function startRunWith(routine: Routine, apis: RoutineRunApis) {
   const actor = openRunActor(apis);
   actor.send({ type: 'runRequested', source: { type: 'routine', id: routine.id }, runId: RUN_ID });
   return actor;
+}
+
+function toKeptRuns(kept: Omit<DeviceRuns, 'elsewhere'>): DeviceRuns {
+  return { ...kept, elsewhere: null };
 }

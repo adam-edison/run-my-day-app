@@ -1,4 +1,8 @@
-import { createRunListMachine, type RunListActor } from '@run-my-day/core/routine-run';
+import {
+  createRunListMachine,
+  type RunListActor,
+  type RunStoreInterface,
+} from '@run-my-day/core/routine-run';
 import { useActorRef } from '@xstate/react';
 import { useEffect, useState } from 'react';
 
@@ -26,12 +30,21 @@ export function useRoutineRunActor(isShown: boolean): RunListActor {
   useEffect(
     () =>
       deviceData.subscribe(event => {
+        if (event === 'runsChanged') {
+          void followDevice(actor, runStore);
+        }
+
         if (ITEM_CHANGES.has(event)) {
           actor.send({ type: 'itemsChanged' });
         }
       }),
-    [deviceData, actor]
+    [deviceData, runStore, actor]
   );
 
   return actor;
+}
+
+async function followDevice(actor: RunListActor, runStore: RunStoreInterface): Promise<void> {
+  const deviceRuns = await runStore.readRuns();
+  actor.send({ type: 'runsRead', ...deviceRuns });
 }

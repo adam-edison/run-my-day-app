@@ -1,10 +1,6 @@
 import type { InnerRun, InnerRunContents, RunIdsInterface } from './inner-run.domain';
-import type {
-  RoutineRunContext,
-  RoutineRunPieceInput,
-  RunRoutine,
-  RunStep,
-} from './routine-run.domain';
+import type { RoutineRunContext, RoutineRunPieceInput } from './routine-run.domain';
+import type { RunRoutine, RunStep } from './run-step.domain';
 import type { InnerRunRecord, RunEndRecord } from './run-record.domain';
 
 export const innerRunContents = {

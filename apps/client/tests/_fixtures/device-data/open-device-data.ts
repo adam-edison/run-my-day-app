@@ -1,4 +1,5 @@
 import { DeviceOutboxClient } from '../../../src/device-data/api/device-outbox.client';
+import { DeviceRunStoreClient } from '../../../src/device-data/api/device-run-store.client';
 import { DeviceStoreClient } from '../../../src/device-data/api/device-store.client';
 import type {
   DeviceDatabase,
@@ -8,6 +9,8 @@ import type {
 } from '../../../src/device-data/device-data.domain';
 import { DeviceTimeZoneFake } from '../../_fakes/day-and-time/device-time-zone.fake';
 import { DeviceDataFake } from '../../_fakes/device-data/device-data.fake';
+
+const eventMemory = { blocks: [], toldEventIds: [] };
 
 export const deviceMomentSource: DeviceMomentSource = {
   clock: { now: () => new Date('2026-12-17T08:00:00.000Z') },
@@ -20,7 +23,8 @@ export function createOpenDeviceData(
 ): DeviceDataFake {
   const store = new DeviceStoreClient(database, momentSource);
   const outbox = new DeviceOutboxClient(database);
-  return new OpenDeviceDataFake({ database, store, outbox });
+  const runs = new DeviceRunStoreClient(database);
+  return new OpenDeviceDataFake({ database, store, outbox, runs });
 }
 
 export function createOpenDeviceLoader(
@@ -31,7 +35,10 @@ export function createOpenDeviceLoader(
     whenOpen: () => deviceData.whenOpen(),
     whenCopied: () => deviceData.whenOpen(),
     whenLoaded: () => deviceData.whenOpen(),
+    refreshRuns: async () => ({ runs: [], background: [], eventMemory, elsewhere: null }),
     queueChange,
+    queueRuns: queueChange,
+    noticeTakenRuns: () => undefined,
   };
 }
 

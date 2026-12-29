@@ -10,6 +10,7 @@ import { toTimelineMoment } from '../day-timeline/timeline-moment.helpers';
 import { listOverbookedMessages, toPlayableLists, toStartedBlock } from './block-start.helpers';
 import type { BlockStart, CalendarMoment, FollowedCalendar } from './calendar-following.domain';
 import type { EventMemory, KeptBlock } from './event-memory.domain';
+import { isSameEvent } from './event-memory.helpers';
 import type { RunIdsInterface } from './inner-run.domain';
 import type { NextBlock } from './run-block.domain';
 
@@ -160,11 +161,4 @@ function listRememberedBlocks(
     return event === undefined ? kept : { ...kept, endsAt: event.endsAt };
   });
   return moved.filter(({ endsAt }) => endsAt + KEPT_MILLISECONDS > now);
-}
-
-function isSameEvent(
-  one: Pick<KeptBlock, 'eventId' | 'blockId'>,
-  other: Pick<KeptBlock, 'eventId' | 'blockId'>
-): boolean {
-  return one.eventId === other.eventId && one.blockId === other.blockId;
 }

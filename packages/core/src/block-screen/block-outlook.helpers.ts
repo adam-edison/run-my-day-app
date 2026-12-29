@@ -14,7 +14,7 @@ import {
   toStartText,
   toTimelineMoment,
 } from '../day-timeline/timeline-moment.helpers';
-import type { RunStep } from '../routine-run/routine-run.domain';
+import type { RunStep } from '../routine-run/run-step.domain';
 import { toMonthDayText } from '../task/due-text.helpers';
 import { formatEstimate } from '../task/task-estimate.helpers';
 import type {

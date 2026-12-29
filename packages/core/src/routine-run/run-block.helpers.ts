@@ -7,7 +7,8 @@ import {
   toProgressAfterTaskSkip,
 } from '../block-run/block-progress.helpers';
 import type { BlockProgress, PlayedStep } from '../block-run/block-plan.domain';
-import type { RoutineRunContext, RunStep } from './routine-run.domain';
+import type { RoutineRunContext } from './routine-run.domain';
+import type { RunStep } from './run-step.domain';
 import type { BlockContents, PlayableLists } from './run-block.domain';
 import { toCompletedTask } from './run-task.helpers';
 import { toSecondsNeeded } from './run-time.helpers';

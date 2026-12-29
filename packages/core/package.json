@@ -36,6 +36,7 @@
     "./routine-editor": "./src/routine-editor/routine-editor.ts",
     "./routine-run": "./src/routine-run/routine-run.ts",
     "./routine-screen": "./src/routine-screen/routine-screen.ts",
+    "./running-device": "./src/running-device/running-device.ts",
     "./sign-in": "./src/sign-in/sign-in.ts",
     "./sign-out": "./src/sign-out/sign-out.ts",
     "./sync": "./src/sync/sync.ts",

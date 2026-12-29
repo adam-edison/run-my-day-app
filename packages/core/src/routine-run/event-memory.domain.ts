@@ -1,14 +1,25 @@
-import type { BlockPlay } from '../block-run/block-plan.domain';
-import type { BlockEvent } from '../block-run/block-schedule.domain';
+import { z } from 'zod';
 
-export interface KeptBlock extends Omit<BlockEvent, 'startsAt'> {
-  runId: string;
-  state: 'going' | 'finished' | 'cutOff';
-  hasRun: boolean;
-  play: BlockPlay;
-}
+import { blockPlaySchema } from '../block-run/block-plan.domain';
 
-export interface EventMemory {
-  blocks: KeptBlock[];
-  toldEventIds: string[];
-}
+const eventIdSchema = z.string();
+
+const keptBlockSchema = z.strictObject({
+  eventId: eventIdSchema,
+  blockId: z.string(),
+  blockName: z.string(),
+  endsAt: z.int(),
+  runId: z.string(),
+  state: z.enum(['going', 'finished', 'cutOff']),
+  hasRun: z.boolean(),
+  play: blockPlaySchema,
+});
+
+export const eventMemorySchema = z.strictObject({
+  blocks: z.array(keptBlockSchema),
+  toldEventIds: z.array(eventIdSchema),
+});
+
+export type KeptBlock = z.infer<typeof keptBlockSchema>;
+
+export type EventMemory = z.infer<typeof eventMemorySchema>;

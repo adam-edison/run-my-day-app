@@ -23,6 +23,11 @@ export function useDeviceSync(isShown: boolean): void {
       return;
     }
 
+    if (area === 'runs') {
+      actor.send({ type: 'runsNoticed' });
+      return;
+    }
+
     deviceData.notify('changeNoticed');
     actor.send({ type: 'changeNoticed' });
   });
@@ -54,7 +59,7 @@ export function useDeviceSync(isShown: boolean): void {
 }
 
 function sendQueuedChange(actor: SyncActor, event: string): void {
-  if (event === 'changeQueued') {
+  if (event === 'changeQueued' || event === 'runsQueued') {
     actor.send({ type: 'changeQueued' });
   }
 }

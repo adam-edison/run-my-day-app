@@ -4,6 +4,8 @@ import type { Task } from '@run-my-day/core/task';
 import { openDeviceDatabase } from './device-database';
 import { createOpenDeviceData } from './open-device-data';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+
 const loadedAt = '2026-12-17T08:00:00.000Z';
 
 export async function openHeldServer({
@@ -35,6 +37,7 @@ export async function openHeldServer({
   const refreshes: AbortSignal[] = [];
   const syncServer: SyncServerInterface = {
     sendEntry: async () => ({ type: 'sent' }),
+    refreshRuns: async () => ({ runs: [], background: [], eventMemory, elsewhere: null }),
     async refresh(signal) {
       refreshes.push(signal);
       await answer.promise;

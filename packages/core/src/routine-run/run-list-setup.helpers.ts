@@ -2,7 +2,7 @@ import { assertEvent, assign, enqueueActions, setup } from 'xstate';
 
 import type { RoutineRunApis, RoutineRunClock } from './routine-run.domain';
 import { createRoutineRunMachine } from './routine-run.machine';
-import type { RunListMachineTypes } from './run-list.domain';
+import { emptyRunList, type RunListMachineTypes, shownRunCommands } from './run-list.domain';
 import {
   isOccupied,
   isPlainPaused,
@@ -11,38 +11,18 @@ import {
   isStarting,
   listRequestedRun,
   toChangedRuns,
-  toRunsInPauseOrder,
   toStartedRuns,
 } from './run-list-changes.helpers';
 import { listBusyTaskIds } from './run-list-background.helpers';
-import { emptyEventMemory } from './event-memory.helpers';
-import { createBlockListsRead, createSavedRunsRead } from './run-list-requests.helpers';
+import { toRestoredRuns } from './run-list-moves.helpers';
+import {
+  createBlockListsRead,
+  createNewestRunsRead,
+  createSavedRunsRead,
+} from './run-list-requests.helpers';
 import { isGoing, listShownRun, toWaitingRuns } from './run-list-state.helpers';
 
 const SNAPSHOT_EVENT = 'xstate.snapshot.';
-
-export const emptyRunList = {
-  runs: [],
-  startingRun: null,
-  request: null,
-  message: null,
-  background: [],
-  blockLists: null,
-  eventMemory: emptyEventMemory,
-  nextBlock: null,
-  blockMessages: [],
-};
-
-const shownRunCommands = [
-  'retried',
-  'doneConfirmed',
-  'stepSkipped',
-  'taskSkipped',
-  'paused',
-  'resumed',
-  'extended',
-  'stopConfirmed',
-] as const;
 
 export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock) {
   return setup({
@@ -50,6 +30,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
     actors: {
       readSavedRuns: createSavedRunsRead(apis.runStore),
       readBlockLists: createBlockListsRead(apis.blockApis),
+      readNewestRuns: createNewestRunsRead(apis.runStore),
       routineRun: createRoutineRunMachine(apis, clock),
     },
     guards: {
@@ -67,7 +48,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
     },
     actions: {
       keepRequest: assign(({ context, event }) => {
-        assertEvent(event, ['runRequested', 'runOpened']);
+        assertEvent(event, ['runRequested', 'runOpened', 'runHere']);
         const isStartKept = context.request?.type === 'runRequested';
         return isStartKept && event.type === 'runOpened' ? {} : { request: event };
       }),
@@ -79,15 +60,11 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
       }),
       listSavedRuns: assign(({ context, event, spawn }) => {
         assertEvent(event, 'runsRead');
-        const savedRuns = toRunsInPauseOrder(event.runs);
-        const runs = savedRuns.map(savedRun => {
-          const { runId, source } = savedRun;
-          const { deviceTimeZone } = context;
-          const input = { deviceTimeZone, runId, source, savedRun };
-          const actor = spawn('routineRun', { id: runId, input, syncSnapshot: true });
-          return { actor, snapshot: actor.getSnapshot() };
-        });
-        return { runs, background: event.background, eventMemory: event.eventMemory };
+        const runs = toRestoredRuns(event.runs, context, input =>
+          spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
+        );
+        const { background, eventMemory, elsewhere } = event;
+        return { runs, background, eventMemory, elsewhere };
       }),
       dropEndedRuns: enqueueActions(({ context, enqueue }) => {
         const dropped = context.runs.filter(run => !isGoing(run) && isSettled(run));
@@ -100,7 +77,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
         }
 
         enqueue.assign(({ event, spawn }) => {
-          assertEvent(event, ['runRequested', 'runOpened']);
+          assertEvent(event, ['runRequested', 'runOpened', 'startConfirmed']);
           const { runId, source } = event;
           const { deviceTimeZone, runs, nextBlock } = context;
           const busyTaskIds = listBusyTaskIds(context);

@@ -17,8 +17,8 @@ import m0012 from './0012_track_files.sql';
 import m0013 from './0013_drop_inbox_status.sql';
 import m0014 from './0014_kept_music.sql';
 import m0015 from './0015_background_tasks.sql';
-import m0016 from './0016_blocks.sql';
-import m0017 from './0017_event_memory.sql';
+import m0016 from './0016_running_device.sql';
+import m0017 from './0017_blocks.sql';
 
 export default {
   journal,

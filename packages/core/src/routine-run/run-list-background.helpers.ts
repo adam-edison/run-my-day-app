@@ -7,7 +7,9 @@ import {
   toReadyTasks,
   toReturnedSteps,
 } from './background-task.helpers';
-import type { RoutineRunContext, RunStep, SavedRun } from './routine-run.domain';
+import type { RoutineRunContext } from './routine-run.domain';
+import type { RunStep } from './run-step.domain';
+import type { SavedRun } from './saved-run.domain';
 import { toRunPhase } from './routine-run-state.helpers';
 import { listPlacedKeys, listStartedKeys, toEndContents } from './run-background.helpers';
 import type { ListedRun, RunListContext } from './run-list.domain';
@@ -32,9 +34,13 @@ export function toRecordedTasks({
 export function listBusyTaskIds({
   runs,
   background,
-}: Pick<RunListContext, 'runs' | 'background'>): string[] {
-  const inBackground = background.flatMap(task => task.steps.slice(task.currentIndex));
-  const returned = runs.filter(isGoing).flatMap(listReturnedSteps);
+  elsewhere,
+}: Pick<RunListContext, 'runs' | 'background' | 'elsewhere'>): string[] {
+  const tasks = [...background, ...(elsewhere?.background ?? [])];
+  const inBackground = tasks.flatMap(task => task.steps.slice(task.currentIndex));
+  const goingHere = runs.filter(isGoing).map(({ actor }) => actor.getSnapshot().context);
+  const going = [...goingHere, ...(elsewhere?.runs ?? [])];
+  const returned = going.flatMap(listReturnedSteps);
   return [...inBackground, ...returned].map(({ taskId }) => taskId);
 }
 
@@ -153,13 +159,16 @@ function withoutEnds(background: BackgroundTask[]): BackgroundTask[] {
   return unfinished.map(task => (task.ends.length === 0 ? task : { ...task, ends: [] }));
 }
 
-function listReturnedSteps({ actor }: ListedRun): RunStep[] {
-  const { steps, currentIndex } = actor.getSnapshot().context;
+function listReturnedSteps({
+  steps,
+  currentIndex,
+}: Pick<SavedRun, 'steps' | 'currentIndex'>): RunStep[] {
   return steps.slice(currentIndex).filter(({ returned }) => returned !== undefined);
 }
 
-function listPlayedKeys(run: ListedRun, originRunId: string): string[] {
-  const played = listReturnedSteps(run).filter(
+function listPlayedKeys({ actor }: ListedRun, originRunId: string): string[] {
+  const { context } = actor.getSnapshot();
+  const played = listReturnedSteps(context).filter(
     ({ returned }) => returned?.origin.runId === originRunId
   );
   return played.map(({ entryKey }) => entryKey);

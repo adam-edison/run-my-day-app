@@ -1,6 +1,7 @@
 import type { RunLoop } from '../task/task-request.domain';
 import { toRoutineOwner } from './inner-run.helpers';
-import type { RoutineRunClock, RoutineRunContext, RunStep, StepEnd } from './routine-run.domain';
+import type { RoutineRunClock, RoutineRunContext, StepEnd } from './routine-run.domain';
+import type { RunStep } from './run-step.domain';
 import {
   listCurrentBlockSteps,
   listUnfinishedBlockStepIds,

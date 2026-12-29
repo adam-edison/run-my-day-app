@@ -1,3 +1,4 @@
+import type { DeviceRuns, RunningDevice } from '@run-my-day/core/running-device';
 import {
   isSentWithoutChangeId,
   type OutboxChange,
@@ -12,10 +13,12 @@ import type {
   DeviceDataEvent,
   DeviceDataInterface,
   DeviceStoreInterface,
+  RequestChange,
   ServerResult,
   SyncServerClientInput,
 } from '../device-data.domain';
 import type { DeviceServerApis } from '../device-server.domain';
+import type { DeviceRunStoreInterface } from '../device-run.domain';
 
 const SESSION_REJECTIONS = new Set(['unauthorized', 'forbidden']);
 
@@ -50,7 +53,10 @@ export class SyncServerClient implements SyncServerInterface {
 
   async sendEntry(entry: OutboxEntry, signal: AbortSignal): Promise<SendResult> {
     const { change } = entry;
-    const result = await sendChange(this.serverApis, entry, signal);
+    const result =
+      change.type === 'saveRunningDevice'
+        ? await this.sendRuns(signal)
+        : await sendChange(this.serverApis, { id: entry.id, change }, signal);
 
     const settled = SETTLED_REJECTIONS[change.type] ?? [];
 
@@ -63,6 +69,13 @@ export class SyncServerClient implements SyncServerInterface {
     }
 
     return { type: 'refused', rejection: result.rejection };
+  }
+
+  async refreshRuns(signal: AbortSignal): Promise<DeviceRuns> {
+    const { runs } = await this.deviceData.whenOpen();
+    const runningDevice = await this.serverApis.runningDeviceApi.readRunningDevice(signal);
+    const { runs: openRuns } = await this.deviceData.whenOpen();
+    return openRuns === runs ? this.followServer(runs, runningDevice) : openRuns.readRuns();
   }
 
   async refresh(signal: AbortSignal): Promise<void> {
@@ -91,6 +104,22 @@ export class SyncServerClient implements SyncServerInterface {
     return done;
   }
 
+  private async sendRuns(signal: AbortSignal): Promise<ServerResult> {
+    const { runs } = await this.deviceData.whenOpen();
+    const runningDevice = runs.readRunningDevice();
+    return this.serverApis.runningDeviceApi.saveRunningDevice(runningDevice, signal);
+  }
+
+  private followServer(runs: DeviceRunStoreInterface, server: RunningDevice | null): DeviceRuns {
+    const { isSaved, ...followed } = runs.followServer(server);
+
+    if (isSaved) {
+      this.deviceData.notify('runsChanged');
+    }
+
+    return followed;
+  }
+
   private async replaceCopy(store: DeviceStoreInterface, signal: AbortSignal): Promise<void> {
     this.startedReads += 1;
     const readNumber = this.startedReads;
@@ -99,12 +128,14 @@ export class SyncServerClient implements SyncServerInterface {
       isChangeSent ||= event === 'changeSent';
     });
     const read = this.serverApis.deviceCopyApi.readCopy(signal);
-    const copy = await read.finally(stopWatching);
-    const { store: openStore } = await this.deviceData.whenOpen();
+    const { runningDevice, ...copy } = await read.finally(stopWatching);
+    const { store: openStore, runs } = await this.deviceData.whenOpen();
 
     if (openStore !== store) {
       return this.refresh(signal);
     }
+
+    this.followServer(runs, runningDevice);
 
     if (isChangeSent || readNumber < this.newestSavedRead) {
       return;
@@ -121,18 +152,12 @@ export class SyncServerClient implements SyncServerInterface {
 }
 
 function sendChange(
-  {
-    taskApi,
-    routineApi,
-    taskViewApi,
-    playlistApi,
-    blockApi,
-    labelApi,
-    runLogApi,
-  }: DeviceServerApis,
-  { id, change }: OutboxEntry,
+  serverApis: DeviceServerApis,
+  { id, change }: { id: string; change: RequestChange },
   signal: AbortSignal
 ): Promise<ServerResult> {
+  const { taskApi, routineApi, taskViewApi, playlistApi, blockApi, labelApi, runLogApi } =
+    serverApis;
   const senders: ChangeSenders = {
     createTask: request => taskApi.createTask(request, signal),
     updateTask: request => taskApi.saveTask(request, signal),
@@ -168,6 +193,6 @@ function sendChange(
     recordRunStart: request => runLogApi.recordRunStart(request, signal),
     recordRunEnd: request => runLogApi.recordRunEnd(request, signal),
   };
-  const send = senders[change.type] as (request: OutboxChange['request']) => Promise<ServerResult>;
+  const send = senders[change.type] as (request: RequestChange['request']) => Promise<ServerResult>;
   return send(isSentWithoutChangeId(change) ? change.request : { ...change.request, changeId: id });
 }

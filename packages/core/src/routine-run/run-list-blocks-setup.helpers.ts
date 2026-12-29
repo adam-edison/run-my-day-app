@@ -1,29 +1,22 @@
-import { assertEvent, assign, cancel, enqueueActions, stopChild } from 'xstate';
+import { assertEvent, assign, cancel, enqueueActions } from 'xstate';
 
-import {
-  listNextBlocks,
-  toCalendarSchedule,
-  toFollowedCalendar,
-} from './calendar-following.helpers';
-import { toMemoryAfterRuns } from './event-memory.helpers';
+import { listNextBlocks, toCalendarSchedule } from './calendar-following.helpers';
+import { isSameMemory, toMemoryAfterRuns } from './event-memory.helpers';
 import type { RoutineRunApis, RoutineRunClock } from './routine-run.domain';
+import type { RunListEvent } from './run-list.domain';
 import { writeRun } from './routine-run-requests.helpers';
 import { readNow } from './routine-run-steps.helpers';
 import { createBackgroundListSetup } from './run-list-background-setup.helpers';
-import { listBusyTaskIds } from './run-list-background.helpers';
-import { toCalendarOutlooks } from './run-list-blocks.helpers';
-import { isGoing } from './run-list-state.helpers';
+import { isBlockDue, listFollowedCalendars, toCalendarOutlooks } from './run-list-blocks.helpers';
 
 const BLOCK_LISTS_ID = 'blockLists';
 const BLOCK_TIMER_ID = 'blockTimer';
+const NEWEST_RUNS_ID = 'newestRuns';
 const LONGEST_TIMER_MILLISECONDS = 2_147_483_647;
 
-export const followedCalendar = [
-  'followCalendar',
-  'keepEvents',
-  'expectNextBlock',
-  'tellRuns',
-] as const;
+const unconfirmedEvents = new Set<RunListEvent['type']>(['itemsRead', 'calendarDue']);
+
+export const followedCalendar = ['followCalendar', 'expectNextBlock', 'tellRuns'] as const;
 
 export const endedBlocks = ['rememberEndedBlocks'] as const;
 
@@ -34,22 +27,29 @@ export function createBlockListSetup(apis: RoutineRunApis, clock: RoutineRunCloc
         enqueue.stopChild(BLOCK_LISTS_ID);
         enqueue.spawnChild('readBlockLists', { id: BLOCK_LISTS_ID });
       }),
-      stopItemsRead: stopChild(BLOCK_LISTS_ID),
+      stopItemsRead: enqueueActions(({ enqueue }) => {
+        enqueue.stopChild(BLOCK_LISTS_ID);
+        enqueue.stopChild(NEWEST_RUNS_ID);
+      }),
       recordItems: assign(({ event }) => {
         assertEvent(event, 'itemsRead');
         return { blockLists: event.lists };
       }),
-      followCalendar: enqueueActions(({ context, enqueue }) => {
-        const { blockLists: lists, deviceTimeZone, eventMemory: memory, runs } = context;
+      followCalendar: enqueueActions(({ context, event, enqueue }) => {
+        const { deviceTimeZone, runs } = context;
+        const now = readNow(clock);
+        const [followed] = listFollowedCalendars(context, now, apis.ids);
 
-        if (lists === null) {
+        if (followed === undefined) {
           return;
         }
 
-        const now = readNow(clock);
-        const moment = { lists, deviceTimeZone, busyTaskIds: listBusyTaskIds(context), now };
-        const goingRunIds = runs.filter(isGoing).map(({ actor }) => actor.id);
-        const followed = toFollowedCalendar(moment, { memory, goingRunIds }, apis.ids);
+        if (isBlockDue(followed) && unconfirmedEvents.has(event.type)) {
+          enqueue.stopChild(NEWEST_RUNS_ID);
+          enqueue.spawnChild('readNewestRuns', { id: NEWEST_RUNS_ID });
+          return;
+        }
+
         followed.endings.forEach(({ runId, endedAt }) => {
           const ended = runs.filter(({ actor }) => actor.id === runId);
           ended.forEach(({ actor }) => enqueue.sendTo(actor, { type: 'blockEnded', endedAt }));
@@ -65,10 +65,18 @@ export function createBlockListSetup(apis: RoutineRunApis, clock: RoutineRunCloc
         );
         const blockMessages = [...context.blockMessages, ...followed.messages];
         enqueue.assign({ eventMemory: followed.memory, blockMessages });
+
+        if (!isSameMemory(followed.memory, context.eventMemory)) {
+          enqueue(() => writeRun(() => apis.runStore.saveEventMemory(followed.memory)));
+        }
       }),
-      keepEvents: ({ context }) => {
-        writeRun(() => apis.runStore.saveEventMemory(context.eventMemory));
-      },
+      confirmBlocks: enqueueActions(({ context, enqueue }) => {
+        const now = readNow(clock);
+
+        if (listFollowedCalendars(context, now, apis.ids).some(isBlockDue)) {
+          enqueue.raise({ type: 'blocksConfirmed' });
+        }
+      }),
       rememberEndedBlocks: enqueueActions(({ context, enqueue }) => {
         const now = readNow(clock);
         const eventMemory = toMemoryAfterRuns(context.eventMemory, context.runs, now);

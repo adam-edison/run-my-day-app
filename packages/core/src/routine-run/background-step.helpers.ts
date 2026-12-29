@@ -1,5 +1,6 @@
 import type { BackgroundStep, BackgroundTask } from './background-task.domain';
-import type { RoutineRunState, RunStep } from './routine-run.domain';
+import type { RoutineRunState } from './routine-run.domain';
+import type { RunStep } from './run-step.domain';
 import { toCurrentCountsFrom } from './run-extension.helpers';
 
 const MILLISECONDS_PER_SECOND = 1000;

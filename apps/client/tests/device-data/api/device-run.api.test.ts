@@ -1,11 +1,10 @@
 import type { EventMemory } from '@run-my-day/core/routine-run';
 import { describe, expect, it } from 'vitest';
 
-import {
-  openDeviceRun,
-  toBackgroundTask,
-  toSavedRun,
-} from '../../_fixtures/device-data/device-run';
+import { openDeviceRun, toBackgroundTask } from '../../_fixtures/device-data/device-run';
+import { toSavedRun } from '../../_fixtures/routine-run/saved-run';
+
+const eventMemory = { blocks: [], toldEventIds: [] };
 
 const morningRunId = '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a';
 const eveningRunId = '1d2e3f4a-5b6c-4d7e-8f9a-0b1c2d3e4f5a';
@@ -18,7 +17,12 @@ describe('device run on SQLite', () => {
 
     await runs.saveRun(run);
 
-    expect(await runs.readRuns()).toEqual([run]);
+    expect(await runs.readRuns()).toEqual({
+      runs: [run],
+      background: [],
+      eventMemory,
+      elsewhere: null,
+    });
   });
 
   it('keeps a paused run next to a newer run, and replaces only the run that is saved again', async () => {
@@ -30,7 +34,7 @@ describe('device run on SQLite', () => {
     await runs.saveRun(evening);
 
     await runs.saveRun(pausedMorning);
-    const kept = await runs.readRuns();
+    const { runs: kept } = await runs.readRuns();
 
     expect(kept).toHaveLength(2);
     expect(kept).toEqual(expect.arrayContaining([pausedMorning, evening]));
@@ -42,7 +46,7 @@ describe('device run on SQLite', () => {
     await runs.saveRun(toSavedRun(eveningRunId, 'Evening routine'));
 
     await runs.removeRun(eveningRunId);
-    const kept = await runs.readRuns();
+    const { runs: kept } = await runs.readRuns();
 
     expect(kept).toMatchObject([{ name: 'Morning routine' }]);
   });
@@ -53,19 +57,24 @@ describe('device run on SQLite', () => {
 
     await runs.removeRun(morningRunId);
 
-    expect(await runs.readRuns()).toEqual([]);
+    expect(await runs.readRuns()).toEqual({
+      runs: [],
+      background: [],
+      eventMemory,
+      elsewhere: null,
+    });
   });
 
   it('reads no background task before one is saved, and reads back the two it saved', async () => {
     const { runs } = await openDeviceRun();
     const wash = toBackgroundTask('laundry', 'Wash');
     const roast = toBackgroundTask('dinner', 'Roast');
-    const atFirst = await runs.readBackgroundTasks();
+    const { background: atFirst } = await runs.readRuns();
 
     await runs.saveBackgroundTasks([wash, roast]);
 
     expect(atFirst).toEqual([]);
-    expect(await runs.readBackgroundTasks()).toEqual([wash, roast]);
+    expect(await runs.readRuns()).toMatchObject({ background: [wash, roast] });
   });
 
   it('replaces the saved background tasks, and keeps the saved run', async () => {
@@ -77,8 +86,12 @@ describe('device run on SQLite', () => {
 
     await runs.saveBackgroundTasks([roast]);
 
-    expect(await runs.readBackgroundTasks()).toEqual([roast]);
-    expect(await runs.readRuns()).toEqual([run]);
+    expect(await runs.readRuns()).toEqual({
+      runs: [run],
+      background: [roast],
+      eventMemory,
+      elsewhere: null,
+    });
   });
 
   it('reads an empty event memory at first, and reads back the last one it saved', async () => {
@@ -105,16 +118,14 @@ describe('device run on SQLite', () => {
         },
       },
     };
-    const atFirst = await runs.readEventMemory();
+    const { eventMemory: atFirst } = await runs.readRuns();
 
     await runs.saveEventMemory({ blocks: [], toldEventIds: ['google-strech'] });
     await runs.saveEventMemory({ blocks: [morning], toldEventIds: ['google-strech'] });
 
     expect(atFirst).toEqual({ blocks: [], toldEventIds: [] });
-    expect(await runs.readEventMemory()).toEqual({
-      blocks: [morning],
-      toldEventIds: ['google-strech'],
-    });
+    const { eventMemory: kept } = await runs.readRuns();
+    expect(kept).toEqual({ blocks: [morning], toldEventIds: ['google-strech'] });
   });
 
   it('queues the run start and the run end in the outbox, in that order', async () => {

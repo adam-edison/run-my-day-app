@@ -2,9 +2,9 @@ import type {
   RoutineRunClock,
   RoutineRunContext,
   RoutineRunPieceInput,
-  RunStep,
 } from './routine-run.domain';
 import { toRoutineOwner } from './inner-run.helpers';
+import type { RunStep } from './run-step.domain';
 import { readNow, toStepRunContents } from './routine-run-steps.helpers';
 import { toBlockAfterStep, toBlockAfterTaskSkip } from './run-block.helpers';
 import { toContextAfterPause, toResumedContents } from './run-pause.helpers';

@@ -5,7 +5,7 @@ import type {
   BlockProgress,
   NextStep,
   PlannedEntry,
-  ViewLimit,
+  PlannedView,
 } from '../../../src/block-run/block-plan.domain';
 import {
   firstBlockProgress,
@@ -24,7 +24,7 @@ import { newYorkHistory } from '../routine-run/routine-run';
 export function toTitledView(
   viewKey: string,
   titleParts: string[],
-  limit: ViewLimit | null = null
+  limit: PlannedView['limit'] = null
 ): PlannedEntry {
   const conditions = titleParts.map(value => ({
     type: 'condition' as const,

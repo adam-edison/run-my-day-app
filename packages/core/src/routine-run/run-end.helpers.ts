@@ -2,7 +2,8 @@ import { Temporal } from 'temporal-polyfill';
 
 import { toClockText } from '../day-and-time/user-date.helpers';
 import { toBackgroundEndsAt } from './background-step.helpers';
-import type { RoutineRunState, RunStep } from './routine-run.domain';
+import type { RoutineRunState } from './routine-run.domain';
+import type { RunStep } from './run-step.domain';
 import type { ExpectedPlay, ExpectedReturn, RunEndState } from './run-end.domain';
 import { toSecondsNeeded } from './run-time.helpers';
 

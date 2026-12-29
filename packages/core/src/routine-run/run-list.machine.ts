@@ -1,13 +1,56 @@
 import type { RoutineRunApis, RoutineRunClock } from './routine-run.domain';
+import { emptyRunList } from './run-list.domain';
 import { changedBackground, placedTasks } from './run-list-background-setup.helpers';
 import {
   createBlockListSetup,
   endedBlocks,
   followedCalendar,
 } from './run-list-blocks-setup.helpers';
-import { emptyRunList } from './run-list-setup.helpers';
 
 const forwardedToShownRun = { actions: 'forwardToShownRun' } as const;
+
+const calendarFollowing = [...followedCalendar, 'holdWaitingRuns', ...placedTasks] as const;
+
+const resumedRun = ['takeRuns', 'resumeRun', 'holdWaitingRuns', ...placedTasks] as const;
+
+const followedDevice = [
+  'followDevice',
+  'holdWaitingRuns',
+  'endBackgroundSteps',
+  'startBackgroundTimer',
+  ...placedTasks,
+  'confirmBlocks',
+] as const;
+
+const movedHere = [
+  'followDevice',
+  'dropEndedRuns',
+  'takeRuns',
+  'moveRunsHere',
+  ...followedCalendar,
+  'holdWaitingRuns',
+  'endBackgroundSteps',
+  ...changedBackground,
+  ...placedTasks,
+] as const;
+
+const movingState = {
+  invoke: { src: 'readNewestRuns' },
+  on: {
+    runRequested: { actions: 'keepRequest' },
+    runOpened: {},
+    runHere: {},
+    runsRead: [
+      { guard: 'isReadBeforeMove' },
+      {
+        guard: 'isRequestElsewhere',
+        target: 'settled',
+        actions: [...movedHere, 'raiseMovedRequest'],
+      },
+      { target: 'settled', actions: [...followedDevice, 'raiseMovedRequest'] },
+    ],
+  },
+} as const;
 
 export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunClock) {
   return createBlockListSetup(apis, clock).createMachine({
@@ -44,30 +87,32 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
       },
       open: {
         entry: 'readItems',
+        initial: 'settled',
+        states: { settled: {}, moving: movingState },
         on: {
           closed: {
             target: 'closed',
             actions: ['stopBackgroundTimer', 'stopBlockTimer', 'stopItemsRead', 'closeRuns'],
           },
           itemsChanged: { actions: 'readItems' },
-          itemsRead: {
-            actions: ['recordItems', ...followedCalendar, 'holdWaitingRuns', ...placedTasks],
-          },
-          calendarDue: { actions: [...followedCalendar, 'holdWaitingRuns', ...placedTasks] },
+          itemsRead: { actions: ['recordItems', ...calendarFollowing] },
+          blocksConfirmed: { actions: calendarFollowing },
+          calendarDue: { actions: calendarFollowing },
+          runsRead: [{ guard: 'isReadBeforeMove' }, { actions: followedDevice }],
+          runHere: { guard: 'hasRunsElsewhere', target: '.moving', actions: 'keepRequest' },
           runRequested: [
-            {
-              guard: 'isRunListed',
-              actions: ['resumeRun', 'holdWaitingRuns', ...placedTasks],
-            },
+            { guard: 'isRunListed', actions: resumedRun },
             { guard: 'isStarting' },
+            { guard: 'hasRunsElsewhere', target: '.moving', actions: 'keepRequest' },
             { actions: ['dropEndedRuns', 'startRun'] },
           ],
+          startConfirmed: { actions: ['dropEndedRuns', 'startRun'] },
           runOpened: [
             { guard: 'isOccupied' },
             { guard: 'isRoutineOpened', actions: ['dropEndedRuns', 'startRun'] },
             { actions: ['dropEndedRuns', ...placedTasks] },
           ],
-          runResumed: { actions: ['resumeRun', 'holdWaitingRuns', ...placedTasks] },
+          runResumed: { actions: resumedRun },
           tasksLeft: { actions: ['addBackgroundTasks', ...changedBackground, ...placedTasks] },
           backgroundTimeUp: {
             actions: ['endBackgroundSteps', ...changedBackground, ...placedTasks],
@@ -76,11 +121,22 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
           'xstate.snapshot.*': [
             {
               guard: 'isFromStartingRun',
-              actions: ['recordStartingRun', 'holdWaitingRuns', ...placedTasks],
+              actions: [
+                'recordStartingRun',
+                'joinRunsElsewhere',
+                'holdWaitingRuns',
+                ...placedTasks,
+              ],
             },
             {
               guard: 'isRunChanged',
-              actions: ['recordRunChange', ...endedBlocks, 'holdWaitingRuns', ...placedTasks],
+              actions: [
+                'recordRunChange',
+                ...endedBlocks,
+                'joinRunsElsewhere',
+                'holdWaitingRuns',
+                ...placedTasks,
+              ],
             },
           ],
           messageClosed: { actions: 'closeMessage' },

@@ -15,6 +15,7 @@ import type { BlockServerInterface } from '../block/block.domain';
 import type { LabelServerInterface } from '../label/label.domain';
 import type { PlaylistServerInterface } from '../playlist/playlist.domain';
 import type { RunLogServerInterface } from '../routine-run/run-log.domain';
+import type { RunningDeviceServerInterface } from '../routine-run/running-device.domain';
 import type { TaskViewServerInterface } from '../task-view/task-view.domain';
 
 interface TaskServerInterface
@@ -40,4 +41,5 @@ export interface DeviceServerApis {
   labelApi: LabelServerInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
   runLogApi: RunLogServerInterface;
+  runningDeviceApi: RunningDeviceServerInterface;
 }

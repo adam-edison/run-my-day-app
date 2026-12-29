@@ -11,7 +11,7 @@ import {
 import { blockNameSchema } from '../block/block.domain';
 import { routineNameSchema } from '../routine/routine.domain';
 
-const stepRunRecordSchema = stepRunResultSchema
+export const stepRunRecordSchema = stepRunResultSchema
   .extend({
     taskId: z.uuid(),
     stepId: z.uuid(),
@@ -25,7 +25,7 @@ const stepChangeFieldsSchema = z.strictObject({
   occurredAt: z.iso.datetime(),
 });
 
-const pauseChangeSchema = z.discriminatedUnion('type', [
+export const pauseChangeSchema = z.discriminatedUnion('type', [
   stepChangeFieldsSchema.extend({
     type: z.literal('paused'),
     lengthSeconds: pauseLengthSecondsSchema.nullable(),
@@ -33,9 +33,11 @@ const pauseChangeSchema = z.discriminatedUnion('type', [
   stepChangeFieldsSchema.extend({ type: z.literal('resumed') }),
 ]);
 
-const stepExtensionSchema = stepChangeFieldsSchema.extend({ addedSeconds: addedSecondsSchema });
+export const stepExtensionSchema = stepChangeFieldsSchema.extend({
+  addedSeconds: addedSecondsSchema,
+});
 
-const routineRunFieldsSchema = z.strictObject({
+export const routineRunFieldsSchema = z.strictObject({
   runId: z.uuid(),
   routineId: z.uuid(),
   routineName: routineNameSchema,
@@ -92,6 +94,11 @@ export const runStartRecordSchema = z.union([ownRunStartRecordSchema, blockRunSt
 
 export const runEndRecordSchema = z.union([ownRunEndRecordSchema, blockRunEndRecordSchema]);
 
+export const innerRunRecordSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('started'), record: ownRunStartRecordSchema }),
+  z.strictObject({ type: z.literal('ended'), record: ownRunEndRecordSchema }),
+]);
+
 export type StepRunRecord = z.infer<typeof stepRunRecordSchema>;
 
 export type PauseChange = z.infer<typeof pauseChangeSchema>;
@@ -116,8 +123,7 @@ export type StepRunOwner = Pick<
   'runId' | 'routineId' | 'routineName' | 'blockId' | 'blockName'
 >;
 
-export type InnerRunRecord =
-  { type: 'started'; record: RunStartRecord } | { type: 'ended'; record: RunEndRecord };
+export type InnerRunRecord = z.infer<typeof innerRunRecordSchema>;
 
 export interface RunLogApiInterface {
   recordRunStart(record: LoggedRunStart): Promise<void>;

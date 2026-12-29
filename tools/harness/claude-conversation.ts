@@ -9,6 +9,8 @@ const READ_GROWTH = 4;
 const PROMPT_MARK = '"origin":{"kind":"human"';
 const FINAL_REASONS = ['end_turn', 'stop_sequence'];
 const FINAL_MARKS = FINAL_REASONS.map(reason => `"stop_reason":"${reason}"`);
+const TURN_MARKS = ['"type":"user"', '"type":"assistant"'];
+const SUBAGENT_MARK = '"isSidechain":true';
 const NEEDED_MARKS = [PROMPT_MARK, ...FINAL_MARKS, '"file_uuid"'];
 
 type TranscriptLine = Record<string, unknown>;
@@ -29,6 +31,7 @@ export interface Conversation {
   prompt: { text: string; writtenAt: string } | undefined;
   messages: ChatMessage[];
   pictures: SentPicture[];
+  hasEndedTurn: boolean;
 }
 
 export async function readConversation(
@@ -85,8 +88,15 @@ async function readEnd(file: FileHandle, size: number, length: number): Promise<
   });
   const lines = buffer.toString('utf8', 0, bytesRead).split('\n');
   const wholeLines = position === 0 ? lines : lines.slice(1);
-  const needed = wholeLines.filter(line => NEEDED_MARKS.some(mark => line.includes(mark)));
+  const newest = wholeLines.map(isPartOfTurn).lastIndexOf(true);
+  const needed = wholeLines.filter(
+    (line, index) => index === newest || NEEDED_MARKS.some(mark => line.includes(mark))
+  );
   return needed.flatMap(parseLine).filter(line => line.isSidechain !== true);
+}
+
+function isPartOfTurn(line: string): boolean {
+  return !line.includes(SUBAGENT_MARK) && TURN_MARKS.some(mark => line.includes(mark));
 }
 
 function parseLine(text: string): TranscriptLine[] {
@@ -100,6 +110,7 @@ function parseLine(text: string): TranscriptLine[] {
 
 function toConversation(lines: TranscriptLine[]): Conversation {
   const prompt = lines.find(isPrompt);
+  const newest = lines.at(-1);
   return {
     prompt:
       prompt === undefined
@@ -107,6 +118,7 @@ function toConversation(lines: TranscriptLine[]): Conversation {
         : { text: readText(prompt), writtenAt: String(prompt.timestamp) },
     messages: joinMessages(lines.filter(isFinalMessage)),
     pictures: lines.flatMap(readPictures),
+    hasEndedTurn: newest !== undefined && isFinalMessage(newest),
   };
 }
 

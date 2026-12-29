@@ -1,5 +1,7 @@
-import type { BackgroundTask, TaskOrigin } from './background-task.domain';
-import type { RoutineRunContext, RunStep } from './routine-run.domain';
+import type { BackgroundTask } from './background-task.domain';
+import type { TaskOrigin } from './run-step.domain';
+import type { RoutineRunContext } from './routine-run.domain';
+import type { RunStep } from './run-step.domain';
 
 const MILLISECONDS_PER_SECOND = 1000;
 

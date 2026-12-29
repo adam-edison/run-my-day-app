@@ -11,6 +11,8 @@ import {
   waitingForDone,
 } from '../_fixtures/routine-run/routine-run';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+
 const MINUTE = 60_000;
 
 beforeEach(() => {
@@ -51,14 +53,25 @@ describe('an extended step across app downtime', () => {
     await vi.advanceTimersByTimeAsync(4 * MINUTE);
     actor.send({ type: 'pageHidden' });
     actor.stop();
-    const savedRuns = await runStore.readRuns();
+    const { runs: savedRuns } = await runStore.readRuns();
     const olderRuns = savedRuns.map(run => {
       const olderRun = { ...run };
       delete olderRun.extendedMilliseconds;
       delete olderRun.extensions;
       return olderRun;
     });
-    runStore.readRuns.mockResolvedValue(olderRuns);
+    runStore.readRuns.mockResolvedValue({
+      runs: olderRuns,
+      background: [],
+      eventMemory,
+      elsewhere: null,
+    });
+    runStore.readNewestRuns.mockResolvedValue({
+      runs: olderRuns,
+      background: [],
+      eventMemory,
+      elsewhere: null,
+    });
 
     const { actor: reopened } = reopenKeptRun(runStore);
     await vi.advanceTimersByTimeAsync(0);

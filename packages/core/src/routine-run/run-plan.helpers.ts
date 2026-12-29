@@ -3,10 +3,10 @@ import type { Routine } from '../routine/routine.domain';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import { toLoopsLeft } from '../task/step-loops.helpers';
 import type { Step, Task } from '../task/task.domain';
-import type { RunRoutine } from './routine-run.domain';
 import type { PlayedTask, RunPlan } from './run-plan.domain';
 import type { DoneStepSave } from './run-save.domain';
 import type { RunContent } from './run-source.domain';
+import type { RunRoutine } from './run-step.domain';
 import { isTaskPlaying, readRoundCount, toCompletedTask, toOpenRunSteps } from './run-task.helpers';
 
 export function toRunName(content: RunContent): string {

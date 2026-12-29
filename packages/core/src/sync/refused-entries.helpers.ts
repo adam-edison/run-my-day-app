@@ -14,6 +14,10 @@ export function toItemId({ id, change }: OutboxEntry): string {
     return id;
   }
 
+  if (change.type === 'saveRunningDevice') {
+    return change.request.deviceId;
+  }
+
   return isRunRecord(change) ? change.request.runId : change.request.id;
 }
 

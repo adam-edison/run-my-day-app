@@ -1,4 +1,4 @@
-import type { RunStep } from '../routine-run/routine-run.domain';
+import type { RunStep } from '../routine-run/run-step.domain';
 import { toSecondsNeeded } from '../routine-run/run-time.helpers';
 import type { BlockLength, RunStops } from './block-plan.domain';
 

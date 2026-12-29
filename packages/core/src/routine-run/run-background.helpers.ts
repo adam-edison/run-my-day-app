@@ -81,7 +81,7 @@ function isAtEndOfOwnRun({ block, steps, currentIndex }: RoutineRunContext): boo
 }
 
 function countStartedSteps({ currentIndex, isStepStarted }: StartedSteps): number {
-  return isStepStarted ? currentIndex + 1 : currentIndex;
+  return isStepStarted === false ? currentIndex : currentIndex + 1;
 }
 
 function toPlacedContents(context: RoutineRunContext, placement: TaskPlacement, now: number) {

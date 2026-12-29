@@ -8,6 +8,17 @@ import type { ListedRun } from './run-list.domain';
 
 export const emptyEventMemory: EventMemory = { blocks: [], toldEventIds: [] };
 
+export function isSameEvent(
+  one: Pick<KeptBlock, 'eventId' | 'blockId'>,
+  other: Pick<KeptBlock, 'eventId' | 'blockId'>
+): boolean {
+  return one.eventId === other.eventId && one.blockId === other.blockId;
+}
+
+export function isSameMemory(one: EventMemory, other: EventMemory): boolean {
+  return JSON.stringify(one) === JSON.stringify(other);
+}
+
 export function toMemoryAfterRuns(
   memory: EventMemory,
   runs: ListedRun[],

@@ -2,21 +2,24 @@ import { fromCallback } from 'xstate';
 
 import { loadBlockLists } from '../block-screen/block-lists.helpers';
 import type { BlockScreenApis } from '../block-screen/block-screen.domain';
+import type { DeviceRuns } from '../running-device/running-device.domain';
 import { emptyEventMemory } from './event-memory.helpers';
-import type { RunStoreInterface, SavedRun } from './routine-run.domain';
+import type { RoutineRunClock, RunStoreInterface } from './routine-run.domain';
+import { writeRun } from './routine-run-requests.helpers';
 import type { RunListEvent } from './run-list.domain';
-import { toRunWithSource } from './saved-run.helpers';
 
 export function createSavedRunsRead(runStore: RunStoreInterface) {
-  return fromCallback<RunListEvent>(({ sendBack }) => {
-    const runs = attemptRead(() => readRunsWithSource(runStore), []);
-    const background = attemptRead(() => runStore.readBackgroundTasks(), []);
-    const eventMemory = attemptRead(() => runStore.readEventMemory(), emptyEventMemory);
-    const answer = Promise.all([runs, background, eventMemory]);
-    void answer.then(([savedRuns, tasks, memory]) =>
-      sendBack({ type: 'runsRead', runs: savedRuns, background: tasks, eventMemory: memory })
-    );
-  });
+  return createRunsRead(() => readRunsToRestore(runStore));
+}
+
+export function createNewestRunsRead(runStore: RunStoreInterface) {
+  return createRunsRead(() => runStore.readNewestRuns());
+}
+
+export function takeRuns(runStore: RunStoreInterface, clock: RoutineRunClock): void {
+  const now = clock.now();
+  const takenAt = now.getTime();
+  writeRun(() => runStore.takeRuns(takenAt));
 }
 
 export function createBlockListsRead(apis: BlockScreenApis) {
@@ -43,15 +46,23 @@ async function attemptListsRead(
   }
 }
 
-async function readRunsWithSource(runStore: RunStoreInterface): Promise<SavedRun[]> {
-  const runs = await runStore.readRuns();
-  return runs.map(toRunWithSource);
+function createRunsRead(readRuns: () => Promise<DeviceRuns>) {
+  return fromCallback<RunListEvent>(({ sendBack }) => {
+    const answer = attemptRunsRead(readRuns);
+    void answer.then(read => sendBack({ type: 'runsRead', ...read }));
+  });
 }
 
-async function attemptRead<Saved>(read: () => Promise<Saved>, fallback: Saved): Promise<Saved> {
+async function readRunsToRestore(runStore: RunStoreInterface): Promise<DeviceRuns> {
+  const saved = await runStore.readRuns();
+  const isAnythingLeft = saved.runs.length > 0 || saved.background.length > 0;
+  return isAnythingLeft ? runStore.readNewestRuns() : saved;
+}
+
+async function attemptRunsRead(read: () => Promise<DeviceRuns>): Promise<DeviceRuns> {
   try {
     return await read();
   } catch {
-    return fallback;
+    return { runs: [], background: [], eventMemory: emptyEventMemory, elsewhere: null };
   }
 }

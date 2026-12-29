@@ -18,7 +18,10 @@ import type {
   SyncServerInterface,
 } from '../../../src/sync/sync.domain';
 import { createSyncMachine } from '../../../src/sync/sync.machine';
+import type { DeviceRuns } from '../../../src/running-device/running-device.domain';
 import type { StepChanges } from '../../../src/task/step-changes.domain';
+
+const eventMemory = { blocks: [], toldEventIds: [] };
 
 export class OutboxFake implements OutboxInterface {
   private entries: StoredOutboxEntry[];
@@ -93,13 +96,18 @@ export function toTitleEntry(id: string, title: string): OutboxEntry {
 
 export function createSyncServer(
   sendEntry: (entry: OutboxEntry) => Promise<SendResult>
-): SyncServerInterface & { sentIds: string[]; refreshCount: number } {
+): SyncServerInterface & { sentIds: string[]; refreshCount: number; runsRefreshCount: number } {
   const server = {
     sentIds: [] as string[],
     refreshCount: 0,
+    runsRefreshCount: 0,
     async sendEntry(entry: OutboxEntry): Promise<SendResult> {
       server.sentIds.push(entry.id);
       return sendEntry(entry);
+    },
+    async refreshRuns(): Promise<DeviceRuns> {
+      server.runsRefreshCount += 1;
+      return { runs: [], background: [], eventMemory, elsewhere: null };
     },
     async refresh(): Promise<void> {
       server.refreshCount += 1;

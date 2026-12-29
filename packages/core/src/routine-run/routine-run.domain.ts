@@ -7,56 +7,24 @@ import type {
   TaskEditorApiInterface,
 } from '../task-editor/task-editor-api.domain';
 import type { BlockScreenApis } from '../block-screen/block-screen.domain';
-import type { BackgroundTask, TaskOrigin } from './background-task.domain';
+import type { DeviceRuns } from '../running-device/running-device.domain';
+import type { BackgroundTask } from './background-task.domain';
 import type { EventMemory } from './event-memory.domain';
 import type { InnerRun, RunIdsInterface } from './inner-run.domain';
-import type { BlockContents, NextBlock, RunBlock } from './run-block.domain';
+import type { BlockContents, NextBlock } from './run-block.domain';
 import type { RoutineRunEvent } from './routine-run-event.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type {
   InnerRunRecord,
   PauseChange,
-  RoutineRunFields,
   RunLogApiInterface,
   StepExtension,
   StepRunRecord,
 } from './run-record.domain';
-import type { SaveNote, StepSave } from './run-save.domain';
+import type { SaveNote } from './run-save.domain';
 import type { RunSource } from './run-source.domain';
-
-export interface RunGroup {
-  id: string;
-  name: string;
-  roundNumber: number;
-  roundCount: number;
-  estimateSeconds: number;
-}
-
-export interface RunRoutine {
-  key: string;
-  name: string;
-  routineId?: string;
-  runId?: string;
-  isInBlock?: boolean;
-}
-
-export interface RunStep {
-  entryKey: string;
-  routines: RunRoutine[];
-  taskId: string;
-  taskTitle: string;
-  completionCount: number;
-  stepId: string;
-  stepTitle: string;
-  estimateSeconds: number;
-  elapsedSeconds?: number;
-  waitForDone: boolean;
-  runsInBackground?: boolean;
-  loopNumber: number;
-  loopCount: number;
-  group: RunGroup | null;
-  returned?: { origin: TaskOrigin; skippedStepIds: string[] };
-}
+import type { RunStep } from './run-step.domain';
+import type { Downtime, SavedRun } from './saved-run.domain';
 
 export interface StepEnd {
   outcome: StepRunRecord['outcome'];
@@ -66,44 +34,13 @@ export interface StepEnd {
 
 export type OwnedByRoutine<Item> = Item & { routineRunId?: string };
 
-export interface SavedRun {
-  runId: string;
-  source: RunSource;
-  name: string;
-  timeZone: string;
-  steps: RunStep[];
-  currentIndex: number;
-  currentStartedAt: number;
-  pausedAt: number | null;
-  pauseSeconds?: number | null;
-  pausedMilliseconds: number;
-  extendedMilliseconds?: number;
-  runStartedAt: string;
-  isStepStarted?: boolean;
-  block?: RunBlock | null;
-  stepRuns: OwnedByRoutine<StepRunRecord>[];
-  pauseChanges?: OwnedByRoutine<PauseChange>[];
-  extensions?: OwnedByRoutine<StepExtension>[];
-  skippedIndexes?: number[];
-  awayTaskIds?: string[];
-  stoppedTaskIds?: string[];
-  innerRuns?: InnerRun[];
-  innerRunRecords?: InnerRunRecord[];
-  saves: StepSave[];
-  savedAt: number;
-}
-
-type RunSavedWithoutSource = Omit<SavedRun, 'source' | 'name'> & RoutineRunFields;
-
-export type StoredRun = SavedRun | RunSavedWithoutSource;
-
 export interface RunStoreInterface {
-  readRuns(): Promise<StoredRun[]>;
+  readRuns(): Promise<DeviceRuns>;
+  readNewestRuns(): Promise<DeviceRuns>;
+  takeRuns(takenAt: number): Promise<void>;
   saveRun(run: SavedRun): Promise<void>;
   removeRun(runId: string): Promise<void>;
-  readBackgroundTasks(): Promise<BackgroundTask[]>;
   saveBackgroundTasks(tasks: BackgroundTask[]): Promise<void>;
-  readEventMemory(): Promise<EventMemory>;
   saveEventMemory(memory: EventMemory): Promise<void>;
 }
 
@@ -131,12 +68,14 @@ export interface RoutineRunInput {
   nextBlock?: NextBlock | null;
 }
 
-export interface RoutineRunContext extends Omit<SavedRun, 'savedAt' | 'block'>, BlockContents {
+export interface RoutineRunContext
+  extends Omit<SavedRun, 'savedAt' | 'block' | 'nextBlock'>, BlockContents {
   deviceTimeZone: string;
   nextBlock: NextBlock | null;
   isStepStarted: boolean;
   pauseSeconds: number | null;
   pauseChanges: OwnedByRoutine<PauseChange>[];
+  downtimes: Downtime[];
   extendedMilliseconds: number;
   extensions: OwnedByRoutine<StepExtension>[];
   skippedIndexes: number[];

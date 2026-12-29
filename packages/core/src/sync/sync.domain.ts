@@ -24,6 +24,7 @@ import type {
   UpdateTaskViewRequest,
 } from '../task-view/task-view.domain';
 import type { LoggedRunEnd, LoggedRunStart } from '../routine-run/run-record.domain';
+import type { DeviceRuns, RunningDevice } from '../running-device/running-device.domain';
 import type {
   CompleteTaskRequest,
   InterruptStepRequest,
@@ -71,7 +72,8 @@ export type OutboxChange =
   | { type: 'moveLabel'; request: MoveLabelRequest }
   | { type: 'deleteLabel'; request: DeleteLabelRequest }
   | { type: 'recordRunStart'; request: LoggedRunStart }
-  | { type: 'recordRunEnd'; request: LoggedRunEnd };
+  | { type: 'recordRunEnd'; request: LoggedRunEnd }
+  | { type: 'saveRunningDevice'; request: Pick<RunningDevice, 'deviceId'> };
 
 export type TaskSave = Extract<OutboxChange, { type: 'updateTask' }>;
 
@@ -104,7 +106,7 @@ export interface Acceptance {
 export type SendResult =
   { type: 'sent' } | { type: 'refused'; rejection: string } | { type: 'sessionRejected' };
 
-export type SendOutcome = 'sent' | 'refused' | 'sessionRejected' | 'empty';
+export type SendOutcome = 'sent' | 'runsSent' | 'refused' | 'sessionRejected' | 'empty';
 
 export interface OutboxInterface {
   readQueuedEntries(): Promise<OutboxEntry[]>;
@@ -114,6 +116,7 @@ export interface OutboxInterface {
 
 export interface SyncServerInterface {
   sendEntry(entry: OutboxEntry, signal: AbortSignal): Promise<SendResult>;
+  refreshRuns(signal: AbortSignal): Promise<DeviceRuns>;
   refresh(signal: AbortSignal): Promise<void>;
 }
 
@@ -127,11 +130,15 @@ export interface SyncContext {
   isOffline: boolean;
   hasQueuedChange: boolean;
   hasChangeNotice: boolean;
+  isCopyOutdated: boolean;
+  areRunsOutdated: boolean;
+  reads: SyncReads;
 }
 
 export type SyncEvent =
   | { type: 'changeQueued' }
   | { type: 'changeNoticed' }
+  | { type: 'runsNoticed' }
   | { type: 'refreshRequested' }
   | { type: 'wentOnline' }
   | { type: 'wentOffline' };
@@ -153,9 +160,17 @@ export interface SyncState {
   isOffline: boolean;
 }
 
+export interface SyncReads {
+  copy: boolean;
+  runs: boolean;
+}
+
 export const initialSyncContext: SyncContext = {
   retryCount: 0,
   isOffline: false,
   hasQueuedChange: false,
   hasChangeNotice: false,
+  isCopyOutdated: true,
+  areRunsOutdated: false,
+  reads: { copy: false, runs: false },
 };
