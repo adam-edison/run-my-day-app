@@ -11,7 +11,7 @@ import {
   type HistoryStepEvent,
   type HistoryTaskEvent,
 } from './history-screen.domain';
-import { isLabelEvent, toKnownField, toText, toTextOr, toYesNo } from './history-value.helpers';
+import { isLabelEvent, toKnownField, toOnOff, toTextOr, toYesNo } from './history-value.helpers';
 import { isStepOfRunEvent, toLoopFields, toRunFields } from './history-run-text.helpers';
 import {
   toDueFormat,
@@ -103,6 +103,7 @@ function toTaskFields(
   const category = 'category' in changes ? changes.category : undefined;
   const tags = 'tags' in changes ? changes.tags : undefined;
   const notes = 'notes' in changes ? changes.notes : undefined;
+  const announcesResuming = 'announcesResuming' in changes ? changes.announcesResuming : undefined;
   const stepOrder = 'stepOrder' in changes ? changes.stepOrder : undefined;
   const stepGroups = 'stepGroups' in changes ? changes.stepGroups : undefined;
   const toStepOrder = toStepOrderFormat(moment.relatedTitles);
@@ -119,6 +120,7 @@ function toTaskFields(
   const repeatField = toField('Repeat', changes.repeat, toRepeat);
   const toNotes = toTextOr('No notes');
   const notesField = toField('Notes', notes, toNotes);
+  const resumingField = toField('Say when it resumes', announcesResuming, toOnOff);
   const stepsField = toField('Steps', changes.steps, toSteps);
   const orderField = toField('Step order', stepOrder, toStepOrder);
   const groupsField = toField('Step groups', stepGroups, toStepGroups);
@@ -131,6 +133,7 @@ function toTaskFields(
     dueField,
     repeatField,
     notesField,
+    resumingField,
     stepsField,
     orderField,
     groupsField,
@@ -150,14 +153,15 @@ function toStepFields(event: HistoryStepEvent, toField: HistoryFieldMaker): Hist
     return toLoopFields(event);
   }
 
-  const { estimateSeconds, loopCount, waitForDone } = event.changes;
+  const { estimateSeconds, loopCount, waitForDone, announcesStart } = event.changes;
   const title = event.eventType === 'edited' ? event.changes.title : undefined;
   const toTitle = toTextOr('');
   return [
     toField('Title', title, toTitle),
     toField('Length', estimateSeconds, toLength),
     toField('Loops', loopCount, toLoops),
-    toField('Wait for done', waitForDone, on => toText(on ? 'On' : 'Off')),
+    toField('Wait for done', waitForDone, toOnOff),
+    toField('Say when it starts', announcesStart, toOnOff),
   ].flat();
 }
 

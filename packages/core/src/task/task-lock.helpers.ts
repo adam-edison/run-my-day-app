@@ -1,4 +1,5 @@
 import { toTaskLabels } from '../label/label-references.helpers';
+import { isAnnouncementOn } from './announcement-setting.helpers';
 import type { TaskEdit } from './task-edit.domain';
 import type { Task, TaskStatus } from './task.domain';
 
@@ -23,6 +24,7 @@ function toEditedFields(edit: TaskEdit): string {
     estimateSeconds: step.estimateSeconds,
     loopCount: step.loopCount,
     waitForDone: step.waitForDone,
+    announcesStart: isAnnouncementOn(step.announcesStart),
     groupId: step.groupId ?? null,
   }));
   const groupFields = groups.map(group => ({
@@ -36,6 +38,7 @@ function toEditedFields(edit: TaskEdit): string {
     priority,
     labels,
     notes,
+    announcesResuming: isAnnouncementOn(edit.announcesResuming),
     groups: groupFields,
     steps: stepFields,
     due,

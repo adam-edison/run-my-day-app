@@ -6,6 +6,7 @@ import type {
 } from '../day-and-time/day-and-time.domain';
 import type {
   Routine,
+  RoutineAnnouncements,
   RoutineIdRequest,
   RoutineRejection,
   UpdateRoutineRequest,
@@ -131,6 +132,7 @@ export type RoutineEditorEvent =
     }
   | { type: 'refreshFailed' }
   | { type: 'nameChanged'; name: string }
+  | { type: 'announcementsChanged'; announcements: RoutineAnnouncements }
   | ({ type: 'draftRestored' } & KeptRoutineDraft)
   | { type: 'itemRefreshed'; routine: Routine }
   | {

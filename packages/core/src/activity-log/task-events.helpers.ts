@@ -1,5 +1,6 @@
 import type { Label } from '../label/label.domain';
 import { toTaskLabelNames } from '../label/label-tree.helpers';
+import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import { toRoundCount } from '../task/step-loops.helpers';
 import type { Step, Task } from '../task/task.domain';
 import type { NewActivityEvent, TaskSave } from './activity-log.domain';
@@ -50,12 +51,15 @@ export function toTaskSavedEvents({
   const newOrder = toSharedStepOrder(after.steps, before.steps);
   const oldGroups = toSharedStepGroups(before.steps, after.steps);
   const newGroups = toSharedStepGroups(after.steps, before.steps);
+  const announcedBefore = isAnnouncementOn(before.announcesResuming);
+  const announcedAfter = isAnnouncementOn(after.announcesResuming);
   const changes = {
     ...toFieldChange('title', before.title, after.title),
     ...toFieldChange('priority', before.priority, after.priority),
     ...toFieldChange('category', oldNames.category, newNames.category),
     ...toFieldChange('tags', oldNames.tags, newNames.tags),
     ...toFieldChange('notes', before.notes, after.notes),
+    ...toFieldChange('announcesResuming', announcedBefore, announcedAfter),
     ...toFieldChange('stepOrder', oldOrder, newOrder),
     ...toFieldChange('stepGroups', oldGroups, newGroups),
     ...toFieldChange('due', before.due, after.due),

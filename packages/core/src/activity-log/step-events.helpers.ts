@@ -1,3 +1,4 @@
+import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import type { Task } from '../task/task.domain';
 import type { ActivityEvent, EditEventAction } from './activity-log.domain';
 import { toMergedEditAction } from './edit-merging.helpers';
@@ -59,13 +60,14 @@ function toVisitStart(open: ActivityEvent, beforeSave: StepState): StepState {
   }
 
   if (open.eventType === 'deleted') {
-    const { title, estimateSeconds, loopCount, waitForDone } = open.changes;
+    const { title, estimateSeconds, loopCount, waitForDone, announcesStart } = open.changes;
     return {
       type: 'present',
       title: title.old,
       estimateSeconds: estimateSeconds.old,
       loopCount: loopCount.old,
       waitForDone: waitForDone.old,
+      announcesStart: isAnnouncementOn(announcesStart?.old),
     };
   }
 
@@ -79,14 +81,20 @@ function toVisitStart(open: ActivityEvent, beforeSave: StepState): StepState {
 function toEditStart(changes: StepEditedChanges, beforeSave: PresentStepState): StepState {
   return {
     type: 'present',
-    title: changes.title?.old ?? beforeSave.title,
-    estimateSeconds: changes.estimateSeconds?.old ?? beforeSave.estimateSeconds,
-    loopCount: changes.loopCount?.old ?? beforeSave.loopCount,
-    waitForDone: changes.waitForDone?.old ?? beforeSave.waitForDone,
+    title: toOldValue(changes.title, beforeSave.title),
+    estimateSeconds: toOldValue(changes.estimateSeconds, beforeSave.estimateSeconds),
+    loopCount: toOldValue(changes.loopCount, beforeSave.loopCount),
+    waitForDone: toOldValue(changes.waitForDone, beforeSave.waitForDone),
+    announcesStart: toOldValue(changes.announcesStart, beforeSave.announcesStart),
   };
 }
 
-function toAddedChanges({ title, estimateSeconds, loopCount, waitForDone }: PresentStepState) {
+function toOldValue<Value>(change: { old: Value } | undefined, unchanged: Value): Value {
+  return change === undefined ? unchanged : change.old;
+}
+
+function toAddedChanges(added: PresentStepState) {
+  const { title, estimateSeconds, loopCount, waitForDone, announcesStart } = added;
   return {
     eventType: 'added' as const,
     changes: {
@@ -94,11 +102,13 @@ function toAddedChanges({ title, estimateSeconds, loopCount, waitForDone }: Pres
       estimateSeconds: { old: null, new: estimateSeconds },
       loopCount: { old: null, new: loopCount },
       waitForDone: { old: null, new: waitForDone },
+      announcesStart: { old: null, new: announcesStart },
     },
   };
 }
 
-function toDeletedChanges({ title, estimateSeconds, loopCount, waitForDone }: PresentStepState) {
+function toDeletedChanges(deleted: PresentStepState) {
+  const { title, estimateSeconds, loopCount, waitForDone, announcesStart } = deleted;
   return {
     eventType: 'deleted' as const,
     changes: {
@@ -106,6 +116,7 @@ function toDeletedChanges({ title, estimateSeconds, loopCount, waitForDone }: Pr
       estimateSeconds: { old: estimateSeconds, new: null },
       loopCount: { old: loopCount, new: null },
       waitForDone: { old: waitForDone, new: null },
+      announcesStart: { old: announcesStart, new: null },
     },
   };
 }
@@ -116,6 +127,7 @@ function toFieldChanges(before: PresentStepState, after: PresentStepState) {
     ...toFieldChange('estimateSeconds', before.estimateSeconds, after.estimateSeconds),
     ...toFieldChange('loopCount', before.loopCount, after.loopCount),
     ...toFieldChange('waitForDone', before.waitForDone, after.waitForDone),
+    ...toFieldChange('announcesStart', before.announcesStart, after.announcesStart),
   };
 }
 
@@ -127,7 +139,8 @@ function toStepState(task: Task, stepId: string): StepState {
   }
 
   const { title, estimateSeconds, loopCount, waitForDone } = step;
-  return { type: 'present', title, estimateSeconds, loopCount, waitForDone };
+  const announcesStart = isAnnouncementOn(step.announcesStart);
+  return { type: 'present', title, estimateSeconds, loopCount, waitForDone, announcesStart };
 }
 
 function isSameState(first: StepState, second: StepState): boolean {

@@ -5,6 +5,7 @@ import {
   toTagChanges,
   toTaskLabels,
 } from '../label/label-references.helpers';
+import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import { keepCompletions } from '../task/repeat-completions.helpers';
 import type { StepChanges, StepList } from '../task/step-changes.domain';
 import { applyStepChanges, hasStepChanges, toStepChanges } from '../task/step-changes.helpers';
@@ -17,13 +18,14 @@ import type { TaskDraftChange, TaskDraftFields } from './task-draft-changes.doma
 import type { TaskDraft } from './task-editor.domain';
 
 export function toTaskDraft(task: Task): TaskDraft {
-  const { title, status, priority, notes, groups, steps, due, repeat } = task;
+  const { title, status, priority, notes, announcesResuming, groups, steps, due, repeat } = task;
   return {
     title,
     status,
     priority,
     ...toTaskLabels(task),
     notes,
+    announcesResuming,
     groups: toGroupDrafts(groups),
     steps: toStepDrafts(steps),
     due: toDueDraft(due),
@@ -116,7 +118,8 @@ export function keepTypedText(saved: TaskDraft, typed: TaskDraft): TaskDraft {
 
 function toDraftFields(draft: TaskDraft): TaskDraftFields {
   const { title, status, priority, categoryId, notes, due, repeat } = draft;
-  return { title, status, priority, categoryId, notes, due, repeat };
+  const announcesResuming = isAnnouncementOn(draft.announcesResuming);
+  return { title, status, priority, categoryId, notes, announcesResuming, due, repeat };
 }
 
 function toDraftStepList({ groups, steps }: TaskDraft): StepList {
@@ -128,11 +131,12 @@ function toChangedSteps(draft: TaskDraft, changes: StepChanges) {
   const { groups, steps } = applyStepChanges(before, changes);
   const stepDrafts = steps.map((step): StepDraft => {
     const { id, title, estimateSeconds, groupId = null, progress = freshProgress } = step;
-    const { loopCount = 1, waitForDone = false } = step;
+    const { loopCount = 1, waitForDone = false, announcesStart } = step;
     const current = draft.steps.find(candidate => candidate.key === id);
-    const settings = { key: id, title, estimateSeconds, loopCount, waitForDone, groupId };
+    const settings = { loopCount, waitForDone, announcesStart };
+    const fields = { key: id, title, estimateSeconds, ...settings, groupId };
     const currentProgress = toCurrentProgress(current, groupId);
-    return { ...settings, ...progress, ...currentProgress };
+    return { ...fields, ...progress, ...currentProgress };
   });
   return { groups: toGroupDrafts(groups), steps: stepDrafts };
 }

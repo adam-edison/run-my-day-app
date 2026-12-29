@@ -108,6 +108,7 @@ describe('wait for done on a step', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        announcesStart: true,
       },
       after: {
         type: 'present' as const,
@@ -115,6 +116,7 @@ describe('wait for done on a step', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: true,
+        announcesStart: true,
       },
     };
 

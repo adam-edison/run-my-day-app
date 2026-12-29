@@ -1,4 +1,5 @@
 import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
+import { isAnnouncementOn } from './announcement-setting.helpers';
 import { isKeepingDone } from './completion-record.helpers';
 import { toNextOccurrence } from './next-occurrence.helpers';
 import { defaultStepLoopCount, defaultStepWaitForDone } from './step-limits.domain';
@@ -124,7 +125,8 @@ export function keepStepSettings(savedSteps: Step[], stepRequests: StepRequest[]
     const saved = savedSteps.find(step => step.id === stepRequest.id);
     const loopCount = stepRequest.loopCount ?? saved?.loopCount ?? defaultStepLoopCount;
     const waitForDone = stepRequest.waitForDone ?? saved?.waitForDone ?? defaultStepWaitForDone;
-    return { ...stepRequest, loopCount, waitForDone };
+    const announcesStart = stepRequest.announcesStart ?? saved?.announcesStart;
+    return { ...stepRequest, loopCount, waitForDone, announcesStart };
   });
 }
 
@@ -150,7 +152,8 @@ export function isDoneStepChanged(savedSteps: Step[], stepEdits: StepEdit[]): bo
       (requested.title === doneStep.title &&
         requested.estimateSeconds === doneStep.estimateSeconds &&
         requested.loopCount === doneStep.loopCount &&
-        requested.waitForDone === doneStep.waitForDone);
+        requested.waitForDone === doneStep.waitForDone &&
+        isAnnouncementOn(requested.announcesStart) === isAnnouncementOn(doneStep.announcesStart));
     return !isSame;
   });
 }

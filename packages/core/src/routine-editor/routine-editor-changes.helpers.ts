@@ -28,6 +28,16 @@ export function toNameChange({ context, event }: RoutineEditorPieceInput): Routi
   return { type: 'draftChanged', draft, timing: 'typed', recorded };
 }
 
+export function toAnnouncementsChange({
+  context,
+  event,
+}: RoutineEditorPieceInput): RoutineEditorEvent {
+  assertEvent(event, 'announcementsChanged');
+  const draft = { ...context.draft, ...event.announcements };
+  const recorded = { previous: context.draft, createdTask: null };
+  return { type: 'draftChanged', draft, timing: 'tapped', recorded };
+}
+
 export function toRestoredChange({ context, event }: RoutineEditorPieceInput): RoutineEditorEvent {
   assertEvent(event, 'draftRestored');
   const draft = mergeListDrafts(event.saved, event.draft, context.draft);

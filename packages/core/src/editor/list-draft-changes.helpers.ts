@@ -1,7 +1,14 @@
-import { isOrderChanged, toIds, toItemOrder, toOrderedItems } from '../change/item-changes.helpers';
+import {
+  isOrderChanged,
+  toChangedFields,
+  toIds,
+  toItemOrder,
+  toOrderedItems,
+} from '../change/item-changes.helpers';
+import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import { rebaseDrafts } from './draft-rebase.helpers';
 import type { EditorDrafts, KeyedDraft } from './editor.domain';
-import type { ListDraft, ListDraftChange, ListSaveRequest } from './list-draft.domain';
+import type { ListDraft, ListDraftChange, ListFields, ListSaveRequest } from './list-draft.domain';
 
 export function toListDraftChange<Entry extends KeyedDraft>(
   before: ListDraft<Entry>,
@@ -12,8 +19,10 @@ export function toListDraftChange<Entry extends KeyedDraft>(
   const added = after.entries.filter(entry => !keysBefore.includes(entry.key));
   const deletedKeys = keysBefore.filter(key => !keysAfter.includes(key));
   const order = toItemOrder(keysBefore, keysAfter);
+  const fieldsBefore = toListFields(before);
+  const fieldsAfter = toListFields(after);
   return {
-    ...(before.name === after.name ? {} : { name: after.name }),
+    ...toChangedFields(fieldsBefore, fieldsAfter),
     added,
     deletedKeys,
     ...(isOrderChanged(order, keysBefore) ? { order } : {}),
@@ -23,7 +32,8 @@ export function toListDraftChange<Entry extends KeyedDraft>(
 export function hasListDraftChange<Entry extends KeyedDraft>(
   change: ListDraftChange<Entry>
 ): boolean {
-  return change.name !== undefined || hasEntryChange(change);
+  const { added: _added, deletedKeys: _deletedKeys, order: _order, ...fields } = change;
+  return Object.keys(fields).length > 0 || hasEntryChange(change);
 }
 
 export function hasUnsentListChange<Entry extends KeyedDraft>({
@@ -37,14 +47,14 @@ export function hasUnsentListChange<Entry extends KeyedDraft>({
 
 export function applyListDraftChange<Entry extends KeyedDraft>(
   draft: ListDraft<Entry>,
-  { name = draft.name, added, deletedKeys, order }: ListDraftChange<Entry>
+  { added, deletedKeys, order, ...fields }: ListDraftChange<Entry>
 ): ListDraft<Entry> {
   const before = draft.entries.map(toIdentified);
   const existingIds = toIds(before);
   const kept = before.filter(({ id }) => !deletedKeys.includes(id));
   const newEntries = added.map(toIdentified).filter(({ id }) => !existingIds.includes(id));
   const ordered = toOrderedItems(before, [...kept, ...newEntries], order);
-  return { name, entries: ordered.map(({ entry }) => entry) };
+  return { ...draft, ...fields, entries: ordered.map(({ entry }) => entry) };
 }
 
 export function mergeListDrafts<Entry extends KeyedDraft>(
@@ -70,13 +80,13 @@ export function toListSaveRequest<Entry extends KeyedDraft, EntryRequest>(
   toEntryRequest: (entry: Entry) => EntryRequest
 ): ListSaveRequest<EntryRequest> {
   const change = toListDraftChange(savedDraft, sentDraft ?? draft);
-  const { name, added, deletedKeys, order } = change;
+  const { added, deletedKeys, order, ...fields } = change;
   const addedEntries = added.map(toEntryRequest);
   const changes = { added: addedEntries, deletedIds: deletedKeys };
   const entryChanges = order === undefined ? changes : { ...changes, order };
   return {
     id,
-    ...(name === undefined ? {} : { name }),
+    ...fields,
     ...(hasEntryChange(change) ? { entryChanges } : {}),
   };
 }
@@ -87,6 +97,14 @@ function hasEntryChange<Entry extends KeyedDraft>({
   order,
 }: ListDraftChange<Entry>): boolean {
   return added.length + deletedKeys.length > 0 || order !== undefined;
+}
+
+function toListFields({ name, announcesStart, announcesEnd }: ListFields): ListFields {
+  return {
+    name,
+    announcesStart: isAnnouncementOn(announcesStart),
+    announcesEnd: isAnnouncementOn(announcesEnd),
+  };
 }
 
 function keepTypedName<Entry extends KeyedDraft>(

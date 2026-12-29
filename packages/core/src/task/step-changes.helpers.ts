@@ -9,6 +9,7 @@ import {
   toItemsById,
   toOrderedItems,
 } from '../change/item-changes.helpers';
+import { isAnnouncementOn } from './announcement-setting.helpers';
 import type { IdentifiedStepRequest, StepChanges, StepList } from './step-changes.domain';
 import { toPlacedGroups } from './step-group-rules.helpers';
 import { freshProgress } from './step-loops.helpers';
@@ -17,12 +18,13 @@ import type { Task } from './task.domain';
 
 export function toStepList({ groups, steps }: Pick<Task, 'groups' | 'steps'>): StepList {
   const stepRequests = steps.map(
-    ({ id, title, estimateSeconds, loopCount, waitForDone, groupId }) => ({
+    ({ id, title, estimateSeconds, loopCount, waitForDone, announcesStart, groupId }) => ({
       id,
       title,
       estimateSeconds,
       loopCount,
       waitForDone,
+      announcesStart,
       groupId,
     })
   );
@@ -107,5 +109,5 @@ function toUnplaced({ id, name, loopCount }: StepGroupRequest) {
 }
 
 function toSettings({ progress: _progress, ...settings }: IdentifiedStepRequest) {
-  return settings;
+  return { ...settings, announcesStart: isAnnouncementOn(settings.announcesStart) };
 }
