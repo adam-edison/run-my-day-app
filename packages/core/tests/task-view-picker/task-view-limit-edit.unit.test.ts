@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   isViewChangedSinceOpened,
   type TaskViewApiInterface,
+  toKeptTaskViewEdit,
   toShownQuery,
 } from '../../src/task-view-picker/task-view-picker';
 import { startTaskViewPicker } from '../_fixtures/task-view/started-task-view-picker';
@@ -76,6 +77,39 @@ describe('editing the limit of a chosen task view', () => {
       { id: errands.id, filter: errands.filter, sorts, limit: { unit: 'minutes', count: 25 } },
       expect.any(AbortSignal)
     );
+  });
+
+  it('keeps an unsaved limit of "Errands" through a reload, and saves it after the reload', async () => {
+    const errands = {
+      id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      name: 'Errands',
+      filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
+      sorts: [],
+      manualOrder: [],
+      limit: null,
+    };
+    const limit = { unit: 'steps' as const, count: 3 };
+    const updateTaskView = vi
+      .fn<TaskViewApiInterface['updateTaskView']>()
+      .mockResolvedValue({ type: 'saved', view: { ...errands, limit } });
+    const before = await startTaskViewPicker({ taskViews: [errands] });
+    before.send({ type: 'viewChosen', id: errands.id });
+    before.send({ type: 'limitEdited', limit });
+    const [kept] = toKeptTaskViewEdit(before.getSnapshot().context);
+    before.stop();
+    const after = await startTaskViewPicker({ taskViews: [errands], updateTaskView });
+
+    after.send({ type: 'editRestored', edit: kept! });
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(updateTaskView.mock.calls.map(([request]) => request.limit)).toEqual([
+      { unit: 'steps', count: 3 },
+    ]);
+    expect(toShownQuery(after.getSnapshot().context).query.limit).toEqual({
+      unit: 'steps',
+      count: 3,
+    });
   });
 
   it('resets "Errands" to its limit of 25 minutes after the limit was removed', async () => {

@@ -1,4 +1,5 @@
-import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
+import { act, screen, userEvent, waitFor, within } from '@testing-library/react-native';
+import { router } from 'expo-router';
 
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { TaskViewApiFake } from '../../_fakes/task-view/task-view-api.fake';
@@ -14,6 +15,7 @@ import {
 } from '../../_fixtures/routine/routine-editor';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import { toSavedView } from '../../_fixtures/task-view/saved-view';
+import { chooseView } from '../../_fixtures/task-view/view-tools';
 
 describe('a task view in a routine', () => {
   it('finds the view "Housework" by its name in the picker, and adds it with the length of its tasks', async () => {
@@ -110,6 +112,45 @@ describe('a task view in a routine', () => {
       await screen.findByRole('button', { name: 'View, Housework, 1 task' })
     ).toBeOnTheScreen();
     expect(screen).toHavePathname('/tasks');
+  });
+
+  it('opens the view again from its row after All tasks was chosen and the user went back', async () => {
+    const dust = toTask('dust', 'Dust', [10]);
+    const saved = toSavedView('housework', 'Housework');
+    const housework = { ...saved, tasks: [dust] };
+    const morning = toRoutine('morning', 'Morning routine', [housework]);
+    const { taskApi, routineApi } = createRoutineClients([morning], [dust], {
+      views: [housework],
+    });
+    const taskViewApi = new TaskViewApiFake([saved]);
+    await openTasks(
+      createAppClientsFake({ taskApi, routineApi, taskViewApi }),
+      '/routines/morning'
+    );
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('link', { name: 'Housework, Task view, 10 min' }));
+    await screen.findByRole('button', { name: 'View, Housework, 1 task' });
+    await chooseView(user, 'All tasks');
+    await screen.findByRole('button', { name: 'View, All tasks, 1 task' });
+
+    await act(() => router.back());
+    expect(screen).toHavePathname('/routines/morning');
+    await user.press(await screen.findByRole('link', { name: 'Housework, Task view, 10 min' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'View, Housework, 1 task' })
+    ).toBeOnTheScreen();
+  });
+
+  it('shows every task when the linked view was deleted', async () => {
+    const dust = toTask('dust', 'Dust', [10]);
+    const { taskApi } = createRoutineClients([], [dust]);
+    const taskViewApi = new TaskViewApiFake([toSavedView('chores', 'Chores')]);
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi }), '/tasks?view=housework');
+
+    expect(
+      await screen.findByRole('button', { name: 'View, All tasks, 1 task' })
+    ).toBeOnTheScreen();
   });
 
   it('shows the tasks of the view below its line in the outline', async () => {
