@@ -39,7 +39,10 @@ export const taskViewProperties: Record<TaskViewProperty, TaskViewPropertyDefini
   routine: checkboxField((task, moment) => moment.routineTaskIds.has(task.id)),
 };
 
-function toDueDay(due: Due, { history, now }: TaskViewMoment): string {
+export function toDueDay(
+  due: Due,
+  { history, now }: Pick<TaskViewMoment, 'history' | 'now'>
+): string {
   if (due.time === null) {
     return due.date;
   }
