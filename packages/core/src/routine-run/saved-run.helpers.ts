@@ -84,7 +84,8 @@ export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, openedAt:
   const run = toContextAfterPause(kept, now);
   const pauseEndsAt = toPauseEndsAt(kept);
   const downtimeStart = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);
-  const downtime = run.pausedAt === null ? Math.max(0, now - downtimeStart) : 0;
+  const isCounting = run.isStepStarted && run.pausedAt === null;
+  const downtime = isCounting ? Math.max(0, now - downtimeStart) : 0;
   const pausedMilliseconds = run.pausedMilliseconds + downtime;
   return { ...run, pausedMilliseconds, isRestored: true, notes: [] };
 }
