@@ -188,7 +188,7 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await expect(page.getByLabel(`Move ${longTitle}`, { exact: true })).toBeAttached();
   });
 
-  await checkViewPlan(page, { taskOfToday: 'Task 1', taskOfTomorrow: longTitle });
+  await checkViewPlan(page, longView, { taskOfToday: 'Task 1', taskOfTomorrow: longTitle });
 
   await checkScreen(page, 'the Filter sheet with a filter', async () => {
     const filters = await openFilters(page);

@@ -43,4 +43,21 @@ describe('the open tasks on the device database', () => {
     expect(tasks.map(task => task.due?.date)).toEqual(['2026-12-19']);
     expect(today).toBe('2026-12-19');
   });
+  it('gives an overdue task that skips missed dates its next date', async () => {
+    const run = {
+      ...toDeviceTask('a', 'Run'),
+      due: { date: '2026-12-14', time: null, isOptional: true },
+      repeat: {
+        type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
+        rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
+        ends: { type: 'never' as const },
+      },
+    };
+    const { taskList } = await openDeviceTaskList({ tasks: [run] });
+
+    const { tasks } = await taskList.readOpenTasks(signal);
+
+    expect(tasks.map(task => task.due?.date)).toEqual(['2026-12-21']);
+  });
 });
