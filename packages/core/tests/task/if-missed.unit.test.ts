@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { toNextOccurrence } from '../../src/task/next-occurrence.helpers';
 
-describe('the if missed setting', () => {
-  it('moves "Push-ups", due Monday and completed on Friday, to Wednesday with Owe all and to next Monday with Stay overdue', () => {
+describe('the choices "Keep them all" and "Keep just one"', () => {
+  it('moves "Push-ups", due Monday and completed on Friday, to Wednesday with "Keep them all" and to next Monday with "Keep just one"', () => {
     const rule = {
       frequency: 'weekly' as const,
       interval: 1,
@@ -30,7 +30,7 @@ describe('the if missed setting', () => {
     ]);
   });
 
-  it('moves a Stay overdue task completed before its due date to the next date after the due date', () => {
+  it('moves a task with "Keep just one" completed before its due date to the next date after the due date', () => {
     const next = toNextOccurrence({
       repeat: {
         type: 'dueDates',

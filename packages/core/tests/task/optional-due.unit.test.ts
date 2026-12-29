@@ -14,7 +14,7 @@ const history: DayAndTimeHistory = [
   },
 ];
 
-describe('an optional due date', () => {
+describe('a due date with "Skip it" or "Move it to the next day"', () => {
   it('never makes "Call the bank" overdue, after its time or after its date', () => {
     const afterTime = toDueStatus({
       due: { date: '2026-12-14', time: '08:00', isOptional: true },
