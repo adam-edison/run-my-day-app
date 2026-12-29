@@ -9,7 +9,7 @@ const STARTED_AT = new Date('2026-12-16T07:00:00.000Z').getTime();
 export function openPlayer(speechSeconds: Record<string, number>) {
   vi.useFakeTimers({ now: STARTED_AT });
   AudioContextFake.opened = [];
-  const page = new EventTarget();
+  const page = Object.assign(new EventTarget(), { visibilityState: 'visible' });
   vi.stubGlobal('document', page);
   vi.stubGlobal('AudioContext', AudioContextFake);
   vi.stubGlobal('fetch', async () => new Response('default sound|0.5'));
@@ -27,6 +27,10 @@ export function openPlayer(speechSeconds: Record<string, number>) {
   return {
     player,
     tap: () => page.dispatchEvent(new Event('click')),
+    showPage: (visibilityState: 'visible' | 'hidden') => {
+      page.visibilityState = visibilityState;
+      page.dispatchEvent(new Event('visibilitychange'));
+    },
     readPlayed: () => AudioContextFake.opened.flatMap(({ played }) => played),
     readContext: () => AudioContextFake.opened[0],
   };

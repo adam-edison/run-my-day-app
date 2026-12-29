@@ -115,19 +115,49 @@ describe('announcement player in the browser', () => {
     expect(readPlayed()).toEqual(['07:01:00.000 Dishes', 'stop Dishes', '07:01:00.000 Dishes']);
   });
 
-  it('wakes the audio once on the first tap, and lets it rest until a run goes', async () => {
+  it('keeps the audio awake while the page is shown, so that the first sound needs no wake-up', async () => {
     const { player, readContext, tap } = openPlayer({});
     player.follow({ sounds: [], isRunGoing: false });
 
     tap();
     tap();
-    const statesBeforeRun = [...(readContext()?.states ?? [])];
+
+    expect(readContext()?.states).toEqual(['running']);
+  });
+
+  it('lets the audio rest while the page is hidden, except during a run', async () => {
+    const { player, readContext, showPage } = openPlayer({});
+    player.follow({ sounds: [], isRunGoing: false });
+
+    showPage('hidden');
+    const stateWithoutRun = readContext()?.state;
+    showPage('visible');
     player.follow({ sounds: [], isRunGoing: true });
+    showPage('hidden');
     const stateDuringRun = readContext()?.state;
     player.follow({ sounds: [], isRunGoing: false });
 
-    expect(statesBeforeRun.slice(-2)).toEqual(['running', 'suspended']);
-    expect(statesBeforeRun.filter(state => state === 'running')).toHaveLength(1);
-    expect([stateDuringRun, readContext()?.state]).toEqual(['running', 'suspended']);
+    expect([stateWithoutRun, stateDuringRun, readContext()?.state]).toEqual([
+      'suspended',
+      'running',
+      'suspended',
+    ]);
+  });
+
+  it('loads the default sound before a run, and plays it at once when the run starts', async () => {
+    const { player, readPlayed } = openPlayer({});
+    player.follow({ sounds: [], isRunGoing: false });
+    await vi.advanceTimersByTimeAsync(0);
+    const fetchAgain = vi.fn();
+    vi.stubGlobal('fetch', fetchAgain);
+
+    player.follow({
+      sounds: [{ ...toSpeech('Stretch', 0, 1), sound: 'default' }],
+      isRunGoing: true,
+    });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(readPlayed()).toEqual(['07:00:00.000 default sound']);
+    expect(fetchAgain).not.toHaveBeenCalled();
   });
 });

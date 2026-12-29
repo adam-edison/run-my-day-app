@@ -36,6 +36,8 @@ export interface PlayerClients {
   clock: ClockClientInterface;
 }
 
+export type SoundSource = Pick<PlannedSound, 'sound' | 'text'>;
+
 export interface ScheduledSound {
   planned: PlannedSound;
   source: AudioBufferSourceNode | null;

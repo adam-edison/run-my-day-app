@@ -1,18 +1,23 @@
-import type { PlannedSound } from '@run-my-day/core/announcement';
-
 import type { ClockClientInterface } from '../../clock/clock.domain';
 import type {
   AnnouncementPlayerInterface,
   PlayerClients,
   PlayerPlan,
   ScheduledSound,
+  SoundSource,
   SpeechLibraryInterface,
 } from '../announcement.domain';
 import { DEFAULT_SOUND_ADDRESS, DEFAULT_SOUND_MILLISECONDS } from '../default-sound';
+import {
+  DEFAULT_SOUND_KEY,
+  isSameSound,
+  MILLISECONDS_PER_SECOND,
+  SAME_START_MILLISECONDS,
+  toBufferKey,
+  toMilliseconds,
+} from './player-sound.helpers';
 
-const MILLISECONDS_PER_SECOND = 1000;
 const LATEST_START_MILLISECONDS = 1000;
-const SAME_START_MILLISECONDS = 20;
 const PLAN_AHEAD_MILLISECONDS = 90_000;
 const CHECK_MILLISECONDS = 1000;
 const LARGEST_DRIFT_MILLISECONDS = 50;
@@ -25,7 +30,6 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
   private readonly scheduled = new Map<string, ScheduledSound>();
   private readonly buffers = new Map<string, Promise<AudioBuffer>>();
   private context: AudioContext | null = null;
-  private hasRun = false;
   private timer: ReturnType<typeof setInterval> | null = null;
   private starting: Promise<void> = Promise.resolve();
   private plan: PlayerPlan = { sounds: [], isRunGoing: false };
@@ -36,6 +40,10 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     gestures.forEach(gesture =>
       document.addEventListener(gesture, () => this.wake(), { capture: true })
     );
+    document.addEventListener('visibilitychange', () => {
+      this.wake();
+      this.rest();
+    });
   }
 
   follow(plan: PlayerPlan): void {
@@ -44,7 +52,7 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     this.dropChangedSounds();
     this.dropUnusedBuffers();
 
-    if (this.isNeeded()) {
+    if (this.isSoundAhead()) {
       this.timer ??= setInterval(() => this.keepOnTime(), CHECK_MILLISECONDS);
       this.wake();
       this.scheduleMissing();
@@ -54,6 +62,10 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
   }
 
   private isNeeded(): boolean {
+    return document.visibilityState === 'visible' || this.isSoundAhead();
+  }
+
+  private isSoundAhead(): boolean {
     const soon = this.clock.now().getTime() + SAME_START_MILLISECONDS;
     const sounds = [...this.plan.sounds, ...this.scheduled.values()];
     return this.plan.isRunGoing || sounds.some(({ endsAt }) => endsAt > soon);
@@ -62,7 +74,7 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
   private wake(): void {
     const { context } = this;
 
-    if (context !== null && context.state !== 'running' && (!this.hasRun || this.isNeeded())) {
+    if (context !== null && context.state !== 'running' && this.isNeeded()) {
       void context.resume().catch(() => undefined);
     }
   }
@@ -71,18 +83,21 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     const context = new AudioContext();
     context.addEventListener('statechange', () => {
       if (context.state === 'running') {
-        this.hasRun = true;
         this.rest();
         this.scheduleAgain();
       }
     });
+    void this.readBuffer(context, { sound: 'default', text: '' }).catch(() => undefined);
     return context;
   }
 
   private rest(): void {
-    if (!this.isNeeded()) {
+    if (!this.isSoundAhead()) {
       clearInterval(this.timer ?? undefined);
       this.timer = null;
+    }
+
+    if (!this.isNeeded()) {
       void this.context?.suspend();
     }
   }
@@ -132,7 +147,7 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
 
   private dropUnusedBuffers(): void {
     const usedKeys = this.plan.sounds.map(toBufferKey);
-    const used = new Set(usedKeys);
+    const used = new Set([DEFAULT_SOUND_KEY, ...usedKeys]);
     const unused = [...this.buffers.keys()].filter(key => !used.has(key));
     unused.forEach(key => this.buffers.delete(key));
   }
@@ -190,7 +205,7 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     scheduled.clockOffset = this.readClockOffset(context);
   }
 
-  private readBuffer(context: AudioContext, planned: PlannedSound): Promise<AudioBuffer> {
+  private readBuffer(context: AudioContext, planned: SoundSource): Promise<AudioBuffer> {
     const key = toBufferKey(planned);
     const known = this.buffers.get(key);
 
@@ -204,7 +219,7 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     return buffer;
   }
 
-  private async readSound({ sound, text }: PlannedSound): Promise<ArrayBuffer> {
+  private async readSound({ sound, text }: SoundSource): Promise<ArrayBuffer> {
     const speech = sound === 'speech' ? await this.speechLibrary.read(text) : null;
 
     if (speech !== null) {
@@ -214,18 +229,4 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     const response = await fetch(DEFAULT_SOUND_ADDRESS);
     return response.arrayBuffer();
   }
-}
-
-function toMilliseconds(seconds: number): number {
-  return seconds * MILLISECONDS_PER_SECOND;
-}
-
-function toBufferKey({ sound, text }: PlannedSound): string {
-  return sound === 'speech' ? `speech:${text}` : 'default';
-}
-
-function isSameSound(before: PlannedSound, after: PlannedSound): boolean {
-  const [keyBefore, keyAfter] = [before, after].map(toBufferKey);
-  const movedMilliseconds = Math.abs(before.startsAt - after.startsAt);
-  return keyBefore === keyAfter && movedMilliseconds < SAME_START_MILLISECONDS;
 }
