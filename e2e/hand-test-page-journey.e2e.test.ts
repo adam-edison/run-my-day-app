@@ -119,16 +119,15 @@ test('the hand test page fits a phone, keeps results, notes, and screenshots whi
     expect(await hasSubmitBarInside(page)).toBe(true);
   });
 
-  await test.step('the results are sent once the harness answers', async () => {
+  await test.step('sending the results goes back to the list once the harness answers', async () => {
     await handTestPage.start();
     await submit.click();
-    await expect(status).toHaveText('Sent to the work stream');
+    await expect(page.getByRole('heading', { name: 'Hand tests', level: 1 })).toBeVisible();
     expect(handTestPage.listMessages()).toHaveLength(1);
     expect(handTestPage.listMessages()[0]).toContain('2. Add notes to a task: passed');
   });
 
   await test.step('the list shows the test under Working until its results are delivered', async () => {
-    await page.getByRole('link', { name: 'All hand tests' }).click();
     const row = page.getByRole('region', { name: 'Working' }).getByRole('link').first();
     await expect(row).toContainText('Not delivered yet');
     expect(await readHandTestPageLayout(page)).toEqual(WHOLE);

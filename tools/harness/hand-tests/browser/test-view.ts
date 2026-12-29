@@ -70,7 +70,7 @@ export class OpenTestView implements TestView {
   private sendResults(): void {
     this.submit.disabled = true;
     void submitResults(this.test).then(
-      () => this.showCount(),
+      () => leaveTest(this.test),
       (error: Error) => this.showProblem(`Not sent. ${error.message}`)
     );
   }
@@ -84,6 +84,12 @@ export class OpenTestView implements TestView {
 
 export function showTestProblem(main: HTMLElement, message: string): void {
   main.replaceChildren(makeHeader(undefined), makeProblem(message));
+}
+
+function leaveTest({ ticketNumber }: OpenTest): void {
+  if (location.hash === `#${ticketNumber}`) {
+    location.hash = '';
+  }
 }
 
 function makeHeader(test: OpenTest | undefined): HTMLElement {
