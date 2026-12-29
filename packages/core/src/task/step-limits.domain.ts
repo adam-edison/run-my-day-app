@@ -34,7 +34,7 @@ export const stepNeededMessage = 'A task needs at least one step.';
 
 export type StepLimitRefusal = 'repeatedStep' | 'stepTooLong' | 'groupTooLong' | 'timeSpentTooLong';
 
-export type TaskLimitRefusal = StepLimitRefusal | 'taskTooLong' | 'routineTooLong';
+export type TaskLimitRefusal = StepLimitRefusal | 'taskTooLong';
 
 export const stepEstimateSecondsSchema = z
   .int()

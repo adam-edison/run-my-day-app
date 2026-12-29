@@ -1,3 +1,4 @@
+import ArrowRightLeft from 'lucide-react-native/icons/arrow-right-left';
 import Check from 'lucide-react-native/icons/check';
 import Layers from 'lucide-react-native/icons/layers';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
@@ -15,7 +16,13 @@ const ICON_SIZE = 16;
 const ENDED_STROKE_WIDTH = 2.25;
 const BAR_HEIGHTS = [8, 12, 6];
 
-const kindIcons = { routine: RefreshCw, task: SquareCheck, group: Layers, step: Timer };
+const kindIcons = {
+  routine: RefreshCw,
+  view: ArrowRightLeft,
+  task: SquareCheck,
+  group: Layers,
+  step: Timer,
+};
 
 export function RunOutlineIcon({ line }: RunOutlineIconProps) {
   const styles = useStyles();

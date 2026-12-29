@@ -2,7 +2,6 @@ import { assertEvent } from 'xstate';
 
 import { toDayAndTimeHistory, toTimeZoneAt } from '../day-and-time/user-date.helpers';
 import type {
-  RoutineRunApis,
   RoutineRunClock,
   RoutineRunContext,
   RoutineRunInput,
@@ -17,14 +16,14 @@ import {
   toTimeLeft,
 } from './routine-run-steps.helpers';
 import type { RunIdsInterface } from './inner-run.domain';
-import { withInnerRunIds } from './inner-run.helpers';
+import { withPlanRunIds } from './inner-run.helpers';
+import { withViewsPlanned } from './run-joining.helpers';
 import { skipTransitions } from './run-skip.helpers';
-import { writeRun } from './routine-run-requests.helpers';
 import { toPlanWithoutTasks, toRunName, toRunPlan } from './run-plan.helpers';
 import { toContextAfterPause, toPausedContents, toResumedContents } from './run-pause.helpers';
 import { toExtendedContents } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
-import { toRestoredContents, toSavedRun } from './saved-run.helpers';
+import { toRestoredContents } from './saved-run.helpers';
 
 const RUN_SAVE_MILLISECONDS = 30_000;
 const LONGEST_TIMER_MILLISECONDS = 2_147_483_647;
@@ -61,6 +60,7 @@ const emptyRunContents = {
   name: '',
   timeZone: '',
   steps: [],
+  places: [],
   currentIndex: 0,
   currentStartedAt: 0,
   pausedAt: null,
@@ -136,21 +136,24 @@ export function createRunContents(clock: RoutineRunClock, ids: RunIdsInterface) 
     started: (input: RoutineRunPieceInput) => {
       const now = clock.now();
       const contents = toStartedContents(input, now);
-      return { ...contents, steps: withInnerRunIds(contents.steps, ids) };
+      const started = withPlanRunIds(contents, ids);
+      return withViewsPlanned(input.context, started);
     },
     endedAtTimeUp: ({ context }: RoutineRunPieceInput) => {
       const now = readNow(clock);
       const played = toContextAfterPause(context, now);
       const endedAt = toCurrentEndsAt(played);
       const realSeconds = toCurrentRealSeconds(played, endedAt);
-      return toEndedStepContents(played, realSeconds, endedAt);
+      const ended = toEndedStepContents(played, realSeconds, endedAt);
+      return withViewsPlanned(played, ended);
     },
     endedByDone: ({ context }: RoutineRunPieceInput) => {
       const now = readNow(clock);
       const played = toContextAfterPause(context, now);
       const realSeconds = toCurrentRealSeconds(played, now);
       const { pauseChanges } = toResumedContents(played, now);
-      return toEndedStepContents({ ...played, pauseChanges }, realSeconds, now);
+      const ended = toEndedStepContents({ ...played, pauseChanges }, realSeconds, now);
+      return withViewsPlanned(played, ended);
     },
     paused: ({ context, event }: RoutineRunPieceInput) => {
       assertEvent(event, 'paused');
@@ -179,19 +182,6 @@ export function createRunContents(clock: RoutineRunClock, ids: RunIdsInterface) 
   };
 }
 
-export function createRunWrites({ runStore }: RoutineRunApis, clock: RoutineRunClock) {
-  return {
-    saveRun: ({ context }: RoutineRunPieceInput) => {
-      const now = readNow(clock);
-      const run = toSavedRun(context, now);
-      writeRun(() => runStore.saveRun(run));
-    },
-    removeRun: ({ context }: RoutineRunPieceInput) => {
-      writeRun(() => runStore.removeRun(context.runId));
-    },
-  };
-}
-
 function toStartedContents({ context, event }: RoutineRunPieceInput, now: Date) {
   assertEvent(event, 'loaded');
   const moment = now.toISOString();
@@ -204,6 +194,7 @@ function toStartedContents({ context, event }: RoutineRunPieceInput, now: Date) 
     name: toRunName(event.content),
     timeZone: toTimeZoneAt(history, moment),
     ...toPlanWithoutTasks(plan, context.busyTaskIds),
+    busyTaskIds: context.busyTaskIds,
     currentStartedAt: now.getTime(),
     runStartedAt: moment,
   };

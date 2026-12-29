@@ -19,7 +19,7 @@ import type {
   RoutineEditorRejection,
 } from './routine-editor.domain';
 
-export const entryRefusals: RoutineEditorRejection[] = ['containsItself', 'tooDeep', 'tooLong'];
+export const entryRefusals: RoutineEditorRejection[] = ['containsItself', 'tooDeep'];
 
 export const isHolding = or([
   stateIn('#routineEditor.open.entries.dragging'),
@@ -54,7 +54,7 @@ export function toMergedContents({ context, event }: RoutineEditorPieceInput) {
   const { routine } = event;
   const drafts = toRebasedDrafts(context, routine);
   const change = toListDraftChange(drafts.savedDraft, drafts.draft);
-  const entries = refreshEntryDrafts(drafts.draft.entries, context.tasks, context.routines);
+  const entries = refreshEntryDrafts(drafts.draft.entries, context);
   const draft = { ...drafts.draft, entries };
   const errors = hasListDraftChange(change)
     ? toDraftErrors(context, draft)
@@ -103,6 +103,10 @@ function toRebasedDrafts(context: RoutineEditorContext, routine: Routine) {
 }
 
 function toEntryRequest(entry: EntryDraft) {
+  if ('view' in entry) {
+    return { id: entry.key, taskViewId: entry.view.id };
+  }
+
   return 'task' in entry
     ? { id: entry.key, taskId: entry.task.id }
     : { id: entry.key, routineId: entry.routine.id };

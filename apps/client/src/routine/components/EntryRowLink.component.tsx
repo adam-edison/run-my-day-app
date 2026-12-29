@@ -1,6 +1,8 @@
+import { Link } from 'expo-router';
+import ArrowRightLeft from 'lucide-react-native/icons/arrow-right-left';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
-import { Pressable } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { cardPadding } from '../../layout/layout.domain';
 import { RowLink } from '../../navigation/components/RowLink.component';
@@ -8,14 +10,16 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, iconStrokeWidth } from '../../theme/theme.domain';
+import { toEntryKind } from '../entry-kind.helpers';
 import type { EntryRowLinkProps } from '../routine.domain';
 import { toEntryLabel, toEntryLength, toEntryName, toEntryNote } from '../routine.messages';
+
+const kindIcons = { task: SquareCheck, routine: RefreshCw, view: ArrowRightLeft };
 
 export function EntryRowLink({ entry, onToggle }: EntryRowLinkProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const isTask = 'task' in entry;
-  const Icon = isTask ? SquareCheck : RefreshCw;
+  const Icon = kindIcons[toEntryKind(entry)];
   const isQuiet = toEntryNote(entry) !== null;
   const contents = (
     <>
@@ -37,6 +41,17 @@ export function EntryRowLink({ entry, onToggle }: EntryRowLinkProps) {
     );
   }
 
+  if ('view' in entry) {
+    return (
+      <Link href={{ pathname: '/tasks', params: { view: entry.view.id } }} asChild>
+        <Pressable aria-label={toEntryLabel(entry)} style={StyleSheet.flatten(styles.link)}>
+          {contents}
+        </Pressable>
+      </Link>
+    );
+  }
+
+  const isTask = 'task' in entry;
   return (
     <RowLink
       pathname={isTask ? '/tasks/[id]' : '/routines/[id]'}

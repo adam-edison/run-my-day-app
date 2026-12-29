@@ -11,21 +11,22 @@ import {
   createRunContents,
   createRunDelays,
   createRunGuards,
-  createRunWrites,
   endedAtTimeUp,
   endedCountdown,
   extendedStep,
   overtimeState,
   toFirstContents,
 } from './routine-run-actions.helpers';
-import { isRunGoing, keepingState } from './run-going.helpers';
+import { isRunGoing, keepingState, savingState } from './run-going.helpers';
+import { createJoiningContents, joiningGuards, joiningState } from './run-joining.helpers';
 import { innerRunStates } from './run-log-states.helpers';
 import { pauseStates } from './run-pause.helpers';
 import { createSkipContents, skipTransitions } from './run-skip.helpers';
 import { innerRunContents } from './inner-run.helpers';
-import { readFirstSave, toRunEndRecord, toRunStartRecord } from './routine-run-steps.helpers';
+import { toRunEndRecord, toRunStartRecord } from './routine-run-steps.helpers';
 import {
   createRoutineRunRequests,
+  createRunWrites,
   toSaveRefusalContents,
   toStepRefusalContents,
 } from './routine-run-requests.helpers';
@@ -36,12 +37,13 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
     ...createSkipContents(clock),
     ...createBackgroundContents(clock),
     ...innerRunContents,
+    ...createJoiningContents(clock),
   };
   return setup({
     types: {} as RoutineRunMachineTypes,
     actors: createRoutineRunRequests(apis),
     delays: createRunDelays(clock),
-    guards: { ...createRunGuards(clock), ...backgroundGuards },
+    guards: { ...createRunGuards(clock), ...backgroundGuards, ...joiningGuards },
     actions: {
       ...createRunWrites(apis, clock),
       startRun: assign(contents.started),
@@ -60,6 +62,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       handOverTask: sendParent(contents.taskHandedOver),
       leaveTask: assign(contents.taskLeft),
       placeTasks: assign(contents.tasksPlaced),
+      joinTasks: assign(contents.tasksJoined),
       dropSentSave: assign(contents.saveSent),
       recordSaveRefusal: assign(toSaveRefusalContents),
       recordStepRefusal: assign(toStepRefusalContents),
@@ -171,30 +174,9 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
               recorded: {},
             },
           },
-          saving: {
-            initial: 'idle',
-            states: {
-              idle: { always: { guard: 'hasSaveWaiting', target: 'sending' } },
-              sending: {
-                invoke: { src: 'saveStep', input: ({ context }) => readFirstSave(context) },
-                on: {
-                  saved: [
-                    { guard: isRunGoing, target: 'idle', actions: ['dropSentSave', 'saveRun'] },
-                    { target: 'idle', actions: 'dropSentSave' },
-                  ],
-                  saveRefused: [
-                    {
-                      guard: isRunGoing,
-                      target: 'idle',
-                      actions: ['recordSaveRefusal', 'dropSentSave', 'saveRun'],
-                    },
-                    { target: 'idle', actions: ['recordSaveRefusal', 'dropSentSave'] },
-                  ],
-                },
-              },
-            },
-          },
+          saving: savingState,
           keeping: keepingState,
+          joining: joiningState,
         },
       },
     },

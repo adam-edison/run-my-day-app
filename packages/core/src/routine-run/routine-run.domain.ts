@@ -12,6 +12,7 @@ import type {
 import type { MarkStepDoneRequest } from '../task/task-request.domain';
 import type { BackgroundTask, TaskOrigin, TaskPlacement } from './background-task.domain';
 import type { InnerRun, RunIdsInterface } from './inner-run.domain';
+import type { RunPlace, RunViewApiInterface, ViewTasks } from './run-place.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type {
   InnerRunRecord,
@@ -60,12 +61,6 @@ export interface StepSave {
   stepTitle: string;
 }
 
-export interface StepEnd {
-  outcome: StepRunRecord['outcome'];
-  realSeconds: number;
-  endedAt: number;
-}
-
 export type SaveNoteReason = 'deleted' | 'taskEnded' | 'refused' | 'unconfirmed';
 
 export interface SaveNote {
@@ -79,6 +74,7 @@ export interface SavedRun {
   name: string;
   timeZone: string;
   steps: RunStep[];
+  places?: RunPlace[];
   currentIndex: number;
   currentStartedAt: number;
   pausedAt: number | null;
@@ -111,7 +107,7 @@ export interface RunStoreInterface {
 }
 
 export interface RoutineRunApis {
-  routineApi: Pick<RoutineEditorApiInterface, 'getRoutine'>;
+  routineApi: Pick<RoutineEditorApiInterface, 'getRoutine'> & RunViewApiInterface;
   taskApi: Pick<TaskEditorApiInterface, 'getTask' | 'markStepDone'>;
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
   runLogApi: RunLogApiInterface;
@@ -134,6 +130,7 @@ export interface RoutineRunInput {
 
 export interface RoutineRunContext extends Omit<SavedRun, 'savedAt'> {
   deviceTimeZone: string;
+  places: RunPlace[];
   pauseSeconds: number | null;
   pauseChanges: PauseChange[];
   extendedMilliseconds: number;
@@ -156,6 +153,7 @@ export type PausedStep = Pick<
 
 export type RunCommand =
   | { type: 'pageHidden' }
+  | { type: 'tasksChanged' }
   | { type: 'retried' }
   | { type: 'doneConfirmed' }
   | { type: 'stepSkipped' }
@@ -171,6 +169,8 @@ export type RoutineRunEvent =
   | RunCommand
   | ({ type: 'tasksPlaced' } & TaskPlacement)
   | { type: 'loaded'; content: RunContent; dayAndTimeHistory: DayAndTimeVersion[] }
+  | { type: 'viewTasksLoaded'; views: ViewTasks[]; dayAndTimeHistory: DayAndTimeVersion[] }
+  | { type: 'viewTasksFailed' }
   | { type: 'loadRefused' }
   | { type: 'loadFailed' }
   | { type: 'saved' }

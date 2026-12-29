@@ -22,14 +22,14 @@ describe('adding tasks in the routine editor', () => {
     await user.type(field, 'Stretch', { submitEditing: true, skipBlur: true });
 
     expect(screen.getByRole('option', { name: 'Create "Stretch"' })).toBeSelected();
-    await waitFor(() => expect(screen.queryByLabelText('Task or routine')).toBeNull());
+    await waitFor(() => expect(screen.queryByLabelText('Task, routine, or view')).toBeNull());
     expect(screen.getByText('Adding task…')).toBeOnTheScreen();
 
     await act(() => taskApi.finishSave());
 
-    const list = await screen.findByLabelText('Tasks and routines in this routine');
+    const list = await screen.findByLabelText('In this routine');
     expect(await within(list).findByText('Stretch')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Add a task or routine' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Add a task, routine, or view' })).toBeOnTheScreen();
     expect(taskApi.tasks.map(task => task.title)).toEqual(['Stretch']);
   });
 
@@ -50,10 +50,10 @@ describe('adding tasks in the routine editor', () => {
 
       await act(() => fireEvent(field, 'keyPress', secondEnter));
 
-      await waitFor(() => expect(screen.queryByLabelText('Task or routine')).toBeNull());
+      await waitFor(() => expect(screen.queryByLabelText('Task, routine, or view')).toBeNull());
       await act(() => taskApi.finishSave());
 
-      const list = await screen.findByLabelText('Tasks and routines in this routine');
+      const list = await screen.findByLabelText('In this routine');
       expect(await within(list).findByText('Stretch')).toBeOnTheScreen();
       expect(within(list).getAllByText('Stretch')).toHaveLength(1);
       expect(firstEnter.preventDefault).toHaveBeenCalled();
@@ -118,7 +118,7 @@ describe('adding tasks in the routine editor', () => {
     expect(
       await screen.findByText(
         'The server did not confirm the new task. ' +
-          'Press "Add a task or routine", and then press Enter to try again.'
+          'Press "Add a task, routine, or view", and then press Enter to try again.'
       )
     ).toBeOnTheScreen();
   });

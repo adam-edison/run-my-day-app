@@ -1,0 +1,118 @@
+import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
+
+import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { TaskViewApiFake } from '../../_fakes/task-view/task-view-api.fake';
+import { openOutline, toLineNames } from '../../_fixtures/outline/outline-screen';
+import {
+  createRoutineClients,
+  openAddPicker,
+  readEntryNames,
+  removeEntry,
+  toRoutine,
+  toSavedEntryIds,
+  toTask,
+} from '../../_fixtures/routine/routine-editor';
+import { openTasks } from '../../_fixtures/task/task-routes';
+import { toSavedView } from '../../_fixtures/task-view/saved-view';
+
+describe('a task view in a routine', () => {
+  it('finds the view "Housework" by its name in the picker, and adds it with the length of its tasks', async () => {
+    const dust = toTask('dust', 'Dust', [10]);
+    const vacuum = toTask('vacuum', 'Vacuum', [15]);
+    const shower = toTask('shower', 'Shower', [5]);
+    const housework = { ...toSavedView('housework', 'Housework'), tasks: [dust, vacuum] };
+    const morning = toRoutine('morning', 'Morning routine', [shower]);
+    const tasks = [dust, vacuum, shower];
+    const { clients, routineApi } = createRoutineClients([morning], tasks, { views: [housework] });
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup();
+
+    await user.type(await openAddPicker(user), 'house');
+    const group = within(screen.getByLabelText('Task views'));
+    expect(group.getByText('Task view, 2 tasks, 25 min')).toBeOnTheScreen();
+    await user.press(group.getByRole('option', { name: 'Add Housework' }));
+
+    await waitFor(() => expect(toSavedEntryIds(routineApi)).toEqual(['shower', 'housework']));
+    expect(readEntryNames()).toEqual(['Shower', 'Housework']);
+    expect(screen.getByRole('link', { name: 'Housework, Task view, 25 min' })).toBeOnTheScreen();
+  });
+
+  it('gives a view with a limit of 1 task the length of its first task', async () => {
+    const dust = toTask('dust', 'Dust', [10]);
+    const vacuum = toTask('vacuum', 'Vacuum', [15]);
+    const limit = { unit: 'tasks' as const, count: 1 };
+    const housework = {
+      ...toSavedView('housework', 'Housework', { limit }),
+      tasks: [dust, vacuum],
+    };
+    const morning = toRoutine('morning', 'Morning routine', [housework]);
+    const { clients } = createRoutineClients([morning], [dust, vacuum], { views: [housework] });
+
+    await openTasks(clients, '/routines/morning');
+
+    expect(
+      await screen.findByRole('link', { name: 'Housework, Task view, 10 min' })
+    ).toBeOnTheScreen();
+  });
+
+  it('removes a view from the routine and brings it back with Undo', async () => {
+    const shower = toTask('shower', 'Shower', [5]);
+    const housework = { ...toSavedView('housework', 'Housework'), tasks: [] };
+    const morning = toRoutine('morning', 'Morning routine', [shower, housework]);
+    const { clients, routineApi } = createRoutineClients([morning], [shower], {
+      views: [housework],
+    });
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup();
+    await screen.findByRole('link', { name: 'Housework, Task view, 0 min' });
+
+    await removeEntry(user, 'Housework');
+    await waitFor(() => expect(toSavedEntryIds(routineApi)).toEqual(['shower']));
+    await user.press(screen.getByRole('button', { name: 'Undo' }));
+
+    await waitFor(() => expect(toSavedEntryIds(routineApi)).toEqual(['shower', 'housework']));
+    expect(readEntryNames()).toEqual(['Shower', 'Housework']);
+  });
+
+  it('opens the Tasks page with the view from its row', async () => {
+    const dust = toTask('dust', 'Dust', [10]);
+    const saved = toSavedView('housework', 'Housework');
+    const housework = { ...saved, tasks: [dust] };
+    const morning = toRoutine('morning', 'Morning routine', [housework]);
+    const { taskApi, routineApi } = createRoutineClients([morning], [dust], {
+      views: [housework],
+    });
+    const taskViewApi = new TaskViewApiFake([saved]);
+    await openTasks(
+      createAppClientsFake({ taskApi, routineApi, taskViewApi }),
+      '/routines/morning'
+    );
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('link', { name: 'Housework, Task view, 10 min' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'View, Housework, 1 task' })
+    ).toBeOnTheScreen();
+    expect(screen).toHavePathname('/tasks');
+  });
+
+  it('shows the tasks of the view below its line in the outline', async () => {
+    const dust = toTask('dust', 'Dust', [10]);
+    const housework = { ...toSavedView('housework', 'Housework'), tasks: [dust] };
+    const morning = toRoutine('morning', 'Morning routine', [housework]);
+    const { clients } = createRoutineClients([morning], [dust], { views: [housework] });
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup();
+
+    const dialog = await openOutline(user);
+    await within(dialog).findByRole('button', { name: 'Housework, Task view' });
+
+    expect(toLineNames(dialog)).toEqual([
+      'Morning routine, Routine',
+      'Housework, Task view',
+      'Dust, Task',
+      'Step 1, Step',
+    ]);
+  });
+});

@@ -23,7 +23,7 @@ describe('selecting in the routine editor', () => {
     expect(screen.getByText('0 selected')).toBeOnTheScreen();
     await user.press(screen.getByRole('checkbox', { name: 'Select Shower' }));
 
-    expect(screen.queryByRole('button', { name: 'Add a task or routine' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add a task, routine, or view' })).toBeNull();
 
     await user.press(screen.getByRole('button', { name: 'Done' }));
     expect(screen.queryByText('1 selected')).toBeNull();

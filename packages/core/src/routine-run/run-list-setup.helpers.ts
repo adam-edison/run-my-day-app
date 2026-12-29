@@ -154,7 +154,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
         }
       }),
       forwardToEveryRun: enqueueActions(({ context, event, enqueue }) => {
-        assertEvent(event, 'pageHidden');
+        assertEvent(event, ['pageHidden', 'tasksChanged']);
         context.runs.forEach(({ actor }) => enqueue.sendTo(actor, event));
       }),
       forwardRefusal: enqueueActions(({ context, event, enqueue }) => {

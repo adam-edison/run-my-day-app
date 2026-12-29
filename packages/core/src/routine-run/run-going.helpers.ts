@@ -1,5 +1,8 @@
 import { or, stateIn } from 'xstate';
 
+import type { RoutineRunContext, StepSave } from './routine-run.domain';
+import { readFirstSave } from './routine-run-steps.helpers';
+
 export const isRunGoing = or([
   stateIn({ active: { run: 'running' } }),
   stateIn({ active: { run: 'overtime' } }),
@@ -27,3 +30,31 @@ export const keepingState = {
     },
   },
 } as const;
+
+export const savingState = {
+  initial: 'idle',
+  states: {
+    idle: { always: { guard: 'hasSaveWaiting', target: 'sending' } },
+    sending: {
+      invoke: { src: 'saveStep', input: toFirstSave },
+      on: {
+        saved: [
+          { guard: isRunGoing, target: 'idle', actions: ['dropSentSave', 'saveRun'] },
+          { target: 'idle', actions: 'dropSentSave' },
+        ],
+        saveRefused: [
+          {
+            guard: isRunGoing,
+            target: 'idle',
+            actions: ['recordSaveRefusal', 'dropSentSave', 'saveRun'],
+          },
+          { target: 'idle', actions: ['recordSaveRefusal', 'dropSentSave'] },
+        ],
+      },
+    },
+  },
+} as const;
+
+function toFirstSave({ context }: { context: RoutineRunContext }): StepSave {
+  return readFirstSave(context);
+}

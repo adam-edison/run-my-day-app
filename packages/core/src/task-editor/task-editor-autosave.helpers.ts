@@ -108,9 +108,7 @@ export function toRefusalContents({ event }: TaskEditorPieceInput) {
     'restoreRefused',
   ]);
   const { rejection } = event;
-  return event.type === 'saveRefused'
-    ? { rejection, tooLongRoutineNames: event.tooLongRoutineNames, sentDraft: null }
-    : { rejection, tooLongRoutineNames: [] };
+  return event.type === 'saveRefused' ? { rejection, sentDraft: null } : { rejection };
 }
 
 export function toLoadedContents({ event }: TaskEditorPieceInput) {

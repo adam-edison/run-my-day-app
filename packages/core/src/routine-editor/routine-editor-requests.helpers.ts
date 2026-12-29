@@ -17,14 +17,15 @@ export function createRoutineEditorRequests({
   return {
     loadRoutine: fromAttempt<RoutineEditorEvent, RoutineIdRequest>(async (request, signal) => {
       try {
-        const [result, tasks, routines, dayAndTimeHistory] = await Promise.all([
+        const [result, tasks, routines, views, dayAndTimeHistory] = await Promise.all([
           routineApi.getRoutine(request, signal),
           taskApi.listTasks(signal),
           routineApi.listRoutines(signal),
+          routineApi.listRoutineViews(signal),
           dayAndTimeApi.listDayAndTimeHistory(signal),
         ]);
         return result.type === 'loaded'
-          ? { type: 'loaded', routine: result.routine, tasks, routines, dayAndTimeHistory }
+          ? { type: 'loaded', routine: result.routine, tasks, routines, views, dayAndTimeHistory }
           : { type: 'loadRefused', rejection: result.rejection };
       } catch {
         return { type: 'loadFailed' };
@@ -32,12 +33,13 @@ export function createRoutineEditorRequests({
     }),
     refreshTasks: fromAttempt<RoutineEditorEvent, null>(async (_request, signal) => {
       try {
-        const [tasks, routines, dayAndTimeHistory] = await Promise.all([
+        const [tasks, routines, views, dayAndTimeHistory] = await Promise.all([
           taskApi.listTasks(signal),
           routineApi.listRoutines(signal),
+          routineApi.listRoutineViews(signal),
           dayAndTimeApi.listDayAndTimeHistory(signal),
         ]);
-        return { type: 'tasksRefreshed', tasks, routines, dayAndTimeHistory };
+        return { type: 'tasksRefreshed', tasks, routines, views, dayAndTimeHistory };
       } catch {
         return { type: 'refreshFailed' };
       }

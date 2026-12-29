@@ -8,14 +8,12 @@ import {
   applyTaskSave,
   type DeviceMoment,
   type DeviceTaskChange,
-  type DeviceTaskSave,
   toCreateTaskRequest,
   toNewDeviceTask,
   toNextDateRequest,
   withPostponeChange,
   withStepIds,
 } from '@run-my-day/core/sync';
-import { toRoutines } from '@run-my-day/core/routine';
 import {
   type CompleteTaskRequest,
   type CreateTaskInput,
@@ -184,7 +182,7 @@ export class DeviceTaskClient
     return result.type === 'changed' ? { type: 'restored', task: result.task } : result;
   }
 
-  private async changeTask<Result extends DeviceTaskSave>(
+  private async changeTask<Result extends DeviceTaskChange>(
     { id, changeId }: TaskChangeRequest,
     signal: AbortSignal,
     apply: (before: Task, moment: DeviceMoment) => AppliedTaskChange<Result>
@@ -210,10 +208,8 @@ export class DeviceTaskClient
   }
 
   private readMoment(store: DeviceStoreInterface): DeviceMoment {
-    const saved = store.readSavedEntries();
-    const routines = toRoutines(saved);
     const { versions, now } = this.readTaskMoment(store);
-    return { history: versions, now, routines };
+    return { history: versions, now };
   }
 
   private readTaskMoment(store: DeviceStoreInterface): Pick<TaskValuesMoment, 'versions' | 'now'> {

@@ -3,7 +3,6 @@ import {
   routineContainsItselfMessage,
   routineDepthLimitMessage,
   type RoutineRejection,
-  routineTooLongMessage,
   toRoutineEstimateSeconds,
   toRoutineSummaryText,
 } from '@run-my-day/core/routine';
@@ -22,9 +21,12 @@ import {
   toTaskEstimateText,
 } from '@run-my-day/core/task';
 
+import { toTasksWithinLimit } from '@run-my-day/core/task-view';
+
 import type { StartedRunPhase } from '../routine-run/routine-run.domain';
 import { toTaskSaveError } from '../task/task.messages';
-import type { AddOption, AddOptionText } from './routine.domain';
+import { toEntryKind } from './entry-kind.helpers';
+import type { AddOption, AddOptionText, EntryKind } from './routine.domain';
 
 const ROUTINE_SAVE_ERRORS: Record<RoutineRejection, string> = {
   invalidName: 'The server rejected this name. Edit it and try again.',
@@ -56,10 +58,18 @@ export function toRoutineRowLabel(name: string, text: string): string {
 }
 
 export function toEntryName(entry: EntryDraft): string {
-  return 'task' in entry ? entry.task.title : entry.routine.name;
+  if ('task' in entry) {
+    return entry.task.title;
+  }
+
+  return 'view' in entry ? entry.view.name : entry.routine.name;
 }
 
 export function toEntryNote(entry: EntryDraft): string | null {
+  if ('view' in entry) {
+    return null;
+  }
+
   if ('routine' in entry) {
     return entry.routine.isArchived ? taskStatusLabels.archived : null;
   }
@@ -72,7 +82,7 @@ export function toEntryLength(entry: EntryDraft): string {
     return toTaskEstimateText(entry.task.steps, entry.task.groups);
   }
 
-  const seconds = toRoutineEstimateSeconds(entry.routine.entries);
+  const seconds = toRoutineEstimateSeconds([entry]);
   return formatEstimate(seconds);
 }
 
@@ -81,17 +91,23 @@ export function toEntriesLength(entries: EntryDraft[]): string {
   return entries.length === 0 ? '' : formatEstimate(seconds);
 }
 
+const ENTRY_KIND_LABELS: Record<EntryKind, string | null> = {
+  task: null,
+  routine: 'Included routine',
+  view: 'Task view',
+};
+
 export function toEntryLabel(entry: EntryDraft): string {
-  const kind = 'task' in entry ? null : 'Included routine';
   const note = toEntryNote(entry);
+  const kind = ENTRY_KIND_LABELS[toEntryKind(entry)];
   const parts = [toEntryName(entry), kind, note, toEntryLength(entry)];
   return parts.filter(part => part !== null).join(', ');
 }
 
 export const ADD_ENTRY_TEXTS = {
-  formLabel: 'Add a task or routine',
-  fieldLabel: 'Task or routine',
-  placeholder: 'Search tasks and routines',
+  formLabel: 'Add a task, routine, or view',
+  fieldLabel: 'Task, routine, or view',
+  placeholder: 'Search tasks, routines, and views',
   savingMessage: 'Adding task…',
 };
 
@@ -112,9 +128,8 @@ const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
   unauthorized: 'Your session has expired. Sign out and sign in again to change this routine.',
   forbidden: 'You do not have permission to change this routine.',
   notFound: 'This routine could not be found.',
-  entryMissing: 'A task or routine in this routine was deleted. Open the routine again.',
+  entryMissing: 'Something in this routine was deleted. Open the routine again.',
   containsItself: routineContainsItselfMessage,
-  tooLong: routineTooLongMessage,
   tooDeep: routineDepthLimitMessage,
   routineLocked: `${ARCHIVED_ELSEWHERE} Your changes are not saved.`,
 };
@@ -158,7 +173,7 @@ export function toCreatedTaskError(problem: CreatedTaskProblem | null): string |
 
 const UNCONFIRMED_NEW_TASK = 'The server did not confirm the new task.';
 
-const TASK_ADD_UNCONFIRMED = `${UNCONFIRMED_NEW_TASK} Press "Add a task or routine", and then press Enter to try again.`;
+const TASK_ADD_UNCONFIRMED = `${UNCONFIRMED_NEW_TASK} Press "${ADD_ENTRY_TEXTS.formLabel}", and then press Enter to try again.`;
 
 export function toTaskAddError(problem: TaskAddProblem | null): string | null {
   if (problem === null) {
@@ -194,6 +209,14 @@ export function toAddOptionText(option: AddOption): AddOptionText {
       name: title,
       caption: `${toCountText(steps.length, 'step')}, ${toTaskEstimateText(steps, groups)}`,
     };
+  }
+
+  if ('view' in option) {
+    const { id, name, tasks, limit } = option.view;
+    const taskCount = toTasksWithinLimit(tasks, limit).length;
+    const seconds = toRoutineEstimateSeconds([option]);
+    const caption = `Task view, ${toCountText(taskCount, 'task')}, ${formatEstimate(seconds)}`;
+    return { kind: 'view', id: `matching-view-${id}`, name, caption };
   }
 
   const { id, name, entries } = option.routine;

@@ -83,5 +83,5 @@ function toLoadedCount({ page }: TaskScreenContext): number {
 }
 
 function toListText({ view, search, areDoneAndCanceledShown }: TaskListQuery): string {
-  return JSON.stringify([view?.filter, view?.sorts, search, areDoneAndCanceledShown]);
+  return JSON.stringify([view?.filter, view?.sorts, view?.limit, search, areDoneAndCanceledShown]);
 }

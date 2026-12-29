@@ -3,19 +3,22 @@ import { assertEvent, fromCallback, fromPromise } from 'xstate';
 import type { TaskEditorRejection } from '../task-editor/task-editor-api.domain';
 import type {
   RoutineRunApis,
+  RoutineRunClock,
   RoutineRunEvent,
   RoutineRunPieceInput,
   SaveNoteReason,
   StepSave,
 } from './routine-run.domain';
-import { readFirstSave } from './routine-run-steps.helpers';
+import { readFirstSave, readNow } from './routine-run-steps.helpers';
 import type {
   InnerRunRecord,
   RunEndRecord,
   RunLogApiInterface,
   RunStartRecord,
 } from './run-record.domain';
+import { createViewTasksRequest } from './run-joining.helpers';
 import type { RunContentResult, RunSource } from './run-source.domain';
+import { toSavedRun } from './saved-run.helpers';
 
 export function createRoutineRunRequests(apis: RoutineRunApis) {
   return {
@@ -26,6 +29,7 @@ export function createRoutineRunRequests(apis: RoutineRunApis) {
 
       return () => controller.abort();
     }),
+    loadViewTasks: createViewTasksRequest(apis),
     saveStep: fromCallback<RoutineRunEvent, StepSave>(({ input, sendBack }) => {
       const { signal } = new AbortController();
       const answer = attemptStepSave(apis.taskApi, input, signal);
@@ -56,6 +60,19 @@ export function toStepRefusalContents({ context, event }: RoutineRunPieceInput) 
   return step === undefined
     ? {}
     : { notes: [...context.notes, { stepTitle: step.stepTitle, reason }] };
+}
+
+export function createRunWrites({ runStore }: RoutineRunApis, clock: RoutineRunClock) {
+  return {
+    saveRun: ({ context }: RoutineRunPieceInput) => {
+      const now = readNow(clock);
+      const run = toSavedRun(context, now);
+      writeRun(() => runStore.saveRun(run));
+    },
+    removeRun: ({ context }: RoutineRunPieceInput) => {
+      writeRun(() => runStore.removeRun(context.runId));
+    },
+  };
 }
 
 export function writeRun(write: () => Promise<void>): void {

@@ -53,7 +53,7 @@ describe('routine changes while the server fails', () => {
 
     await screen.unmount();
     await openSignedInScreens(createDeviceAppClients(database, server), `/routines/${morningId}`);
-    await screen.findByLabelText('Tasks and routines in this routine');
+    await screen.findByLabelText('In this routine');
     expect(readEntryNames()).toEqual(['Vitamins']);
   });
 
@@ -103,7 +103,7 @@ describe('routine changes while the server fails', () => {
     await user.press(screen.getByRole('button', { name: 'Undo' }));
     await act(() => jest.advanceTimersByTimeAsync(3000));
 
-    expect(screen.getByText('No tasks or routines yet.')).toBeOnTheScreen();
+    expect(screen.getByText('Nothing in this routine yet.')).toBeOnTheScreen();
     expect(screen.getByText('All changes saved')).toBeOnTheScreen();
     expect(server.taskApi.tasks.map(task => task.status)).toEqual(['ready']);
 

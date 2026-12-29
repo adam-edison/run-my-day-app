@@ -1,10 +1,9 @@
 import { assertEvent, assign, not, or, raise, setup, stateIn } from 'xstate';
 
-import { toEditedFilter } from '../task-view-builder/filter-edits.helpers';
-import { toEditedSorts } from '../list-query/sort-edits.helpers';
 import { toLoadedLabels } from './label-views.helpers';
 import { toAutosaveMissing, toOrderMissing } from './missing-task-view.helpers';
-import { isChosenViewSaved, toChosenView, toDraftQuery } from './picked-tasks.helpers';
+import { isChosenViewSaved, toChosenView } from './picked-tasks.helpers';
+import { toFilterEdit, toLimitEdit, toSortsEdit } from './query-edits.helpers';
 import {
   createTaskViewAutosaveRequest,
   isDraftSaved,
@@ -109,18 +108,9 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
         assertEvent(event, 'searched');
         return { search: event.search };
       }),
-      recordFilterEdit: assign(({ context, event }) => {
-        assertEvent(event, 'filterEdited');
-        const query = toDraftQuery(context);
-        const filter = toEditedFilter(query.filter, event.edit);
-        return { draft: { ...query, filter } };
-      }),
-      recordSortsEdit: assign(({ context, event }) => {
-        assertEvent(event, 'sortsEdited');
-        const query = toDraftQuery(context);
-        const sorts = toEditedSorts(query.sorts, event.edit);
-        return { draft: { ...query, sorts } };
-      }),
+      recordFilterEdit: assign(toFilterEdit),
+      recordSortsEdit: assign(toSortsEdit),
+      recordLimitEdit: assign(toLimitEdit),
       resetView: assign(toResetView),
       askForOrder: assign(toOrderQuestion),
       closeOrderQuestion: assign({ orderQuestion: null }),
@@ -175,6 +165,7 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       viewsFound: { actions: 'recordFind' },
       filterEdited: { actions: ['recordFilterEdit', 'announceDraftChange'] },
       sortsEdited: { actions: ['recordSortsEdit', 'announceDraftChange'] },
+      limitEdited: { actions: ['recordLimitEdit', 'announceDraftChange'] },
       viewReset: { actions: ['resetView', 'announceDraftChange'] },
       editRestored: { actions: ['recordRestoredEdit', 'announceDraftChange'] },
       ...taskViewOrderEvents,

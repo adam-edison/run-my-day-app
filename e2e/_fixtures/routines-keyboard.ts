@@ -26,8 +26,8 @@ export async function useRoutinesByKeyboard(page: Page): Promise<void> {
 }
 
 async function addEntry(page: Page, start: string): Promise<void> {
-  const opener = page.getByRole('button', { name: 'Add a task or routine' });
-  const field = page.getByRole('combobox', { name: 'Task or routine' });
+  const opener = page.getByRole('button', { name: 'Add a task, routine, or view' });
+  const field = page.getByRole('combobox', { name: 'Task, routine, or view' });
   await opener.focus();
   await page.keyboard.press('Enter');
   await expect(field).toBeFocused();
@@ -39,7 +39,7 @@ async function addEntry(page: Page, start: string): Promise<void> {
 }
 
 async function moveAndRemoveEntry(page: Page): Promise<void> {
-  const list = page.getByRole('list', { name: 'Tasks and routines in this routine' });
+  const list = page.getByRole('list', { name: 'In this routine' });
   const rows = list.getByRole('listitem');
   const handle = page.getByLabel('Move Stretch', { exact: true });
   const checkbox = page.getByRole('checkbox', { name: 'Select Stretch' });

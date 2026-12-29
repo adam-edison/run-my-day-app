@@ -5,6 +5,8 @@ import type {
   RunStep,
 } from './routine-run.domain';
 import { readNow, toStepRunContents } from './routine-run-steps.helpers';
+import { toPlacesWithoutTask } from './run-places.helpers';
+import { withViewsPlanned } from './run-joining.helpers';
 import { toContextAfterPause, toResumedContents } from './run-pause.helpers';
 
 export const skipTransitions = {
@@ -17,12 +19,14 @@ export function createSkipContents(clock: RoutineRunClock) {
     stepSkipped: ({ context }: RoutineRunPieceInput) => {
       const now = readNow(clock);
       const resumed = toResumedContext(context, now);
-      return toSkippedStepContents(resumed, now);
+      const skipped = toSkippedStepContents(resumed, now);
+      return withViewsPlanned(resumed, skipped);
     },
     taskSkipped: ({ context }: RoutineRunPieceInput) => {
       const now = readNow(clock);
       const resumed = toResumedContext(context, now);
-      return toSkippedTaskContents(resumed, now);
+      const skipped = toSkippedTaskContents(resumed, now);
+      return withViewsPlanned(resumed, skipped);
     },
   };
 }
@@ -64,6 +68,7 @@ function toSkippedTaskContents(context: RoutineRunContext, endedAt: number) {
   }));
   return {
     ...contents,
+    places: toPlacesWithoutTask(context.places, entryKey),
     steps: [...steps.slice(0, currentIndex), ...loopsLeft, ...others],
     stepRuns: [...stepRuns, ...laterRuns],
     currentIndex: currentIndex + loopsLeft.length,

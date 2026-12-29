@@ -83,7 +83,7 @@ export interface QueryCounts {
 }
 
 export interface QueryCountProps {
-  count: number;
+  count: number | string;
 }
 
 export interface QueryMenuProps extends QueryCounts, Pick<MoreMenuProps, 'buttonRef'> {
@@ -92,6 +92,7 @@ export interface QueryMenuProps extends QueryCounts, Pick<MoreMenuProps, 'button
 
 export interface QueryLineProps extends PropsWithChildren<QueryCounts> {
   sortText?: string;
+  otherButtons?: ReactNode;
 }
 
 export interface QuerySheetsProps<Property extends string, SortProperty extends string> {

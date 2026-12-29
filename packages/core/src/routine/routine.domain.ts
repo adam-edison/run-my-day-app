@@ -6,14 +6,11 @@ import { createRequiredTextSchemas } from '../task/required-text.domain';
 import { type StepGroup, type Task, taskSchema } from '../task/task.domain';
 import { changeIdShape } from '../change/change-id.domain';
 import { itemIdsSchema, itemOrderSchema } from '../change/item-changes.domain';
+import { type TaskView, taskViewSchema } from '../task-view/task-view.domain';
 
 const nameSchemas = createRequiredTextSchemas('name');
 
-export const maxRoutineEstimateSeconds = 24 * 60 * 60;
-
 export const maxRoutineDepth = 2;
-
-export const routineTooLongMessage = 'A routine can be at most 24 hours.';
 
 export const routineDepthLimitMessage = 'An included routine cannot include another routine';
 
@@ -31,11 +28,13 @@ export const routineIdRequestSchema = z.strictObject({ id: z.uuid() });
 export const routineEntryRequestSchema = z.union([
   z.strictObject({ taskId: z.uuid() }),
   z.strictObject({ routineId: z.uuid() }),
+  z.strictObject({ taskViewId: z.uuid() }),
 ]);
 
 const addedEntrySchema = z.union([
   z.strictObject({ id: z.uuid(), taskId: z.uuid() }),
   z.strictObject({ id: z.uuid(), routineId: z.uuid() }),
+  z.strictObject({ id: z.uuid(), taskViewId: z.uuid() }),
 ]);
 
 export const entryChangesSchema = z.strictObject({
@@ -62,7 +61,13 @@ const innerRoutineEntrySchema = z.strictObject({
   },
 });
 
-export const routineEntrySchema = z.union([taskEntrySchema, innerRoutineEntrySchema]);
+const viewEntrySchema = z.strictObject({ id: z.uuid(), view: taskViewSchema });
+
+export const routineEntrySchema = z.union([
+  taskEntrySchema,
+  innerRoutineEntrySchema,
+  viewEntrySchema,
+]);
 
 export const routineSchema = z.strictObject({
   id: z.uuid(),
@@ -89,25 +94,35 @@ export type EntryChanges = z.infer<typeof entryChangesSchema>;
 
 export type UpdateRoutineRequest = z.infer<typeof updateRoutineRequestSchema>;
 
-export type Routine = z.infer<typeof routineSchema>;
+export type SentRoutine = Routine<TaskView>;
+
+export interface RoutineView extends TaskView {
+  tasks: Task[];
+}
+
+export type RoutineEntry<View extends TaskView = RoutineView> =
+  { id: string; task: Task } | { id: string; routine: Routine<View> } | { id: string; view: View };
+
+export interface Routine<View extends TaskView = RoutineView> {
+  id: string;
+  createdAt: string;
+  name: string;
+  isArchived: boolean;
+  lastRunAt: string | null;
+  entries: RoutineEntry<View>[];
+}
 
 export type EstimatedEntry =
   | { task: { steps: EstimatedStep[]; groups: Pick<StepGroup, 'id' | 'loopCount'>[] } }
-  | { routine: EstimatedRoutine };
+  | { routine: EstimatedRoutine }
+  | { view: EstimatedView };
 
-export interface EstimatedTask {
+export interface NestedRoutine {
   id: string;
-  groups: { id: string; loopCount: number }[];
-  steps: EstimatedStep[];
+  entries: ({ routine: NestedRoutine } | { task: unknown } | { view: unknown })[];
 }
 
-export type TaskHoldingEntry = { task: EstimatedTask } | { routine: TaskHoldingRoutine };
-
-export interface TaskHoldingRoutine {
-  id: string;
-  name: string;
-  entries: TaskHoldingEntry[];
-}
+export type EstimatedView = Pick<RoutineView, 'tasks' | 'limit'>;
 
 export interface RoutineCounts {
   taskCount: number;
@@ -115,7 +130,7 @@ export interface RoutineCounts {
 }
 
 export interface RoutineSaveProblem {
-  rejection: 'containsItself' | 'tooDeep' | 'tooLong';
+  rejection: 'containsItself' | 'tooDeep';
   message: string;
 }
 
@@ -159,9 +174,10 @@ export interface LastRunMoment {
   now: string;
 }
 
-export interface SavedEntries {
+export interface SavedEntries<View extends TaskView = RoutineView> {
   tasksById: Map<string, Task>;
   routinesById: Map<string, SavedRoutine>;
+  viewsById: Map<string, View>;
 }
 
 export type RoutineUpdateRefusal =

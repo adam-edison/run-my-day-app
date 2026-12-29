@@ -1,4 +1,5 @@
 import { findSaveProblems } from './routine-nesting.helpers';
+import type { TaskView } from '../task-view/task-view.domain';
 import type {
   Routine,
   RoutineEntryRequest,
@@ -8,9 +9,9 @@ import type {
   SavedRoutine,
 } from './routine.domain';
 
-export function findRoutineUpdateRefusals(
+export function findRoutineUpdateRefusals<View extends TaskView>(
   request: RoutineUpdate,
-  saved: SavedEntries
+  saved: SavedEntries<View>
 ): RoutineUpdateRefusal[] {
   const routine = saved.routinesById.get(request.id);
 
@@ -32,21 +33,47 @@ export function findRoutineUpdateRefusals(
   return findSaveProblems(draft, routines);
 }
 
-export function toRoutines(saved: SavedEntries): Routine[] {
+export function toRoutines<View extends TaskView>(saved: SavedEntries<View>): Routine<View>[] {
   const routines = [...saved.routinesById.values()];
   return routines.map(routine => toRoutine(routine, saved));
 }
 
-export function toRoutine(routine: SavedRoutine, saved: SavedEntries): Routine {
-  const entries = routine.entries.map(entry => ({ id: entry.id, ...toEntryContent(entry, saved) }));
+export function toRoutine<View extends TaskView>(
+  routine: SavedRoutine,
+  saved: SavedEntries<View>
+): Routine<View> {
+  const kept = routine.entries.filter(
+    entry => !('taskViewId' in entry) || saved.viewsById.has(entry.taskViewId)
+  );
+  const entries = kept.map(entry => ({ id: entry.id, ...toEntryContent(entry, saved) }));
   return { ...routine, entries };
 }
 
-function hasSavedEntry(entry: RoutineEntryRequest, { tasksById, routinesById }: SavedEntries) {
+function hasSavedEntry<View extends TaskView>(
+  entry: RoutineEntryRequest,
+  { tasksById, routinesById, viewsById }: SavedEntries<View>
+) {
+  if ('taskViewId' in entry) {
+    return viewsById.has(entry.taskViewId);
+  }
+
   return 'taskId' in entry ? tasksById.has(entry.taskId) : routinesById.has(entry.routineId);
 }
 
-function toEntryContent(entry: RoutineEntryRequest, saved: SavedEntries) {
+function toEntryContent<View extends TaskView>(
+  entry: RoutineEntryRequest,
+  saved: SavedEntries<View>
+) {
+  if ('taskViewId' in entry) {
+    const view = saved.viewsById.get(entry.taskViewId);
+
+    if (view === undefined) {
+      throw new Error('A routine entry names a task view that the signed-in user does not have');
+    }
+
+    return { view };
+  }
+
   if ('taskId' in entry) {
     const task = saved.tasksById.get(entry.taskId);
 

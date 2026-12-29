@@ -76,6 +76,7 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
           noteClosed: { actions: 'closeOldestNote' },
           stepRefused: { actions: 'forwardRefusal' },
           pageHidden: { actions: 'forwardToEveryRun' },
+          tasksChanged: { actions: 'forwardToEveryRun' },
           retried: forwardedToShownRun,
           doneConfirmed: forwardedToShownRun,
           stepSkipped: forwardedToShownRun,

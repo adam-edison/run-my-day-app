@@ -51,7 +51,7 @@ export function AddOptionList({
     <ScrollView
       {...listboxRole}
       nativeID={listId}
-      aria-label="Matching tasks and routines"
+      aria-label="Matching tasks, routines, and views"
       style={[styles.list, !isPhone && styles.desktopList]}
       keyboardShouldPersistTaps="handled"
       stickyHeaderIndices={stickyIndexes}
@@ -67,6 +67,7 @@ function toOptionGroups(options: AddOption[]): AddOptionGroup[] {
     { label: null, options: options.filter(option => 'create' in option) },
     { label: 'Tasks', options: options.filter(option => 'task' in option) },
     { label: 'Routines', options: options.filter(option => 'routine' in option) },
+    { label: 'Task views', options: options.filter(option => 'view' in option) },
   ];
   return groups.filter(group => group.options.length > 0);
 }

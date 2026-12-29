@@ -1,7 +1,13 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Label, LabelledTask, LabelsAfterChange } from '@run-my-day/core/label';
 import type { Playlist } from '@run-my-day/core/playlist';
-import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
+import {
+  type MatchingView,
+  type RoutineRunStart,
+  type SavedEntries,
+  type SavedRoutine,
+  toRoutineViews,
+} from '@run-my-day/core/routine';
 import {
   findRefusedEntryIds,
   findRefusedItemIds,
@@ -21,10 +27,12 @@ import type {
   DeviceTransaction,
   ServerCopy,
 } from '../device-data.domain';
-import { deviceLoad, deviceTask, deviceTaskView, outboxEntry } from '../device-data.schema';
+import { deviceLoad, deviceTask, outboxEntry } from '../device-data.schema';
 import { readDeviceCopy, toDeviceCopy, writeDeviceCopy } from '../device-copy-rows.helpers';
+import { readViewTaskSource, toSavedEntries } from '../device-saved-entries.helpers';
 import { readLabelledTasks, readLabels, saveLabelRows } from '../device-label-rows.helpers';
 import {
+  deleteTaskViewRow,
   savePlaylistRow,
   saveRoutineRow,
   saveRunStartRow,
@@ -35,10 +43,8 @@ import {
   readHistory,
   readLoads,
   readPlaylistRows,
-  readRoutineRows,
   readTaskRows,
   readTaskViewRows,
-  toCurrentDeviceTask,
   toTaskFields,
   writeHistory,
 } from '../device-store-rows.helpers';
@@ -91,13 +97,13 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   readSavedEntries(): SavedEntries {
-    const versions = this.readHistory();
-    const now = this.momentSource.clock.now().toISOString();
-    const tasks = this.readTasks().map(task => toCurrentDeviceTask(task, { versions, now }));
-    const routineRows = readRoutineRows(this.database);
-    const taskPairs = tasks.map(task => [task.id, task] as const);
-    const routinePairs = routineRows.map(row => [row.id, row.routine] as const);
-    return { tasksById: new Map(taskPairs), routinesById: new Map(routinePairs) };
+    const source = readViewTaskSource(this.database, this.momentSource);
+    return toSavedEntries(source);
+  }
+
+  readViewTasks<View extends MatchingView>(views: View[]): (View & { tasks: Task[] })[] {
+    const source = readViewTaskSource(this.database, this.momentSource);
+    return toRoutineViews(views, source);
   }
 
   readTaskViews(): TaskView[] {
@@ -155,8 +161,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
 
   deleteTaskView(change: DeviceChange): void {
     this.database.transaction(transaction => {
-      const matchesTaskView = eq(deviceTaskView.id, change.itemId);
-      transaction.delete(deviceTaskView).where(matchesTaskView).run();
+      deleteTaskViewRow(transaction, change.itemId);
       queueChange(transaction, change);
     });
   }

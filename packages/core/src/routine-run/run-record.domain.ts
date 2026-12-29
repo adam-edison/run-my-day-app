@@ -88,3 +88,9 @@ export interface RunLogApiInterface {
   recordRunStart(record: RunStartRecord): Promise<void>;
   recordRunEnd(record: RunEndRecord): Promise<void>;
 }
+
+export interface StepEnd {
+  outcome: StepRunRecord['outcome'];
+  realSeconds: number;
+  endedAt: number;
+}

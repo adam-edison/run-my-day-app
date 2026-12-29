@@ -28,7 +28,7 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
   const cleaning = `Cleaning routine ${longEnd}`.slice(0, 200).trim();
   const morning = `Morning routine ${longEnd}`.slice(0, 200).trim();
   const wholeDay = `Whole day ${longEnd}`.slice(0, 200).trim();
-  const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
+  const entries = page.getByRole('list', { name: 'In this routine' });
   const refusal = page.getByText('An included routine cannot include another routine', {
     exact: true,
   });
@@ -107,7 +107,7 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
   await checkScreen(page, 'the tools for selected tasks and routines', async () => {
     await chooseInEditorMenu(page, 'Select');
     await page.getByRole('checkbox', { name: `Select ${longTitle}` }).click();
-    const tools = page.getByRole('toolbar', { name: 'Selected tasks and routines' });
+    const tools = page.getByRole('toolbar', { name: 'Selected items' });
     await expect.poll(() => bottomEdge(tools)).toBe(page.viewportSize()?.height);
   });
   await page.getByRole('button', { name: 'Done', exact: true }).click();
@@ -138,7 +138,7 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
 
   await checkScreen(page, 'the refusal of a routine inside a routine', async () => {
     await openAddPicker(page);
-    await page.getByRole('combobox', { name: 'Task or routine' }).fill('Kitchen');
+    await page.getByRole('combobox', { name: 'Task, routine, or view' }).fill('Kitchen');
     await page.getByRole('option', { name: `Add ${kitchen}` }).click();
     await expect(refusal).toBeVisible();
   });

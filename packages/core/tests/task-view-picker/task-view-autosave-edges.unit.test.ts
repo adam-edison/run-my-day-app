@@ -23,6 +23,7 @@ describe('saving a chosen task view on its own, at the edges', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -45,6 +46,7 @@ describe('saving a chosen task view on its own, at the edges', () => {
         id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
         filter: { type: 'group', match: 'all', conditions: [] },
         sorts: [{ property: 'due', direction: 'ascending' }],
+        limit: null,
       },
       expect.any(AbortSignal)
     );
@@ -57,6 +59,7 @@ describe('saving a chosen task view on its own, at the edges', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -80,6 +83,7 @@ describe('saving a chosen task view on its own, at the edges', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -111,6 +115,7 @@ describe('saving a chosen task view on its own, at the edges', () => {
         filter: { type: 'group', match: 'all', conditions: [] },
         sorts: [{ property: 'title', direction: 'ascending' }],
         manualOrder: [],
+        limit: null,
       },
       expect.any(AbortSignal)
     );
@@ -123,6 +128,7 @@ describe('saving a chosen task view on its own, at the edges', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [{ property: 'due' as const, direction: 'ascending' as const }],
     };
@@ -147,6 +153,7 @@ describe('saving a chosen task view on its own, at the edges', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -162,7 +169,7 @@ describe('saving a chosen task view on its own, at the edges', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     expect(updateTaskView).toHaveBeenCalledWith(
-      { id: replies.id, filter: replies.filter, sorts },
+      { id: replies.id, filter: replies.filter, sorts, limit: null },
       expect.any(AbortSignal)
     );
     expect(actor.getSnapshot().context.taskViews).toEqual([{ ...replies, sorts }]);
@@ -174,6 +181,7 @@ describe('saving a chosen task view on its own, at the edges', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -190,34 +198,8 @@ describe('saving a chosen task view on its own, at the edges', () => {
         id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
         filter: { type: 'group', match: 'all', conditions: [] },
         sorts: [{ property: 'due', direction: 'ascending' }],
+        limit: null,
       },
     ]);
-  });
-
-  it('chooses "Replies" again and saves its kept sort after a reload', async () => {
-    const replies = {
-      id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      name: 'Replies',
-      manualOrder: [],
-      filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
-      sorts: [],
-    };
-    const sorts = [{ property: 'due' as const, direction: 'ascending' as const }];
-    const updateTaskView = vi
-      .fn<TaskViewApiInterface['updateTaskView']>()
-      .mockResolvedValue({ type: 'saved', view: { ...replies, sorts } });
-    const actor = await startTaskViewPicker({ taskViews: [replies], updateTaskView });
-    const draft = { filter: replies.filter, sorts };
-
-    actor.send({ type: 'editRestored', edit: { viewId: replies.id, draft, saveName: '' } });
-    await vi.advanceTimersByTimeAsync(1000);
-
-    expect(actor.getSnapshot().context.chosenViewId).toBe(replies.id);
-    expect(updateTaskView).toHaveBeenCalledWith(
-      { id: replies.id, ...draft },
-      expect.any(AbortSignal)
-    );
-    expect(toTaskViewSaveStatus(actor.getSnapshot())).toBe('saved');
   });
 });

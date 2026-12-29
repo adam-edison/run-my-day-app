@@ -52,24 +52,6 @@ describe('routine editor with routines inside routines', () => {
     expect(toEntryNames(state.entries)).toEqual(['Weekday routine']);
   });
 
-  it('refuses to save a change that makes a routine holding this one longer than 24 hours', async () => {
-    const short = toRoutine('Short routine', [toTask('Tidy desk', 1800)]);
-    const long = toRoutine('Long routine', [toTask('Long work', 23 * 3600), short]);
-    const hour = toTask('Read', 3600);
-    const { actor, routineApi } = await startReadyRoutineEditor({
-      routine: short,
-      tasks: [hour],
-      routines: [short, long],
-    });
-
-    actor.send({ type: 'taskChosen', task: hour });
-
-    const state = toRoutineEditorState(actor.getSnapshot());
-    expect(state.entriesError).toBe('Long routine would be longer than 24 hours.');
-    expect(toEntryNames(state.entries)).toEqual(['Tidy desk', 'Read']);
-    expect(routineApi.saveRoutine).not.toHaveBeenCalled();
-  });
-
   it('refuses to save a routine inside a routine that is included in another routine', async () => {
     const kitchen = toRoutine('Kitchen routine', []);
     const cleaning = toRoutine('Cleaning routine', []);

@@ -1,4 +1,3 @@
-import { routineTooLongMessage, toContainerTooLongMessage } from '@run-my-day/core/routine';
 import { type TaskPriority, type TaskRejection, toNextDueText } from '@run-my-day/core/task';
 import type {
   TaskEditorRejection,
@@ -56,12 +55,10 @@ export const PRIORITY_SHORT_LABELS: Record<TaskPriority, string> = {
   none: 'Priority',
 };
 
-const SHORTEN_TASK_MESSAGE = 'Shorten the task to save again.';
-
 const repeatedStepMessage =
   'The server rejected these steps because one appears twice. ' + 'Your changes are not saved.';
 
-const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineTooLong'>, string> = {
+const TASK_EDITOR_ERRORS: Record<TaskEditorRejection, string> = {
   invalidTitle: 'This title cannot be saved. Edit it to save again.',
   unauthorized: 'Your session expired, so this change is not saved yet. Sign in again to save it.',
   forbidden: 'You do not have permission to edit this task.',
@@ -85,16 +82,15 @@ const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineTooLong'>,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
   groupTooLong: 'A group can be at most 24 hours. Shorten the group to save again.',
   timeSpentTooLong: 'The server rejected this time spent. Enter a shorter time.',
-  taskTooLong: `A task can be at most 24 hours. ${SHORTEN_TASK_MESSAGE}`,
+  taskTooLong: 'A task can be at most 24 hours. Shorten the task to save again.',
 };
 
 export function isTaskEditorRejection(refusal: string): refusal is TaskEditorRejection {
-  return refusal === 'routineTooLong' || Object.hasOwn(TASK_EDITOR_ERRORS, refusal);
+  return Object.hasOwn(TASK_EDITOR_ERRORS, refusal);
 }
 
 const TASK_MENU_ERRORS = {
   ...TASK_EDITOR_ERRORS,
-  routineTooLong: `${routineTooLongMessage} ${SHORTEN_TASK_MESSAGE}`,
   repeatDoesNotFit: 'The repeat of this task does not allow this date. Your change is not saved.',
 };
 
@@ -159,14 +155,6 @@ export function toStepPageProblem(state: TaskEditorState, isErrorShown: boolean)
   return toTaskSaveProblem(state, isErrorShown) ?? toTaskErrorMessage(state);
 }
 
-function toRejectionMessage({ rejection, tooLongRoutineNames }: TaskEditorState): string | null {
-  if (rejection === 'routineTooLong') {
-    const routineMessage =
-      tooLongRoutineNames.length === 0
-        ? routineTooLongMessage
-        : toContainerTooLongMessage(tooLongRoutineNames);
-    return `${routineMessage} ${SHORTEN_TASK_MESSAGE}`;
-  }
-
+function toRejectionMessage({ rejection }: TaskEditorState): string | null {
   return rejection === null ? null : TASK_EDITOR_ERRORS[rejection];
 }

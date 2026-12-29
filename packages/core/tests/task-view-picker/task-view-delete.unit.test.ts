@@ -21,6 +21,7 @@ describe('deleting a task view', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -50,6 +51,7 @@ describe('deleting a task view', () => {
     expect(toDraftQuery(snapshot.context)).toEqual({
       filter: { type: 'group', match: 'all', conditions: [] },
       sorts: [],
+      limit: null,
     });
     expect(snapshot.value).toEqual({
       ready: { create: 'idle', autosave: 'saved', rename: 'idle', delete: 'idle', order: 'saved' },
@@ -62,6 +64,7 @@ describe('deleting a task view', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -85,6 +88,7 @@ describe('deleting a task view', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -112,7 +116,7 @@ describe('deleting a task view', () => {
     expect(failed.hasDeleteFailed).toBe(true);
     expect(failed.deletingViewId).toBe('0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c');
     expect(updateTaskView).toHaveBeenCalledWith(
-      { id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c', filter: errands.filter, sorts },
+      { id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c', filter: errands.filter, sorts, limit: null },
       expect.any(AbortSignal)
     );
     expect(actor.getSnapshot().context.taskViews).toEqual([{ ...errands, sorts }]);

@@ -25,6 +25,7 @@ const taskViewColumns = {
   filter: taskView.filter,
   sorts: taskView.sorts,
   manualOrder: taskView.manualOrder,
+  limit: taskView.limit,
 };
 
 type TaskViewRow = Pick<typeof taskView.$inferSelect, keyof typeof taskViewColumns>;
@@ -73,8 +74,11 @@ export class TaskViewRepository implements TaskViewRepositoryInterface {
     return toTaskView(row);
   }
 
-  updateTaskView({ id, filter, sorts }: UpdateTaskViewRequest, userId: string): Promise<TaskView> {
-    return this.changeTaskView(id, { filter, sorts }, userId);
+  updateTaskView(
+    { id, filter, sorts, limit }: UpdateTaskViewRequest,
+    userId: string
+  ): Promise<TaskView> {
+    return this.changeTaskView(id, { filter, sorts, limit }, userId);
   }
 
   renameTaskView({ id, name }: RenameTaskViewRequest, userId: string): Promise<TaskView> {

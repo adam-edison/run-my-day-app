@@ -25,10 +25,11 @@ export interface TaskListApiInterface {
   listTaskTitles(signal: AbortSignal): Promise<TaskTitle[]>;
 }
 
-export type CountedTaskView = Pick<TaskView, 'id' | 'filter'>;
+export type CountedTaskView = Pick<TaskView, 'id' | 'filter'> &
+  Partial<Pick<TaskView, 'sorts' | 'manualOrder' | 'limit'>>;
 
 export interface TaskListQuery {
-  view: OrderedTaskViewQuery | null;
+  view: (OrderedTaskViewQuery & { id?: string | null }) | null;
   search: string;
   areDoneAndCanceledShown: boolean;
   countedViews: CountedTaskView[];

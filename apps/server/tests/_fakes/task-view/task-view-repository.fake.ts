@@ -37,11 +37,11 @@ export class TaskViewRepositoryFake implements TaskViewRepositoryInterface {
   }
 
   async updateTaskView(
-    { id, filter, sorts }: UpdateTaskViewRequest,
+    { id, filter, sorts, limit }: UpdateTaskViewRequest,
     userId: string
   ): Promise<TaskView> {
     const taskView = this.requireTaskView(id, userId);
-    Object.assign(taskView, { filter, sorts });
+    Object.assign(taskView, { filter, sorts, limit: limit === undefined ? taskView.limit : limit });
     return structuredClone(taskView);
   }
 

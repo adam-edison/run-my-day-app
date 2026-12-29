@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+
+import { toDeviceTask } from '../../_fixtures/device-data/device-entries';
+import { toHeldView, toRoutineWith } from '../../_fixtures/device-data/device-routine';
+import { everyTaskQuery, openDeviceTaskList } from '../../_fixtures/device-data/device-task-list';
+import { toConditionFilter, toSavedView } from '../../_fixtures/task-view/saved-view';
+
+const { signal } = new AbortController();
+const firstPage = { start: 0, end: 100 };
+const choresId = '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c';
+const mineId = '1c7b6d2f-3e4a-4f6b-9c8d-0e1f2a3b4c5d';
+const isHigh = toConditionFilter({ property: 'priority', operator: 'isAnyOf', value: ['high'] });
+const isInRoutine = toConditionFilter({ property: 'routine', operator: 'is', value: true });
+
+describe('the limit of a view on the device database', () => {
+  it('lists the first 2 of 3 open tasks by the sort and the Done task, and counts 3 tasks', async () => {
+    const { taskList } = await openDeviceTaskList({
+      tasks: [
+        toDeviceTask('vacuum', 'Vacuum'),
+        toDeviceTask('dust', 'Dust'),
+        toDeviceTask('mop', 'Mop'),
+        { ...toDeviceTask('wash', 'Wash up'), status: 'done' },
+      ],
+    });
+    const limit = { unit: 'tasks' as const, count: 2 };
+    const view = toSavedView(choresId, 'Chores', { limit });
+
+    const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);
+
+    expect(page.tasks.map(task => task.title)).toEqual(['Dust', 'Mop', 'Wash up']);
+    expect(page.matchCount).toBe(3);
+  });
+
+  it('searches only the tasks within the limit', async () => {
+    const { taskList } = await openDeviceTaskList({
+      tasks: [toDeviceTask('dust', 'Dust'), toDeviceTask('mop', 'Mop')],
+    });
+    const limit = { unit: 'tasks' as const, count: 1 };
+    const query = { ...everyTaskQuery, view: toSavedView(choresId, 'Chores', { limit }) };
+
+    const outside = await taskList.readTaskList({ ...query, search: 'mop' }, firstPage, signal);
+    const inside = await taskList.readTaskList({ ...query, search: 'dust' }, firstPage, signal);
+
+    expect(outside.tasks).toEqual([]);
+    expect(inside.tasks.map(task => task.title)).toEqual(['Dust']);
+  });
+
+  it('finds the tasks that a routine reaches only through a view, also the one that its limit leaves out', async () => {
+    const limit = { unit: 'tasks' as const, count: 1 };
+    const chores = toSavedView(choresId, 'Chores', { filter: isHigh, limit });
+    const { taskList } = await openDeviceTaskList({
+      tasks: [
+        { ...toDeviceTask('dust', 'Dust'), priority: 'high' },
+        { ...toDeviceTask('mop', 'Mop'), priority: 'high' },
+        toDeviceTask('read', 'Read'),
+      ],
+      routines: [toRoutineWith('morning', 'Morning routine', [toHeldView(chores)])],
+      taskViews: [chores],
+    });
+    const view = toSavedView(mineId, 'Mine', { filter: isInRoutine });
+
+    const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);
+
+    expect(page.tasks.map(task => task.title)).toEqual(['Dust', 'Mop']);
+  });
+
+  it('saves a new limit, keeps it when a save has none, and removes it with null', async () => {
+    const chores = toSavedView(choresId, 'Chores');
+    const { taskViewApi } = await openDeviceTaskList({ taskViews: [chores] });
+    const { id, filter, sorts } = chores;
+    const limit = { unit: 'minutes' as const, count: 45 };
+
+    const limited = await taskViewApi.updateTaskView({ id, filter, sorts, limit }, signal);
+    const kept = await taskViewApi.updateTaskView({ id, filter, sorts }, signal);
+    const removed = await taskViewApi.updateTaskView({ id, filter, sorts, limit: null }, signal);
+
+    expect(limited).toMatchObject({ view: { limit: { unit: 'minutes', count: 45 } } });
+    expect(kept).toMatchObject({ view: { limit: { unit: 'minutes', count: 45 } } });
+    expect(removed).toMatchObject({ view: { limit: null } });
+  });
+});

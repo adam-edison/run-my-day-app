@@ -2,6 +2,7 @@ import type { RoutineRunContext, SavedRun, StoredRun } from './routine-run.domai
 import { toContextAfterPause, toPauseEndsAt } from './run-pause.helpers';
 
 const contentsOfOlderRun = {
+  places: [],
   pauseSeconds: null,
   pauseChanges: [],
   extendedMilliseconds: 0,
@@ -20,6 +21,7 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     name,
     timeZone,
     steps,
+    places,
     currentIndex,
     currentStartedAt,
     pausedAt,
@@ -43,6 +45,7 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     name,
     timeZone,
     steps,
+    places,
     currentIndex,
     currentStartedAt,
     pausedAt,

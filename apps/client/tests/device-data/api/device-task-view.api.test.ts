@@ -7,7 +7,13 @@ const viewId = '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c';
 const vitaminsId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 const rentId = '6e9d7c1f-9e4b-4b54-9f3a-1b2a5a8b0d22';
 const emptyFilter = { type: 'group' as const, match: 'all' as const, conditions: [] };
-const newView = { name: ' Errands ', filter: emptyFilter, sorts: [], manualOrder: [] };
+const newView = {
+  name: ' Errands ',
+  filter: emptyFilter,
+  sorts: [],
+  manualOrder: [],
+  limit: null,
+};
 
 describe('device task views on SQLite', () => {
   it('saves a new view on the device with a trimmed name, and queues its creation', async () => {
@@ -23,6 +29,7 @@ describe('device task views on SQLite', () => {
       filter: emptyFilter,
       sorts: [],
       manualOrder: [],
+      limit: null,
     });
     await expect(taskViews.listTaskViews(signal)).resolves.toEqual([created]);
     expect(outbox.readQueuedEntries()).toEqual([
@@ -35,6 +42,7 @@ describe('device task views on SQLite', () => {
             filter: emptyFilter,
             sorts: [],
             manualOrder: [],
+            limit: null,
             operationId: viewId,
           },
         },

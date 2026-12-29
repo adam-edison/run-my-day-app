@@ -15,7 +15,11 @@ import type { LabelApiInterface } from '@run-my-day/core/label';
 import type { PlaylistApiInterface } from '@run-my-day/core/playlist';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
-import type { RunLogApiInterface, RunStoreInterface } from '@run-my-day/core/routine-run';
+import type {
+  RunLogApiInterface,
+  RunStoreInterface,
+  RunViewApiInterface,
+} from '@run-my-day/core/routine-run';
 import type { SignInEffects } from '@run-my-day/core/authentication';
 import type { SignOutEffects } from '@run-my-day/core/sign-out';
 import type { TaskCommentApiInterface } from '@run-my-day/core/task-comment-list';
@@ -55,7 +59,7 @@ export interface AppClients {
   taskListApi: TaskListApiInterface;
   copiedSteps: CopiedStepsInterface;
   taskViewApi: TaskViewApiInterface;
-  routineApi: RoutineApiInterface & RoutineEditorApiInterface;
+  routineApi: RoutineApiInterface & RoutineEditorApiInterface & RunViewApiInterface;
   playlistApi: PlaylistApiInterface;
   labelApi: LabelApiInterface;
   taskCommentApi: TaskCommentApiInterface;

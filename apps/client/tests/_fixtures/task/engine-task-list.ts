@@ -42,7 +42,11 @@ export function toEngineTaskList(
   const input = toPickedInput(engineTasks, query);
   const picked = toPickedTasks(input);
   const shownTasks = toShownTasks(engineTasks.tasks, query.areDoneAndCanceledShown);
-  const views = query.countedViews.map(view => ({ ...view, name: '', sorts: [] }));
+  const views = query.countedViews.map(({ sorts = [], ...view }) => ({
+    ...view,
+    name: '',
+    sorts,
+  }));
   const choices = toTaskViewChoices(views, { ...input, tasks: engineTasks.tasks });
   const { dayAndTimeHistory, deviceTimeZone, now } = engineTasks;
   return {

@@ -142,7 +142,7 @@ export function toJoinRequests<ViewTask extends Task>(
 ): ManualOrderRequest[] {
   const manualViews = taskViews.filter(view => isManualSort(view.sorts));
   const requests = manualViews.map(view => {
-    const viewTasks = toViewTasks({ ...input, view });
+    const viewTasks = toViewTasks({ ...input, view: { ...view, limit: null } });
     const joinedTasks = toJoinedTasks(viewTasks, view.manualOrder);
     return { id: view.id, taskIds: joinedTasks.map(task => task.id) };
   });

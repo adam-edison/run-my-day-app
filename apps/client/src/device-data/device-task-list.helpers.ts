@@ -5,30 +5,28 @@ import type {
   TaskTitle,
 } from '@run-my-day/core/task-screen';
 import type { ManualOrderRequest, PlacedTask, TaskView } from '@run-my-day/core/task-view';
-import { and, asc, count, eq, not, type SQL, sql } from 'drizzle-orm';
+import { and, asc, count, not, type SQL, sql } from 'drizzle-orm';
 
-import type { DeviceDatabase, TaskQueryMoment } from './device-data.domain';
+import type { DeviceDatabase } from './device-data.domain';
 import { deviceTask, deviceTaskValues } from './device-data.schema';
+import { readAllRows, readPlacedRows } from './device-placed-tasks.helpers';
+import type { TaskListMoment } from './device-task-list.domain';
 import {
-  isInManualPlace,
   isUnarchived,
   toAllTasksCondition,
   toIdListCondition,
-  toManualPlaces,
   toSearchCondition,
-  toTaskOrder,
   toViewCondition,
 } from './device-task-query.helpers';
+import { toQueryMoment, toShownCondition } from './device-view-tasks.helpers';
 
 const PLACE_PAGE_SIZE = 1000;
 const TITLE_PAGE_SIZE = 100;
 
-const isSameTask = eq(deviceTask.id, deviceTaskValues.id);
-
 export function readPlacedTasks(
   database: DeviceDatabase,
   query: TaskListQuery,
-  moment: TaskQueryMoment
+  moment: TaskListMoment
 ): PlacedTask[] {
   return readAllRows(PLACE_PAGE_SIZE, range =>
     readPlacedTaskRange(database, { query, moment, range })
@@ -37,37 +35,26 @@ export function readPlacedTasks(
 
 export function readPlacedTaskRange(
   database: DeviceDatabase,
-  { query, moment, range }: { query: TaskListQuery; moment: TaskQueryMoment; range: TaskListRange }
+  { query, moment, range }: { query: TaskListQuery; moment: TaskListMoment; range: TaskListRange }
 ): PlacedTask[] {
-  const createdAt = sql<string>`${deviceTaskValues.createdAtOrder}`;
-  const isMatch = toMatchCondition(query, moment);
-  const order = toTaskOrder(query.view, moment);
-  const places = toManualPlaces(query.view);
-  const isInPlace = isInManualPlace();
-  return database
-    .select({ id: deviceTaskValues.id, createdAt })
-    .from(deviceTaskValues)
-    .innerJoin(deviceTask, isSameTask)
-    .leftJoin(places, isInPlace)
-    .where(isMatch)
-    .orderBy(...order)
-    .limit(range.end - range.start)
-    .offset(range.start)
-    .all();
+  const { view } = query;
+  const condition = toMatchCondition(database, query, moment);
+  const queryMoment = toQueryMoment(moment, view?.id ?? null);
+  return readPlacedRows(database, { view, moment: queryMoment, condition, range });
 }
 
 export function readTaskListCounts(
   database: DeviceDatabase,
   query: TaskListQuery,
-  moment: TaskQueryMoment
+  moment: TaskListMoment
 ): TaskListCounts {
   const isInAllTasks = toAllTasksCondition(query.areDoneAndCanceledShown);
   const isListed = and(isInAllTasks, isUnarchived);
-  const isMatch = toMatchCondition(query, moment);
+  const isMatch = toMatchCondition(database, query, moment);
   const savedCount = countTasks(database, undefined);
-  const viewPairs = query.countedViews.map(({ id, filter }) => {
-    const isInView = toViewCondition(filter, moment);
-    return [id, countTasks(database, isInView)] as const;
+  const viewPairs = query.countedViews.map(({ sorts = [], ...view }) => {
+    const isShown = toShownCondition(database, { ...view, sorts }, moment);
+    return [view.id, countTasks(database, isShown)] as const;
   });
   return {
     savedCount,
@@ -81,23 +68,16 @@ export function readTaskListCounts(
 export function readJoinRequest(
   database: DeviceDatabase,
   { id, filter, manualOrder }: TaskView,
-  moment: TaskQueryMoment
+  moment: TaskListMoment
 ): ManualOrderRequest {
-  const isInView = toViewCondition(filter, moment);
+  const queryMoment = toQueryMoment(moment, id);
+  const isInView = toViewCondition(filter, queryMoment);
   const isPlaced = toIdListCondition(manualOrder);
   const isNotPlaced = not(isPlaced);
-  const isJoined = and(isInView, isNotPlaced);
-  const order = toTaskOrder({ filter, sorts: [] }, moment);
-  const rows = readAllRows(PLACE_PAGE_SIZE, ({ start, end }) =>
-    database
-      .select({ id: deviceTaskValues.id })
-      .from(deviceTaskValues)
-      .innerJoin(deviceTask, isSameTask)
-      .where(isJoined)
-      .orderBy(...order)
-      .limit(end - start)
-      .offset(start)
-      .all()
+  const condition = and(isInView, isNotPlaced);
+  const view = { filter, sorts: [] };
+  const rows = readAllRows(PLACE_PAGE_SIZE, range =>
+    readPlacedRows(database, { view, moment: queryMoment, condition, range })
   );
   return { id, taskIds: rows.map(row => row.id) };
 }
@@ -116,7 +96,11 @@ export function readTaskTitles(database: DeviceDatabase): TaskTitle[] {
   );
 }
 
-function toMatchCondition(query: TaskListQuery, moment: TaskQueryMoment): SQL | undefined {
+function toMatchCondition(
+  database: DeviceDatabase,
+  query: TaskListQuery,
+  moment: TaskListMoment
+): SQL | undefined {
   const { view, search, areDoneAndCanceledShown } = query;
   const isFound = toSearchCondition(search);
 
@@ -125,25 +109,12 @@ function toMatchCondition(query: TaskListQuery, moment: TaskQueryMoment): SQL | 
     return and(isInAllTasks, isUnarchived, isFound);
   }
 
-  const isInView = toViewCondition(view.filter, moment);
-  return and(isInView, isFound);
+  const isShown = toShownCondition(database, view, moment);
+  return and(isShown, isFound);
 }
 
 function countTasks(database: DeviceDatabase, condition: SQL | undefined): number {
   const tasks = count();
   const row = database.select({ tasks }).from(deviceTaskValues).where(condition).get();
   return row?.tasks ?? 0;
-}
-
-function readAllRows<Row>(pageSize: number, readRange: (range: TaskListRange) => Row[]): Row[] {
-  const rows: Row[] = [];
-
-  for (;;) {
-    const page = readRange({ start: rows.length, end: rows.length + pageSize });
-    rows.push(...page);
-
-    if (page.length < pageSize) {
-      return rows;
-    }
-  }
 }

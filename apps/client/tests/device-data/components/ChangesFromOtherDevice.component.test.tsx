@@ -72,7 +72,7 @@ describe('open screens while another device makes changes', () => {
     store.replaceWithServerCopy({ ...noLists, tasks: [rent, milk], loadedAt });
     const entry = toSaveEntry('a1b2c3d4-0000-4000-8000-000000000001', milkId, 'Buy oat milk');
     store.saveTask({ ...milk, title: 'Buy oat milk' }, { entry, itemId: milkId });
-    server.refuse('saveTask', 'routineTooLong');
+    server.refuse('saveTask', 'taskTooLong');
     const readCopy = jest.spyOn(server.apis.deviceCopyApi, 'readCopy');
     readCopy.mockReturnValueOnce(new Promise(() => undefined));
     await openSignedInScreens(createDeviceAppClients(database, server), '/tasks');

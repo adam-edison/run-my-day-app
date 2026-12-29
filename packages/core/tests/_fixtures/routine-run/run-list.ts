@@ -41,7 +41,7 @@ export function openRunList(
     .fn<RoutineRunApis['taskApi']['markStepDone']>()
     .mockResolvedValue({ type: 'rejected', rejection: 'notFound' });
   const actor = openRunActor({
-    routineApi: { getRoutine },
+    routineApi: { getRoutine, listViewTasks: vi.fn().mockResolvedValue([]) },
     taskApi: { getTask, markStepDone },
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
     runLogApi,

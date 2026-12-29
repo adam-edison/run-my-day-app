@@ -1,5 +1,4 @@
 import type {
-  RoutineEntryRequest,
   RoutineEntryUpdate,
   RoutineIdRequest,
   RoutineUpdate,
@@ -16,6 +15,7 @@ import type {
   StoredRoutine,
 } from './routine.domain';
 import { RoutineNotFoundError, toMissingEntryError } from './routine.error';
+import { toEntryColumns, toSavedEntry } from './routine-entry-rows.schema';
 import { routineEntry } from './routine-entry.schema';
 import { routine } from './routine.schema';
 
@@ -32,6 +32,7 @@ const entryColumns = {
   position: routineEntry.position,
   taskId: routineEntry.taskId,
   innerRoutineId: routineEntry.innerRoutineId,
+  taskViewId: routineEntry.taskViewId,
 };
 
 type RoutineRow = Pick<typeof routine.$inferSelect, keyof typeof routineColumns>;
@@ -196,24 +197,6 @@ export class RoutineRepository implements RoutineRepositoryInterface {
 
     return entriesByRoutine;
   }
-}
-
-function toEntryColumns(entry: RoutineEntryRequest) {
-  return 'taskId' in entry
-    ? { taskId: entry.taskId, innerRoutineId: null }
-    : { taskId: null, innerRoutineId: entry.routineId };
-}
-
-function toSavedEntry({ id, taskId, innerRoutineId }: EntryRow): SavedRoutineEntry {
-  if (taskId !== null) {
-    return { id, taskId };
-  }
-
-  if (innerRoutineId !== null) {
-    return { id, routineId: innerRoutineId };
-  }
-
-  throw new Error('PostgreSQL returned a routine entry with neither a task nor a routine');
 }
 
 function toSavedRoutine(

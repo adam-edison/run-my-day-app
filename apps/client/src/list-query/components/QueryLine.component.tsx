@@ -11,6 +11,7 @@ export function QueryLine({
   conditionCount,
   sortCount,
   sortText = toSortCountText(sortCount),
+  otherButtons,
   onOpenSheet,
   children,
 }: QueryLineProps) {
@@ -28,6 +29,7 @@ export function QueryLine({
       {sortCount > 0 && (
         <TextButton title={sortText} icon={ArrowUpDown} onPress={() => onOpenSheet('sort')} />
       )}
+      {otherButtons}
       <View style={styles.end}>{children}</View>
     </View>
   );

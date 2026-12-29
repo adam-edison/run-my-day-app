@@ -58,7 +58,11 @@ export class DeviceServerFake {
     labels = [],
   }: DeviceServerContents = {}) {
     this.taskApi = new RunTaskApiFake(tasks);
-    this.routineApi = new CurrentTasksRoutineApiFake(routines, this.taskApi);
+    this.routineApi = new CurrentTasksRoutineApiFake(
+      routines,
+      this.taskApi,
+      taskViews.map(view => ({ ...view, tasks: [] }))
+    );
     this.taskViewApi = new TaskViewServerFake(taskViews);
     this.playlistApi = new PlaylistApiFake(playlists);
     this.labelApi = new LabelServerFake(labels);

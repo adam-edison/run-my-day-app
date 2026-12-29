@@ -1,10 +1,12 @@
 import type { BackgroundTask, TaskOrigin } from './background-task.domain';
 import type { RoutineRunContext, RunStep } from './routine-run.domain';
+import { listLeftStepIds, toPlacesWithoutTask } from './run-places.helpers';
 
 const MILLISECONDS_PER_SECOND = 1000;
 
 export function toLeavingTasks(context: RoutineRunContext): BackgroundTask[] {
-  const { steps, currentIndex, skippedIndexes, runId, source, name, timeZone } = context;
+  const { places, steps, currentIndex, skippedIndexes } = context;
+  const { runId, source, name, timeZone } = context;
   const step = steps[currentIndex];
 
   if (step === undefined) {
@@ -28,7 +30,11 @@ export function toLeavingTasks(context: RoutineRunContext): BackgroundTask[] {
       extensions: [],
       endedAt: null,
       ends: [],
-      skippedStepIds: [...(returned?.skippedStepIds ?? []), ...skipped.map(({ stepId }) => stepId)],
+      skippedStepIds: [
+        ...(returned?.skippedStepIds ?? []),
+        ...skipped.map(({ stepId }) => stepId),
+        ...listLeftStepIds({ places }, entryKey, steps),
+      ],
     },
   ];
 }
@@ -46,6 +52,7 @@ export function toContentsWithoutTask(context: RoutineRunContext) {
   const others = steps.slice(currentIndex).filter(step => step.entryKey !== entryKey);
   const isAwaited = leaving.origin.runId === runId;
   return {
+    places: toPlacesWithoutTask(context.places, entryKey),
     steps: [...kept, ...others],
     currentIndex: kept.length,
     awayTaskIds: isAwaited ? [...awayTaskIds, leaving.id] : awayTaskIds,

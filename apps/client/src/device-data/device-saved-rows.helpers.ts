@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm';
 
 import type { DeviceTransaction } from './device-data.domain';
 import { devicePlaylist, deviceRoutine, deviceTask, deviceTaskView } from './device-data.schema';
-import { toNextPosition } from './device-store-rows.helpers';
+import { readRoutineRows, toNextPosition } from './device-store-rows.helpers';
 
 export function saveTaskRow(transaction: DeviceTransaction, task: Task): void {
   const position = toNextPosition(transaction, deviceTask);
@@ -37,6 +37,20 @@ export function saveTaskViewRow(transaction: DeviceTransaction, taskView: TaskVi
   const values = { id: taskView.id, position, taskView };
   const update = { set: { taskView }, target: deviceTaskView.id };
   transaction.insert(deviceTaskView).values(values).onConflictDoUpdate(update).run();
+}
+
+export function deleteTaskViewRow(transaction: DeviceTransaction, id: string): void {
+  const matchesTaskView = eq(deviceTaskView.id, id);
+  transaction.delete(deviceTaskView).where(matchesTaskView).run();
+  readRoutineRows(transaction).forEach(({ routine }) => {
+    const entries = routine.entries.filter(
+      entry => !('taskViewId' in entry && entry.taskViewId === id)
+    );
+
+    if (entries.length < routine.entries.length) {
+      saveRoutineRow(transaction, { ...routine, entries });
+    }
+  });
 }
 
 export function savePlaylistRow(transaction: DeviceTransaction, playlist: Playlist): void {

@@ -15,17 +15,29 @@ export const innerRunContents = {
   }),
 };
 
-export function withInnerRunIds(steps: RunStep[], ids: RunIdsInterface): RunStep[] {
+export function withInnerRunIds<Item extends Pick<RunStep, 'routines'>>(
+  items: Item[],
+  ids: RunIdsInterface
+): Item[] {
   const runIds = new Map<string, string>();
-  return steps.map(step => ({
-    ...step,
-    routines: step.routines.map((routine, depth) => {
-      const path = toPath(step.routines, depth);
+  return items.map(item => ({
+    ...item,
+    routines: item.routines.map((routine, depth) => {
+      const path = toPath(item.routines, depth);
       const runId = runIds.get(path) ?? ids.createId();
       runIds.set(path, runId);
       return { ...routine, runId };
     }),
   }));
+}
+
+export function withPlanRunIds<Plan extends Pick<RoutineRunContext, 'steps' | 'places'>>(
+  plan: Plan,
+  ids: RunIdsInterface
+): Plan {
+  const steps = withInnerRunIds(plan.steps, ids);
+  const places = withInnerRunIds(plan.places, ids);
+  return { ...plan, steps, places };
 }
 
 export function toFollowedInnerRuns(

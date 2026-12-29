@@ -7,7 +7,7 @@ import { dragStepByTouch } from './touch';
 
 export async function useRoutineByTouch(page: Page): Promise<void> {
   const name = page.getByRole('textbox', { name: 'Name' });
-  const list = page.getByRole('list', { name: 'Tasks and routines in this routine' });
+  const list = page.getByRole('list', { name: 'In this routine' });
   const rows = list.getByRole('listitem');
   const wash = await addTask(page, { title: 'Wash up', status: 'ready' });
   await addRoutine(page, 'Tidy up', [wash]);
@@ -15,7 +15,7 @@ export async function useRoutineByTouch(page: Page): Promise<void> {
   await page.goto('/routines');
 
   await page.getByRole('link', { name: 'Morning routine' }).tap();
-  await page.getByRole('button', { name: 'Add a task or routine' }).tap();
+  await page.getByRole('button', { name: 'Add a task, routine, or view' }).tap();
   await page.getByRole('option', { name: 'Add Tidy up' }).tap();
   await expect(rows).toHaveText([/Wash up/, /Tidy up/]);
 

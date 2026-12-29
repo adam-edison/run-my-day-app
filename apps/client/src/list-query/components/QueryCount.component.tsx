@@ -6,7 +6,7 @@ import type { QueryCountProps } from '../list-query.domain';
 
 export function QueryCount({ count }: QueryCountProps) {
   const styles = useStyles();
-  return count === 0 ? null : <Text style={styles.count}>{count}</Text>;
+  return count === 0 || count === '' ? null : <Text style={styles.count}>{count}</Text>;
 }
 
 const useStyles = themedStyles(colors => ({

@@ -100,7 +100,6 @@ describe('task saves on the device', () => {
     const change = applyTaskSave(before, request, {
       history: [],
       now: '2026-12-16T11:00:00.000Z',
-      routines: [],
     });
 
     expect(change).toEqual({
@@ -158,7 +157,6 @@ describe('task saves on the device', () => {
     const change = applyTaskSave(before, request, {
       history: [],
       now: '2026-12-16T11:00:00.000Z',
-      routines: [],
     });
 
     expect(change).toEqual({ type: 'rejected', rejection: 'invalidTitle' });
@@ -205,7 +203,6 @@ describe('task saves on the device', () => {
     const change = applyTaskSave(before, request, {
       history: [],
       now: '2026-12-16T11:00:00.000Z',
-      routines: [],
     });
 
     expect(change).toEqual({ type: 'rejected', rejection: 'taskLocked' });

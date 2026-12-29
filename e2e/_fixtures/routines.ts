@@ -12,7 +12,7 @@ export async function openAddPicker(
   page: Page,
   input: 'mouse' | 'keyboard' = 'mouse'
 ): Promise<void> {
-  const opener = page.getByRole('button', { name: 'Add a task or routine' });
+  const opener = page.getByRole('button', { name: 'Add a task, routine, or view' });
   await (input === 'mouse' ? opener.click() : opener.press('Enter'));
-  await expect(page.getByRole('combobox', { name: 'Task or routine' })).toBeFocused();
+  await expect(page.getByRole('combobox', { name: 'Task, routine, or view' })).toBeFocused();
 }

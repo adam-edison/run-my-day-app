@@ -1,14 +1,9 @@
 import type { RunLoop } from '../task/task-request.domain';
-import type {
-  RoutineRunClock,
-  RoutineRunContext,
-  RunStep,
-  StepSave,
-  StepEnd,
-} from './routine-run.domain';
+import type { RoutineRunClock, RoutineRunContext, RunStep, StepSave } from './routine-run.domain';
 import { toRunLoop } from './run-loop.helpers';
 import { toPauseEndsAt } from './run-pause.helpers';
-import type { RunEndRecord, RunFields, RunStartRecord } from './run-record.domain';
+import { listLeftStepIds } from './run-places.helpers';
+import type { RunEndRecord, RunFields, RunStartRecord, StepEnd } from './run-record.domain';
 import { toCurrentEndsAt, toRealSeconds } from './run-time.helpers';
 
 export function readNow(clock: RoutineRunClock): number {
@@ -125,9 +120,10 @@ function toRunFields({ runId, source, name }: RoutineRunContext): RunFields {
 
 function toCurrentLoop(
   step: RunStep,
-  { source, steps, currentIndex, skippedIndexes }: RoutineRunContext
+  { source, places, steps, currentIndex, skippedIndexes }: RoutineRunContext
 ): RunLoop {
   const { entryKey, returned } = step;
+  const played = steps.slice(0, currentIndex + 1);
   const unfinished = steps.filter(
     (other, index) =>
       other.entryKey === entryKey && (index > currentIndex || skippedIndexes.includes(index))
@@ -135,6 +131,7 @@ function toCurrentLoop(
   const unfinishedIds = [
     ...unfinished.map(other => other.stepId),
     ...(returned?.skippedStepIds ?? []),
+    ...listLeftStepIds({ places }, entryKey, played),
   ];
   return toRunLoop(step, returned?.origin.source ?? source, unfinishedIds);
 }

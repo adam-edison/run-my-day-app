@@ -5,6 +5,7 @@ import {
   type CreateRoutineResult,
   type Routine,
   type RoutineIdRequest,
+  type RoutineView,
   toRoutine,
   toRoutineUpdate,
   type UpdateRoutineRequest,
@@ -15,6 +16,7 @@ import type {
   RoutineEditorApiInterface,
   SaveRoutineResult,
 } from '@run-my-day/core/routine-editor';
+import type { RunView, RunViewApiInterface, ViewTasks } from '@run-my-day/core/routine-run';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
@@ -23,16 +25,24 @@ import { TaskApiFake } from '../task/task-api.fake';
 
 const notFound = { type: 'rejected', rejection: 'notFound' } as const;
 
-export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInterface {
+export class RoutineApiFake
+  implements RoutineApiInterface, RoutineEditorApiInterface, RunViewApiInterface
+{
   readonly savedRequests: UpdateRoutineRequest[] = [];
   readonly archiveRequests: { id: string; isArchived: boolean }[] = [];
   private routines: Routine[];
   private readonly taskApi: TaskApiInterface;
+  private readonly views: RoutineView[];
   private nextId = 1;
 
-  constructor(routines: Routine[] = [], taskApi: TaskApiInterface = new TaskApiFake()) {
+  constructor(
+    routines: Routine[] = [],
+    taskApi: TaskApiInterface = new TaskApiFake(),
+    views: RoutineView[] = []
+  ) {
     this.routines = routines;
     this.taskApi = taskApi;
+    this.views = views;
   }
 
   get savedRoutines(): Routine[] {
@@ -41,6 +51,17 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
 
   async listRoutines(): Promise<Routine[]> {
     return this.savedRoutines;
+  }
+
+  async listRoutineViews(): Promise<RoutineView[]> {
+    return structuredClone(this.views);
+  }
+
+  async listViewTasks(views: RunView[]): Promise<ViewTasks[]> {
+    return views.map(view => {
+      const saved = this.views.find(candidate => candidate.id === view.id);
+      return { ...view, tasks: saved?.tasks ?? [] };
+    });
   }
 
   async createRoutine({ name }: CreateRoutineRequest): Promise<CreateRoutineResult> {
@@ -74,7 +95,7 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
     }
 
     const tasks = await this.taskApi.listTasks(signal);
-    const saved = toSavedEntries(tasks, this.routines);
+    const saved = toSavedEntries(tasks, this.routines, this.views);
     const result = toRoutineUpdate(request, saved);
 
     if (result.type === 'refused') {

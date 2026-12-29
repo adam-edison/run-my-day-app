@@ -38,6 +38,7 @@ export function openRunsByHand(task: Task, runStore: RoutineRunApis['runStore'] 
         const routine = toRoutine(id, [toTask('Shower', 10 * 60)]);
         return Promise.resolve({ type: 'loaded', routine: { ...routine, id } });
       },
+      listViewTasks: () => Promise.resolve([]),
     },
     taskApi: { getTask, markStepDone },
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue(newYorkHistory) },

@@ -1,4 +1,5 @@
 import { applyEntryListChanges, isSameValue } from '../change/item-changes.helpers';
+import type { TaskView } from '../task-view/task-view.domain';
 import { findRoutineUpdateRefusals } from './routine-entries.helpers';
 import type {
   RoutineEntryRequest,
@@ -10,9 +11,9 @@ import type {
   UpdateRoutineRequest,
 } from './routine.domain';
 
-export function toRoutineUpdate(
+export function toRoutineUpdate<View extends TaskView>(
   request: UpdateRoutineRequest,
-  saved: SavedEntries
+  saved: SavedEntries<View>
 ): RoutineUpdateResult {
   const before = saved.routinesById.get(request.id);
 
@@ -27,6 +28,10 @@ export function toRoutineUpdate(
 }
 
 export function toEntryContentRequest(entry: RoutineEntryRequest): RoutineEntryRequest {
+  if ('taskViewId' in entry) {
+    return { taskViewId: entry.taskViewId };
+  }
+
   return 'taskId' in entry ? { taskId: entry.taskId } : { routineId: entry.routineId };
 }
 

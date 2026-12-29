@@ -13,11 +13,7 @@ import type {
   DeviceStores,
   DeviceTaskListInput,
 } from '../device-data.domain';
-import {
-  readRoutineTaskIds,
-  readTasksById,
-  toCurrentDeviceTask,
-} from '../device-store-rows.helpers';
+import { readTasksById, toCurrentDeviceTask } from '../device-store-rows.helpers';
 import {
   readJoinRequest,
   readPlacedTaskRange,
@@ -26,6 +22,7 @@ import {
   readTaskTitles,
 } from '../device-task-list.helpers';
 import { refreshTaskValues, toTaskValuesMoment } from '../device-task-values.helpers';
+import { createRoutineTaskRead } from '../device-view-tasks.helpers';
 
 export class DeviceTaskListClient implements TaskListApiInterface {
   private readonly deviceLoader: DeviceLoaderInterface;
@@ -79,7 +76,8 @@ export class DeviceTaskListClient implements TaskListApiInterface {
     const versions = store.readHistory();
     const moment = toTaskValuesMoment(versions, this.momentSource);
     refreshTaskValues(database, moment);
-    const routineTaskIds = readRoutineTaskIds(database);
-    return { database, moment: { ...moment, routineTaskIds, labels: store.readLabels() } };
+    const labels = store.readLabels();
+    const readRoutineTaskIds = createRoutineTaskRead(database, { today: moment.today, labels });
+    return { database, moment: { ...moment, labels, readRoutineTaskIds } };
   }
 }

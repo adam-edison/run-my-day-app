@@ -2,10 +2,11 @@ import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskListQuery } from '@run-my-day/core/task-screen';
-import type { TaskViewCondition, TaskViewQuery } from '@run-my-day/core/task-view';
+import type { TaskView, TaskViewCondition, TaskViewQuery } from '@run-my-day/core/task-view';
 
 import { DeviceRoutineClient } from '../../../src/device-data/api/device-routine.client';
 import { DeviceStoreClient } from '../../../src/device-data/api/device-store.client';
+import { DeviceTaskViewClient } from '../../../src/device-data/api/device-task-view.client';
 import { DeviceTaskListClient } from '../../../src/device-data/api/device-task-list.client';
 import type { DeviceDatabase } from '../../../src/device-data/device-data.domain';
 import { DeviceTimeZoneFake } from '../../_fakes/day-and-time/device-time-zone.fake';
@@ -44,11 +45,13 @@ export function toOneConditionView(condition: Omit<TaskViewCondition, 'type'>): 
 export async function openDeviceTaskList({
   tasks = [],
   routines = [],
+  taskViews = [],
   now = '2026-12-18T15:00:00.000Z',
   onStatement,
 }: {
   tasks?: Task[];
   routines?: Routine[];
+  taskViews?: TaskView[];
   now?: string;
   onStatement?: StatementListener;
 }) {
@@ -58,7 +61,7 @@ export async function openDeviceTaskList({
   device.store.replaceWithServerCopy({
     tasks,
     routines,
-    taskViews: [],
+    taskViews,
     playlists: [],
     labels: [],
     history,
@@ -98,5 +101,12 @@ function createDeviceTaskList(database: DeviceDatabase, now: string) {
   const deviceLoader = createOpenDeviceLoader(deviceData, () => undefined);
   const taskList = new DeviceTaskListClient({ deviceLoader, ...momentSource });
   const routineApi = new DeviceRoutineClient({ deviceLoader, ids: new IdClientFake(), clock });
-  return { taskList, routineApi, store: new DeviceStoreClient(database, momentSource), clock };
+  const taskViewApi = new DeviceTaskViewClient({ deviceLoader, ids: new IdClientFake(), clock });
+  return {
+    taskList,
+    routineApi,
+    taskViewApi,
+    store: new DeviceStoreClient(database, momentSource),
+    clock,
+  };
 }

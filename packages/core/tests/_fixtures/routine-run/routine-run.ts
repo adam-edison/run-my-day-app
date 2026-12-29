@@ -188,7 +188,7 @@ export function openRunActor(apis: RoutineRunApis) {
 
 function toApis({ getRoutine, markStepDone, runLogApi = toRunLogApi() }: RunFakes): RoutineRunApis {
   return {
-    routineApi: { getRoutine },
+    routineApi: { getRoutine, listViewTasks: vi.fn().mockResolvedValue([]) },
     taskApi: { getTask: vi.fn(), markStepDone },
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
     runLogApi,

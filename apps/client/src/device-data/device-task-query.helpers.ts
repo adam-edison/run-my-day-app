@@ -15,10 +15,21 @@ import {
   type TaskViewProperty,
   type TaskViewSort,
 } from '@run-my-day/core/task-view';
-import { and, asc, desc, notInArray, or, type SQL, sql, type SQLWrapper } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  inArray,
+  notInArray,
+  or,
+  type SQL,
+  sql,
+  type SQLWrapper,
+} from 'drizzle-orm';
 
-import type { ConditionTest, SqlOperand, TaskQueryMoment } from './device-data.domain';
+import type { ConditionTest, SqlOperand } from './device-data.domain';
 import { deviceTask, deviceTaskValues } from './device-data.schema';
+import type { TaskQueryMoment } from './device-task-list.domain';
 
 const everyTask = sql`1`;
 
@@ -62,6 +73,8 @@ export function toViewCondition(filter: TaskViewGroup, moment: TaskQueryMoment):
   const isMatch = toGroupCondition(nestedFilter, moment);
   return sql`(${isShown} and ${isMatch})`;
 }
+
+export const isLocked = inArray(deviceTaskValues.status, ['done', 'canceled', 'archived']);
 
 export const isUnarchived = notInArray(deviceTaskValues.status, ['archived']);
 
@@ -154,8 +167,13 @@ function toLabelTest(value: SQLWrapper, operand: SqlOperand): SQL {
   )`;
 }
 
-function toFilterValue(property: TaskViewProperty, { routineTaskIds }: TaskQueryMoment) {
-  return property === 'routine' ? toIdListCondition(routineTaskIds) : deviceTaskValues[property];
+function toFilterValue(property: TaskViewProperty, moment: TaskQueryMoment) {
+  return property === 'routine' ? toRoutineCondition(moment) : deviceTaskValues[property];
+}
+
+function toRoutineCondition({ readRoutineTaskIds }: TaskQueryMoment): SQL {
+  const routineTaskIds = readRoutineTaskIds();
+  return toIdListCondition(routineTaskIds);
 }
 
 function toFieldOrder({ property, direction }: TaskViewSort, moment: TaskQueryMoment): SQL[] {
@@ -169,9 +187,7 @@ function toFieldOrder({ property, direction }: TaskViewSort, moment: TaskQueryMo
 
 function toSortValue(
   property: Exclude<TaskViewSort['property'], typeof manualSortProperty>,
-  { routineTaskIds }: TaskQueryMoment
+  moment: TaskQueryMoment
 ) {
-  return property === 'routine'
-    ? toIdListCondition(routineTaskIds)
-    : deviceTaskValues[`${property}Order`];
+  return property === 'routine' ? toRoutineCondition(moment) : deviceTaskValues[`${property}Order`];
 }

@@ -54,6 +54,7 @@ describe('the choices of the add window', () => {
         createdAt: '2026-12-01T15:00:00.000Z',
         name: 'Due soon',
         manualOrder: [],
+        limit: null,
         filter: {
           type: 'group',
           match: 'all',

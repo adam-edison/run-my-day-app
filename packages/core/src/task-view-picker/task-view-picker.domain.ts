@@ -12,6 +12,7 @@ import type {
   RenameTaskViewRequest,
   TaskMove,
   TaskView,
+  TaskViewLimit,
   TaskViewQuery,
   UpdateTaskViewRequest,
 } from '../task-view/task-view.domain';
@@ -88,6 +89,7 @@ export type TaskViewPickerEvent =
   | { type: 'viewsFound'; find: string }
   | { type: 'filterEdited'; edit: TaskViewFilterEdit }
   | { type: 'sortsEdited'; edit: TaskViewSortEdit }
+  | { type: 'limitEdited'; limit: TaskViewLimit | null }
   | { type: 'draftChanged' }
   | { type: 'manualChosen'; shownTasks: PlacedTask[] }
   | { type: 'lastOrderUsed' }
@@ -171,7 +173,7 @@ export interface PickedTasksInput<PickedTask extends Task> {
 
 export interface ShownTaskViewQuery {
   isQueried: boolean;
-  query: OrderedTaskViewQuery;
+  query: OrderedTaskViewQuery & { id: string | null };
 }
 
 export interface TaskViewChoice {

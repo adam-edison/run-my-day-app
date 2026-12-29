@@ -1,4 +1,4 @@
-import type { Routine, SavedRoutine } from '@run-my-day/core/routine';
+import type { SavedRoutine, SavedRoutineEntry, SentRoutine } from '@run-my-day/core/routine';
 import type { DeviceCopy } from '@run-my-day/core/sync';
 
 import type { DeviceTransaction, ServerCopy } from './device-data.domain';
@@ -40,11 +40,16 @@ export function writeDeviceCopy(transaction: DeviceTransaction, copy: DeviceCopy
   writeLabels(transaction, copy.labels);
 }
 
-function toSavedRoutine({ entries, ...routine }: Routine): SavedRoutine {
-  const savedEntries = entries.map(entry =>
-    'task' in entry
-      ? { id: entry.id, taskId: entry.task.id }
-      : { id: entry.id, routineId: entry.routine.id }
-  );
-  return { ...routine, entries: savedEntries };
+function toSavedRoutine({ entries, ...routine }: SentRoutine): SavedRoutine {
+  return { ...routine, entries: entries.map(toSavedEntry) };
+}
+
+function toSavedEntry(entry: SentRoutine['entries'][number]): SavedRoutineEntry {
+  if ('task' in entry) {
+    return { id: entry.id, taskId: entry.task.id };
+  }
+
+  return 'view' in entry
+    ? { id: entry.id, taskViewId: entry.view.id }
+    : { id: entry.id, routineId: entry.routine.id };
 }

@@ -1,5 +1,5 @@
 import { taskStatusLabels } from '@run-my-day/core/task';
-import type { TaskViewProperty, TaskViewSort } from '@run-my-day/core/task-view';
+import type { TaskViewLimit, TaskViewProperty, TaskViewSort } from '@run-my-day/core/task-view';
 import type { TaskViewSaveStatus } from '@run-my-day/core/task-view-picker';
 
 import { toSortCountText } from '../list-query/list-query.messages';
@@ -73,6 +73,41 @@ export const RENAME_FAILED_MESSAGE = 'Your view could not be renamed. Try again.
 export const DELETE_FAILED_MESSAGE = 'Your view could not be deleted. Try again.';
 
 export const VIEW_DELETED_ELSEWHERE_MESSAGE = 'This view was deleted on another device.';
+
+export const LIMIT_PROBLEM_MESSAGE = 'Use a number from 1 to 9999.';
+
+export const LIMIT_UNIT_CHOICES: readonly {
+  value: TaskViewLimit['unit'] | 'none';
+  label: string;
+}[] = [
+  { value: 'none', label: 'No limit' },
+  { value: 'tasks', label: 'Tasks' },
+  { value: 'steps', label: 'Steps' },
+  { value: 'minutes', label: 'Minutes' },
+];
+
+const LIMIT_UNIT_TEXTS: Record<TaskViewLimit['unit'], [one: string, several: string]> = {
+  tasks: ['task', 'tasks'],
+  steps: ['step', 'steps'],
+  minutes: ['min', 'min'],
+};
+
+export function toLimitUnitText({ unit, count }: TaskViewLimit): string {
+  const [one, several] = LIMIT_UNIT_TEXTS[unit];
+  return count === 1 ? one : several;
+}
+
+export function toViewDeleteDetail(routineNames: string[]): string | undefined {
+  if (routineNames.length === 0) {
+    return undefined;
+  }
+
+  const list = new Intl.ListFormat('en', { type: 'conjunction' });
+  const quotedNames = routineNames.map(name => `"${name}"`);
+  const names = list.format(quotedNames);
+  const routines = routineNames.length === 1 ? 'the routine' : 'the routines';
+  return `This also removes the view from ${routines} ${names}.`;
+}
 
 export function toSortText(sortCount: number, isManual: boolean): string {
   return isManual ? SORT_PROPERTY_LABELS.manual : toSortCountText(sortCount);

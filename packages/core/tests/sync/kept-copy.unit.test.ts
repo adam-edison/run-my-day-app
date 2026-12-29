@@ -91,6 +91,7 @@ describe('server copy with refused items kept', () => {
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [{ property: 'manual' as const, direction: 'ascending' as const }],
       manualOrder: [payRentId, buyMilkId],
+      limit: null,
     };
     const reading = { ...errands, id: '6a2b3c4d-0000-4000-8000-000000000002', name: 'Reading' };
     const deviceErrands = { ...errands, manualOrder: [buyMilkId, payRentId] };

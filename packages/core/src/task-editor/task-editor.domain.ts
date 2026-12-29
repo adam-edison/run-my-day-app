@@ -52,7 +52,6 @@ interface TaskEditorFieldErrors {
 
 interface TaskEditorContents extends TaskEditorFieldErrors {
   rejection: TaskEditorRejection | null;
-  tooLongRoutineNames: string[];
   unconfirmedChange: UnconfirmedTaskChange | null;
   completedDue: Due | null;
 }
@@ -150,7 +149,7 @@ export type TaskEditorEvent =
   | { type: 'loadFailed' }
   | { type: 'saved'; savedTask: SavedTask }
   | { type: 'itemRefreshed'; task: Task }
-  | { type: 'saveRefused'; rejection: TaskEditorRejection; tooLongRoutineNames: string[] }
+  | { type: 'saveRefused'; rejection: TaskEditorRejection }
   | { type: 'saveUnconfirmed' }
   | { type: 'stepDoneConfirmed'; stepId: string; timeSpentSeconds: number | null }
   | { type: 'stepMarkedDone'; task: Task }

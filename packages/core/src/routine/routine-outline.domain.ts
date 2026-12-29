@@ -1,6 +1,7 @@
 import type { StepGroup } from '../task/task.domain';
+import type { RoutineView } from './routine.domain';
 
-export type OutlineKind = 'routine' | 'task' | 'group' | 'step';
+export type OutlineKind = 'routine' | 'view' | 'task' | 'group' | 'step';
 
 export interface OutlinePlace {
   kind: 'routine' | 'task';
@@ -29,7 +30,9 @@ export interface OutlineTaskPlace {
 }
 
 export type OutlineEntry =
-  { id: string; task: OutlineTask } | { id: string; routine: OutlineRoutine };
+  | { id: string; task: OutlineTask }
+  | { id: string; routine: OutlineRoutine }
+  | { id: string; view: Pick<RoutineView, 'id' | 'name' | 'tasks' | 'limit'> };
 
 export interface OutlineRoutine {
   id: string;

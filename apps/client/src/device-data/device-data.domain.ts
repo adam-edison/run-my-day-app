@@ -6,9 +6,12 @@ import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-scree
 import type { Label, LabelledTask, LabelsAfterChange } from '@run-my-day/core/label';
 import type { ListNumberRange } from '@run-my-day/core/list-query';
 import type { Playlist } from '@run-my-day/core/playlist';
-import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
-import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
-import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
+import type {
+  MatchingView,
+  RoutineRunStart,
+  SavedEntries,
+  SavedRoutine,
+} from '@run-my-day/core/routine';
 import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/core/sync';
 import type {
   NextDateRequest,
@@ -28,6 +31,7 @@ import type { DeviceTimeZoneInterface } from '../day-and-time/day-and-time.domai
 import type { IdClientInterface } from '../id/id.domain';
 import type { LabelServerInterface } from '../label/label.domain';
 import type { PlaylistServerInterface } from '../playlist/playlist.domain';
+import type { RoutineServerInterface } from '../routine/routine.domain';
 import type { RunLogServerInterface } from '../routine-run/run-log.domain';
 import type { TaskViewServerInterface } from '../task-view/task-view.domain';
 
@@ -59,12 +63,6 @@ export type SqlOperand = string | number | string[] | ListNumberRange;
 
 export type ConditionTest = (value: SQLWrapper, operand: SqlOperand) => SQL;
 
-export interface TaskQueryMoment {
-  today: string;
-  routineTaskIds: string[];
-  labels: Label[];
-}
-
 export interface ServerCopy extends DeviceCopy {
   loadedAt: string;
 }
@@ -84,6 +82,7 @@ export interface DeviceStoreInterface {
   readTask(id: string): Task | null;
   readSavedEntries(): SavedEntries;
   readTaskViews(): TaskView[];
+  readViewTasks<View extends MatchingView>(views: View[]): (View & { tasks: Task[] })[];
   readPlaylists(): Playlist[];
   readLabels(): Label[];
   readLabelledTasks(): LabelledTask[];
@@ -160,7 +159,7 @@ export interface DeviceCopyApiInterface {
 export interface DeviceServerApis {
   deviceCopyApi: DeviceCopyApiInterface;
   taskApi: TaskServerInterface;
-  routineApi: RoutineApiInterface & RoutineEditorApiInterface;
+  routineApi: RoutineServerInterface;
   taskViewApi: TaskViewServerInterface;
   playlistApi: PlaylistServerInterface;
   labelApi: LabelServerInterface;

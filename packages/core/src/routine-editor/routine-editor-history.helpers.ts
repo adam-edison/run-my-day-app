@@ -80,7 +80,7 @@ export function toRedoStep({ context }: RoutineEditorPieceInput): RoutineHistory
 export function toCreatedTaskSavedContents({ context, event }: RoutineEditorPieceInput) {
   assertEvent(event, 'createdTaskChangeSaved');
   const tasks = context.tasks.map(task => (task.id === event.task.id ? event.task : task));
-  const entries = refreshEntryDrafts(context.draft.entries, tasks, context.routines);
+  const entries = refreshEntryDrafts(context.draft.entries, { ...context, tasks });
   return { tasks, draft: { ...context.draft, entries }, createdTaskProblem: null };
 }
 
@@ -102,7 +102,7 @@ function toHistoryStep({
   changes,
 }: RoutineHistoryStepInput): RoutineHistoryStep {
   const changed = applyListDraftChange(context.draft, change);
-  const entries = refreshEntryDrafts(changed.entries, context.tasks, context.routines);
+  const entries = refreshEntryDrafts(changed.entries, context);
   const draft = { ...changed, entries };
   const keys = entries.map(({ key }) => key);
   const selectedKeys = context.selectedKeys.filter(key => keys.includes(key));

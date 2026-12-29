@@ -14,6 +14,8 @@ import { type Task, taskTitleSchema } from '../task/task.domain';
 import type { CreateTaskInput } from '../task/task-create.domain';
 import { addEntryDraft, refreshEntryDrafts } from './entry-draft.helpers';
 import type {
+  ChosenEntryEvent,
+  EntryContent,
   EntryDraft,
   RoutineEditorContext,
   RoutineEditorEffects,
@@ -49,10 +51,9 @@ export function toAddedEntryChange(
   effects: RoutineEditorEffects,
   { context, event }: RoutineEditorPieceInput
 ): RoutineEditorEvent {
-  assertEvent(event, ['taskChosen', 'taskCreated', 'routineChosen']);
+  assertEvent(event, ['taskChosen', 'taskCreated', 'routineChosen', 'viewChosen']);
   const key = effects.createKey();
-  const content =
-    event.type === 'routineChosen' ? { routine: event.routine } : { task: event.task };
+  const content = toChosenContent(event);
   const entries = addEntryDraft(context.draft.entries, content, key);
   const createdTask = event.type === 'taskCreated' ? event.task : null;
   return toEntriesEvent(context, entries, createdTask);
@@ -73,9 +74,9 @@ export function toSettledUnconfirmedTask({ context, event }: RoutineEditorPieceI
 
 export function toRefreshedContents({ context, event }: RoutineEditorPieceInput) {
   assertEvent(event, 'tasksRefreshed');
-  const { tasks, routines, dayAndTimeHistory } = event;
-  const entries = refreshEntryDrafts(context.draft.entries, tasks, routines);
-  return { draft: { ...context.draft, entries }, tasks, routines, dayAndTimeHistory };
+  const { tasks, routines, views, dayAndTimeHistory } = event;
+  const entries = refreshEntryDrafts(context.draft.entries, event);
+  return { draft: { ...context.draft, entries }, tasks, routines, views, dayAndTimeHistory };
 }
 
 export function toResaveAfterMissingTask({
@@ -83,7 +84,7 @@ export function toResaveAfterMissingTask({
   event,
 }: RoutineEditorPieceInput): RoutineEditorEvent[] {
   assertEvent(event, 'tasksRefreshed');
-  const entries = refreshEntryDrafts(context.draft.entries, event.tasks, event.routines);
+  const entries = refreshEntryDrafts(context.draft.entries, event);
   const hasDroppedEntry = entries.length < context.draft.entries.length;
   return context.rejection === 'entryMissing' && hasDroppedEntry
     ? [
@@ -144,6 +145,14 @@ export function toToggledSelection({ context, event }: RoutineEditorPieceInput) 
 export function toAllSelected({ context }: RoutineEditorPieceInput) {
   const selectedKeys = context.draft.entries.map(entry => entry.key);
   return { selectedKeys };
+}
+
+function toChosenContent(event: ChosenEntryEvent): EntryContent {
+  if (event.type === 'viewChosen') {
+    return { view: event.view };
+  }
+
+  return event.type === 'routineChosen' ? { routine: event.routine } : { task: event.task };
 }
 
 function toEntriesEvent(

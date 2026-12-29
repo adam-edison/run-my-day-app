@@ -28,12 +28,7 @@ import type {
 } from '../task/task-request.domain';
 import { parseWholeTaskRequest } from '../task/whole-task-request.helpers';
 import { findTaskLengthRefusals } from './task-length.helpers';
-import type {
-  DeviceMoment,
-  DeviceTaskChange,
-  DeviceTaskSave,
-  NewDeviceTask,
-} from './device-changes.domain';
+import type { DeviceMoment, DeviceTaskChange, NewDeviceTask } from './device-changes.domain';
 
 export function toNewDeviceTask({ request, createdAt }: NewDeviceTask): Task {
   const { operationId, stepId, title, status, priority, categoryId, tagIds, due, repeat } = request;
@@ -56,7 +51,7 @@ export function applyTaskSave(
   before: Task,
   request: UpdateTaskRequest,
   moment: DeviceMoment
-): DeviceTaskSave {
+): DeviceTaskChange {
   const parsed = parseWholeTaskRequest(before, request);
 
   if (!parsed.success) {
@@ -73,7 +68,7 @@ export function applyTaskSave(
     return { type: 'rejected', rejection: result.refusal };
   }
 
-  const [lengthRefusal] = findTaskLengthRefusals(before, result.edit, moment.routines);
+  const [lengthRefusal] = findTaskLengthRefusals(before, result.edit);
 
   if (lengthRefusal !== undefined) {
     return lengthRefusal;

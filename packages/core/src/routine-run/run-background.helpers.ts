@@ -9,6 +9,7 @@ import type {
   RoutineRunPieceInput,
 } from './routine-run.domain';
 import { readNow } from './routine-run-steps.helpers';
+import { withViewsPlanned } from './run-joining.helpers';
 
 export const backgroundStepLeft = {
   guard: 'isAtBackgroundStep',
@@ -36,7 +37,10 @@ export function createBackgroundContents(clock: RoutineRunClock) {
       type: 'tasksLeft',
       tasks: toLeavingTasks(context),
     }),
-    taskLeft: ({ context }: RoutineRunPieceInput) => toContentsWithoutTask(context),
+    taskLeft: ({ context }: RoutineRunPieceInput) => {
+      const contents = toContentsWithoutTask(context);
+      return withViewsPlanned(context, contents);
+    },
     tasksPlaced: ({ context, event }: RoutineRunPieceInput) => {
       assertEvent(event, 'tasksPlaced');
       const now = readNow(clock);

@@ -32,7 +32,7 @@ describe('a routine inside an included routine', () => {
 
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     expect(screen.queryByText(refusal)).not.toBeOnTheScreen();
-    expect(screen.getByText('No tasks or routines yet.')).toBeOnTheScreen();
+    expect(screen.getByText('Nothing in this routine yet.')).toBeOnTheScreen();
     expect(await routineApi.getRoutine({ id: 'cleaning' })).toMatchObject({
       routine: { entries: [] },
     });
@@ -58,7 +58,7 @@ describe('a routine inside an included routine', () => {
 
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     expect(screen.queryByText(refusal)).not.toBeOnTheScreen();
-    expect(screen.getByText('No tasks or routines yet.')).toBeOnTheScreen();
+    expect(screen.getByText('Nothing in this routine yet.')).toBeOnTheScreen();
     expect(await routineApi.getRoutine({ id: 'day' })).toMatchObject({ routine: { entries: [] } });
   });
 });
