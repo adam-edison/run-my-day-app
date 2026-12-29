@@ -50,6 +50,7 @@ export function useTaskMenu(page: TaskListPage | null, refreshTasks: () => void)
 
   return {
     open: (held: Task) => send({ type: 'opened', task: held }),
+    forgetChanges: () => send({ type: 'pageLeft' }),
     menuProps: {
       title: shownTask.title,
       isOpen: snapshot.matches({ menu: 'open' }),

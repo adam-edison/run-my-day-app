@@ -12,6 +12,7 @@ import { OrderQuestion } from '../../task-view/components/OrderQuestion.componen
 import { TaskViewDialogs } from '../../task-view/components/TaskViewDialogs.component';
 import { TaskViewLine } from '../../task-view/components/TaskViewLine.component';
 import { TaskViewQueryLine } from '../../task-view/components/TaskViewQueryLine.component';
+import { useOpenPlan } from '../../task-view/hooks/use-open-plan.hook';
 import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.hook';
 import { useTaskViews } from '../../task-view/hooks/use-task-views.hook';
 import { useTaskMenu } from '../hooks/use-task-menu.hook';
@@ -30,6 +31,7 @@ export function TasksScreen() {
   const picker = useTaskViewPicker(taskViews, { page: state.page, query: list.query });
   const menu = useTaskMenu(state.page, refreshTasks);
   useScreenToast(<ClosableToast {...menu.toastProps} />);
+  const openPlan = useOpenPlan(taskViews, menu.forgetChanges);
   const [openSheet, setOpenSheet] = useState<QuerySheet | null>(null);
   useShareViewValues(picker.newTaskValues);
   const { matchCount, conditionCount, sortListProps } = picker;
@@ -52,6 +54,7 @@ export function TasksScreen() {
         sortCount={sortListProps.sorts.length}
         areDoneAndCanceledShown={picker.isQueried ? null : areDoneAndCanceledShown}
         onShowDoneAndCanceled={showDoneAndCanceled}
+        onOpenPlan={openPlan}
         onOpenSheet={setOpenSheet}
       />
       <TaskViewQueryLine

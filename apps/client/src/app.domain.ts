@@ -23,6 +23,7 @@ import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskImageApiInterface } from '@run-my-day/core/task-image';
 import type { TaskMenuApiInterface } from '@run-my-day/core/task-menu';
 import type { TaskApiInterface, TaskListApiInterface } from '@run-my-day/core/task-screen';
+import type { OpenTaskApiInterface } from '@run-my-day/core/task-view-plan';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
 import type { ChangeStreamInterface, SyncApis } from '@run-my-day/core/sync';
 
@@ -52,7 +53,7 @@ import type { ThemeChoiceInterface } from './theme/theme.domain';
 
 export interface AppClients {
   taskApi: TaskApiInterface & TaskEditorApiInterface & TaskMenuApiInterface;
-  taskListApi: TaskListApiInterface;
+  taskListApi: TaskListApiInterface & OpenTaskApiInterface;
   copiedSteps: CopiedStepsInterface;
   taskViewApi: TaskViewApiInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;

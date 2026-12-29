@@ -17,18 +17,19 @@ export interface OpenTasks {
   routineTaskIds: string[];
   labels: Label[];
   dayAndTimeHistory: DayAndTimeVersion[];
+  today: string;
 }
 
 export interface OpenTaskApiInterface {
   readOpenTasks(signal: AbortSignal): Promise<OpenTasks>;
 }
 
-export interface PlanClock {
+interface PlanClock {
   deviceTimeZone: string;
   now: string;
 }
 
-export interface TaskViewPlanRead extends OpenTasks {
+interface TaskViewPlanRead extends OpenTasks {
   view: TaskView;
 }
 

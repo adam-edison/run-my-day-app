@@ -52,6 +52,7 @@ export function toPlanInput(
     routineTaskIds: [],
     labels: [],
     dayAndTimeHistory: [],
+    today: '2026-12-23',
     deviceTimeZone: 'America/New_York',
     now: '2026-12-23T15:00:00.000Z',
     ...fields,

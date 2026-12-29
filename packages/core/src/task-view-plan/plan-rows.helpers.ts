@@ -11,11 +11,6 @@ export function toTotalSeconds(tasks: Task[]): number {
   return estimates.reduce((total, seconds) => total + seconds, 0);
 }
 
-export function toTotalText(tasks: Task[]): string {
-  const seconds = toTotalSeconds(tasks);
-  return formatEstimate(seconds);
-}
-
 export function toSectionTitle(title: string, tasks: Task[]): string {
   return tasks.length === 0 ? title : `${title} · ${toTotalText(tasks)}`;
 }
@@ -35,6 +30,11 @@ export function toMonthRow(task: Task, count: number, moment: PlanMoment): PlanR
   const day = toDueDay(due, moment);
   const detail = toShortDayTitle(day);
   return toRow(task, detail, moment);
+}
+
+function toTotalText(tasks: Task[]): string {
+  const seconds = toTotalSeconds(tasks);
+  return formatEstimate(seconds);
 }
 
 function toRow({ id, title, due }: Task, detail: string, moment: PlanMoment): PlanRow {
