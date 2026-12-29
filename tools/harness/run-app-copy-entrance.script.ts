@@ -12,8 +12,8 @@ const LONGEST_COOKIE_SECONDS = 34_560_000;
 const FOUND = 302;
 const BAD_GATEWAY = 502;
 
-const { port, appPort, appCopyId, startPath } = JSON.parse(process.argv[1] ?? '') as EntranceInput;
-const openedCookie = `run-my-day-app-copy-${port}=${appCopyId}`;
+const { port, appPort, appVersion, startPath } = JSON.parse(process.argv[1] ?? '') as EntranceInput;
+const openedCookie = `run-my-day-app-copy-${port}=${appVersion}`;
 
 const entrance = createServer((request, response) => {
   if (request.url === startPath) {

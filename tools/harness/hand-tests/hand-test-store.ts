@@ -13,6 +13,7 @@ import {
   type Submission,
 } from './hand-test.domain';
 
+const SENTENCE_END = /\n|(?<=[.!?])\s+/;
 const TICKET_TABLES = [
   'hand_tests',
   'hand_test_revisions',
@@ -30,6 +31,10 @@ interface HandTestRow {
   submitted_revision: number | null;
   submission: string | null;
   app: string;
+}
+
+interface OlderHandTest extends Omit<HandTest, 'setup'> {
+  preconditions: string;
 }
 
 interface Revision {
@@ -72,7 +77,7 @@ export function readHandTest(
   return {
     ticketNumber,
     title: handTest.title,
-    preconditions: handTest.preconditions,
+    setup: handTest.setup,
     revision,
     revisedAt,
     needsApp: row.needs_app === 1,
@@ -117,9 +122,24 @@ export function readRevision(
   );
   const row = query.get(ticketNumber, revision) as
     { content: string; revised_at: string } | undefined;
-  return row === undefined
-    ? undefined
-    : { handTest: JSON.parse(row.content) as HandTest, revisedAt: row.revised_at };
+
+  if (row === undefined) {
+    return undefined;
+  }
+
+  const saved = JSON.parse(row.content) as HandTest | OlderHandTest;
+  return { handTest: toHandTest(saved), revisedAt: row.revised_at };
+}
+
+function toHandTest(saved: HandTest | OlderHandTest): HandTest {
+  if ('setup' in saved) {
+    return saved;
+  }
+
+  const { title, preconditions, cases } = saved;
+  const sentences = preconditions.split(SENTENCE_END).map(text => text.replace(/^- /, '').trim());
+  const setup = sentences.filter(text => text !== '').map(text => ({ text }));
+  return { title, setup, cases };
 }
 
 function listCases(database: DatabaseSync, row: HandTestRow, handTest: HandTest): ListedCase[] {
