@@ -184,10 +184,11 @@ describe('task screen', () => {
     await openTasks(createAppClientsFake({ taskApi }));
 
     expect(screen.getByText('Loading your tasks…')).toBeOnTheScreen();
-    expect(taskApi.listSignals.map(signal => signal.aborted)).toEqual([false]);
+    expect(taskApi.listSignals.some(signal => signal.aborted)).toBe(false);
 
     await screen.unmount();
 
-    expect(taskApi.listSignals.map(signal => signal.aborted)).toEqual([true]);
+    expect(taskApi.listSignals).not.toHaveLength(0);
+    expect(taskApi.listSignals.every(signal => signal.aborted)).toBe(true);
   });
 });

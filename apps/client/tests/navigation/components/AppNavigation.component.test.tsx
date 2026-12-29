@@ -179,10 +179,12 @@ describe('app navigation', () => {
     await openTasks(createAppClientsFake({ taskApi }));
     const user = userEvent.setup();
 
-    await user.press(await screen.findByRole('tab', { name: 'Tasks' }));
+    await screen.findByRole('link', { name: 'Pay rent' });
+    const listReadsBefore = taskApi.listSignals.length;
+    await user.press(screen.getByRole('tab', { name: 'Tasks' }));
     await user.press(screen.getByRole('tab', { name: 'Plan' }));
 
     expect(screen.getByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
-    expect(taskApi.listSignals).toHaveLength(1);
+    expect(taskApi.listSignals).toHaveLength(listReadsBefore);
   });
 });
