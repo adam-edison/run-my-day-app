@@ -141,8 +141,11 @@ describe('the files that a device plays for its playlist tracks', () => {
     const migrationCountBeforeTrackFiles = 12;
     const database = createDeviceDatabase();
     await migrateDeviceDatabase(database, migrationCountBeforeTrackFiles);
-    const older = await openDeviceMusic(database);
-    older.savePlaylists([toTestPlaylist('Kitchen', [toTestTrack('Open Road')])]);
+    const kitchen = toTestPlaylist('Kitchen', [toTestTrack('Open Road')]);
+    database.run(sql`
+      insert into playlist (id, position, playlist)
+      values (${kitchen.id}, 0, ${JSON.stringify(kitchen)})
+    `);
     database.run(
       sql`insert into music_folders (id, name, added_order) values ('music', 'Music', 1)`
     );
