@@ -12,17 +12,26 @@ export function RunElsewhereBar() {
     return null;
   }
 
-  const { routineName } = runElsewhere;
+  const { routineName, isPaused, pausedRoutineNames } = runElsewhere;
+  const place = isPaused ? 'paused on another device' : 'on another device';
 
   return (
-    <View role="group" aria-label={`${routineName} on another device`} style={styles.bar}>
+    <View role="group" aria-label={`${routineName} ${place}`} style={styles.bar}>
       <View style={styles.text}>
-        <Text numberOfLines={1} style={styles.name}>
-          {routineName}
-        </Text>
-        <Text numberOfLines={1} style={styles.device}>
-          on another device
-        </Text>
+        <View style={styles.run}>
+          <Text numberOfLines={1} style={styles.name}>
+            {routineName}
+          </Text>
+          <Text numberOfLines={1} style={styles.place}>
+            {place}
+          </Text>
+        </View>
+        {pausedRoutineNames.length > 0 && (
+          <Text numberOfLines={1} style={styles.pausedRuns}>
+            <Text style={styles.paused}>Paused </Text>
+            {pausedRoutineNames.join(', ')}
+          </Text>
+        )}
       </View>
       <Pressable role="button" style={styles.button} onPress={() => void runHere()}>
         <Text style={styles.runHere}>Run here</Text>
@@ -35,14 +44,21 @@ const useStyles = themedStyles(colors => ({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 44,
+    minHeight: 44,
     paddingLeft: 12,
     borderTopWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.now,
   },
-  text: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 7, minWidth: 0 },
-  device: {
+  text: { flex: 1, gap: 2, minWidth: 0, paddingVertical: 9 },
+  run: { flexDirection: 'row', alignItems: 'baseline', gap: 7 },
+  pausedRuns: {
+    color: colors.foreground,
+    fontFamily: fontFamily.medium,
+    fontSize: fontSize.label,
+  },
+  paused: { color: colors.mutedForeground, fontFamily: fontFamily.regular },
+  place: {
     flexShrink: 0,
     color: colors.mutedForeground,
     fontFamily: fontFamily.regular,

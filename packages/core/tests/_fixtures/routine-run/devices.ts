@@ -2,6 +2,7 @@ import { onTestFinished } from 'vitest';
 
 import type { RunListActor, RunStoreInterface } from '../../../src/routine-run/routine-run';
 import { toRunListState } from '../../../src/routine-run/routine-run';
+import type { RunElsewhere } from '../../../src/routine-run/run-list.domain';
 import type { SavedRun } from '../../../src/routine-run/saved-run.domain';
 import {
   type DeviceRuns,
@@ -75,8 +76,12 @@ class DeviceFake implements RunStoreInterface {
   }
 
   read() {
-    const { runElsewhere } = toRunListState(this.actor.getSnapshot());
-    return { ...readRunList(this.actor), elsewhere: runElsewhere?.routineName ?? null };
+    const { routineName = null } = this.readRunElsewhere() ?? {};
+    return { ...readRunList(this.actor), elsewhere: routineName };
+  }
+
+  readRunElsewhere(): RunElsewhere | null {
+    return toRunListState(this.actor.getSnapshot()).runElsewhere;
   }
 
   follow(): void {

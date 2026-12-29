@@ -39,12 +39,21 @@ export async function checkRunElsewhere(phone: Page, laptop: Page): Promise<void
     }
   );
 
-  await checkScreen(laptop, 'the bar of a short routine on another device', async () => {
-    await startRoutine(phone, 'Stretch');
-    await laptop.goto('/');
-    await expect(shortBar).toHaveText(/on another device\s*Run here$/);
-    await expect(runHere).toBeInViewport({ ratio: 1 });
-  });
+  await checkScreen(
+    laptop,
+    'the bar of a short routine above the longest paused routine',
+    async () => {
+      await startRoutine(phone, 'Stretch');
+      await laptop.goto('/');
+      await expect(shortBar).toBeVisible();
+      await expect(runHere).toBeInViewport({ ratio: 1 });
+      const pausedRuns = shortBar.getByText(`Paused ${longName}`);
+      await expect(pausedRuns).toBeInViewport({ ratio: 1 });
+      await expect.poll(() => isAbove(pausedRuns, bottomBar)).toBe(true);
+      const line = await pausedRuns.boundingBox();
+      expect(line?.height).toBeLessThan(24);
+    }
+  );
 
   await checkScreen(laptop, 'the run after it moved here', async () => {
     await runHere.press('Enter');

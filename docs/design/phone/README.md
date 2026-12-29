@@ -34,6 +34,8 @@ mockup are samples.
 - Home shows what runs now and what comes next. The whole day has its own page.
 - While a routine runs on another device, a bar above the bottom bar shows its name and "Run here"
   on every page. It shows no step and no time. Pressing "Run here" moves the run to this device.
+- A second line of that bar names each paused run, the newest first. When the run in the bar is
+  itself paused, the bar says "paused on another device".
 
 ### Look
 

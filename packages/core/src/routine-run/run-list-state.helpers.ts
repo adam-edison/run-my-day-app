@@ -1,7 +1,7 @@
 import type { RoutineRunState } from './routine-run.domain';
 import type { RunningDevice } from '../running-device/running-device.domain';
 import { toRunPhase, toRunState } from './routine-run-state.helpers';
-import type { ListedRun, RunListSnapshot, RunListState, WaitingRun } from './run-list.domain';
+import type { ListedRun, RunElsewhere, RunListSnapshot, RunListState } from './run-list.domain';
 import { toRunsInPauseOrder } from './saved-run.helpers';
 
 const noRunState: Omit<RoutineRunState, 'phase'> = {
@@ -65,9 +65,12 @@ export function isGoing({ snapshot }: ListedRun): boolean {
   return phase === 'running' || phase === 'paused';
 }
 
-function listRunElsewhere(elsewhere: RunningDevice | null): WaitingRun[] {
-  const runs = toRunsInPauseOrder(elsewhere?.runs ?? []);
-  return runs
-    .slice(-1)
-    .map(({ runId, routineId, routineName }) => ({ runId, routineId, routineName }));
+function listRunElsewhere(elsewhere: RunningDevice | null): RunElsewhere[] {
+  const newestFirst = toRunsInPauseOrder(elsewhere?.runs ?? []).reverse();
+  const pausedRoutineNames = newestFirst.slice(1).map(run => run.routineName);
+  return newestFirst.slice(0, 1).map(({ routineName, pausedAt }) => ({
+    routineName,
+    isPaused: pausedAt !== null,
+    pausedRoutineNames,
+  }));
 }

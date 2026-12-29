@@ -57,6 +57,33 @@ describe('a routine that runs on the laptop', () => {
     ]);
   });
 
+  it('names each routine that is paused on the laptop, the newest first', async () => {
+    const shower = toRunnableTask(1, 'Shower');
+    const server = new DeviceServerFake({
+      tasks: [shower],
+      routines: [toMorningRoutine([shower])],
+    });
+    const run = toMorningRun([shower], 600);
+    const laundry = {
+      ...run,
+      runId: '1a2b3c4d-0000-4000-8000-000000000001',
+      routineName: 'Laundry',
+      pausedAt: Date.now() - 300_000,
+    };
+    const errands = {
+      ...run,
+      runId: '1a2b3c4d-0000-4000-8000-000000000002',
+      routineName: 'Errands',
+      pausedAt: Date.now() - 60_000,
+    };
+    runOnLaptop(server, [laundry, errands, run]);
+    await openSignedInApp(await openDeviceDatabase(), server, '/routines');
+
+    const bar = await screen.findByLabelText('Morning routine on another device');
+
+    expect(within(bar).getByText('Paused Errands, Laundry')).toBeOnTheScreen();
+  });
+
   it('stays paused after "Run here" when it was paused on the laptop', async () => {
     const user = userEvent.setup();
     const shower = toRunnableTask(1, 'Shower');
@@ -68,7 +95,8 @@ describe('a routine that runs on the laptop', () => {
     runOnLaptop(server, [run]);
     await openSignedInApp(await openDeviceDatabase(), server, '/routines');
 
-    await user.press(await screen.findByRole('button', { name: 'Run here' }));
+    const bar = await screen.findByLabelText('Morning routine paused on another device');
+    await user.press(within(bar).getByRole('button', { name: 'Run here' }));
     await screen.findByLabelText('Current step');
     await passSeconds(30);
 

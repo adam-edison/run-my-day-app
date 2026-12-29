@@ -49,9 +49,15 @@ export interface WaitingRun {
   routineName: string;
 }
 
+export interface RunElsewhere {
+  routineName: string;
+  isPaused: boolean;
+  pausedRoutineNames: string[];
+}
+
 export interface RunListState {
   waitingRuns: WaitingRun[];
-  runElsewhere: WaitingRun | null;
+  runElsewhere: RunElsewhere | null;
   hasOtherRunningDevice: boolean;
   message: RunMessage | null;
 }
