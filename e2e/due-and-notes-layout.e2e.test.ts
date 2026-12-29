@@ -17,6 +17,7 @@ import {
   openHardestDueDialog,
   repeatCountDialog,
 } from './_fixtures/due';
+import { checkTimeZoneInDueDialog } from './_fixtures/due-time-zone';
 import {
   hasDateButtonsInOneRow,
   isShownInDialogMiddle,
@@ -53,6 +54,8 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
     const error = dialog.getByText('Choose an end date after the due date.');
     await expect.poll(() => isShownInDialogMiddle(error)).toBe(true);
   });
+
+  await checkTimeZoneInDueDialog(page);
 
   await checkScreen(page, 'the three choices for a missed due date', async () => {
     await dialog.getByRole('button', { name: 'If you miss one, Keep them all' }).click();

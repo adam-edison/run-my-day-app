@@ -18,7 +18,7 @@ export interface TaskSetup {
   title: string;
   steps?: StepSetup[];
   groups?: GroupSetup[];
-  due?: { date: string; time: string | null; isOptional: boolean } | null;
+  due?: { date: string; time: string | null; timeZone?: string; isOptional: boolean } | null;
   repeat?: unknown;
   status?: string;
   priority?: string;
