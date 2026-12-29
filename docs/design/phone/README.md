@@ -105,12 +105,16 @@ mockup are samples.
   no handles.
 - The three-dot menu of a view that you made has Plan, which opens the plan of that view (#961). The
   other views do not have it.
-  - The plan shows 7 days, starting today, and the arrows move it by 7 days. Each day is on the left,
-    with its tasks beside it, so that a week with a task or two each day fits on one screen.
-  - Today has the color of what runs now. A day without a task says so. Tasks without a due date are
-    below the days, beside "Any day".
-  - A task shows only its name. An overdue task is beside today, and shows its due date in red.
-    Pressing a task opens it.
+  - The plan shows whether the tasks of the view work together as a schedule. It has Week, Month, and
+    Year, and opens the one that fits how most of the tasks repeat.
+  - Month is a calendar of 5 weeks, and Year has 12 months. Each day or month shows its total time,
+    and one with more work is darker. Pressing it shows its tasks below.
+  - Week has each day on the left, with its total time, and its tasks beside it. Today has the color
+    of what runs now.
+  - In Year, the tasks of a month are listed once, with the date or the number of times. The tasks
+    with the fewest times come first.
+  - An overdue task is on today, and shows its due date in red. Tasks without a due date are at the
+    end, under "Any day". Pressing a task opens it.
 
 ## Parts that wait for a rule
 

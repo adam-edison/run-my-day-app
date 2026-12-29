@@ -150,7 +150,7 @@ textarea.input{border:1px solid var(--edge)!important}
 .len{height:34px;min-width:46px;text-align:right}
 .making-room{transition:transform .15s}.held{z-index:4;background:var(--now)!important;box-shadow:0 6px 16px -6px rgba(42,33,22,.45)}@media(prefers-reduced-motion:reduce){.making-room{transition:none}}.labelrow{position:relative;height:46px;padding:0 0 0 2px}.drawer .labelrow{font-size:15px;height:44px}.labelrow .guide{margin:0 5px 0 11px}.dragged{opacity:.5}.droptarget{box-shadow:inset 0 0 0 2px var(--honey)}
 .setrow{min-height:50px;padding:6px 15px;gap:10px;border-bottom:1px solid var(--line)}.setname{display:block;font-size:15px;line-height:20px;white-space:normal}.setnote{display:block;font-size:13.5px;line-height:18px;white-space:normal;margin-top:1px}.setinfo{margin:0;padding:13px 15px;font-size:14px;line-height:20px;white-space:normal}
-.planday{display:flex;border-bottom:1px solid var(--line)}.planwhen{width:76px;flex:none;padding:13px 0 0 15px;font-size:14px;line-height:18px;display:flex;gap:5px;align-items:baseline;align-self:flex-start}.planwhen b{font-weight:600}.plantask{min-height:44px;padding:0 15px 0 8px;gap:10px;font-size:15px}.planline{padding:7px 15px 7px 67px;font-size:14px;gap:10px;border-bottom:1px solid var(--line)}.notice{padding:9px 4px 9px 15px;gap:10px;border-bottom:1px solid var(--line);background:var(--now);font-size:14px;line-height:19px;white-space:normal}.notice .g{white-space:normal}
+.planday{display:flex;border-bottom:1px solid var(--line)}.planwhen{width:80px;flex:none;padding:13px 0 0 15px;font-size:14px;line-height:18px;display:flex;flex-direction:column;align-self:flex-start}.planwhen b{font-weight:600}.planwhen>.m{font-size:12px;line-height:15px;padding-bottom:8px}.plantask{min-height:44px;padding:0 15px 0 8px;gap:10px;font-size:15px}.plangrid{display:grid;border-bottom:1px solid var(--line)}.plangrid.days{grid-template-columns:repeat(7,1fr)}.plangrid.months{grid-template-columns:repeat(3,1fr)}.plangrid>span{text-align:center;font-size:12px;padding:6px 0 3px}.plancell{display:flex;flex-direction:column;align-items:center;gap:4px;height:50px;padding:5px 0 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;line-height:16px;white-space:nowrap}.plancell b{font-size:12.5px;font-weight:600;letter-spacing:-.2px}.plancell:disabled{opacity:.4}.plancell.on{box-shadow:inset 0 0 0 2px var(--ink)}.planline{padding:7px 15px 7px 67px;font-size:14px;gap:10px;border-bottom:1px solid var(--line)}.notice{padding:9px 4px 9px 15px;gap:10px;border-bottom:1px solid var(--line);background:var(--now);font-size:14px;line-height:19px;white-space:normal}.notice .g{white-space:normal}
 .statepage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:100%;padding:24px;text-align:center;font-size:15.5px;line-height:22px;white-space:normal}.spin.big{width:26px;height:26px}
 .sheet h3{padding:11px 15px 5px;margin:0;font-size:13.5px;color:var(--soft);font-weight:600}
 .jump{position:absolute;right:12px;bottom:178px;display:flex;flex-direction:column;gap:6px;z-index:3}.jump[hidden]{display:none}.jump button{width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--edge);border-radius:var(--corner)}.jump button:disabled{opacity:.35}
@@ -408,8 +408,8 @@ const tasks = [
 ].map((task, index) => ({ id: index + 1, status: 'Ready', p: 0, due: null, repeat: null, ends: { type: 'never' }, missed: 'all', tags: [], notes: '', comments: [], added: '2026-12-01', ...task }));
 const tabata = { id: 40, title: 'Tabata', status: 'Ready', p: 0, due: due(TODAY), repeat: rule('week', { days: [1, 3, 5] }), ends: { type: 'never' }, missed: 'all', cat: 'Health', tags: ['Gym'], notes: 'Two levels of groups: "Round" is inside "Set".', comments: [], added: '2026-12-01', steps: [step('Warm up', 180), { n: 'Set', loops: 3, open: true, c: [{ n: 'Round', loops: 8, open: true, c: [step('Work', 20, { wait: true }), step('Rest', 10)] }, step('Set break', 60)] }, { n: 'Cool down', loops: 1, open: true, c: [step('Walk slowly', 120), step('Stretch', 120)] }] };
 tasks.unshift(tabata);
-const cleaning = (title, date, days, minutes) => ({ title, view: 'Cleaning', due: date && due(date), repeat: date && rule('week', { days }), steps: [step(title, minutes * 60)] });
-[cleaning('Vacuum the living room', '2026-12-28', [1], 20), cleaning('Dust the shelves', '2026-12-22', [2], 10), cleaning('Mop the kitchen floor', TODAY, [3], 15), cleaning('Clean the bathroom', '2026-12-24', [4], 25), cleaning('Wash the windows', '2026-12-25', [5], 30), cleaning('Sort the cleaning closet', null, null, 45)]
+const cleaning = (title, minutes, date, repeat = null) => ({ title, view: 'Cleaning', due: date && due(date), repeat, steps: [step(title, minutes * 60)] });
+[cleaning('Vacuum the living room', 20, '2026-12-25', rule('week', { days: [1, 5] })), cleaning('Dust the shelves', 10, TODAY, rule('week', { days: [3] })), cleaning('Mop the kitchen floor', 15, '2026-12-22', rule('week', { every: 2, days: [2] })), cleaning('Clean the bathroom', 25, '2026-12-31', rule('week', { every: 2, days: [4] })), cleaning('Wash the windows', 45, '2026-12-26', rule('week', { every: 3, days: [6] })), cleaning('Clean the oven', 40, '2027-01-16', rule('week', { every: 4, days: [6] })), cleaning('Change the water filter', 15, '2027-01-16', rule('year')), cleaning('Sort the cleaning closet', 45, null)]
   .forEach((task, index) => tasks.push({ id: 41 + index, status: 'Ready', p: 0, ends: { type: 'never' }, missed: 'all', tags: [], notes: '', comments: [], added: '2026-12-01', ...task }));
 const byTitle = (title) => tasks.find((task) => task.title === title);
 const T = (title) => ({ task: byTitle(title).id });
@@ -1801,15 +1801,43 @@ const planDates = (task, last) => {
   }
   return dates;
 };
+const planSpanOf = (found) => {
+  const spans = found.filter((task) => task.due && task.repeat).map((task) => { const next = nextDate(task.repeat, task.due.date), gap = next ? between(task.due.date, next) : 0; return gap <= 7 ? 'Week' : gap <= 35 ? 'Month' : 'Year'; });
+  return spans.length ? ['Year', 'Month', 'Week'].reduce((most, name) => (spans.filter((one) => one === name).length > spans.filter((one) => one === most).length ? name : most)) : 'Month';
+};
+const shortDay = (date) => `${MONTHS[day(date).getMonth()].slice(0, 3)} ${day(date).getDate()}`;
+const monthDays = (first) => Array.from({ length: between(first, addMonths(first, 1)) }, (_, n) => addDays(first, n));
 PAGES.ViewPlan = () => {
-  const start = addDays(TODAY, Number(top().id)), end = addDays(start, 6), { filter, sorts, order } = queries.tasks;
+  const page = top(), { filter, sorts, order } = queries.tasks;
   const found = tasks.filter((task) => isOpen(task) && inView(task) && passes('tasks', task, filter)), shown = isManual('tasks') ? inOrder(found, order) : sorted('tasks', found, sorts);
-  const planTask = (task, isLateHere) => `<div class="r plantask" ${act('task', task.id)}><span class="g t wrap">${esc(task.title)}</span>${isLateHere ? `<span class="m side">${dueText(task)}</span>` : ''}</div>`;
-  const planDay = (name, date, rows, extra = '') => `<div class="planday ${extra}"><div class="planwhen"><b>${name}</b><span class="m">${date}</span></div><div class="g">${rows || '<div class="r plantask m">No tasks</div>'}</div></div>`;
-  const days = Array.from({ length: 7 }, (_, n) => addDays(start, n)).map((date) => planDay(date === TODAY ? 'Today' : WEEK[day(date).getDay()], day(date).getDate(), shown.filter((task) => planDates(task, end).includes(date)).map((task) => planTask(task, date === TODAY && isLate(task))).join(''), date === TODAY ? 'now-slot' : '')).join('');
-  const undated = shown.filter((task) => !task.due);
-  const short = (date) => `${MONTHS[day(date).getMonth()].slice(0, 3)} ${day(date).getDate()}`;
-  return subHeader(`Tasks › ${esc(state.view)}`, `${short(start)} to ${short(end)}`, button('left', 'Back 7 days', 'viewPlanMove', -7, start <= TODAY ? 'disabled style="width:38px;opacity:.35"' : 'style="width:38px"') + button('right', 'Forward 7 days', 'viewPlanMove', 7, 'style="width:38px"')) + list(days + (undated.length ? planDay('Any day', '', undated.map((task) => planTask(task)).join('')) : ''));
+  page.span ??= planSpanOf(shown);
+  const move = Number(page.id), start = page.span === 'Week' ? addDays(TODAY, 7 * move) : page.span === 'Month' ? addDays(monday(TODAY), 35 * move) : addMonths(TODAY.slice(0, 8) + '01', 12 * move);
+  const end = page.span === 'Week' ? addDays(start, 6) : page.span === 'Month' ? addDays(start, 34) : addDays(addMonths(start, 12), -1);
+  const dates = new Map(shown.map((task) => [task, new Set(planDates(task, end))]));
+  const tasksOn = (date) => shown.filter((task) => dates.get(task).has(date)), timeOn = (all) => all.reduce((sum, date) => sum + tasksOn(date).reduce((time, task) => time + taskTime(task), 0), 0);
+  const isLateOn = (task, date) => date === TODAY && isLate(task);
+  const cell = (id, name, time, most, isPast) => `<button class="plancell ${page.chosen === id ? 'on' : ''}" ${isPast ? 'disabled' : act('viewPlanPick', id)} style="background:color-mix(in srgb,var(--glow) ${time ? 6 + Math.round((34 * time) / most) : 0}%,transparent)"><span class="m" ${id === TODAY ? 'style="color:var(--ink);font-weight:700"' : ''}>${name}</span><b>${time ? hours(time).replace(/(h \d+) min/, '$1') : ''}</b></button>`;
+  const planRow = (task, right) => `<div class="r row plain" style="min-height:44px" ${act('task', task.id)}><span class="g t wrap">${esc(task.title)}</span><span class="m side">${right}</span></div>`;
+  const quiet = '<div class="r row plain m" style="min-height:44px">No tasks</div>';
+  const undated = shown.filter((task) => !task.due), anyDay = undated.length ? `<h3>Any day</h3>${undated.map((task) => planRow(task, hours(taskTime(task)))).join('')}` : '';
+  const week = () => {
+    const task = (one, date) => `<div class="r plantask" ${act('task', one.id)}><span class="g t wrap">${esc(one.title)}</span>${isLateOn(one, date) ? `<span class="m side">${dueText(one)}</span>` : ''}</div>`;
+    return Array.from({ length: 7 }, (_, n) => addDays(start, n)).map((date) => `<div class="planday ${date === TODAY ? 'now-slot' : ''}"><div class="planwhen"><span><b>${date === TODAY ? 'Today' : WEEK[day(date).getDay()]}</b> <span class="m">${day(date).getDate()}</span></span><span class="m">${timeOn([date]) ? hours(timeOn([date])) : ''}</span></div><div class="g">${tasksOn(date).map((one) => task(one, date)).join('') || '<div class="r plantask m">No tasks</div>'}</div></div>`).join('');
+  };
+  const month = () => {
+    const all = Array.from({ length: 35 }, (_, n) => addDays(start, n)), most = Math.max(...all.map((date) => timeOn([date])), 1);
+    if (!all.includes(page.chosen)) page.chosen = all.includes(TODAY) ? TODAY : start;
+    const chosen = tasksOn(page.chosen);
+    return `<div class="plangrid days">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name) => `<span class="m">${name}</span>`).join('')}${all.map((date) => cell(date, day(date).getDate() === 1 ? shortDay(date) : day(date).getDate(), timeOn([date]), most, date < TODAY)).join('')}</div><h3>${WEEKLONG[day(page.chosen).getDay()]}, ${shortDay(page.chosen)}${chosen.length ? ` · ${hours(timeOn([page.chosen]))}` : ''}</h3>${chosen.map((task) => planRow(task, isLateOn(task, page.chosen) ? dueText(task) : hours(taskTime(task)))).join('') || quiet}`;
+  };
+  const year = () => {
+    const all = Array.from({ length: 12 }, (_, n) => addMonths(start, n)), most = Math.max(...all.map((first) => timeOn(monthDays(first))), 1);
+    if (!all.includes(page.chosen)) page.chosen = all[0];
+    const inMonth = monthDays(page.chosen), rows = shown.map((task) => [task, inMonth.filter((date) => dates.get(task).has(date))]).filter(([, on]) => on.length).sort(([, one], [, other]) => one.length - other.length);
+    return `<div class="plangrid months">${all.map((first) => cell(first, `${MONTHS[day(first).getMonth()].slice(0, 3)}${day(first).getMonth() ? '' : ' ' + day(first).getFullYear()}`, timeOn(monthDays(first)), most)).join('')}</div><h3>${MONTHS[day(page.chosen).getMonth()]} ${day(page.chosen).getFullYear()}${rows.length ? ` · ${hours(timeOn(inMonth))}` : ''}</h3>${rows.map(([task, on]) => planRow(task, on.length === 1 ? (isLateOn(task, on[0]) ? dueText(task) : `${WEEK[day(on[0]).getDay()]}, ${shortDay(on[0])}`) : `${on.length} times`)).join('') || quiet}`;
+  };
+  const title = page.span === 'Year' ? `${MONTHS[day(start).getMonth()].slice(0, 3)} ${day(start).getFullYear()} to ${MONTHS[day(end).getMonth()].slice(0, 3)} ${day(end).getFullYear()}` : `${shortDay(start)} to ${shortDay(end)}`;
+  return subHeader(`Tasks › ${esc(state.view)}`, title, button('left', 'Back', 'viewPlanMove', -1, move ? 'style="width:38px"' : 'disabled style="width:38px;opacity:.35"') + button('right', 'Forward', 'viewPlanMove', 1, 'style="width:38px"')) + `<div class="r view" style="padding:0 12px"><span class="g">${segment(['Week', 'Month', 'Year'], page.span, 'viewPlanSpan')}</span></div>` + list({ Week: week, Month: month, Year: year }[page.span]() + anyDay);
 };
 const DAYS_AGO = { today: 0, yesterday: 1, 'Dec 20': 3, 'Dec 19': 4, 'Oct 2': 82 };
 FIELDS.routines = { name: ['Name', 'text', (one) => one.name], tags: ['Tags', 'text', (one) => [one.cat, ...one.tags].join(' ')], last: ['Days since last run', 'number', (one) => DAYS_AGO[one.last] ?? 999], length: ['Length', 'number', (one) => routineTotals(one).time / 60, 'Minutes'], steps: ['Steps', 'number', (one) => routineTotals(one).steps], inside: ['Task or routine inside', 'text', (one) => one.entries.map((entry) => entry.routine ?? tasks.find((task) => task.id === entry.task).title).join(', ')] };
@@ -1856,7 +1884,7 @@ Object.assign(ACTIONS, {
   blockLimit: (unit) => { const entry = blocks[top().id].entries[state.overlay.id], n = Number.parseInt(entry.limit ?? '3', 10); entry.limit = unit === 'No limit' ? undefined : unit === 'Minutes' ? `${n} min` : plural(n, unit.toLowerCase().slice(0, -1)); },
   blockArchive: () => { state.overlay = null; ask('Archive this block?', 'Its calendar events stop starting it.', [cancelButton, ['Archive', 'danger', () => { const [block] = blocks.splice(top().id, 1); state.stack.pop(); toast(`${block.name} is archived.`); }]]); },
   nameEdit: () => { const target = here() === 'Block' ? blocks[top().id] : songListNamed(top().id); nameDialog('Name', target.name, (name) => { target.name = name; if (here() === 'Playlist') top().id = name; }); },
-  viewPlan: () => enter('ViewPlan', 0), viewPlanMove: (n) => { top().id = Math.max(0, Number(top().id) + Number(n)); },
+  viewPlan: () => enter('ViewPlan', 0), viewPlanMove: (n) => { top().id = Math.max(0, Number(top().id) + Number(n)); }, viewPlanSpan: (name) => { Object.assign(top(), { span: name, id: 0, chosen: undefined }); }, viewPlanPick: (id) => { top().chosen = id; },
   planView: () => enter('PlanView', 1), planMove: (n) => { top().id = Math.max(0, Number(top().id) + Number(n)); }, planSpan: (name) => { state.planWeek = name === 'Week'; },
   routineView: (name) => { state.routineView = name; queries.routines = clone(routineViews[name]); state.overlay = null; }, routineViewSave: () => nameDialog('Save view', '', (name) => { routineViews[name] = clone(queries.routines); state.routineView = name; }),
 });
