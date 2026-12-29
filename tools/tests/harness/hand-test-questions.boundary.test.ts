@@ -32,6 +32,7 @@ describe('the questions of the streams on the hand test page', () => {
     ]);
 
     const whileWaiting = await readPageList(address);
+    await addToTranscript(harness, [{ type: 'user', message: { content: 'A finished task.' } }]);
     await changeFakeSession(harness, SESSION, { state: 'working', status: 'busy' });
     const whileWorking = await readPageList(address);
 
