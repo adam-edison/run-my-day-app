@@ -531,7 +531,7 @@ const isShownByStatus = (task) => state.showDone || isOpen(task) || task.justDon
 const isManual = (key) => queries[key].sorts[0]?.field === 'manual';
 const hasHandles = () => Boolean(savedView()) && isManual('tasks') && !state.query;
 const inOrder = (things, order) => [...things].sort((a, b) => (order.includes(a.id) ? order.indexOf(a.id) : order.length) - (order.includes(b.id) ? order.indexOf(b.id) : order.length));
-const visibleTasks = () => { const found = tasks.filter((task) => inView(task) && isShownByStatus(task) && match(task.title) && passes('tasks', task, queries.tasks.filter)); return isManual('tasks') ? inOrder(found, queries.tasks.order) : sorted('tasks', found, queries.tasks.sorts); };
+const visibleTasks = () => { const found = tasks.filter((task) => inView(task) && isShownByStatus(task) && match(task.title) && passes('tasks', task, queries.tasks.filter)); const shown = isManual('tasks') ? inOrder(found, queries.tasks.order) : sorted('tasks', found, queries.tasks.sorts); return savedView() ? shown.slice(0, limitTasks(state.view)) : shown; };
 const makeManual = (order) => touch('tasks', () => { queries.tasks.sorts = [{ field: 'manual' }]; queries.tasks.order = order; });
 const chooseManual = () => {
   const shown = visibleTasks().map((task) => task.id), last = queries.tasks.order && inOrder(visibleTasks(), queries.tasks.order).map((task) => task.id);
@@ -548,7 +548,7 @@ const visibleTracks = () => { const found = tracks.filter((track) => match(track
 const queryLine = (key) => {
   const { filter, sorts } = queries[key], count = countFilters(filter), view = key === 'tasks' && savedView();
   if (!count && !sorts.length) return '';
-  const words = `${count ? `<button class="r" style="gap:5px;height:36px" ${act('sheet', key + 'Filter')}>${icon('filter', 14, DEEP)}<b>${plural(count, 'filter')}</b></button>` : ''}${sorts.length ? `<button class="r" style="gap:5px;height:36px" ${act('sheet', key + 'Sort')}>${icon('sort', 14, DEEP)}<b>${isManual(key) ? 'Manual' : plural(sorts.length, 'sort')}</b></button>` : ''}`;
+  const words = `${count ? `<button class="r" style="gap:5px;height:36px" ${act('sheet', key + 'Filter')}>${icon('filter', 14, DEEP)}<b>${plural(count, 'filter')}</b></button>` : ''}${sorts.length ? `<button class="r" style="gap:5px;height:36px" ${act('sheet', key + 'Sort')}>${icon('sort', 14, DEEP)}<b>${isManual(key) ? 'Manual' : plural(sorts.length, 'sort')}</b></button>` : ''}${key === 'tasks' && savedView()?.limit ? `<button class="r" style="gap:5px;height:36px" ${act('sheet', 'viewLimit')}>${icon('timer', 14, DEEP)}<b>${savedView().limit}</b></button>` : ''}`;
   const end = view ? (view.base ? `<span class="m">All changes saved</span><button class="word deep" style="height:36px" ${act('resetView')}>Reset</button>` : '') : key === 'tasks' ? `<button class="word deep" style="height:36px" ${act('saveView')}>Save view</button>` : '';
   return `<div class="r queryline">${words}<span class="g"></span>${end || view ? end : `<button class="word" style="height:36px" ${act('clearQuery', key)}>Clear</button>`}</div>`;
 };
@@ -1446,7 +1446,7 @@ const strong = ([value, unit]) => `<b class="num" style="font-weight:600;font-si
 const formDialog = (title, values, draw, extra = {}) => { state.dialog = { type: 'form', title, values, draw, ...extra }; };
 SHEETS.viewLimit = () => {
   const { limit } = savedView(), unit = { task: 'Tasks', step: 'Steps', min: 'Minutes' }[limit?.split(' ')[1].replace(/s$/, '')] ?? 'No limit';
-  return ['Limit', `<div style="padding:0 15px 16px"><div class="m" style="padding-bottom:10px">How much of this view plays each time a routine or a block reaches it.</div>${segment(['No limit', 'Tasks', 'Steps', 'Minutes'], unit, 'viewLimit')}${limit ? `<div class="r" style="gap:8px;margin-top:10px">${field('limit', limit.split(' ')[0], 'Limit', 'viewLimit', 'class="input" style="width:90px;text-align:center" inputmode="numeric"')}<span class="m" style="font-size:15px">${limit.split(' ')[1]} each time</span></div>` : ''}</div>`];
+  return ['Limit', `<div style="padding:0 15px 16px"><div class="m" style="padding-bottom:10px">How much of this view shows here, and plays in a routine or a block.</div>${segment(['No limit', 'Tasks', 'Steps', 'Minutes'], unit, 'viewLimit')}${limit ? `<div class="r" style="gap:8px;margin-top:10px">${field('limit', limit.split(' ')[0], 'Limit', 'viewLimit', 'class="input" style="width:90px;text-align:center" inputmode="numeric"')}<span class="m" style="font-size:15px">${limit.split(' ')[1]}</span></div>` : ''}</div>`];
 };
 const label2 = (text) => `<div class="flabel">${text}</div>`;
 const formField = (id, value, label, bind = 'form', extra = '') => field('f-' + id, value, label, bind, `data-v="${id}" class="input" ${extra}`);

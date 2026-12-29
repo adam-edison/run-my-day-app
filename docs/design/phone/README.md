@@ -73,7 +73,7 @@ mockup are samples.
   Pressing the row opens the Tasks page with that view chosen (#705). The plan of a view waits for its
   own design (#961).
 - The limit belongs to the view, not to its place in a routine or a block. The menu of a view that you
-  made has it below Filter and Sort (#705).
+  made has it below Filter and Sort, and the list shows only the tasks within it (#705).
 - Steps move by dragging. They have no up and down buttons.
 - A step dropped anywhere on a group goes into the group. The group has an outline during the drag.
 - A row of the step list only shows its step. Pressing the row opens the step editor, which is a page
