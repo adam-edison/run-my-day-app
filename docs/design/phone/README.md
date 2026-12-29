@@ -108,5 +108,4 @@ draws it first, and shows the drawing to the developer with its plan.
 - Sending a task to the background, and "Start a timer"
 - The sound mode, and the return reminder after an appointment
 - Running on this device, "Run here": #634
-- Keeping the moment of a due time after a time zone change: #646
 - The start date of a task
