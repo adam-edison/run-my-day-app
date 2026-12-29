@@ -11,12 +11,12 @@ export function toJoinedItems(
   const [group, outerGroup] = path.reverse();
 
   if (group === undefined) {
-    return added.map(toPlainItem);
+    return added.map(item => toPlainItem(items, item));
   }
 
   return added.map(item =>
     item.type === 'group'
-      ? toNestedGroup(item, group)
+      ? withOuterGroup(items, item, group)
       : { type: 'step', step: toJoinedStep(item.step, group, outerGroup) }
   );
 }
@@ -33,32 +33,43 @@ export function toWrappedItem(item: StepItem, groupKey: string): StepItem {
   return { type: 'step', step: { ...step, ...rounds, groupId: groupKey } };
 }
 
-function toPlainItem(item: StepItem): StepItem {
-  if (item.type === 'step') {
-    return { type: 'step', step: toPlainStep(item.step) };
-  }
-
-  return item.group.parentGroupId == null ? item : withOuterGroup(item, undefined, 0);
-}
-
-function toNestedGroup(item: StepGroupItem, outerGroup: StepGroupItem): StepItem {
-  const { key } = outerGroup.group;
-  const outerRound = toGroupRound(outerGroup);
-  return item.group.parentGroupId === key ? item : withOuterGroup(item, key, outerRound);
+function toPlainItem(items: StepItem[], item: StepItem): StepItem {
+  return item.type === 'step'
+    ? { type: 'step', step: toPlainStep(item.step) }
+    : withOuterGroup(items, item, undefined);
 }
 
 function withOuterGroup(
-  { type, group, items }: StepGroupItem,
-  parentGroupId: string | undefined,
-  outerRound: number
+  items: StepItem[],
+  moving: StepGroupItem,
+  outerGroup: StepGroupItem | undefined
 ): StepItem {
-  const outerProgress = toOuterProgress(outerRound);
-  const moved = items.map(item =>
-    item.type === 'step' && item.step.status !== 'done'
-      ? { ...item, step: { ...item.step, ...outerProgress } }
-      : item
-  );
-  return { type, group: { ...group, parentGroupId }, items: moved };
+  const { group } = moving;
+  const parentGroupId = outerGroup?.group.key;
+
+  if ((group.parentGroupId ?? undefined) === parentGroupId) {
+    return moving;
+  }
+
+  const [outerBefore] = toItemPath(items, group.parentGroupId ?? null);
+  const roundBefore = toOuterRound(outerBefore);
+  const roundAfter = toOuterRound(outerGroup);
+  const outerProgress = toOuterProgress(roundAfter);
+  const everyRound = { finishedRounds: group.loopCount, finishedLoops: 0 };
+  const moved = moving.items.map(item => {
+    if (item.type === 'group' || item.step.status === 'done') {
+      return item;
+    }
+
+    const { outerRound } = toNextLoop(item.step, group.loopCount);
+    const ownProgress = outerRound > roundBefore ? everyRound : {};
+    return { ...item, step: { ...item.step, ...ownProgress, ...outerProgress } };
+  });
+  return { ...moving, group: { ...group, parentGroupId }, items: moved };
+}
+
+function toOuterRound(outerGroup: StepItem | undefined): number {
+  return outerGroup?.type === 'group' ? toGroupRound(outerGroup) : 0;
 }
 
 function toJoinedStep(

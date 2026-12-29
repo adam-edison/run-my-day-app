@@ -33,9 +33,8 @@ export function toMovedProgress({
     return toStepProgress(saved);
   }
 
-  return isSameGroup
-    ? { ...toStepProgress(saved), finishedOuterRounds: progress.finishedOuterRounds }
-    : { ...progress, status: saved.status };
+  const timeSpentSeconds = isSameGroup ? saved.timeSpentSeconds : progress.timeSpentSeconds;
+  return { ...toStepProgress(progress), status: saved.status, timeSpentSeconds };
 }
 
 export function hasProgress(step: StepProgress): boolean {
