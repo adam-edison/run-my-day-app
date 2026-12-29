@@ -1,5 +1,6 @@
 import type { Task } from '../task/task.domain';
-import type { RoutineRunContext, RunRoutine } from './routine-run.domain';
+import type { RoutineRunContext } from './routine-run.domain';
+import type { RunRoutine } from './saved-run.domain';
 
 export interface PlayedTask {
   entryKey: string;

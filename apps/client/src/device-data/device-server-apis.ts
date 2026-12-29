@@ -3,6 +3,7 @@ import { LabelApiClient } from '../label/api/label-api.client';
 import { PlaylistApiClient } from '../playlist/api/playlist-api.client';
 import { RoutineApiClient } from '../routine/api/routine-api.client';
 import { RunLogApiClient } from '../routine-run/api/run-log-api.client';
+import { RunningDeviceApiClient } from '../routine-run/api/running-device-api.client';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import { TaskApiClient } from '../task/api/task-api.client';
 import { TaskViewApiClient } from '../task-view/api/task-view-api.client';
@@ -21,5 +22,6 @@ export function createDeviceServerApis(
     playlistApi: new PlaylistApiClient({ serverConnection }),
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
     runLogApi: new RunLogApiClient({ serverConnection }),
+    runningDeviceApi: new RunningDeviceApiClient({ serverConnection }),
   };
 }

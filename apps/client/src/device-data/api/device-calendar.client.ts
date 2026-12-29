@@ -13,12 +13,8 @@ import type {
 } from '@run-my-day/core/calendar-screen';
 import type { CalendarEventsApiInterface } from '@run-my-day/core/day-timeline';
 
-import type {
-  DeviceCalendarClientInput,
-  DeviceDatabase,
-  DeviceDataInterface,
-  OpenCalendarRead,
-} from '../device-data.domain';
+import type { DeviceCalendarClientInput, OpenCalendarRead } from '../device-calendar.domain';
+import type { DeviceDatabase, DeviceDataInterface } from '../device-data.domain';
 import { deviceCalendarRead } from '../device-data.schema';
 
 export class DeviceCalendarClient implements CalendarApiInterface, CalendarEventsApiInterface {

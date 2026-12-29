@@ -1,6 +1,10 @@
-import { createRunListMachine, type RunListActor } from '@run-my-day/core/routine-run';
+import {
+  createRunListMachine,
+  type RunListActor,
+  type RunStoreInterface,
+} from '@run-my-day/core/routine-run';
 import { useActorRef } from '@xstate/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useSignedInActor } from '../../device-data/hooks/use-signed-in-actor.hook';
@@ -8,7 +12,7 @@ import { useSignedInActor } from '../../device-data/hooks/use-signed-in-actor.ho
 export function useRoutineRunActor(isShown: boolean): RunListActor {
   const clients = useAppClients();
   const { routineApi, taskApi, dayAndTimeApi, runLogApi, runStore } = clients;
-  const { deviceTimeZone, clock, ids } = clients;
+  const { deviceData, deviceTimeZone, clock, ids } = clients;
   const [machine] = useState(() =>
     createRunListMachine({ routineApi, taskApi, dayAndTimeApi, runLogApi, runStore, ids }, clock)
   );
@@ -16,5 +20,21 @@ export function useRoutineRunActor(isShown: boolean): RunListActor {
     input: { deviceTimeZone: deviceTimeZone.readTimeZone() },
   });
   useSignedInActor(actor, isShown);
+
+  useEffect(
+    () =>
+      deviceData.subscribe(event => {
+        if (event === 'runsChanged') {
+          void followDevice(actor, runStore);
+        }
+      }),
+    [deviceData, runStore, actor]
+  );
+
   return actor;
+}
+
+async function followDevice(actor: RunListActor, runStore: RunStoreInterface): Promise<void> {
+  const deviceRuns = await runStore.readRuns();
+  actor.send({ type: 'runsRead', ...deviceRuns });
 }

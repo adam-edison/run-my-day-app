@@ -4,6 +4,7 @@ import type { Task } from '@run-my-day/core/task';
 import { startSync } from '../../../../../packages/core/tests/_fixtures/sync/sync-fakes';
 import { DeviceLoaderClient } from '../../../src/device-data/api/device-loader.client';
 import { DeviceOutboxClient } from '../../../src/device-data/api/device-outbox.client';
+import { DeviceRunStoreClient } from '../../../src/device-data/api/device-run-store.client';
 import { DeviceStoreClient } from '../../../src/device-data/api/device-store.client';
 import { SyncOutboxClient } from '../../../src/device-data/api/sync-outbox.client';
 import { SyncServerClient } from '../../../src/device-data/api/sync-server.client';
@@ -20,6 +21,7 @@ const emptyCopy: DeviceCopy = {
   playlists: [],
   labels: [],
   history: [],
+  runningDevice: null,
 };
 
 export async function openHeldCopies(onDevice: Task[] | null) {
@@ -61,7 +63,8 @@ export async function openHeldCopies(onDevice: Task[] | null) {
 export async function openAccount(): Promise<DeviceStores> {
   const database = await openDeviceDatabase();
   const store = new DeviceStoreClient(database, deviceMomentSource);
-  return { database, store, outbox: new DeviceOutboxClient(database) };
+  const outbox = new DeviceOutboxClient(database);
+  return { database, store, outbox, runs: new DeviceRunStoreClient(database) };
 }
 
 export function toCopy(tasks: Task[]): DeviceCopy {

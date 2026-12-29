@@ -1,4 +1,5 @@
-import type { RoutineRunState, RunStep } from './routine-run.domain';
+import type { RoutineRunState } from './routine-run.domain';
+import type { RunStep } from './saved-run.domain';
 
 export type RunEndState = Pick<
   RoutineRunState,

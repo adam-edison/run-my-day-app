@@ -2,20 +2,44 @@ import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
 import type { BackgroundTask } from './background-task.domain';
 import type {
+  RoutineRunInput,
   RoutineRunPhase,
   RoutineRunSnapshot,
   RunCommand,
   RunEnding,
-  SavedRun,
 } from './routine-run.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type { createRunListMachine } from './run-list.machine';
+import type { DeviceRuns, RunningDevice } from '../running-device/running-device.domain';
 import type { RunSource } from './run-source.domain';
+
+export const emptyRunList = {
+  runs: [],
+  startingRun: null,
+  elsewhere: null,
+  movedFromTakenAt: 0,
+  request: null,
+  message: null,
+  background: [],
+};
+
+export const shownRunCommands = [
+  'retried',
+  'doneConfirmed',
+  'stepSkipped',
+  'taskSkipped',
+  'paused',
+  'resumed',
+  'extended',
+  'stopConfirmed',
+] as const;
 
 export interface ListedRun {
   actor: ActorRefFrom<ReturnType<typeof createRoutineRunMachine>>;
   snapshot: RoutineRunSnapshot;
 }
+
+export type RunActorStart = (input: RoutineRunInput) => ListedRun['actor'];
 
 export type RunMessage =
   | {
@@ -39,16 +63,26 @@ export interface GoingRun {
   phase: RoutineRunPhase;
 }
 
+export interface RunElsewhere {
+  runId: string;
+  name: string;
+  isPaused: boolean;
+}
+
 export interface RunListState {
   waitingRuns: WaitingRun[];
+  runsElsewhere: RunElsewhere[];
+  hasOtherRunningDevice: boolean;
   message: RunMessage | null;
 }
 
-interface RunRequest {
+interface RunStartRequest {
   type: 'runRequested' | 'runOpened';
   source: RunSource;
   runId: string;
 }
+
+type RunRequest = RunStartRequest | { type: 'runHere'; runId: string };
 
 interface RunListInput {
   deviceTimeZone: string;
@@ -57,6 +91,8 @@ interface RunListInput {
 export interface RunListContext extends RunListInput {
   runs: ListedRun[];
   startingRun: ListedRun | null;
+  elsewhere: RunningDevice | null;
+  movedFromTakenAt: number;
   request: RunRequest | null;
   message: RunMessage | null;
   background: BackgroundTask[];
@@ -67,7 +103,8 @@ export type RunListEvent =
   | { type: 'closed' }
   | RunRequest
   | { type: 'runResumed'; runId: string }
-  | { type: 'runsRead'; runs: SavedRun[]; background: BackgroundTask[] }
+  | { type: 'startConfirmed'; source: RunSource; runId: string }
+  | ({ type: 'runsRead' } & DeviceRuns)
   | { type: 'tasksLeft'; tasks: BackgroundTask[] }
   | { type: 'backgroundTimeUp' }
   | { type: 'backgroundExtended'; id: string; addedSeconds: number }
