@@ -37,8 +37,10 @@ export function toLoopDetail({ number, count, phase }: LoopDetail): string {
     return '';
   }
 
+  const loopText = `loop ${toPositionText(number, count)}`;
   const details = {
-    current: `loop ${toPositionText(number, count)}`,
+    current: loopText,
+    background: loopText,
     done: toPositionText(count, count),
     left: `${count} loops`,
   };

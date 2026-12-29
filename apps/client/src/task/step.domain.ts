@@ -49,6 +49,7 @@ interface StepActions {
   changeStepEstimate: (key: string, estimateSeconds: number) => void;
   changeStepLoopCount: (key: string, loopCount: number) => void;
   changeStepWaitForDone: (key: string, waitForDone: boolean) => void;
+  changeStepRunsInBackground: (key: string, runsInBackground: boolean) => void;
   moveItem: (key: string, place: StepPlace) => void;
   startDrag: () => void;
   endDrag: (key: string, rowKeys: string[], groupDrop: StepGroupDrop | null) => void;

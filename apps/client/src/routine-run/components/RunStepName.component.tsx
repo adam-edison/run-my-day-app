@@ -4,27 +4,20 @@ import { View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, spacing } from '../../theme/theme.domain';
+import { spacing } from '../../theme/theme.domain';
 import type { RunStepNameProps } from '../routine-run.domain';
+import { RunStepHeading } from './RunStepHeading.component';
 
 export function RunStepName({ step }: RunStepNameProps) {
   const styles = useStyles();
   const places = toRunPlaces(step);
+  const reason = step.returned === undefined ? null : `Resuming ${step.taskTitle}`;
   const placeText = places
     .map(({ groupName, positionText }) => `${groupName} ${positionText}`.trim())
     .join(', ');
 
   return (
-    <View>
-      <ThemedText
-        role="heading"
-        aria-level={2}
-        aria-label={step.stepTitle}
-        numberOfLines={2}
-        style={styles.name}
-      >
-        {step.stepTitle}
-      </ThemedText>
+    <RunStepHeading title={step.stepTitle} reason={reason}>
       <View
         role={placeText === '' ? undefined : 'group'}
         aria-label={placeText === '' ? undefined : placeText}
@@ -43,12 +36,11 @@ export function RunStepName({ step }: RunStepNameProps) {
           </Fragment>
         ))}
       </View>
-    </View>
+    </RunStepHeading>
   );
 }
 
 const useStyles = themedStyles(() => ({
-  name: { fontFamily: fontFamily.semibold, fontSize: 33, lineHeight: 40, textAlign: 'center' },
   place: {
     flexDirection: 'row',
     alignItems: 'center',

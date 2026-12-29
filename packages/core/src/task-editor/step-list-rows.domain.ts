@@ -20,6 +20,7 @@ export interface StepListStepRow extends StepListRowBase {
   step: StepDraft;
   index: number;
   loopsText: string;
+  isWaiting: boolean;
 }
 
 export interface StepListGroupRow extends StepListRowBase {

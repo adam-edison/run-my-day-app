@@ -11,8 +11,8 @@ import { StepRowMarks } from './StepRowMarks.component';
 
 export function StepRow({ row, list }: StepRowProps) {
   const styles = useStyles();
-  const { step, index, loopsText } = row;
-  const { key, title, waitForDone } = step;
+  const { step, index, loopsText, isWaiting } = row;
+  const { key, title } = step;
   const position = index + 1;
   const name = title.trim() === '' ? `step ${position}` : title.trim();
   const isDone = step.status === 'done';
@@ -29,7 +29,7 @@ export function StepRow({ row, list }: StepRowProps) {
         onPress={() => list.onOpenTimeSpent(key)}
       />
       <RowTitle label={`Step ${position}`} placeholder="Step title" value={title} />
-      <StepRowMarks columns={list.columns} loopsText={loopsText} isWaiting={waitForDone} />
+      <StepRowMarks columns={list.columns} loopsText={loopsText} isWaiting={isWaiting} />
       <Text numberOfLines={1} pointerEvents="none" style={styles.length}>
         {formatEstimate(step.estimateSeconds)}
       </Text>

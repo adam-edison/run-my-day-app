@@ -7,6 +7,7 @@ export interface StepDraft extends StepProgress {
   estimateSeconds: number;
   loopCount: number;
   waitForDone: boolean;
+  runsInBackground?: boolean;
   groupId: string | null;
 }
 

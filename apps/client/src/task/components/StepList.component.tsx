@@ -122,7 +122,7 @@ export function StepList({
 
 function toRowMarks(row: ReturnType<typeof toStepListRows>[number]) {
   if (row.type === 'step') {
-    return { loopsText: row.loopsText, isWaiting: row.step.waitForDone };
+    return { loopsText: row.loopsText, isWaiting: row.isWaiting };
   }
 
   const loopCount = row.type === 'group' ? row.group.loopCount : 1;

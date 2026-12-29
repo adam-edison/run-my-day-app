@@ -4,12 +4,11 @@ import type {
   ScreenHeaderActions,
   ScreenSaveStatus,
   ScreenTitleNote,
-  ScreenToast,
 } from '../../layout/screen.domain';
 
 export function useScreenParts() {
   const [tools, setTools] = useState<ReactNode>(null);
-  const [toast, setToast] = useState<ScreenToast | null>(null);
+  const [toast, setToast] = useState<ReactNode>(null);
   const [headerActions, setHeaderActions] = useState<ScreenHeaderActions | null>(null);
   const [shownTitle, setTitle] = useState<string | null>(null);
   const [titleNote, setTitleNote] = useState<ScreenTitleNote | null>(null);

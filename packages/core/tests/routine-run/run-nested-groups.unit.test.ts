@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { toSettledTask } from '../../src/routine-run/background-step-end.helpers';
 import { toRunOutline, toRunPlaces } from '../../src/routine-run/routine-run';
 import { toRunPlan } from '../../src/routine-run/run-plan.helpers';
 import { newYorkHistory } from '../_fixtures/routine-run/routine-run';
@@ -107,8 +108,9 @@ describe('the outline of a run with a group inside a group', () => {
   it('opens both groups around "Up" of set 2, rep 4, each with its round', () => {
     const { steps } = toPlan(toPushUpWorkout());
     const currentIndex = toTexts(steps).indexOf('Up 2/3 4/10');
+    const progress = { runId: 'run', steps, currentIndex, skippedIndexes: [], background: [] };
 
-    const lines = toRunOutline({ steps, currentIndex, skippedIndexes: [] }, new Set());
+    const lines = toRunOutline(progress, new Set());
 
     expect(lines.map(line => line.depth)).toEqual([0, 1, 2, 3, 3, 2]);
     expect(toRows(lines)).toEqual([
@@ -132,8 +134,9 @@ describe('the outline of a run with a group inside a group', () => {
   it('shows "Rep" as played while "Rest" of set 1 plays', () => {
     const { steps } = toPlan(toPushUpWorkout());
     const currentIndex = toTexts(steps).indexOf('Rest 1/3');
+    const progress = { runId: 'run', steps, currentIndex, skippedIndexes: [], background: [] };
 
-    const lines = toRunOutline({ steps, currentIndex, skippedIndexes: [] }, new Set());
+    const lines = toRunOutline(progress, new Set());
 
     expect(lines.map(({ name, detail, phase }) => [name, detail, phase])).toEqual([
       ['Push-up workout', '3 steps', 'left'],
@@ -142,6 +145,46 @@ describe('the outline of a run with a group inside a group', () => {
       ['Down', '', 'done'],
       ['Up', '', 'done'],
       ['Rest', '', 'current'],
+    ]);
+  });
+});
+
+describe('a background step in a group inside a group', () => {
+  it('ends round 10 of set 3 as the last loop of the step, with the rounds of both groups', () => {
+    const { steps } = toPlan(toPushUpWorkout());
+    const lastIndex = toTexts(steps).indexOf('Down 3/3 10/10');
+    const lastDown = steps
+      .slice(lastIndex, lastIndex + 1)
+      .map(step => ({ ...step, runsInBackground: true }));
+    const source = { type: 'task' as const, id: 'workout' };
+
+    const task = toSettledTask(
+      {
+        id: 'run:workout',
+        hostRunId: 'run',
+        origin: { runId: 'run', source, name: 'Push-up workout', position: 0 },
+        timeZone: 'America/New_York',
+        steps: lastDown,
+        currentIndex: 0,
+        startedAt: 0,
+        extendedMilliseconds: 0,
+        extensions: [],
+        endedAt: null,
+        ends: [],
+        skippedStepIds: [],
+      },
+      3_600_000
+    );
+
+    expect(task.ends.map(({ save }) => save.request.run)).toEqual([
+      {
+        completionCount: 0,
+        outerRoundCount: 3,
+        roundCount: 10,
+        loopCount: 1,
+        isLastOfStep: true,
+        isLastOfTask: true,
+      },
     ]);
   });
 });

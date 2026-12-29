@@ -1,6 +1,19 @@
+import type { BackgroundTask } from './background-task.domain';
 import type { RoutineRunContext, RunStep, SavedRun } from './routine-run.domain';
-import type { RunStepWithOneGroup, StoredRun } from './stored-run.domain';
+import type { RunStepWithOneGroup, StoredBackgroundTask, StoredRun } from './stored-run.domain';
 import { toContextAfterPause, toPauseEndsAt } from './run-pause.helpers';
+
+const contentsOfOlderRun = {
+  pauseSeconds: null,
+  pauseChanges: [],
+  extendedMilliseconds: 0,
+  extensions: [],
+  skippedIndexes: [],
+  awayTaskIds: [],
+  stoppedTaskIds: [],
+  innerRuns: [],
+  innerRunRecords: [],
+};
 
 export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRun {
   const {
@@ -20,6 +33,8 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     pauseChanges,
     extensions,
     skippedIndexes,
+    awayTaskIds,
+    stoppedTaskIds,
     innerRuns,
     innerRunRecords,
     saves,
@@ -41,6 +56,8 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     pauseChanges,
     extensions,
     skippedIndexes,
+    awayTaskIds,
+    stoppedTaskIds,
     innerRuns,
     innerRunRecords,
     saves,
@@ -60,30 +77,12 @@ export function toCurrentRun(run: StoredRun): SavedRun {
   return { ...contents, steps, source, name: routineName };
 }
 
-export function toRestoredContents(
-  {
-    savedAt,
-    pauseSeconds = null,
-    pauseChanges = [],
-    extendedMilliseconds = 0,
-    extensions = [],
-    skippedIndexes = [],
-    innerRuns = [],
-    innerRunRecords = [],
-    ...savedRun
-  }: SavedRun,
-  now: number
-) {
-  const kept = {
-    ...savedRun,
-    pauseSeconds,
-    pauseChanges,
-    extendedMilliseconds,
-    extensions,
-    skippedIndexes,
-    innerRuns,
-    innerRunRecords,
-  };
+export function toCurrentBackgroundTask(task: StoredBackgroundTask): BackgroundTask {
+  return { ...task, steps: task.steps.map(toStepWithGroups) };
+}
+
+export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, now: number) {
+  const kept = { ...contentsOfOlderRun, ...savedRun, busyTaskIds: [] };
   const run = toContextAfterPause(kept, now);
   const pauseEndsAt = toPauseEndsAt(kept);
   const downtimeStart = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);

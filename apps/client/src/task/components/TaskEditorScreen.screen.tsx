@@ -34,9 +34,8 @@ export function TaskEditorScreen({ onDone, onOpenItem, onOpenNotes }: TaskEditor
     saveStatus,
     access.isReadOnly ? `${taskStatusLabels[state.status]}, read-only` : null
   );
-  useScreenToast({
-    edge: 'bottom',
-    contents: dropNotice.message ? (
+  useScreenToast(
+    dropNotice.message ? (
       <ClosableToast message={dropNotice.message} onClose={dropNotice.close} />
     ) : (
       <CompletionToast
@@ -45,8 +44,8 @@ export function TaskEditorScreen({ onDone, onOpenItem, onOpenNotes }: TaskEditor
         onUndo={editor.undo}
         onClose={editor.closeCompletion}
       />
-    ),
-  });
+    )
+  );
   const undoControls = {
     canUndo: state.canUndo,
     canRedo: state.canRedo,

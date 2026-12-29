@@ -103,6 +103,7 @@ function toStepRow(
     step,
     index: steps.findIndex(candidate => candidate.key === step.key),
     loopsText: toLoopsText(step, counts),
+    isWaiting: step.waitForDone && step.runsInBackground !== true,
   };
 }
 

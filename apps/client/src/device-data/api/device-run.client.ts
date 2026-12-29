@@ -1,9 +1,11 @@
 import type {
+  BackgroundTask,
   RunEndRecord,
   RunLogApiInterface,
   RunStartRecord,
   RunStoreInterface,
   SavedRun,
+  StoredBackgroundTask,
   StoredRun,
 } from '@run-my-day/core/routine-run';
 import type { OutboxChange } from '@run-my-day/core/sync';
@@ -11,7 +13,9 @@ import { eq } from 'drizzle-orm';
 
 import type { IdClientInterface } from '../../id/id.domain';
 import type { DeviceChange, DeviceLoaderInterface } from '../device-data.domain';
-import { deviceRun } from '../device-data.schema';
+import { deviceBackgroundTasks, deviceRun } from '../device-data.schema';
+
+const BACKGROUND_TASKS_ID = 1;
 
 export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
   private readonly deviceLoader: DeviceLoaderInterface;
@@ -45,6 +49,21 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
     const { database } = await this.deviceLoader.whenOpen();
     const isRun = eq(deviceRun.id, runId);
     database.delete(deviceRun).where(isRun).run();
+  }
+
+  async readBackgroundTasks(): Promise<StoredBackgroundTask[]> {
+    const { database } = await this.deviceLoader.whenOpen();
+    const saved = database.select().from(deviceBackgroundTasks).get();
+    return saved?.tasks ?? [];
+  }
+
+  async saveBackgroundTasks(tasks: BackgroundTask[]): Promise<void> {
+    const { database } = await this.deviceLoader.whenOpen();
+    database
+      .insert(deviceBackgroundTasks)
+      .values({ id: BACKGROUND_TASKS_ID, tasks })
+      .onConflictDoUpdate({ target: deviceBackgroundTasks.id, set: { tasks } })
+      .run();
   }
 
   async recordRunStart(request: RunStartRecord): Promise<void> {

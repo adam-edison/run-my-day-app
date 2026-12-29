@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toCurrentRun } from '../../src/routine-run/saved-run.helpers';
+import { toCurrentBackgroundTask, toCurrentRun } from '../../src/routine-run/saved-run.helpers';
 
 describe('a run that an older app saved', () => {
   it('reads the one group of each step as a list of groups', () => {
@@ -50,5 +50,41 @@ describe('a run that an older app saved', () => {
       { ...step, stepId: 'break', groups: [] },
       { ...step, stepId: 'rest', groups: [round] },
     ]);
+  });
+
+  it('reads the one group of each step of a task that waits in the background', () => {
+    const step = {
+      entryKey: 'laundry-entry',
+      routines: [],
+      taskId: 'laundry',
+      taskTitle: 'Laundry',
+      completionCount: 0,
+      stepId: 'wash',
+      stepTitle: 'Wash',
+      estimateSeconds: 2700,
+      waitForDone: false,
+      runsInBackground: true,
+      loopNumber: 1,
+      loopCount: 1,
+    };
+    const load = { id: 'load', name: 'Load', roundNumber: 1, roundCount: 2, estimateSeconds: 5400 };
+    const source = { type: 'task' as const, id: 'laundry' };
+
+    const task = toCurrentBackgroundTask({
+      id: 'run:laundry-entry',
+      hostRunId: 'run',
+      origin: { runId: 'run', source, name: 'Laundry', position: 0 },
+      timeZone: 'America/New_York',
+      steps: [{ ...step, group: load }],
+      currentIndex: 0,
+      startedAt: 0,
+      extendedMilliseconds: 0,
+      extensions: [],
+      endedAt: null,
+      ends: [],
+      skippedStepIds: [],
+    });
+
+    expect(task.steps).toEqual([{ ...step, groups: [load] }]);
   });
 });

@@ -2,6 +2,7 @@ import {
   addStepItem,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
+  changeStepRunsInBackgroundDraft,
   changeStepWaitForDoneDraft,
   pasteItems,
   renameStepDraft,
@@ -59,6 +60,11 @@ export function useStepActions(actor: TaskEditorActor, onDropRefused: () => void
     changeStepWaitForDone(key: string, waitForDone: boolean): void {
       const steps = readSteps(actor);
       const changed = changeStepWaitForDoneDraft(steps, key, waitForDone);
+      changeSteps(actor, changed, 'tapped');
+    },
+    changeStepRunsInBackground(key: string, runsInBackground: boolean): void {
+      const steps = readSteps(actor);
+      const changed = changeStepRunsInBackgroundDraft(steps, key, runsInBackground);
       changeSteps(actor, changed, 'tapped');
     },
     startDrag(): void {

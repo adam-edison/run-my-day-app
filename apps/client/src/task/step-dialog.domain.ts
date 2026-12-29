@@ -25,6 +25,14 @@ export interface StepValueRowProps {
   onPress: (event: GestureResponderEvent) => void;
 }
 
+export interface StepSwitchRowProps {
+  label: string;
+  note: string;
+  isOn: boolean;
+  canEdit: boolean;
+  onChange: (isOn: boolean) => void;
+}
+
 export interface StepDigitDialogsProps {
   openEntry: StepDigitEntry | null;
   name: string;

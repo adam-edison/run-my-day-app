@@ -11,6 +11,7 @@ import {
 } from '../change/item-changes.helpers';
 import type { IdentifiedStepRequest, StepChanges, StepList } from './step-changes.domain';
 import type { StepTreeEntry, StepTreeItem } from './step-group.domain';
+import { defaultStepRunsInBackground } from './step-limits.domain';
 import { freshProgress } from './step-loops.helpers';
 import type { StepGroupRequest } from './step-request.domain';
 import { toFlatSteps, hasSameOuterGroup, toNestedItems, toStepTree } from './step-tree.helpers';
@@ -18,12 +19,13 @@ import type { Task } from './task.domain';
 
 export function toStepList({ groups, steps }: Pick<Task, 'groups' | 'steps'>): StepList {
   const stepRequests = steps.map(
-    ({ id, title, estimateSeconds, loopCount, waitForDone, groupId }) => ({
+    ({ id, title, estimateSeconds, loopCount, waitForDone, runsInBackground, groupId }) => ({
       id,
       title,
       estimateSeconds,
       loopCount,
       waitForDone,
+      runsInBackground,
       groupId,
     })
   );
@@ -137,5 +139,6 @@ function toUnplaced({ id, name, loopCount, parentGroupId = null }: StepGroupRequ
 }
 
 function toSettings({ progress: _progress, ...settings }: IdentifiedStepRequest) {
-  return settings;
+  const { runsInBackground = defaultStepRunsInBackground } = settings;
+  return { ...settings, runsInBackground };
 }
