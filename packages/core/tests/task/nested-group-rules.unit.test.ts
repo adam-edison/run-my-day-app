@@ -63,6 +63,27 @@ describe('the rules for a group inside a group', () => {
     );
   });
 
+  it('counts the loops of both groups toward the limit of 24 hours', () => {
+    const set = { id: setId, name: 'Set' };
+    const rep = { id: repId, name: 'Rep', parentGroupId: setId };
+    const thirtyHours = [
+      { ...set, loopCount: 3 },
+      { ...rep, loopCount: 600 },
+    ];
+    const mostLoops = [
+      { ...set, loopCount: 999 },
+      { ...rep, loopCount: 999 },
+    ];
+    const oneDay = [
+      { ...set, loopCount: 288 },
+      { ...rep, loopCount: 300 },
+    ];
+
+    expect(toMessages(thirtyHours, [repId], 60)).toContain('A group can be at most 24 hours.');
+    expect(toMessages(mostLoops, [repId], 1)).toContain('A group can be at most 24 hours.');
+    expect(toMessages(oneDay, [repId], 1)).toEqual([]);
+  });
+
   it('refuses an outer group that the task does not have, and a group inside itself', () => {
     const unknown = [{ id: repId, name: 'Rep', loopCount: 10, parentGroupId: setId }];
     const itself = [{ id: repId, name: 'Rep', loopCount: 10, parentGroupId: repId }];

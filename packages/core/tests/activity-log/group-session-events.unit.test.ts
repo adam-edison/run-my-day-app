@@ -88,6 +88,49 @@ describe('the events of one editing session on "Tabata"', () => {
     ]);
   });
 
+  it('records ungrouping "Round" inside "Set" as a deleted group and one task edit', () => {
+    const setId = '1b2c3d4e-5f6a-4b7c-8d9e-1f2a3b4c5d6e';
+    const set = { id: setId, name: 'Set', loopCount: 3, position: 0 };
+    const round = { id: roundId, name: 'Round', loopCount: 8, position: 0, parentGroupId: setId };
+    const nested = toTabata(
+      [set, round],
+      [
+        { ...work, groupId: roundId },
+        { ...setBreak, groupId: setId },
+      ]
+    );
+    const ungrouped = toTabata(
+      [set],
+      [work, setBreak].map(step => ({ ...step, groupId: setId }))
+    );
+
+    const groupChanges = toGroupChanges(nested, ungrouped);
+    const actions = groupChanges.map(change =>
+      toGroupEditAction([], change, '2026-03-02T11:00:00.000Z')
+    );
+    const events = toTaskEditedEvents(nested, ungrouped, '2026-03-02T11:00:00.000Z');
+
+    expect(actions).toMatchObject([
+      { type: 'add', event: { itemType: 'group', itemId: roundId, eventType: 'deleted' } },
+    ]);
+    expect(events).toMatchObject([
+      {
+        changes: {
+          stepGroups: {
+            old: [
+              { stepId: work.id, groupId: roundId, outerGroupId: setId },
+              { stepId: setBreak.id, groupId: setId },
+            ],
+            new: [
+              { stepId: work.id, groupId: setId },
+              { stepId: setBreak.id, groupId: setId },
+            ],
+          },
+        },
+      },
+    ]);
+  });
+
   it('merges grouping two steps and moving "Set break" in into one task edit at 09:03', () => {
     const groups = [{ id: roundId, name: 'Round', loopCount: 8, position: 0 }];
     const plainSteps = [work, rest, setBreak].map(step => ({ ...step, groupId: null }));

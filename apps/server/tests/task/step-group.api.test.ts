@@ -41,6 +41,21 @@ describe('step groups API', () => {
     expect(get.body.json.groups).toEqual(groups);
   });
 
+  it('saves an empty group between two steps of the group Set', async () => {
+    const { client, id, firstStepId } = await createTabata();
+    const groups = [
+      { id: setId, name: 'Set', loopCount: 3, position: 0 },
+      { id: roundId, name: 'Round', loopCount: 8, position: 1, parentGroupId: setId },
+    ];
+
+    await client
+      .post('/rpc/tasks/update')
+      .send(toTabataUpdate(id, groups, toTabataSteps(firstStepId, [setId, setId, null])));
+    const get = await client.post('/rpc/tasks/get').send({ json: { id } });
+
+    expect(get.body.json.groups).toEqual(groups);
+  });
+
   it('refuses a group in a group that is itself inside a group', async () => {
     const { client, id, firstStepId } = await createTabata();
     const groups = [

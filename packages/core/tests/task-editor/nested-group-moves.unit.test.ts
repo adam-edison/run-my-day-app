@@ -31,6 +31,19 @@ describe('moving a group into and out of a group', () => {
     expect(outside.steps[0]).toMatchObject({ finishedOuterRounds: undefined, finishedRounds: 2 });
   });
 
+  it('leaves "Set" in its place, empty, when its only group moves out', () => {
+    const { groups, steps } = toPushUpDraft();
+    const draft = toTaskDraft(
+      steps.filter(step => step.key !== 'Rest'),
+      groups
+    );
+
+    const moved = moveDraftItem(draft, 'Rep', { groupKey: null, index: 1 });
+
+    expect(toTreeText(moved)).toBe('Set (), Rep (Down, Up), Stretch');
+    expect(moved.groups[0]).toMatchObject({ name: 'Set', loopCount: 3 });
+  });
+
   it('starts a step at the set and the rep of the inner group it joins', () => {
     const { groups, steps } = toPushUpDraft();
     const played = steps.map(step =>

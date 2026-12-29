@@ -1,6 +1,7 @@
-import { screen } from '@testing-library/react-native';
+import { act, screen } from '@testing-library/react-native';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
+import { dropRow } from '../../_fixtures/task/drop-row';
 import { openGroupedTask as openTask } from '../../_fixtures/task/grouped-task';
 import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { moveRow } from '../../_fixtures/form/move-row';
@@ -109,6 +110,75 @@ describe('a step group inside a step group', () => {
     expect(toStepOutline(taskApi.tasks[0])).toEqual([
       'Set x 3: (Rep x 10: Down, Up), Rest, (Rep x 10: Down, Up)',
     ]);
+  });
+
+  it('drops the group "Rep" inside "Set", and says why "Set" cannot go into a group', async () => {
+    const task = toPushUpTask(false);
+    const core = { id: '4d5e6f7a-8b9c-4d0e-8f1a-2b3c4d5e6f7a', name: 'Core', loopCount: 2 };
+    const groups = [...task.groups, { ...core, position: 3 }];
+    const taskApi = new TaskApiFake([{ ...task, groups }]);
+    const user = await openTask(taskApi);
+    const [set, rep] = task.groups.map(group => group.id);
+    const rest = task.steps[2]!.id;
+    await user.press(screen.getByRole('button', { name: 'Expand Set' }));
+    await user.press(screen.getByRole('button', { name: 'Expand Core' }));
+
+    await dropRow(rep!, [set!, rep!, rest, `${set}:end`, core.id, `${core.id}:end`]);
+
+    const nested = ['Set x 3: (Rep x 10: Down, Up), Rest', 'Core x 2: '];
+    expect(toStepOutline(taskApi.tasks[0])).toEqual(nested);
+
+    await dropRow(set!, [core.id, set!, `${core.id}:end`]);
+
+    expect(screen.getByText('A group inside a group cannot hold another group.')).toBeOnTheScreen();
+    expect(toStepOutline(taskApi.tasks[0])).toEqual(nested);
+  });
+
+  it('undoes and redoes grouping, moving out, and ungrouping one at a time', async () => {
+    const taskApi = new TaskApiFake([toPushUpTask(true)]);
+    const user = await openTask(taskApi);
+    await user.press(screen.getByRole('button', { name: 'Expand Set' }));
+    await moveRow('Rep', 'moveUp');
+    await chooseInEditorMenu(user, 'Select steps');
+    await selectRows(user, ['group Rep', 'group Set']);
+    await user.press(screen.getByRole('button', { name: 'Group selected steps' }));
+    await selectRows(user, ['group Group 1']);
+    await user.press(screen.getByRole('button', { name: 'Ungroup selected groups' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
+
+    const undone = [];
+    for (let count = 0; count < 3; count += 1) {
+      await user.press(screen.getByRole('button', { name: 'Undo' }));
+      await act(() => jest.advanceTimersByTimeAsync(1000));
+      undone.push(toStepOutline(taskApi.tasks[0]));
+    }
+
+    const apart = ['Rep x 10: Down, Up', 'Set x 3: Rest'];
+    const grouped = ['Group 1 x 1: (Rep x 10: Down, Up), (Set x 3: Rest)'];
+    expect(undone).toEqual([grouped, apart, ['Set x 3: (Rep x 10: Down, Up), Rest']]);
+
+    const redone = [];
+    for (let count = 0; count < 3; count += 1) {
+      await user.press(screen.getByRole('button', { name: 'Redo' }));
+      await act(() => jest.advanceTimersByTimeAsync(1000));
+      redone.push(toStepOutline(taskApi.tasks[0]));
+    }
+
+    expect(redone).toEqual([apart, grouped, apart]);
+  });
+
+  it('shows both levels of a Done task with none of the editing controls', async () => {
+    const task = toPushUpTask(true);
+    const steps = task.steps.map(step => ({ ...step, status: 'done' as const }));
+    const user = await openTask(new TaskApiFake([{ ...task, status: 'done', steps }]));
+
+    await user.press(screen.getByRole('button', { name: 'Expand Set' }));
+    await user.press(screen.getByRole('button', { name: 'Expand Rep' }));
+
+    expect(readRowTitles()).toEqual(['Set', 'Rep', 'Down', 'Up', 'Rest']);
+    expect(screen.queryByRole('button', { name: 'Settings of Rep' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add' })).toBeNull();
+    expect(screen.queryByLabelText('Move Rep')).toBeNull();
   });
 
   it('offers only a step at a place inside "Rep"', async () => {

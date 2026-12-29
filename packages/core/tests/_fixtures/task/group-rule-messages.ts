@@ -1,9 +1,13 @@
 import { wholeTaskRequestSchema } from '../../../src/task/task-request.domain';
 
-export function toGroupRuleMessages(groups: object[], stepGroupIds: string[]) {
+export function toGroupRuleMessages(
+  groups: object[],
+  stepGroupIds: string[],
+  estimateSeconds = 60
+) {
   const steps = stepGroupIds.map((groupId, index) => ({
     title: `Step ${index}`,
-    estimateSeconds: 60,
+    estimateSeconds,
     loopCount: 1,
     waitForDone: false,
     groupId,

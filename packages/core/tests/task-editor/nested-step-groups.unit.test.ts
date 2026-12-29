@@ -78,6 +78,18 @@ describe('ungrouping and deleting nested groups', () => {
   });
 });
 
+describe('deleting the group that holds every step', () => {
+  it('refuses to delete the outer group', () => {
+    const { groups, steps } = toPushUpDraft();
+    const draft = toTaskDraft(
+      steps.filter(step => step.groupId !== null),
+      groups
+    );
+
+    expect(deleteSelectedDrafts(draft, ['Set', 'Rep', 'Down', 'Up', 'Rest'])).toBe(draft);
+  });
+});
+
 describe('pasting a group', () => {
   it('pastes a copied group inside a group, with new keys', () => {
     const steps = [toGroupedStep('Plank', 'Core'), toGroupedStep('Down', 'Round')];

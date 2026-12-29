@@ -56,6 +56,30 @@ describe('a run of a group inside a group', () => {
     expect(twoSets.at(-1)).toBe('Rest 2/2');
   });
 
+  it('plays the "Down" that was skipped in set 2, rep 4 again in the next run', () => {
+    const stopped = toPushUpWorkout({
+      down: { outer: 1, inner: 3 },
+      up: { outer: 1, inner: 4 },
+      rest: { inner: 1 },
+    });
+
+    expect(toTexts(toPlan(stopped).steps).slice(0, 3)).toEqual([
+      'Down 2/3 4/10',
+      'Down 2/3 5/10',
+      'Up 2/3 5/10',
+    ]);
+  });
+
+  it('plays all 86,400 loops of a step in 288 x 300 rounds', () => {
+    const task = toPushUpWorkout({ setLoops: 288, repLoops: 300 });
+    const onlyDown = { ...task, steps: task.steps.filter(step => step.id === 'down') };
+
+    const { steps } = toPlan(onlyDown);
+
+    expect(steps).toHaveLength(86_400);
+    expect(toTexts(steps.slice(-1))).toEqual(['Down 288/288 300/300']);
+  });
+
   it('plays "Down" once when it starts alone', () => {
     const task = toPushUpWorkout();
     const [step] = task.steps;

@@ -18,6 +18,64 @@ const coreId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e09';
 const nothing = { added: [], changed: [], deletedIds: [] };
 
 describe('saves of nested groups from two devices', () => {
+  it('keeps "Rep" in "Set" when a rename says nothing about the outer group', () => {
+    const task = toTwoDeviceTask(
+      'Push-up workout',
+      [toTwoDeviceStep(downId, 'Down', repId), toTwoDeviceStep(restId, 'Rest', setId)],
+      [
+        { id: setId, name: 'Set', loopCount: 3, position: 0 },
+        { id: repId, name: 'Rep', loopCount: 10, position: 0, parentGroupId: setId },
+      ]
+    );
+
+    const renamed = saveOnServer(task, {
+      stepChanges: {
+        groups: { ...nothing, changed: [{ id: repId, name: 'Push-up' }] },
+        steps: nothing,
+      },
+    });
+
+    expect(renamed.groups).toEqual([
+      { id: setId, name: 'Set', loopCount: 3, position: 0 },
+      { id: repId, name: 'Push-up', loopCount: 10, position: 0, parentGroupId: setId },
+    ]);
+  });
+
+  it('removes both groups when one device deletes "Set" and the other renames "Rep"', () => {
+    const task = toTwoDeviceTask(
+      'Push-up workout',
+      [
+        toTwoDeviceStep(downId, 'Down', repId),
+        toTwoDeviceStep(restId, 'Rest', setId),
+        toTwoDeviceStep(plankId, 'Plank'),
+      ],
+      [
+        { id: setId, name: 'Set', loopCount: 3, position: 0 },
+        { id: repId, name: 'Rep', loopCount: 10, position: 0, parentGroupId: setId },
+      ]
+    );
+
+    const deleted = saveOnServer(task, {
+      stepChanges: {
+        groups: { ...nothing, deletedIds: [setId, repId] },
+        steps: { ...nothing, deletedIds: [downId, restId] },
+      },
+    });
+    const renamed = {
+      id: task.id,
+      editEventId: null,
+      stepChanges: {
+        groups: { ...nothing, changed: [{ id: repId, name: 'Push-up' }] },
+        steps: nothing,
+      },
+    };
+    const result = applyTaskSave(deleted, renamed, saveMoment);
+    const final = result.type === 'changed' ? result.task : deleted;
+
+    expect(final.groups).toEqual([]);
+    expect(final.steps.map(step => step.title)).toEqual(['Plank']);
+  });
+
   it('refuses the second save when both together make a third level', () => {
     const task = toTwoDeviceTask(
       'Push-up workout',
