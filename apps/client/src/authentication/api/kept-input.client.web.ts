@@ -14,7 +14,7 @@ export class KeptInputClient implements KeptInputInterface {
 
     try {
       const stored = sessionStorage.getItem(storageKey);
-      return stored === null ? undefined : (JSON.parse(stored) as unknown);
+      return stored === null ? undefined : (JSON.parse(stored, toKnownStatus) as unknown);
     } catch {
       return undefined;
     }
@@ -41,6 +41,10 @@ export class KeptInputClient implements KeptInputInterface {
       return;
     }
   }
+}
+
+function toKnownStatus(name: string, value: unknown): unknown {
+  return name === 'status' && value === 'inbox' ? 'ready' : value;
 }
 
 function toStorageKey(key: string): string {

@@ -14,9 +14,11 @@ import type {
   MigratedRepeatEdit,
   MigratedRepeatingTask,
   MigratedTask,
+  MigratedTaskStatuses,
   MigratedTaskStep,
   MigratedTaskView,
   MigratedTaskViewFilter,
+  MigratedTaskWithStatus,
 } from './migrated-task.domain';
 
 export class MigratedTaskRepository {
@@ -71,6 +73,26 @@ export class MigratedTaskRepository {
     }
 
     return row.id;
+  }
+
+  async insertTaskWithStatus({
+    userId,
+    title,
+    status,
+    statusBeforeDone,
+  }: MigratedTaskWithStatus): Promise<void> {
+    await this.database.execute(
+      sql`insert into "task" ("user_id", "title", "status", "priority", "status_before_done")
+        values (${userId}, ${title}, ${status}, 'none', ${statusBeforeDone})`
+    );
+  }
+
+  async findTaskStatuses(userId: string): Promise<MigratedTaskStatuses[]> {
+    const result = await this.database.execute<MigratedTaskStatuses>(
+      sql`select "title", "status", "status_before_done" as "statusBeforeDone"
+        from "task" where "user_id" = ${userId} order by "title"`
+    );
+    return result.rows;
   }
 
   async insertTaskView({ userId, name, filter }: MigratedTaskView): Promise<string> {

@@ -4,12 +4,12 @@ import {
   toNewTaskValues,
   withNewTaskValues,
 } from '../../src/task-view-picker/new-task-values.helpers';
-import { inboxTaskView } from '../../src/task-view-picker/built-in-task-views.domain';
+import { recentlyAddedTaskView } from '../../src/task-view-picker/built-in-task-views.domain';
 import type { TaskViewGroup } from '../../src/task-view/task-view.domain';
 import { toAllFilter } from '../_fixtures/task-view/view-filters';
 
 const defaults = {
-  status: 'inbox' as const,
+  status: 'ready' as const,
   priority: 'none' as const,
   categoryId: null,
   tagIds: [],
@@ -20,11 +20,11 @@ const defaults = {
 const today = '2026-12-16';
 
 describe('the values a new task takes from the view filter', () => {
-  it('keeps Inbox, no priority, and no due date for a view whose filter has no conditions', () => {
+  it('keeps Ready, no priority, and no due date for a view whose filter has no conditions', () => {
     const values = toNewTaskValues({ filter: toAllFilter(), defaults, labels: [], today });
 
     expect(values).toEqual({
-      status: 'inbox',
+      status: 'ready',
       priority: 'none',
       categoryId: null,
       tagIds: [],
@@ -33,33 +33,42 @@ describe('the values a new task takes from the view filter', () => {
     });
   });
 
-  it('keeps Inbox for the Inbox view', () => {
-    const values = toNewTaskValues({ filter: inboxTaskView.filter, defaults, labels: [], today });
+  it('keeps Ready, no priority, and no due date for the Recently Added view', () => {
+    const { filter } = recentlyAddedTaskView;
 
-    expect(values.status).toBe('inbox');
+    const values = toNewTaskValues({ filter, defaults, labels: [], today });
+
+    expect(values).toEqual({
+      status: 'ready',
+      priority: 'none',
+      categoryId: null,
+      tagIds: [],
+      due: { date: '', time: '', isOptional: false },
+      repeat: null,
+    });
   });
 
-  it('takes Ready for "status is Ready"', () => {
-    const filter = toAllFilter({ property: 'status', operator: 'is', value: 'ready' });
+  it('takes Started for "status is Started"', () => {
+    const filter = toAllFilter({ property: 'status', operator: 'is', value: 'started' });
 
-    expect(toNewTaskValues({ filter, defaults, labels: [], today }).status).toBe('ready');
+    expect(toNewTaskValues({ filter, defaults, labels: [], today }).status).toBe('started');
   });
 
-  it('takes Started, the first value, for "status is any of (Started, Ready)"', () => {
+  it('keeps Ready, the default, for "status is any of (Started, Ready)"', () => {
     const filter = toAllFilter({
       property: 'status',
       operator: 'isAnyOf',
       value: ['started', 'ready'],
     });
 
-    expect(toNewTaskValues({ filter, defaults, labels: [], today }).status).toBe('started');
+    expect(toNewTaskValues({ filter, defaults, labels: [], today }).status).toBe('ready');
   });
 
-  it('keeps Inbox and takes High for "priority is High"', () => {
+  it('keeps Ready and takes High for "priority is High"', () => {
     const filter = toAllFilter({ property: 'priority', operator: 'is', value: 'high' });
 
     expect(toNewTaskValues({ filter, defaults, labels: [], today })).toEqual({
-      status: 'inbox',
+      status: 'ready',
       priority: 'high',
       categoryId: null,
       tagIds: [],
@@ -108,26 +117,26 @@ describe('the values a new task takes from the view filter', () => {
     });
   });
 
-  it('keeps Inbox for "status is Done", because a new task cannot be Done', () => {
+  it('keeps Ready for "status is Done", because a new task cannot be Done', () => {
     const filter = toAllFilter({ property: 'status', operator: 'is', value: 'done' });
 
-    expect(toNewTaskValues({ filter, defaults, labels: [], today }).status).toBe('inbox');
+    expect(toNewTaskValues({ filter, defaults, labels: [], today }).status).toBe('ready');
   });
 
-  it('takes Ready and a due date 2 days from today from conditions inside a nested group', () => {
+  it('takes Started and a due date 2 days from today from conditions inside a nested group', () => {
     const filter: TaskViewGroup = {
       type: 'group',
       match: 'all',
       conditions: [
         toAllFilter(
-          { property: 'status', operator: 'is', value: 'ready' },
+          { property: 'status', operator: 'is', value: 'started' },
           { property: 'due', operator: 'is', value: { daysFromToday: 2 } }
         ),
       ],
     };
 
     expect(toNewTaskValues({ filter, defaults, labels: [], today })).toEqual({
-      status: 'ready',
+      status: 'started',
       priority: 'none',
       categoryId: null,
       tagIds: [],
@@ -136,13 +145,13 @@ describe('the values a new task takes from the view filter', () => {
     });
   });
 
-  it('takes Ready, which matches both "status is not Inbox" and "status is Ready"', () => {
+  it('takes Started, which matches both "status is not Canceled" and "status is Started"', () => {
     const filter = toAllFilter(
-      { property: 'status', operator: 'isNot', value: 'inbox' },
-      { property: 'status', operator: 'is', value: 'ready' }
+      { property: 'status', operator: 'isNot', value: 'canceled' },
+      { property: 'status', operator: 'is', value: 'started' }
     );
 
-    expect(toNewTaskValues({ filter, defaults, labels: [], today }).status).toBe('ready');
+    expect(toNewTaskValues({ filter, defaults, labels: [], today }).status).toBe('started');
   });
 
   it('keeps Started chosen before adding in a "status is Ready" view', () => {
@@ -157,7 +166,7 @@ describe('the values a new task takes from the view filter', () => {
 
   it('takes the view values for every field not chosen before adding', () => {
     const filter = toAllFilter(
-      { property: 'status', operator: 'is', value: 'ready' },
+      { property: 'status', operator: 'is', value: 'started' },
       { property: 'due', operator: 'isNotEmpty' }
     );
     const values = toNewTaskValues({ filter, defaults, labels: [], today });
@@ -167,7 +176,7 @@ describe('the values a new task takes from the view filter', () => {
 
     expect(added).toEqual({
       title: 'Pay rent',
-      status: 'ready',
+      status: 'started',
       priority: 'high',
       categoryId: null,
       tagIds: [],
@@ -187,6 +196,6 @@ describe('the values a new task takes from the view filter', () => {
 
     const added = withNewTaskValues(draft, ['due'], values);
 
-    expect(added).toEqual({ ...draft, status: 'inbox', priority: 'none', repeat: null });
+    expect(added).toEqual({ ...draft, status: 'ready', priority: 'none', repeat: null });
   });
 });
