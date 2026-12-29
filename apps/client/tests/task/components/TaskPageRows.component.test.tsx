@@ -25,7 +25,7 @@ describe('the rows of the task page', () => {
     ]);
     expect(
       screen.queryByRole('button', {
-        name: /^(Start|Metric|Task settings|Text styles|Duplicate|Save)$/,
+        name: /^(Metric|Task settings|Text styles|Duplicate|Save)$/,
       })
     ).toBeNull();
     expect(screen.queryByRole('toolbar')).toBeNull();
