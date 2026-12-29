@@ -12,7 +12,7 @@ describe('the rows of the task page', () => {
 
     await screen.findByDisplayValue('Clean the kitchen');
     const rows = screen.getAllByRole('button', {
-      name: /^(Status|Priority|Due|Repeat|Ends|Last done|Category|Tags|Notes), /,
+      name: /^(Status|Priority|Due|Repeat|If missed|Ends|Last done|Category|Tags|Notes), /,
     });
     expect(rows.map(row => row.props.accessibilityLabel)).toEqual([
       'Status, Ready',
@@ -29,6 +29,31 @@ describe('the rows of the task page', () => {
       })
     ).toBeNull();
     expect(screen.queryByRole('toolbar')).toBeNull();
+  });
+
+  it('shows what happens to a missed due date between the repeat and its end, also with the usual choice', async () => {
+    const task = {
+      ...toTask('kitchen', 'Clean the kitchen', [5]),
+      due: { date: '2026-12-18', time: null, isOptional: false },
+      repeat: {
+        type: 'dueDates' as const,
+        rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
+        ifMissed: 'oweAll' as const,
+        ends: { type: 'onDate' as const, date: '2026-12-31' },
+      },
+    };
+    const { clients } = createRoutineClients([], [task]);
+
+    await openTasks(clients, '/tasks/kitchen');
+
+    await screen.findByDisplayValue('Clean the kitchen');
+    const rows = screen.getAllByRole('button', { name: /^(Repeat|If missed|Ends|Category), / });
+    expect(rows.map(row => row.props.accessibilityLabel)).toEqual([
+      'Repeat, Daily',
+      'If missed, Keep them all',
+      expect.stringMatching(/^Ends, /),
+      'Category, None',
+    ]);
   });
 
   it('lists every status in order in the Status menu', async () => {

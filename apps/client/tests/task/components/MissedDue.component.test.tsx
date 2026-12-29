@@ -41,7 +41,7 @@ describe('the setting for a missed due date', () => {
     expect(screen.getByText('It stays overdue until you do it')).toBeOnTheScreen();
   });
 
-  it('saves "Keep just one", then "Skip it", and then "Keep them all", and shows only the first two on the task page', async () => {
+  it('saves "Keep just one", then "Skip it", and then "Keep them all", and shows each on the task page', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const task = {
       ...toOneStepTask(taskId, 'Push-ups', 'ready'),
@@ -84,7 +84,7 @@ describe('the setting for a missed due date', () => {
       due: { isOptional: false },
       repeat: { ifMissed: 'oweAll' },
     });
-    expect(screen.queryByRole('button', { name: /^If missed, / })).toBeNull();
+    expect(screen.getByRole('button', { name: 'If missed, Keep them all' })).toBeOnTheScreen();
   });
 
   it('changes "Skip it" to "Move it to the next day" when the repeat is removed', async () => {
@@ -178,7 +178,7 @@ describe('the setting for a missed due date', () => {
     await setDueDate(user);
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(screen.queryByRole('button', { name: /^If missed, / })).toBeNull();
+    expect(screen.getByRole('button', { name: 'If missed, Keep it overdue' })).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Undo' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));

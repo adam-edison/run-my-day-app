@@ -59,7 +59,7 @@ export function toMissedDue(choice: MissedChoice, current: MissedDue): MissedDue
 export function toMissedText(isOptional: boolean, repeat: Repeat | null): string {
   const ifMissed = repeat?.type === 'dueDates' ? repeat.ifMissed : 'oweAll';
   const choice = toMissedChoice({ kind: repeat?.type ?? 'oneTime', isOptional, ifMissed });
-  return choice === 'keepAll' || choice === 'keepOverdue' ? '' : options[choice].label;
+  return options[choice].label;
 }
 
 function toMissedChoice({ kind, isOptional, ifMissed }: MissedDueInput): MissedChoice {

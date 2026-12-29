@@ -65,7 +65,7 @@ describe('the setting for a missed due date', () => {
     expect(toMissedDue('moveToNextDay', { ...current, isOptional: false })).toEqual(current);
   });
 
-  it('has a text for every choice except the usual ones', () => {
+  it('has a text for every choice, also for the usual ones', () => {
     const daily = {
       type: 'dueDates' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
@@ -73,12 +73,14 @@ describe('the setting for a missed due date', () => {
       ends: { type: 'never' as const },
     };
 
-    expect(toMissedText(false, daily)).toBe('');
+    expect(toMissedText(false, daily)).toBe('Keep them all');
     expect(toMissedText(false, { ...daily, ifMissed: 'stayOverdue' })).toBe('Keep just one');
     expect(toMissedText(true, daily)).toBe('Skip it');
-    expect(toMissedText(false, { type: 'specificDates', dates: ['2026-12-18'] })).toBe('');
+    expect(toMissedText(false, { type: 'specificDates', dates: ['2026-12-18'] })).toBe(
+      'Keep them all'
+    );
     expect(toMissedText(true, { type: 'specificDates', dates: ['2026-12-18'] })).toBe('Skip it');
-    expect(toMissedText(false, null)).toBe('');
+    expect(toMissedText(false, null)).toBe('Keep it overdue');
     expect(toMissedText(true, null)).toBe('Move it to the next day');
   });
 });

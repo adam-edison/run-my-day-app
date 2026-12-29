@@ -33,7 +33,7 @@ describe('task details in the editor', () => {
       isOverdue: true,
       repeatText: 'Daily',
       repeatEndText: 'After 3 times, 2 left',
-      missedText: '',
+      missedText: 'Keep them all',
       lastDoneText: 'Sun',
       postponedText: '',
     });
@@ -101,7 +101,7 @@ describe('task details in the editor', () => {
     });
   });
 
-  it('names the setting for a missed due date only when it is not the usual choice', () => {
+  it('names the setting for a missed due date, also the usual choice, and names none without a due date', () => {
     const task = {
       due: { date: '2026-12-25', time: '', isOptional: false },
       completedDue: null,
@@ -116,11 +116,16 @@ describe('task details in the editor', () => {
     const dailyKeepOne = toTaskEditorDetails({ ...task, repeat: keepOne }, moment);
     const dailySkip = toTaskEditorDetails({ ...task, due: optionalDue }, moment);
     const oneTime = toTaskEditorDetails({ ...task, due: optionalDue, repeat: null }, moment);
+    const withoutDate = toTaskEditorDetails(
+      { ...task, due: { date: '', time: '', isOptional: false }, repeat: null },
+      moment
+    );
 
-    expect(dailyKeepAll.missedText).toBe('');
+    expect(dailyKeepAll.missedText).toBe('Keep them all');
     expect(dailyKeepOne.missedText).toBe('Keep just one');
     expect(dailySkip.missedText).toBe('Skip it');
     expect(oneTime.missedText).toBe('Move it to the next day');
+    expect(withoutDate.missedText).toBe('');
   });
 
   it('shows the due date just completed, and not as overdue, while the next one is on its way', () => {
