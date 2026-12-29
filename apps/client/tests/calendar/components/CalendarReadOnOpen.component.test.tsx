@@ -5,17 +5,19 @@ import { SessionFake } from '../../_fakes/authentication/session.fake';
 import { CalendarApiFake } from '../../_fakes/calendar/calendar-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openProtectedApp, openSignedInScreens } from '../../_fixtures/authentication/app-routes';
+import { openDeviceCalendar } from '../../_fixtures/device-data/device-calendar';
 import { withWebPlatform } from '../../_fixtures/web-platform';
 
 describe('calendar read when the app opens', () => {
-  it('reads the calendar once when a signed-in user opens the app', async () => {
-    const calendarApi = new CalendarApiFake();
+  it('asks the server for the calendar once when a signed-in user opens the app', async () => {
+    const { calendar, server } = await openDeviceCalendar();
+    server.holdRead();
     const session = new SessionFake('signed-in');
 
-    await openProtectedApp(createAppClientsFake({ calendarApi, session }));
+    await openProtectedApp(createAppClientsFake({ calendarApi: calendar, session }));
 
     expect(await screen.findByText('Home screen')).toBeOnTheScreen();
-    expect(calendarApi.readCount).toBe(1);
+    expect(server.readCount).toBe(1);
   });
 
   it('reads nothing while the user is signed out', async () => {
@@ -88,6 +90,7 @@ describe('calendar read when the app opens', () => {
     await openSignedInScreens(createAppClientsFake({ calendarApi, session }), '/settings/calendar');
     const user = userEvent.setup();
     expect(await screen.findByText('today at 10:42')).toBeOnTheScreen();
+    const readsBefore = calendarApi.readCount;
     await user.press(screen.getByRole('tab', { name: 'Plan' }));
     calendarApi.status = {
       state: 'connected',
@@ -101,6 +104,6 @@ describe('calendar read when the app opens', () => {
     await user.press(await screen.findByRole('link', { name: /^Calendar/ }));
 
     expect(await screen.findByText('today at 10:50')).toBeOnTheScreen();
-    expect(calendarApi.readCount).toBe(1);
+    expect(calendarApi.readCount).toBe(readsBefore);
   });
 });

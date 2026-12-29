@@ -1,3 +1,4 @@
+import type { EventMemory } from '@run-my-day/core/routine-run';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -78,6 +79,42 @@ describe('device run on SQLite', () => {
 
     expect(await runs.readBackgroundTasks()).toEqual([roast]);
     expect(await runs.readRuns()).toEqual([run]);
+  });
+
+  it('reads an empty event memory at first, and reads back the last one it saved', async () => {
+    const { runs } = await openDeviceRun();
+    const morning: EventMemory['blocks'][number] = {
+      eventId: 'google-morning',
+      blockId: '6e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a4b',
+      blockName: 'Morning',
+      endsAt: Date.parse('2026-12-16T08:00:00.000Z'),
+      runId: morningRunId,
+      state: 'cutOff',
+      hasRun: true,
+      play: {
+        plan: { entries: [], isRepeating: false },
+        progress: {
+          position: 1,
+          hasPassPlayed: true,
+          playCount: 1,
+          entryRun: null,
+          completedTaskIds: ['shower'],
+          outTaskIds: ['vitamins'],
+          skippedLoops: [],
+          stoppedTasks: [],
+        },
+      },
+    };
+    const atFirst = await runs.readEventMemory();
+
+    await runs.saveEventMemory({ blocks: [], toldEventIds: ['google-strech'] });
+    await runs.saveEventMemory({ blocks: [morning], toldEventIds: ['google-strech'] });
+
+    expect(atFirst).toEqual({ blocks: [], toldEventIds: [] });
+    expect(await runs.readEventMemory()).toEqual({
+      blocks: [morning],
+      toldEventIds: ['google-strech'],
+    });
   });
 
   it('queues the run start and the run end in the outbox, in that order', async () => {

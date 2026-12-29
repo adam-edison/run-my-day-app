@@ -9,7 +9,7 @@ import { toCurrentEndsAt } from './run-time.helpers';
 
 export function toRunState(snapshot: RoutineRunSnapshot): Omit<RoutineRunState, 'background'> {
   const { runId, source, name, timeZone, steps, currentIndex, notes } = snapshot.context;
-  const { pausedAt, pauseSeconds, skippedIndexes } = snapshot.context;
+  const { pausedAt, pauseSeconds, skippedIndexes, block, nextBlock } = snapshot.context;
   const currentEndsAt = toCurrentEndsAt(snapshot.context);
   const isPausedInOvertime = pausedAt !== null && pausedAt >= currentEndsAt;
   return {
@@ -27,6 +27,8 @@ export function toRunState(snapshot: RoutineRunSnapshot): Omit<RoutineRunState, 
     isOvertime: isPausedInOvertime || snapshot.matches({ active: { run: 'overtime' } }),
     timeZone,
     notes,
+    blockEndsAt: block?.endsAt ?? null,
+    nextBlock,
   };
 }
 
@@ -49,6 +51,10 @@ export function toRunEnding({
   source,
   skippedIndexes,
 }: Pick<RoutineRunState, 'phase' | 'source' | 'skippedIndexes'>): RunEnding {
+  if (source.type === 'block') {
+    return 'ended';
+  }
+
   if (phase === 'stopped') {
     return 'stopped';
   }

@@ -120,6 +120,6 @@ export type InnerRunRecord =
   { type: 'started'; record: RunStartRecord } | { type: 'ended'; record: RunEndRecord };
 
 export interface RunLogApiInterface {
-  recordRunStart(record: RunStartRecord): Promise<void>;
-  recordRunEnd(record: RunEndRecord): Promise<void>;
+  recordRunStart(record: LoggedRunStart): Promise<void>;
+  recordRunEnd(record: LoggedRunEnd): Promise<void>;
 }

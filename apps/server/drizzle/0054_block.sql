@@ -17,11 +17,11 @@ CREATE TABLE "block" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"user_id" uuid NOT NULL,
+	"buffer_minutes" integer DEFAULT 0 NOT NULL,
+	"is_repeating" boolean DEFAULT false NOT NULL,
 	"name" text NOT NULL,
 	"is_archived" boolean DEFAULT false NOT NULL,
 	"sequence" bigint GENERATED ALWAYS AS IDENTITY (sequence name "block_sequence_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
-	"buffer_minutes" integer DEFAULT 0 NOT NULL,
-	"is_repeating" boolean DEFAULT false NOT NULL,
 	CONSTRAINT "block_name_is_nonblank" CHECK ("block"."name" <> ''),
 	CONSTRAINT "block_buffer_minutes_is_in_range" CHECK ("block"."buffer_minutes" between 0 and 240)
 );

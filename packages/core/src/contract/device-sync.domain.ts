@@ -12,7 +12,7 @@ export const CLIENT_ID_HEADER = 'X-Client-Id';
 
 export const ALIVE_SIGNAL_MILLISECONDS = 15_000;
 
-const changedAreaSchema = z.enum(['copy', 'comments']);
+const changedAreaSchema = z.enum(['copy', 'comments', 'calendar']);
 
 export const changeSignalSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('alive') }),

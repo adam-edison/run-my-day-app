@@ -4,7 +4,9 @@ import type {
   RoutineRunPieceInput,
   RunStep,
 } from './routine-run.domain';
+import { toRoutineOwner } from './inner-run.helpers';
 import { readNow, toStepRunContents } from './routine-run-steps.helpers';
+import { toBlockAfterStep, toBlockAfterTaskSkip } from './run-block.helpers';
 import { toContextAfterPause, toResumedContents } from './run-pause.helpers';
 
 export const skipTransitions = {
@@ -37,6 +39,7 @@ function toSkippedStepContents(context: RoutineRunContext, endedAt: number) {
   const { currentIndex, skippedIndexes } = context;
   return {
     ...toStepRunContents(context, { outcome: 'skipped', realSeconds: 0, endedAt }),
+    ...toBlockAfterStep(context, { outcome: 'skipped', playedSeconds: 0 }, endedAt),
     currentIndex: currentIndex + 1,
     skippedIndexes: [...skippedIndexes, currentIndex],
   };
@@ -54,16 +57,18 @@ function toSkippedTaskContents(context: RoutineRunContext, endedAt: number) {
     realSeconds: 0,
     endedAt,
   });
-  const laterRuns = toLaterSteps(loopsLeft).map(({ taskId, stepId, estimateSeconds }) => ({
-    taskId,
-    stepId,
+  const laterRuns = toLaterSteps(loopsLeft).map(step => ({
+    taskId: step.taskId,
+    stepId: step.stepId,
     startedAt: new Date(endedAt).toISOString(),
-    estimateSeconds,
+    estimateSeconds: step.estimateSeconds,
     realSeconds: 0,
     outcome: 'skipped' as const,
+    ...toRoutineOwner(step),
   }));
   return {
     ...contents,
+    ...toBlockAfterTaskSkip(context, endedAt),
     steps: [...steps.slice(0, currentIndex), ...loopsLeft, ...others],
     stepRuns: [...stepRuns, ...laterRuns],
     currentIndex: currentIndex + loopsLeft.length,

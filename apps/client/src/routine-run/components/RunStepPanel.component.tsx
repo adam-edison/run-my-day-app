@@ -40,6 +40,7 @@ export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
         name={name}
         currentIndex={currentIndex}
         isPaused={isPaused}
+        canStop={state.source.type !== 'block'}
         onExtend={addedSeconds => send({ type: 'extended', addedSeconds })}
         onPause={() => send({ type: 'paused' })}
         onResume={() => send({ type: 'resumed' })}

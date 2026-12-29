@@ -1,15 +1,16 @@
 import type { RoutineRunApis, RoutineRunClock } from './routine-run.domain';
+import { changedBackground, placedTasks } from './run-list-background-setup.helpers';
 import {
-  changedBackground,
-  createBackgroundListSetup,
-  placedTasks,
-} from './run-list-background-setup.helpers';
+  createBlockListSetup,
+  endedBlocks,
+  followedCalendar,
+} from './run-list-blocks-setup.helpers';
 import { emptyRunList } from './run-list-setup.helpers';
 
 const forwardedToShownRun = { actions: 'forwardToShownRun' } as const;
 
 export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunClock) {
-  return createBackgroundListSetup(apis, clock).createMachine({
+  return createBlockListSetup(apis, clock).createMachine({
     id: 'runList',
     context: ({ input }) => ({ ...input, ...emptyRunList }),
     initial: 'closed',
@@ -31,6 +32,7 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
             target: 'open',
             actions: [
               'listSavedRuns',
+              ...endedBlocks,
               'holdWaitingRuns',
               'endBackgroundSteps',
               ...changedBackground,
@@ -41,8 +43,17 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
         },
       },
       open: {
+        entry: 'readItems',
         on: {
-          closed: { target: 'closed', actions: ['stopBackgroundTimer', 'closeRuns'] },
+          closed: {
+            target: 'closed',
+            actions: ['stopBackgroundTimer', 'stopBlockTimer', 'stopItemsRead', 'closeRuns'],
+          },
+          itemsChanged: { actions: 'readItems' },
+          itemsRead: {
+            actions: ['recordItems', ...followedCalendar, 'holdWaitingRuns', ...placedTasks],
+          },
+          calendarDue: { actions: [...followedCalendar, 'holdWaitingRuns', ...placedTasks] },
           runRequested: [
             {
               guard: 'isRunListed',
@@ -69,7 +80,7 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
             },
             {
               guard: 'isRunChanged',
-              actions: ['recordRunChange', 'holdWaitingRuns', ...placedTasks],
+              actions: ['recordRunChange', ...endedBlocks, 'holdWaitingRuns', ...placedTasks],
             },
           ],
           messageClosed: { actions: 'closeMessage' },

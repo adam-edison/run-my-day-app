@@ -53,7 +53,7 @@ export interface SkippedLoop {
   stepId: string;
 }
 
-export interface StoppedTask {
+interface StoppedTask {
   viewKey: string;
   taskId: string;
   entryKey: string;

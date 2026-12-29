@@ -157,13 +157,6 @@ export interface NumberDialogProps {
   onSave: () => void;
 }
 
-export interface SegmentedChoiceProps<Value extends string> {
-  label: string;
-  choices: { value: Value; label: string }[];
-  selectedValue: Value;
-  onChoose: (value: Value) => void;
-}
-
 export interface TickBoxProps {
   isChecked: boolean;
 }

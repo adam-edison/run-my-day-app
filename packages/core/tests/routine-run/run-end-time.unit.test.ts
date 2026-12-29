@@ -104,6 +104,7 @@ describe('the end time of a run', () => {
       timeZone: 'America/New_York',
       runId: 'morning-run',
       background: [],
+      blockEndsAt: null,
     };
 
     const text = toRunEndText(state, Date.parse('2026-12-16T12:45:00.000Z'));
@@ -149,6 +150,7 @@ describe('the end time of a run', () => {
       timeZone: 'America/New_York',
       runId: 'morning-run',
       background: [],
+      blockEndsAt: null,
     };
 
     const text = toRunEndText(state, Date.parse('2026-12-16T12:07:00.000Z'));
@@ -180,6 +182,7 @@ describe('the end time of a run', () => {
       timeZone: 'America/New_York',
       runId: 'morning-run',
       background: [],
+      blockEndsAt: null,
     };
 
     const text = toRunEndText(state, Date.parse('2026-12-17T04:50:00.000Z'));

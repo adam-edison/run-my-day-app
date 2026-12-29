@@ -1,5 +1,6 @@
 import type {
   BackgroundTask,
+  EventMemory,
   LoggedRunEnd,
   RunLogApiInterface,
   LoggedRunStart,
@@ -12,9 +13,10 @@ import { eq } from 'drizzle-orm';
 
 import type { IdClientInterface } from '../../id/id.domain';
 import type { DeviceChange, DeviceLoaderInterface } from '../device-data.domain';
-import { deviceBackgroundTasks, deviceRun } from '../device-data.schema';
+import { deviceBackgroundTasks, deviceEventMemory, deviceRun } from '../device-data.schema';
 
 const BACKGROUND_TASKS_ID = 1;
+const EVENT_MEMORY_ID = 1;
 
 export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
   private readonly deviceLoader: DeviceLoaderInterface;
@@ -62,6 +64,21 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
       .insert(deviceBackgroundTasks)
       .values({ id: BACKGROUND_TASKS_ID, tasks })
       .onConflictDoUpdate({ target: deviceBackgroundTasks.id, set: { tasks } })
+      .run();
+  }
+
+  async readEventMemory(): Promise<EventMemory> {
+    const { database } = await this.deviceLoader.whenOpen();
+    const saved = database.select().from(deviceEventMemory).get();
+    return saved?.memory ?? { blocks: [], toldEventIds: [] };
+  }
+
+  async saveEventMemory(memory: EventMemory): Promise<void> {
+    const { database } = await this.deviceLoader.whenOpen();
+    database
+      .insert(deviceEventMemory)
+      .values({ id: EVENT_MEMORY_ID, memory })
+      .onConflictDoUpdate({ target: deviceEventMemory.id, set: { memory } })
       .run();
   }
 

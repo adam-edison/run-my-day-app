@@ -55,6 +55,24 @@ export function toProgressAfterTaskSkip(
   return toProgressAfterStep(cut, { outcome: 'skipped', playedSeconds });
 }
 
+export function toProgressAfterLeave(progress: BlockProgress): BlockProgress {
+  const { entryRun, outTaskIds } = progress;
+  const [step] = entryRun?.steps ?? [];
+
+  if (entryRun === null || step === undefined) {
+    return progress;
+  }
+
+  const steps = entryRun.steps.filter(({ entryKey }) => entryKey !== step.entryKey);
+  const stepCount = entryRun.stepCount + 1;
+  return {
+    ...progress,
+    hasPassPlayed: true,
+    outTaskIds: [...outTaskIds, step.taskId],
+    entryRun: { ...entryRun, steps, stepCount },
+  };
+}
+
 export function toProgressAfterInterruption(
   progress: BlockProgress,
   playedSeconds: number

@@ -3,12 +3,13 @@ export type {
   RoutineRunState,
   RunStep,
   RunStoreInterface,
-  SaveNote,
   SavedRun,
   StoredRun,
 } from './routine-run.domain';
 export type { RunLinePhase, RunOutlineLine } from './run-outline.domain';
+export type { SaveNote } from './run-save.domain';
 export type { RunSource } from './run-source.domain';
+export type { EventMemory } from './event-memory.domain';
 export { toRunPlace } from './run-outline-text.helpers';
 export { toRunOutline } from './run-outline.helpers';
 export { toRunPositionText } from './run-parts.helpers';
@@ -36,9 +37,11 @@ export {
   toMinutesLeftText,
   toOvertimeLabel,
   toOvertimeText,
+  toSpokenDuration,
   toStepTimeLeft,
   toStepTimeText,
 } from './run-time.helpers';
+export { toRunNoFit } from './run-no-fit.helpers';
 export { toRunEndText } from './run-end.helpers';
 export { toPauseText } from './run-pause.helpers';
 export { toRunEndedEvents, toRunStartedEvent } from './run-events.helpers';

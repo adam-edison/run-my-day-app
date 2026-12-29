@@ -18,6 +18,7 @@ import m0013 from './0013_drop_inbox_status.sql';
 import m0014 from './0014_kept_music.sql';
 import m0015 from './0015_background_tasks.sql';
 import m0016 from './0016_blocks.sql';
+import m0017 from './0017_event_memory.sql';
 
 export default {
   journal,
@@ -39,5 +40,6 @@ export default {
     m0014,
     m0015,
     m0016,
+    m0017,
   },
 };

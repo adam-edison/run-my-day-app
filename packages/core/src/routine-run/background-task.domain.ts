@@ -1,5 +1,6 @@
-import type { RunStep, StepSave } from './routine-run.domain';
+import type { RoutineRunContext, RunStep } from './routine-run.domain';
 import type { StepExtension, StepRunRecord } from './run-record.domain';
+import type { StepSave } from './run-save.domain';
 import type { RunSource } from './run-source.domain';
 
 export interface TaskOrigin {
@@ -46,3 +47,5 @@ export interface BackgroundStep {
   endsAt: number;
   nextSteps: RunStep[];
 }
+
+export type StartedSteps = Pick<RoutineRunContext, 'steps' | 'currentIndex' | 'isStepStarted'>;

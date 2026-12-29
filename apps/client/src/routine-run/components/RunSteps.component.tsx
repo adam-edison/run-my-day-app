@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
 import { useFirstScroll } from '../hooks/use-first-scroll.hook';
-import type { RunStepsProps } from '../routine-run.domain';
+import type { RunStepsProps } from '../run-steps.domain';
 import { RunStepRows } from './RunStepRows.component';
 
 export function RunSteps({ state, now }: RunStepsProps) {

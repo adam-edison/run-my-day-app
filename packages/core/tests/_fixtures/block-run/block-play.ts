@@ -13,9 +13,10 @@ import {
   toProgressAfterTaskSkip,
 } from '../../../src/block-run/block-progress.helpers';
 import { listStepsAhead, toNextStep } from '../../../src/block-run/block-steps.helpers';
-import { toBlockMoment, toSecondsNeeded } from '../../../src/block-run/view-entry.helpers';
+import { toBlockMoment } from '../../../src/block-run/view-entry.helpers';
 import type { Routine } from '../../../src/routine/routine';
 import type { RunStep } from '../../../src/routine-run/routine-run';
+import { toSecondsNeeded } from '../../../src/routine-run/run-time.helpers';
 import type { Task } from '../../../src/task/task';
 import { toTask } from '../routine-editor/ready-routine-editor';
 import { newYorkHistory } from '../routine-run/routine-run';

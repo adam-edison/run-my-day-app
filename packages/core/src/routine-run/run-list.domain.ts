@@ -1,15 +1,18 @@
 import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
+import type { BlockScreenLists } from '../block-screen/block-screen.domain';
 import type { BackgroundTask } from './background-task.domain';
+import type { EventMemory } from './event-memory.domain';
 import type {
   RoutineRunPhase,
   RoutineRunSnapshot,
-  RunCommand,
   RunEnding,
   SavedRun,
 } from './routine-run.domain';
+import type { RunCommand } from './routine-run-event.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type { createRunListMachine } from './run-list.machine';
+import type { NextBlock } from './run-block.domain';
 import type { RunSource } from './run-source.domain';
 
 export interface ListedRun {
@@ -25,7 +28,9 @@ export type RunMessage =
       waitingName: string;
     }
   | { type: 'nothingPlays'; sourceType: RunSource['type']; name: string }
-  | { type: 'notFound' | 'loadFailed'; sourceType: RunSource['type'] };
+  | { type: 'notFound' | 'loadFailed'; sourceType: RunSource['type'] }
+  | { type: 'overbooked'; name: string; overMinutes: number }
+  | { type: 'unmatched'; title: string };
 
 export interface WaitingRun {
   runId: string;
@@ -60,6 +65,10 @@ export interface RunListContext extends RunListInput {
   request: RunRequest | null;
   message: RunMessage | null;
   background: BackgroundTask[];
+  blockLists: BlockScreenLists | null;
+  eventMemory: EventMemory;
+  nextBlock: NextBlock | null;
+  blockMessages: RunMessage[];
 }
 
 export type RunListEvent =
@@ -67,7 +76,15 @@ export type RunListEvent =
   | { type: 'closed' }
   | RunRequest
   | { type: 'runResumed'; runId: string }
-  | { type: 'runsRead'; runs: SavedRun[]; background: BackgroundTask[] }
+  | {
+      type: 'runsRead';
+      runs: SavedRun[];
+      background: BackgroundTask[];
+      eventMemory: EventMemory;
+    }
+  | { type: 'itemsChanged' }
+  | { type: 'itemsRead'; lists: BlockScreenLists }
+  | { type: 'calendarDue' }
   | { type: 'tasksLeft'; tasks: BackgroundTask[] }
   | { type: 'backgroundTimeUp' }
   | { type: 'backgroundExtended'; id: string; addedSeconds: number }

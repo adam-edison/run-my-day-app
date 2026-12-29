@@ -16,7 +16,11 @@ const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
   isOvertime: false,
   timeZone: '',
   notes: [],
+  blockEndsAt: null,
+  nextBlock: null,
 };
+
+const goingPhases = new Set<RoutineRunPhase>(['running', 'paused', 'waiting', 'notFitting']);
 
 export function toRoutineRunState({ context, value }: RunListSnapshot): RoutineRunState {
   const { background } = context;
@@ -36,7 +40,8 @@ export function toRunListState({ context }: RunListSnapshot): RunListState {
     const { runId, source, name } = snapshot.context;
     return { runId, source, name };
   });
-  return { waitingRuns, message: context.message };
+  const [blockMessage = null] = context.blockMessages;
+  return { waitingRuns, message: context.message ?? blockMessage };
 }
 
 export function listGoingRuns({ context }: RunListSnapshot): GoingRun[] {
@@ -57,7 +62,7 @@ export function toWaitingRuns(runs: ListedRun[]): ListedRun[] {
 }
 
 export function isGoingPhase(phase: RoutineRunPhase): boolean {
-  return phase === 'running' || phase === 'paused' || phase === 'waiting';
+  return goingPhases.has(phase);
 }
 
 export function isGoing({ snapshot }: ListedRun): boolean {

@@ -1,6 +1,7 @@
 import { toBackgroundSteps } from './background-step.helpers';
 import type { RoutineRunState } from './routine-run.domain';
 import type { RunBarState, RunBarStep, RunBarTime } from './run-bar.domain';
+import { toRunNoFit } from './run-no-fit.helpers';
 import {
   toCountdownText,
   toOvertimeLabel,
@@ -24,6 +25,11 @@ export function toFillPercent(leftMilliseconds: number, totalMilliseconds: numbe
 export function toRunBarStep(state: RoutineRunState, now: number): RunBarStep {
   const { steps, currentIndex, phase } = state;
   const [awaited] = phase === 'waiting' ? toBackgroundSteps(state) : [];
+
+  if (phase === 'notFitting') {
+    const { title, timeText, stopText } = toRunNoFit(state, now);
+    return { stepTitle: title, time: { text: timeText, label: stopText, fillPercent: 0 } };
+  }
 
   if (awaited === undefined) {
     const stepTitle = steps[currentIndex]?.stepTitle ?? '';

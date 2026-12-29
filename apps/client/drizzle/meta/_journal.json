@@ -120,6 +120,13 @@
       "when": 1798570730943,
       "tag": "0016_blocks",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798572630407,
+      "tag": "0017_event_memory",
+      "breakpoints": true
     }
   ]
 }

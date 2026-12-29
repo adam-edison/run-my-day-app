@@ -4,14 +4,15 @@ import { toClockText } from '../day-and-time/user-date.helpers';
 import { toBackgroundEndsAt } from './background-step.helpers';
 import type { RoutineRunState, RunStep } from './routine-run.domain';
 import type { ExpectedPlay, ExpectedReturn, RunEndState } from './run-end.domain';
+import { toSecondsNeeded } from './run-time.helpers';
 
 const MILLISECONDS_PER_SECOND = 1000;
 
 export function toRunEndText(
-  state: RunEndState & Pick<RoutineRunState, 'timeZone'>,
+  state: RunEndState & Pick<RoutineRunState, 'timeZone' | 'blockEndsAt'>,
   now: number
 ): string {
-  const endsAt = toRunEndsAt(state, now);
+  const endsAt = state.blockEndsAt ?? toRunEndsAt(state, now);
   const instant = Temporal.Instant.fromEpochMilliseconds(endsAt);
   return toClockText(instant, state.timeZone);
 }
@@ -79,6 +80,6 @@ function placeReturns(play: ExpectedPlay, ended: ExpectedReturn[]): void {
   play.stepsLeft.push(...returning.reverse());
 }
 
-function toMilliseconds({ estimateSeconds }: RunStep): number {
-  return estimateSeconds * MILLISECONDS_PER_SECOND;
+function toMilliseconds(step: RunStep): number {
+  return toSecondsNeeded(step) * MILLISECONDS_PER_SECOND;
 }

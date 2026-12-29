@@ -4,7 +4,8 @@ import type { Step, Task } from '../task/task.domain';
 export type RunSource =
   | { type: 'routine'; id: string }
   | { type: 'task'; id: string }
-  | { type: 'step'; id: string; taskId: string };
+  | { type: 'step'; id: string; taskId: string }
+  | { type: 'block'; id: string };
 
 export type RunContent =
   | { type: 'routine'; routine: Routine }

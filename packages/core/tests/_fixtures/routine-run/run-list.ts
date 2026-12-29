@@ -9,6 +9,7 @@ import {
 } from '../../../src/routine-run/routine-run';
 import type { Routine } from '../../../src/routine/routine';
 import type { Task } from '../../../src/task/task';
+import { toBlockApis } from '../block-run/block-apis';
 import { toRoutine } from '../routine-editor/ready-routine-editor';
 import { openRunActor, toRunLogApi, toRunStore } from './routine-run';
 
@@ -42,7 +43,8 @@ export function openRunList(
     .mockResolvedValue({ type: 'rejected', rejection: 'notFound' });
   const actor = openRunActor({
     routineApi: { getRoutine },
-    taskApi: { getTask, markStepDone },
+    taskApi: { getTask, markStepDone, interruptStep: vi.fn(), setStepReady: vi.fn() },
+    blockApis: toBlockApis(),
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
     runLogApi,
     runStore,

@@ -1,5 +1,6 @@
 import type { RunStep } from '../routine-run/routine-run.domain';
 import { toCompletedTask } from '../routine-run/run-task.helpers';
+import { toSecondsNeeded } from '../routine-run/run-time.helpers';
 import type {
   BlockMoment,
   BlockPlay,
@@ -14,7 +15,7 @@ import {
   toProgressAfterStep,
 } from './block-progress.helpers';
 import { toRoutineEntrySteps } from './routine-entry.helpers';
-import { isViewLimitReached, toNextTaskSteps, toSecondsNeeded } from './view-entry.helpers';
+import { isViewLimitReached, toNextTaskSteps } from './view-entry.helpers';
 
 const emptyEntryRun: EntryRun = { steps: [], taskIds: [], stepCount: 0, playedSeconds: 0 };
 

@@ -3,8 +3,9 @@ import type { Routine } from '../routine/routine.domain';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import { toLoopsLeft } from '../task/step-loops.helpers';
 import type { Step, Task } from '../task/task.domain';
-import type { RunRoutine, StepSave } from './routine-run.domain';
+import type { RunRoutine } from './routine-run.domain';
 import type { PlayedTask, RunPlan } from './run-plan.domain';
+import type { DoneStepSave } from './run-save.domain';
 import type { RunContent } from './run-source.domain';
 import { isTaskPlaying, readRoundCount, toCompletedTask, toOpenRunSteps } from './run-task.helpers';
 
@@ -63,7 +64,7 @@ function toOneStepPlan(task: Task, stepId: string): RunPlan {
 function toSaveOfOneStep({
   request,
   stepTitle,
-}: ReturnType<typeof toLooplessStepSaves>[number]): StepSave {
+}: ReturnType<typeof toLooplessStepSaves>[number]): DoneStepSave {
   return { request: { ...request, run: { ...request.run, isLastOfTask: false } }, stepTitle };
 }
 

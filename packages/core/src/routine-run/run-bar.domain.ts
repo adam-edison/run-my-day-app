@@ -13,6 +13,12 @@ export interface RunBarTime {
   fillPercent: number;
 }
 
+export interface RunNoFit {
+  title: string;
+  timeText: string;
+  stopText: string;
+}
+
 export interface RunBarStep {
   stepTitle: string;
   time: RunBarTime;

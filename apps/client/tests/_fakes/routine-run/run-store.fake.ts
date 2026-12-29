@@ -1,8 +1,14 @@
-import type { BackgroundTask, RunStoreInterface, SavedRun } from '@run-my-day/core/routine-run';
+import type {
+  BackgroundTask,
+  EventMemory,
+  RunStoreInterface,
+  SavedRun,
+} from '@run-my-day/core/routine-run';
 
 export class RunStoreFake implements RunStoreInterface {
   private runs: SavedRun[] = [];
   private backgroundTasks: BackgroundTask[] = [];
+  private eventMemory: EventMemory = { blocks: [], toldEventIds: [] };
 
   async readRuns(): Promise<SavedRun[]> {
     return this.runs;
@@ -22,5 +28,13 @@ export class RunStoreFake implements RunStoreInterface {
 
   async saveBackgroundTasks(tasks: BackgroundTask[]): Promise<void> {
     this.backgroundTasks = tasks;
+  }
+
+  async readEventMemory(): Promise<EventMemory> {
+    return this.eventMemory;
+  }
+
+  async saveEventMemory(memory: EventMemory): Promise<void> {
+    this.eventMemory = memory;
   }
 }

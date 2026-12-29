@@ -9,8 +9,11 @@ import type { Routine } from '../../../src/routine/routine';
 import {
   createRunListMachine,
   type BackgroundTask,
+  type EventMemory,
   type RoutineRunApis,
+  type RunEndRecord,
   type RunLogApiInterface,
+  type RunStartRecord,
   type RunStoreInterface,
   type SavedRun,
   toRoutineRunState,
@@ -23,6 +26,7 @@ import {
   type Task,
   toStatusAfterSteps,
 } from '../../../src/task/task';
+import { toBlockApis } from '../block-run/block-apis';
 import { toRoutine, toTask } from '../routine-editor/ready-routine-editor';
 
 type MarkStepDone = RoutineRunApis['taskApi']['markStepDone'];
@@ -85,8 +89,8 @@ export function toHeldAnswer() {
 
 export function toRunLogApi() {
   return {
-    recordRunStart: vi.fn<RunLogApiInterface['recordRunStart']>().mockResolvedValue(),
-    recordRunEnd: vi.fn<RunLogApiInterface['recordRunEnd']>().mockResolvedValue(),
+    recordRunStart: vi.fn<(record: RunStartRecord) => Promise<void>>().mockResolvedValue(),
+    recordRunEnd: vi.fn<(record: RunEndRecord) => Promise<void>>().mockResolvedValue(),
   };
 }
 
@@ -131,7 +135,11 @@ export function startRunOf(routine: Routine, fakes: RunFakes) {
 }
 
 export function toRunStore() {
-  const kept: { runs: SavedRun[]; background: BackgroundTask[] } = { runs: [], background: [] };
+  const kept: { runs: SavedRun[]; background: BackgroundTask[]; eventMemory: EventMemory } = {
+    runs: [],
+    background: [],
+    eventMemory: { blocks: [], toldEventIds: [] },
+  };
   return {
     readRuns: vi.fn<RunStoreInterface['readRuns']>(() => Promise.resolve(kept.runs)),
     saveRun: vi.fn<RunStoreInterface['saveRun']>(run => {
@@ -148,6 +156,13 @@ export function toRunStore() {
     ),
     saveBackgroundTasks: vi.fn<RunStoreInterface['saveBackgroundTasks']>(tasks => {
       kept.background = tasks;
+      return Promise.resolve();
+    }),
+    readEventMemory: vi.fn<RunStoreInterface['readEventMemory']>(() =>
+      Promise.resolve(kept.eventMemory)
+    ),
+    saveEventMemory: vi.fn<RunStoreInterface['saveEventMemory']>(memory => {
+      kept.eventMemory = memory;
       return Promise.resolve();
     }),
   };
@@ -189,7 +204,8 @@ export function openRunActor(apis: RoutineRunApis) {
 function toApis({ getRoutine, markStepDone, runLogApi = toRunLogApi() }: RunFakes): RoutineRunApis {
   return {
     routineApi: { getRoutine },
-    taskApi: { getTask: vi.fn(), markStepDone },
+    taskApi: { getTask: vi.fn(), markStepDone, interruptStep: vi.fn(), setStepReady: vi.fn() },
+    blockApis: toBlockApis(),
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
     runLogApi,
     runStore: toRunStore(),

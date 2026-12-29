@@ -10,12 +10,20 @@ export function toRunStepsPath(source: RunSource): Href {
 }
 
 export function toStartPath(source: RunSource): Href {
+  if (source.type === 'block') {
+    return '/blocks';
+  }
+
   return source.type === 'routine' ? '/routines' : toSourcePath(source);
 }
 
 function toSourcePath(source: RunSource) {
   if (source.type === 'routine') {
     return `/routines/${source.id}` as const;
+  }
+
+  if (source.type === 'block') {
+    return `/blocks/${source.id}` as const;
   }
 
   return source.type === 'task'

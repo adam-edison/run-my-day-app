@@ -1,0 +1,82 @@
+import { toOverbookedMinutes } from '../block-run/block-room.helpers';
+import { listStepsAhead, toEndedProgress, toNextStep } from '../block-run/block-steps.helpers';
+import { toBlockMoment } from '../block-run/view-entry.helpers';
+import type { BlockScreenLists } from '../block-screen/block-screen.domain';
+import { toRoutineTaskIds } from '../block-run/block-plan.helpers';
+import { toDayAndTimeHistory, toTimeZoneAt } from '../day-and-time/user-date.helpers';
+import type { BlockStart, CalendarMoment, StartedBlock } from './calendar-following.domain';
+import type { RunIdsInterface } from './inner-run.domain';
+import { withInnerRunIds } from './inner-run.helpers';
+import type { SavedRun } from './routine-run.domain';
+import type { PlayableLists } from './run-block.domain';
+import type { RunMessage } from './run-list.domain';
+
+export function toPlayableLists(
+  { routines, labels, dayAndTimeHistory, tasks }: BlockScreenLists,
+  { deviceTimeZone, busyTaskIds }: Pick<CalendarMoment, 'deviceTimeZone' | 'busyTaskIds'>
+): PlayableLists {
+  return {
+    tasks: tasks.filter(({ id }) => !busyTaskIds.includes(id)),
+    routineTaskIds: toRoutineTaskIds(routines),
+    labels,
+    history: toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone),
+  };
+}
+
+export function toStartedBlock(
+  start: BlockStart,
+  moment: CalendarMoment,
+  ids: RunIdsInterface
+): StartedBlock {
+  const { event, play, hasRun } = start;
+  const { plan } = play;
+  const now = new Date(moment.now).toISOString();
+  const lists = toPlayableLists(moment.lists, moment);
+  const blockMoment = toBlockMoment(plan, { ...lists, now });
+  const next = toNextStep(play, blockMoment);
+  const runId = ids.createId();
+
+  if (next.type === 'over') {
+    const progress = toEndedProgress({ plan, progress: next.progress }, blockMoment);
+    return { start, runId, startedRuns: [], play: { plan, progress } };
+  }
+
+  const steps = listStepsAhead({ plan, progress: next.progress }, blockMoment);
+  const block = moment.lists.blocks.find(({ id }) => id === event.blockId);
+  const run: SavedRun = {
+    runId,
+    source: { type: 'block', id: event.blockId },
+    name: event.blockName,
+    timeZone: toTimeZoneAt(lists.history, now),
+    steps: withInnerRunIds(steps, ids),
+    currentIndex: 0,
+    currentStartedAt: moment.now,
+    isStepStarted: false,
+    block: {
+      eventId: event.eventId,
+      endsAt: event.endsAt,
+      bufferMinutes: block?.bufferMinutes ?? 0,
+      isRestart: hasRun,
+      plan,
+      progress: play.progress,
+      opened: next.progress,
+    },
+    pausedAt: null,
+    pausedMilliseconds: 0,
+    runStartedAt: now,
+    stepRuns: [],
+    saves: [],
+    savedAt: moment.now,
+  };
+  return { start, runId, startedRuns: [run], play };
+}
+
+export function listOverbookedMessages({ start, startedRuns }: StartedBlock): RunMessage[] {
+  const { startsAt, endsAt, blockName: name } = start.event;
+  return startedRuns.flatMap(({ steps, block }): RunMessage[] => {
+    const bufferMinutes = block?.bufferMinutes ?? 0;
+    const overMinutes = toOverbookedMinutes(steps, { startsAt, endsAt, bufferMinutes });
+    const isTold = start.hasRun || overMinutes === 0;
+    return isTold ? [] : [{ type: 'overbooked', name, overMinutes }];
+  });
+}

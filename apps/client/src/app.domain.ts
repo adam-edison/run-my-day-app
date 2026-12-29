@@ -20,7 +20,7 @@ import type { RunLogApiInterface, RunStoreInterface } from '@run-my-day/core/rou
 import type { SignInEffects } from '@run-my-day/core/authentication';
 import type { SignOutEffects } from '@run-my-day/core/sign-out';
 import type { TaskCommentApiInterface } from '@run-my-day/core/task-comment-list';
-import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
+import type { RunStepApiInterface, TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskImageApiInterface } from '@run-my-day/core/task-image';
 import type { TaskMenuApiInterface } from '@run-my-day/core/task-menu';
 import type { TaskApiInterface, TaskListApiInterface } from '@run-my-day/core/task-screen';
@@ -52,7 +52,7 @@ import type { TracksPerPageInterface } from './music-library/music-library.domai
 import type { ThemeChoiceInterface } from './theme/theme.domain';
 
 export interface AppClients {
-  taskApi: TaskApiInterface & TaskEditorApiInterface & TaskMenuApiInterface;
+  taskApi: TaskApiInterface & TaskEditorApiInterface & RunStepApiInterface & TaskMenuApiInterface;
   taskListApi: TaskListApiInterface;
   copiedSteps: CopiedStepsInterface;
   taskViewApi: TaskViewApiInterface;

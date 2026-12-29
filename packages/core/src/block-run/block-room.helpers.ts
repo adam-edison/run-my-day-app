@@ -1,6 +1,6 @@
 import type { RunStep } from '../routine-run/routine-run.domain';
+import { toSecondsNeeded } from '../routine-run/run-time.helpers';
 import type { BlockLength, RunStops } from './block-plan.domain';
-import { toSecondsNeeded } from './view-entry.helpers';
 
 const MILLISECONDS_PER_SECOND = 1000;
 const MILLISECONDS_PER_MINUTE = 60_000;
@@ -22,7 +22,8 @@ export function isStepFitting(
 }
 
 export function toWorkSeconds(steps: RunStep[]): number {
-  return steps.reduce((total, step) => total + toSecondsNeeded(step), 0);
+  const foreground = steps.filter(step => step.runsInBackground !== true);
+  return foreground.reduce((total, step) => total + toSecondsNeeded(step), 0);
 }
 
 export function toOverbookedMinutes(

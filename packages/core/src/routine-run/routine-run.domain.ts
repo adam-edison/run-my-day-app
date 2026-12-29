@@ -1,17 +1,17 @@
 import type { SnapshotFrom } from 'xstate';
 
-import type {
-  DayAndTimeHistoryApiInterface,
-  DayAndTimeVersion,
-} from '../day-and-time/day-and-time.domain';
+import type { DayAndTimeHistoryApiInterface } from '../day-and-time/day-and-time.domain';
 import type { RoutineEditorApiInterface } from '../routine-editor/routine-editor.domain';
 import type {
+  RunStepApiInterface,
   TaskEditorApiInterface,
-  TaskEditorRejection,
 } from '../task-editor/task-editor-api.domain';
-import type { MarkStepDoneRequest } from '../task/task-request.domain';
-import type { BackgroundTask, TaskOrigin, TaskPlacement } from './background-task.domain';
+import type { BlockScreenApis } from '../block-screen/block-screen.domain';
+import type { BackgroundTask, TaskOrigin } from './background-task.domain';
+import type { EventMemory } from './event-memory.domain';
 import type { InnerRun, RunIdsInterface } from './inner-run.domain';
+import type { BlockContents, NextBlock, RunBlock } from './run-block.domain';
+import type { RoutineRunEvent } from './routine-run-event.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type {
   InnerRunRecord,
@@ -21,7 +21,8 @@ import type {
   StepExtension,
   StepRunRecord,
 } from './run-record.domain';
-import type { RunContent, RunSource } from './run-source.domain';
+import type { SaveNote, StepSave } from './run-save.domain';
+import type { RunSource } from './run-source.domain';
 
 export interface RunGroup {
   id: string;
@@ -36,6 +37,7 @@ export interface RunRoutine {
   name: string;
   routineId?: string;
   runId?: string;
+  isInBlock?: boolean;
 }
 
 export interface RunStep {
@@ -56,23 +58,13 @@ export interface RunStep {
   returned?: { origin: TaskOrigin; skippedStepIds: string[] };
 }
 
-export interface StepSave {
-  request: MarkStepDoneRequest;
-  stepTitle: string;
-}
-
 export interface StepEnd {
   outcome: StepRunRecord['outcome'];
   realSeconds: number;
   endedAt: number;
 }
 
-export type SaveNoteReason = 'deleted' | 'taskEnded' | 'refused' | 'unconfirmed';
-
-export interface SaveNote {
-  stepTitle: string;
-  reason: SaveNoteReason;
-}
+export type OwnedByRoutine<Item> = Item & { routineRunId?: string };
 
 export interface SavedRun {
   runId: string;
@@ -87,9 +79,11 @@ export interface SavedRun {
   pausedMilliseconds: number;
   extendedMilliseconds?: number;
   runStartedAt: string;
-  stepRuns: StepRunRecord[];
-  pauseChanges?: PauseChange[];
-  extensions?: StepExtension[];
+  isStepStarted?: boolean;
+  block?: RunBlock | null;
+  stepRuns: OwnedByRoutine<StepRunRecord>[];
+  pauseChanges?: OwnedByRoutine<PauseChange>[];
+  extensions?: OwnedByRoutine<StepExtension>[];
   skippedIndexes?: number[];
   awayTaskIds?: string[];
   stoppedTaskIds?: string[];
@@ -109,11 +103,14 @@ export interface RunStoreInterface {
   removeRun(runId: string): Promise<void>;
   readBackgroundTasks(): Promise<BackgroundTask[]>;
   saveBackgroundTasks(tasks: BackgroundTask[]): Promise<void>;
+  readEventMemory(): Promise<EventMemory>;
+  saveEventMemory(memory: EventMemory): Promise<void>;
 }
 
 export interface RoutineRunApis {
   routineApi: Pick<RoutineEditorApiInterface, 'getRoutine'>;
-  taskApi: Pick<TaskEditorApiInterface, 'getTask' | 'markStepDone'>;
+  taskApi: Pick<TaskEditorApiInterface, 'getTask'> & RunStepApiInterface;
+  blockApis: BlockScreenApis;
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
   runLogApi: RunLogApiInterface;
   runStore: RunStoreInterface;
@@ -131,14 +128,17 @@ export interface RoutineRunInput {
   savedRun: SavedRun | null;
   isStartRecorded?: boolean;
   busyTaskIds?: string[];
+  nextBlock?: NextBlock | null;
 }
 
-export interface RoutineRunContext extends Omit<SavedRun, 'savedAt'> {
+export interface RoutineRunContext extends Omit<SavedRun, 'savedAt' | 'block'>, BlockContents {
   deviceTimeZone: string;
+  nextBlock: NextBlock | null;
+  isStepStarted: boolean;
   pauseSeconds: number | null;
-  pauseChanges: PauseChange[];
+  pauseChanges: OwnedByRoutine<PauseChange>[];
   extendedMilliseconds: number;
-  extensions: StepExtension[];
+  extensions: OwnedByRoutine<StepExtension>[];
   skippedIndexes: number[];
   awayTaskIds: string[];
   stoppedTaskIds: string[];
@@ -152,30 +152,15 @@ export interface RoutineRunContext extends Omit<SavedRun, 'savedAt'> {
 
 export type PausedStep = Pick<
   RoutineRunContext,
-  'steps' | 'currentIndex' | 'pausedAt' | 'pauseSeconds' | 'pausedMilliseconds' | 'pauseChanges'
+  | 'steps'
+  | 'currentIndex'
+  | 'currentStartedAt'
+  | 'isStepStarted'
+  | 'pausedAt'
+  | 'pauseSeconds'
+  | 'pausedMilliseconds'
+  | 'pauseChanges'
 >;
-
-export type RunCommand =
-  | { type: 'pageHidden' }
-  | { type: 'retried' }
-  | { type: 'doneConfirmed' }
-  | { type: 'stepSkipped' }
-  | { type: 'taskSkipped' }
-  | { type: 'paused'; lengthSeconds?: number }
-  | { type: 'resumed' }
-  | { type: 'extended'; addedSeconds: number }
-  | { type: 'stopConfirmed' }
-  | { type: 'noteClosed' }
-  | { type: 'stepRefused'; stepId: string; rejection: TaskEditorRejection };
-
-export type RoutineRunEvent =
-  | RunCommand
-  | ({ type: 'tasksPlaced' } & TaskPlacement)
-  | { type: 'loaded'; content: RunContent; dayAndTimeHistory: DayAndTimeVersion[] }
-  | { type: 'loadRefused' }
-  | { type: 'loadFailed' }
-  | { type: 'saved' }
-  | { type: 'saveRefused'; reason: SaveNoteReason };
 
 export interface RoutineRunMachineTypes {
   context: RoutineRunContext;
@@ -196,6 +181,7 @@ export type RoutineRunPhase =
   | 'running'
   | 'paused'
   | 'waiting'
+  | 'notFitting'
   | 'stopped'
   | 'complete';
 
@@ -215,6 +201,8 @@ export interface RoutineRunState {
   timeZone: string;
   notes: SaveNote[];
   background: BackgroundTask[];
+  blockEndsAt: number | null;
+  nextBlock: NextBlock | null;
 }
 
 export type RunEnding = 'stopped' | 'ended' | 'complete';

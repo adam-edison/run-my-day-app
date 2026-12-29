@@ -4,7 +4,7 @@ import type { RoutineRunContext, RunStep } from './routine-run.domain';
 const MILLISECONDS_PER_SECOND = 1000;
 
 export function toLeavingTasks(context: RoutineRunContext): BackgroundTask[] {
-  const { steps, currentIndex, skippedIndexes, runId, source, name, timeZone } = context;
+  const { steps, currentIndex, skippedIndexes, runId, timeZone } = context;
   const step = steps[currentIndex];
 
   if (step === undefined) {
@@ -19,7 +19,7 @@ export function toLeavingTasks(context: RoutineRunContext): BackgroundTask[] {
     {
       id: `${runId}:${entryKey}`,
       hostRunId: runId,
-      origin: returned?.origin ?? { runId, source, name, position: currentIndex },
+      origin: returned?.origin ?? toOrigin(context, step),
       timeZone,
       steps: steps.filter((other, index) => index >= currentIndex && other.entryKey === entryKey),
       currentIndex: 0,
@@ -110,4 +110,11 @@ export function toAdoptedTasks(tasks: BackgroundTask[], origin: TaskOrigin, runI
   return tasks.map(task =>
     task.origin.runId === origin.runId ? { ...task, origin: { ...task.origin, runId } } : task
   );
+}
+
+function toOrigin(context: RoutineRunContext, { taskId, taskTitle }: RunStep): TaskOrigin {
+  const { runId, source, name, currentIndex: position } = context;
+  return source.type === 'block'
+    ? { runId, source: { type: 'task', id: taskId }, name: taskTitle, position }
+    : { runId, source, name, position };
 }

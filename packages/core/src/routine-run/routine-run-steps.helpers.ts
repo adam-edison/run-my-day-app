@@ -1,14 +1,14 @@
 import type { RunLoop } from '../task/task-request.domain';
-import type {
-  RoutineRunClock,
-  RoutineRunContext,
-  RunStep,
-  StepSave,
-  StepEnd,
-} from './routine-run.domain';
+import { toRoutineOwner } from './inner-run.helpers';
+import type { RoutineRunClock, RoutineRunContext, RunStep, StepEnd } from './routine-run.domain';
+import {
+  listCurrentBlockSteps,
+  listUnfinishedBlockStepIds,
+  toBlockAfterStep,
+} from './run-block.helpers';
 import { toRunLoop } from './run-loop.helpers';
 import { toPauseEndsAt } from './run-pause.helpers';
-import type { RunEndRecord, RunFields, RunStartRecord } from './run-record.domain';
+import type { StepSave } from './run-save.domain';
 import { toCurrentEndsAt, toRealSeconds } from './run-time.helpers';
 
 export function readNow(clock: RoutineRunClock): number {
@@ -44,39 +44,32 @@ export function toEndedStepContents(
     return {};
   }
 
-  const { taskId, stepId, stepTitle } = step;
+  const { taskId, stepId, stepTitle, elapsedSeconds = 0 } = step;
   const run = toCurrentLoop(step, context);
-  const request = { id: taskId, stepId, timeSpentSeconds: realSeconds, run };
+  const timeSpentSeconds = elapsedSeconds + realSeconds;
+  const request = { id: taskId, stepId, timeSpentSeconds, run };
   return {
     ...toStepRunContents(context, { outcome: 'done', realSeconds, endedAt }),
+    ...toBlockAfterStep(context, { outcome: 'done', playedSeconds: realSeconds }, endedAt),
     currentIndex: currentIndex + 1,
     saves: [...saves, { request, stepTitle }],
   };
 }
 
 export function toStoppedStepContents(context: RoutineRunContext, now: number) {
-  const isWaiting = context.currentIndex >= context.steps.length;
+  const step = context.steps[context.currentIndex];
 
-  if (isWaiting) {
+  if (step === undefined || !context.isStepStarted) {
     return { currentStartedAt: now };
   }
 
+  const { taskId, stepId, stepTitle, elapsedSeconds = 0 } = step;
   const realSeconds = toCurrentRealSeconds(context, now);
-  return toStepRunContents(context, { outcome: 'interrupted', realSeconds, endedAt: now });
-}
-
-export function toRunStartRecord(context: RoutineRunContext): RunStartRecord {
-  return { ...toRunFields(context), startedAt: context.runStartedAt };
-}
-
-export function toRunEndRecord(context: RoutineRunContext): RunEndRecord {
-  const { steps, currentIndex, awayTaskIds, stoppedTaskIds } = context;
-  const { stepRuns, pauseChanges, extensions } = context;
-  const openTaskIds = [...awayTaskIds, ...stoppedTaskIds];
-  const isComplete = currentIndex >= steps.length && openTaskIds.length === 0;
-  const outcome = isComplete ? 'complete' : 'incomplete';
-  const endedAt = new Date(context.currentStartedAt).toISOString();
-  return { ...toRunFields(context), endedAt, outcome, stepRuns, pauseChanges, extensions };
+  const readying = { type: 'setStepReady' as const, request: { id: taskId, stepId }, stepTitle };
+  return {
+    ...toStepRunContents(context, { outcome: 'interrupted', realSeconds, endedAt: now }),
+    saves: elapsedSeconds > 0 ? [...context.saves, readying] : context.saves,
+  };
 }
 
 export function readFirstSave(context: RoutineRunContext): StepSave {
@@ -101,9 +94,11 @@ export function toStepRunContents(
 
   const { taskId, stepId, estimateSeconds } = step;
   const startedAt = new Date(context.currentStartedAt).toISOString();
-  const stepRun = { taskId, stepId, startedAt, estimateSeconds, realSeconds, outcome };
+  const owner = toRoutineOwner(step);
+  const stepRun = { taskId, stepId, startedAt, estimateSeconds, realSeconds, outcome, ...owner };
   return {
     currentStartedAt: endedAt,
+    isStepStarted: false,
     pausedAt: null,
     pauseSeconds: null,
     pausedMilliseconds: 0,
@@ -113,21 +108,15 @@ export function toStepRunContents(
   };
 }
 
-function toRunFields({ runId, source, name }: RoutineRunContext): RunFields {
-  if (source.type === 'routine') {
-    return { runId, routineId: source.id, routineName: name };
+function toCurrentLoop(step: RunStep, context: RoutineRunContext): RunLoop {
+  const { source, steps, currentIndex, skippedIndexes } = context;
+  const { entryKey, returned } = step;
+
+  if (listCurrentBlockSteps(context).length > 0) {
+    const unfinishedBlockIds = listUnfinishedBlockStepIds(context);
+    return toRunLoop(step, source, unfinishedBlockIds);
   }
 
-  return source.type === 'task'
-    ? { runId, taskId: source.id }
-    : { runId, taskId: source.taskId, stepId: source.id };
-}
-
-function toCurrentLoop(
-  step: RunStep,
-  { source, steps, currentIndex, skippedIndexes }: RoutineRunContext
-): RunLoop {
-  const { entryKey, returned } = step;
   const unfinished = steps.filter(
     (other, index) =>
       other.entryKey === entryKey && (index > currentIndex || skippedIndexes.includes(index))

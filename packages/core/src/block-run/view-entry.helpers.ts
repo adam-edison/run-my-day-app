@@ -1,4 +1,5 @@
 import type { RunStep } from '../routine-run/routine-run.domain';
+import { toSecondsNeeded } from '../routine-run/run-time.helpers';
 import { isTaskPlaying, isTaskRunnable, toOpenRunSteps } from '../routine-run/run-task.helpers';
 import { toTaskViewTasks } from '../task-view/task-view-tasks.helpers';
 import type { Task } from '../task/task.domain';
@@ -38,13 +39,6 @@ export function isViewLimitReached({ limit }: PlannedView, entryRun: EntryRun): 
   const leftSeconds = limit.count * SECONDS_PER_MINUTE - entryRun.playedSeconds;
   const neededSeconds = nextStep === undefined ? 0 : toSecondsNeeded(nextStep);
   return leftSeconds <= 0 || neededSeconds > leftSeconds;
-}
-
-export function toSecondsNeeded({
-  estimateSeconds,
-  elapsedSeconds = 0,
-}: Pick<RunStep, 'estimateSeconds' | 'elapsedSeconds'>): number {
-  return Math.max(0, estimateSeconds - elapsedSeconds);
 }
 
 export function toNextTaskSteps(

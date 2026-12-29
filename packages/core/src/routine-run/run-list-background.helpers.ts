@@ -137,7 +137,8 @@ function listReturningTasks(
   context: RoutineRunContext
 ): BackgroundTask[] {
   const step = context.steps[context.currentIndex];
-  const isEndOpen = step === undefined || step.waitForDone || context.pausedAt !== null;
+  const isEndOpen =
+    step === undefined || step.waitForDone || !context.isStepStarted || context.pausedAt !== null;
   const endsAt = isEndOpen ? Number.POSITIVE_INFINITY : toCurrentEndsAt(context);
   return toReadyTasks(background).filter(({ endedAt }) => (endedAt ?? 0) <= endsAt);
 }

@@ -17,7 +17,8 @@ export function toRoutineEntrySteps(
   const tasksById = new Map(taskEntries);
   const current = toCurrentRoutine(routine, tasksById);
   const playing = toRoutineWithoutTasks(current, outTaskIds);
-  const outer = { key: `${playCount}:${routine.id}`, name: routine.name };
+  const { id: routineId, name } = routine;
+  const outer = { key: `${playCount}:${routineId}`, name, routineId, isInBlock: true };
   const { steps } = toRunPlan({ type: 'routine', routine: playing }, history, now);
   return steps.map(step => ({
     ...step,

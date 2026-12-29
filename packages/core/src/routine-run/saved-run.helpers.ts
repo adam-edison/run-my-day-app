@@ -11,6 +11,8 @@ const contentsOfOlderRun = {
   stoppedTaskIds: [],
   innerRuns: [],
   innerRunRecords: [],
+  isStepStarted: true,
+  block: null,
 };
 
 export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRun {
@@ -35,6 +37,8 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     stoppedTaskIds,
     innerRuns,
     innerRunRecords,
+    isStepStarted,
+    block,
     saves,
   } = context;
   return {
@@ -58,6 +62,8 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     stoppedTaskIds,
     innerRuns,
     innerRunRecords,
+    isStepStarted,
+    block,
     saves,
     savedAt,
   };
@@ -72,8 +78,9 @@ export function toRunWithSource(run: StoredRun): SavedRun {
   return { ...contents, source: { type: 'routine', id: routineId }, name: routineName };
 }
 
-export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, now: number) {
-  const kept = { ...contentsOfOlderRun, ...savedRun, busyTaskIds: [] };
+export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, openedAt: number) {
+  const kept = { ...contentsOfOlderRun, ...savedRun, busyTaskIds: [], blockLists: null };
+  const now = Math.min(openedAt, kept.block?.endsAt ?? openedAt);
   const run = toContextAfterPause(kept, now);
   const pauseEndsAt = toPauseEndsAt(kept);
   const downtimeStart = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);

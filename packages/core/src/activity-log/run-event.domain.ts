@@ -40,12 +40,12 @@ const routineRunEndedEventSchema = routineEventFieldsSchema.extend({
 
 const taskEventFieldsSchema = runEventFieldsSchema.extend({ itemType: z.literal('task') });
 
-export const taskRunStartedEventSchema = taskEventFieldsSchema.extend({
+const taskRunStartedEventSchema = taskEventFieldsSchema.extend({
   eventType: z.literal('runStarted'),
   changes: z.strictObject({ runId: z.uuid() }),
 });
 
-export const taskRunEndedEventSchema = taskEventFieldsSchema.extend({
+const taskRunEndedEventSchema = taskEventFieldsSchema.extend({
   eventType: z.literal('runEnded'),
   changes: z.strictObject({
     runId: z.uuid(),
