@@ -3,6 +3,7 @@ import {
   type MusicFolderProblem,
   type UnaddedFileReason,
 } from '@run-my-day/core/music-library';
+import type { TrackFileDetail } from '@run-my-day/core/track-file';
 import type {
   MusicFolderSupport,
   MusicLibraryNotice,
@@ -33,6 +34,14 @@ export const REASON_TEXTS: Record<UnaddedFileReason, string> = {
   unreadableTags: 'Its tags could not be read',
 };
 
+export const DETAIL_LABELS: Record<TrackFileDetail, string> = {
+  title: 'Title',
+  artist: 'Artist',
+  album: 'Album',
+  length: 'Length',
+  fileName: 'File name',
+};
+
 const noticeTexts: Record<MusicLibraryNotice['type'], (folderName: string) => string> = {
   folderLimit: () => `You can add up to ${MUSIC_FOLDER_LIMIT} music folders.`,
   alreadyAdded: name => `"${name}" is already on your list.`,
@@ -59,6 +68,12 @@ export function toTrackCountText(trackCount: number): string {
 
 export function toUnaddedCountText(fileCount: number): string {
   return fileCount === 1 ? '1 file not added' : `${numberFormat.format(fileCount)} files not added`;
+}
+
+export function toChangedCountText(trackCount: number): string {
+  return trackCount === 1
+    ? '1 playlist track changed'
+    : `${numberFormat.format(trackCount)} playlist tracks changed`;
 }
 
 export function toProgressText({ readCount, fileCount, timeLeft }: ScanProgress): string {

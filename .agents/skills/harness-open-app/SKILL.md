@@ -24,4 +24,4 @@ This skill works from any folder. The personal skills folder holds a link to it,
 
 4. Give the developer the address that it prints. The account is `hand-test@example.com` with the password `a-long-test-password`.
 
-The first time for a ticket, the app has an empty database with that account. After that, the app keeps its data, and each run brings in the newest changes. The app closes when the harness stops, and its data goes away when the stream leaves the ticket.
+The first time for a ticket, the app has an empty database with that account. After that, the app keeps its data, and each run brings in the newest changes. The printed address clears what the browser stored for an earlier version, so always give that address in full. The app closes when the harness stops, and its data goes away when the stream leaves the ticket.
