@@ -1,6 +1,7 @@
 import type { ChosenTaskStatus, NewTaskDraft, TaskStatus } from '@run-my-day/core/task';
 import type { CapturedTask } from '@run-my-day/core/task-capture';
 import type {
+  SaveStatus,
   StepDraft,
   StepGroupDraft,
   TaskEditorActor,
@@ -8,7 +9,7 @@ import type {
 } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { NewTaskValueField, NewTaskValues } from '@run-my-day/core/task-view-picker';
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 
 import type { TaskLabelValues } from '../label/label.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
@@ -66,12 +67,14 @@ export interface StepStatusRowProps {
 }
 
 export interface StepEditorProps {
+  taskId: string;
   step: StepDraft | undefined;
   group: StepGroupDraft | undefined;
   stepActions: StepListProps['stepActions'];
   nameError: string | null;
   isTaskOpen: boolean;
   statusAccess: StepStatusAccess;
+  saveStatus: SaveStatus;
   onBack: () => void;
 }
 
@@ -82,8 +85,10 @@ interface ItemSettingsProps {
 }
 
 export interface StepSettingsProps extends ItemSettingsProps {
+  taskId: string;
   step: StepDraft;
   statusAccess: StepStatusAccess;
+  saveStatus: SaveStatus;
 }
 
 export interface StepGroupSettingsProps extends ItemSettingsProps {
@@ -107,6 +112,7 @@ export interface TaskEditorFormProps
   title: string;
   titleError: string | null;
   errorMessage: string | null;
+  startAction: ReactNode;
   onChangeTitle: (title: string) => void;
   onChangeLabels: (labels: Partial<TaskLabelValues>) => void;
   onOpenNotes: () => void;

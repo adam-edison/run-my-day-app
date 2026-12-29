@@ -45,11 +45,42 @@ describe('edited events in the activity log with PostgreSQL', () => {
       run: async transaction => {
         const activityLog = new ActivityLogRepository({ databaseTransaction: transaction });
         await activityLog.addEvents(events, userId);
-        return activityLog.findLatestEvents(itemId, userId);
+        return activityLog.findLatestChanges(itemId, userId);
       },
     });
 
     expect(latest).toEqual([{ ...events[2], id: expect.any(String) }]);
+  });
+
+  it('finds the edit of a task again after a run of the task starts', async () => {
+    const userId = await createTestUser();
+    const database = createAppDatabaseClient();
+    const itemId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
+    const edit = {
+      occurredAt: '2026-12-10T10:05:00.000Z',
+      itemType: 'task' as const,
+      itemId,
+      eventType: 'edited' as const,
+      changes: { title: { old: 'Post office', new: 'Post office trip' } },
+    };
+    const runStart = {
+      occurredAt: '2026-12-10T10:06:00.000Z',
+      itemType: 'task' as const,
+      itemId,
+      eventType: 'runStarted' as const,
+      changes: { runId: '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a' },
+    };
+
+    const latest = await database.runAsUser({
+      userId,
+      run: async transaction => {
+        const activityLog = new ActivityLogRepository({ databaseTransaction: transaction });
+        await activityLog.addEvents([edit, runStart], userId);
+        return activityLog.findLatestChanges(itemId, userId);
+      },
+    });
+
+    expect(latest).toEqual([{ ...edit, id: expect.any(String) }]);
   });
 
   it('replaces an edited event with merged changes and a later time', async () => {

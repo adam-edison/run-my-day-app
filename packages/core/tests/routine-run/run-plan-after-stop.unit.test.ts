@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toRunSteps } from '../../src/routine-run/run-plan.helpers';
+import { toRunPlan } from '../../src/routine-run/run-plan.helpers';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 import { newYorkHistory } from '../_fixtures/routine-run/routine-run';
 
@@ -25,7 +25,11 @@ describe('the next run after a stopped run', () => {
     ];
     const routine = toRoutine('Cleaning', [{ ...kitchen, steps }]);
 
-    const runSteps = toRunSteps(routine, newYorkHistory, '2026-12-16T12:00:00.000Z');
+    const runSteps = toRunPlan(
+      { type: 'routine', routine },
+      newYorkHistory,
+      '2026-12-16T12:00:00.000Z'
+    ).steps;
 
     expect(runSteps.map(runStep => [runStep.stepTitle, runStep.estimateSeconds])).toEqual([
       ['Floor', 600],
@@ -40,7 +44,11 @@ describe('the next run after a stopped run', () => {
     const vitamins = { ...toTask('Vitamins', 300), ...today };
     const routine = toRoutine('Morning routine', [shower, packGymBag, vitamins]);
 
-    const runSteps = toRunSteps(routine, newYorkHistory, '2026-12-16T12:20:00.000Z');
+    const runSteps = toRunPlan(
+      { type: 'routine', routine },
+      newYorkHistory,
+      '2026-12-16T12:20:00.000Z'
+    ).steps;
 
     expect(runSteps.map(runStep => [runStep.taskTitle, runStep.estimateSeconds])).toEqual([
       ['Pack gym bag', 300],
