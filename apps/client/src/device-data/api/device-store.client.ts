@@ -7,6 +7,7 @@ import {
   type SavedEntries,
   type SavedRoutine,
   toRoutineViews,
+  toSavedEntries,
 } from '@run-my-day/core/routine';
 import {
   findRefusedEntryIds,
@@ -29,7 +30,7 @@ import type {
 } from '../device-data.domain';
 import { deviceLoad, deviceTask, outboxEntry } from '../device-data.schema';
 import { readDeviceCopy, toDeviceCopy, writeDeviceCopy } from '../device-copy-rows.helpers';
-import { readViewTaskSource, toSavedEntries } from '../device-saved-entries.helpers';
+import { readViewTaskSource } from '../device-view-source.helpers';
 import { readLabelledTasks, readLabels, saveLabelRows } from '../device-label-rows.helpers';
 import {
   deleteTaskViewRow,
@@ -98,7 +99,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
 
   readSavedEntries(): SavedEntries {
     const source = readViewTaskSource(this.database, this.momentSource);
-    return toSavedEntries(source);
+    return toSavedEntries({ ...source, views: toRoutineViews(source.views, source) });
   }
 
   readViewTasks<View extends MatchingView>(views: View[]): (View & { tasks: Task[] })[] {

@@ -15,22 +15,6 @@ export const innerRunContents = {
   }),
 };
 
-export function withInnerRunIds<Item extends Pick<RunStep, 'routines'>>(
-  items: Item[],
-  ids: RunIdsInterface
-): Item[] {
-  const runIds = new Map<string, string>();
-  return items.map(item => ({
-    ...item,
-    routines: item.routines.map((routine, depth) => {
-      const path = toPath(item.routines, depth);
-      const runId = runIds.get(path) ?? ids.createId();
-      runIds.set(path, runId);
-      return { ...routine, runId };
-    }),
-  }));
-}
-
 export function withPlanRunIds<Plan extends Pick<RoutineRunContext, 'steps' | 'places'>>(
   plan: Plan,
   ids: RunIdsInterface
@@ -69,6 +53,22 @@ export function toFollowedInnerRuns(
     innerRuns: [...innerRuns.filter(innerRun => !ended.includes(innerRun)), ...started],
     innerRunRecords: [...innerRunRecords, ...ends, ...starts],
   };
+}
+
+function withInnerRunIds<Item extends Pick<RunStep, 'routines'>>(
+  items: Item[],
+  ids: RunIdsInterface
+): Item[] {
+  const runIds = new Map<string, string>();
+  return items.map(item => ({
+    ...item,
+    routines: item.routines.map((routine, depth) => {
+      const path = toPath(item.routines, depth);
+      const runId = runIds.get(path) ?? ids.createId();
+      runIds.set(path, runId);
+      return { ...routine, runId };
+    }),
+  }));
 }
 
 function toStoppedInnerRuns(context: RoutineRunContext): InnerRunContents {

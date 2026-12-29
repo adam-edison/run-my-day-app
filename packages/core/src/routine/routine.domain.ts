@@ -180,6 +180,12 @@ export interface SavedEntries<View extends TaskView = RoutineView> {
   viewsById: Map<string, View>;
 }
 
+export interface SavedEntryLists<View extends TaskView> {
+  tasks: Task[];
+  routines: SavedRoutine[];
+  views: View[];
+}
+
 export type RoutineUpdateRefusal =
   { rejection: 'notFound' | 'routineLocked' | 'entryMissing'; message: null } | RoutineSaveProblem;
 

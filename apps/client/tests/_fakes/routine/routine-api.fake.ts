@@ -20,7 +20,7 @@ import type { RunView, RunViewApiInterface, ViewTasks } from '@run-my-day/core/r
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
-import { toSavedEntries } from '../../_fixtures/routine/saved-entries';
+import { toStoredEntries } from '../../_fixtures/routine/saved-entries';
 import { TaskApiFake } from '../task/task-api.fake';
 
 const notFound = { type: 'rejected', rejection: 'notFound' } as const;
@@ -95,7 +95,7 @@ export class RoutineApiFake
     }
 
     const tasks = await this.taskApi.listTasks(signal);
-    const saved = toSavedEntries(tasks, this.routines, this.views);
+    const saved = toStoredEntries(tasks, this.routines, this.views);
     const result = toRoutineUpdate(request, saved);
 
     if (result.type === 'refused') {

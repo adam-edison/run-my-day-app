@@ -7,5 +7,5 @@ export { findSaveProblems } from './routine-nesting.helpers';
 export type * from './routine-views.domain';
 export { toRoutineMembers, toRoutineTaskIds, toRoutineViews } from './routine-views.helpers';
 export { toRoutineSummaryText } from './routine-summary.helpers';
-export { toRoutine, toRoutines } from './routine-entries.helpers';
+export { toRoutine, toRoutines, toSavedEntries } from './routine-entries.helpers';
 export { toEntryContentRequest, toRoutineUpdate } from './routine-update.helpers';

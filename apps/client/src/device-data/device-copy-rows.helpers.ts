@@ -14,6 +14,10 @@ import {
   writeTaskViews,
 } from './device-store-rows.helpers';
 
+export function toSavedRoutine({ entries, ...routine }: SentRoutine): SavedRoutine {
+  return { ...routine, entries: entries.map(toSavedEntry) };
+}
+
 export function toDeviceCopy(copy: ServerCopy): DeviceCopy {
   return { ...copy, routines: copy.routines.map(toSavedRoutine) };
 }
@@ -38,10 +42,6 @@ export function writeDeviceCopy(transaction: DeviceTransaction, copy: DeviceCopy
   writeTaskViews(transaction, copy.taskViews);
   writePlaylists(transaction, copy.playlists);
   writeLabels(transaction, copy.labels);
-}
-
-function toSavedRoutine({ entries, ...routine }: SentRoutine): SavedRoutine {
-  return { ...routine, entries: entries.map(toSavedEntry) };
 }
 
 function toSavedEntry(entry: SentRoutine['entries'][number]): SavedRoutineEntry {

@@ -6,8 +6,24 @@ import type {
   RoutineUpdate,
   RoutineUpdateRefusal,
   SavedEntries,
+  SavedEntryLists,
   SavedRoutine,
 } from './routine.domain';
+
+export function toSavedEntries<View extends TaskView>({
+  tasks,
+  routines,
+  views,
+}: SavedEntryLists<View>): SavedEntries<View> {
+  const taskPairs = tasks.map(task => [task.id, task] as const);
+  const routinePairs = routines.map(routine => [routine.id, routine] as const);
+  const viewPairs = views.map(view => [view.id, view] as const);
+  return {
+    tasksById: new Map(taskPairs),
+    routinesById: new Map(routinePairs),
+    viewsById: new Map(viewPairs),
+  };
+}
 
 export function findRoutineUpdateRefusals<View extends TaskView>(
   request: RoutineUpdate,

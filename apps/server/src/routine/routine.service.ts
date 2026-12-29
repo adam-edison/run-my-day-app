@@ -10,6 +10,7 @@ import {
   toRoutine,
   toRoutines,
   toRoutineUpdate,
+  toSavedEntries,
   type UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 import type { TaskView } from '@run-my-day/core/task-view';
@@ -119,10 +120,10 @@ export class RoutineService implements RoutineServiceInterface {
   ): Promise<SavedEntries<TaskView>> {
     const stored = await this.routineRepository.findRoutines(this.userId);
     const routines = await this.withLastRuns(stored);
-    return this.toSavedEntries(routines, requested);
+    return this.withEntryContents(routines, requested);
   }
 
-  private async toSavedEntries(
+  private async withEntryContents(
     routines: SavedRoutine[],
     requested: RoutineEntryRequest[]
   ): Promise<SavedEntries<TaskView>> {
@@ -131,15 +132,8 @@ export class RoutineService implements RoutineServiceInterface {
     const uniqueTaskIds = [...new Set(taskIds)];
     const savedTasks = await this.taskRepository.findTasksByIds(uniqueTaskIds, this.userId);
     const tasks = await this.taskRecurrenceService.toCurrentTasks(savedTasks);
-    const taskPairs = tasks.map(task => [task.id, task] as const);
-    const routinePairs = routines.map(routine => [routine.id, routine] as const);
-    const taskViews = await this.taskViewRepository.findTaskViews(this.userId);
-    const viewPairs = taskViews.map(view => [view.id, view] as const);
-    return {
-      tasksById: new Map(taskPairs),
-      routinesById: new Map(routinePairs),
-      viewsById: new Map(viewPairs),
-    };
+    const views = await this.taskViewRepository.findTaskViews(this.userId);
+    return toSavedEntries({ tasks, routines, views });
   }
 }
 

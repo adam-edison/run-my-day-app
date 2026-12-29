@@ -14,18 +14,18 @@ export function SegmentedChoice<Value extends string>({
 
   return (
     <View role="radiogroup" aria-label={label} style={styles.choices}>
-      {choices.map(choice => {
-        const isChosen = choice.value === chosenValue;
+      {choices.map(({ value, label: choiceLabel }) => {
+        const isChosen = value === chosenValue;
         return (
           <Pressable
-            key={choice.value}
+            key={value}
             role="radio"
             aria-checked={isChosen}
             style={[styles.choice, isChosen && styles.chosen]}
-            onPress={() => onChoose(choice.value)}
+            onPress={() => onChoose(value)}
           >
             <Text style={[styles.text, isChosen && styles.chosenText]} numberOfLines={1}>
-              {choice.label}
+              {choiceLabel}
             </Text>
           </Pressable>
         );
