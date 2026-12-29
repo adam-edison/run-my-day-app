@@ -4,7 +4,7 @@ import type {
   RoutineRunPieceInput,
 } from './routine-run.domain';
 import type { RunStep } from './saved-run.domain';
-import { readNow, toStepRunContents } from './routine-run-steps.helpers';
+import { readNow, toCurrentRealSeconds, toStepRunContents } from './routine-run-steps.helpers';
 import { toPlacesWithoutTask } from './run-places.helpers';
 import { withViewsPlanned } from './run-joining.helpers';
 import { toContextAfterPause, toResumedContents } from './run-pause.helpers';
@@ -34,7 +34,11 @@ export function createSkipContents(clock: RoutineRunClock) {
 function toResumedContext(context: RoutineRunContext, now: number): RoutineRunContext {
   const played = toContextAfterPause(context, now);
   const { pauseChanges } = toResumedContents(played, now);
-  return { ...played, pauseChanges };
+  const secondsBeforeSkip = toCurrentRealSeconds(played, now);
+  const steps = played.steps.map((step, index) =>
+    index === played.currentIndex ? { ...step, secondsBeforeSkip } : step
+  );
+  return { ...played, steps, pauseChanges };
 }
 
 function toSkippedStepContents(context: RoutineRunContext, endedAt: number) {

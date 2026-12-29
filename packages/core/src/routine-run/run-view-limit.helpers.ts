@@ -41,7 +41,8 @@ function toPlayedSeconds(started: RunStep[], stepRuns: StepRunRecord[]): number 
   const isCurrentRunning = started.length > 0 && runs.length < counted.length;
   const current = isCurrentRunning ? counted.slice(-1) : [];
   const played = runs.reduce((total, run) => total + run.realSeconds, 0);
-  return current.reduce((total, step) => total + step.estimateSeconds, played);
+  const skipped = counted.reduce((total, step) => total + (step.secondsBeforeSkip ?? 0), 0);
+  return current.reduce((total, step) => total + step.estimateSeconds, played + skipped);
 }
 
 function toCountedSeconds({ runsInBackground, estimateSeconds }: RunStep): number {

@@ -61,6 +61,7 @@ export const runStepSchema = z.strictObject({
   loopCount: countSchema,
   group: runGroupSchema.nullable(),
   returned: taskReturnSchema.optional(),
+  secondsBeforeSkip: countSchema.optional(),
 });
 
 const downtimeSchema = z.strictObject({ startedAt: momentSchema, endedAt: momentSchema });

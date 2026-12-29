@@ -72,6 +72,15 @@ Work block 09:00-10:00: 1. Errands view (limit 10 min)  2. Email view
 09:14  you confirm done -> Errands' run ends -> Email view's run starts
 ```
 
+A task or a step that you skip counts toward a limit of tasks or steps. The time that you spent on a step before you skipped it counts toward a limit of minutes, and the rest of its estimate does not.
+
+```text
+Errands view, limit 10 min: Step A 4 min, Step B 3 min, Step C 5 min
+
+you skip Step A after 1 min   -> Step B and Step C play, because 9 min are left
+you skip Step A after 3 min   -> only Step B plays, because Step C does not fit in the 4 min after it
+```
+
 A partly done task that a view continues counts toward that view's tasks limit, the same as a new task.
 
 ```text
