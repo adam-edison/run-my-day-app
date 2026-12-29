@@ -4,10 +4,9 @@ import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { pageColumn } from '../../layout/layout.domain';
 import { PageScrollContext } from '../../layout/page-scroll.context';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { spacing } from '../../theme/theme.domain';
 import type { ScreenPageProps } from '../navigation.domain';
 
-export function ScreenPage({ hasList, isWide, isOnPageColor, toast, children }: ScreenPageProps) {
+export function ScreenPage({ hasList, isWide, isOnPageColor, children }: ScreenPageProps) {
   const styles = useStyles();
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const pageStyle = [styles.page, isOnPageColor && styles.pageColor];
@@ -29,14 +28,6 @@ export function ScreenPage({ hasList, isWide, isOnPageColor, toast, children }: 
           </Animated.ScrollView>
         )}
       </PageScrollContext>
-      {toast !== null && (
-        <View
-          pointerEvents="box-none"
-          style={[styles.toast, toast.edge === 'top' ? styles.topToast : styles.bottomToast]}
-        >
-          {toast.contents}
-        </View>
-      )}
     </View>
   );
 }
@@ -48,7 +39,4 @@ const useStyles = themedStyles(colors => ({
   fullContent: { paddingBottom: 0 },
   column: pageColumn,
   wideColumn: { maxWidth: 1000 },
-  toast: { position: 'absolute', left: spacing.md, right: spacing.md, zIndex: 1 },
-  topToast: { top: spacing.sm },
-  bottomToast: { bottom: spacing.md },
 }));
