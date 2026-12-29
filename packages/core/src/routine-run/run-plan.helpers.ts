@@ -3,7 +3,8 @@ import { Temporal } from 'temporal-polyfill';
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { toUserDate } from '../day-and-time/user-date.helpers';
 import type { Routine } from '../routine/routine.domain';
-import { toLoopsLeft, toNextLoop, toRoundCount } from '../task/step-loops.helpers';
+import { isAnnouncementOn } from '../task/announcement-setting.helpers';
+import { hasProgress, toLoopsLeft, toNextLoop, toRoundCount } from '../task/step-loops.helpers';
 import { toGroupEstimateSeconds } from '../task/task-estimate.helpers';
 import { toCompletionRecord } from '../task/completion-record.helpers';
 import { completeAllSteps, restartRecurringTask } from '../task/task-progress.helpers';
@@ -13,7 +14,15 @@ import type { PlayedTask, RunGroup, RunRoutine, RunStep, StepSave } from './rout
 const runnableStatuses = new Set<TaskStatus>(['ready', 'started']);
 
 export function toRunSteps(routine: Routine, history: DayAndTimeHistory, now: string): RunStep[] {
-  return toPlayedTasks(routine, history, now).flatMap(toOpenRunSteps);
+  return toPlayedTasks(routine, history, now).flatMap(played => {
+    const [first, ...later] = toOpenRunSteps(played);
+    const announcesResuming = isResumingAnnounced(played.task);
+    return first === undefined ? [] : [{ ...first, announcesResuming }, ...later];
+  });
+}
+
+export function isTaskRunnable({ status }: Pick<Task, 'status'>): boolean {
+  return runnableStatuses.has(status);
 }
 
 export function toLooplessStepSaves(
@@ -67,8 +76,9 @@ function toEntryTasks(
       return [{ task: entry.task, routines }];
     }
 
-    const { id: routineId, name, isArchived } = entry.routine;
-    const inner = { key: `${index}:${routineId}`, name, routineId };
+    const { id: routineId, name, isArchived, announcesStart, announcesEnd } = entry.routine;
+    const key = `${index}:${routineId}`;
+    const inner = { key, name, routineId, announcesStart, announcesEnd };
     return isArchived ? [] : toEntryTasks(entry.routine, [...routines, inner]);
   });
 }
@@ -99,10 +109,15 @@ function toOpenRunSteps({ task, entryKey, routines }: PlayedTask): RunStep[] {
           loopNumber: loop + 1,
           loopCount: step.loopCount,
           group,
+          announcesStart: step.announcesStart,
         }));
       })
     );
   });
+}
+
+function isResumingAnnounced({ steps, announcesResuming }: Task): boolean {
+  return isAnnouncementOn(announcesResuming) && steps.some(hasProgress);
 }
 
 function toLoopsOfRound(step: Step, round: number): number[] {
@@ -144,7 +159,7 @@ function toCompletedTask(task: Task, history: DayAndTimeHistory, now: string): T
 }
 
 function isTaskPlaying(task: Task, history: DayAndTimeHistory, now: string): boolean {
-  if (!runnableStatuses.has(task.status)) {
+  if (!isTaskRunnable(task)) {
     return false;
   }
 

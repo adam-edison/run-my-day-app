@@ -8,6 +8,7 @@ const noRunState: Omit<RoutineRunState, 'phase'> = {
   steps: [],
   currentIndex: 0,
   skippedIndexes: [],
+  currentStartedAt: 0,
   currentCountsFrom: 0,
   currentEndsAt: 0,
   pausedAt: null,

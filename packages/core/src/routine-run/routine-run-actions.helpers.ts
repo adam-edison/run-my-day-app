@@ -195,6 +195,8 @@ function toStartedContents({ context, event }: RoutineRunPieceInput, now: Date) 
     runId: context.runId,
     routineId: context.routineId,
     routineName: event.routine.name,
+    announcesStart: event.routine.announcesStart,
+    announcesEnd: event.routine.announcesEnd,
     timeZone: toTimeZoneAt(history, moment),
     steps: toRunSteps(event.routine, history, moment),
     saves: toLooplessStepSaves(event.routine, history, moment),

@@ -4,7 +4,7 @@ import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
 } from '../day-and-time/day-and-time.domain';
-import type { Routine } from '../routine/routine.domain';
+import type { Routine, RoutineAnnouncements } from '../routine/routine.domain';
 import type { RoutineEditorApiInterface } from '../routine-editor/routine-editor.domain';
 import type {
   TaskEditorApiInterface,
@@ -30,7 +30,7 @@ export interface RunGroup {
   estimateSeconds: number;
 }
 
-export interface RunRoutine {
+export interface RunRoutine extends RoutineAnnouncements {
   key: string;
   name: string;
   routineId?: string;
@@ -61,6 +61,8 @@ export interface RunStep {
   loopNumber: number;
   loopCount: number;
   group: RunGroup | null;
+  announcesStart?: boolean;
+  announcesResuming?: boolean;
 }
 
 export interface StepSave {
@@ -81,7 +83,7 @@ export interface SaveNote {
   reason: SaveNoteReason;
 }
 
-export interface SavedRun {
+export interface SavedRun extends RoutineAnnouncements {
   runId: string;
   routineId: string;
   routineName: string;
@@ -189,13 +191,14 @@ export interface RoutineRunPieceInput {
 export type RoutineRunPhase =
   'idle' | 'loading' | 'loadFailed' | 'notFound' | 'running' | 'paused' | 'stopped' | 'complete';
 
-export interface RoutineRunState {
+export interface RoutineRunState extends RoutineAnnouncements {
   phase: RoutineRunPhase;
   routineId: string;
   routineName: string;
   steps: RunStep[];
   currentIndex: number;
   skippedIndexes: number[];
+  currentStartedAt: number;
   currentCountsFrom: number;
   currentEndsAt: number;
   pausedAt: number | null;

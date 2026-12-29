@@ -4,16 +4,20 @@ import { toCurrentEndsAt } from './run-time.helpers';
 
 export function toRunState(snapshot: RoutineRunSnapshot): RoutineRunState {
   const { routineId, routineName, timeZone, steps, currentIndex, notes } = snapshot.context;
-  const { pausedAt, pauseSeconds, skippedIndexes } = snapshot.context;
+  const { pausedAt, pauseSeconds, skippedIndexes, currentStartedAt } = snapshot.context;
+  const { announcesStart, announcesEnd } = snapshot.context;
   const currentEndsAt = toCurrentEndsAt(snapshot.context);
   const isPausedInOvertime = pausedAt !== null && pausedAt >= currentEndsAt;
   return {
     phase: toRunPhase(snapshot),
     routineId,
     routineName,
+    announcesStart,
+    announcesEnd,
     steps,
     currentIndex,
     skippedIndexes,
+    currentStartedAt,
     currentCountsFrom: toCurrentCountsFrom(snapshot.context),
     currentEndsAt,
     pausedAt,
