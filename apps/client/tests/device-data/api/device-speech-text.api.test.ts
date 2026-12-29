@@ -45,14 +45,14 @@ describe('the sentences of every routine and task on the device database', () =>
 
     expect(texts).toEqual([
       'Morning routine',
-      'Resuming Shower',
       'Shower, 5 minutes',
+      'Resuming Shower',
       'Kitchen',
-      'Resuming Dishes',
       'Dishes, 5 minutes',
+      'Resuming Dishes',
       'Morning routine complete',
-      'Resuming Pay rent',
       'Pay rent, 5 minutes',
+      'Resuming Pay rent',
     ]);
   });
 

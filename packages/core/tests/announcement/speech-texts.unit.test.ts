@@ -41,14 +41,14 @@ describe('the order in which speech is prepared', () => {
       'Floor, 1 minute',
       'Cleaning complete',
       'Morning',
-      'Resuming Shower',
       'Wash, 10 minutes',
+      'Resuming Shower',
       'Morning complete',
       'Cleaning',
-      'Resuming Chores',
       'Dishes, 1 minute',
-      'Resuming Pay rent',
+      'Resuming Chores',
       'Pay, 5 minutes',
+      'Resuming Pay rent',
     ]);
     actor.stop();
   });
