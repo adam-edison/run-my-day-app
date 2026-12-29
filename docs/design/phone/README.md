@@ -111,8 +111,7 @@ mockup are samples.
     and one with more work is darker. Pressing it shows its tasks below.
   - Week has each day on the left, with its total time, and its tasks beside it. Today has the color
     of what runs now.
-  - In Year, the tasks of a month are listed once, with the date or the number of times. The tasks
-    with the fewest times come first.
+  - In Year, the tasks of a month are listed once, with the date or the number of times.
   - An overdue task is on today, and shows its due date in red. Tasks without a due date are at the
     end, under "Any day". Pressing a task opens it.
 

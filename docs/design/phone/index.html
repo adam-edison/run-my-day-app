@@ -1833,7 +1833,7 @@ PAGES.ViewPlan = () => {
   const year = () => {
     const all = Array.from({ length: 12 }, (_, n) => addMonths(start, n)), most = Math.max(...all.map((first) => timeOn(monthDays(first))), 1);
     if (!all.includes(page.chosen)) page.chosen = all[0];
-    const inMonth = monthDays(page.chosen), rows = shown.map((task) => [task, inMonth.filter((date) => dates.get(task).has(date))]).filter(([, on]) => on.length).sort(([, one], [, other]) => one.length - other.length);
+    const inMonth = monthDays(page.chosen), rows = shown.map((task) => [task, inMonth.filter((date) => dates.get(task).has(date))]).filter(([, on]) => on.length);
     return `<div class="plangrid months">${all.map((first) => cell(first, `${MONTHS[day(first).getMonth()].slice(0, 3)}${day(first).getMonth() ? '' : ' ' + day(first).getFullYear()}`, timeOn(monthDays(first)), most)).join('')}</div><h3>${MONTHS[day(page.chosen).getMonth()]} ${day(page.chosen).getFullYear()}${rows.length ? ` · ${hours(timeOn(inMonth))}` : ''}</h3>${rows.map(([task, on]) => planRow(task, on.length === 1 ? (isLateOn(task, on[0]) ? dueText(task) : `${WEEK[day(on[0]).getDay()]}, ${shortDay(on[0])}`) : `${on.length} times`)).join('') || quiet}`;
   };
   const title = page.span === 'Year' ? `${MONTHS[day(start).getMonth()].slice(0, 3)} ${day(start).getFullYear()} to ${MONTHS[day(end).getMonth()].slice(0, 3)} ${day(end).getFullYear()}` : `${shortDay(start)} to ${shortDay(end)}`;
