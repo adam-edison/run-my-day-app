@@ -117,15 +117,17 @@ function toRunLoop(
   step: RunStep,
   { source, steps, currentIndex, skippedIndexes }: RoutineRunContext
 ) {
-  const { entryKey, stepId, completionCount, loopCount, group } = step;
+  const { entryKey, stepId, completionCount, loopCount, groups } = step;
   const unfinished = steps.filter(
     (other, index) =>
       other.entryKey === entryKey && (index > currentIndex || skippedIndexes.includes(index))
   );
-  const isLastRound = group === null || group.roundNumber === group.roundCount;
+  const isLastRound = groups.every(group => group.roundNumber === group.roundCount);
+  const [roundCount = 1, outerRoundCount] = groups.map(group => group.roundCount).reverse();
   return {
     completionCount,
-    roundCount: group?.roundCount ?? 1,
+    ...(outerRoundCount === undefined ? {} : { outerRoundCount }),
+    roundCount,
     loopCount,
     isLastOfStep: isLastRound && unfinished.every(other => other.stepId !== stepId),
     isLastOfTask: source.type !== 'step' && unfinished.length === 0,

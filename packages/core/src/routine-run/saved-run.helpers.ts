@@ -1,4 +1,5 @@
-import type { RoutineRunContext, SavedRun, StoredRun } from './routine-run.domain';
+import type { RoutineRunContext, RunStep, SavedRun } from './routine-run.domain';
+import type { RunStepWithOneGroup, StoredRun } from './stored-run.domain';
 import { toContextAfterPause, toPauseEndsAt } from './run-pause.helpers';
 
 export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRun {
@@ -47,13 +48,16 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
   };
 }
 
-export function toRunWithSource(run: StoredRun): SavedRun {
+export function toCurrentRun(run: StoredRun): SavedRun {
+  const steps = run.steps.map(toStepWithGroups);
+
   if ('source' in run) {
-    return run;
+    return { ...run, steps };
   }
 
   const { routineId, routineName, ...contents } = run;
-  return { ...contents, source: { type: 'routine', id: routineId }, name: routineName };
+  const source = { type: 'routine' as const, id: routineId };
+  return { ...contents, steps, source, name: routineName };
 }
 
 export function toRestoredContents(
@@ -86,4 +90,13 @@ export function toRestoredContents(
   const downtime = run.pausedAt === null ? Math.max(0, now - downtimeStart) : 0;
   const pausedMilliseconds = run.pausedMilliseconds + downtime;
   return { ...run, pausedMilliseconds, isRestored: true, notes: [] };
+}
+
+function toStepWithGroups(step: RunStep | RunStepWithOneGroup): RunStep {
+  if ('groups' in step) {
+    return step;
+  }
+
+  const { group, ...fields } = step;
+  return { ...fields, groups: group === null ? [] : [group] };
 }

@@ -1,31 +1,28 @@
-import { toLoopProgressText, toRoundCount } from '../task/step-loops.helpers';
-import type { StepDraft, StepItem, StepPlace } from './step-draft.domain';
+import type { RoundCounts } from '../task/step-loops.domain';
+import { toLoopProgressText, toRoundCounts } from '../task/step-loops.helpers';
+import { toGroupPath } from '../task/step-tree.helpers';
+import type { StepDraft, StepGroupDraft, StepItem, StepPlace } from './step-draft.domain';
 import { toItemKey, toStepItems } from './step-items.helpers';
 import type {
   StepInsertRow,
   StepListDraft,
   StepListGapRow,
   StepListRow,
+  StepListRowsInput,
   StepListStepRow,
 } from './step-list-rows.domain';
 import { toGroupEndKey } from './step-moves.helpers';
 
 export function toStepListRows(draft: StepListDraft, openGroupKeys: string[]): StepListRow[] {
-  const rows = toStepItems(draft).flatMap(item => toItemRows(draft, item, openGroupKeys));
+  const input = { draft, openGroupKeys, outerGroupKeys: [] };
+  const rows = toStepItems(draft).flatMap(item => toItemRows(item, input));
   return withStripes(rows);
 }
 
 export function toStepInsertRows(draft: StepListDraft, openGroupKeys: string[]): StepInsertRow[] {
   const items = toStepItems(draft);
-  const listRows = toStepListRows(draft, openGroupKeys);
-  const rows = items.flatMap((item, index): StepInsertRow[] => {
-    const label = toOuterGapLabel(draft, item);
-    const gap = toGap({ groupKey: null, index }, label);
-    const itemKeys = toItemRows(draft, item, openGroupKeys).map(row => row.key);
-    const itemRows = listRows.filter(row => itemKeys.includes(row.key));
-    return [gap, ...withInnerGaps(itemRows)];
-  });
-  return [...rows, toGap({ groupKey: null, index: items.length }, 'Insert at the end')];
+  const rows = toStepListRows(draft, openGroupKeys);
+  return toRowsWithGaps(items, rows, null);
 }
 
 export function toItemName(item: StepItem): string {
@@ -37,40 +34,45 @@ export function toDefaultOpenGroupKeys(
   { groups, steps }: StepListDraft,
   { knownGroupKeys, shownStepKey }: { knownGroupKeys: string[]; shownStepKey: string | null }
 ): string[] {
-  const shownGroupKey = steps.find(step => step.key === shownStepKey)?.groupId;
+  const shownStep = steps.find(step => step.key === shownStepKey);
+  const identified = groups.map(group => ({ ...group, id: group.key }));
+  const shownGroupKeys = toGroupPath(shownStep?.groupId, identified).map(group => group.key);
   const keys = groups.map(group => group.key);
-  return keys.filter(key => key === shownGroupKey || !knownGroupKeys.includes(key));
+  return keys.filter(key => shownGroupKeys.includes(key) || !knownGroupKeys.includes(key));
 }
 
-export function toAllKeys(draft: StepListDraft): string[] {
-  const groupKeys = toStepItems(draft)
-    .filter(item => item.type === 'group')
-    .map(toItemKey);
-  return [...groupKeys, ...draft.steps.map(step => step.key)];
-}
+function toItemRows(item: StepItem, input: StepListRowsInput): StepListRow[] {
+  const { draft, openGroupKeys, outerGroupKeys } = input;
 
-function toItemRows(draft: StepListDraft, item: StepItem, openGroupKeys: string[]): StepListRow[] {
   if (item.type === 'step') {
-    return [toStepRow(draft, item.step)];
+    return [toStepRow(draft, item.step, outerGroupKeys)];
   }
 
-  const { group, steps } = item;
+  const { group, items } = item;
   const isOpen = openGroupKeys.includes(group.key);
   const header: StepListRow = {
     type: 'group',
     key: group.key,
     isStriped: false,
+    outerGroupKeys,
     group,
     isOpen,
   };
+
+  if (!isOpen) {
+    return [header];
+  }
+
+  const inner = { ...input, outerGroupKeys: [...outerGroupKeys, group.key] };
   const end: StepListRow = {
     type: 'groupEnd',
     key: toGroupEndKey(group.key),
     isStriped: false,
+    outerGroupKeys,
     groupKey: group.key,
-    isGroupEmpty: steps.length === 0,
+    isGroupEmpty: items.length === 0,
   };
-  return isOpen ? [header, ...steps.map(step => toStepRow(draft, step)), end] : [header];
+  return [header, ...items.flatMap(innerItem => toItemRows(innerItem, inner)), end];
 }
 
 function withStripes(rows: StepListRow[]): StepListRow[] {
@@ -86,61 +88,66 @@ function isFullRow(row: StepListRow): boolean {
   return row.type !== 'groupEnd' || row.isGroupEmpty;
 }
 
-function toStepRow({ groups, steps }: StepListDraft, step: StepDraft): StepListStepRow {
+function toStepRow(
+  { groups, steps }: StepListDraft,
+  step: StepDraft,
+  outerGroupKeys: string[]
+): StepListStepRow {
   const identified = groups.map(group => ({ ...group, id: group.key }));
-  const roundCount = toRoundCount(step.groupId, identified);
+  const counts = toRoundCounts(step.groupId, identified);
   return {
     type: 'step',
     key: step.key,
     isStriped: false,
+    outerGroupKeys,
     step,
     index: steps.findIndex(candidate => candidate.key === step.key),
-    groupKey: step.groupId,
-    loopsText: toLoopsText(step, roundCount),
+    loopsText: toLoopsText(step, counts),
   };
 }
 
-function toLoopsText(step: StepDraft, roundCount: number): string {
+function toLoopsText(step: StepDraft, counts: RoundCounts): string {
   const loopCountText = step.loopCount > 1 ? String(step.loopCount) : '';
-  return toLoopProgressText(step, roundCount) || loopCountText;
+  return toLoopProgressText(step, counts) || loopCountText;
 }
 
-function withInnerGaps(rows: StepListRow[]): StepInsertRow[] {
-  const [header] = rows;
+function toRowsWithGaps(
+  items: StepItem[],
+  rows: StepListRow[],
+  group: StepGroupDraft | null
+): StepInsertRow[] {
+  const groupKey = group?.key ?? null;
+  const groupName = toGroupName(group?.name ?? '');
+  const inGroup = group === null ? '' : ` in ${groupName}`;
+  const itemRows = items.flatMap((item, index): StepInsertRow[] => {
+    const key = toItemKey(item);
+    const [row] = rows.filter(candidate => candidate.key === key);
 
-  if (header?.type !== 'group' || !header.isOpen) {
-    return rows;
-  }
-
-  const { key, group } = header;
-  return rows.flatMap((row, rowIndex): StepInsertRow[] => {
-    const place = { groupKey: key, index: rowIndex - 1 };
-
-    if (row.type === 'step') {
-      const label = `Insert in ${toGroupName(group.name)} before ${toStepName(row)}`;
-      return [toGap(place, label), row];
+    if (row === undefined) {
+      return [];
     }
 
-    const label = `Insert at the end of ${toGroupName(group.name)}`;
-    return row.type === 'groupEnd' ? [toGap(place, label), row] : [row];
+    const name = row.type === 'group' ? toGroupName(row.group.name) : toRowName(row);
+    const gap = toGap({ groupKey, index }, `Insert${inGroup} before ${name}`);
+
+    if (item.type === 'step' || row.type !== 'group' || !row.isOpen) {
+      return [gap, row];
+    }
+
+    const endKey = toGroupEndKey(key);
+    const end = rows.filter(candidate => candidate.key === endKey);
+    return [gap, row, ...toRowsWithGaps(item.items, rows, item.group), ...end];
   });
-}
-
-function toOuterGapLabel(draft: StepListDraft, item: StepItem): string {
-  if (item.type === 'group') {
-    return `Insert before ${toGroupName(item.group.name)}`;
-  }
-
-  const row = toStepRow(draft, item.step);
-  return `Insert before ${toStepName(row)}`;
+  const endLabel = group === null ? 'Insert at the end' : `Insert at the end of ${groupName}`;
+  return [...itemRows, toGap({ groupKey, index: items.length }, endLabel)];
 }
 
 function toGap(place: StepPlace, label: string): StepListGapRow {
   return { type: 'gap', key: `gap:${place.groupKey ?? ''}:${place.index}`, place, label };
 }
 
-function toStepName({ step, index }: StepListStepRow): string {
-  return step.title.trim() || `Step ${index + 1}`;
+function toRowName(row: StepListRow): string {
+  return row.type === 'step' ? row.step.title.trim() || `Step ${row.index + 1}` : '';
 }
 
 function toGroupName(name: string): string {

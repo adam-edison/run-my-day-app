@@ -1,4 +1,5 @@
-import { toRunPlace } from '@run-my-day/core/routine-run';
+import { toRunPlaces } from '@run-my-day/core/routine-run';
+import { Fragment } from 'react';
 import { View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -8,8 +9,10 @@ import type { RunStepNameProps } from '../routine-run.domain';
 
 export function RunStepName({ step }: RunStepNameProps) {
   const styles = useStyles();
-  const { groupName, positionText } = toRunPlace(step);
-  const placeText = `${groupName} ${positionText}`.trim();
+  const places = toRunPlaces(step);
+  const placeText = places
+    .map(({ groupName, positionText }) => `${groupName} ${positionText}`.trim())
+    .join(', ');
 
   return (
     <View>
@@ -27,16 +30,18 @@ export function RunStepName({ step }: RunStepNameProps) {
         aria-label={placeText === '' ? undefined : placeText}
         style={styles.place}
       >
-        {groupName !== '' && (
-          <ThemedText variant="muted" numberOfLines={1} style={styles.groupName}>
-            {groupName}
-          </ThemedText>
-        )}
-        {positionText !== '' && (
-          <ThemedText variant="muted" numberOfLines={1} style={styles.position}>
-            {positionText}
-          </ThemedText>
-        )}
+        {places.map(({ groupName, positionText }, index) => (
+          <Fragment key={index}>
+            {groupName !== '' && (
+              <ThemedText variant="muted" numberOfLines={1} style={styles.groupName}>
+                {groupName}
+              </ThemedText>
+            )}
+            <ThemedText variant="muted" numberOfLines={1} style={styles.position}>
+              {index === places.length - 1 ? positionText : `${positionText},`}
+            </ThemedText>
+          </Fragment>
+        ))}
       </View>
     </View>
   );

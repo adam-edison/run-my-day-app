@@ -3,16 +3,22 @@ import type { TaskDraft } from './task-editor.domain';
 
 export type StepListDraft = Pick<TaskDraft, 'groups' | 'steps'>;
 
+export interface StepListRowsInput {
+  draft: StepListDraft;
+  openGroupKeys: string[];
+  outerGroupKeys: string[];
+}
+
 interface StepListRowBase {
   key: string;
   isStriped: boolean;
+  outerGroupKeys: string[];
 }
 
 export interface StepListStepRow extends StepListRowBase {
   type: 'step';
   step: StepDraft;
   index: number;
-  groupKey: string | null;
   loopsText: string;
 }
 

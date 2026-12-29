@@ -2,6 +2,7 @@ import {
   changeGroupLoopCountDraft,
   deleteSelectedDrafts,
   groupStepDrafts,
+  isMoveAllowed,
   moveDraftItem,
   renameGroupDraft,
   type StepGroupDrop,
@@ -15,7 +16,7 @@ import {
 import { useAppClients } from '../../app.context';
 import { changeDraft, readDraft } from '../task-draft.helpers';
 
-export function useGroupActions(actor: TaskEditorActor) {
+export function useGroupActions(actor: TaskEditorActor, onDropRefused: () => void) {
   const { ids } = useAppClients();
 
   return {
@@ -40,6 +41,12 @@ export function useGroupActions(actor: TaskEditorActor) {
         groupDrop === null
           ? toDropPlace(draft, key, rowKeys)
           : toGroupDropPlace(draft, key, groupDrop);
+
+      if (!isMoveAllowed(draft, key, place)) {
+        onDropRefused();
+        return;
+      }
+
       const moved = moveDraftItem(draft, key, place);
       changeDraft(actor, moved, 'tapped');
     },
@@ -50,6 +57,7 @@ export function useGroupActions(actor: TaskEditorActor) {
       const grouped = groupStepDrafts(draft, selectedKeys, groupKey);
       if (grouped !== draft) {
         actor.send({ type: 'draftReplaced', draft: grouped });
+        actor.send({ type: 'noneSelected' });
       }
     },
     ungroupSelectedGroups(): void {
@@ -59,6 +67,7 @@ export function useGroupActions(actor: TaskEditorActor) {
       const keys = groupKeys.filter(key => selectedKeys.includes(key));
       const ungrouped = ungroupDrafts(draft, keys);
       actor.send({ type: 'draftReplaced', draft: ungrouped });
+      actor.send({ type: 'noneSelected' });
     },
     ungroup(key: string): void {
       const draft = readDraft(actor);

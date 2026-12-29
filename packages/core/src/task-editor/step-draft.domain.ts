@@ -1,3 +1,4 @@
+import type { StepTreeItem } from '../task/step-group.domain';
 import type { StepProgress } from '../task/step-loops.domain';
 
 export interface StepDraft extends StepProgress {
@@ -14,10 +15,12 @@ export interface StepGroupDraft {
   name: string;
   loopCount: number;
   position: number;
+  parentGroupId?: string | null | undefined;
 }
 
-export type StepItem =
-  { type: 'step'; step: StepDraft } | { type: 'group'; group: StepGroupDraft; steps: StepDraft[] };
+export type StepItem = StepTreeItem<StepGroupDraft, StepDraft>;
+
+export type StepGroupItem = Extract<StepItem, { type: 'group' }>;
 
 export type NewStepItem =
   | { type: 'step'; key: string; title: string; estimateSeconds: number; loopCount: number }

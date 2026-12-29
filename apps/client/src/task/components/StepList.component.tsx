@@ -1,5 +1,9 @@
 import { toTaskStepsText } from '@run-my-day/core/task';
-import { toStepListRows } from '@run-my-day/core/task-editor';
+import {
+  isGroupPlaceAllowed,
+  toEstimatedGroups,
+  toStepListRows,
+} from '@run-my-day/core/task-editor';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -41,6 +45,7 @@ export function StepList({
   const keptDigits = useKeptDigits(() => setDoneStepKey(null))(`time ${doneStepKey ?? ''}`);
   const openInsert = useStepAdder({
     isActive: canEdit && mode === 'editing',
+    isGroupAllowedAt: place => isGroupPlaceAllowed({ groups, steps }, place),
     onAdd: (step, place, isEditorWanted) => {
       const key = stepActions.addStep(step, place);
       markFresh(key);
@@ -71,7 +76,7 @@ export function StepList({
       openInsert(place);
     },
   };
-  const summaryGroups = groups.map(({ key, loopCount }) => ({ id: key, loopCount }));
+  const summaryGroups = toEstimatedGroups(groups);
   const tools = {
     editing: null,
     readOnly: null,

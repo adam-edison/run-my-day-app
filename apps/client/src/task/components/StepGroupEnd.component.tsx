@@ -7,7 +7,7 @@ import { emptyGroupHeight, guideWidth, type StepGroupEndProps } from '../step-li
 
 export function StepGroupEnd({ row, height }: StepGroupEndProps) {
   const styles = useStyles();
-  const { isGroupEmpty, isStriped } = row;
+  const { groupKey, isGroupEmpty, isStriped, outerGroupKeys } = row;
 
   return (
     <View
@@ -18,7 +18,9 @@ export function StepGroupEnd({ row, height }: StepGroupEndProps) {
         isGroupEmpty && styles.emptyGroup,
       ]}
     >
-      <View style={styles.guide} />
+      {[...outerGroupKeys, groupKey].map(key => (
+        <View key={key} style={styles.guide} />
+      ))}
       {isGroupEmpty && (
         <ThemedText variant="muted" style={styles.text}>
           Empty group
@@ -29,13 +31,18 @@ export function StepGroupEnd({ row, height }: StepGroupEndProps) {
 }
 
 const useStyles = themedStyles(colors => ({
-  end: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card },
+  end: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 33,
+    backgroundColor: colors.card,
+  },
   stripedEnd: { backgroundColor: colors.stripe },
   emptyGroup: { borderBottomWidth: 1, borderColor: colors.border },
   guide: {
     alignSelf: 'stretch',
     width: guideWidth,
-    marginLeft: 38,
+    marginLeft: 5,
     marginRight: 10,
     backgroundColor: colors.border,
   },

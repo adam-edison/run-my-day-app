@@ -2,7 +2,7 @@ import { fromCallback } from 'xstate';
 
 import type { RunStoreInterface, SavedRun } from './routine-run.domain';
 import type { RunListEvent } from './run-list.domain';
-import { toRunWithSource } from './saved-run.helpers';
+import { toCurrentRun } from './saved-run.helpers';
 
 export function createSavedRunsRead(runStore: RunStoreInterface) {
   return fromCallback<RunListEvent>(({ sendBack }) => {
@@ -14,7 +14,7 @@ export function createSavedRunsRead(runStore: RunStoreInterface) {
 async function attemptRunsRead(runStore: RunStoreInterface): Promise<SavedRun[]> {
   try {
     const runs = await runStore.readRuns();
-    return runs.map(toRunWithSource);
+    return runs.map(toCurrentRun);
   } catch {
     return [];
   }

@@ -20,6 +20,7 @@ import type {
   StepExtension,
   StepRunRecord,
 } from './run-record.domain';
+import type { StoredRun } from './stored-run.domain';
 import type { RunContent, RunSource } from './run-source.domain';
 
 export interface RunGroup {
@@ -60,7 +61,7 @@ export interface RunStep {
   waitForDone: boolean;
   loopNumber: number;
   loopCount: number;
-  group: RunGroup | null;
+  groups: RunGroup[];
 }
 
 export interface StepSave {
@@ -103,10 +104,6 @@ export interface SavedRun {
   saves: StepSave[];
   savedAt: number;
 }
-
-type RunSavedWithoutSource = Omit<SavedRun, 'source' | 'name'> & RoutineRunFields;
-
-export type StoredRun = SavedRun | RunSavedWithoutSource;
 
 export interface RunStoreInterface {
   readRuns(): Promise<StoredRun[]>;

@@ -11,14 +11,14 @@ import { StepRowMarks } from './StepRowMarks.component';
 
 export function StepRow({ row, list }: StepRowProps) {
   const styles = useStyles();
-  const { step, index, groupKey, loopsText } = row;
+  const { step, index, loopsText } = row;
   const { key, title, waitForDone } = step;
   const position = index + 1;
   const name = title.trim() === '' ? `step ${position}` : title.trim();
   const isDone = step.status === 'done';
 
   return (
-    <StepRowFrame row={row} list={list} name={name} isDone={isDone} isInGroup={groupKey !== null}>
+    <StepRowFrame row={row} list={list} name={name} isDone={isDone}>
       <Text aria-hidden numberOfLines={1} pointerEvents="none" style={styles.number}>
         {position}
       </Text>

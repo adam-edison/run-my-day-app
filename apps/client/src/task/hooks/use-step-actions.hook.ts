@@ -21,10 +21,10 @@ import type { NewStep } from '../step-adder.domain';
 import { changeDraft, readDraft } from '../task-draft.helpers';
 import { useGroupActions } from './use-group-actions.hook';
 
-export function useStepActions(actor: TaskEditorActor) {
+export function useStepActions(actor: TaskEditorActor, onDropRefused: () => void) {
   const { copiedSteps: copiedStepsStore, ids } = useAppClients();
   const copiedItems = useSyncExternalStore(copiedStepsStore.subscribe, copiedStepsStore.getItems);
-  const groupActions = useGroupActions(actor);
+  const groupActions = useGroupActions(actor, onDropRefused);
 
   return {
     ...groupActions,

@@ -60,18 +60,15 @@ export function useRowDrag(
 }
 
 function toGroupKeyByRow(rows: StepListRow[], draggedKey: string): Record<string, string> {
-  const isStepDragged = rows.some(row => row.type === 'step' && row.key === draggedKey);
-
-  if (!isStepDragged) {
-    return {};
-  }
-
-  const entries = rows.flatMap((row): [string, string][] => {
+  const otherRows = rows.filter(row => !row.outerGroupKeys.includes(draggedKey));
+  const entries = otherRows.flatMap((row): [string, string][] => {
     if (row.type === 'group') {
       return [[row.key, row.key]];
     }
 
-    return row.type === 'groupEnd' && row.isGroupEmpty ? [[row.key, row.groupKey]] : [];
+    return row.type === 'groupEnd' && row.isGroupEmpty && row.groupKey !== draggedKey
+      ? [[row.key, row.groupKey]]
+      : [];
   });
   return Object.fromEntries(entries);
 }

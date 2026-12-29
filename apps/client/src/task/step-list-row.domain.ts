@@ -60,7 +60,6 @@ export interface StepRowFrameProps {
   list: StepRowsContext;
   name: string;
   isDone: boolean;
-  isInGroup: boolean;
   children: ReactNode;
 }
 

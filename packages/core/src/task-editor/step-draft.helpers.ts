@@ -1,8 +1,13 @@
 import { hasProgress, toStepProgress } from '../task/step-loops.helpers';
 import type { IdentifiedStepRequest } from '../task/step-changes.domain';
 import type { StepGroupRequest } from '../task/step-request.domain';
+import type { EstimatedStepGroup } from '../task/task-edit.domain';
 import type { Step, StepGroup } from '../task/task.domain';
 import type { StepDraft, StepGroupDraft } from './step-draft.domain';
+
+export function toEstimatedGroups(groups: StepGroupDraft[]): EstimatedStepGroup[] {
+  return groups.map(({ key, loopCount, parentGroupId }) => ({ id: key, loopCount, parentGroupId }));
+}
 
 export function toStepDrafts(steps: Step[]): StepDraft[] {
   return steps.map(({ id, ...fields }) => ({ key: id, ...fields }));

@@ -44,7 +44,8 @@ export function StepRows({ list }: StepRowsProps) {
 }
 
 function isInDraggedGroup(row: StepListRow, draggedKey: string | null): boolean {
-  return row.type !== 'group' && row.groupKey !== null && row.groupKey === draggedKey;
+  const isOwnEnd = row.type === 'groupEnd' && row.groupKey === draggedKey;
+  return isOwnEnd || (draggedKey !== null && row.outerGroupKeys.includes(draggedKey));
 }
 
 const styles = StyleSheet.create({

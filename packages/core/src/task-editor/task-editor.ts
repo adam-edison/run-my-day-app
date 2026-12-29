@@ -50,11 +50,13 @@ export {
   changeStepLoopCountDraft,
   changeStepWaitForDoneDraft,
   renameStepDraft,
+  toEstimatedGroups,
   toStepDrafts,
 } from './step-draft.helpers';
 export {
   addStepItem,
   isGroupingAllowed,
+  isGroupPlaceAllowed,
   changeGroupLoopCountDraft,
   deleteSelectedDrafts,
   groupStepDrafts,
@@ -70,8 +72,8 @@ export type {
   StepListRow,
   StepListStepRow,
 } from './step-list-rows.domain';
+export { toAllKeys } from './step-selection.helpers';
 export {
-  toAllKeys,
   toDefaultOpenGroupKeys,
   toItemName,
   toStepInsertRows,
@@ -79,6 +81,7 @@ export {
 } from './step-list-rows.helpers';
 export { toItemKey, toItemSteps, toStepItems } from './step-items.helpers';
 export {
+  isMoveAllowed,
   moveDraftItem,
   toDropPlace,
   toGroupDropPlace,

@@ -1,9 +1,10 @@
 import type {
+  RunItemParts,
+  RunLevelParts,
   RunOutlineLine,
   RunOutlineNode,
   RunPart,
   RunProgress,
-  RunStepParts,
 } from './run-outline.domain';
 import { toContainerDetail, toLoopDetail, toPositionText } from './run-outline-text.helpers';
 import { toContainerPhase, toEndedPhase } from './run-outline-phase.helpers';
@@ -86,7 +87,7 @@ function toTaskNodes(parts: RunPart[], currentIndex: number, depth: number): Run
   }
 
   const phase = toContainerPhase(parts, currentIndex);
-  const sections = toSections(parts, ({ step }) => step.group?.id ?? step.stepId);
+  const sections = toSections(parts, part => toItemKey(part, 0));
   return [
     {
       line: {
@@ -99,38 +100,40 @@ function toTaskNodes(parts: RunPart[], currentIndex: number, depth: number): Run
         phase,
       },
       isAroundCurrentStep: hasCurrentStep(parts, currentIndex),
-      children: sections.flatMap(section => toGroupNodes(section, currentIndex, depth + 1)),
+      children: sections.flatMap(section =>
+        toGroupNodes({ parts: section, currentIndex, depth: depth + 1, level: 0 })
+      ),
     },
   ];
 }
 
-function toGroupNodes(parts: RunPart[], currentIndex: number, depth: number): RunOutlineNode[] {
+function toGroupNodes(input: RunLevelParts): RunOutlineNode[] {
+  const { parts, currentIndex, depth, level, knownPhase } = input;
   const [shown] = toShownParts(parts, currentIndex);
-  const group = shown?.step.group ?? null;
+  const group = shown?.step.groups[level];
 
-  if (shown === undefined || group === null) {
-    return toStepNodes({ parts, currentIndex, depth });
+  if (shown === undefined || group === undefined) {
+    return toStepNodes(input);
   }
 
   const isAroundCurrentStep = hasCurrentStep(parts, currentIndex);
-  const phase = toContainerPhase(parts, currentIndex);
-  const lastRound = parts.at(-1)?.step.group?.roundNumber;
-  const lastRoundParts = parts.filter(({ step }) => step.group?.roundNumber === lastRound);
-  const lastRoundStepIds = lastRoundParts.map(({ step }) => step.stepId);
-  const stepIds = [...new Set(lastRoundStepIds)];
-  const roundParts = parts.filter(({ step }) => step.group?.roundNumber === group.roundNumber);
-  const children = stepIds.flatMap(stepId => {
-    const ofRound = roundParts.filter(({ step }) => step.stepId === stepId);
+  const phase = knownPhase ?? toContainerPhase(parts, currentIndex);
+  const lastRound = parts.at(-1)?.step.groups[level]?.roundNumber;
+  const lastRoundParts = parts.filter(part => isInRound(part, level, lastRound));
+  const lastRoundKeys = lastRoundParts.map(part => toItemKey(part, level + 1));
+  const itemKeys = [...new Set(lastRoundKeys)];
+  const roundParts = parts.filter(part => isInRound(part, level, group.roundNumber));
+  const children = itemKeys.flatMap(itemKey => {
+    const ofRound = roundParts.filter(part => toItemKey(part, level + 1) === itemKey);
+    const ofItem = parts.filter(part => toItemKey(part, level + 1) === itemKey);
     const isPlayedBefore = ofRound.length === 0;
-    const ofStep = parts.filter(({ step }) => step.stepId === stepId);
-    return isPlayedBefore
-      ? toStepNodes({
-          parts: ofStep,
-          currentIndex,
-          depth: depth + 1,
-          knownPhase: toEndedPhase(ofStep),
-        })
-      : toStepNodes({ parts: ofRound, currentIndex, depth: depth + 1 });
+    return toGroupNodes({
+      parts: isPlayedBefore ? ofItem : ofRound,
+      currentIndex,
+      depth: depth + 1,
+      level: level + 1,
+      knownPhase: isPlayedBefore ? toEndedPhase(ofItem) : knownPhase,
+    });
   });
   return [
     {
@@ -151,7 +154,7 @@ function toGroupNodes(parts: RunPart[], currentIndex: number, depth: number): Ru
   ];
 }
 
-function toStepNodes({ parts, currentIndex, depth, knownPhase }: RunStepParts): RunOutlineNode[] {
+function toStepNodes({ parts, currentIndex, depth, knownPhase }: RunItemParts): RunOutlineNode[] {
   const [shown] = toShownParts(parts, currentIndex);
 
   if (shown === undefined) {
@@ -176,6 +179,14 @@ function toStepNodes({ parts, currentIndex, depth, knownPhase }: RunStepParts): 
       children: [],
     },
   ];
+}
+
+function toItemKey({ step }: RunPart, level: number): string {
+  return step.groups[level]?.id ?? step.stepId;
+}
+
+function isInRound({ step }: RunPart, level: number, roundNumber: number | undefined): boolean {
+  return step.groups[level]?.roundNumber === roundNumber;
 }
 
 function hasCurrentStep(parts: RunPart[], currentIndex: number): boolean {

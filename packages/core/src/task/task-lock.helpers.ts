@@ -30,6 +30,7 @@ function toEditedFields(edit: TaskEdit): string {
     name: group.name,
     loopCount: group.loopCount,
     position: group.position,
+    parentGroupId: group.parentGroupId ?? null,
   }));
   return JSON.stringify({
     title,

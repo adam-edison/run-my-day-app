@@ -44,7 +44,7 @@ describe('copying, deleting, and undoing step groups', () => {
     await selectRows(user, ['Rest']);
     await user.press(screen.getByRole('button', { name: 'Paste' }));
 
-    expect(screen.getByRole('button', { name: 'Paste after Rest' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Paste after Rest' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Paste at the end' })).toBeEnabled();
 
     await user.press(screen.getByRole('button', { name: 'Close' }));
