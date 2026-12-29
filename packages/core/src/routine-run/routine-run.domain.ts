@@ -4,13 +4,11 @@ import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
 } from '../day-and-time/day-and-time.domain';
-import type { Routine } from '../routine/routine.domain';
 import type { RoutineEditorApiInterface } from '../routine-editor/routine-editor.domain';
 import type {
   TaskEditorApiInterface,
   TaskEditorRejection,
 } from '../task-editor/task-editor-api.domain';
-import type { Task } from '../task/task.domain';
 import type { MarkStepDoneRequest } from '../task/task-request.domain';
 import type { BackgroundTask, TaskOrigin, TaskPlacement } from './background-task.domain';
 import type { InnerRun, RunIdsInterface } from './inner-run.domain';
@@ -18,10 +16,12 @@ import type { createRoutineRunMachine } from './routine-run.machine';
 import type {
   InnerRunRecord,
   PauseChange,
+  RoutineRunFields,
   RunLogApiInterface,
   StepExtension,
   StepRunRecord,
 } from './run-record.domain';
+import type { RunContent, RunSource } from './run-source.domain';
 
 export interface RunGroup {
   id: string;
@@ -36,12 +36,6 @@ export interface RunRoutine {
   name: string;
   routineId?: string;
   runId?: string;
-}
-
-export interface PlayedTask {
-  entryKey: string;
-  routines: RunRoutine[];
-  task: Task;
 }
 
 export interface RunStep {
@@ -81,8 +75,8 @@ export interface SaveNote {
 
 export interface SavedRun {
   runId: string;
-  routineId: string;
-  routineName: string;
+  source: RunSource;
+  name: string;
   timeZone: string;
   steps: RunStep[];
   currentIndex: number;
@@ -104,8 +98,12 @@ export interface SavedRun {
   savedAt: number;
 }
 
+type RunSavedWithoutSource = Omit<SavedRun, 'source' | 'name'> & RoutineRunFields;
+
+export type StoredRun = SavedRun | RunSavedWithoutSource;
+
 export interface RunStoreInterface {
-  readRuns(): Promise<SavedRun[]>;
+  readRuns(): Promise<StoredRun[]>;
   saveRun(run: SavedRun): Promise<void>;
   removeRun(runId: string): Promise<void>;
   readBackgroundTasks(): Promise<BackgroundTask[]>;
@@ -114,7 +112,7 @@ export interface RunStoreInterface {
 
 export interface RoutineRunApis {
   routineApi: Pick<RoutineEditorApiInterface, 'getRoutine'>;
-  taskApi: Pick<TaskEditorApiInterface, 'markStepDone'>;
+  taskApi: Pick<TaskEditorApiInterface, 'getTask' | 'markStepDone'>;
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
   runLogApi: RunLogApiInterface;
   runStore: RunStoreInterface;
@@ -128,7 +126,7 @@ export interface RoutineRunClock {
 export interface RoutineRunInput {
   deviceTimeZone: string;
   runId: string;
-  routineId: string;
+  source: RunSource;
   savedRun: SavedRun | null;
   isStartRecorded?: boolean;
   busyTaskIds?: string[];
@@ -172,7 +170,7 @@ export type RunCommand =
 export type RoutineRunEvent =
   | RunCommand
   | ({ type: 'tasksPlaced' } & TaskPlacement)
-  | { type: 'loaded'; routine: Routine; dayAndTimeHistory: DayAndTimeVersion[] }
+  | { type: 'loaded'; content: RunContent; dayAndTimeHistory: DayAndTimeVersion[] }
   | { type: 'loadRefused' }
   | { type: 'loadFailed' }
   | { type: 'saved' }
@@ -203,8 +201,8 @@ export type RoutineRunPhase =
 export interface RoutineRunState {
   phase: RoutineRunPhase;
   runId: string;
-  routineId: string;
-  routineName: string;
+  source: RunSource;
+  name: string;
   steps: RunStep[];
   currentIndex: number;
   skippedIndexes: number[];
@@ -217,5 +215,7 @@ export interface RoutineRunState {
   notes: SaveNote[];
   background: BackgroundTask[];
 }
+
+export type RunEnding = 'stopped' | 'ended' | 'complete';
 
 export type RoutineRunSnapshot = SnapshotFrom<ReturnType<typeof createRoutineRunMachine>>;

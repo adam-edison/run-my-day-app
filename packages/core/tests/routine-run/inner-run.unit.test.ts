@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toRoutineRunState } from '../../src/routine-run/routine-run';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
-import { startLoggedRun, toRunLines } from '../_fixtures/routine-run/logged-run';
+import { startLoggedRun, toRecordedName, toRunLines } from '../_fixtures/routine-run/logged-run';
 
 const MINUTE = 60 * 1000;
 
@@ -44,7 +44,7 @@ describe('the run of a routine inside a routine', () => {
       '08:15 Cleaning routine complete',
       '08:25 Morning routine complete',
     ]);
-    expect(runLogApi.recordRunStart.mock.calls[1]?.[0].routineId).toBe(cleaning.id);
+    expect(runLogApi.recordRunStart.mock.calls[1]?.[0]).toMatchObject({ routineId: cleaning.id });
     actor.stop();
   });
 
@@ -66,7 +66,7 @@ describe('the run of a routine inside a routine', () => {
     actor.send({ type: 'taskSkipped' });
     await vi.advanceTimersByTimeAsync(0);
     const ends = runLogApi.recordRunEnd.mock.calls.map(([record]) => [
-      record.routineName,
+      toRecordedName(record),
       record.doneStepCount,
     ]);
 

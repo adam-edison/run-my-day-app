@@ -21,8 +21,8 @@ export async function openDeviceRun() {
 export function toSavedRun(runId: string, routineName: string): SavedRun {
   return {
     runId,
-    routineId,
-    routineName,
+    source: { type: 'routine', id: routineId },
+    name: routineName,
     timeZone: 'America/New_York',
     steps: [
       {
@@ -53,11 +53,11 @@ export function toSavedRun(runId: string, routineName: string): SavedRun {
 
 export function toBackgroundTask(id: string, stepTitle: string): BackgroundTask {
   const run = toSavedRun('9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a', 'Housework');
-  const { runId, routineName, timeZone, steps } = run;
+  const { runId, source, name, timeZone, steps } = run;
   return {
     id,
     hostRunId: runId,
-    origin: { runId, routineId, routineName, position: 1 },
+    origin: { runId, source, name, position: 1 },
     timeZone,
     steps: steps.map(step => ({ ...step, stepTitle, runsInBackground: true })),
     currentIndex: 0,

@@ -1,10 +1,11 @@
 import type { RunStep, StepSave } from './routine-run.domain';
 import type { StepExtension, StepRunRecord } from './run-record.domain';
+import type { RunSource } from './run-source.domain';
 
 export interface TaskOrigin {
   runId: string;
-  routineId: string;
-  routineName: string;
+  source: RunSource;
+  name: string;
   position: number;
 }
 

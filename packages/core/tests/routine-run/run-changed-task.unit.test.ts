@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toRoutineRunState } from '../../src/routine-run/routine-run';
-import { toLooplessStepSaves, toRunSteps } from '../../src/routine-run/run-plan.helpers';
+import { toRunPlan } from '../../src/routine-run/run-plan.helpers';
 import { toRoutine } from '../_fixtures/routine-editor/ready-routine-editor';
 import { completeByHand, startChangeableRun } from '../_fixtures/routine-run/changeable-run';
 import { newYorkHistory } from '../_fixtures/routine-run/routine-run';
@@ -165,8 +165,8 @@ describe('a task changed during its run', () => {
     run.actor.send({ type: 'stopConfirmed' });
     const now = new Date().toISOString();
     const routine = toRoutine('Morning routine', [run.saved.task]);
-    const nextSteps = toRunSteps(routine, newYorkHistory, now);
-    const nextSaves = toLooplessStepSaves(routine, newYorkHistory, now);
+    const nextSteps = toRunPlan({ type: 'routine', routine }, newYorkHistory, now).steps;
+    const nextSaves = toRunPlan({ type: 'routine', routine }, newYorkHistory, now).saves;
 
     expect(run.saved.task.steps.map(step => step.finishedRounds)).toEqual([5, 5, 0]);
     expect(nextSteps.map(step => step.stepTitle)).toEqual(['Set break']);

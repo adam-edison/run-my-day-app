@@ -25,16 +25,16 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
   const isWaiting = state.phase === 'waiting' && awaited !== undefined;
   const [lineStep] = isWaiting ? others : steps;
   const [nextStep] = listNextSteps(state);
-  useScreenTitle(state.routineName);
+  useScreenTitle(state.name);
   useScreenTitleNote({ text: `ends ${toRunEndText(state, now)}`, place: 'below' });
   useScreenHeaderActions({
-    start: <MinimizeButton onPress={onMinimize} />,
+    start: <MinimizeButton sourceType={state.source.type} onPress={onMinimize} />,
     end: (
       <>
         <KeepScreenOnButton screenOn={screenOn} />
         {!isWaiting && (
           <RunMenu
-            key={state.routineId}
+            key={state.source.id}
             onPauseFor={lengthSeconds => send({ type: 'paused', lengthSeconds })}
             onSkipTask={() => send({ type: 'taskSkipped' })}
           />

@@ -1,7 +1,7 @@
 import { matchesState } from 'xstate';
 
 import type { RoutineRunSnapshot, SavedRun } from './routine-run.domain';
-import { toRunPhase } from './routine-run-state.helpers';
+import { toRunEnding, toRunPhase, toRunState } from './routine-run-state.helpers';
 import type { ListedRun, RunListContext, RunListPieceInput, RunMessage } from './run-list.domain';
 import { isGoing, listShownRun } from './run-list-state.helpers';
 
@@ -17,7 +17,7 @@ export function listRequestedRun({ context, event }: RunListPieceInput): ListedR
   }
 
   return event.type === 'runRequested'
-    ? going.filter(run => run.snapshot.context.routineId === event.routineId)
+    ? going.filter(run => run.snapshot.context.source.id === event.source.id)
     : [];
 }
 
@@ -28,7 +28,7 @@ export function isStarting({ context, event }: RunListPieceInput): boolean {
     event.type === 'runRequested' &&
     loading !== undefined &&
     toRunPhase(loading.snapshot) === 'loading' &&
-    loading.snapshot.context.routineId === event.routineId
+    loading.snapshot.context.source.id === event.source.id
   );
 }
 
@@ -91,18 +91,18 @@ export function toStartedRuns(
   starting: ListedRun
 ): Pick<RunListContext, 'runs' | 'startingRun' | 'message'> {
   const phase = toRunPhase(starting.snapshot);
+  const { source, name } = starting.snapshot.context;
 
   if (phase === 'loading') {
     return { runs, startingRun: starting, message };
   }
 
   if (phase === 'loadFailed' || phase === 'notFound') {
-    return { runs, startingRun: null, message: { type: phase } };
+    return { runs, startingRun: null, message: { type: phase, sourceType: source.type } };
   }
 
   if (phase === 'complete') {
-    const { routineName } = starting.snapshot.context;
-    const nothingPlays = { type: 'nothingPlays', routineName } as const;
+    const nothingPlays = { type: 'nothingPlays', sourceType: source.type, name } as const;
     return { runs: [starting, ...runs], startingRun: null, message: nothingPlays };
   }
 
@@ -137,10 +137,11 @@ function toPauseOrder({ pausedAt, steps, currentIndex, currentStartedAt }: Saved
 }
 
 function toEndedMessage(ended: RoutineRunSnapshot, waiting: ListedRun): RunMessage {
+  const state = toRunState(ended);
   return {
     type: 'runEnded',
-    routineName: ended.context.routineName,
-    outcome: toRunPhase(ended) === 'stopped' ? 'stopped' : 'complete',
-    waitingName: waiting.snapshot.context.routineName,
+    name: ended.context.name,
+    outcome: toRunEnding(state),
+    waitingName: waiting.snapshot.context.name,
   };
 }

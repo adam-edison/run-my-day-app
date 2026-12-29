@@ -33,30 +33,49 @@ const pauseChangeSchema = z.discriminatedUnion('type', [
 
 const stepExtensionSchema = stepChangeFieldsSchema.extend({ addedSeconds: addedSecondsSchema });
 
-export const runStartRecordSchema = z.strictObject({
+const routineRunFieldsSchema = z.strictObject({
   runId: z.uuid(),
   routineId: z.uuid(),
   routineName: routineNameSchema,
-  startedAt: z.iso.datetime(),
 });
 
-export const runEndRecordSchema = z.strictObject({
-  runId: z.uuid(),
-  routineId: z.uuid(),
-  routineName: routineNameSchema,
+const taskRunFieldsSchema = z.strictObject({ runId: z.uuid(), taskId: z.uuid() });
+
+const stepRunFieldsSchema = taskRunFieldsSchema.extend({ stepId: z.uuid() });
+
+const runStartShape = { startedAt: z.iso.datetime() };
+
+const runEndShape = {
   endedAt: z.iso.datetime(),
   outcome: z.enum(['complete', 'incomplete']),
   doneStepCount: doneStepCountSchema,
   stepRuns: z.array(stepRunRecordSchema),
   pauseChanges: z.array(pauseChangeSchema).default([]),
   extensions: z.array(stepExtensionSchema).default([]),
-});
+};
+
+export const runStartRecordSchema = z.union([
+  routineRunFieldsSchema.extend(runStartShape),
+  taskRunFieldsSchema.extend(runStartShape),
+  stepRunFieldsSchema.extend(runStartShape),
+]);
+
+export const runEndRecordSchema = z.union([
+  routineRunFieldsSchema.extend(runEndShape),
+  taskRunFieldsSchema.extend(runEndShape),
+  stepRunFieldsSchema.extend(runEndShape),
+]);
 
 export type StepRunRecord = z.infer<typeof stepRunRecordSchema>;
 
 export type PauseChange = z.infer<typeof pauseChangeSchema>;
 
 export type StepExtension = z.infer<typeof stepExtensionSchema>;
+
+export type RoutineRunFields = z.infer<typeof routineRunFieldsSchema>;
+
+export type RunFields =
+  RoutineRunFields | z.infer<typeof taskRunFieldsSchema> | z.infer<typeof stepRunFieldsSchema>;
 
 export type RunStartRecord = z.infer<typeof runStartRecordSchema>;
 

@@ -5,8 +5,10 @@ export type {
   RunStoreInterface,
   SaveNote,
   SavedRun,
+  StoredRun,
 } from './routine-run.domain';
 export type { RunLinePhase, RunOutlineLine } from './run-outline.domain';
+export type { RunSource } from './run-source.domain';
 export { toRunPlace } from './run-outline-text.helpers';
 export { toRunOutline } from './run-outline.helpers';
 export { toRunPositionText } from './run-parts.helpers';
@@ -20,6 +22,7 @@ export type {
   WaitingRun,
 } from './run-list.domain';
 export { createRunListMachine } from './run-list.machine';
+export { toRunEnding } from './routine-run-state.helpers';
 export { isGoingPhase, toRoutineRunState, toRunListState } from './run-list-state.helpers';
 export type { RunBarTime } from './run-bar.domain';
 export { toFillPercent, toRunBarStep, toRunBarTime } from './run-bar.helpers';

@@ -2,6 +2,7 @@ import { vi } from 'vitest';
 
 import {
   type RunListActor,
+  type RunSource,
   type RunStoreInterface,
   toBackgroundSteps,
   toRoutineRunState,
@@ -35,6 +36,14 @@ export function toLaundry(): Task {
   ]);
 }
 
+export function toWashingTask(): Task {
+  return toStepTask('Laundry', [
+    ['Load washer', 5],
+    ['Wash', 45, 'background'],
+    ['Load dryer', 5],
+  ]);
+}
+
 export async function openRunAt(
   time: string,
   routines: Record<string, (Task | Routine)[]>,
@@ -47,7 +56,11 @@ export async function openRunAt(
 }
 
 export async function startRoutine(actor: RunListActor, routineId: string): Promise<void> {
-  actor.send({ type: 'runRequested', routineId, runId: crypto.randomUUID() });
+  await startByHand(actor, { type: 'routine', id: routineId });
+}
+
+export async function startByHand(actor: RunListActor, source: RunSource): Promise<void> {
+  actor.send({ type: 'runRequested', source, runId: crypto.randomUUID() });
   await vi.advanceTimersByTimeAsync(0);
 }
 
@@ -56,9 +69,9 @@ export async function playUntil(time: string): Promise<void> {
 }
 
 export function readCurrent(actor: RunListActor): string {
-  const { phase, routineName, steps, currentIndex } = toRoutineRunState(actor.getSnapshot());
+  const { phase, name, steps, currentIndex } = toRoutineRunState(actor.getSnapshot());
   const title = steps[currentIndex]?.stepTitle ?? 'nothing';
-  return `${routineName}: ${title}, ${phase}`;
+  return `${name}: ${title}, ${phase}`;
 }
 
 export function readBackground(actor: RunListActor): string[] {

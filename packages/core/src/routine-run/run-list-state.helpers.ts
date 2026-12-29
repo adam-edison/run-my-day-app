@@ -4,8 +4,8 @@ import type { ListedRun, RunListSnapshot, RunListState } from './run-list.domain
 
 const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
   runId: '',
-  routineId: '',
-  routineName: '',
+  source: { type: 'routine', id: '' },
+  name: '',
   steps: [],
   currentIndex: 0,
   skippedIndexes: [],
@@ -33,11 +33,11 @@ export function toRoutineRunState({ context, value }: RunListSnapshot): RoutineR
 export function toRunListState({ context }: RunListSnapshot): RunListState {
   const waiting = toWaitingRuns(context.runs).filter(run => toRunPhase(run.snapshot) === 'paused');
   const waitingRuns = waiting.map(({ snapshot }) => {
-    const { runId, routineId, routineName } = snapshot.context;
-    return { runId, routineId, routineName };
+    const { runId, source, name } = snapshot.context;
+    return { runId, source, name };
   });
   const goingRuns = context.runs.filter(isGoing).map(({ snapshot }) => ({
-    routineId: snapshot.context.routineId,
+    sourceId: snapshot.context.source.id,
     phase: toRunPhase(snapshot),
   }));
   return { goingRuns, waitingRuns, message: context.message };

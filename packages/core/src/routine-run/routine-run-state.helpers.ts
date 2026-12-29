@@ -1,17 +1,22 @@
-import type { RoutineRunPhase, RoutineRunSnapshot, RoutineRunState } from './routine-run.domain';
+import type {
+  RoutineRunPhase,
+  RoutineRunSnapshot,
+  RoutineRunState,
+  RunEnding,
+} from './routine-run.domain';
 import { toCurrentCountsFrom } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
 
 export function toRunState(snapshot: RoutineRunSnapshot): Omit<RoutineRunState, 'background'> {
-  const { runId, routineId, routineName, timeZone, steps, currentIndex, notes } = snapshot.context;
+  const { runId, source, name, timeZone, steps, currentIndex, notes } = snapshot.context;
   const { pausedAt, pauseSeconds, skippedIndexes } = snapshot.context;
   const currentEndsAt = toCurrentEndsAt(snapshot.context);
   const isPausedInOvertime = pausedAt !== null && pausedAt >= currentEndsAt;
   return {
     phase: toRunPhase(snapshot),
     runId,
-    routineId,
-    routineName,
+    source,
+    name,
     steps,
     currentIndex,
     skippedIndexes,
@@ -37,4 +42,17 @@ export function toRunPhase(snapshot: RoutineRunSnapshot): RoutineRunPhase {
   }
 
   return run === 'advancing' || run === 'overtime' ? 'running' : run;
+}
+
+export function toRunEnding({
+  phase,
+  source,
+  skippedIndexes,
+}: Pick<RoutineRunState, 'phase' | 'source' | 'skippedIndexes'>): RunEnding {
+  if (phase === 'stopped') {
+    return 'stopped';
+  }
+
+  const hasOpenStep = source.type !== 'routine' && skippedIndexes.length > 0;
+  return hasOpenStep ? 'ended' : 'complete';
 }

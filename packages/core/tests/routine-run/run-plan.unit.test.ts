@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toRunSteps } from '../../src/routine-run/run-plan.helpers';
+import { toRunPlan } from '../../src/routine-run/run-plan.helpers';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 import { completeAt, newYorkHistory, toPlayingTitles } from '../_fixtures/routine-run/routine-run';
 
@@ -55,16 +55,19 @@ describe('which routine entries play', () => {
     const shower = toTask('Shower', 60);
     const vitamins = toTask('Vitamins', 60);
 
-    const archivedRun = toRunSteps(
-      toRoutine('Morning routine', [shower, archivedCleaning, vitamins]),
+    const archivedMorning = toRoutine('Morning routine', [shower, archivedCleaning, vitamins]);
+    const restoredMorning = toRoutine('Morning routine', [shower, cleaning, vitamins]);
+
+    const archivedRun = toRunPlan(
+      { type: 'routine', routine: archivedMorning },
       newYorkHistory,
       wednesday
-    );
-    const restoredRun = toRunSteps(
-      toRoutine('Morning routine', [shower, cleaning, vitamins]),
+    ).steps;
+    const restoredRun = toRunPlan(
+      { type: 'routine', routine: restoredMorning },
       newYorkHistory,
       wednesday
-    );
+    ).steps;
 
     expect(archivedRun.map(step => step.taskTitle)).toEqual(['Shower', 'Vitamins']);
     expect(restoredRun.map(step => step.taskTitle)).toEqual(['Shower', 'Wipe counter', 'Vitamins']);
@@ -165,7 +168,11 @@ describe('which routine entries play', () => {
     ];
     const routine = toRoutine('Evening routine', [{ ...task, steps }]);
 
-    const runSteps = toRunSteps(routine, newYorkHistory, '2026-12-16T12:00:00.000Z');
+    const runSteps = toRunPlan(
+      { type: 'routine', routine },
+      newYorkHistory,
+      '2026-12-16T12:00:00.000Z'
+    ).steps;
 
     expect(runSteps.map(step => [step.stepTitle, step.estimateSeconds])).toEqual([
       ['Counters', 300],
@@ -196,7 +203,11 @@ describe('which routine entries play', () => {
       toTask('Shower', 300),
     ]);
 
-    const runSteps = toRunSteps(morning, newYorkHistory, '2026-12-16T12:00:00.000Z');
+    const runSteps = toRunPlan(
+      { type: 'routine', routine: morning },
+      newYorkHistory,
+      '2026-12-16T12:00:00.000Z'
+    ).steps;
 
     expect(runSteps.map(step => step.taskTitle)).toEqual([
       'Make bed',

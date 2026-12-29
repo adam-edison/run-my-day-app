@@ -120,8 +120,8 @@ describe('where a task in the background plays and shows', () => {
     const { goingRuns, waitingRuns } = toRunListState(actor.getSnapshot());
 
     expect(goingRuns).toEqual([
-      { routineId: 'Housework', phase: 'waiting' },
-      { routineId: 'Stretch', phase: 'running' },
+      { sourceId: 'Housework', phase: 'waiting' },
+      { sourceId: 'Stretch', phase: 'running' },
     ]);
     expect(waitingRuns).toEqual([]);
     actor.stop();

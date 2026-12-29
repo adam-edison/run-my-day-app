@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { toRunOutline } from '../../src/routine-run/routine-run';
-import { toRunSteps } from '../../src/routine-run/run-plan.helpers';
+import { toRunPlan } from '../../src/routine-run/run-plan.helpers';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 import { newYorkHistory } from '../_fixtures/routine-run/routine-run';
 import { toRows, toTabata } from '../_fixtures/routine-run/tabata';
@@ -17,7 +17,7 @@ describe('the outline of a run', () => {
       { id: 'breakfast', task: breakfast },
     ];
     const routine = { ...toRoutine('Morning routine', []), entries };
-    const steps = toRunSteps(routine, newYorkHistory, now);
+    const steps = toRunPlan({ type: 'routine', routine }, newYorkHistory, now).steps;
 
     const lines = toRunOutline(
       { steps, currentIndex: 0, skippedIndexes: [], runId: 'morning-run', background: [] },
@@ -39,7 +39,7 @@ describe('the outline of a run', () => {
   it('opens a task and its group that you press, and keeps the rest closed', () => {
     const tabata = toTabata(8, { work: 0, rest: 0 });
     const routine = toRoutine('Morning routine', [toTask('Shower', 60), tabata]);
-    const steps = toRunSteps(routine, newYorkHistory, now);
+    const steps = toRunPlan({ type: 'routine', routine }, newYorkHistory, now).steps;
     const closed = toRunOutline(
       { steps, currentIndex: 0, skippedIndexes: [], runId: 'morning-run', background: [] },
       new Set()
@@ -77,7 +77,7 @@ describe('the outline of a run', () => {
     const groups = tabata.groups.map(group => ({ ...group, position: 1 }));
     const workout = { ...tabata, steps, groups };
     const routine = toRoutine('Morning routine', [toTask('Shower', 60), workout]);
-    const runSteps = toRunSteps(routine, newYorkHistory, now);
+    const runSteps = toRunPlan({ type: 'routine', routine }, newYorkHistory, now).steps;
 
     const atFirst = toRunOutline(
       {
@@ -121,7 +121,7 @@ describe('the outline of a run', () => {
         ? []
         : names.map(title => ({ ...step, id: title, title, loopCount: 3, estimateSeconds: 60 }));
     const routine = toRoutine('Morning routine', [{ ...task, steps: loopedSteps }]);
-    const steps = toRunSteps(routine, newYorkHistory, now);
+    const steps = toRunPlan({ type: 'routine', routine }, newYorkHistory, now).steps;
 
     const lines = toRunOutline(
       { steps, currentIndex: 4, skippedIndexes: [], runId: 'morning-run', background: [] },
@@ -145,7 +145,7 @@ describe('the outline of a run', () => {
       { id: 'second', routine: legs },
     ];
     const routine = { ...toRoutine('Evening routine', []), entries };
-    const steps = toRunSteps(routine, newYorkHistory, now);
+    const steps = toRunPlan({ type: 'routine', routine }, newYorkHistory, now).steps;
 
     const lines = toRunOutline(
       { steps, currentIndex: 0, skippedIndexes: [], runId: 'morning-run', background: [] },
@@ -162,7 +162,7 @@ describe('the outline of a run', () => {
 
   it('keeps "Round" open at 2 of 2 and marks it done once the run is at "Set break"', () => {
     const routine = toRoutine('Morning routine', [toTabata(2, { work: 0, rest: 0 })]);
-    const steps = toRunSteps(routine, newYorkHistory, now);
+    const steps = toRunPlan({ type: 'routine', routine }, newYorkHistory, now).steps;
 
     const lines = toRunOutline(
       { steps, currentIndex: 4, skippedIndexes: [], runId: 'morning-run', background: [] },

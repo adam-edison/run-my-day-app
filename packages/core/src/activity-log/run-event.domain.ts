@@ -37,13 +37,34 @@ export const routineRunEndedEventSchema = routineEventFieldsSchema.extend({
   }),
 });
 
+const taskEventFieldsSchema = runEventFieldsSchema.extend({ itemType: z.literal('task') });
+
+export const taskRunStartedEventSchema = taskEventFieldsSchema.extend({
+  eventType: z.literal('runStarted'),
+  changes: z.strictObject({ runId: z.uuid() }),
+});
+
+export const taskRunEndedEventSchema = taskEventFieldsSchema.extend({
+  eventType: z.literal('runEnded'),
+  changes: z.strictObject({
+    runId: z.uuid(),
+    outcome: z.enum(['complete', 'incomplete']),
+    doneStepCount: doneStepCountSchema,
+  }),
+});
+
 const stepEventFieldsSchema = runEventFieldsSchema.extend({ itemType: z.literal('step') });
 
 const stepRunChangesSchema = z.strictObject({
   runId: z.uuid(),
-  routineId: z.uuid(),
-  routineName: routineNameSchema,
+  routineId: z.uuid().optional(),
+  routineName: routineNameSchema.optional(),
   taskId: z.uuid(),
+});
+
+export const stepRunStartedEventSchema = stepEventFieldsSchema.extend({
+  eventType: z.literal('runStarted'),
+  changes: z.strictObject({ runId: z.uuid(), taskId: z.uuid() }),
 });
 
 export const stepPausedEventSchema = stepEventFieldsSchema.extend({
@@ -77,6 +98,9 @@ export function hasTimeUnlessSkipped({
 export type RunEvent =
   | z.infer<typeof routineRunStartedEventSchema>
   | z.infer<typeof routineRunEndedEventSchema>
+  | z.infer<typeof taskRunStartedEventSchema>
+  | z.infer<typeof taskRunEndedEventSchema>
+  | z.infer<typeof stepRunStartedEventSchema>
   | z.infer<typeof stepPausedEventSchema>
   | z.infer<typeof stepResumedEventSchema>
   | z.infer<typeof stepExtendedEventSchema>

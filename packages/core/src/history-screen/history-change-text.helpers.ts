@@ -7,7 +7,6 @@ import {
   toStepRunSearchText,
   toStepRunText,
 } from './history-run-text.helpers';
-import type { HistoryTaskEvent } from './history-screen.domain';
 
 const eventTypeTexts = {
   added: 'Added',
@@ -56,7 +55,7 @@ export function toChangeSearchTexts(
 
 function toEventSearchTexts(event: ActivityEvent, doneStepCounts: Map<string, number>): string[] {
   if (event.eventType === 'run') {
-    return [event.changes.routineName, toStepRunSearchText(event)];
+    return [event.changes.routineName ?? '', toStepRunSearchText(event)];
   }
 
   if (
@@ -64,7 +63,7 @@ function toEventSearchTexts(event: ActivityEvent, doneStepCounts: Map<string, nu
     event.eventType === 'resumed' ||
     event.eventType === 'extended'
   ) {
-    return [event.changes.routineName];
+    return [event.changes.routineName ?? ''];
   }
 
   if (event.eventType === 'runEnded') {
@@ -77,7 +76,7 @@ function toEventSearchTexts(event: ActivityEvent, doneStepCounts: Map<string, nu
     : [eventTypeTexts[event.eventType]];
 }
 
-function isStepListEdit(event: HistoryTaskEvent): boolean {
+function isStepListEdit(event: Extract<ActivityEvent, { itemType: 'task' }>): boolean {
   const changedFields = Object.keys(event.changes);
   return (
     event.eventType === 'edited' && changedFields.every(field => stepListChanges.includes(field))

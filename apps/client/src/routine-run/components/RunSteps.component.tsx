@@ -11,7 +11,7 @@ export function RunSteps({ state, now }: RunStepsProps) {
   const { scrollRef, measure } = useFirstScroll();
   const positionText = toRunPositionText(state);
   useScreenTitle(positionText);
-  useScreenTitleNote({ text: state.routineName, place: 'above' });
+  useScreenTitleNote({ text: state.name, place: 'above' });
 
   return (
     <ScrollView

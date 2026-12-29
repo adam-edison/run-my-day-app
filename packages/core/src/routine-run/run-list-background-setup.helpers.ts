@@ -75,9 +75,9 @@ export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRu
         const runId = apis.ids.createId();
         toReturnedRuns(context.background, { runId, now }).forEach(({ savedRun, background }) => {
           enqueue.assign(({ spawn }) => {
-            const { routineId } = savedRun;
+            const { source } = savedRun;
             const { deviceTimeZone, runs } = context;
-            const input = { deviceTimeZone, runId, routineId, savedRun, isStartRecorded: false };
+            const input = { deviceTimeZone, runId, source, savedRun, isStartRecorded: false };
             const actor = spawn('routineRun', { id: runId, input, syncSnapshot: true });
             const returned = { actor, snapshot: actor.getSnapshot() };
             return { runs: [...runs, returned], background, message: null };

@@ -1,6 +1,7 @@
 import { formatEstimate } from '@run-my-day/core/task';
 import { useState } from 'react';
 
+import { StepStartButton } from '../../routine-run/components/StepStartButton.component';
 import type { StepDigitEntry } from '../step-dialog.domain';
 import type { StepSettingsProps } from '../task.domain';
 import { StepDigitDialogs } from './StepDigitDialogs.component';
@@ -10,11 +11,13 @@ import { StepSwitchRow } from './StepSwitchRow.component';
 import { StepValueRow } from './StepValueRow.component';
 
 export function StepSettings({
+  taskId,
   step,
   stepActions,
   nameError,
   canEdit,
   statusAccess,
+  saveStatus,
 }: StepSettingsProps) {
   const [openEntry, setOpenEntry] = useState<StepDigitEntry | null>(null);
   const { key, title, estimateSeconds, loopCount, waitForDone, runsInBackground = false } = step;
@@ -56,6 +59,12 @@ export function StepSettings({
         isOn={runsInBackground}
         canEdit={canEdit}
         onChange={isOn => stepActions.changeStepRunsInBackground(key, isOn)}
+      />
+      <StepStartButton
+        source={{ type: 'step', id: key, taskId }}
+        canStart={canEdit}
+        saveStatus={saveStatus}
+        isSettled={statusAccess === 'open'}
       />
       <StepDigitDialogs
         openEntry={openEntry}

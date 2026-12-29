@@ -5,10 +5,12 @@ import type {
   RoutineRunPhase,
   RoutineRunSnapshot,
   RunCommand,
+  RunEnding,
   SavedRun,
 } from './routine-run.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type { createRunListMachine } from './run-list.machine';
+import type { RunSource } from './run-source.domain';
 
 export interface ListedRun {
   actor: ActorRefFrom<ReturnType<typeof createRoutineRunMachine>>;
@@ -18,22 +20,21 @@ export interface ListedRun {
 export type RunMessage =
   | {
       type: 'runEnded';
-      routineName: string;
-      outcome: 'complete' | 'stopped';
+      name: string;
+      outcome: RunEnding;
       waitingName: string;
     }
-  | { type: 'nothingPlays'; routineName: string }
-  | { type: 'notFound' }
-  | { type: 'loadFailed' };
+  | { type: 'nothingPlays'; sourceType: RunSource['type']; name: string }
+  | { type: 'notFound' | 'loadFailed'; sourceType: RunSource['type'] };
 
 export interface WaitingRun {
   runId: string;
-  routineId: string;
-  routineName: string;
+  source: RunSource;
+  name: string;
 }
 
 export interface GoingRun {
-  routineId: string;
+  sourceId: string;
   phase: RoutineRunPhase;
 }
 
@@ -45,7 +46,7 @@ export interface RunListState {
 
 interface RunRequest {
   type: 'runRequested' | 'runOpened';
-  routineId: string;
+  source: RunSource;
   runId: string;
 }
 

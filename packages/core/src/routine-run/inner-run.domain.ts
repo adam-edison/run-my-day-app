@@ -1,7 +1,7 @@
-import type { InnerRunRecord, RunStartRecord } from './run-record.domain';
+import type { InnerRunRecord, RoutineRunFields } from './run-record.domain';
 
 export interface InnerRun {
-  run: Omit<RunStartRecord, 'startedAt'>;
+  run: RoutineRunFields;
   earlierStepRunCount: number;
 }
 

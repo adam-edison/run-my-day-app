@@ -106,7 +106,7 @@ export function toReturnedRuns(
     return [];
   }
 
-  const { routineId, routineName } = first.origin;
+  const { source, name } = first.origin;
   const adopted = toAdoptedTasks(background, first.origin, runId);
   const startedAt = ready.length > 0 ? now : (ended.at(-1)?.endedAt ?? now);
   const ends = ended.flatMap(task => task.ends);
@@ -114,8 +114,8 @@ export function toReturnedRuns(
   const returning = toReadyTasks(adopted).flatMap(toReturnedSteps);
   const savedRun = {
     runId,
-    routineId,
-    routineName,
+    source,
+    name,
     timeZone: first.timeZone,
     steps: [...playedSteps, ...returning],
     currentIndex: playedSteps.length,

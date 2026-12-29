@@ -9,6 +9,7 @@ import {
   startRoutine,
   toStepTask,
 } from '../_fixtures/routine-run/background-run';
+import { toRecordedName } from '../_fixtures/routine-run/logged-run';
 import { toRunStore } from '../_fixtures/routine-run/routine-run';
 
 beforeEach(() => {
@@ -44,7 +45,7 @@ describe('the record of a run with a task in the background', () => {
     await playUntil('10:38');
 
     const ends = runLogApi.recordRunEnd.mock.calls.map(
-      ([end]) => `${end.routineName}, ${end.outcome}`
+      ([end]) => `${toRecordedName(end)}, ${end.outcome}`
     );
     expect(ends.sort()).toEqual(['Housework, incomplete', 'Stretch, incomplete']);
     expect(readCurrent(actor)).toBe('Stretch: Fold, stopped');

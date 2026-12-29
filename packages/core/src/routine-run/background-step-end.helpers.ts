@@ -1,5 +1,6 @@
 import type { BackgroundStepEnd, BackgroundTask } from './background-task.domain';
 import { toBackgroundEndsAt } from './background-step.helpers';
+import { toRunLoop } from './run-loop.helpers';
 import { toRealSeconds } from './run-time.helpers';
 
 export function toSettledTask(task: BackgroundTask, now: number): BackgroundTask {
@@ -32,19 +33,13 @@ function toTaskAfterStep(task: BackgroundTask): BackgroundTask {
 }
 
 function toStepEnds(task: BackgroundTask): BackgroundStepEnd[] {
-  const { steps, currentIndex, startedAt, extensions, skippedStepIds } = task;
+  const { origin, steps, currentIndex, startedAt, extensions, skippedStepIds } = task;
   const left = steps.slice(currentIndex + 1);
   const unfinishedIds = [...left.map(({ stepId }) => stepId), ...skippedStepIds];
   return steps.slice(currentIndex, currentIndex + 1).map(step => {
     const { taskId, stepId, stepTitle, estimateSeconds } = step;
     const realSeconds = toRealSeconds(toBackgroundEndsAt(task) - startedAt);
-    const run = {
-      completionCount: step.completionCount,
-      roundCount: step.group?.roundCount ?? 1,
-      loopCount: step.loopCount,
-      isLastOfStep: !unfinishedIds.includes(stepId),
-      isLastOfTask: unfinishedIds.length === 0,
-    };
+    const run = toRunLoop(step, origin.source, unfinishedIds);
     return {
       endedAt: toBackgroundEndsAt(task),
       stepRun: {

@@ -20,7 +20,7 @@ import type { RunIdsInterface } from './inner-run.domain';
 import { withInnerRunIds } from './inner-run.helpers';
 import { skipTransitions } from './run-skip.helpers';
 import { writeRun } from './routine-run-requests.helpers';
-import { toLooplessStepSaves, toRoutineWithoutTasks, toRunSteps } from './run-plan.helpers';
+import { toPlanWithoutTasks, toRunName, toRunPlan } from './run-plan.helpers';
 import { toContextAfterPause, toPausedContents, toResumedContents } from './run-pause.helpers';
 import { toExtendedContents } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
@@ -57,8 +57,8 @@ export const overtimeState = {
 
 const emptyRunContents = {
   runId: '',
-  routineId: '',
-  routineName: '',
+  source: { type: 'routine' as const, id: '' },
+  name: '',
   timeZone: '',
   steps: [],
   currentIndex: 0,
@@ -196,15 +196,14 @@ function toStartedContents({ context, event }: RoutineRunPieceInput, now: Date) 
   assertEvent(event, 'loaded');
   const moment = now.toISOString();
   const history = toDayAndTimeHistory(event.dayAndTimeHistory, context.deviceTimeZone);
-  const routine = toRoutineWithoutTasks(event.routine, context.busyTaskIds);
+  const plan = toRunPlan(event.content, history, moment);
   return {
     ...emptyRunContents,
     runId: context.runId,
-    routineId: context.routineId,
-    routineName: routine.name,
+    source: context.source,
+    name: toRunName(event.content),
     timeZone: toTimeZoneAt(history, moment),
-    steps: toRunSteps(routine, history, moment),
-    saves: toLooplessStepSaves(routine, history, moment),
+    ...toPlanWithoutTasks(plan, context.busyTaskIds),
     currentStartedAt: now.getTime(),
     runStartedAt: moment,
   };

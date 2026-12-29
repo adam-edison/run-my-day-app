@@ -51,7 +51,11 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
             { guard: 'isStarting' },
             { actions: ['dropEndedRuns', 'startRun'] },
           ],
-          runOpened: [{ guard: 'isOccupied' }, { actions: ['dropEndedRuns', 'startRun'] }],
+          runOpened: [
+            { guard: 'isOccupied' },
+            { guard: 'isRoutineOpened', actions: ['dropEndedRuns', 'startRun'] },
+            { actions: ['dropEndedRuns', ...placedTasks] },
+          ],
           runResumed: { actions: ['resumeRun', 'holdWaitingRuns', ...placedTasks] },
           tasksLeft: { actions: ['addBackgroundTasks', ...changedBackground, ...placedTasks] },
           backgroundTimeUp: {

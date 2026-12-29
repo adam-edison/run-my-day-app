@@ -1,4 +1,4 @@
-import type { RoutineRunContext, SavedRun } from './routine-run.domain';
+import type { RoutineRunContext, SavedRun, StoredRun } from './routine-run.domain';
 import { toContextAfterPause, toPauseEndsAt } from './run-pause.helpers';
 
 const contentsOfOlderRun = {
@@ -16,8 +16,8 @@ const contentsOfOlderRun = {
 export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRun {
   const {
     runId,
-    routineId,
-    routineName,
+    source,
+    name,
     timeZone,
     steps,
     currentIndex,
@@ -39,8 +39,8 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
   } = context;
   return {
     runId,
-    routineId,
-    routineName,
+    source,
+    name,
     timeZone,
     steps,
     currentIndex,
@@ -61,6 +61,15 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     saves,
     savedAt,
   };
+}
+
+export function toRunWithSource(run: StoredRun): SavedRun {
+  if ('source' in run) {
+    return run;
+  }
+
+  const { routineId, routineName, ...contents } = run;
+  return { ...contents, source: { type: 'routine', id: routineId }, name: routineName };
 }
 
 export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, now: number) {
