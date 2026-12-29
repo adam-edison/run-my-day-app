@@ -75,4 +75,15 @@ describe('the plays in Track details', () => {
     await user.press(await screen.findByRole('button', { name: 'Track details' }));
     expect(await getTrackDetail('Plays').findByText('1')).toBeOnTheScreen();
   });
+
+  it('shows no number when the plays cannot be read, and still shows the other values', async () => {
+    const { user, trackPlays } = await openLibraryOnDevice([slowKettleFile]);
+    jest.spyOn(trackPlays, 'readFilePlays').mockRejectedValue(new Error('The database is closed.'));
+
+    await user.press(screen.getByRole('button', { name: /Slow Kettle.*3:47/ }));
+
+    expect(await getTrackDetail('Album').findByText('Tides')).toBeOnTheScreen();
+    expect(getTrackDetail('Plays').queryByText('0')).toBeNull();
+    expect(getTrackDetail('Last played').queryByText('None')).toBeNull();
+  });
 });
