@@ -1,6 +1,6 @@
 # Routine
 
-A routine is an ordered list of entries that repeats. Each entry is a task, a progression, or another routine. A routine has no steps of its own. A routine inside a routine works as a section, such as a morning cleaning routine inside the morning routine. A routine can belong to many blocks and many routines. A routine can never contain itself, directly or through other routines, and saving one that would is refused.
+A routine is an ordered list of entries that repeats. Each entry is a task, a progression, a task view, or another routine. A routine has no steps of its own. A routine inside a routine works as a section, such as a morning cleaning routine inside the morning routine. A routine can belong to many blocks and many routines. A routine can never contain itself, directly or through other routines, and saving one that would is refused.
 
 A routine can include routines, but an included routine cannot include another routine. Saving a routine that would break this is refused, including a save to a routine that holds it.
 
@@ -30,7 +30,7 @@ Morning routine contains Cleaning routine
 put Morning routine inside Cleaning routine            -> refused, Cleaning routine would contain itself
 ```
 
-A routine's estimate is the sum of its entries' estimates, and it is at most 24 hours. The estimate counts every routine inside the routine and every loop inside its tasks. It counts every entry, whether or not the entry plays on a given day. Saving a routine that would be longer is refused. A save to a task or a routine inside a routine is also refused when it would make that routine longer than 24 hours.
+A routine's estimate is the sum of its entries' estimates. The estimate counts every routine inside the routine and every loop inside its tasks. It counts every entry, whether or not the entry plays on a given day. For a task view, it counts the tasks that the view shows, up to the view's limit, except Done and Canceled tasks. A routine can be as long as you want.
 
 ```text
 Evening routine
@@ -39,9 +39,55 @@ Evening routine
     Read task        Step "Read"  22 h                -> 22 h
 Evening routine: 23 h                                 -> saved
 
-add Journal task, Step "Write" 1 h 0 min 1 s:
-  to Evening routine   -> refused, Evening routine would be 24 h 0 min 1 s
-  to Reading routine   -> refused, Evening routine would be longer than 24 hours
+add Journal task, Step "Write" 2 h, to Reading routine
+Evening routine: 25 h                                 -> saved
+```
+
+A task view in a routine fills one place in it, and its tasks play there. A run plays each task of the view that can run that day, in the order of the view's sort. When no task of the view can run, the run passes over the view, with no announcement. The same view can be in more than one place, and in more than one routine. A view is not a routine, so an included routine can have one.
+
+```text
+Cleaning view: tasks tagged "cleaning"
+  Vacuum      10 min   repeats Mon
+  Dust        10 min   repeats Tue
+  Mop         10 min   repeats Wed
+Morning routine: Make bed, Cleaning view, Shower
+
+Mon  run: Make bed, Vacuum, Shower
+Tue  run: Make bed, Dust, Shower
+Thu  run: Make bed, Shower
+```
+
+A view leaves out a task that you already did or skipped earlier in the same run. The task stays out until the next run.
+
+```text
+Evening routine: Wipe counters, Kitchen view (matches Wipe counters and Load dishwasher)
+
+you do Wipe counters     -> run: Wipe counters, Load dishwasher
+you skip Wipe counters   -> Kitchen view plays only Load dishwasher; Wipe counters stays due
+```
+
+A task that starts to match a view during a run joins it, until the run starts something after the view. It takes the place that the view's sort gives it, and it never interrupts the current step. A task that stops matching before the run reaches it is passed over. The view's filter, sort, and limit stay as they were when the run started.
+
+```text
+Morning routine: Make bed, Errands view (sorted by title), Shower
+Errands view: Buy milk, Post letter
+
+07:00  Make bed starts
+07:03  you add "Call bank" and "Pick up suit" to the view -> Make bed keeps running
+07:05  Buy milk, Call bank, Pick up suit, and Post letter play, in this order
+07:20  Shower starts
+07:21  you add "Return book" to the view                  -> it plays in the next run
+```
+
+A limit of the view also counts in a routine, as tasks.md describes. When the limit is reached, the run goes on to the next entry.
+
+When you delete a view, it leaves every routine that has it. The app names those routines before you delete the view.
+
+```text
+Morning routine: Make bed, Cleaning view, Shower
+delete Cleaning view   -> the app names Morning routine first
+Morning routine: Make bed, Shower
+Vacuum, Dust, and Mop are still tasks
 ```
 
 Nothing about a task or a routine is ever deleted. Archiving a task keeps its entries in every routine, and a run passes over them while it is archived. Restoring the task makes its entries play again, in the same places.
@@ -129,6 +175,7 @@ An entry plays only under these conditions:
 | Task with a due date, one-time or recurring | its due date is today or earlier                       |
 | Task without a due date                     | every time, until you complete it                      |
 | Progression                                 | the active level's rotation has a session due          |
+| Task view                                   | every time. Each of its tasks follows this table       |
 | Routine                                     | every time. Each of its own entries follows this table |
 
 ```text
@@ -167,7 +214,7 @@ Fix bike has the unlock condition "Buy tube" complete, which is not met
 run: Shower, then Vitamins, with nothing said about Fix bike
 ```
 
-The plan view and a block's overbooked check count only the entries that play that day. The 24-hour limit still counts every entry.
+The plan view and a block's overbooked check count only the entries that play that day. The routine's estimate still counts every entry.
 
 ```text
 Weekday cleaning routine
@@ -177,9 +224,9 @@ Weekday cleaning routine
   Bathroom    10 min   repeats Thu
   Windows     10 min   repeats Fri
 
-estimate for the 24-hour limit: 50 min
-Monday in the plan view:        10 min, Vacuum only
-Monday's overbooked check:      10 min
+estimate:                    50 min
+Monday in the plan view:     10 min, Vacuum only
+Monday's overbooked check:   10 min
 ```
 
 A routine has zero or more playlists as its background music. With two or more playlists, a mode sets how they play on each run:

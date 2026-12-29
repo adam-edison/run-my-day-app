@@ -4,7 +4,7 @@ A session is unscheduled when no block's routine contains its progression. This 
 
 A task is unscheduled when no block event before its due date is calculated to reach it. It is unscheduled in any of three ways:
 
-- **No block:** no block's task view filter matches it, and no block's routine contains it.
+- **No block:** no block's task view filter matches it, and no block's routine has it as an entry or through a task view.
 - **Not on the calendar:** a block could reach it, but no event for that block comes before its due date.
 - **Overbooked:** block events before its due date could reach it, but the work ahead of it fills those events before it is reached.
 

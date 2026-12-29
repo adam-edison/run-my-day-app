@@ -2,9 +2,9 @@
 
 ## Task view
 
-A task view is a saved filter and sort over tasks. It is the only way a task outside a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks with an ID in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".
+A task view is a saved filter and sort over tasks. A block has task views in its list, and a routine can have them as entries. It is the only way a task that is not an entry of a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks with an ID in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".
 
-A task view has a name. A name must contain text, and the app trims it the same way as a task title. Two views can have the same name. You can rename a view and delete it. Renaming changes only the name: the filter, the sort, and any unsaved changes to them stay as they are. Deleting a view removes it for good. When you delete the view you are looking at, the list shows every task again, as with no view chosen, and unsaved changes to that view are dropped. Deleting or renaming another view leaves the view you are looking at open.
+A task view has a name. A name must contain text, and the app trims it the same way as a task title. Two views can have the same name. You can rename a view and delete it. Renaming changes only the name: the filter, the sort, and any unsaved changes to them stay as they are. Deleting a view removes it for good, also from every routine that has it, as routines.md describes. When you delete the view you are looking at, the list shows every task again, as with no view chosen, and unsaved changes to that view are dropped. Deleting or renaming another view leaves the view you are looking at open.
 
 A view can be deleted on another device while it is open here. The filter and sort changes that you made since you opened it are kept: the list shows every task with those changes applied, and you can save them as a new view. The app says that the view was deleted on another device.
 
@@ -20,6 +20,49 @@ On the phone, "Errands" is open with the unsaved filter Title contains "milk".
 The laptop deletes "Errands".
 -> the phone shows every task with Title contains "milk" applied, unsaved
 -> saving it as "Milk run" makes a new view with that filter
+```
+
+A view that you made can have a limit: a number of tasks, a number of steps, or a number of minutes. The limit is at least 1, and it belongs to the view, not to the places that use the view. "All tasks" and the built-in views have no limit.
+
+The limit works like a filter. The list shows the tasks in the order of the view's sort, until the next task does not fit without going over the limit. A steps limit counts each loop of a step as one step. The first task always shows, also when it alone is over the limit. Done and Canceled tasks that the view shows do not count toward the limit.
+
+```text
+Errands view, sorted by title: Buy milk 10 min, Call bank 5 min, Post letter 15 min, Return book 5 min
+
+limit 2 tasks      -> Buy milk, Call bank
+limit 20 minutes   -> Buy milk, Call bank; Post letter does not fit, so the list ends there
+limit 5 minutes    -> Buy milk
+no limit           -> all four
+complete Buy milk with the limit of 2 tasks -> Call bank, Post letter
+```
+
+In a run, the limit counts only the tasks that can run that day. blocks.md describes how a run reaches a limit.
+
+```text
+Cleaning view, limit 1 task: Dust (repeats Tue), Vacuum (repeats Mon)
+
+the list on Monday                -> Dust
+a routine with the view, Monday   -> Vacuum plays
+```
+
+A task belongs to a routine when a run of that routine can reach it. It is an entry of the routine, or a task view in the routine matches it. A limit of that view changes nothing here, because the run can reach another task each day. A view whose own filter asks whether a task belongs to a routine counts too. Such a view never counts itself while it works out its own tasks.
+
+```text
+Morning routine: Make bed, Loose ends view
+Loose ends view: tasks that do not belong to a routine
+Tasks: Make bed, Fix lamp
+
+Loose ends view                          -> Fix lamp, also while the view is in Morning routine
+All tasks that belong to a routine       -> Make bed, Fix lamp
+```
+
+```text
+Morning routine: Make bed, First view, Second view
+First view: tasks that belong to a routine       Second view: tasks that belong to a routine
+Tasks: Make bed, Fix lamp
+
+First view    -> Make bed
+Second view   -> Make bed
 ```
 
 Run My Day has a built-in task view called "Recently Added". It cannot be deleted, renamed, or have its filter edited. It shows each task for 7 days, counting the day you added it, and the newest task comes first. A Done or Canceled task stays in it until its 7 days are over.

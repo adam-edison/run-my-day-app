@@ -318,7 +318,7 @@ Example: The push-up progression's active level is L5, so L5's rotation sets tod
 
 ### Limit
 
-A limit is an optional cap on each run of a task view in a block.
+A limit is an optional cap on the tasks that a task view shows, and on each run of the view in a block or a routine.
 
 Example: The Errands view has a 10-minute limit. After steps of 4 and 3 minutes, the next step of 5 minutes does not fit, so the run ends.
 
@@ -554,7 +554,7 @@ Example: The Morning routine has the entries Shower, Pack gym bag, and Vitamins.
 
 ### Routine entry
 
-A routine entry is one item in a routine: a task, a progression, or another routine.
+A routine entry is one item in a routine: a task, a progression, a task view, or another routine.
 
 Example: The Cleaning routine is a routine entry in the Morning routine.
 
@@ -650,9 +650,9 @@ Example: "Clean kitchen" has the steps Dishes, Counters, and Floor.
 
 ### Task view
 
-A task view is a saved filter and sort over tasks.
+A task view is a saved filter and sort over tasks, with an optional limit.
 
-Example: The Email view in the Admin block has a limit of 1 task.
+Example: The Email view has a limit of 1 task.
 
 ### Template
 
