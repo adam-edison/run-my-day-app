@@ -16,7 +16,7 @@ export type BlockDraft = ListDraft<BlockEntryDraft> & BlockSettings;
 
 export type BlockDraftChange = ListDraftChange<BlockEntryDraft> & Partial<BlockSettings>;
 
-export interface KeptBlockDraft {
+interface KeptBlockDraft {
   saved: BlockDraft;
   draft: BlockDraft;
 }

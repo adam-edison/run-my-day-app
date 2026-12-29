@@ -1,7 +1,6 @@
 import type { Block, BlockApiInterface } from '@run-my-day/core/block';
 import type { BlockEntryContent, BlockEntryDraft } from '@run-my-day/core/block-editor';
 import type {
-  BlockChoice,
   BlockChoices,
   BlockEntryRow,
   BlockOutlook,
@@ -93,11 +92,6 @@ export interface BlockAddSheetProps {
   choices: BlockChoices;
   onAdd: (content: BlockEntryContent) => void;
   onClose: () => void;
-}
-
-export interface BlockChoiceRowProps {
-  choice: BlockChoice;
-  onPress: () => void;
 }
 
 export interface BlockEntrySheetProps {

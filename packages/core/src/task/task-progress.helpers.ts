@@ -173,7 +173,8 @@ function toKeptProgress(
   }
 
   const isKept = savedStep.groupId === groupId || savedStep.status === 'done';
-  return isKept ? toStepProgress(savedStep) : { ...progress, status: savedStep.status };
+  const { status, elapsedSeconds } = savedStep;
+  return isKept ? toStepProgress(savedStep) : { ...progress, status, elapsedSeconds };
 }
 
 function toNextDueTask(task: Task, { history, now }: CompletionMoment): NextDueTask {

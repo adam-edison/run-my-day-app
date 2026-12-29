@@ -141,6 +141,7 @@ export interface RoutineRunState {
   notes: SaveNote[];
   background: BackgroundTask[];
   blockEndsAt: number | null;
+  bufferMinutes: number;
   nextBlock: NextBlock | null;
 }
 

@@ -29,6 +29,7 @@ export const emptyRunList = {
   eventMemory: emptyEventMemory,
   nextBlock: null,
   blockMessages: [],
+  openedAt: 0,
 };
 
 export const shownRunCommands = [
@@ -110,6 +111,7 @@ export interface RunListContext extends RunListInput {
   eventMemory: EventMemory;
   nextBlock: NextBlock | null;
   blockMessages: RunMessage[];
+  openedAt: number;
 }
 
 export type RunListEvent =

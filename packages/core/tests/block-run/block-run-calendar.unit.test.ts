@@ -43,6 +43,25 @@ describe('a change of a running event', () => {
     day.close();
   });
 
+  it('ends "Morning" now when its event gets an end that has passed', async () => {
+    const shower = toTask('Shower', 2400);
+    const routine = toRoutine('Morning routine', [shower]);
+    const day = new CalendarDay({
+      tasks: [shower],
+      routines: [routine],
+      blocks: [toTestBlock('Morning', { entries: toEntries([routine]) })],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['09:30', '10:30'])]),
+    });
+    await day.openAt('09:30');
+    await day.playUntil('09:40');
+
+    await day.changeEvents([toTimedEvent('event', 'Morning', ['09:00', '09:20'])]);
+
+    expect(day.now).toBe('nothing runs');
+    expect(day.readStep('Shower')).toMatchObject({ status: 'interrupted', elapsedSeconds: 600 });
+    day.close();
+  });
+
   it('ends "Morning" when its event is deleted', async () => {
     const shower = toTask('Shower', 600);
     const routine = toRoutine('Morning routine', [shower]);

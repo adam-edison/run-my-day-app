@@ -25,6 +25,7 @@ const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
   timeZone: '',
   notes: [],
   blockEndsAt: null,
+  bufferMinutes: 0,
   nextBlock: null,
 };
 

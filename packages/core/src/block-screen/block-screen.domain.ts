@@ -46,6 +46,7 @@ export type EventTimes = Pick<TimelineEvent, 'title' | 'startsAt' | 'endsAt'>;
 
 export interface BlockOutlook {
   nextText: string | null;
+  daysRead: number | null;
   workText: string;
   lengthText: string | null;
   overMinutes: number;

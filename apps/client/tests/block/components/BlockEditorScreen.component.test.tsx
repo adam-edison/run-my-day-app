@@ -34,6 +34,23 @@ describe('page of a block', () => {
     expect(readBlockEntries()).toEqual(['Morning routine, 45 min', 'Errands, 45 min']);
   });
 
+  it('says that no event comes in the 14 days that the calendar was read ahead', async () => {
+    const morning = toBlock('Morning');
+
+    await openBlockPages(`/blocks/${morning.id}`, {
+      blocks: [morning],
+      calendarStatus: {
+        state: 'connected',
+        calendars: [],
+        blocksCalendar: null,
+        lastReadAt: '2026-12-28T05:00:00.000Z',
+        daysAhead: 14,
+      },
+    });
+
+    expect(await screen.findByLabelText('Next, No event in the next 14 days')).toBeOnTheScreen();
+  });
+
   it('refuses a buffer of 241 minutes, and saves a buffer of 10 minutes and the repeat', async () => {
     const morning = toBlock('Morning');
     const { blockApi } = await openBlockPages(`/blocks/${morning.id}`, { blocks: [morning] });

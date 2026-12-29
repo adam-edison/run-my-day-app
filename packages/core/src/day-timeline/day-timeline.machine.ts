@@ -1,6 +1,6 @@
 import { assertEvent, assign, fromCallback, setup } from 'xstate';
 
-import { loadBlockLists } from '../block-screen/block-lists.helpers';
+import { loadDayLists } from '../block-screen/block-lists.helpers';
 import type { BlockScreenApis } from '../block-screen/block-screen.domain';
 import type { DayTimelineEvent, DayTimelineMachineTypes } from './day-timeline.domain';
 
@@ -48,7 +48,7 @@ async function attemptDayLoad(
   signal: AbortSignal
 ): Promise<DayTimelineEvent> {
   try {
-    const lists = await loadBlockLists(apis, signal);
+    const lists = await loadDayLists(apis, signal);
     return { type: 'loaded', lists };
   } catch {
     return { type: 'loadFailed' };

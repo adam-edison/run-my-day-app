@@ -50,6 +50,27 @@ export function toRoutineWithoutTasks(routine: Routine, taskIds: string[]): Rout
   return { ...routine, entries };
 }
 
+export function toLooplessStepSaves({ task }: Pick<PlayedTask, 'task'>) {
+  const openSteps = task.steps.filter(step => step.status !== 'done');
+  const loopless = openSteps.filter(step => !hasLoopsLeft(task, step));
+  const isNothingLeft = loopless.length === openSteps.length;
+  return loopless.map((step, index) => ({
+    request: {
+      id: task.id,
+      stepId: step.id,
+      timeSpentSeconds: null,
+      run: {
+        completionCount: task.completionCount,
+        roundCount: readRoundCount(task, step),
+        loopCount: step.loopCount,
+        isLastOfStep: true,
+        isLastOfTask: isNothingLeft && index === loopless.length - 1,
+      },
+    },
+    stepTitle: step.title,
+  }));
+}
+
 function toOneStepPlan(task: Task, stepId: string): RunPlan {
   const started = toStartedTasks(task);
   const steps = started.flatMap(toOpenRunSteps).filter(step => step.stepId === stepId);
@@ -70,27 +91,6 @@ function toSaveOfOneStep({
 
 function toStartedTasks(task: Task): PlayedTask[] {
   return isLockedStatus(task.status) ? [] : [{ task, entryKey: `0:${task.id}`, routines: [] }];
-}
-
-function toLooplessStepSaves({ task }: PlayedTask) {
-  const openSteps = task.steps.filter(step => step.status !== 'done');
-  const loopless = openSteps.filter(step => !hasLoopsLeft(task, step));
-  const isNothingLeft = loopless.length === openSteps.length;
-  return loopless.map((step, index) => ({
-    request: {
-      id: task.id,
-      stepId: step.id,
-      timeSpentSeconds: null,
-      run: {
-        completionCount: task.completionCount,
-        roundCount: readRoundCount(task, step),
-        loopCount: step.loopCount,
-        isLastOfStep: true,
-        isLastOfTask: isNothingLeft && index === loopless.length - 1,
-      },
-    },
-    stepTitle: step.title,
-  }));
 }
 
 function toPlayedTasks(routine: Routine, history: DayAndTimeHistory, now: string): PlayedTask[] {

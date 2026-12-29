@@ -9,6 +9,7 @@ export interface CalendarMoment {
   lists: BlockScreenLists;
   deviceTimeZone: string;
   busyTaskIds: string[];
+  openedAt: number;
   now: number;
 }
 

@@ -1,5 +1,6 @@
 import { act, screen, userEvent, within } from '@testing-library/react-native';
 
+import { BlockApiFake } from '../../_fakes/block/block-api.fake';
 import { CalendarApiFake } from '../../_fakes/calendar/calendar-api.fake';
 import { DeviceTimeZoneFake } from '../../_fakes/day-and-time/device-time-zone.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
@@ -57,6 +58,15 @@ describe('Home', () => {
     calendarApi.failsRead = false;
 
     await userEvent.setup().press(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('Nothing is planned today.')).toBeOnTheScreen();
+  });
+
+  it('shows the day while the device has no copy of the blocks yet', async () => {
+    const blockApi = new BlockApiFake();
+    jest.spyOn(blockApi, 'listBlocks').mockRejectedValue(new Error('No copy of the blocks yet'));
+
+    await openTasks(createAppClientsFake({ blockApi }), '/');
 
     expect(await screen.findByText('Nothing is planned today.')).toBeOnTheScreen();
   });

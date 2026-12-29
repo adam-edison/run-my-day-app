@@ -94,6 +94,19 @@ describe('a block while the app is closed', () => {
     day.close();
   });
 
+  it('does not name "Strech", which started while the app was closed', async () => {
+    const day = new CalendarDay({
+      blocks: [toTestBlock('Stretch')],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Strech', ['10:00', '11:00'])]),
+    });
+
+    await day.openAt('10:20');
+    await day.playUntil('10:40');
+
+    expect([day.now, day.message]).toEqual(['nothing runs', null]);
+    day.close();
+  });
+
   it('starts again after a new start of the app when its event gets longer', async () => {
     const squats = toTask('Squats', 1800);
     const routine = toRoutine('Training', [squats]);

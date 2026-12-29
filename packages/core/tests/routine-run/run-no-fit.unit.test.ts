@@ -27,6 +27,7 @@ describe('the steps that do not fit', () => {
         steps: [step, step, step, step],
         currentIndex: 1,
         blockEndsAt: Date.parse('2026-12-28T08:00:00.000Z'),
+        bufferMinutes: 0,
         nextBlock: null,
       },
       now
@@ -39,6 +40,38 @@ describe('the steps that do not fit', () => {
     });
   });
 
+  it('names "Workout" when it starts before "Morning" ends', () => {
+    const texts = toRunNoFit(
+      {
+        name: 'Morning',
+        steps: [step],
+        currentIndex: 0,
+        blockEndsAt: Date.parse('2026-12-28T08:30:00.000Z'),
+        bufferMinutes: 0,
+        nextBlock: { name: 'Workout', startsAt: Date.parse('2026-12-28T08:00:00.000Z') },
+      },
+      now
+    );
+
+    expect(texts.stopText).toBe('Workout starts in 6 min');
+  });
+
+  it('names the end of "Morning" when its buffer starts before "Workout"', () => {
+    const texts = toRunNoFit(
+      {
+        name: 'Morning',
+        steps: [step],
+        currentIndex: 0,
+        blockEndsAt: Date.parse('2026-12-28T08:04:00.000Z'),
+        bufferMinutes: 5,
+        nextBlock: { name: 'Workout', startsAt: Date.parse('2026-12-28T08:00:00.000Z') },
+      },
+      now
+    );
+
+    expect(texts.stopText).toBe('Morning ends in 10 min');
+  });
+
   it('says when the next block starts for the last step of your own run', () => {
     const texts = toRunNoFit(
       {
@@ -46,6 +79,7 @@ describe('the steps that do not fit', () => {
         steps: [step],
         currentIndex: 0,
         blockEndsAt: null,
+        bufferMinutes: 0,
         nextBlock: { name: 'Workout', startsAt: Date.parse('2026-12-28T07:57:30.000Z') },
       },
       now

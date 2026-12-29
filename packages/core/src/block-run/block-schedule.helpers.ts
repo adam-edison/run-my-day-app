@@ -18,7 +18,7 @@ export function toBlockSchedule(
     title,
     startsAt: startsAt.epochMilliseconds,
     endsAt: endsAt.epochMilliseconds,
-    ownBlocks: findBlocksOfTitle(blocks, title),
+    ownBlocks: findBlocksOfTitle(blocks, title).slice(0, 1),
   }));
   const events = timed.flatMap(({ eventId, startsAt, endsAt, ownBlocks }) =>
     ownBlocks.map(({ id, name }) => ({ eventId, blockId: id, blockName: name, startsAt, endsAt }))
@@ -32,7 +32,7 @@ export function toBlockSchedule(
     eventsOnNow: events.filter(event => isOnNow(event, now)),
     unmatchedOnNow: timed
       .filter(event => event.ownBlocks.length === 0 && isOnNow(event, now))
-      .map(({ eventId, title }) => ({ eventId, title })),
+      .map(({ eventId, title, startsAt }) => ({ eventId, title, startsAt })),
     nextStartsAt,
     nextChangeAt,
   };
@@ -59,7 +59,8 @@ function toRunChanges(schedule: BlockSchedule, run: ScheduledRun, now: number): 
 
   if (eventOnNow === undefined) {
     const passed = schedule.events.find(event => isRunOf(run, event) && event.endsAt <= now);
-    return state === 'going' ? [{ type: 'ended', runId, endedAt: passed?.endsAt ?? now }] : [];
+    const endedAt = run.endsAt <= now ? (passed?.endsAt ?? now) : now;
+    return state === 'going' ? [{ type: 'ended', runId, endedAt }] : [];
   }
 
   const { endsAt } = eventOnNow;

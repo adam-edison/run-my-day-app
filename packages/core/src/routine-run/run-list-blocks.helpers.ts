@@ -12,13 +12,20 @@ export function listFollowedCalendars(
   now: number,
   ids: RunIdsInterface
 ): FollowedCalendar[] {
-  const { blockLists: lists, deviceTimeZone, elsewhere, eventMemory: memory, runs } = context;
+  const {
+    blockLists: lists,
+    deviceTimeZone,
+    elsewhere,
+    eventMemory: memory,
+    openedAt,
+    runs,
+  } = context;
 
   if (lists === null || elsewhere !== null) {
     return [];
   }
 
-  const moment = { lists, deviceTimeZone, busyTaskIds: listBusyTaskIds(context), now };
+  const moment = { lists, deviceTimeZone, busyTaskIds: listBusyTaskIds(context), openedAt, now };
   const goingRunIds = runs.filter(isGoing).map(({ actor }) => actor.id);
   return [toFollowedCalendar(moment, { memory, goingRunIds }, ids)];
 }

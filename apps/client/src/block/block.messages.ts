@@ -66,7 +66,11 @@ export function toBlockRowLabel(name: string, { nextText, overMinutes }: BlockOu
   return [name, nextText, overText].filter(part => part !== null).join(', ');
 }
 
-export const NO_EVENT_TEXT = 'No event in your calendar';
+export function toNextEventText({ nextText, daysRead }: BlockOutlook): string {
+  const noEventText =
+    daysRead === null ? 'No calendar events yet' : `No event in the next ${daysRead} days`;
+  return nextText ?? noEventText;
+}
 
 export function toPlannedText({ workText, lengthText }: BlockOutlook): string {
   return lengthText === null ? workText : `${workText} of ${lengthText}`;

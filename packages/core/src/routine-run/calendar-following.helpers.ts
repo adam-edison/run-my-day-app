@@ -4,6 +4,7 @@ import { firstBlockProgress } from '../block-run/block-progress.helpers';
 import { toBlockPlan } from '../block-run/block-plan.helpers';
 import type { BlockEvent, BlockSchedule, ScheduledRun } from '../block-run/block-schedule.domain';
 import { toBlockSchedule, toScheduleChanges } from '../block-run/block-schedule.helpers';
+import { toRefreshedPlay } from '../block-run/block-refresh.helpers';
 import { hasNewWork } from '../block-run/block-steps.helpers';
 import { toBlockMoment } from '../block-run/view-entry.helpers';
 import { toTimelineMoment } from '../day-timeline/timeline-moment.helpers';
@@ -17,7 +18,7 @@ import type { NextBlock } from './run-block.domain';
 const KEPT_MILLISECONDS = 48 * 60 * 60 * 1000;
 
 export function toCalendarSchedule(
-  { lists, deviceTimeZone, now }: Omit<CalendarMoment, 'busyTaskIds'>,
+  { lists, deviceTimeZone, now }: Omit<CalendarMoment, 'busyTaskIds' | 'openedAt'>,
   keptBlocks: KeptBlock[]
 ): BlockSchedule {
   const { calendarRead, dayAndTimeHistory, blocks } = lists;
@@ -67,7 +68,7 @@ export function toFollowedCalendar(
     kept => !startedBlocks.some(block => isSameEvent(block, kept))
   );
   const newlyUnmatched = schedule.unmatchedOnNow.filter(
-    ({ eventId }) => !memory.toldEventIds.includes(eventId)
+    ({ eventId, startsAt }) => startsAt >= moment.openedAt && !memory.toldEventIds.includes(eventId)
   );
   return {
     endings: changes.flatMap(change =>
@@ -120,17 +121,18 @@ function listKeptStarts(
     return [];
   }
 
+  const now = new Date(moment.now).toISOString();
+  const lists = { ...toPlayableLists(moment.lists, moment), now };
+
   if (continued.includes(runId)) {
-    return [{ event, play, hasRun }];
+    return [{ event, play: toRefreshedPlay(play, lists), hasRun }];
   }
 
   if (state !== 'finished') {
     return [];
   }
 
-  const now = new Date(moment.now).toISOString();
   return listPlans(event, moment).flatMap(plan => {
-    const lists = { ...toPlayableLists(moment.lists, moment), now };
     const fresh = { plan, progress: play.progress };
     const blockMoment = toBlockMoment(plan, lists);
     const isNew = hasNewWork(fresh, blockMoment);

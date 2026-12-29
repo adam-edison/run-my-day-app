@@ -10,7 +10,7 @@ import { DetailIcon } from '../../task/components/DetailIcon.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { fontSize } from '../../theme/theme.domain';
 import type { BlockDetailsProps } from '../block.domain';
-import { NO_EVENT_TEXT, toPlannedText } from '../block.messages';
+import { toNextEventText, toPlannedText } from '../block.messages';
 import { BlockBufferRow } from './BlockBufferRow.component';
 import { BlockRepeatRow } from './BlockRepeatRow.component';
 import { OverText } from './OverText.component';
@@ -43,7 +43,7 @@ export function BlockDetails({
       />
       <DetailRow
         label="Next"
-        value={nextText ?? NO_EVENT_TEXT}
+        value={toNextEventText(outlook)}
         icon={<DetailIcon icon={Timer} />}
         isEmpty={nextText === null}
       />

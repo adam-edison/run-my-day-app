@@ -56,6 +56,34 @@ describe('an interrupted step', () => {
     });
   });
 
+  it('keeps its elapsed time when you move it into a group', () => {
+    const task = toCleanKitchen();
+    const [dishes, floor] = task.steps;
+    const interrupted = { ...dishes!, status: 'interrupted' as const, elapsedSeconds: 60 };
+    const before = { ...task, steps: [interrupted, floor!] };
+    const { id, title, priority, notes, due, repeat } = before;
+    const labels = { categoryId: null, tagIds: [] };
+    const groupId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e09';
+    const groups = [{ id: groupId, name: 'Round', loopCount: 2, position: 0 }];
+    const steps = before.steps.map(step => ({
+      id: step.id,
+      title: step.title,
+      estimateSeconds: step.estimateSeconds,
+      groupId,
+    }));
+
+    const result = toTaskUpdate(
+      before,
+      { id, title, ...labels, priority, notes, groups, steps, due, repeat, editEventId: null },
+      { previousRepeat: null, now }
+    );
+
+    expect(result).toMatchObject({
+      type: 'update',
+      update: { steps: [{ status: 'interrupted', elapsedSeconds: 60 }, { status: 'ready' }] },
+    });
+  });
+
   it('is done with no elapsed time left after its last loop', () => {
     const task = toCleanKitchen();
     const [dishes, floor] = task.steps;

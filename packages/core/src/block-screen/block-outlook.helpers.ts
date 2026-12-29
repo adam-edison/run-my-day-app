@@ -36,13 +36,16 @@ export function toBlockOutlook(block: PlannedBlock, input: BlockScreenMoment): B
 
   const steps = listPlannedSteps(block, input, event?.startsAt ?? timeline.now);
   const workText = toWorkText(steps);
+  const { lastReadAt, daysAhead } = input.calendarRead;
+  const daysRead = lastReadAt === null ? null : daysAhead;
 
   if (event === undefined) {
-    return { nextText: null, workText, lengthText: null, overMinutes: 0 };
+    return { nextText: null, daysRead, workText, lengthText: null, overMinutes: 0 };
   }
 
   return {
     nextText: toNextText(event, timeline),
+    daysRead,
     workText,
     lengthText: toLengthText(event.startsAt, event.endsAt),
     overMinutes: toOverMinutes(block, event, steps),

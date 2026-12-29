@@ -51,6 +51,7 @@ describe('the planned time of a block', () => {
 
     expect(outlook).toEqual({
       nextText: 'today 7:00',
+      daysRead: null,
       workText: '45 min',
       lengthText: '30 min',
       overMinutes: 15,
@@ -115,6 +116,7 @@ describe('the planned time of a block', () => {
 
     expect(outlook).toEqual({
       nextText: null,
+      daysRead: null,
       workText: '0 min',
       lengthText: null,
       overMinutes: 0,

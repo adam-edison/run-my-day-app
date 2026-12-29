@@ -1,5 +1,6 @@
 import { onTestFinished } from 'vitest';
 
+import type { BlockScreenLists } from '../../../src/block-screen/block-screen';
 import type {
   BackgroundTask,
   EventMemory,
@@ -17,7 +18,13 @@ import {
   toTakenAt,
 } from '../../../src/running-device/running-device';
 import type { Task } from '../../../src/task/task';
+import { emptyLists, toBlockApis } from '../block-run/block-apis';
 import { openRunList, readRunList } from './run-list';
+
+interface DeviceItems {
+  routines: Record<string, Task[]>;
+  lists: BlockScreenLists;
+}
 
 class RunServerFake {
   stored: RunningDevice | null = null;
@@ -50,9 +57,10 @@ class DeviceFake implements RunStoreInterface {
   constructor(
     readonly deviceId: string,
     private readonly server: RunServerFake,
-    routines: Record<string, Task[]>
+    { routines, lists }: DeviceItems
   ) {
-    const { actor, runLogApi } = openRunList(routines, this);
+    const blockApis = toBlockApis(() => lists);
+    const { actor, runLogApi } = openRunList(routines, this, blockApis);
     this.actor = actor;
     runLogApi.recordRunEnd.mockImplementation(async ({ runId }) => {
       this.unsentEndedIds.push(runId);
@@ -166,6 +174,10 @@ class DeviceFake implements RunStoreInterface {
 
     if (this.elsewhere === null) {
       this.eventMemory = memory;
+
+      if (this.takenAt > 0) {
+        this.send();
+      }
     }
   }
 
@@ -190,9 +202,12 @@ class DeviceFake implements RunStoreInterface {
   }
 }
 
-export function openPhoneAndLaptop(routines: Record<string, Task[]>) {
+export function openPhoneAndLaptop(
+  routines: Record<string, Task[]>,
+  lists: BlockScreenLists = emptyLists
+) {
   const server = new RunServerFake();
-  const phone = new DeviceFake('phone', server, routines);
-  const laptop = new DeviceFake('laptop', server, routines);
+  const phone = new DeviceFake('phone', server, { routines, lists });
+  const laptop = new DeviceFake('laptop', server, { routines, lists });
   return { phone, laptop, server };
 }

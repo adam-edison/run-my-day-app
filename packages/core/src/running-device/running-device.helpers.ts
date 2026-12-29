@@ -25,7 +25,7 @@ export function joinRunningDevices({
 
   const [winner, other] = isLater(stored, sent) ? [stored, sent] : [sent, stored];
   const otherRuns = other.runs
-    .filter(run => !endedRunIds.includes(run.runId) && !isEventTaken(run, winner.eventMemory))
+    .filter(run => !endedRunIds.includes(run.runId) && !isEventTaken(run, winner))
     .map(run => toRunPausedFrom(run, winner.takenAt));
   const runs = withFurtherRuns(winner.runs, otherRuns);
   const background = toJoinedTasks({ winner, other, runs });
@@ -41,7 +41,8 @@ export function toDeviceRuns({ device, server }: RunningDeviceRead): DeviceRuns 
   }
 
   if (server.deviceId === device.deviceId) {
-    const joined = withFurtherRuns(runs, server.runs);
+    const serverRuns = server.runs.filter(run => !isEventTaken(run, device));
+    const joined = withFurtherRuns(runs, serverRuns);
     const tasks = toJoinedTasks({ winner: device, other: server, runs: joined });
     const memory = toJoinedMemory(eventMemory, server.eventMemory);
     return { runs: joined, background: tasks, eventMemory: memory, elsewhere: null };

@@ -1,4 +1,5 @@
 import { toOverbookedMinutes } from '../block-run/block-room.helpers';
+import { listFirstSaves } from '../block-run/block-saves.helpers';
 import { listStepsAhead, toEndedProgress, toNextStep } from '../block-run/block-steps.helpers';
 import { toBlockMoment } from '../block-run/view-entry.helpers';
 import type { BlockScreenLists } from '../block-screen/block-screen.domain';
@@ -36,7 +37,9 @@ export function toStartedBlock(
   const next = toNextStep(play, blockMoment);
   const runId = ids.createId();
 
-  if (next.type === 'over') {
+  const saves = listFirstSaves(play, blockMoment);
+
+  if (next.type === 'over' && saves.length === 0) {
     const progress = toEndedProgress({ plan, progress: next.progress }, blockMoment);
     return { start, runId, startedRuns: [], play: { plan, progress } };
   }
@@ -65,7 +68,7 @@ export function toStartedBlock(
     pausedMilliseconds: 0,
     runStartedAt: now,
     stepRuns: [],
-    saves: [],
+    saves,
     savedAt: moment.now,
   };
   return { start, runId, startedRuns: [run], play };

@@ -65,25 +65,14 @@ export function toNextTaskSteps(
   return [];
 }
 
-function listViewTasks(view: PlannedView, lists: BlockLists): Task[] {
-  const { tasks, history, now } = lists;
-  const matching = toTaskViewTasks(view.query, tasks, lists);
-  return matching.filter(task =>
-    task.repeat === null ? isTaskRunnable(task) : isTaskPlaying(task, history, now)
-  );
-}
-
-function toTaskSteps(
+export function isTaskOfView(
   task: Task,
-  { stoppedTasks, playCount, skippedLoops }: BlockProgress
-): RunStep[] {
-  const stopped = stoppedTasks.find(({ taskId }) => taskId === task.id);
-  const entryKey = stopped?.entryKey ?? `${playCount}:${task.id}`;
-  const steps = toOpenRunSteps({ task, entryKey, routines: [] });
-  return withoutSkippedLoops(steps, skippedLoops);
+  { history, now }: Pick<BlockLists, 'history' | 'now'>
+): boolean {
+  return task.repeat === null ? isTaskRunnable(task) : isTaskPlaying(task, history, now);
 }
 
-function withoutSkippedLoops(steps: RunStep[], skippedLoops: SkippedLoop[]): RunStep[] {
+export function withoutSkippedLoops(steps: RunStep[], skippedLoops: SkippedLoop[]): RunStep[] {
   const skippedStepIds = skippedLoops.map(({ stepId }) => stepId);
   const skippedIds = new Set(skippedStepIds);
   const stepIds = steps.map(({ stepId }) => stepId);
@@ -97,4 +86,19 @@ function withoutSkippedLoops(steps: RunStep[], skippedLoops: SkippedLoop[]): Run
     const skippedCount = skippedStepIds.filter(id => id === stepId).length;
     return earlierCount >= skippedCount;
   });
+}
+
+function listViewTasks(view: PlannedView, lists: BlockLists): Task[] {
+  const matching = toTaskViewTasks(view.query, lists.tasks, lists);
+  return matching.filter(task => isTaskOfView(task, lists));
+}
+
+function toTaskSteps(
+  task: Task,
+  { stoppedTasks, playCount, skippedLoops }: BlockProgress
+): RunStep[] {
+  const stopped = stoppedTasks.find(({ taskId }) => taskId === task.id);
+  const entryKey = stopped?.entryKey ?? `${playCount}:${task.id}`;
+  const steps = toOpenRunSteps({ task, entryKey, routines: [] });
+  return withoutSkippedLoops(steps, skippedLoops);
 }

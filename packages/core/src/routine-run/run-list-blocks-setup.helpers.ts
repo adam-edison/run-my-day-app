@@ -23,6 +23,7 @@ export const endedBlocks = ['rememberEndedBlocks'] as const;
 export function createBlockListSetup(apis: RoutineRunApis, clock: RoutineRunClock) {
   return createBackgroundListSetup(apis, clock).extend({
     actions: {
+      recordOpening: assign(() => ({ openedAt: readNow(clock) })),
       readItems: enqueueActions(({ enqueue }) => {
         enqueue.stopChild(BLOCK_LISTS_ID);
         enqueue.spawnChild('readBlockLists', { id: BLOCK_LISTS_ID });

@@ -22,6 +22,7 @@ interface SavedItems {
   tasks?: Task[];
   taskViews?: TaskView[];
   events?: CalendarEvent[];
+  calendarStatus?: CalendarApiFake['status'];
 }
 
 export function toBlock(name: string, fields: Partial<Block> = {}): Block {
@@ -39,11 +40,12 @@ export function toBlock(name: string, fields: Partial<Block> = {}): Block {
 
 export async function openBlockPages(
   initialUrl: string,
-  { blocks = [], routines = [], tasks = [], taskViews = [], events = [] }: SavedItems = {}
+  { blocks = [], routines = [], tasks = [], taskViews = [], events = [], ...saved }: SavedItems = {}
 ) {
   const blockApi = new BlockApiFake(blocks);
   const calendarApi = new CalendarApiFake();
   calendarApi.events = events;
+  calendarApi.status = saved.calendarStatus ?? calendarApi.status;
   const { clients } = createRoutineClients(routines, tasks, {
     blockApi,
     calendarApi,

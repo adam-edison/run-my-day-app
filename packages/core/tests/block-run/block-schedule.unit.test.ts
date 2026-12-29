@@ -20,6 +20,16 @@ describe('the block of a calendar event', () => {
     expect(names).toEqual([['Morning'], ['Morning'], ['Morning'], []]);
   });
 
+  it('is one block when two devices each added a block named "Morning"', () => {
+    const accepted = toTestBlock('Morning');
+    const refused = toTestBlock('morning');
+    const events = toEvents([toTimedEvent('event', 'Morning', ['07:00', '08:00'])]);
+
+    const schedule = toBlockSchedule(events, [accepted, refused], toMoment('07:00'));
+
+    expect(schedule.eventsOnNow.map(({ blockId }) => blockId)).toEqual([accepted.id]);
+  });
+
   it('is on from the start of its event until just before its end', () => {
     const events = toEvents([toTimedEvent('event', 'Morning', ['07:00', '07:10'])]);
 

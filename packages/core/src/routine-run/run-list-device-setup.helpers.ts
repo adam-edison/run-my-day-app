@@ -11,6 +11,7 @@ import {
   toUnlistedRuns,
   withJoinedRuns,
 } from './run-list-moves.helpers';
+import { toJoinedMemory } from '../running-device/joined-events.helpers';
 import { takeRuns } from './run-list-requests.helpers';
 import { createRunListSetup } from './run-list-setup.helpers';
 import { isGoing } from './run-list-state.helpers';
@@ -29,7 +30,11 @@ export function createDeviceListSetup(apis: RoutineRunApis, clock: RoutineRunClo
       }),
       followDevice: enqueueActions(({ context, event, enqueue }) => {
         assertEvent(event, 'runsRead');
-        const { background, eventMemory, elsewhere } = event;
+        const { background, elsewhere } = event;
+        const isHere = elsewhere === null;
+        const eventMemory = isHere
+          ? toJoinedMemory(context.eventMemory, event.eventMemory)
+          : event.eventMemory;
         const left = toRunsLeftHere(context.runs, event);
         const movedAway = context.runs.filter(run => !left.includes(run));
         const unlisted = toUnlistedRuns(left, event);

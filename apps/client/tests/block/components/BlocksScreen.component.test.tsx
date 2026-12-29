@@ -75,7 +75,7 @@ describe('blocks page', () => {
 
     expect(await screen.findByText('Events named "Evening"')).toBeOnTheScreen();
     expect(screen.getByText('Nothing in this block yet.')).toBeOnTheScreen();
-    expect(screen.getByText('No event in your calendar')).toBeOnTheScreen();
+    expect(screen.getByText('No calendar events yet')).toBeOnTheScreen();
   });
 
   it('shows a load failure, and the blocks after Try again', async () => {

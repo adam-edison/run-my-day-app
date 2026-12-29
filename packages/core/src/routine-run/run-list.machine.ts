@@ -60,7 +60,7 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
     states: {
       closed: {
         on: {
-          opened: 'restoring',
+          opened: { target: 'restoring', actions: 'recordOpening' },
           runRequested: { actions: 'keepRequest' },
           runOpened: { actions: 'keepRequest' },
         },

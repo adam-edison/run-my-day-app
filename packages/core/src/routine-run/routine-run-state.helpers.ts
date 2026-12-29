@@ -28,6 +28,7 @@ export function toRunState(snapshot: RoutineRunSnapshot): Omit<RoutineRunState, 
     timeZone,
     notes,
     blockEndsAt: block?.endsAt ?? null,
+    bufferMinutes: block?.bufferMinutes ?? 0,
     nextBlock,
   };
 }

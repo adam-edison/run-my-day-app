@@ -2,9 +2,9 @@ import { View } from 'react-native';
 
 import { PageNote } from '../../layout/components/PageNote.component';
 import { Sheet } from '../../layout/components/Sheet.component';
+import { SheetChoiceRow } from '../../layout/components/SheetChoiceRow.component';
 import { SheetHeading } from '../../layout/components/SheetHeading.component';
 import type { BlockAddSheetProps } from '../block.domain';
-import { BlockChoiceRow } from './BlockChoiceRow.component';
 
 export function BlockAddSheet({ isOpen, choices, onAdd, onClose }: BlockAddSheetProps) {
   const sections = [
@@ -20,9 +20,10 @@ export function BlockAddSheet({ isOpen, choices, onAdd, onClose }: BlockAddSheet
           {section.choices.length === 0 && <PageNote>{section.emptyText}</PageNote>}
           <View role="list" aria-label={section.title}>
             {section.choices.map((choice, index) => (
-              <BlockChoiceRow
+              <SheetChoiceRow
                 key={index}
-                choice={choice}
+                name={choice.name}
+                text={choice.text}
                 onPress={() => {
                   onAdd(choice.content);
                   onClose();

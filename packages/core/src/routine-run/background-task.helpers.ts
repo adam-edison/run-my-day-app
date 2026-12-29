@@ -1,4 +1,5 @@
 import type { BackgroundTask } from './background-task.domain';
+import { listSkippedBlockLoops } from './run-block.helpers';
 import type { TaskOrigin } from './run-step.domain';
 import type { RoutineRunContext } from './routine-run.domain';
 import type { RunStep } from './run-step.domain';
@@ -13,10 +14,13 @@ export function toLeavingTasks(context: RoutineRunContext): BackgroundTask[] {
     return [];
   }
 
-  const { entryKey, returned } = step;
-  const skipped = steps.filter(
+  const { entryKey, returned, taskId } = step;
+  const skippedHere = steps.filter(
     (other, index) => other.entryKey === entryKey && skippedIndexes.includes(index)
   );
+  const skippedEarlier = listSkippedBlockLoops(context).filter(loop => loop.taskId === taskId);
+  const skipped = [...(returned?.skippedStepIds ?? []), ...toStepIds(skippedHere)];
+  const skippedStepIds = [...new Set([...skipped, ...toStepIds(skippedEarlier)])];
   return [
     {
       id: `${runId}:${entryKey}`,
@@ -30,7 +34,7 @@ export function toLeavingTasks(context: RoutineRunContext): BackgroundTask[] {
       extensions: [],
       endedAt: null,
       ends: [],
-      skippedStepIds: [...(returned?.skippedStepIds ?? []), ...skipped.map(({ stepId }) => stepId)],
+      skippedStepIds,
     },
   ];
 }
@@ -112,6 +116,10 @@ export function toAdoptedTasks(tasks: BackgroundTask[], origin: TaskOrigin, runI
   return tasks.map(task =>
     task.origin.runId === origin.runId ? { ...task, origin: { ...task.origin, runId } } : task
   );
+}
+
+function toStepIds(steps: Pick<RunStep, 'stepId'>[]): string[] {
+  return steps.map(({ stepId }) => stepId);
 }
 
 function toOrigin(context: RoutineRunContext, { taskId, taskTitle }: RunStep): TaskOrigin {

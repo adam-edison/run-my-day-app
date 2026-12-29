@@ -93,6 +93,8 @@ export interface BlockLists {
   now: string;
 }
 
+export type RoutineLists = Pick<BlockLists, 'tasks' | 'history' | 'now'>;
+
 export interface BlockMoment extends BlockLists {
   viewTasks: ReadonlyMap<string, Task[]>;
 }

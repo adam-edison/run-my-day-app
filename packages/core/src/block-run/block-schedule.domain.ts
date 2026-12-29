@@ -9,6 +9,7 @@ export interface BlockEvent {
 interface UnmatchedEvent {
   eventId: string;
   title: string;
+  startsAt: number;
 }
 
 export interface BlockSchedule {

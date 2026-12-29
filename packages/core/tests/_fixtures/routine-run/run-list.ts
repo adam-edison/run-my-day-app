@@ -15,7 +15,8 @@ import { openRunActor, toRunLogApi, toRunStore } from './routine-run';
 
 export function openRunList(
   tasksByRoutine: Record<string, (Task | Routine)[] | 'unreachable'>,
-  runStore: RoutineRunApis['runStore'] = toRunStore()
+  runStore: RoutineRunApis['runStore'] = toRunStore(),
+  blockApis: RoutineRunApis['blockApis'] = toBlockApis()
 ) {
   const runLogApi = toRunLogApi();
   const getRoutine = vi.fn<RoutineRunApis['routineApi']['getRoutine']>(({ id }) => {
@@ -44,7 +45,7 @@ export function openRunList(
   const actor = openRunActor({
     routineApi: { getRoutine },
     taskApi: { getTask, markStepDone, interruptStep: vi.fn(), setStepReady: vi.fn() },
-    blockApis: toBlockApis(),
+    blockApis,
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
     runLogApi,
     runStore,
