@@ -147,6 +147,23 @@ describe('tasks that start to match a view during the run', () => {
     reopened.stop();
   });
 
+  it('saves the run once when Buy milk joins, and not again when nothing changed', async () => {
+    const makeBed = toStepTask('Make bed', [['Make bed', 5]]);
+    const view = toView('Errands view', { filter: taggedCleaning });
+    const data: ViewRunData = { tasks: [makeBed] };
+    const { actor, runStore } = await startViewRun([makeBed, view], data);
+    vi.mocked(runStore.saveRun).mockClear();
+
+    await changeTasks(actor, data, [makeBed, toErrand('Buy milk')]);
+    const savesAfterJoin = vi.mocked(runStore.saveRun).mock.calls.length;
+    await changeTasks(actor, data, data.tasks);
+
+    expect(readPlan(actor)).toEqual(['Make bed', 'Buy milk']);
+    expect(savesAfterJoin).toBe(1);
+    expect(runStore.saveRun).toHaveBeenCalledOnce();
+    actor.stop();
+  });
+
   it('keeps playing a routine without a view when the tasks change', async () => {
     const makeBed = toStepTask('Make bed', [['Make bed', 5]]);
     const data: ViewRunData = { tasks: [makeBed] };

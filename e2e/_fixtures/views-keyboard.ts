@@ -8,6 +8,7 @@ export async function limitViewByKeyboard(page: Page): Promise<void> {
   const limit = page.getByRole('textbox', { name: 'Limit', exact: true });
   await more.focus();
   await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitem', { name: 'Filter' })).toBeFocused();
   await page.getByRole('menuitem', { name: 'Limit' }).focus();
   await page.keyboard.press('Enter');
   await pressTabUntilFocused(page, tasks);

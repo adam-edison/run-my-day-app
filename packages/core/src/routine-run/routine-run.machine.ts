@@ -18,7 +18,7 @@ import {
   toFirstContents,
 } from './routine-run-actions.helpers';
 import { isRunGoing, keepingState, savingState } from './run-going.helpers';
-import { createJoiningContents, joiningGuards, joiningState } from './run-joining.helpers';
+import { createJoiningContents, createJoiningGuards, joiningState } from './run-joining.helpers';
 import { innerRunStates } from './run-log-states.helpers';
 import { pauseStates } from './run-pause.helpers';
 import { createSkipContents, skipTransitions } from './run-skip.helpers';
@@ -43,7 +43,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
     types: {} as RoutineRunMachineTypes,
     actors: createRoutineRunRequests(apis),
     delays: createRunDelays(clock),
-    guards: { ...createRunGuards(clock), ...backgroundGuards, ...joiningGuards },
+    guards: { ...createRunGuards(clock), ...backgroundGuards, ...createJoiningGuards(clock) },
     actions: {
       ...createRunWrites(apis, clock),
       startRun: assign(contents.started),

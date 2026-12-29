@@ -1,6 +1,7 @@
 import { assertEvent, fromCallback } from 'xstate';
 
 import { toDayAndTimeHistory } from '../day-and-time/user-date.helpers';
+import { toSortedJson } from '../task/sorted-json.helpers';
 import type {
   RoutineRunApis,
   RoutineRunClock,
@@ -28,6 +29,7 @@ export const joiningState = {
       on: {
         ...changedTasks,
         viewTasksLoaded: [
+          { guard: 'isPlanKept', target: 'idle' },
           { guard: isRunGoing, target: 'idle', actions: ['joinTasks', 'saveRun'] },
           { target: 'idle' },
         ],
@@ -37,11 +39,19 @@ export const joiningState = {
   },
 } as const;
 
-export const joiningGuards = {
-  hasOpenView: ({ context }: RoutineRunPieceInput) => listOpenViews(context).length > 0,
-  isRestoredWithView: ({ context }: RoutineRunPieceInput) =>
-    context.isRestored && listOpenViews(context).length > 0,
-};
+export function createJoiningGuards(clock: RoutineRunClock) {
+  return {
+    hasOpenView: ({ context }: RoutineRunPieceInput) => listOpenViews(context).length > 0,
+    isRestoredWithView: ({ context }: RoutineRunPieceInput) =>
+      context.isRestored && listOpenViews(context).length > 0,
+    isPlanKept: (input: RoutineRunPieceInput) => {
+      const { places, steps } = input.context;
+      const joined = { steps, ...toJoinedContents(input, clock) };
+      const known = toSortedJson({ places, steps });
+      return toSortedJson({ places: joined.places, steps: joined.steps }) === known;
+    },
+  };
+}
 
 export function withViewsPlanned<Contents extends Partial<RoutineRunContext>>(
   context: RoutineRunContext,
@@ -53,15 +63,7 @@ export function withViewsPlanned<Contents extends Partial<RoutineRunContext>>(
 
 export function createJoiningContents(clock: RoutineRunClock) {
   return {
-    tasksJoined: ({ context, event }: RoutineRunPieceInput) => {
-      assertEvent(event, 'viewTasksLoaded');
-      const now = clock.now();
-      const history = toDayAndTimeHistory(event.dayAndTimeHistory, context.deviceTimeZone);
-      const startedCount = context.currentIndex + 1;
-      const moment = { startedCount, history, now: now.toISOString() };
-      const places = toJoinedPlaces(context, event.views, moment);
-      return { places, ...toReplannedContents({ ...context, places }, startedCount) };
-    },
+    tasksJoined: (input: RoutineRunPieceInput) => toJoinedContents(input, clock),
   };
 }
 
@@ -81,6 +83,16 @@ export function createViewTasksRequest({ routineApi, dayAndTimeApi }: RoutineRun
 
     return () => controller.abort();
   });
+}
+
+function toJoinedContents({ context, event }: RoutineRunPieceInput, clock: RoutineRunClock) {
+  assertEvent(event, 'viewTasksLoaded');
+  const now = clock.now();
+  const history = toDayAndTimeHistory(event.dayAndTimeHistory, context.deviceTimeZone);
+  const startedCount = context.currentIndex + 1;
+  const moment = { startedCount, history, now: now.toISOString() };
+  const places = toJoinedPlaces(context, event.views, moment);
+  return { places, ...toReplannedContents({ ...context, places }, startedCount) };
 }
 
 function toOpenViews({ context }: { context: RoutineRunContext }): RunView[] {
