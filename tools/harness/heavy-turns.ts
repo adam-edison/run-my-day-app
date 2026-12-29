@@ -14,12 +14,36 @@ const OTHER_RUNS: Record<Computer, string> = {
 const POLL_MILLISECONDS = 100;
 const SQLITE_BUSY = 5;
 
+interface TurnChoice {
+  names: string[];
+  others: string;
+}
+
 export async function withHeavyTurn<Result>(
   harness: Harness,
   computer: Computer,
   work: () => Promise<Result>
 ): Promise<Result> {
-  const turn = await waitForTurn(harness, computer);
+  const names = TURNS[computer].map(turn => `${computer}-${turn}`);
+  const others = `${OTHER_RUNS[computer]} the ${COMPUTER_NAMES[computer]}`;
+  return withTurn(harness, { names, others }, work);
+}
+
+export async function withAppTurn<Result>(
+  harness: Harness,
+  stream: number,
+  work: () => Promise<Result>
+): Promise<Result> {
+  const others = `Another program opens the app of stream ${stream}`;
+  return withTurn(harness, { names: [`app-${stream}`], others }, work);
+}
+
+async function withTurn<Result>(
+  harness: Harness,
+  choice: TurnChoice,
+  work: () => Promise<Result>
+): Promise<Result> {
+  const turn = await waitForTurn(harness, choice);
 
   try {
     return await work();
@@ -28,26 +52,25 @@ export async function withHeavyTurn<Result>(
   }
 }
 
-async function waitForTurn(harness: Harness, computer: Computer): Promise<DatabaseSync> {
-  let turn = takeTurn(harness, computer);
+async function waitForTurn(harness: Harness, { names, others }: TurnChoice): Promise<DatabaseSync> {
+  let turn = takeTurn(harness, names);
 
   if (turn === undefined) {
-    const others = `${OTHER_RUNS[computer]} the ${COMPUTER_NAMES[computer]}`;
     process.stdout.write(`${others}, so this one waits for its turn.\n`);
   }
 
   while (turn === undefined) {
     await wait(POLL_MILLISECONDS);
-    turn = takeTurn(harness, computer);
+    turn = takeTurn(harness, names);
   }
 
   return turn;
 }
 
-function takeTurn(harness: Harness, computer: Computer): DatabaseSync | undefined {
+function takeTurn(harness: Harness, names: string[]): DatabaseSync | undefined {
   const folder = dirname(harness.databasePath);
   mkdirSync(folder, { recursive: true });
-  const paths = TURNS[computer].map(turn => join(folder, `turn-${computer}-${turn}.sqlite`));
+  const paths = names.map(name => join(folder, `turn-${name}.sqlite`));
 
   for (const path of paths) {
     const lock = lockFile(path);

@@ -18,18 +18,18 @@ interface EventStream {
 }
 
 export async function startEntrance(
-  appCopyId: string,
+  appVersion: string,
   answer: RequestListener
 ): Promise<OpenEntrance> {
   const app = createServer(answer);
   const appPort = await listen(app);
   onTestFinished(() => closeServer(app));
-  return startEntranceTo(appPort, appCopyId);
+  return startEntranceTo(appPort, appVersion);
 }
 
-export async function startEntranceWithoutApp(appCopyId: string): Promise<OpenEntrance> {
+export async function startEntranceWithoutApp(appVersion: string): Promise<OpenEntrance> {
   const appPort = await findFreePort();
-  return startEntranceTo(appPort, appCopyId);
+  return startEntranceTo(appPort, appVersion);
 }
 
 export async function openEventStream(address: string): Promise<EventStream> {
@@ -49,9 +49,9 @@ export async function openEventStream(address: string): Promise<EventStream> {
   };
 }
 
-async function startEntranceTo(appPort: number, appCopyId: string): Promise<OpenEntrance> {
+async function startEntranceTo(appPort: number, appVersion: string): Promise<OpenEntrance> {
   const port = await findFreePort();
-  const command = writeEntranceCommand({ port, appPort, appCopyId });
+  const command = writeEntranceCommand({ port, appPort, appVersion });
   const program = spawn('bash', ['-c', `exec ${command}`], { stdio: 'inherit' });
   onTestFinished(async () => {
     program.kill();
