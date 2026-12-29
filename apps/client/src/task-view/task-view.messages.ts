@@ -86,17 +86,6 @@ export const LIMIT_UNIT_CHOICES: readonly {
   { value: 'minutes', label: 'Minutes' },
 ];
 
-const LIMIT_UNIT_TEXTS: Record<TaskViewLimit['unit'], [one: string, several: string]> = {
-  tasks: ['task', 'tasks'],
-  steps: ['step', 'steps'],
-  minutes: ['min', 'min'],
-};
-
-export function toLimitUnitText({ unit, count }: TaskViewLimit): string {
-  const [one, several] = LIMIT_UNIT_TEXTS[unit];
-  return count === 1 ? one : several;
-}
-
 export function toViewDeleteDetail(routineNames: string[]): string | undefined {
   if (routineNames.length === 0) {
     return undefined;

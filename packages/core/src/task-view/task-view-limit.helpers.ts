@@ -1,10 +1,16 @@
 import { toLoopTotal, toRoundCount } from '../task/step-loops.helpers';
-import { toCountText, toTaskEstimateSeconds } from '../task/task-estimate.helpers';
+import { toTaskEstimateSeconds } from '../task/task-estimate.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Task } from '../task/task.domain';
 import type { TaskViewLimit } from './task-view.domain';
 
 const SECONDS_PER_MINUTE = 60;
+
+const limitUnitTexts: Record<TaskViewLimit['unit'], [one: string, several: string]> = {
+  tasks: ['task', 'tasks'],
+  steps: ['step', 'steps'],
+  minutes: ['min', 'min'],
+};
 
 export function toTasksWithinLimit<ViewTask extends Task>(
   tasks: ViewTask[],
@@ -29,12 +35,13 @@ export function toLimitAmount({ unit, count }: TaskViewLimit): number {
   return unit === 'minutes' ? count * SECONDS_PER_MINUTE : count;
 }
 
-export function toLimitText({ unit, count }: TaskViewLimit): string {
-  if (unit === 'minutes') {
-    return `${count} min`;
-  }
+export function toLimitText(limit: TaskViewLimit): string {
+  return `${limit.count} ${toLimitUnitText(limit)}`;
+}
 
-  return toCountText(count, unit === 'tasks' ? 'task' : 'step');
+export function toLimitUnitText({ unit, count }: TaskViewLimit): string {
+  const [one, several] = limitUnitTexts[unit];
+  return count === 1 ? one : several;
 }
 
 function toTaskAmount({ steps, groups }: Task, { unit }: TaskViewLimit): number {

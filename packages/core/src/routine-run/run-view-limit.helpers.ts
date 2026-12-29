@@ -2,13 +2,14 @@ import { toLimitAmount } from '../task-view/task-view-limit.helpers';
 import type { TaskViewLimit } from '../task-view/task-view.domain';
 import type { RunStep } from './saved-run.domain';
 import type { StartedInView } from './run-place.domain';
-import type { StepRunRecord } from './run-record.domain';
 
 export function toStepsWithinLimit(
   steps: RunStep[],
   limit: TaskViewLimit | null,
-  { started, stepRuns }: StartedInView
+  playedInView: StartedInView
 ): RunStep[] {
+  const { started } = playedInView;
+
   if (limit === null) {
     return steps;
   }
@@ -26,7 +27,7 @@ export function toStepsWithinLimit(
     return steps.filter(step => kept.includes(step.entryKey));
   }
 
-  let seconds = toPlayedSeconds(started, stepRuns);
+  let seconds = toPlayedSeconds(playedInView);
   const firstOver = steps.findIndex((step, index) => {
     seconds += toCountedSeconds(step);
     return seconds > most && (index > 0 || started.length > 0);
@@ -34,15 +35,17 @@ export function toStepsWithinLimit(
   return firstOver === -1 ? steps : steps.slice(0, firstOver);
 }
 
-function toPlayedSeconds(started: RunStep[], stepRuns: StepRunRecord[]): number {
+function toPlayedSeconds({ started, running, stepRuns }: StartedInView): number {
   const counted = started.filter(step => step.runsInBackground !== true);
-  const stepIds = counted.map(step => step.stepId);
-  const runs = stepRuns.filter(run => stepIds.includes(run.stepId)).slice(-counted.length);
-  const isCurrentRunning = started.length > 0 && runs.length < counted.length;
-  const current = isCurrentRunning ? counted.slice(-1) : [];
+  const ended = counted.filter(step => step !== running && step.secondsBeforeSkip === undefined);
+  const stepIds = ended.map(step => step.stepId);
+  const runs = stepRuns
+    .filter(run => run.outcome !== 'skipped' && stepIds.includes(run.stepId))
+    .slice(-ended.length);
   const played = runs.reduce((total, run) => total + run.realSeconds, 0);
   const skipped = counted.reduce((total, step) => total + (step.secondsBeforeSkip ?? 0), 0);
-  return current.reduce((total, step) => total + step.estimateSeconds, played + skipped);
+  const current = counted.find(step => step === running);
+  return played + skipped + (current?.estimateSeconds ?? 0);
 }
 
 function toCountedSeconds({ runsInBackground, estimateSeconds }: RunStep): number {

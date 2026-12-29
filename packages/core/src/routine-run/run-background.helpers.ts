@@ -19,12 +19,14 @@ export const backgroundStepLeft = {
 } as const;
 
 export const waitingState = {
+  always: { guard: 'hasNextStep', target: 'advancing' },
   on: { tasksPlaced: { target: 'advancing', actions: ['placeTasks', 'saveRun'] } },
 } as const;
 
 export const backgroundGuards = {
   isAtBackgroundStep: ({ context }: RoutineRunPieceInput) =>
     context.steps[context.currentIndex]?.runsInBackground === true,
+  hasNextStep: ({ context }: RoutineRunPieceInput) => context.currentIndex < context.steps.length,
   isWaitingForTask: ({ context }: RoutineRunPieceInput) =>
     context.currentIndex >= context.steps.length && context.awayTaskIds.length > 0,
   isTaskStopped: ({ context }: RoutineRunPieceInput) =>

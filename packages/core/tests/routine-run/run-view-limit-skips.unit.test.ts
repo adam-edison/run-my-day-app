@@ -3,7 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Task } from '../../src/task/task';
 import { cleaningTagId, toView } from '../_fixtures/routine/routine-views';
 import { toStepTask } from '../_fixtures/routine-run/background-run';
-import { readPlan, startViewRun, taggedCleaning } from '../_fixtures/routine-run/view-run';
+import {
+  readCurrentStep,
+  readPlan,
+  startViewRun,
+  taggedCleaning,
+  toErrand,
+} from '../_fixtures/routine-run/view-run';
 
 const MINUTE = 60 * 1000;
 
@@ -58,6 +64,21 @@ describe('a skip in a view with a limit', () => {
     actor.send({ type: 'stepSkipped' });
 
     expect(readPlan(actor)).toEqual(['Step A', 'Step B', 'Step C']);
+    actor.stop();
+  });
+
+  it('counts no minutes for the 3 loops of Push-ups when you skip the task right away', async () => {
+    const pushUps = toErrand('Push-ups', 4);
+    const looped = { ...pushUps, steps: pushUps.steps.map(step => ({ ...step, loopCount: 3 })) };
+    const view = toView('Exercise view', {
+      filter: taggedCleaning,
+      limit: { unit: 'minutes', count: 10 },
+    });
+    const { actor } = await startViewRun([view], { tasks: [looped, toErrand('Stretch', 8)] });
+
+    actor.send({ type: 'taskSkipped' });
+
+    expect(readCurrentStep(actor)).toBe('Stretch');
     actor.stop();
   });
 

@@ -12,6 +12,7 @@ const contentsOfOlderRun = {
   skippedIndexes: [],
   awayTaskIds: [],
   stoppedTaskIds: [],
+  busyTaskIds: [],
   innerRuns: [],
   innerRunRecords: [],
 };
@@ -53,6 +54,7 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     skippedIndexes,
     awayTaskIds,
     stoppedTaskIds,
+    busyTaskIds,
     innerRuns,
     innerRunRecords,
     saves,
@@ -78,6 +80,7 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     skippedIndexes,
     awayTaskIds,
     stoppedTaskIds,
+    busyTaskIds,
     innerRuns,
     innerRunRecords,
     saves,
@@ -95,7 +98,7 @@ export function toRunWithSource(run: StoredRun): SavedRun {
 }
 
 export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, now: number) {
-  const kept = { ...contentsOfOlderRun, ...savedRun, busyTaskIds: [] };
+  const kept = { ...contentsOfOlderRun, ...savedRun };
   const run = toContextAfterPause(kept, now);
   const pauseEndsAt = toPauseEndsAt(kept);
   const startedAt = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);

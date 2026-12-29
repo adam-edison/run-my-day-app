@@ -114,6 +114,7 @@ export const savedRunSchema = z.strictObject({
   skippedIndexes: z.array(countSchema).optional(),
   awayTaskIds: idsSchema.optional(),
   stoppedTaskIds: idsSchema.optional(),
+  busyTaskIds: idsSchema.optional(),
   innerRuns: z.array(innerRunSchema).optional(),
   innerRunRecords: z.array(innerRunRecordSchema).optional(),
   saves: z.array(stepSaveSchema),

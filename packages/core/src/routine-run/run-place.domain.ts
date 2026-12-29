@@ -5,7 +5,14 @@ import type { RunStep, RunView } from './saved-run.domain';
 
 export interface StartedInView {
   started: RunStep[];
+  running: RunStep | undefined;
   stepRuns: StepRunRecord[];
+}
+
+export interface PlannedSoFar {
+  fixed: RunStep[];
+  running: RunStep | undefined;
+  earlier: RunStep[];
 }
 
 export interface ViewTasks extends RunView {
@@ -20,6 +27,7 @@ export type PlacedRun = Pick<
   RoutineRunContext,
   | 'places'
   | 'steps'
+  | 'currentIndex'
   | 'saves'
   | 'stepRuns'
   | 'skippedIndexes'

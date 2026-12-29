@@ -7,6 +7,7 @@ import {
 import { toLimitText } from '../../src/task-view/task-view-limit.helpers';
 import { toTaskViewTasks } from '../../src/task-view/task-view-tasks.helpers';
 import { toFilter, toView } from '../_fixtures/routine/routine-views';
+import { toWeeklyTask } from '../_fixtures/routine-run/view-run';
 import {
   toNewYorkContext,
   toTimedTask,
@@ -33,6 +34,15 @@ describe('the limit of a task view', () => {
     const view = toView('Errands view', { limit });
 
     expect(toTitles(toTaskViewTasks(view, errands, context))).toEqual(titles);
+  });
+
+  it('shows Dust on Monday with a limit of 1 task, although Dust repeats on Tuesday', () => {
+    const dust = toWeeklyTask('Dust', 'tuesday', '2026-12-15');
+    const vacuum = toWeeklyTask('Vacuum', 'monday', '2026-12-14');
+    const view = toView('Cleaning view', { limit: { unit: 'tasks', count: 1 } });
+    const monday = toNewYorkContext('2026-12-14T15:00:00.000Z');
+
+    expect(toTitles(toTaskViewTasks(view, [dust, vacuum], monday))).toEqual(['Dust']);
   });
 
   it('shows Call bank and Post letter once Buy milk is complete, with a limit of 2 tasks', () => {

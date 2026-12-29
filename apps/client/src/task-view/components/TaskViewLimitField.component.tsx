@@ -1,3 +1,4 @@
+import { toLimitUnitText } from '@run-my-day/core/task-view';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -5,7 +6,7 @@ import { FormField } from '../../form/components/FormField.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import type { TaskViewLimitFieldProps } from '../task-view.domain';
-import { LIMIT_PROBLEM_MESSAGE, toLimitUnitText } from '../task-view.messages';
+import { LIMIT_PROBLEM_MESSAGE } from '../task-view.messages';
 
 const MOST_DIGITS = 4;
 

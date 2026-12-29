@@ -12,6 +12,7 @@ import type {
 import { isRunGoing } from './run-going.helpers';
 import { listOpenViews, toJoinedPlaces, toReplannedContents } from './run-places.helpers';
 import type { RunView } from './saved-run.domain';
+import { isRunWaiting } from './saved-run.helpers';
 
 const changedTasks = {
   tasksChanged: { guard: 'hasOpenView', target: 'loading', reenter: true },
@@ -89,10 +90,14 @@ function toJoinedContents({ context, event }: RoutineRunPieceInput, clock: Routi
   assertEvent(event, 'viewTasksLoaded');
   const now = clock.now();
   const history = toDayAndTimeHistory(event.dayAndTimeHistory, context.deviceTimeZone);
+  const isWaiting = isRunWaiting(context);
   const startedCount = context.currentIndex + 1;
   const moment = { startedCount, history, now: now.toISOString() };
   const places = toJoinedPlaces(context, event.views, moment);
-  return { places, ...toReplannedContents({ ...context, places }, startedCount) };
+  const joined = { places, ...toReplannedContents({ ...context, places }, startedCount) };
+  return isWaiting
+    ? { ...joined, currentStartedAt: now.getTime(), pausedMilliseconds: 0, extendedMilliseconds: 0 }
+    : joined;
 }
 
 function toOpenViews({ context }: { context: RoutineRunContext }): RunView[] {

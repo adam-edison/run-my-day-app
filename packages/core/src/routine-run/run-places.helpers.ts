@@ -1,11 +1,11 @@
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { toPlannedTask } from './run-plan.helpers';
-import type { PlacedRun, ViewTasks } from './run-place.domain';
+import type { PlacedRun, PlannedSoFar, ViewTasks } from './run-place.domain';
 import { toStepsWithinLimit } from './run-view-limit.helpers';
 import type { PlannedTask, RunPlace, RunStep, RunView } from './saved-run.domain';
 
 export function toReplannedContents(run: PlacedRun, fixedCount: number) {
-  const { places, steps, saves } = run;
+  const { places, steps, saves, currentIndex } = run;
 
   if (places.length === 0) {
     return {};
@@ -13,9 +13,10 @@ export function toReplannedContents(run: PlacedRun, fixedCount: number) {
 
   const fixed = steps.slice(0, fixedCount);
   const returned = steps.slice(fixedCount).filter(step => step.returned !== undefined);
+  const running = fixed[currentIndex];
   const planned = listOpenPlaces(places, fixed).reduce<RunStep[]>(
-    (earlier, place) => [...earlier, ...toPlaceSteps(run, place, { fixed, earlier })],
-    []
+    (earlier, place) => [...earlier, ...toPlaceSteps(run, place, { fixed, running, earlier })],
+    returned
   );
   const knownKeys = toEntryKeys(steps);
   const plannedKeys = toEntryKeys(planned);
@@ -23,7 +24,7 @@ export function toReplannedContents(run: PlacedRun, fixedCount: number) {
     .flatMap(({ tasks }) => tasks)
     .filter(({ entryKey }) => plannedKeys.has(entryKey) && !knownKeys.has(entryKey));
   return {
-    steps: [...fixed, ...returned, ...planned],
+    steps: [...fixed, ...planned],
     saves: [...saves, ...added.flatMap(task => task.saves)],
   };
 }
@@ -88,7 +89,7 @@ function listOpenPlaces(places: RunPlace[], fixed: RunStep[]): RunPlace[] {
 function toPlaceSteps(
   run: PlacedRun,
   { place, view, routines, tasks }: RunPlace,
-  { fixed, earlier }: { fixed: RunStep[]; earlier: RunStep[] }
+  { fixed, running, earlier }: PlannedSoFar
 ): RunStep[] {
   const played = [...fixed, ...earlier];
   const fixedKeys = toEntryKeys(fixed);
@@ -106,7 +107,8 @@ function toPlaceSteps(
   const startedSteps = fixed.filter(
     step => step.returned === undefined && readPlace(step) === place
   );
-  return toStepsWithinLimit(left, view.limit, { started: startedSteps, stepRuns: run.stepRuns });
+  const { stepRuns } = run;
+  return toStepsWithinLimit(left, view.limit, { started: startedSteps, running, stepRuns });
 }
 
 function isTaskFree(

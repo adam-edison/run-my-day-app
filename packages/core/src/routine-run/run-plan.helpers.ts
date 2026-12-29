@@ -10,6 +10,7 @@ import type { Task, TaskStatus } from '../task/task.domain';
 import type { EntryPlace, PlanMoment, PlayedTask, RunPlan } from './run-plan.domain';
 import { toLooplessStepSaves, toOpenRunSteps } from './run-plan-steps.helpers';
 import type { RunContent } from './run-source.domain';
+import { toStepsWithinLimit } from './run-view-limit.helpers';
 import type { PlannedTask, RunPlace, RunRoutine, StepSave } from './saved-run.domain';
 
 const runnableStatuses = new Set<TaskStatus>(['ready', 'started']);
@@ -34,9 +35,13 @@ export function toRunPlan(content: RunContent, history: DayAndTimeHistory, now: 
 
   const entries = toEntryPlaces(content.routine, []);
   const playedTasks = toPlayedTasks(entries, history, now);
-  return entries.some(entry => 'view' in entry)
-    ? { steps: [], saves: [], places: toRunPlaces(entries, playedTasks, { history, now }) }
-    : toPlanOfTasks(playedTasks);
+
+  if (!entries.some(entry => 'view' in entry)) {
+    return toPlanOfTasks(playedTasks);
+  }
+
+  const places = toRunPlaces(entries, playedTasks, { history, now });
+  return { steps: [], saves: toSavesWithoutSteps(places), places };
 }
 
 export function toPlannedTask(
@@ -123,6 +128,24 @@ function toRunPlaces(
 
     const played = playedTasks.filter(({ entryKey }) => entryKey === `${place}:${entry.task.id}`);
     return { place, routines, view: null, tasks: played.map(toPlannedPlay) };
+  });
+}
+
+function toSavesWithoutSteps(places: RunPlace[]): StepSave[] {
+  const stepless = places.flatMap(listSteplessTasks);
+  const taskIds = stepless.map(({ taskId }) => taskId);
+  return stepless
+    .filter(({ taskId }, index) => taskIds.indexOf(taskId) === index)
+    .flatMap(({ saves }) => saves);
+}
+
+function listSteplessTasks({ view, tasks }: RunPlace): PlannedTask[] {
+  const limit = view?.limit ?? null;
+  return tasks.filter(({ steps }, index) => {
+    const earlier = tasks.slice(0, index).flatMap(task => task.steps);
+    const nothingPlayed = { started: [], running: undefined, stepRuns: [] };
+    const within = toStepsWithinLimit(earlier, limit, nothingPlayed);
+    return steps.length === 0 && within.length === earlier.length;
   });
 }
 
