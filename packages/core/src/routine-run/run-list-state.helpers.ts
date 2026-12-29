@@ -41,11 +41,10 @@ export function toRunListState(snapshot: RunListSnapshot): RunListState {
     return { runId, routineId, routineName };
   });
   const { phase } = toRoutineRunState(snapshot);
-  const [runElsewhere = null] = listRunElsewhere(context.elsewhere);
   const isStartLoading = phase === 'loading' && context.request?.type !== 'runHere';
   return {
     waitingRuns,
-    runElsewhere: isStartLoading ? null : runElsewhere,
+    runsElsewhere: isStartLoading ? [] : toRunsElsewhere(context.elsewhere),
     hasOtherRunningDevice: context.elsewhere !== null,
     message: context.message,
   };
@@ -65,12 +64,11 @@ export function isGoing({ snapshot }: ListedRun): boolean {
   return phase === 'running' || phase === 'paused';
 }
 
-function listRunElsewhere(elsewhere: RunningDevice | null): RunElsewhere[] {
+function toRunsElsewhere(elsewhere: RunningDevice | null): RunElsewhere[] {
   const newestFirst = toRunsInPauseOrder(elsewhere?.runs ?? []).reverse();
-  const pausedRoutineNames = newestFirst.slice(1).map(run => run.routineName);
-  return newestFirst.slice(0, 1).map(({ routineName, pausedAt }) => ({
+  return newestFirst.map(({ runId, routineName, pausedAt }) => ({
+    runId,
     routineName,
     isPaused: pausedAt !== null,
-    pausedRoutineNames,
   }));
 }

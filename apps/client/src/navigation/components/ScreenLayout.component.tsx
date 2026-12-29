@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardVisibility } from '../../layout/hooks/use-keyboard-visibility.hook';
 import { ScreenSlotsContext } from '../../layout/screen-slots.context';
 import { RunBar } from '../../routine-run/components/RunBar.component';
-import { RunElsewhereBar } from '../../routine-run/components/RunElsewhereBar.component';
+import { RunElsewhereBars } from '../../routine-run/components/RunElsewhereBars.component';
 import { RunMessage } from '../../routine-run/components/RunMessage.component';
 import { pageColumn } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -50,7 +50,7 @@ export function ScreenLayout({
         </ScreenSlotsContext>
         <RunMessage />
         <RunBar isShown={!hidesRunBar} />
-        <RunElsewhereBar />
+        <RunElsewhereBars />
         {tools !== null && (
           <View style={styles.tools}>
             <View style={columnStyle}>{tools}</View>

@@ -27,7 +27,7 @@ describe('the running device', () => {
     phone.turnOff();
     await vi.advanceTimersByTimeAsync(2 * MINUTE);
     const laptopAfterBatteryDied = laptop.read();
-    laptop.actor.send({ type: 'runHere' });
+    laptop.runHere('Morning');
     await vi.advanceTimersByTimeAsync(0);
     const laptopAfterRunHere = laptop.read();
     const { currentEndsAt } = toRoutineRunState(laptop.actor.getSnapshot());

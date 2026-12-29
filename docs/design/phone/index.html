@@ -931,7 +931,7 @@ const RUN_ACTIONS = {
   start: (id) => { const routine = routines[id]; if (state.paused.some((run) => run.name === routine.name)) return RUN_ACTIONS.resumeNamed(routine.name); startRun(routine.name, routineNode(routine).c); },
   startTask: () => { const task = currentTask(); startRun(task.title, [taskNode(task)]); },
   awake: () => { state.awake = !state.awake; },
-  runHere: () => { takeRun(); state.stack.push({ page: 'Run' }); },
+  runHere: (index) => { takeRun(); if (Number(index) > 0) RUN_ACTIONS.resume(state.paused.length - Number(index)); else state.run.paused = false; state.stack.push({ page: 'Run' }); },
 };
 const ZONES = ['Automatic: (GMT-5) Eastern Time', '(GMT-10) Honolulu', '(GMT-9) Anchorage', '(GMT-8) Los Angeles', '(GMT-7) Denver', '(GMT-6) Chicago', '(GMT-5) New York', '(GMT-3) São Paulo', '(GMT+0) London', '(GMT+1) Paris', '(GMT+2) Cairo', '(GMT+3) Nairobi', '(GMT+5:30) Kolkata', '(GMT+8) Singapore', '(GMT+9) Tokyo', '(GMT+11) Sydney'];
 const RANGES = ['Today', 'Last 7 days', 'Last 30 days', 'All time'];
@@ -1157,7 +1157,8 @@ const overlay = () => {
   return `<div class="scrim" ${act('close')}></div><div class="${open.kind === 'drawer' ? 'drawer' : 'sheet'}" role="dialog" aria-label="${esc(title)}"><div class="r" style="height:48px;padding-left:15px;flex:none"><b class="g e" style="font-size:17px;font-weight:600">${esc(title)}</b>${button('close', 'Close', 'close')}</div><div data-scroll style="overflow:auto;padding-bottom:8px">${body}</div></div>`;
 };
 const onRun = () => ['Run', 'RunSteps'].includes(here());
-const elsewhereBar = () => `<div class="r bar runbar"${state.paused.length ? ' style="height:62px"' : ''} role="group" aria-label="${esc(state.elsewhere.name)} on another device"><span class="g e"><b>${esc(state.elsewhere.name)}</b><span class="m">&nbsp; ${state.elsewhere.paused ? 'paused ' : ''}on another device</span>${state.paused.length ? `<br><span class="m">Paused</span>&nbsp; ${esc(state.paused.map((run) => run.name).reverse().join(', '))}` : ''}</span><button class="word deep" ${act('runHere')}>Run here</button></div>`;
+const elsewhereRuns = () => [state.elsewhere, ...[...state.paused].reverse()];
+const elsewhereBar = () => `<div style="flex:none;max-height:132px;overflow:auto">${elsewhereRuns().map((run, index) => { const place = `${run.paused ? 'paused ' : ''}on another device`; return `<div class="r bar runbar" role="group" aria-label="${esc(run.name)} ${place}"><span class="g e"><b>${esc(run.name)}</b><span class="m">&nbsp; ${place}</span></span><button class="word deep" ${act('runHere', index)}>Run here</button></div>`; }).join('')}</div>`;
 const runBar = () => {
   if (state.elsewhere && !state.signedOut) return elsewhereBar();
   const run = state.run;

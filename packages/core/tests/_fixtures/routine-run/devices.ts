@@ -76,12 +76,22 @@ class DeviceFake implements RunStoreInterface {
   }
 
   read() {
-    const { routineName = null } = this.readRunElsewhere() ?? {};
-    return { ...readRunList(this.actor), elsewhere: routineName };
+    const [first] = this.readRunsElsewhere();
+    return { ...readRunList(this.actor), elsewhere: first?.routineName ?? null };
   }
 
-  readRunElsewhere(): RunElsewhere | null {
-    return toRunListState(this.actor.getSnapshot()).runElsewhere;
+  readRunsElsewhere(): RunElsewhere[] {
+    return toRunListState(this.actor.getSnapshot()).runsElsewhere;
+  }
+
+  runHere(routineName: string): void {
+    const pressed = this.readRunsElsewhere().find(run => run.routineName === routineName);
+
+    if (pressed === undefined) {
+      throw new Error(`No bar shows ${routineName}`);
+    }
+
+    this.actor.send({ type: 'runHere', runId: pressed.runId });
   }
 
   follow(): void {

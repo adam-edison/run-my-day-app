@@ -50,14 +50,14 @@ export interface WaitingRun {
 }
 
 export interface RunElsewhere {
+  runId: string;
   routineName: string;
   isPaused: boolean;
-  pausedRoutineNames: string[];
 }
 
 export interface RunListState {
   waitingRuns: WaitingRun[];
-  runElsewhere: RunElsewhere | null;
+  runsElsewhere: RunElsewhere[];
   hasOtherRunningDevice: boolean;
   message: RunMessage | null;
 }
@@ -68,7 +68,7 @@ interface RunStartRequest {
   runId: string;
 }
 
-type RunRequest = RunStartRequest | { type: 'runHere' };
+type RunRequest = RunStartRequest | { type: 'runHere'; runId: string };
 
 interface RunListInput {
   deviceTimeZone: string;

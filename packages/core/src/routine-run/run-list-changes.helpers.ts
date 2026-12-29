@@ -2,7 +2,13 @@ import { matchesState } from 'xstate';
 
 import type { RoutineRunSnapshot } from './routine-run.domain';
 import { toRunPhase } from './routine-run-state.helpers';
-import type { ListedRun, RunListContext, RunListPieceInput, RunMessage } from './run-list.domain';
+import type {
+  ListedRun,
+  RunListContext,
+  RunListEvent,
+  RunListPieceInput,
+  RunMessage,
+} from './run-list.domain';
 import { hasRunsElsewhere } from './run-list-moves.helpers';
 import { isGoing, listShownRun } from './run-list-state.helpers';
 
@@ -53,8 +59,24 @@ export function isRequestElsewhere({ context, event }: RunListPieceInput): boole
 
   const runs = event.elsewhere?.runs ?? [];
   return request.type === 'runHere'
-    ? runs.length > 0
+    ? runs.some(run => run.runId === request.runId)
     : runs.some(run => run.routineId === request.routineId);
+}
+
+export function toMovedRequests(context: RunListContext): RunListEvent[] {
+  const { request } = context;
+
+  if (request?.type === 'runHere') {
+    const resumed = { type: 'runResumed', runId: request.runId } as const;
+    return listRequestedRun({ context, event: resumed }).map(() => resumed);
+  }
+
+  if (request?.type !== 'runRequested') {
+    return [];
+  }
+
+  const isListed = listRequestedRun({ context, event: request }).length > 0;
+  return [isListed ? request : { ...request, type: 'startConfirmed' }];
 }
 
 export function isPlainPaused({ actor }: ListedRun): boolean {

@@ -1,6 +1,7 @@
 import type {
   RoutineRunState,
   RunBarTime,
+  RunElsewhere,
   RunListEvent,
   RunOutlineLine,
   RunStep,
@@ -113,6 +114,11 @@ export interface RunNextStepProps {
 export interface WaitingRunLineProps {
   waitingRuns: WaitingRun[];
   onResume: (runId: string) => void;
+}
+
+export interface RunElsewhereBarProps {
+  run: RunElsewhere;
+  onRunHere: (runId: string) => void;
 }
 
 export interface RunStepsProps {

@@ -57,34 +57,48 @@ describe('a routine that runs on the laptop', () => {
     ]);
   });
 
-  it('names each routine that is paused on the laptop, the newest first', async () => {
+  it('has a bar for each run of the laptop, and runs the pressed one on the phone', async () => {
+    const user = userEvent.setup();
     const shower = toRunnableTask(1, 'Shower');
     const server = new DeviceServerFake({
       tasks: [shower],
       routines: [toMorningRoutine([shower])],
     });
-    const run = toMorningRun([shower], 600);
+    const run = toMorningRun([shower], 120);
     const laundry = {
       ...run,
       runId: '1a2b3c4d-0000-4000-8000-000000000001',
       routineName: 'Laundry',
-      pausedAt: Date.now() - 300_000,
+      pausedAt: Date.now() - 60_000,
     };
     const errands = {
       ...run,
       runId: '1a2b3c4d-0000-4000-8000-000000000002',
       routineName: 'Errands',
-      pausedAt: Date.now() - 60_000,
+      pausedAt: Date.now() - 30_000,
     };
     runOnLaptop(server, [laundry, errands, run]);
     await openSignedInApp(await openDeviceDatabase(), server, '/routines');
 
-    const bar = await screen.findByLabelText('Morning routine on another device');
+    await screen.findByLabelText('Morning routine on another device');
+    const bars = screen.getAllByLabelText(/ on another device$/);
 
-    expect(within(bar).getByText('Paused Errands, Laundry')).toBeOnTheScreen();
+    expect(bars.map(bar => bar.props['aria-label'] ?? bar.props.accessibilityLabel)).toEqual([
+      'Morning routine on another device',
+      'Errands paused on another device',
+      'Laundry paused on another device',
+    ]);
+
+    const laundryBar = within(screen.getByLabelText('Laundry paused on another device'));
+    await user.press(laundryBar.getByRole('button', { name: 'Run here' }));
+    await screen.findByLabelText('Current step');
+
+    expect(screen.getByText('Laundry')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Paused Morning routine')).toBeOnTheScreen();
   });
 
-  it('stays paused after "Run here" when it was paused on the laptop', async () => {
+  it('goes on after "Run here" with the time left that it had when it was paused on the laptop', async () => {
     const user = userEvent.setup();
     const shower = toRunnableTask(1, 'Shower');
     const server = new DeviceServerFake({
@@ -100,8 +114,8 @@ describe('a routine that runs on the laptop', () => {
     await screen.findByLabelText('Current step');
     await passSeconds(30);
 
-    expect(screen.getByRole('button', { name: 'Resume' })).toBeOnTheScreen();
-    expect(getTimeLeft()).toHaveTextContent('3:00');
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
+    expect(getTimeLeft()).toHaveTextContent(/^2:(30|29|28)$/);
   });
 
   it('leaves the run page of the phone without ending the run, when the laptop takes it over', async () => {

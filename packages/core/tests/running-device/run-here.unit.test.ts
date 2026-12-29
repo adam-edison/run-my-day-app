@@ -23,7 +23,7 @@ describe('"Run here"', () => {
     phone.start('Morning');
     await vi.advanceTimersByTimeAsync(7 * MINUTE + 10 * SECOND);
 
-    laptop.actor.send({ type: 'runHere' });
+    laptop.runHere('Morning');
     await vi.advanceTimersByTimeAsync(0);
     const { currentEndsAt } = toRoutineRunState(laptop.actor.getSnapshot());
 
@@ -32,7 +32,7 @@ describe('"Run here"', () => {
     expect(server.endedRunIds).toEqual([]);
   });
 
-  it('moves a paused run and the run that waits below it, and both stay paused', async () => {
+  it('runs a paused run, and the run that waits below it moves along and stays paused', async () => {
     const { phone, laptop } = openPhoneAndLaptop({
       Housework: [toTask('Vacuum', 60 * 60)],
       Morning: [toTask('Shower', 10 * 60)],
@@ -44,30 +44,29 @@ describe('"Run here"', () => {
     phone.actor.send({ type: 'paused' });
     await vi.advanceTimersByTimeAsync(3 * MINUTE);
 
-    laptop.actor.send({ type: 'runHere' });
+    laptop.runHere('Morning');
     await vi.advanceTimersByTimeAsync(0);
 
     expect(laptop.read()).toMatchObject({
       shown: 'Morning',
-      phase: 'paused',
+      phase: 'running',
       waiting: ['Housework'],
     });
   });
 
-  it('keeps the end that a timed pause had on the phone', async () => {
+  it('ends a timed pause of the phone at once, with the time left from before the pause', async () => {
     const { phone, laptop } = openPhoneAndLaptop({ Morning: [toTask('Shower', 10 * 60)] });
     phone.start('Morning');
     await vi.advanceTimersByTimeAsync(MINUTE);
     phone.actor.send({ type: 'paused', lengthSeconds: 600 });
     await vi.advanceTimersByTimeAsync(4 * MINUTE);
 
-    laptop.actor.send({ type: 'runHere' });
-    await vi.advanceTimersByTimeAsync(6 * MINUTE - SECOND);
-    const beforePauseEnds = laptop.read().phase;
-    await vi.advanceTimersByTimeAsync(SECOND);
+    laptop.runHere('Morning');
+    await vi.advanceTimersByTimeAsync(0);
+    const { currentEndsAt } = toRoutineRunState(laptop.actor.getSnapshot());
 
-    expect(beforePauseEnds).toBe('paused');
     expect(laptop.read().phase).toBe('running');
+    expect(currentEndsAt - Date.now()).toBe(9 * MINUTE);
   });
 
   it('wins over the phone that is offline, also when the phone connects later', async () => {
@@ -77,7 +76,7 @@ describe('"Run here"', () => {
     phone.goOffline();
     await vi.advanceTimersByTimeAsync(5 * MINUTE);
 
-    laptop.actor.send({ type: 'runHere' });
+    laptop.runHere('Morning');
     await vi.advanceTimersByTimeAsync(5 * MINUTE);
     phone.goOnline();
     await vi.advanceTimersByTimeAsync(0);
@@ -93,7 +92,7 @@ describe('"Run here"', () => {
     await vi.advanceTimersByTimeAsync(0);
     vi.setSystemTime(new Date('2026-12-16T07:00:30.000Z'));
 
-    laptop.actor.send({ type: 'runHere' });
+    laptop.runHere('Morning');
     await vi.advanceTimersByTimeAsync(0);
 
     expect(laptop.read()).toMatchObject({ shown: 'Morning', phase: 'running' });
@@ -105,7 +104,7 @@ describe('"Run here"', () => {
     phone.start('Morning');
     await vi.advanceTimersByTimeAsync(MINUTE);
     const beforeMove = server.stored;
-    laptop.actor.send({ type: 'runHere' });
+    laptop.runHere('Morning');
     await vi.advanceTimersByTimeAsync(0);
 
     laptop.actor.send({ type: 'runsRead', runs: [], elsewhere: beforeMove });
@@ -117,12 +116,13 @@ describe('"Run here"', () => {
     const { phone, laptop } = openPhoneAndLaptop({ Morning: [toTask('Shower', 10 * 60)] });
     phone.start('Morning');
     await vi.advanceTimersByTimeAsync(MINUTE);
+    const [morning] = laptop.readRunsElsewhere();
     laptop.goOffline();
     phone.actor.send({ type: 'doneConfirmed' });
     await vi.advanceTimersByTimeAsync(0);
 
     laptop.goOnline();
-    laptop.actor.send({ type: 'runHere' });
+    laptop.actor.send({ type: 'runHere', runId: morning?.runId ?? '' });
     await vi.advanceTimersByTimeAsync(0);
 
     expect(laptop.read()).toMatchObject({ phase: 'idle', waiting: [], elsewhere: null });
@@ -203,7 +203,7 @@ describe('the end of a run', () => {
     phone.start('Morning');
     await vi.advanceTimersByTimeAsync(MINUTE);
     phone.goOffline();
-    laptop.actor.send({ type: 'runHere' });
+    laptop.runHere('Morning');
     await vi.advanceTimersByTimeAsync(MINUTE);
     laptop.actor.send({ type: 'doneConfirmed' });
     await vi.advanceTimersByTimeAsync(MINUTE);

@@ -5,18 +5,21 @@ import { useCallback, useEffect } from 'react';
 import { goBackOr } from '../../navigation/go-back';
 import { useRoutineRunActorRef, useRunList, useRunningRoutineState } from './use-routine-run.hook';
 
-export function useRunElsewhere() {
+export function useRunsElsewhere() {
   const actor = useRoutineRunActorRef();
-  const { runElsewhere } = useRunList(actor);
-  const runHere = useCallback(async () => {
-    const { phase, routineId } = await moveRunHere(actor);
+  const { runsElsewhere } = useRunList(actor);
+  const runHere = useCallback(
+    async (runId: string) => {
+      const { phase, routineId } = await moveRunHere(actor, runId);
 
-    if (phase === 'running' || phase === 'paused') {
-      router.push({ pathname: '/routines/[id]/run', params: { id: routineId } });
-    }
-  }, [actor]);
+      if (phase === 'running' || phase === 'paused') {
+        router.push({ pathname: '/routines/[id]/run', params: { id: routineId } });
+      }
+    },
+    [actor]
+  );
 
-  return { runElsewhere, runHere };
+  return { runsElsewhere, runHere };
 }
 
 export function useLeaveMovedRun(): void {

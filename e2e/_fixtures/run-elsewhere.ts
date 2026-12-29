@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 
 import { isAbove } from './boxes';
 import { keptRunControls } from './kept-run';
-import { addRoutine, addTask, startRoutine } from './routine-run';
+import { addRoutine, addTask, pauseMoreRuns, startRoutine } from './routine-run';
 import { checkScreen } from './screen-fit';
 
 export async function checkRunElsewhere(phone: Page, laptop: Page): Promise<void> {
@@ -14,6 +14,9 @@ export async function checkRunElsewhere(phone: Page, laptop: Page): Promise<void
   await addRoutine(phone, 'Stretch', [hamstrings]);
   await addRoutine(phone, longName, [hamstrings]);
   const longBar = laptop.getByRole('group', { name: `${longName} on another device` });
+  const longPausedBar = laptop.getByRole('group', {
+    name: `${longName} paused on another device`,
+  });
   const shortBar = laptop.getByRole('group', { name: 'Stretch on another device' });
   const runHere = laptop.getByRole('button', { name: 'Run here' }).filter({ visible: true });
   const { current, bottomBar } = keptRunControls(laptop);
@@ -39,25 +42,33 @@ export async function checkRunElsewhere(phone: Page, laptop: Page): Promise<void
     }
   );
 
-  await checkScreen(
-    laptop,
-    'the bar of a short routine above the longest paused routine',
-    async () => {
-      await startRoutine(phone, 'Stretch');
-      await laptop.goto('/');
-      await expect(shortBar).toBeVisible();
-      await expect(runHere).toBeInViewport({ ratio: 1 });
-      const pausedRuns = shortBar.getByText(`Paused ${longName}`);
-      await expect(pausedRuns).toBeInViewport({ ratio: 1 });
-      await expect.poll(() => isAbove(pausedRuns, bottomBar)).toBe(true);
-      const line = await pausedRuns.boundingBox();
-      expect(line?.height).toBeLessThan(24);
-    }
-  );
+  await checkScreen(laptop, 'a short bar above the bar of the longest paused routine', async () => {
+    await startRoutine(phone, 'Stretch');
+    await laptop.goto('/');
+    await expect(shortBar).toBeInViewport({ ratio: 1 });
+    await expect(longPausedBar).toBeInViewport({ ratio: 1 });
+    await expect(runHere).toHaveCount(2);
+    await expect(runHere.first()).toBeInViewport({ ratio: 1 });
+    await expect(runHere.last()).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => isAbove(shortBar, longPausedBar)).toBe(true);
+    await expect.poll(() => isAbove(longPausedBar, bottomBar)).toBe(true);
+    const place = longPausedBar.getByText('paused on another device', { exact: true });
+    expect((await place.boundingBox())?.height).toBeLessThan(24);
+  });
+
+  await checkScreen(laptop, 'three of four bars, and the fourth after a scroll', async () => {
+    await pauseMoreRuns(laptop, ['Laundry', 'Errands']);
+    await expect(runHere).toHaveCount(4);
+    await expect(runHere.nth(2)).toBeInViewport({ ratio: 1 });
+    await expect(longPausedBar).not.toBeInViewport();
+    await runHere.last().scrollIntoViewIfNeeded();
+    await expect(longPausedBar).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => isAbove(longPausedBar, bottomBar)).toBe(true);
+  });
 
   await checkScreen(laptop, 'the run after it moved here', async () => {
-    await runHere.press('Enter');
+    await runHere.last().press('Enter');
     await expect(current).toBeVisible();
-    await expect(shortBar).toBeHidden();
+    await expect(longPausedBar).toBeHidden();
   });
 }

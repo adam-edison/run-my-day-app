@@ -13,6 +13,7 @@ import {
   isStarting,
   listRequestedRun,
   toChangedRuns,
+  toMovedRequests,
   toStartedRuns,
 } from './run-list-changes.helpers';
 import {
@@ -64,13 +65,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
         }
       }),
       raiseMovedRequest: enqueueActions(({ context, enqueue }) => {
-        const { request } = context;
-
-        if (request?.type === 'runRequested') {
-          const [listed] = listRequestedRun({ context, event: request });
-          enqueue.raise(listed === undefined ? { ...request, type: 'startConfirmed' } : request);
-        }
-
+        toMovedRequests(context).forEach(request => enqueue.raise(request));
         enqueue.assign({ request: null });
       }),
       listSavedRuns: assign(({ context, event, spawn }) => {
