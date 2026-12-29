@@ -169,4 +169,21 @@ describe('the run of a block', () => {
 
     expect(screen.getByText('Morning ended')).toBeOnTheScreen();
   });
+
+  it('says that the step was not saved when its task was deleted before the block ended', async () => {
+    const user = userEvent.setup();
+    const event = timed('Morning', '2026-12-28T12:00', '2026-12-28T13:00');
+    const day = await openMorning('/tasks', [toRunnableTask(1, 'Make bed')], event);
+    await passSeconds(60);
+    await user.press(screen.getByRole('link', { name: /^Open the run of Morning/ }));
+
+    day.server.refuse('interruptStep', 'notFound');
+    await noticeCalendarChange(day, []);
+    await passSeconds(2);
+
+    expect(screen.getByText('Morning ended')).toBeOnTheScreen();
+    expect(
+      screen.getByText('“Make bed” was not saved, because it or its task was deleted.')
+    ).toBeOnTheScreen();
+  });
 });

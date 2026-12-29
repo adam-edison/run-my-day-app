@@ -12,7 +12,7 @@ export function toCurrentEndsAt(
   >
 ): number {
   const step = context.steps[context.currentIndex];
-  const neededSeconds = step === undefined ? 0 : toSecondsNeeded(step);
+  const neededSeconds = step === undefined ? 0 : toSecondsUntilEnd(step);
   const { currentStartedAt, pausedMilliseconds, extendedMilliseconds } = context;
   const neededMilliseconds = neededSeconds * MILLISECONDS_PER_SECOND;
   return currentStartedAt + pausedMilliseconds + neededMilliseconds + extendedMilliseconds;
@@ -98,6 +98,11 @@ export function toSpokenDuration(totalSeconds: number): string {
     toUnitText(seconds, 'second'),
   ].filter(part => part !== '');
   return parts.length === 0 ? '0 seconds' : parts.join(' ');
+}
+
+function toSecondsUntilEnd(step: RunStep): number {
+  const { estimateSeconds, elapsedSeconds = 0, waitForDone } = step;
+  return waitForDone ? estimateSeconds - elapsedSeconds : toSecondsNeeded(step);
 }
 
 function toOvertimeSeconds(overMilliseconds: number): number {

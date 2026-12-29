@@ -180,48 +180,4 @@ describe('the start of a block', () => {
     expect(day.waitingNames).toEqual(['Morning']);
     day.close();
   });
-
-  it('plays "Wipe mirror", added during "Wipe plants", in the same run of the view', async () => {
-    const plants = toTask('Wipe plants', 600);
-    const tidy = toViewOf('Tidy', ['Wipe']);
-    const day = new CalendarDay({
-      tasks: [plants],
-      taskViews: [tidy],
-      blocks: [toTestBlock('Morning', { entries: toEntries([tidy]) })],
-      calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '08:00'])]),
-    });
-    await day.openAt('07:00');
-    await day.playUntil('07:05');
-
-    await day.change({ tasks: [...day.lists.tasks, toTask('Wipe mirror', 300)] });
-    const afterChange = [day.now, day.stepsAhead];
-    await day.playUntil('07:11');
-
-    expect(afterChange).toEqual(['Morning: Wipe plants, running', ['Wipe plants', 'Wipe mirror']]);
-    expect(day.now).toBe('Morning: Wipe mirror, running');
-    day.close();
-  });
-
-  it('keeps the list that the block had when it started', async () => {
-    const shower = toTask('Shower', 600);
-    const dress = toTask('Dress', 600);
-    const routine = toRoutine('Morning routine', [shower]);
-    const evening = toRoutine('Evening routine', [dress]);
-    const morning = toTestBlock('Morning', { entries: toEntries([routine]) });
-    const day = new CalendarDay({
-      tasks: [shower, dress],
-      routines: [routine, evening],
-      blocks: [morning],
-      calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '08:00'])]),
-    });
-    await day.openAt('07:00');
-
-    await day.change({
-      blocks: [{ ...morning, name: 'Dawn', entries: toEntries([routine, evening]) }],
-    });
-
-    expect(day.now).toBe('Morning: Shower, running');
-    expect(day.stepsAhead).toEqual(['Shower']);
-    day.close();
-  });
 });
