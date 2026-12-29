@@ -2,7 +2,6 @@ import { assertEvent } from 'xstate';
 
 import { toDayAndTimeHistory, toTimeZoneAt } from '../day-and-time/user-date.helpers';
 import type {
-  RoutineRunApis,
   RoutineRunClock,
   RoutineRunContext,
   RoutineRunInput,
@@ -19,12 +18,11 @@ import {
 import type { RunIdsInterface } from './inner-run.domain';
 import { withInnerRunIds } from './inner-run.helpers';
 import { skipTransitions } from './run-skip.helpers';
-import { writeRun } from './routine-run-requests.helpers';
 import { toPlanWithoutTasks, toRunName, toRunPlan } from './run-plan.helpers';
 import { toContextAfterPause, toPausedContents, toResumedContents } from './run-pause.helpers';
 import { toExtendedContents } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
-import { toRestoredContents, toSavedRun } from './saved-run.helpers';
+import { toRestoredContents } from './saved-run.helpers';
 
 const RUN_SAVE_MILLISECONDS = 30_000;
 const LONGEST_TIMER_MILLISECONDS = 2_147_483_647;
@@ -70,6 +68,7 @@ const emptyRunContents = {
   runStartedAt: '',
   stepRuns: [],
   pauseChanges: [],
+  downtimes: [],
   extensions: [],
   skippedIndexes: [],
   awayTaskIds: [],
@@ -176,19 +175,6 @@ export function createRunContents(clock: RoutineRunClock, ids: RunIdsInterface) 
     },
     noteClosed: ({ context }: RoutineRunPieceInput) => ({ notes: context.notes.slice(1) }),
     saveSent: ({ context }: RoutineRunPieceInput) => ({ saves: context.saves.slice(1) }),
-  };
-}
-
-export function createRunWrites({ runStore }: RoutineRunApis, clock: RoutineRunClock) {
-  return {
-    saveRun: ({ context }: RoutineRunPieceInput) => {
-      const now = readNow(clock);
-      const run = toSavedRun(context, now);
-      writeRun(() => runStore.saveRun(run));
-    },
-    removeRun: ({ context }: RoutineRunPieceInput) => {
-      writeRun(() => runStore.removeRun(context.runId));
-    },
   };
 }
 

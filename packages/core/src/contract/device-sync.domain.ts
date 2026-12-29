@@ -4,6 +4,7 @@ import { dayAndTimeHistorySchema } from '../day-and-time/day-and-time.domain';
 import { labelListSchema } from '../label/label.domain';
 import { playlistListSchema } from '../playlist/playlist.domain';
 import { routineListSchema } from '../routine/routine.domain';
+import { runningDeviceSchema } from '../running-device/running-device.domain';
 import { taskViewListSchema } from '../task-view/task-view.domain';
 import { taskListSchema } from '../task/task.domain';
 
@@ -11,7 +12,7 @@ export const CLIENT_ID_HEADER = 'X-Client-Id';
 
 export const ALIVE_SIGNAL_MILLISECONDS = 15_000;
 
-const changedAreaSchema = z.enum(['copy', 'comments']);
+const changedAreaSchema = z.enum(['copy', 'comments', 'runs']);
 
 export const changeSignalSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('alive') }),
@@ -25,6 +26,7 @@ export const deviceCopySchema = z.strictObject({
   playlists: playlistListSchema,
   labels: labelListSchema,
   history: dayAndTimeHistorySchema,
+  runningDevice: runningDeviceSchema.nullable(),
 });
 
 export type ChangedArea = z.infer<typeof changedAreaSchema>;
