@@ -155,7 +155,7 @@ The plan has three spans. Week shows 7 days, starting today. Month shows 5 weeks
 
 A task comes up on its due date, and on each later date of its repeat, until the repeat ends. The plan expects that you complete each task on the day it comes up. A repeat by completion date counts on from that day, and an end after a number of times counts one completion for each date. A due time before the start of your day belongs to the day before. A Done, Canceled, or Archived task never comes up.
 
-An overdue task comes up once, on today. After today, it comes up only on the later dates of its repeat.
+An overdue task comes up once, on today. After today, it comes up only on the later dates of its repeat. The plan shows it like every other task, and does not say that it is overdue.
 
 The filter of the view is checked for each day as if that day were today. The tasks of a day are in the order of the view's sort. A task without a due date can be done on any day, so the plan lists it once, apart from the days, and no total counts it.
 

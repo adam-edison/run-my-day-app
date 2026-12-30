@@ -78,7 +78,7 @@ describe('the tasks of a day in the plan', () => {
     ]);
   });
 
-  it('shows a task whose time passed today as overdue, and an optional one not', () => {
+  it('shows the time of a task that is overdue since this morning', () => {
     const due = { date: '2026-12-23', time: '09:00', isOptional: false };
     const input = toPlanInput([
       toPlanTask(['Call bank', 5, null], null, { due }),
@@ -86,7 +86,7 @@ describe('the tasks of a day in the plan', () => {
     ]);
 
     expect(readCalendar(input, { span: 'month' }).rows).toEqual([
-      'Call bank | Today 09:00 | overdue',
+      'Call bank | 5 min',
       'Vitamins | 1 min',
     ]);
   });
@@ -108,11 +108,11 @@ describe('the tasks of a day in the plan', () => {
     ]);
   });
 
-  it('reads the due date of an overdue task in a month where it comes up once', () => {
+  it('shows today as the date of an overdue task that comes up once in a month', () => {
     const input = toPlanInput([toPlanTask(['Pay rent', 5, '2026-12-21'])]);
     const { rows } = readCalendar(input, { span: 'year' });
 
-    expect(rows).toEqual(['Pay rent | Mon | overdue']);
+    expect(rows).toEqual(['Pay rent | Wed, Dec 23']);
     expect(readRows(openPlan(input).anyDay)).toEqual([]);
   });
 });

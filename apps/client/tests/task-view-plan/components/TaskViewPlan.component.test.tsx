@@ -20,17 +20,16 @@ describe('the plan of a view', () => {
 
     await openTasks(clients, planPath);
 
-    expect(await screen.findByRole('heading', { name: 'Dec 21 to Jan 24 2027' })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('heading', { name: 'Dec 21 2026 to Jan 24 2027' })
+    ).toBeOnTheScreen();
     expect(screen.getByText('Tasks › Cleaning')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Wednesday, Dec 30, 45 min' })).toHaveTextContent(
       '3045 m'
     );
     expect(screen.getByRole('radio', { name: 'Month' })).toBeChecked();
     expect(screen.getByRole('heading', { name: 'Wednesday, Dec 23 · 15 min' })).toBeOnTheScreen();
-    expect(await readPlanLinks()).toEqual([
-      'Mop the floor, overdue, Mon',
-      'Sort the closet, 45 min',
-    ]);
+    expect(await readPlanLinks()).toEqual(['Mop the floor, 15 min', 'Sort the closet, 45 min']);
     expect(screen.getByRole('heading', { name: 'Any day' })).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Wednesday, Dec 30, 45 min' }));
@@ -54,7 +53,9 @@ describe('the plan of a view', () => {
 
     await openTasks(clients, planPath);
 
-    expect(await screen.findByRole('heading', { name: 'Dec 23 to Dec 29' })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('heading', { name: 'Dec 23 2026 to Dec 29 2026' })
+    ).toBeOnTheScreen();
     expect(screen.getByRole('radio', { name: 'Week' })).toBeChecked();
     expect(screen.getByLabelText('Today 23')).toHaveTextContent('Today 2310 minDust the shelves');
     expect(screen.getByLabelText('Thu 24')).toHaveTextContent('Thu 24No tasks');
@@ -63,12 +64,12 @@ describe('the plan of a view', () => {
 
     await user.press(screen.getByRole('button', { name: 'Next 7 days' }));
 
-    expect(screen.getByRole('heading', { name: 'Dec 30 to Jan 5 2027' })).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'Dec 30 2026 to Jan 5 2027' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Fri 1')).toHaveTextContent('Fri 120 minVacuum');
 
     await user.press(screen.getByRole('button', { name: 'Previous 7 days' }));
 
-    expect(screen.getByRole('heading', { name: 'Dec 23 to Dec 29' })).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'Dec 23 2026 to Dec 29 2026' })).toBeOnTheScreen();
   });
 
   it('shows 12 months, and lists each task of the month that you press once', async () => {
@@ -109,7 +110,7 @@ describe('the plan of a view', () => {
     await user.press(await screen.findByRole('button', { name: 'Back to the plan' }));
 
     expect(screen).toHavePathname(planPath);
-    expect(screen.getByRole('heading', { name: 'Jan 25 to Feb 28 2027' })).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'Jan 25 2027 to Feb 28 2027' })).toBeOnTheScreen();
     expect(screen.getByRole('heading', { name: 'Wednesday, Feb 17 · 45 min' })).toBeOnTheScreen();
   });
 

@@ -1,7 +1,6 @@
 import { View } from 'react-native';
 
 import { RowLink } from '../../navigation/components/RowLink.component';
-import { OverduePill } from '../../task/components/OverduePill.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily } from '../../theme/theme.domain';
@@ -26,13 +25,9 @@ export function PlanTaskItem({ row, index }: PlanTaskItemProps) {
         <ThemedText numberOfLines={2} style={styles.title}>
           {row.title}
         </ThemedText>
-        {row.isOverdue ? (
-          <OverduePill text={row.detail} />
-        ) : (
-          <ThemedText variant="muted" numberOfLines={1} style={styles.detail}>
-            {row.detail}
-          </ThemedText>
-        )}
+        <ThemedText variant="muted" numberOfLines={1} style={styles.detail}>
+          {row.detail}
+        </ThemedText>
       </RowLink>
     </View>
   );

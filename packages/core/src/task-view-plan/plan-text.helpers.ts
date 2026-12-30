@@ -8,17 +8,12 @@ import type { PlanRange, PlanSpan } from './task-view-plan.domain';
 
 const secondsPerMinute = 60;
 
-export function toRangeTitle(
-  { firstDay, lastDay }: PlanRange,
-  span: PlanSpan,
-  today: string
-): string {
+export function toRangeTitle({ firstDay, lastDay }: PlanRange, span: PlanSpan): string {
   if (span === 'year') {
     return `${toShortMonthTitle(firstDay)} to ${toShortMonthTitle(lastDay)}`;
   }
 
-  const text = `${toShortDate(firstDay)} to ${toShortDate(lastDay)}`;
-  return toYear(lastDay) === toYear(today) ? text : `${text} ${toYear(lastDay)}`;
+  return `${toDateWithYear(firstDay)} to ${toDateWithYear(lastDay)}`;
 }
 
 export function toDayTitle(day: string): string {
@@ -57,6 +52,7 @@ function toShortMonthTitle(day: string): string {
   return `${shortMonthNames[month - 1] ?? ''} ${year}`;
 }
 
-function toYear(day: string): number {
-  return Temporal.PlainDate.from(day).year;
+function toDateWithYear(day: string): string {
+  const { year } = Temporal.PlainDate.from(day);
+  return `${toShortDate(day)} ${year}`;
 }

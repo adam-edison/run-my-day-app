@@ -51,7 +51,7 @@ describe('the plan of the view "Cleaning" on Wednesday, December 23', () => {
   it('shows 7 days from today, with the overdue task on today and the empty days', () => {
     const input = toPlanInput(cleaningTasks);
 
-    expect(openPlan(input).title).toBe('Dec 23 to Dec 29');
+    expect(openPlan(input).title).toBe('Dec 23 2026 to Dec 29 2026');
     expect(readWeek(input)).toEqual([
       'Today 23 | Dust the shelves, Mop the kitchen floor | 25 min',
       'Thu 24 |  | no time',
@@ -66,7 +66,7 @@ describe('the plan of the view "Cleaning" on Wednesday, December 23', () => {
   it('shows 5 weeks with the total of each day, and today chosen first', () => {
     const month = readCalendar(toPlanInput(cleaningTasks), { span: 'month' });
 
-    expect(month.title).toBe('Dec 21 to Jan 24 2027');
+    expect(month.title).toBe('Dec 21 2026 to Jan 24 2027');
     expect(month.cells).toHaveLength(35);
     expect(month.times).toEqual([
       '23 | 25 m',
@@ -91,10 +91,7 @@ describe('the plan of the view "Cleaning" on Wednesday, December 23', () => {
       '22 | 20 m',
     ]);
     expect(month.chosenTitle).toBe('Wednesday, Dec 23 · 25 min');
-    expect(month.rows).toEqual([
-      'Dust the shelves | 10 min',
-      'Mop the kitchen floor | Tue | overdue',
-    ]);
+    expect(month.rows).toEqual(['Dust the shelves | 10 min', 'Mop the kitchen floor | 15 min']);
   });
 
   it('shows the three tasks that come up on January 16, with their times', () => {

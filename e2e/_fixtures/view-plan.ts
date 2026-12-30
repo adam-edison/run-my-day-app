@@ -24,7 +24,7 @@ export async function checkViewPlan(
   });
   await page.reload();
   await chooseView(page, viewName);
-  const linkOfToday = page.getByRole('link', { name: `${taskOfToday}, overdue, ` });
+  const linkOfToday = page.getByRole('link', { name: `${taskOfToday}, ` });
 
   await checkScreen(page, 'the plan of a view as a week', async () => {
     await page.getByRole('button', { name: 'More', exact: true }).click();

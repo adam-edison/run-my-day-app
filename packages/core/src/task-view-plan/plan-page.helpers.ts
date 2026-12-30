@@ -33,12 +33,12 @@ export function toPlanSource(
 }
 
 export function toTaskViewPlanPage(source: PlanSource, chosenId: string | null): TaskViewPlanPage {
-  const { span, move, moment, range, anyDayTasks } = source;
+  const { span, move, range, anyDayTasks } = source;
   return {
-    title: toRangeTitle(range, span, moment.today),
+    title: toRangeTitle(range, span),
     canMoveBack: move > 0,
     content: toContent(source, chosenId),
-    anyDay: anyDayTasks.map(task => toDayRow(task, moment)),
+    anyDay: anyDayTasks.map(toDayRow),
   };
 }
 
@@ -68,6 +68,6 @@ function toPlanDay(source: PlanSource, day: string): PlanDay {
     dayOfMonth: toDayOfMonth(day),
     timeText: tasks.length === 0 ? null : toRoundedTimeText(seconds),
     isToday,
-    rows: tasks.map(task => toDayRow(task, moment)),
+    rows: tasks.map(toDayRow),
   };
 }

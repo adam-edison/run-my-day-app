@@ -58,13 +58,16 @@ describe('the days of a span', () => {
   it('moves by 7 days, 5 weeks, and 12 months, and not before today', () => {
     const input = toPlanInput([]);
 
-    expect(openPlan(input)).toMatchObject({ title: 'Dec 23 to Dec 29', canMoveBack: false });
+    expect(openPlan(input)).toMatchObject({
+      title: 'Dec 23 2026 to Dec 29 2026',
+      canMoveBack: false,
+    });
     expect(openPlan(input, { move: 1 })).toMatchObject({
-      title: 'Dec 30 to Jan 5 2027',
+      title: 'Dec 30 2026 to Jan 5 2027',
       canMoveBack: true,
     });
-    expect(openPlan(input, { move: 2 }).title).toBe('Jan 6 to Jan 12 2027');
-    expect(openPlan(input, { span: 'month', move: 1 }).title).toBe('Jan 25 to Feb 28 2027');
+    expect(openPlan(input, { move: 2 }).title).toBe('Jan 6 2027 to Jan 12 2027');
+    expect(openPlan(input, { span: 'month', move: 1 }).title).toBe('Jan 25 2027 to Feb 28 2027');
     expect(openPlan(input, { span: 'year', move: 1 }).title).toBe('Dec 2027 to Nov 2028');
   });
 
@@ -93,7 +96,7 @@ describe('the days of a span', () => {
     const input = toPlanInput([], { dayAndTimeHistory: [sunday] });
     const { title, content } = openPlan(input, { span: 'month' });
 
-    expect(title).toBe('Dec 20 to Jan 23 2027');
+    expect(title).toBe('Dec 20 2026 to Jan 23 2027');
     expect(content).toMatchObject({
       weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     });

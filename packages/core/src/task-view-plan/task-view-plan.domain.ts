@@ -81,7 +81,6 @@ export interface PlanRow {
   id: string;
   title: string;
   detail: string;
-  isOverdue: boolean;
 }
 
 export interface PlanDay {

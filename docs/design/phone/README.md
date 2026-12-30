@@ -110,12 +110,12 @@ mockup are samples.
   - Month is a calendar of 5 weeks, and Year has 12 months. Each day or month shows its total time,
     and one with more work is darker. Pressing it shows its tasks below. These times use the short
     units "h" and "m", such as "1 h 40 m".
-  - The dates at the top show the year when the last day is not in this year.
+  - Both dates at the top always show their year.
   - Week has each day on the left, with its total time, and its tasks beside it. Today has the color
     of what runs now.
   - In Year, the tasks of a month are listed once, with the date or the number of times.
-  - An overdue task is on today, and shows its due date in red. Tasks without a due date are at the
-    end, under "Any day". Pressing a task opens it.
+  - An overdue task is on today, and looks like every other task. Tasks without a due date are at
+    the end, under "Any day". Pressing a task opens it.
 
 ## Parts that wait for a rule
 

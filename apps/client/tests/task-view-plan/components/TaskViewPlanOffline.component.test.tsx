@@ -58,12 +58,14 @@ describe('a plan without the server and over the end of a day', () => {
       toDueTask(['Dust the shelves', 10], '2026-12-23', everyWeeks(1, 'wednesday')),
     ]);
     await openTasks({ ...clients, clock }, planPath);
-    expect(await screen.findByRole('heading', { name: 'Dec 23 to Dec 29' })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('heading', { name: 'Dec 23 2026 to Dec 29 2026' })
+    ).toBeOnTheScreen();
 
     clock.moment = '2026-12-24T09:00:00.000Z';
     await act(() => jest.advanceTimersByTimeAsync(30_000));
 
-    expect(screen.getByRole('heading', { name: 'Dec 24 to Dec 30' })).toBeOnTheScreen();
-    expect(screen.getByRole('link', { name: 'Dust the shelves, overdue, Wed' })).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'Dec 24 2026 to Dec 30 2026' })).toBeOnTheScreen();
+    expect(screen.getAllByRole('link', { name: 'Dust the shelves, 10 min' })).toHaveLength(2);
   });
 });
