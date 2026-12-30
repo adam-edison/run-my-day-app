@@ -18,7 +18,7 @@ import {
   toSearchCondition,
   toViewCondition,
 } from './device-task-query.helpers';
-import { toQueryMoment, toShownCondition } from './device-view-tasks.helpers';
+import { readTooLongStep, toQueryMoment, toShownCondition } from './device-view-tasks.helpers';
 
 const PLACE_PAGE_SIZE = 1000;
 const TITLE_PAGE_SIZE = 100;
@@ -62,6 +62,7 @@ export function readTaskListCounts(
     queriedCount: query.view === null ? countTasks(database, isInAllTasks) : savedCount,
     matchCount: countTasks(database, isMatch),
     viewCounts: Object.fromEntries(viewPairs),
+    tooLongStep: readTooLongStep(database, query.view, moment),
   };
 }
 

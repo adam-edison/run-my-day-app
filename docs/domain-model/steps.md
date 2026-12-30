@@ -192,8 +192,8 @@ A new block starts with block start, overbooked, and block end on, and with the 
 When a task returns to the foreground partway through, its resuming announcement plays, then its next step's start announcement, each by its own setting. This happens when a view's next run continues the task, when a task in the background returns, and when an interrupted step resumes.
 
 ```text
-Work block list: 1. Deep work view (limit 3 steps)  2. Email view (limit 1 task)  3. Deep work view
-09:00  Deep work: Write report steps 1-3, then the limit is reached
+Work block list: 1. Deep work view (limit 30 min)  2. Email view (limit 1 task)  3. Deep work view
+09:00  Deep work: Write report steps 1-3, 10 min each, then the limit is reached
 09:30  Email: "Reply to Sam"
 09:35  Deep work again: "Resuming Write report", then "Draft, 30 minutes"
 ```

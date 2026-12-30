@@ -16,7 +16,6 @@ export async function limitViewByKeyboard(page: Page): Promise<void> {
   await expect(tasks).toBeChecked();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
   await expect(limit).toBeFocused();
   await page.keyboard.press('ControlOrMeta+A');
   await page.keyboard.type('2');

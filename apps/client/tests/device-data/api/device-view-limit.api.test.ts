@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { toDeviceTask } from '../../_fixtures/device-data/device-entries';
 import { toHeldView, toRoutineWith } from '../../_fixtures/device-data/device-routine';
 import { everyTaskQuery, openDeviceTaskList } from '../../_fixtures/device-data/device-task-list';
+import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { toConditionFilter, toSavedView } from '../../_fixtures/task-view/saved-view';
 
 const { signal } = new AbortController();
@@ -29,6 +30,19 @@ describe('the limit of a view on the device database', () => {
 
     expect(page.tasks.map(task => task.title)).toEqual(['Clean up', 'Dust']);
     expect(page.matchCount).toBe(2);
+  });
+
+  it('lists no task, and names Dust of 5 minutes, with a limit of 1 minute', async () => {
+    const { taskList } = await openDeviceTaskList({
+      tasks: [toOneStepTask('dust', 'Dust', 'ready'), toOneStepTask('mop', 'Mop', 'ready')],
+    });
+    const limit = { unit: 'minutes' as const, count: 1 };
+    const view = toSavedView(choresId, 'Chores', { limit });
+
+    const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);
+
+    expect(page.tasks).toEqual([]);
+    expect(page.tooLongStep).toMatchObject({ taskTitle: 'Dust', limitSeconds: 60 });
   });
 
   it('searches only the tasks within the limit', async () => {

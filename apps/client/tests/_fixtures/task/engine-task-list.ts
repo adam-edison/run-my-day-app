@@ -11,7 +11,7 @@ import {
   type TaskListRange,
   toShownTasks,
 } from '@run-my-day/core/task-screen';
-import { toUnarchivedTasks } from '@run-my-day/core/task-view';
+import { listTooLongSteps, toUnarchivedTasks } from '@run-my-day/core/task-view';
 import {
   type PickedTasksInput,
   toPickedTasks,
@@ -48,6 +48,10 @@ export function toEngineTaskList(
     sorts,
   }));
   const choices = toTaskViewChoices(views, { ...input, tasks: engineTasks.tasks });
+  const limit = query.view?.limit ?? null;
+  const unlimited = query.view === null ? null : { ...query.view, limit: null };
+  const viewTasks = toPickedTasks({ ...input, view: unlimited, search: '' });
+  const [tooLongStep = null] = viewTasks.slice(0, 1).flatMap(task => listTooLongSteps(task, limit));
   const { dayAndTimeHistory, deviceTimeZone, now } = engineTasks;
   return {
     savedCount: engineTasks.tasks.length,
@@ -55,6 +59,7 @@ export function toEngineTaskList(
     queriedCount: input.tasks.length,
     matchCount: picked.length,
     viewCounts: Object.fromEntries(choices.map(({ id, count }) => [id, count])),
+    tooLongStep,
     tasks: picked.slice(start, end),
     dayAndTimeHistory,
     today: toUserDate(toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone), now),

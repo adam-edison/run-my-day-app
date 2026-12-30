@@ -1,4 +1,9 @@
-import { type TaskPriority, type TaskRejection, toNextDueText } from '@run-my-day/core/task';
+import {
+  formatEstimate,
+  type TaskPriority,
+  type TaskRejection,
+  toNextDueText,
+} from '@run-my-day/core/task';
 import type {
   TaskEditorRejection,
   TaskEditorState,
@@ -6,6 +11,7 @@ import type {
 } from '@run-my-day/core/task-editor';
 import type { TaskMenuNotice } from '@run-my-day/core/task-menu';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
+import type { TooLongStep } from '@run-my-day/core/task-view';
 
 import { SAVE_STATUS_TEXTS } from '../form/autosave.messages';
 import type { TaskListMessageProps } from './task.domain';
@@ -29,6 +35,18 @@ export const TASK_LIST_MESSAGES: Record<TaskListMessageProps['view'], string> = 
   allHidden: 'Every task is Done, Canceled, or Archived.',
   noMatch: 'No tasks match.',
 };
+
+export function toTooLongStepText({
+  taskTitle,
+  stepTitle,
+  estimateSeconds,
+  limitSeconds,
+}: TooLongStep): string {
+  const name = stepTitle === taskTitle ? `"${taskTitle}"` : `"${stepTitle}" in "${taskTitle}"`;
+  const length = formatEstimate(estimateSeconds);
+  const limit = formatEstimate(limitSeconds);
+  return `${name} takes ${length}, but this view has a limit of ${limit}. Split it into shorter steps, or raise the limit.`;
+}
 
 export function toTaskRowLabel({
   title,

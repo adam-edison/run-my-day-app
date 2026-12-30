@@ -1,4 +1,4 @@
-import { toLimitAmount } from '../task-view/task-view-limit.helpers';
+import { toLimitSeconds } from '../task-view/task-view-limit.helpers';
 import type { TaskViewLimit } from '../task-view/task-view.domain';
 import type { RunStep } from './saved-run.domain';
 import type { StartedInView } from './run-place.domain';
@@ -14,23 +14,17 @@ export function toStepsWithinLimit(
     return steps;
   }
 
-  const most = toLimitAmount(limit);
-
-  if (limit.unit === 'steps') {
-    const left = Math.max(0, most - started.length);
-    return steps.slice(0, left);
-  }
-
   if (limit.unit === 'tasks') {
     const entryKeys = [...started, ...steps].map(step => step.entryKey);
-    const kept = [...new Set(entryKeys)].slice(0, most);
+    const kept = [...new Set(entryKeys)].slice(0, limit.count);
     return steps.filter(step => kept.includes(step.entryKey));
   }
 
+  const most = toLimitSeconds(limit);
   let seconds = toPlayedSeconds(playedInView);
-  const firstOver = steps.findIndex((step, index) => {
+  const firstOver = steps.findIndex(step => {
     seconds += toCountedSeconds(step);
-    return seconds > most && (index > 0 || started.length > 0);
+    return seconds > most;
   });
   return firstOver === -1 ? steps : steps.slice(0, firstOver);
 }

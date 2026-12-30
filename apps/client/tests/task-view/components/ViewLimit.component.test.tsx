@@ -54,7 +54,7 @@ describe('the limit of a task view', () => {
     expect(await taskViewApi.listTaskViews()).toMatchObject([{ limit: null }]);
   });
 
-  it('says that no tasks match when Dust alone takes longer than the limit of 1 minute', async () => {
+  it('names Dust and suggests splitting it when Dust takes longer than the limit of 1 minute', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const taskApi = new TaskApiFake([toOneStepTask('dust', 'Dust', 'ready')]);
     const limit = { unit: 'minutes' as const, count: 1 };
@@ -64,7 +64,10 @@ describe('the limit of a task view', () => {
     await chooseView(user, 'Chores');
 
     expect(screen.queryByText('Dust')).toBeNull();
-    expect(screen.getByText('No tasks match.')).toBeOnTheScreen();
+    const message =
+      '"Dust" takes 5 min, but this view has a limit of 1 min. ' +
+      'Split it into shorter steps, or raise the limit.';
+    expect(screen.getByText(message)).toBeOnTheScreen();
   });
 
   it('refuses an empty number with a message, keeps the last good limit, and saves the next number', async () => {

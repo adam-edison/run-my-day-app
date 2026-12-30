@@ -11,6 +11,7 @@ import {
   toSavedRoutine,
   toView,
 } from '../_fixtures/routine/routine-views';
+import { toStepTask } from '../_fixtures/routine-run/background-run';
 import { toNewYorkContext, toViewTask } from '../_fixtures/task-view/view-tasks';
 
 const context = toNewYorkContext('2026-12-16T15:00:00.000Z');
@@ -155,6 +156,19 @@ describe('a routine with a task view', () => {
     const morning = toRoutineWithViews('Morning routine', [makeBed, cleaning], { tasks, context });
 
     expect(toRoutineSummaryText(morning.entries)).toBe('3 tasks, 3 steps, 15 min');
+  });
+
+  it('takes at most the 60 minutes of the limit, although Write report takes 100 minutes', () => {
+    const write = toStepTask('Write report', [
+      ['Outline', 25],
+      ['Draft', 25],
+      ['Revise', 25],
+      ['Send', 25],
+    ]);
+    const deepWork = toView('Deep work view', { limit: { unit: 'minutes', count: 60 } });
+    const work = toRoutineWithViews('Work routine', [deepWork], { tasks: [write], context });
+
+    expect(toRoutineSummaryText(work.entries)).toBe('1 task, 4 steps, 1 h');
   });
 
   it('shows the view in its outline with its tasks one level deeper', () => {

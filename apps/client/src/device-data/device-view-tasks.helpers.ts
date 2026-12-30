@@ -1,7 +1,12 @@
 import { toRoutineMembers, toRoutineTaskIds } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskListRange } from '@run-my-day/core/task-screen';
-import { type TaskViewLimit, toTasksWithinLimit } from '@run-my-day/core/task-view';
+import {
+  listTooLongSteps,
+  type TaskViewLimit,
+  toTasksWithinLimit,
+  type TooLongStep,
+} from '@run-my-day/core/task-view';
 import { and, type SQL } from 'drizzle-orm';
 
 import type { DeviceDatabase } from './device-data.domain';
@@ -74,19 +79,36 @@ export function toShownCondition(
     return isInView;
   }
 
-  const taskIds = readIdsWithinLimit(limit, range => {
-    const rows = readPlacedRows(database, {
-      view,
-      moment: queryMoment,
-      condition: isInView,
-      range,
-    });
-    const ids = rows.map(row => row.id);
-    const tasks = readTasksById(database, ids);
-    return tasks.map(task => toCurrentDeviceTask(task, moment));
-  });
+  const taskIds = readIdsWithinLimit(limit, range =>
+    readViewTasks(database, { view, moment, range })
+  );
   const isWithinLimit = toIdListCondition(taskIds);
   return and(isInView, isWithinLimit);
+}
+
+export function readTooLongStep(
+  database: DeviceDatabase,
+  view: ShownView | null,
+  moment: TaskListMoment
+): TooLongStep | null {
+  const limit = view?.limit ?? null;
+  const range = { start: 0, end: 1 };
+  const firstTasks =
+    view === null || limit === null ? [] : readViewTasks(database, { view, moment, range });
+  const [tooLongStep = null] = firstTasks.flatMap(task => listTooLongSteps(task, limit));
+  return tooLongStep;
+}
+
+function readViewTasks(
+  database: DeviceDatabase,
+  { view, moment, range }: { view: ShownView; moment: TaskListMoment; range: TaskListRange }
+): Task[] {
+  const queryMoment = toQueryMoment(moment, view.id ?? null);
+  const condition = toViewCondition(view.filter, queryMoment);
+  const rows = readPlacedRows(database, { view, moment: queryMoment, condition, range });
+  const ids = rows.map(row => row.id);
+  const tasks = readTasksById(database, ids);
+  return tasks.map(task => toCurrentDeviceTask(task, moment));
 }
 
 function readIdsWithinLimit(

@@ -3,9 +3,9 @@ import { useContext } from 'react';
 import { PageMessage } from '../../layout/components/PageMessage.component';
 import { CaptureContext } from '../../navigation/capture.context';
 import type { TaskListMessageProps } from '../task.domain';
-import { TASK_LIST_MESSAGES } from '../task.messages';
+import { TASK_LIST_MESSAGES, toTooLongStepText } from '../task.messages';
 
-export function TaskListMessage({ view, onRetry }: TaskListMessageProps) {
+export function TaskListMessage({ view, tooLongStep, onRetry }: TaskListMessageProps) {
   const openCapture = useContext(CaptureContext);
 
   if (view === 'loading') {
@@ -21,5 +21,6 @@ export function TaskListMessage({ view, onRetry }: TaskListMessageProps) {
     return <PageMessage kind="empty" message={TASK_LIST_MESSAGES.empty} addAction={addAction} />;
   }
 
-  return <PageMessage kind="empty" message={TASK_LIST_MESSAGES[view]} />;
+  const message = tooLongStep === null ? TASK_LIST_MESSAGES[view] : toTooLongStepText(tooLongStep);
+  return <PageMessage kind="empty" message={message} />;
 }

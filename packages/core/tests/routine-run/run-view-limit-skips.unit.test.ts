@@ -81,17 +81,4 @@ describe('a skip in a view with a limit', () => {
     expect(readCurrentStep(actor)).toBe('Stretch');
     actor.stop();
   });
-
-  it('counts a skipped step toward a limit of 2 steps', async () => {
-    const view = toView('Errands view', {
-      filter: taggedCleaning,
-      limit: { unit: 'steps', count: 2 },
-    });
-    const { actor } = await startViewRun([view], { tasks: [errand] });
-
-    actor.send({ type: 'stepSkipped' });
-
-    expect(readPlan(actor)).toEqual(['Step A', 'Step B']);
-    actor.stop();
-  });
 });

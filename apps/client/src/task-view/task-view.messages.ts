@@ -82,7 +82,6 @@ export const LIMIT_UNIT_CHOICES: readonly {
 }[] = [
   { value: 'none', label: 'No limit' },
   { value: 'tasks', label: 'Tasks' },
-  { value: 'steps', label: 'Steps' },
   { value: 'minutes', label: 'Minutes' },
 ];
 

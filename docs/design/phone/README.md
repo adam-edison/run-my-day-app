@@ -80,6 +80,10 @@ mockup are samples.
   own design (#961).
 - The limit belongs to the view, not to its place in a routine or a block. The menu of a view that you
   made has it below Filter and Sort, and the list shows only the tasks within it (#705).
+  - A limit is a number of tasks or minutes, never a number of steps.
+  - When the next step of the first task is longer than the limit, the empty list says so instead of
+    "No tasks match.": "Buy milk" takes 10 min, but this view has a limit of 5 min. Split it into
+    shorter steps, or raise the limit.
 - Steps move by dragging. They have no up and down buttons.
 - A step dropped anywhere on a group goes into the group. The group has an outline during the drag.
 - A row of the step list only shows its step. Pressing the row opens the step editor, which is a page

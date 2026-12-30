@@ -56,25 +56,25 @@ describe('the limit of a view in a run', () => {
   it('stops Write report after step 3, and continues with steps 4 and 5 in the next place of the view', async () => {
     const write = {
       ...toStepTask('Write report', [
-        ['D1 step 1', 5],
-        ['D1 step 2', 5],
-        ['D1 step 3', 5],
-        ['D1 step 4', 5],
-        ['D1 step 5', 5],
+        ['D1 step 1', 20],
+        ['D1 step 2', 20],
+        ['D1 step 3', 20],
+        ['D1 step 4', 20],
+        ['D1 step 5', 20],
       ]),
       tagIds: [cleaningTagId],
     };
     const shower = toStepTask('Shower', [['Shower', 5]]);
     const view = toView('Deep work view', {
       filter: taggedCleaning,
-      limit: { unit: 'steps', count: 3 },
+      limit: { unit: 'minutes', count: 60 },
     });
 
     const { actor, markStepDone } = await startViewRun([view, shower, view], {
       tasks: [write, shower],
     });
     const plan = readPlan(actor);
-    await vi.advanceTimersByTimeAsync(30 * MINUTE);
+    await vi.advanceTimersByTimeAsync(105 * MINUTE);
 
     expect(plan).toEqual([
       'D1 step 1',
@@ -131,17 +131,43 @@ describe('the limit of a view in a run', () => {
     actor.stop();
   });
 
-  it('starts the first step of a view even when it is longer than the limit', async () => {
+  it('plays 2 steps of Write report in 60 minutes, and the other 2 and Plan week in the next place', async () => {
+    const write = {
+      ...toStepTask('Write report', [
+        ['Outline', 25],
+        ['Draft', 25],
+        ['Revise', 25],
+        ['Send', 25],
+      ]),
+      tagIds: [cleaningTagId],
+    };
+    const planWeek = toErrand('Plan week', 10);
+    const shower = toStepTask('Shower', [['Shower', 5]]);
+    const view = toView('Deep work view', {
+      filter: taggedCleaning,
+      sorts: [{ property: 'title', direction: 'descending' }],
+      limit: { unit: 'minutes', count: 60 },
+    });
+
+    const { actor } = await startViewRun([view, shower, view], { tasks: [write, planWeek] });
+
+    const plan = ['Outline', 'Draft', 'Shower', 'Revise', 'Send', 'Plan week'];
+    expect(readPlan(actor)).toEqual(plan);
+    actor.stop();
+  });
+
+  it('passes over a view whose first step of 10 minutes is longer than its limit of 5 minutes', async () => {
+    const shower = toStepTask('Shower', [['Shower', 5]]);
     const view = toView('Errands view', {
       filter: taggedCleaning,
       limit: { unit: 'minutes', count: 5 },
     });
 
-    const { actor } = await startViewRun([view], {
-      tasks: [toErrand('Buy milk', 10), toErrand('Call bank', 1)],
+    const { actor } = await startViewRun([view, shower], {
+      tasks: [toErrand('Buy milk', 10), toErrand('Call bank', 1), shower],
     });
 
-    expect(readPlan(actor)).toEqual(['Buy milk']);
+    expect(readPlan(actor)).toEqual(['Shower']);
     actor.stop();
   });
 

@@ -16,10 +16,17 @@ export async function checkLimitOfOpenView(page: Page): Promise<void> {
     await expect(page.getByText('Use a number from 1 to 9999.')).toBeVisible();
   });
 
+  await checkScreen(page, 'the message about a step that is longer than the limit', async () => {
+    await page.getByRole('textbox', { name: 'Limit', exact: true }).fill('1');
+    await closeSheet(page);
+    await expect(page.getByText(/but this view has a limit of 1 min/)).toBeVisible();
+  });
+
   await checkScreen(
     page,
     'the view with a filter, a sort, the longest limit, and Reset',
     async () => {
+      await openLimit(page);
       await page.getByRole('textbox', { name: 'Limit', exact: true }).fill('9999');
       await closeSheet(page);
       await expect(page.getByRole('button', { name: '9999 min' })).toBeVisible();

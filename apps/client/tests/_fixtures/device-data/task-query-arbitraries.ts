@@ -169,7 +169,7 @@ const manualOrders = fc.uniqueArray(fc.constantFrom(...taskIds), { maxLength: 8 
 
 const limits: fc.Arbitrary<TaskViewLimit | null> = fc.option(
   fc.record({
-    unit: fc.constantFrom('tasks' as const, 'steps' as const, 'minutes' as const),
+    unit: fc.constantFrom('tasks' as const, 'minutes' as const),
     count: fc.integer({ min: 1, max: 20 }),
   })
 );

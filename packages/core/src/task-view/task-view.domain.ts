@@ -108,7 +108,7 @@ export const manualSorts: TaskViewSort[] = [
   { property: manualSortProperty, direction: 'ascending' },
 ];
 
-export const taskViewLimitUnitSchema = z.enum(['tasks', 'steps', 'minutes']);
+export const taskViewLimitUnitSchema = z.enum(['tasks', 'minutes']);
 
 export const taskViewLimitSchema = z.strictObject({
   unit: taskViewLimitUnitSchema,

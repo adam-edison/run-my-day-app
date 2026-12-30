@@ -35,9 +35,10 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
   useShareViewValues(picker.newTaskValues);
   const { matchCount, conditionCount, sortListProps, viewLimitProps } = picker;
   const view = toTaskListView(state, picker.isNarrowed);
+  const tooLongStep = state.page?.tooLongStep ?? null;
 
   if (view === 'loading' || view === 'loadFailed' || view === 'empty') {
-    return <TaskListMessage view={view} onRetry={refreshTasks} />;
+    return <TaskListMessage view={view} tooLongStep={tooLongStep} onRetry={refreshTasks} />;
   }
 
   return (
@@ -73,7 +74,7 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
           onHoldTask={menu.open}
         />
       ) : (
-        <TaskListMessage view={view} onRetry={refreshTasks} />
+        <TaskListMessage view={view} tooLongStep={tooLongStep} onRetry={refreshTasks} />
       )}
       <TaskMenu {...menu.menuProps} />
       {menu.dueDialogProps !== null && <DueDialog {...menu.dueDialogProps} canEdit />}

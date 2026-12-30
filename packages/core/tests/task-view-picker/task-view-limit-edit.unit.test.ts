@@ -89,7 +89,7 @@ describe('editing the limit of a chosen task view', () => {
       manualOrder: [],
       limit: null,
     };
-    const limit = { unit: 'steps' as const, count: 3 };
+    const limit = { unit: 'tasks' as const, count: 3 };
     const updateTaskView = vi
       .fn<TaskViewApiInterface['updateTaskView']>()
       .mockResolvedValue({ type: 'saved', view: { ...errands, limit } });
@@ -104,10 +104,10 @@ describe('editing the limit of a chosen task view', () => {
     await vi.advanceTimersByTimeAsync(1000);
 
     expect(updateTaskView.mock.calls.map(([request]) => request.limit)).toEqual([
-      { unit: 'steps', count: 3 },
+      { unit: 'tasks', count: 3 },
     ]);
     expect(toShownQuery(after.getSnapshot().context).query.limit).toEqual({
-      unit: 'steps',
+      unit: 'tasks',
       count: 3,
     });
   });

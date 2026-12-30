@@ -8,6 +8,7 @@ import type {
   TaskEditorState,
 } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
+import type { TooLongStep } from '@run-my-day/core/task-view';
 import type { NewTaskValueField, NewTaskValues } from '@run-my-day/core/task-view-picker';
 import type { PropsWithChildren, ReactNode } from 'react';
 
@@ -165,6 +166,7 @@ export interface TaskCaptureInput {
 
 export interface TaskListMessageProps {
   view: Exclude<TaskListView, 'tasks'>;
+  tooLongStep: TooLongStep | null;
   onRetry: () => void;
 }
 
