@@ -85,6 +85,8 @@ mockup are samples.
   - The list starts with "Won't fit". Each such step is a row with its time in red, and pressing the
     row opens the step. One button raises the limit to the longest of them, such as "Raise limit to
     15 min". After three steps, a row says how many more there are. The tasks follow below "Fits".
+  - Each of these rows has a "Split" button. It opens a sheet that already has as many equal steps as
+    the limit needs, each with a name and a length to change. Undo joins them again.
   - A routine marks the row of such a view in red, such as "1 step won't fit" (#705).
 - Starting a routine by hand asks first when a step won't fit, with "Start without it" and "Fix it".
   The question has only the step, its time, and the limit, such as "Run the cleaner": 15 min, limit
