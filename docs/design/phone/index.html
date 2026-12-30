@@ -386,7 +386,7 @@ const tasks = [
   { title: 'Call the insurance company about the cracked windshield', p: 1, due: due('2026-11-14', '08:00'), cat: 'Car', tags: ['Calls'], notes: 'Claim number is in the glove box.', comments: [{ date: 'Dec 20', text: 'They asked for **two** more photos.' }], steps: [step('Find the claim number', 300), step('Call the company', 1500, { wait: true }), step('Send the photos', 600), step('Ask about the rental car', 2400)] },
   { title: 'Morning workout', status: 'Started', p: 2, due: due(TODAY), repeat: rule('week', { days: [1, 3, 5] }), ends: { type: 'count', count: 30, done: 1 }, missed: 'one', last: 'Mon', postponed: 2, cat: 'Health', tags: ['Gym', 'Strength'], notes: 'Go easy on the left knee.\n## Before you start\n- Fill the water bottle\n- Put the blue mat down\n## Weights\nSquats with **40 kg**.\n### Last month\nSquats with 35 kg.', steps: [step('Warm up', 300, { done: true }), { n: 'Set', loops: 3, open: true, c: [step('Squats', 180, { metric: '15', wait: true }), step('Push-ups', 180, { metric: 'ask', wait: true, loops: 2 }), step('Rest', 60)] }, step('Stretch', 420, { music: true })] },
   { title: 'Pay rent', due: due('2027-01-01'), repeat: rule('month'), cat: 'Money', notes: 'Use the savings account.', steps: [step('Pay rent', 300)] },
-  { title: 'Sharpen the kitchen knives', due: due('2026-12-26'), missed: 'skip', repeat: rule('month', { every: 2, on: 'last' }), cat: 'Home', tags: ['Kitchen'], steps: [step('Soak the stone', 600), step('Sharpen each knife', 900)] },
+  { title: 'Sharpen the kitchen knives', due: due('2026-12-26'), missed: 'skip', repeat: rule('month', { every: 2, on: 'last' }), cat: 'Home', tags: ['Kitchen'], steps: [step('Soak the stone', 600), step('Sharpen each knife', 600)] },
   { title: 'Reply to Teo about the trip', p: 3, due: due(TODAY), cat: 'Travel', added: TODAY, steps: [step('Reply to Teo about the trip', 300)] },
   { title: 'Clean the coffee machine', due: due('2026-12-27'), repeat: rule('week', { by: 'done', every: 2 }), cat: 'Home', tags: ['Kitchen'], steps: [step('Run the cleaner', 900), step('Rinse twice', 300)] },
   ...[
@@ -419,7 +419,7 @@ const routines = [
   { name: 'Evening wind-down', last: 'yesterday', tag: 'Health', entries: [T('Tidy the living room'), T('Journal')] },
   { name: 'Bedtime', last: 'yesterday', tag: 'Health', entries: [T('Read')] },
   { name: 'Weekly review', last: 'Dec 20', tag: 'Work', entries: [T('Plan the week')] },
-  { name: 'Cleaning routine', last: 'Dec 19', tag: 'Home', entries: [R('Kitchen routine'), T('Tidy the living room'), V('Kitchen care')] },
+  { name: 'Cleaning routine', last: 'Dec 19', tag: 'Home', entries: [R('Kitchen routine'), V('Kitchen care'), T('Tidy the living room')] },
   { name: 'Kitchen routine', last: 'Dec 19', tag: 'Home #Kitchen', entries: [T('Wipe the counters'), T('Sweep the floor')] },
   { name: 'Travel packing', last: 'Oct 2', tag: 'Travel', entries: [], archived: true },
 ].map((routine, index) => ({ id: index, ...routine }));
@@ -439,7 +439,7 @@ const statusIcon = (status, share = 0, size = 21) => ({ Ready: icon('circle', si
 const dueWords = (task) => (task.due ? `${dateText(task.due.date)}${task.due.time ? ' ' + task.due.time : ''}` : 'No due date');
 const namedDue = (task) => `${namedDate(task.due.date)}${task.due.time ? ' ' + task.due.time : ''}`;
 const dueText = (task) => (isLate(task) ? `<span class="red" style="margin-left:-7px">${dueWords(task)}</span>` : `<span ${task.status === 'Done' && task.due ? 'style="text-decoration:line-through"' : ''}>${dueWords(task)}</span>`);
-const taskRow = (task, index) => `<div class="r row plain task ${state.fresh === 'Tasks|' + task.id ? 'fresh' : ''}" data-row="${index}" ${act('task', task.id)}>${hasHandles() ? `<span class="grip m tall" style="width:28px;margin-left:-4px" data-grip="${index}" title="Drag to move">${icon('grip', 16)}</span>` : ''}<button class="circle" aria-label="${task.status}, complete ${esc(task.title)}" title="Complete" ${act('complete', task.id)}>${statusIcon(task.status, shareDone(task))}</button><span class="g t wrap" style="${isOpen(task) ? '' : 'color:' + SOFT}">${esc(task.title)}</span><span class="m side">${task.due ? dueText(task) : ''}</span></div>`;
+const taskRow = (task, index) => `<div class="r row plain task ${state.fresh === 'Tasks|' + task.id ? 'fresh' : ''}" data-row="${index}" ${act('task', task.id)}>${hasHandles() ? `<span class="grip m tall" style="width:28px;margin-left:-4px" data-grip="${index}" title="Drag to move">${icon('grip', 16)}</span>` : ''}<button class="circle" aria-label="${task.status}, complete ${esc(task.title)}" title="Complete" ${act('complete', task.id)}>${statusIcon(task.status, shareDone(task))}</button><span class="g t wrap" style="${isOpen(task) ? '' : 'color:' + SOFT}">${esc(task.title)}</span><span class="m side">${state.view === 'Passed over' ? PASSED[task.title] : task.due ? dueText(task) : ''}</span></div>`;
 const blocks = [
   { name: 'Morning', next: 'Thu 6:30', plan: '2 h 2 min of 2 h, buffer 10 min', over: 'over by 12 min', entries: [['routine', 'Morning routine', '1 h 32 min'], ['check', 'Due today', '15 min'], ['view', 'Reading or journal', '15 min']] },
   { name: 'Deep work', next: 'today 14:00', plan: '2 h of 2 h 30 min', entries: [['check', 'Work › Focus', '2 h']] },
@@ -521,17 +521,18 @@ const views = [
   { name: 'Due today', query: query([{ field: 'due', op: 'by', value: 'Today' }], [{ field: 'due' }]) },
   { name: 'Urgent and high', query: query([{ field: 'priority', op: 'is any of', value: ['P1 - Urgent', 'P2 - High'] }], [{ field: 'priority' }]) },
   { name: 'Quick ones', query: query([{ field: 'estimate', op: 'at most', value: '5' }]) },
-  { name: 'Kitchen care', limit: '1 task', query: query([{ field: 'tags', op: 'contains', value: 'Kitchen' }]) },
+  { name: 'Kitchen care', limit: '10 min', query: query([{ field: 'tags', op: 'contains', value: 'Kitchen' }]) },
 ];
-const BUILT_IN = ['All tasks', 'Recently Added', 'Archived'];
+const BUILT_IN = ['All tasks', 'Recently Added', 'Passed over', 'Archived'];
+const PASSED = { 'Clean the coffee machine': 'Too long for the limit', 'Water plants': 'Skipped by you', 'Reply to Teo about the trip': 'The block ended' };
 const savedView = () => views.find((view) => view.name === state.view);
 const countFilters = (group) => group.items.reduce((sum, item) => sum + (item.items ? countFilters(item) : 1), 0);
-const inView = (task, view = state.view) => view === 'Archived' ? task.status === 'Archived' : task.status !== 'Archived' && (view === 'Recently Added' ? task.added >= '2026-12-20' : view[0] === '#' ? hasLabel('tags', task, view.slice(1)) : view.startsWith('Category: ') ? task.cat === view.slice(10) : true);
+const inView = (task, view = state.view) => view === 'Archived' ? task.status === 'Archived' : task.status !== 'Archived' && (view === 'Recently Added' ? task.added >= '2026-12-20' : view === 'Passed over' ? isOpen(task) && Boolean(PASSED[task.title]) : view[0] === '#' ? hasLabel('tags', task, view.slice(1)) : view.startsWith('Category: ') ? task.cat === view.slice(10) : true);
 const isShownByStatus = (task) => state.showDone || isOpen(task) || task.justDone || state.view === 'Archived' || JSON.stringify(queries.tasks.filter).includes('"status"');
 const isManual = (key) => queries[key].sorts[0]?.field === 'manual';
 const hasHandles = () => Boolean(savedView()) && isManual('tasks') && !state.query;
 const inOrder = (things, order) => [...things].sort((a, b) => (order.includes(a.id) ? order.indexOf(a.id) : order.length) - (order.includes(b.id) ? order.indexOf(b.id) : order.length));
-const visibleTasks = () => { const found = tasks.filter((task) => inView(task) && isShownByStatus(task) && match(task.title) && passes('tasks', task, queries.tasks.filter)); const shown = isManual('tasks') ? inOrder(found, queries.tasks.order) : sorted('tasks', found, queries.tasks.sorts); return savedView() ? shown.slice(0, limitTasks(state.view)) : shown; };
+const visibleTasks = () => { const found = tasks.filter((task) => inView(task) && isShownByStatus(task) && match(task.title) && passes('tasks', task, queries.tasks.filter)); const shown = isManual('tasks') ? inOrder(found, queries.tasks.order) : sorted('tasks', found, queries.tasks.sorts); return savedView() ? withinLimit(state.view, shown) : shown; };
 const makeManual = (order) => touch('tasks', () => { queries.tasks.sorts = [{ field: 'manual' }]; queries.tasks.order = order; });
 const chooseManual = () => {
   const shown = visibleTasks().map((task) => task.id), last = queries.tasks.order && inOrder(visibleTasks(), queries.tasks.order).map((task) => task.id);
@@ -540,10 +541,16 @@ const chooseManual = () => {
 };
 const moveTask = (from, to) => { const order = visibleTasks().map((task) => task.id), [moved] = order.splice(from, 1); order.splice(to, 0, moved); touch('tasks', () => { queries.tasks.order = order; }); };
 const sortName = (key, name) => (name === 'manual' ? 'Manual' : FIELDS[key][name][0]);
-const viewCount = (name) => { const view = views.find((one) => one.name === name); return tasks.filter((task) => (name === 'Archived' || isOpen(task)) && inView(task, name) && (!view || passes('tasks', task, view.query.filter))).length; };
-const limitTasks = (name) => { const [count, unit] = (views.find((one) => one.name === name).limit ?? '').split(' '); return unit?.startsWith('task') ? Number(count) : undefined; };
+const viewCount = (name) => { const view = views.find((one) => one.name === name); return view?.limit ? withinLimit(name, viewTasks(name)).length : tasks.filter((task) => (name === 'Archived' || isOpen(task)) && inView(task, name) && (!view || passes('tasks', task, view.query.filter))).length; };
+const limitOf = (name) => { const [count, unit] = (views.find((one) => one.name === name).limit ?? '').split(' '); return { tasks: unit?.startsWith('task') ? Number(count) : undefined, seconds: unit === 'min' ? Number(count) * 60 : Infinity }; };
+const openSteps = (task) => allSteps(task).filter((item) => !item.done);
+const withinLimit = (name, found) => { const { tasks: most, seconds } = limitOf(name), shown = []; let left = seconds; for (const task of found.slice(0, most)) { const next = openSteps(task)[0]?.t ?? 0; if (next > seconds) continue; if (next > left) break; shown.push(task); left -= openSteps(task).reduce((sum, item) => sum + item.t, 0); } return shown; };
+const tooLong = (name) => { const { seconds } = limitOf(name); return viewTasks(name).flatMap((task) => openSteps(task).filter((item) => item.t > seconds).map((item) => ({ task, item, view: name, seconds }))); };
+const tooLongText = ({ task, item, seconds }, view = 'this view') => `${item.n === task.title ? '' : `"${esc(item.n)}" in `}"${esc(task.title)}" takes ${hours(item.t)}, but ${view} has a limit of ${hours(seconds)}.`;
+const tooLongLine = () => { const found = savedView() ? tooLong(state.view) : []; return found.length === 0 ? '' : found.length === 1 ? noteLine(`${tooLongText(found[0])} Split it into shorter steps, or raise the limit.`, act('task', found[0].task.id), 'Open') : noteLine(`${found.length} steps are longer than the limit of ${hours(found[0].seconds)}. Split them, or raise the limit.`, act('sheet', 'tooLong'), 'Show'); };
+const tooLongIn = (routine) => routine.entries.flatMap((entry) => (entry.view ? tooLong(entry.view) : entry.routine ? tooLongIn(routineNamed(entry.routine)) : []));
 const viewTasks = (name) => { const { filter, sorts } = views.find((one) => one.name === name).query; return sorted('tasks', tasks.filter((task) => isOpen(task) && passes('tasks', task, filter)), sorts); };
-const viewTime = (name) => viewTasks(name).slice(0, limitTasks(name)).reduce((sum, task) => sum + taskTime(task), 0);
+const viewTime = (name) => Math.min(limitOf(name).seconds, withinLimit(name, viewTasks(name)).reduce((sum, task) => sum + taskTime(task), 0));
 const visibleTracks = () => { const found = tracks.filter((track) => match(track[0] + ' ' + track[1] + ' ' + track[5]) && passes('tracks', track, queries.tracks.filter)); return queries.tracks.sorts.length ? sorted('tracks', found, queries.tracks.sorts) : found; };
 const queryLine = (key) => {
   const { filter, sorts } = queries[key], count = countFilters(filter), view = key === 'tasks' && savedView();
@@ -572,7 +579,7 @@ const filterSheet = (key) => ['Filter', `<div style="padding:0 15px 6px">${queri
 const sortSheet = (key) => ['Sort', `<div style="padding:0 15px 6px"><div class="m">${queries[key].sorts.length ? 'Sort by' : key === 'tasks' ? 'Sorted by date created.' : 'Sorted by title.'}</div>${queries[key].sorts.map((sort, index) => `<div class="r" style="gap:5px;height:40px">${box(sortName(key, sort.field), 'sField', key + '|' + index)}${sort.field === 'manual' ? '' : box(sort.down ? 'Descending' : 'Ascending', 'sWay', key + '|' + index)}<span class="g"></span><button class="b" style="margin-right:-12px" aria-label="Remove sort" title="Remove sort" ${act('sRemove', key + '|' + index)}>${icon('close', 16)}</button></div>`).join('')}${isManual(key) ? '' : `<button class="word deep" style="height:38px;padding-left:0" ${act('sAdd', key)}>${icon('plus', 15)}Add sort</button>`}</div>`];
 const sortFields = (key) => Object.keys(FIELDS[key]).filter((name) => !['task', 'missing'].includes(name));
 const LIST_PAGES = {
-  Tasks: () => { const found = visibleTasks(); return tabBar() + viewLine(state.view, found.length, ['drawer', 'tasks'], pageTools() + button('search', 'Search tasks', 'search') + button('more', 'More', 'menu', 'tasks')) + queryLine('tasks') + list(found.map(taskRow).join('') || empty('No tasks match.')); },
+  Tasks: () => { const found = visibleTasks(); return tabBar() + viewLine(state.view, found.length, ['drawer', 'tasks'], pageTools() + button('search', 'Search tasks', 'search') + button('more', 'More', 'menu', 'tasks')) + queryLine('tasks') + tooLongLine() + list(found.map(taskRow).join('') || (tooLongLine() ? '' : empty(state.view === 'Passed over' ? 'Nothing was passed over.' : 'No tasks match.'))); },
   Library: () => {
     if (!state.folders.length) return tabBar() + list(`<div style="padding:20px 15px"><b style="font-size:17px;font-weight:600">No tracks yet</b><p class="m" style="font-size:14px;line-height:19px;margin:5px 0 14px">Add a music folder in Settings and scan it to see your tracks here.</p><button class="ghost fill" style="width:100%" ${act('settings')}>Open Music Library settings</button></div>`);
     const found = visibleTracks(), narrowed = state.query || countFilters(queries.tracks.filter), total = narrowed ? found.length : 2418, last = Math.min(total, state.page * state.perPage), pages = Math.ceil(total / state.perPage);
@@ -860,7 +867,8 @@ const DUE_BINDS = {
 };
 const itemNode = (item) => (item.c ? { k: 'group', n: item.n, loops: item.loops, t: itemTime(item), c: item.c.map(itemNode) } : { k: 'timer', n: item.n, s: item.t, loops: item.loops, wait: item.wait, metrics: item.metrics, done: item.done });
 const taskNode = (task) => ({ k: 'check', n: task.title, m: plural(allSteps(task).length, 'step'), t: taskTime(task), c: task.steps.map(itemNode) });
-const routineNode = (routine) => ({ k: 'routine', n: routine.name, m: plural(routineTotals(routine).steps, 'step'), t: routineTotals(routine).time, c: routine.entries.flatMap((entry) => (entry.task ? taskNode(tasks.find((task) => task.id === entry.task)) : entry.view ? viewTasks(entry.view).map(taskNode) : routineNode(routineNamed(entry.routine)))) });
+const viewNodes = (name) => { let left = limitOf(name).seconds; const nodes = withinLimit(name, viewTasks(name)).map((task) => { const node = taskNode(task), all = node.c; node.c = []; for (const child of all) { const time = child.t ?? child.s; if (time > left) { left = 0; break; } left -= time; node.c.push(child); } return node; }).filter((node) => node.c.length); if (nodes.length) nodes.at(-1).passes = tooLong(name); return nodes; };
+const routineNode = (routine) => ({ k: 'routine', n: routine.name, m: plural(routineTotals(routine).steps, 'step'), t: routineTotals(routine).time, c: routine.entries.flatMap((entry) => (entry.task ? taskNode(tasks.find((task) => task.id === entry.task)) : entry.view ? viewNodes(entry.view) : routineNode(routineNamed(entry.routine)))) });
 function makeRun(name, tree) {
   const plays = [];
   const walk = (items, path, rounds) => items.forEach((item) => {
@@ -884,7 +892,7 @@ const dashes = (at, of) => of > 12 ? `<div class="meter g" style="height:5px"><i
 const RUN_PAGES = {
   Run: () => {
     const run = state.run;
-    if (state.ended || !run) { const ended = state.ended; return subHeader('Plan › Routines', ended ? ended.name : 'Nothing is running') + list(`<div style="padding:26px 15px;text-align:center">${ended ? icon(ended.how === 'complete' ? 'doneCircle' : 'cancelCircle', 40, DEEP) : ''}<div style="font-size:21px;line-height:27px;font-weight:600;margin:8px 0 16px;white-space:normal">${ended ? `${esc(ended.name)} ${ended.how}` : 'Start a routine from the Routines page.'}</div><button class="ghost fill" style="width:100%" ${act('leaveRun')}>Back to routines</button></div>`); }
+    if (state.ended || !run) { const ended = state.ended; return subHeader('Plan › Routines', ended ? ended.name : 'Nothing is running') + list(`<div style="padding:26px 15px;text-align:center">${ended ? icon(ended.how === 'complete' ? 'doneCircle' : 'cancelCircle', 40, DEEP) : ''}<div style="font-size:21px;line-height:27px;font-weight:600;margin:8px 0 16px;white-space:normal">${ended ? (ended.how === 'complete' ? 'Run completed' : `${esc(ended.name)} ${ended.how}`) : 'Start a routine from the Routines page.'}</div><button class="ghost fill" style="width:100%" ${act('leaveRun')}>Back to routines</button></div>${ended?.missed?.length ? `<h3>Did not play</h3>${ended.missed.map(([name, why]) => plain('', '', '', esc(name), why)).join('')}` : ''}`); }
     const now = run.plays[run.i], rows = [], { item, rounds, loop } = now;
     const roundOf = (node) => rounds.find((round) => round.node === node);
     const isThisRound = (play) => play.rounds.every((round) => { const mine = roundOf(round.node); return !mine || mine.n === round.n; });
@@ -906,16 +914,21 @@ const RUN_PAGES = {
   },
 };
 function endRun(how) {
-  const { name } = state.run;
+  const { name, missed = [] } = state.run;
   state.run = state.paused.pop() ?? null;
   if (state.run) return toast(`${name} ${how}. ${state.run.name} is waiting.`);
-  state.ended = { name, how };
+  state.ended = { name, how, missed };
+  state.toast = null;
   if (here() !== 'Run') state.stack.push({ page: 'Run' });
 }
 function nextPlay(result) {
-  const run = state.run;
+  const run = state.run, { path, item } = run.plays[run.i], passes = path.find((node) => node.passes && node.c.at(-1) === item)?.passes ?? [];
   run.plays[run.i].result = result;
   run.paused = false;
+  run.missed ??= [];
+  if (result === 'skipped') run.missed.push([item.n, 'Skipped by you']);
+  passes.forEach((one) => run.missed.push([one.item.n, 'Too long for the limit']));
+  if (passes.length) toast(passes.length === 1 ? `Passed over "${esc(passes[0].item.n)}": ${hours(passes[0].item.t)}, limit ${hours(passes[0].seconds)}` : `Passed over ${passes.length} steps longer than the limit`), state.toast.above = true;
   if (run.i + 1 >= run.plays.length) return endRun('complete');
   run.i += 1;
   run.left = run.plays[run.i].item.s;
@@ -944,7 +957,7 @@ const RUN_ACTIONS = {
   runFold: (name) => { const { opened } = state.run; state.run.opened = opened.includes(name) ? opened.filter((one) => one !== name) : [...opened, name]; },
   resumeNamed: (name) => RUN_ACTIONS.resume(state.paused.findIndex((run) => run.name === name)),
   resume: (index) => { if (state.elsewhere) takeRun(); const [picked] = state.paused.splice(index, 1); holdRun(); state.run = picked; picked.paused = false; },
-  start: (id) => { const routine = routines[id]; if (state.paused.some((run) => run.name === routine.name)) return RUN_ACTIONS.resumeNamed(routine.name); startRun(routine.name, routineNode(routine).c); },
+  start: (id) => { const routine = routines[id]; if (state.paused.some((run) => run.name === routine.name)) return RUN_ACTIONS.resumeNamed(routine.name); const found = tooLongIn(routine), go = () => startRun(routine.name, routineNode(routine).c); if (!found.length) return go(); ask(`${plural(found.length, 'step')} won't fit`, found.length === 1 ? tooLongText(found[0], `the view "${esc(found[0].view)}"`) : found.map(({ item }) => `"${esc(item.n)}", ${hours(item.t)}`).join('<br>'), [[`Start without ${found.length === 1 ? 'it' : 'them'}`, 'fill', go], ['Fix it', '', () => ACTIONS.openView(found[0].view)]]); },
   startTask: () => { const task = currentTask(); startRun(task.title, [taskNode(task)]); },
   awake: () => { state.awake = !state.awake; },
   runHere: (index) => { takeRun(); if (Number(index) > 0) RUN_ACTIONS.resume(state.paused.length - Number(index)); else state.run.paused = false; state.stack.push({ page: 'Run' }); },
@@ -1209,7 +1222,7 @@ function render() {
   const active = $('#phone').contains(document.activeElement) ? document.activeElement : null, focused = active?.id, caret = active?.matches('input, textarea') ? active.selectionStart : null;
   $('#phone').classList.toggle('dark', state.dark);
   $('#phone').classList.toggle('calm', state.calm);
-  $('#phone').innerHTML = state.old ? tooOld() : state.otherTab ? otherTab() : `${updateBar()}${pageHtml()}${jumpButtons()}${musicBar()}${runBar()}${nav()}${overlay()}${dialogLayer()}${pickLayer()}${state.toast ? `<div class="toast r" role="status" ${onRun() ? 'style="bottom:1px"' : ''}><span class="g">${state.toast.text}</span>${state.toast.undo ? `<button ${act('undoDone')}>Undo</button>` : ''}<button aria-label="Close" title="Close" ${act('closeToast')}>${icon('close', 16)}</button></div>` : ''}`;
+  $('#phone').innerHTML = state.old ? tooOld() : state.otherTab ? otherTab() : `${updateBar()}${pageHtml()}${jumpButtons()}${musicBar()}${runBar()}${nav()}${overlay()}${dialogLayer()}${pickLayer()}${state.toast ? `<div class="toast r" role="status" ${onRun() ? `style="bottom:${state.toast.above ? 58 : 1}px"` : ''}><span class="g">${state.toast.text}</span>${state.toast.undo ? `<button ${act('undoDone')}>Undo</button>` : ''}<button aria-label="Close" title="Close" ${act('closeToast')}>${icon('close', 16)}</button></div>` : ''}`;
   lastKey = key();
   state.quietScroll = true;
   if ($('#list')) $('#list').scrollTop = scrolls[lastKey] ?? 0;
@@ -1339,7 +1352,7 @@ PAGES.Routine = () => {
   const lead = (index) => state.selecting ? `<span class="tickbox ${state.selecting.includes(index) ? 'on' : ''}" style="margin:0 2px 0 9px">${state.selecting.includes(index) ? icon('tick', 14, ON, 3) : ''}</span>` : `<span class="grip m tall" ${off ? '' : `data-grip="${index}"`} title="Drag to move">${icon('grip', 15)}</span>`;
   const rows = routine.entries.map((entry, index) => {
     const task = entry.task && tasks.find((one) => one.id === entry.task), inner = entry.routine && routineNamed(entry.routine), press = state.selecting ? act('pick', index) : task ? act('task', task.id) : entry.view ? act('openView', entry.view) : act('routineNamed', entry.routine);
-    return `<div class="r row plain" style="padding-left:2px;gap:6px" data-row="${index}" ${press}>${lead(index)}${icon(task ? 'check' : entry.view ? 'view' : 'routine', 17, SOFT)}<span class="g t wrap" style="padding-left:3px">${esc(task ? task.title : entry.view ?? inner.name)}</span><span class="m side">${hours(task ? taskTime(task) : entry.view ? viewTime(entry.view) : routineTotals(inner).time)}</span></div>`;
+    return `<div class="r row plain" style="padding-left:2px;gap:6px" data-row="${index}" ${press}>${lead(index)}${icon(task ? 'check' : entry.view ? 'view' : 'routine', 17, SOFT)}<span class="g t wrap" style="padding-left:3px">${esc(task ? task.title : entry.view ?? inner.name)}</span>${entry.view && tooLong(entry.view).length ? `<span class="red" style="font-size:13px;margin-left:8px">${plural(tooLong(entry.view).length, 'step')} won't fit</span>` : ''}<span class="m side">${hours(task ? taskTime(task) : entry.view ? viewTime(entry.view) : routineTotals(inner).time)}</span></div>`;
   }).join('');
   return editorHeader(routine, off, 'routine') + list(`<div class="titlerow r">${area('title', routine.name, 'Name', 'routineName', `class="title g" ${off ? 'disabled' : ''}`)}${off ? `<button class="startbtn" ${act('archiveRoutine')}>Restore</button>` : `<button class="startbtn" ${running ? act('openRun') : act('start', routine.id)}>${icon(running ? 'up' : 'play', 15, ON)}${running ? 'Open' : 'Start'}</button>`}</div>`
     + labelRows(routine, off) + detail('music', 'Music', musicOf(routine).map(esc).join(', ') || '<span class="m">None</span>', 'right', ['routineMusic'], off) + detail('tick', 'Last run', `<span class="m">${routine.last ?? 'Not run yet'}</span>`, null) + sectionLine('In this routine', routine.entries.length ? hours(routineTotals(routine).time) : '') + (rows || empty('Nothing in this routine yet.')) + (off || state.selecting ? '' : `<button class="r addrow" ${act('openPicker')}>${icon('plus', 17, DEEP)}Add a task, routine, or view</button>`));
@@ -1452,6 +1465,7 @@ function metricNow([name, kind, dimension, , unit]) {
 }
 const strong = ([value, unit]) => `<b class="num" style="font-weight:600;font-size:15px;color:${INK}">${value}</b> ${unit}`;
 const formDialog = (title, values, draw, extra = {}) => { state.dialog = { type: 'form', title, values, draw, ...extra }; };
+SHEETS.tooLong = () => ['Longer than the limit', tooLong(state.view).map(({ task, item }) => plain('', '', act('task', task.id), item.n === task.title ? esc(item.n) : `${esc(item.n)}<span class="m" style="display:block;font-size:13.5px">${esc(task.title)}</span>`, hours(item.t))).join('')];
 SHEETS.viewLimit = () => {
   const { limit } = savedView(), unit = { task: 'Tasks', min: 'Minutes' }[limit?.split(' ')[1].replace(/s$/, '')] ?? 'No limit';
   return ['Limit', `<div style="padding:0 15px 16px"><div class="m" style="padding-bottom:10px">How much of this view shows here, and plays in a routine or a block.</div>${segment(['No limit', 'Tasks', 'Minutes'], unit, 'viewLimit')}${limit ? `<div class="r" style="gap:8px;margin-top:10px">${field('limit', limit.split(' ')[0], 'Limit', 'viewLimit', 'class="input" style="width:90px;text-align:center" inputmode="numeric"')}<span class="m" style="font-size:15px">${limit.split(' ')[1]}</span></div>` : ''}</div>`];
