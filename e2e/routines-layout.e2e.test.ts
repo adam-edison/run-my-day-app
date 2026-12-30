@@ -5,7 +5,8 @@ import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 import { keptRunControls } from './_fixtures/kept-run';
 import { bottomEdge } from './_fixtures/layout';
-import { checkViewsInRoutine } from './_fixtures/routine-view-layout';
+import { waitForRequestsLeft } from './_fixtures/request-limit';
+import { checkTooLongStepInRoutine, checkViewsInRoutine } from './_fixtures/routine-view-layout';
 import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
 import {
   expectColorOnlyUnderMovingPointer,
@@ -22,7 +23,7 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
   page,
   testPostgres,
 }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(160_000);
   const longEnd = 'on gym days with a long meeting and the early train to the city '.repeat(4);
   const longTitle = `Get dressed ${longEnd}`.slice(0, 200).trim();
   const kitchen = `Kitchen routine ${longEnd}`.slice(0, 200).trim();
@@ -160,6 +161,8 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
 
   await page.getByRole('button', { name: 'Leave without them' }).click();
   await checkViewsInRoutine(page, `Home ${longEnd}`.slice(0, 200).trim());
+  await waitForRequestsLeft(page, 110);
+  await checkTooLongStepInRoutine(page, `Long ${longEnd}`.slice(0, 200).trim());
 
   await checkScreen(page, 'the bar of a run in overtime on the Tasks page', async () => {
     await startRoutine(page, morning);

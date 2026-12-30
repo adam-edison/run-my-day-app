@@ -81,6 +81,18 @@ Errands view: Buy milk, Post letter
 
 A limit of the view also counts in a routine, as tasks.md describes. When the limit is reached, the run goes on to the next entry.
 
+A step that is longer than the limit of its view does not play. The routine says so at the view, such as "1 step won't fit". When the run goes on to the entry after the view, a message names the step, its time, and the limit. It stays until you close it or the next step starts. The last page of the run lists each of these steps under "Did not play". A step that played at another place of the run is not in that list.
+
+```text
+Morning routine: Kitchen care view (limit 10 min), Shower
+Kitchen care view: Run the cleaner 15 min, Water herbs 5 min
+
+the row of the view   -> "1 step won't fit", 5 min
+07:00  Water herbs starts
+07:05  Shower starts    -> message: Skipped "Run the cleaner": 15 min, limit 10 min
+07:15  the run is over  -> Did not play: Run the cleaner, too long for the limit
+```
+
 When you delete a view, it leaves every routine that has it. The app names those routines before you delete the view.
 
 ```text

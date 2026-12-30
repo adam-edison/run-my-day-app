@@ -6,6 +6,7 @@ import type {
 } from './routine-run.domain';
 import { toCurrentCountsFrom } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
+import { listTooLongRunSteps } from './run-too-long.helpers';
 
 export function toRunState(snapshot: RoutineRunSnapshot): Omit<RoutineRunState, 'background'> {
   const { runId, source, name, timeZone, steps, currentIndex, notes } = snapshot.context;
@@ -20,6 +21,7 @@ export function toRunState(snapshot: RoutineRunSnapshot): Omit<RoutineRunState, 
     steps,
     currentIndex,
     skippedIndexes,
+    tooLongSteps: listTooLongRunSteps(snapshot.context),
     currentCountsFrom: toCurrentCountsFrom(snapshot.context),
     currentEndsAt,
     pausedAt,

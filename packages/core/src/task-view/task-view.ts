@@ -8,6 +8,9 @@ export {
 } from './manual-order.helpers';
 export {
   listTooLongSteps,
+  toFittingLimit,
+  toLimitedTasks,
+  toLimitSeconds,
   toLimitText,
   toLimitUnitText,
   toTasksWithinLimit,

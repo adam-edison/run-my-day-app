@@ -32,17 +32,38 @@ describe('the limit of a view on the device database', () => {
     expect(page.matchCount).toBe(2);
   });
 
-  it('lists no task, and names Dust of 5 minutes, with a limit of 1 minute', async () => {
+  it('leaves out only Mop of 20 minutes with a limit of 10 minutes, and names it as too long', async () => {
+    const mop = toOneStepTask('mop', 'Mop', 'ready');
+    const longMop = { ...mop, steps: mop.steps.map(step => ({ ...step, estimateSeconds: 1200 })) };
     const { taskList } = await openDeviceTaskList({
-      tasks: [toOneStepTask('dust', 'Dust', 'ready'), toOneStepTask('mop', 'Mop', 'ready')],
+      tasks: [longMop, toOneStepTask('water', 'Water herbs', 'ready')],
     });
+    const limit = { unit: 'minutes' as const, count: 10 };
+    const query = { ...everyTaskQuery, view: toSavedView(choresId, 'Chores', { limit }) };
+
+    const page = await taskList.readTaskList(query, firstPage, signal);
+    const found = await taskList.readTaskList({ ...query, search: 'water' }, firstPage, signal);
+
+    expect(page.tasks.map(task => task.title)).toEqual(['Water herbs']);
+    expect(page.matchCount).toBe(1);
+    expect(page.tooLongSteps).toMatchObject([{ taskId: 'mop', estimateSeconds: 1200 }]);
+    expect(found.tooLongSteps).toEqual([]);
+  });
+
+  it('shows Water herbs after 100 tasks that are longer than the limit of 1 minute', async () => {
+    const long = Array.from({ length: 100 }, (_, index) =>
+      toOneStepTask(`long-${index}`, `Long ${index}`, 'ready')
+    );
+    const water = toOneStepTask('water', 'Water herbs', 'ready');
+    const short = { ...water, steps: water.steps.map(step => ({ ...step, estimateSeconds: 60 })) };
+    const { taskList } = await openDeviceTaskList({ tasks: [...long, short] });
     const limit = { unit: 'minutes' as const, count: 1 };
     const view = toSavedView(choresId, 'Chores', { limit });
 
     const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);
 
-    expect(page.tasks).toEqual([]);
-    expect(page.tooLongStep).toMatchObject({ taskTitle: 'Dust', limitSeconds: 60 });
+    expect(page.tasks.map(task => task.title)).toEqual(['Water herbs']);
+    expect(page.tooLongSteps).toHaveLength(100);
   });
 
   it('searches only the tasks within the limit', async () => {

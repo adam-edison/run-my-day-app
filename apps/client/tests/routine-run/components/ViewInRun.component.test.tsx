@@ -1,4 +1,4 @@
-import { act, screen, userEvent } from '@testing-library/react-native';
+import { act, screen, userEvent, within } from '@testing-library/react-native';
 
 import { DeviceServerFake } from '../../_fakes/device-data/device-server.fake';
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
@@ -78,5 +78,33 @@ describe('a run of a routine with a task view', () => {
 
     expect(getCurrentStep().getByRole('heading', { name: 'Mop' })).toBeOnTheScreen();
     expect(screen.queryByText('Morning routine complete')).toBeNull();
+  });
+
+  it('says that it skipped Mop, which is longer than the limit, and lists it on the last page', async () => {
+    const user = userEvent.setup();
+    const chores = toSavedView(choresId, 'Chores', {
+      filter: toConditionFilter({ property: 'priority', operator: 'isAnyOf', value: ['high'] }),
+      limit: { unit: 'minutes', count: 10 },
+    });
+    const mop = { ...toRunnableTask(1, 'Mop'), priority: 'high' as const };
+    const longMop = { ...mop, steps: mop.steps.map(step => ({ ...step, estimateSeconds: 900 })) };
+    const read = toRunnableTask(2, 'Read');
+    const contents = [{ ...chores, tasks: [] }, read];
+    const server = new DeviceServerFake({
+      tasks: [longMop, read],
+      taskViews: [chores],
+      routines: [toRoutine(morningId, 'Morning routine', contents)],
+    });
+    await openSignedInRun(await openDeviceDatabase(), server);
+
+    expect(getCurrentStep().getByRole('heading', { name: 'Read' })).toBeOnTheScreen();
+    expect(screen.getByText('Skipped "Mop": 15 min, limit 10 min')).toBeOnTheScreen();
+    await finishSteps(user, 1);
+    await passSeconds(1);
+
+    expect(screen.getByText('Morning routine complete')).toBeOnTheScreen();
+    const unplayed = within(screen.getByLabelText('Did not play'));
+    expect(unplayed.getByText('Mop')).toBeOnTheScreen();
+    expect(unplayed.getByText('Too long for the limit')).toBeOnTheScreen();
   });
 });

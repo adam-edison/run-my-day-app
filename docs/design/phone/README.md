@@ -81,21 +81,23 @@ mockup are samples.
 - The limit belongs to the view, not to its place in a routine or a block. The menu of a view that you
   made has it below Filter and Sort, and the list shows only the tasks within it (#705).
   - A limit is a number of tasks or minutes, never a number of steps.
-  - A step that is longer than the limit never plays, and the other tasks still show below it.
+  - A step that is longer than the limit never plays. The other steps of its task still count, and the
+    other tasks still show below it.
   - The list starts with "Won't fit". Each such step is a row with its time in red, and pressing the
     row opens the step. One button raises the limit to the longest of them, such as "Raise limit to
     15 min". After three steps, a row says how many more there are. The tasks follow below "Fits".
   - Each of these rows has a "Split" button. It opens a sheet that already has as many equal steps as
-    the limit needs, each with a name and a length to change. Undo joins them again.
+    the limit needs, each with a name and a length to change. Undo joins them again. The page of every
+    step has "Split" too. Until #970, the row has an arrow in its place.
   - A routine marks the row of such a view in red, such as "1 step won't fit" (#705).
-- Starting a routine by hand asks first when a step won't fit, with "Start without it" and "Fix it".
-  The question has only the step, its time, and the limit, such as "Run the cleaner": 15 min, limit
-  10 min. "Fix it" opens the view. A run that the calendar starts never asks.
+- Starting a routine by hand asks first when a step won't fit, with "Start without it" and "Fix it"
+  (#971). The question has only the step, its time, and the limit, such as "Run the cleaner": 15 min,
+  limit 10 min. "Fix it" opens the view. A run that the calendar starts never asks.
 - A run that skips such a step says so in a message with the same words. The message is above the row
   of the next step.
 - The last page of a run says "Run completed". Below the button, it lists each step that did not play,
   with the reason (#705 for a step that is too long, #940 for a skipped step).
-- "Skipped" is a built-in view. Each row shows the reason in the place of the date: "Skipped by
+- "Skipped" is a built-in view (#972). Each row shows the reason in the place of the date: "Skipped by
   you", "Too long for the limit", or "The block ended". You never put a task in it or take one out.
 - Steps move by dragging. They have no up and down buttons.
 - A step dropped anywhere on a group goes into the group. The group has an outline during the drag.

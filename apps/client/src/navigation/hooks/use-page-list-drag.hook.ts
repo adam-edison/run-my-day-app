@@ -27,6 +27,7 @@ import { toEdgeScrollOffset, toItemsDuringDrag } from '../page-list-drag.helpers
 
 export function usePageListDrag<Item>({
   data,
+  headerHeight = 0,
   itemHeight,
   drag,
   keyExtractor,
@@ -47,7 +48,7 @@ export function usePageListDrag<Item>({
   const [dragged, setDragged] = useState<DraggedPageListItem<Item> | null>(null);
   const [dropCount, setDropCount] = useState(0);
   const shownItems = toItemsDuringDrag(dragged?.items ?? null, data, keyExtractor);
-  const rows = { itemHeight, itemCount: shownItems.length };
+  const rows = { headerHeight, itemHeight, itemCount: shownItems.length };
 
   if (dragged !== null && dragged.items !== shownItems) {
     setDragged({ ...dragged, items: shownItems });
@@ -64,7 +65,7 @@ export function usePageListDrag<Item>({
       scrollOffset: scrollOffset.get(),
       pointerY: pointerY.get(),
       viewportHeight: viewportHeight.get(),
-      contentHeight: rows.itemCount * itemHeight,
+      contentHeight: headerHeight + rows.itemCount * itemHeight,
       elapsedMilliseconds: timeSincePreviousFrame ?? 0,
     });
 

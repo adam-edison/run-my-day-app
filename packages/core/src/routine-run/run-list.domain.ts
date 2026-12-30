@@ -1,5 +1,6 @@
 import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
+import type { TooLongStep } from '../task-view/task-view-limit.domain';
 import type { BackgroundTask } from './background-task.domain';
 import type {
   RoutineRunInput,
@@ -48,6 +49,7 @@ export type RunMessage =
       outcome: RunEnding;
       waitingName: string;
     }
+  | { type: 'stepsTooLong'; steps: TooLongStep[] }
   | { type: 'nothingPlays'; sourceType: RunSource['type']; name: string }
   | { type: 'notFound' | 'loadFailed'; sourceType: RunSource['type'] };
 

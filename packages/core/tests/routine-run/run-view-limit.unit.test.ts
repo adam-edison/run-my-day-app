@@ -156,7 +156,7 @@ describe('the limit of a view in a run', () => {
     actor.stop();
   });
 
-  it('passes over a view whose first step of 10 minutes is longer than its limit of 5 minutes', async () => {
+  it('passes over Buy milk of 10 minutes in a view with a limit of 5 minutes, and plays Call bank', async () => {
     const shower = toStepTask('Shower', [['Shower', 5]]);
     const view = toView('Errands view', {
       filter: taggedCleaning,
@@ -167,7 +167,7 @@ describe('the limit of a view in a run', () => {
       tasks: [toErrand('Buy milk', 10), toErrand('Call bank', 1), shower],
     });
 
-    expect(readPlan(actor)).toEqual(['Shower']);
+    expect(readPlan(actor)).toEqual(['Call bank', 'Shower']);
     actor.stop();
   });
 

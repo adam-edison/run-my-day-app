@@ -24,14 +24,14 @@ The laptop deletes "Errands".
 
 A view that you made can have a limit: a number of tasks or a number of minutes. A limit is never a number of steps. The limit is at least 1, and it belongs to the view, not to the places that use the view. "All tasks" and the built-in views have no limit.
 
-The limit works like a filter. The list shows the tasks in the order of the view's sort, until the next task does not fit in the limit. A task fits in a limit of minutes when its next step fits in the minutes that the tasks above it leave. A task that is longer than the minutes left still shows when its next step fits, and it is then the last one. When the next step of the first task is longer than the limit, the list is empty. The page then names that step, and suggests splitting it or raising the limit. Every task that matches the filter counts, also a Done or Canceled one. To leave those out, add a condition on the status to the filter.
+The limit works like a filter. The list shows the tasks in the order of the view's sort, until the next task does not fit in the limit. A task fits in a limit of minutes when its next step fits in the minutes that the tasks above it leave. A task that is longer than the minutes left still shows when its next step fits, and it is then the last one. Every task that matches the filter counts, also a Done or Canceled one. To leave those out, add a condition on the status to the filter.
 
 ```text
 Errands view, sorted by title: Buy milk 10 min, Call bank 5 min, Post letter 15 min, Return book 5 min
 
 limit 2 tasks      -> Buy milk, Call bank
 limit 20 minutes   -> Buy milk, Call bank; Post letter does not fit, so the list ends there
-limit 5 minutes    -> nothing; the page says that Buy milk is longer than the limit
+limit 5 minutes    -> Call bank; Buy milk and Post letter are longer than the limit
 no limit           -> all four
 
 complete Buy milk with the limit of 2 tasks:
@@ -45,6 +45,22 @@ Deep work view, limit 60 minutes: Write report (4 steps of 25 min), Plan week 10
 the list                    -> Write report
 the first run of the view   -> steps 1-2, 50 min; step 3 does not fit
 the second run              -> steps 3-4, 50 min, then Plan week 10 min
+```
+
+A step that is longer than the whole limit is left out, and only that step. The other steps of its task still count and play. A task that has no other open step is left out of the list. Its time does not count toward the limit or toward the time of the view. A step that runs in the background is never too long, because it does not use the minutes of the limit.
+
+The page shows these steps above the tasks, under "Won't fit". Each one shows its title and its time, and opens its step. The page can raise the limit to the longest of them, in whole minutes. A Done, Canceled, or Archived task has no such step. A search also narrows these steps to the tasks that it finds.
+
+```text
+Kitchen care view, limit 10 minutes:
+  Clean dishwasher: Empty filter 5 min, Run the cleaner 15 min, Wipe door 3 min
+  Water herbs 5 min
+  Mop 20 min
+
+won't fit                      -> Run the cleaner 15 min, Mop 20 min
+the list                       -> Clean dishwasher, 8 min
+a run of the view              -> Empty filter, Wipe door; Water herbs does not fit in the 2 min left
+raise the limit to 20 min      -> no step is under "Won't fit"
 ```
 
 In a run, the limit counts only the tasks that can run that day. blocks.md describes how a run reaches a limit.

@@ -6,13 +6,20 @@ import { Pressable, StyleSheet } from 'react-native';
 
 import { cardPadding } from '../../layout/layout.domain';
 import { RowLink } from '../../navigation/components/RowLink.component';
+import { OverduePill } from '../../task/components/OverduePill.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, iconStrokeWidth } from '../../theme/theme.domain';
 import { toEntryKind } from '../entry-kind.helpers';
 import type { EntryRowLinkProps } from '../routine.domain';
-import { toEntryLabel, toEntryLength, toEntryName, toEntryNote } from '../routine.messages';
+import {
+  toEntryLabel,
+  toEntryLength,
+  toEntryName,
+  toEntryNote,
+  toEntryWarning,
+} from '../routine.messages';
 
 const kindIcons = { task: SquareCheck, routine: RefreshCw, view: ArrowRightLeft };
 
@@ -21,12 +28,14 @@ export function EntryRowLink({ entry, onToggle }: EntryRowLinkProps) {
   const colors = useThemeColors();
   const Icon = kindIcons[toEntryKind(entry)];
   const isQuiet = toEntryNote(entry) !== null;
+  const warning = toEntryWarning(entry);
   const contents = (
     <>
       <Icon size={17} color={colors.mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
       <ThemedText numberOfLines={2} style={[styles.name, isQuiet && styles.quietName]}>
         {toEntryName(entry)}
       </ThemedText>
+      {warning !== null && <OverduePill text={warning} />}
       <ThemedText variant="muted" numberOfLines={1} style={styles.length}>
         {toEntryLength(entry)}
       </ThemedText>

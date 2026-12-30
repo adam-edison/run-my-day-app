@@ -26,3 +26,10 @@ export interface PlacedRead {
   condition: SQL | undefined;
   range: TaskListRange;
 }
+
+export interface ViewTasksRead {
+  view: ShownView;
+  moment: TaskListMoment;
+  range: TaskListRange;
+  extraCondition: SQL | undefined;
+}

@@ -9,7 +9,7 @@ export interface ButtonProps {
   title: string;
   variant?: ButtonVariant;
   icon?: ComponentType<IconProps>;
-  size?: 'normal' | 'wide' | 'large';
+  size?: 'small' | 'normal' | 'wide' | 'large';
   disabled?: boolean;
   'aria-busy'?: boolean;
   'aria-label'?: string;

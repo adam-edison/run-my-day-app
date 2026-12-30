@@ -2,7 +2,7 @@ import { toGroupRound, toLoopsLeft, toNextLoop, toRoundCount } from '../task/ste
 import { toTaskEstimateSeconds } from '../task/task-estimate.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Step, Task } from '../task/task.domain';
-import type { TooLongStep } from './task-view-limit.domain';
+import type { LimitedStep, LimitedTasks, TooLongStep } from './task-view-limit.domain';
 import type { TaskViewLimit } from './task-view.domain';
 
 const SECONDS_PER_MINUTE = 60;
@@ -16,31 +16,70 @@ export function toTasksWithinLimit<ViewTask extends Task>(
   tasks: ViewTask[],
   limit: TaskViewLimit | null
 ): ViewTask[] {
+  return toLimitedTasks(tasks, limit).tasks;
+}
+
+export function toLimitedTasks<ViewTask extends Task>(
+  tasks: ViewTask[],
+  limit: TaskViewLimit | null
+): LimitedTasks<ViewTask> {
   if (limit === null) {
-    return tasks;
+    return { tasks, isReached: false };
   }
 
   if (limit.unit === 'tasks') {
-    return tasks.slice(0, limit.count);
+    return { tasks: tasks.slice(0, limit.count), isReached: tasks.length >= limit.count };
   }
 
   let secondsLeft = toLimitSeconds(limit);
-  const firstOver = tasks.findIndex(task => {
-    const isOver = toNextStep(task).estimateSeconds > secondsLeft;
-    secondsLeft -= toSecondsLeft(task);
+  const playing = tasks.flatMap(task =>
+    listFittingTasks(task, limit).map(fitting => ({ task, fitting }))
+  );
+  const firstOver = playing.findIndex(({ fitting }) => {
+    const isOver = toNextStepSeconds(fitting) > secondsLeft;
+    secondsLeft -= toSecondsLeft(fitting);
     return isOver;
   });
-  return firstOver === -1 ? tasks : tasks.slice(0, firstOver);
+  const within = firstOver === -1 ? playing : playing.slice(0, firstOver);
+  return { tasks: within.map(({ task }) => task), isReached: firstOver !== -1 };
+}
+
+export function listFittingTasks(task: Task, limit: TaskViewLimit | null): Task[] {
+  const { steps, groups, status } = task;
+
+  if (isLockedStatus(status)) {
+    const estimateSeconds = toTaskEstimateSeconds(steps, groups);
+    return isOverLimit({ estimateSeconds }, limit) ? [] : [task];
+  }
+
+  const openSteps = listOpenSteps(task);
+  const tooLong = openSteps.filter(step => isOverLimit(step, limit));
+  const isNothingLeft = tooLong.length > 0 && tooLong.length === openSteps.length;
+  return isNothingLeft ? [] : [{ ...task, steps: steps.filter(step => !tooLong.includes(step)) }];
 }
 
 export function listTooLongSteps(task: Task, limit: TaskViewLimit | null): TooLongStep[] {
-  if (toTasksWithinLimit([task], limit).length > 0 || limit === null) {
+  if (limit === null || isLockedStatus(task.status)) {
     return [];
   }
 
-  const { title, estimateSeconds } = toNextStep(task);
-  const limitSeconds = toLimitSeconds(limit);
-  return [{ taskTitle: task.title, stepTitle: title, estimateSeconds, limitSeconds }];
+  const tooLong = listOpenSteps(task).filter(step => isOverLimit(step, limit));
+  return tooLong.map(({ id, title, estimateSeconds }) => ({
+    taskId: task.id,
+    stepId: id,
+    stepTitle: title,
+    estimateSeconds,
+    limitSeconds: toLimitSeconds(limit),
+  }));
+}
+
+export function toFittingLimit(steps: TooLongStep[]): TaskViewLimit {
+  const longest = Math.max(...steps.map(step => step.estimateSeconds));
+  return { unit: 'minutes', count: Math.ceil(longest / SECONDS_PER_MINUTE) };
+}
+
+export function isOverLimit(step: LimitedStep, limit: TaskViewLimit | null): boolean {
+  return limit?.unit === 'minutes' && toCountedSeconds(step) > toLimitSeconds(limit);
 }
 
 export function toLimitSeconds({ count }: TaskViewLimit): number {
@@ -56,25 +95,29 @@ export function toLimitUnitText({ unit, count }: TaskViewLimit): string {
   return count === 1 ? one : several;
 }
 
-function toNextStep(task: Task): Pick<Step, 'title' | 'estimateSeconds'> {
-  const { title, steps, groups, status } = task;
+export function toCountedSeconds({ runsInBackground, estimateSeconds }: LimitedStep): number {
+  return runsInBackground === true ? 0 : estimateSeconds;
+}
+
+function toNextStepSeconds(task: Task): number {
+  const { steps, groups, status } = task;
 
   if (isLockedStatus(status)) {
-    return { title, estimateSeconds: toTaskEstimateSeconds(steps, groups) };
+    return toTaskEstimateSeconds(steps, groups);
   }
 
   const openSteps = listOpenSteps(task);
   const [first] = openSteps;
 
   if (first === undefined) {
-    return { title, estimateSeconds: 0 };
+    return 0;
   }
 
   const siblings = openSteps.filter(step => step === first || isSameGroup(step, first));
   const roundCount = toRoundCount(first.groupId, groups);
   const round = toGroupRound(siblings, roundCount);
   const next = siblings.find(step => toNextLoop(step).round === round) ?? first;
-  return { title: next.title, estimateSeconds: toCountedSeconds(next) };
+  return toCountedSeconds(next);
 }
 
 function toSecondsLeft(task: Task): number {
@@ -99,8 +142,4 @@ function listOpenSteps({ steps, groups }: Task): Step[] {
 
 function isSameGroup({ groupId }: Step, other: Step): boolean {
   return groupId !== null && groupId === other.groupId;
-}
-
-function toCountedSeconds({ runsInBackground, estimateSeconds }: Step): number {
-  return runsInBackground === true ? 0 : estimateSeconds;
 }

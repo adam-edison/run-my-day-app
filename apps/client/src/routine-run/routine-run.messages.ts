@@ -1,4 +1,6 @@
 import type { RunMessage, RunSource, SaveNote } from '@run-my-day/core/routine-run';
+import { formatEstimate } from '@run-my-day/core/task';
+import type { TooLongStep } from '@run-my-day/core/task-view';
 
 const LONGEST_NAME = 30;
 
@@ -11,6 +13,10 @@ export function toRunMessageText(message: RunMessage): string {
   if (message.type === 'nothingPlays') {
     const name = toShortName(message.name);
     return toNothingPlaysText(message.sourceType, name);
+  }
+
+  if (message.type === 'stepsTooLong') {
+    return toStepsTooLongText(message.steps);
   }
 
   return message.type === 'notFound'
@@ -32,6 +38,19 @@ export function toSaveNoteText({ stepTitle, reason }: SaveNote): string {
   }
 
   return `“${stepTitle}” was not saved, because the server refused it.`;
+}
+
+function toStepsTooLongText(steps: TooLongStep[]): string {
+  const [step] = steps;
+
+  if (step === undefined || steps.length > 1) {
+    return `Skipped ${steps.length} steps that are too long`;
+  }
+
+  const { stepTitle, estimateSeconds, limitSeconds } = step;
+  const name = toShortName(stepTitle);
+  const limit = formatEstimate(limitSeconds);
+  return `Skipped "${name}": ${formatEstimate(estimateSeconds)}, limit ${limit}`;
 }
 
 function toNothingPlaysText(sourceType: RunSource['type'], name: string): string {

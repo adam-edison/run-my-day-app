@@ -107,6 +107,13 @@ export function toIdListCondition(ids: string[]): SQL {
   return toListTest(deviceTaskValues.id, ids);
 }
 
+export function toLongStepCondition(longestSeconds: number): SQL {
+  return sql`exists (
+    select 1 from json_each(${deviceTask.task}, '$.steps') as task_step
+    where json_extract(task_step.value, '$.estimateSeconds') > ${longestSeconds}
+  )`;
+}
+
 function toGroupCondition({ match, conditions }: TaskViewGroup, moment: TaskQueryMoment): SQL {
   const tests = conditions.map(item =>
     item.type === 'group' ? toGroupCondition(item, moment) : toConditionTest(item, moment)

@@ -11,6 +11,11 @@ import type {
 } from './run-list.domain';
 import { hasRunsElsewhere } from './run-list-moves.helpers';
 import { isGoing, listShownRun } from './run-list-state.helpers';
+import {
+  isNextStepStarted,
+  listFirstTooLongMessages,
+  listTooLongMessages,
+} from './run-too-long-message.helpers';
 
 export function listRequestedRun({ context, event }: RunListPieceInput): ListedRun[] {
   const going = context.runs.filter(isGoing);
@@ -123,8 +128,10 @@ export function toChangedRuns(
     return { runs: changedRuns, message: toEndedMessage(snapshot, after) };
   }
 
-  const isWaitingOver = message?.type === 'runEnded' && toRunPhase(after.snapshot) !== 'paused';
-  return { runs: changedRuns, message: isWaitingOver ? null : message };
+  const [tooLongMessage] = listTooLongMessages(runs, changedId, snapshot);
+  const isStepOver = isNextStepStarted(runs, changedId, snapshot);
+  const isMessageOver = isKeptMessageOver(message, after, isStepOver);
+  return { runs: changedRuns, message: tooLongMessage ?? (isMessageOver ? null : message) };
 }
 
 export function toStartedRuns(
@@ -147,7 +154,20 @@ export function toStartedRuns(
     return { runs: [starting, ...runs], startingRun: null, message: nothingPlays };
   }
 
-  return { runs: [...runs, starting], startingRun: null, message: null };
+  const [tooLongMessage = null] = listFirstTooLongMessages(starting.snapshot);
+  return { runs: [...runs, starting], startingRun: null, message: tooLongMessage };
+}
+
+function isKeptMessageOver(
+  message: RunMessage | null,
+  shown: ListedRun,
+  isStepOver: boolean
+): boolean {
+  if (message?.type === 'stepsTooLong') {
+    return isStepOver;
+  }
+
+  return message?.type === 'runEnded' && toRunPhase(shown.snapshot) !== 'paused';
 }
 
 function toUpdatedRuns(

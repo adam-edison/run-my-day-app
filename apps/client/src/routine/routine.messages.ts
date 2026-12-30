@@ -21,7 +21,7 @@ import {
   toTaskEstimateText,
 } from '@run-my-day/core/task';
 
-import { toTasksWithinLimit } from '@run-my-day/core/task-view';
+import { listTooLongSteps, toTasksWithinLimit } from '@run-my-day/core/task-view';
 
 import type { StartedRunPhase } from '../routine-run/routine-run.domain';
 import { toTaskSaveError } from '../task/task.messages';
@@ -77,6 +77,16 @@ export function toEntryNote(entry: EntryDraft): string | null {
   return isLockedStatus(entry.task.status) ? taskStatusLabels[entry.task.status] : null;
 }
 
+export function toEntryWarning(entry: EntryDraft): string | null {
+  if (!('view' in entry)) {
+    return null;
+  }
+
+  const { tasks, limit } = entry.view;
+  const { length } = tasks.flatMap(task => listTooLongSteps(task, limit));
+  return length === 0 ? null : `${toCountText(length, 'step')} won't fit`;
+}
+
 export function toEntryLength(entry: EntryDraft): string {
   if ('task' in entry) {
     return toTaskEstimateText(entry.task.steps, entry.task.groups);
@@ -100,7 +110,7 @@ const ENTRY_KIND_LABELS: Record<EntryKind, string | null> = {
 export function toEntryLabel(entry: EntryDraft): string {
   const note = toEntryNote(entry);
   const kind = ENTRY_KIND_LABELS[toEntryKind(entry)];
-  const parts = [toEntryName(entry), kind, note, toEntryLength(entry)];
+  const parts = [toEntryName(entry), kind, note, toEntryWarning(entry), toEntryLength(entry)];
   return parts.filter(part => part !== null).join(', ');
 }
 

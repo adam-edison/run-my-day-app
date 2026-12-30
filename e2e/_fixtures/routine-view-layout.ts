@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import { createManualView } from './manual-views';
-import { addRoutine } from './routine-run';
+import { addRoutine, addTask, startRoutine } from './routine-run';
 import { openAddPicker } from './routines';
 import { checkScreen } from './screen-fit';
 
@@ -29,4 +29,49 @@ export async function checkViewsInRoutine(page: Page, longName: string): Promise
     await page.getByRole('link', { name: `${longName}, Task view` }).click();
     await expect(page.getByRole('button', { name: `View, ${longName}` })).toBeVisible();
   });
+}
+
+export async function checkTooLongStepInRoutine(page: Page, longName: string): Promise<void> {
+  await addTask(page, {
+    title: longName,
+    status: 'ready',
+    steps: [{ title: longName, estimateSeconds: 86_400 }],
+  });
+  const bed = await addTask(page, { title: 'Make bed', status: 'ready' });
+  const taskViewId = await addLimitedView(page, longName);
+  await addRoutine(page, 'Long step', [{ taskViewId }, bed]);
+  const row = page.getByRole('link', { name: /, Task view, 1 step won't fit/ });
+  const unplayed = page.getByRole('list', { name: 'Did not play' });
+
+  await checkScreen(page, 'a routine with a view whose step does not fit', async () => {
+    await page.goto('/routines');
+    await page.getByRole('link', { name: 'Long step' }).click();
+    await expect(row).toBeVisible();
+  });
+
+  await checkScreen(page, 'the message about a step that a run skipped', async () => {
+    await startRoutine(page, 'Long step');
+    await expect(page.getByText(/^Skipped "/).filter({ visible: true })).toBeVisible();
+  });
+
+  await checkScreen(page, 'the last page of a run with a step that did not play', async () => {
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await expect(unplayed.getByText(longName)).toBeVisible();
+  });
+}
+
+async function addLimitedView(page: Page, title: string): Promise<string> {
+  const condition = { type: 'condition', property: 'title', operator: 'is', value: title };
+  const response = await page.request.post('/api/task-views', {
+    headers: { 'X-CSRF-Token': 'orpc' },
+    data: {
+      name: `Limit ${title}`.slice(0, 200).trim(),
+      filter: { type: 'group', match: 'all', conditions: [condition] },
+      sorts: [],
+      limit: { unit: 'minutes', count: 1439 },
+    },
+    failOnStatusCode: true,
+  });
+  const { id } = (await response.json()) as { id: string };
+  return id;
 }

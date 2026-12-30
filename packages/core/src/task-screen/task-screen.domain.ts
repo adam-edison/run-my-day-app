@@ -47,7 +47,7 @@ export interface TaskListCounts {
   queriedCount: number;
   matchCount: number;
   viewCounts: Record<string, number>;
-  tooLongStep: TooLongStep | null;
+  tooLongSteps: TooLongStep[];
 }
 
 export interface TaskListPage extends TaskListCounts {
@@ -62,7 +62,7 @@ export const emptyTaskListPage: TaskListPage = {
   queriedCount: 0,
   matchCount: 0,
   viewCounts: {},
-  tooLongStep: null,
+  tooLongSteps: [],
   tasks: [],
   dayAndTimeHistory: [],
   today: '',

@@ -1,4 +1,8 @@
-import { toLimitSeconds } from '../task-view/task-view-limit.helpers';
+import {
+  isOverLimit,
+  toCountedSeconds,
+  toLimitSeconds,
+} from '../task-view/task-view-limit.helpers';
 import type { TaskViewLimit } from '../task-view/task-view.domain';
 import type { RunStep } from './saved-run.domain';
 import type { StartedInView } from './run-place.domain';
@@ -21,12 +25,17 @@ export function toStepsWithinLimit(
   }
 
   const most = toLimitSeconds(limit);
+  const fitting = toFittingRunSteps(steps, limit);
   let seconds = toPlayedSeconds(playedInView);
-  const firstOver = steps.findIndex(step => {
+  const firstOver = fitting.findIndex(step => {
     seconds += toCountedSeconds(step);
     return seconds > most;
   });
-  return firstOver === -1 ? steps : steps.slice(0, firstOver);
+  return firstOver === -1 ? fitting : fitting.slice(0, firstOver);
+}
+
+export function toFittingRunSteps(steps: RunStep[], limit: TaskViewLimit | null): RunStep[] {
+  return steps.filter(step => !isOverLimit(step, limit));
 }
 
 function toPlayedSeconds({ started, running, stepRuns }: StartedInView): number {
@@ -40,8 +49,4 @@ function toPlayedSeconds({ started, running, stepRuns }: StartedInView): number 
   const skipped = counted.reduce((total, step) => total + (step.secondsBeforeSkip ?? 0), 0);
   const current = counted.find(step => step === running);
   return played + skipped + (current?.estimateSeconds ?? 0);
-}
-
-function toCountedSeconds({ runsInBackground, estimateSeconds }: RunStep): number {
-  return runsInBackground === true ? 0 : estimateSeconds;
 }

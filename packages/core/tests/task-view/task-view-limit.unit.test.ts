@@ -4,7 +4,11 @@ import {
   createTaskViewRequestSchema,
   updateTaskViewRequestSchema,
 } from '../../src/task-view/task-view.domain';
-import { listTooLongSteps, toLimitText } from '../../src/task-view/task-view-limit.helpers';
+import {
+  listTooLongSteps,
+  toFittingLimit,
+  toLimitText,
+} from '../../src/task-view/task-view-limit.helpers';
 import { toTaskViewTasks } from '../../src/task-view/task-view-tasks.helpers';
 import { toFilter, toView } from '../_fixtures/routine/routine-views';
 import { toStepTask } from '../_fixtures/routine-run/background-run';
@@ -26,11 +30,19 @@ const errands = [
   toTimedTask('Return book', 5),
 ];
 
+const cleanDishwasher = toStepTask('Clean dishwasher', [
+  ['Empty filter', 5],
+  ['Run the cleaner', 15],
+  ['Wipe door', 3],
+]);
+
+const kitchenCare = [cleanDishwasher, toTimedTask('Mop', 20), toTimedTask('Water herbs', 5)];
+
 describe('the limit of a task view', () => {
   it.each([
     [{ unit: 'tasks' as const, count: 2 }, ['Buy milk', 'Call bank']],
     [{ unit: 'minutes' as const, count: 20 }, ['Buy milk', 'Call bank']],
-    [{ unit: 'minutes' as const, count: 5 }, []],
+    [{ unit: 'minutes' as const, count: 5 }, ['Call bank']],
     [null, ['Buy milk', 'Call bank', 'Post letter', 'Return book']],
   ])('shows the Errands view with the limit %j as %j', (limit, titles) => {
     const view = toView('Errands view', { limit });
@@ -116,33 +128,81 @@ describe('the limit of a task view', () => {
 });
 
 describe('a step that is longer than the limit', () => {
-  it('is the next step Draft of 40 minutes with a limit of 30 minutes, because Outline is done', () => {
-    const write = toStepTask('Write report', [
-      ['Outline', 10],
-      ['Draft', 40],
-    ]);
-    const [outline, draft] = write.steps;
-    const started = { ...write, steps: [{ ...outline!, status: 'done' as const }, draft!] };
+  it('leaves out only Mop in the Kitchen care view with a limit of 13 minutes', () => {
+    const view = toView('Kitchen care view', { limit: { unit: 'minutes', count: 13 } });
 
-    expect(listTooLongSteps(started, { unit: 'minutes', count: 30 })).toEqual([
-      {
-        taskTitle: 'Write report',
-        stepTitle: 'Draft',
-        estimateSeconds: 2400,
-        limitSeconds: 1800,
-      },
-    ]);
+    const shown = toTaskViewTasks(view, kitchenCare, context);
+
+    expect(toTitles(shown)).toEqual(['Clean dishwasher', 'Water herbs']);
   });
 
-  it('is Rest of 6 minutes when Work has finished one round more than Rest', () => {
-    const tabata = toTabata(3, { work: 1, rest: 0 });
+  it('ends the list before Water herbs with a limit of 10 minutes, because 2 minutes are left', () => {
+    const view = toView('Kitchen care view', { limit: { unit: 'minutes', count: 10 } });
+
+    expect(toTitles(toTaskViewTasks(view, kitchenCare, context))).toEqual(['Clean dishwasher']);
+  });
+
+  it('is Run the cleaner and Mop with a limit of 10 minutes, and 20 minutes fit both', () => {
+    const tooLong = kitchenCare.flatMap(task =>
+      listTooLongSteps(task, { unit: 'minutes', count: 10 })
+    );
+
+    expect(tooLong).toMatchObject([
+      { stepTitle: 'Run the cleaner', estimateSeconds: 900, limitSeconds: 600 },
+      { stepTitle: 'Mop', estimateSeconds: 1200, limitSeconds: 600 },
+    ]);
+    expect(toFittingLimit(tooLong)).toEqual({ unit: 'minutes', count: 20 });
+  });
+
+  it('raises the limit to 2 minutes for a step of 61 seconds', () => {
+    const mop = toTimedTask('Mop', 1);
+    const steps = mop.steps.map(step => ({ ...step, estimateSeconds: 61 }));
+
+    const tooLong = listTooLongSteps({ ...mop, steps }, { unit: 'minutes', count: 1 });
+
+    expect(toFittingLimit(tooLong)).toEqual({ unit: 'minutes', count: 2 });
+  });
+
+  it('is not Run the cleaner once that step is done', () => {
+    const [filter, cleaner, door] = cleanDishwasher.steps;
+    const steps = [filter!, { ...cleaner!, status: 'done' as const }, door!];
+
+    expect(listTooLongSteps({ ...cleanDishwasher, steps }, { unit: 'minutes', count: 10 })).toEqual(
+      []
+    );
+  });
+
+  it('does not exist in the Canceled task Mop, which the list leaves out so that Water herbs shows', () => {
+    const mop = { ...toTimedTask('Mop', 20), status: 'canceled' as const };
+    const filter = toFilter({
+      property: 'status',
+      operator: 'isAnyOf',
+      value: ['canceled', 'ready'],
+    });
+    const limit = { unit: 'minutes' as const, count: 10 };
+    const view = toView('Kitchen care view', { filter, limit });
+
+    const shown = toTaskViewTasks(view, [mop, toTimedTask('Water herbs', 5)], context);
+
+    expect(listTooLongSteps(mop, limit)).toEqual([]);
+    expect(toTitles(shown)).toEqual(['Water herbs']);
+  });
+
+  it('does not exist for Wash of 45 minutes, which runs in the background', () => {
+    const laundry = toStepTask('Laundry', [['Wash', 45, 'background']]);
+
+    expect(listTooLongSteps(laundry, { unit: 'minutes', count: 10 })).toEqual([]);
+  });
+
+  it('is the group step Work of 6 minutes once, although its group has 3 rounds', () => {
+    const tabata = toTabata(3, { work: 0, rest: 0 });
     const steps = tabata.steps.map(step =>
-      step.title === 'Rest' ? { ...step, estimateSeconds: 360 } : step
+      step.title === 'Work' ? { ...step, estimateSeconds: 360 } : step
     );
 
     const tooLong = listTooLongSteps({ ...tabata, steps }, { unit: 'minutes', count: 5 });
 
-    expect(tooLong.map(step => step.stepTitle)).toEqual(['Rest']);
+    expect(tooLong.map(step => step.stepTitle)).toEqual(['Work']);
   });
 
   it.each([null, { unit: 'tasks' as const, count: 1 }, { unit: 'minutes' as const, count: 10 }])(

@@ -9,6 +9,7 @@ import type {
   TaskEditorApiInterface,
   TaskEditorRejection,
 } from '../task-editor/task-editor-api.domain';
+import type { TooLongStep } from '../task-view/task-view-limit.domain';
 import type { BackgroundTask, TaskPlacement } from './background-task.domain';
 import type { InnerRun, RunIdsInterface } from './inner-run.domain';
 import type { RunViewApiInterface, ViewTasks } from './run-place.domain';
@@ -140,6 +141,7 @@ export interface RoutineRunState {
   steps: RunStep[];
   currentIndex: number;
   skippedIndexes: number[];
+  tooLongSteps: TooLongStep[];
   currentCountsFrom: number;
   currentEndsAt: number;
   pausedAt: number | null;

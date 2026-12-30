@@ -20,23 +20,23 @@ export function isFollowingPointer({ fromIndex, isDropping }: PageListDragValues
 
 export function isRowLiftable(
   { scrollOffset, fromIndex }: PageListDragValues,
-  { itemHeight, itemCount }: PageListRows,
+  { headerHeight, itemHeight, itemCount }: PageListRows,
   pointerY: number
 ): boolean {
   'worklet';
-  const contentY = pointerY + scrollOffset.get();
+  const contentY = pointerY + scrollOffset.get() - headerHeight;
   const isOnRow = contentY >= 0 && contentY < itemCount * itemHeight;
   return fromIndex.get() === noDraggedIndex && isOnRow;
 }
 
 export function followPointer(
   values: PageListDragValues,
-  { itemHeight, itemCount }: PageListRows,
+  { headerHeight, itemHeight, itemCount }: PageListRows,
   pointerY: number
 ): void {
   'worklet';
   const liftedTop = pointerY - values.grabbedY.get();
-  const rowTop = liftedTop + values.scrollOffset.get();
+  const rowTop = liftedTop + values.scrollOffset.get() - headerHeight;
   const index = toTargetIndex({ rowTop, itemHeight, itemCount });
   values.pointerY.set(pointerY);
   values.liftedTop.set(liftedTop);
@@ -45,7 +45,7 @@ export function followPointer(
 
 export function liftRow(values: PageListDragValues, rows: PageListRows, pointerY: number): void {
   'worklet';
-  const contentY = pointerY + values.scrollOffset.get();
+  const contentY = pointerY + values.scrollOffset.get() - rows.headerHeight;
   const index = Math.floor(contentY / rows.itemHeight);
   const growing = withTiming(liftedScale, dragTiming);
   values.grabbedY.set(contentY - index * rows.itemHeight);
@@ -56,12 +56,12 @@ export function liftRow(values: PageListDragValues, rows: PageListRows, pointerY
 
 export function dropRow(
   values: PageListDragValues,
-  { itemHeight }: PageListRows,
+  { headerHeight, itemHeight }: PageListRows,
   onDropped: (index: number) => void
 ): void {
   'worklet';
   const index = values.toIndex.get();
-  const restingTop = index * itemHeight - values.scrollOffset.get();
+  const restingTop = headerHeight + index * itemHeight - values.scrollOffset.get();
   const shrinking = withTiming(1, dragTiming);
   const landing = withTiming(restingTop, dragTiming, () => {
     'worklet';

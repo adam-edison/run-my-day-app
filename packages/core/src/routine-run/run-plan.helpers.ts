@@ -10,7 +10,7 @@ import type { Task, TaskStatus } from '../task/task.domain';
 import type { EntryPlace, PlanMoment, PlayedTask, RunPlan } from './run-plan.domain';
 import { toLooplessStepSaves, toOpenRunSteps } from './run-plan-steps.helpers';
 import type { RunContent } from './run-source.domain';
-import { toStepsWithinLimit } from './run-view-limit.helpers';
+import { toFittingRunSteps, toStepsWithinLimit } from './run-view-limit.helpers';
 import type { PlannedTask, RunPlace, RunRoutine, StepSave } from './saved-run.domain';
 
 const runnableStatuses = new Set<TaskStatus>(['ready', 'started']);
@@ -142,7 +142,8 @@ function toSavesWithoutSteps(places: RunPlace[]): StepSave[] {
 function listSteplessTasks({ view, tasks }: RunPlace): PlannedTask[] {
   const limit = view?.limit ?? null;
   return tasks.filter(({ steps }, index) => {
-    const earlier = tasks.slice(0, index).flatMap(task => task.steps);
+    const earlierSteps = tasks.slice(0, index).flatMap(task => task.steps);
+    const earlier = toFittingRunSteps(earlierSteps, limit);
     const nothingPlayed = { started: [], running: undefined, stepRuns: [] };
     const within = toStepsWithinLimit(earlier, limit, nothingPlayed);
     return steps.length === 0 && within.length === earlier.length;

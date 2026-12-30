@@ -24,7 +24,7 @@ interface PageListDrag<Item> {
 
 export interface DraggablePageListProps<Item> extends Pick<
   PageListProps<Item>,
-  'label' | 'data' | 'onEndReached' | 'keyExtractor' | 'renderItem'
+  'label' | 'data' | 'header' | 'headerHeight' | 'onEndReached' | 'keyExtractor' | 'renderItem'
 > {
   itemHeight: number;
   drag: PageListDrag<Item>;
@@ -32,7 +32,7 @@ export interface DraggablePageListProps<Item> extends Pick<
 
 export type PageListDragInput<Item> = Pick<
   DraggablePageListProps<Item>,
-  'data' | 'itemHeight' | 'drag' | 'keyExtractor'
+  'data' | 'headerHeight' | 'itemHeight' | 'drag' | 'keyExtractor'
 >;
 
 export interface DraggedPageListItem<Item> {
@@ -56,6 +56,7 @@ export interface PageListDragValues extends RowDragState {
 }
 
 export interface PageListRows {
+  headerHeight: number;
   itemHeight: number;
   itemCount: number;
 }
@@ -66,7 +67,7 @@ export interface DraggableRowProps extends PropsWithChildren {
   dragState: RowDragState;
 }
 
-export interface TargetIndexInput extends PageListRows {
+export interface TargetIndexInput extends Omit<PageListRows, 'headerHeight'> {
   rowTop: number;
 }
 

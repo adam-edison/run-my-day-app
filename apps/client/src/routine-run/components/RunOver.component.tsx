@@ -13,6 +13,7 @@ import { useRunPage } from '../hooks/use-routine-run.hook';
 import { useRunLeave } from '../hooks/use-run-leave.hook';
 import type { RunOverProps } from '../routine-run.domain';
 import { RunNotice } from './RunNotice.component';
+import { UnplayedSteps } from './UnplayedSteps.component';
 
 export function RunOver({ page }: RunOverProps) {
   const styles = useStyles();
@@ -44,6 +45,7 @@ export function RunOver({ page }: RunOverProps) {
           />
         </View>
       </View>
+      <UnplayedSteps steps={state.tooLongSteps} />
     </View>
   );
 }

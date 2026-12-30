@@ -72,6 +72,24 @@ describe('a task view in a routine', () => {
     ).toBeOnTheScreen();
   });
 
+  it('says "1 step won\'t fit" at a view with a limit of 10 minutes, because Vacuum takes 15', async () => {
+    const dust = toTask('dust', 'Dust', [10]);
+    const vacuum = toTask('vacuum', 'Vacuum', [15]);
+    const limit = { unit: 'minutes' as const, count: 10 };
+    const housework = {
+      ...toSavedView('housework', 'Housework', { limit }),
+      tasks: [vacuum, dust],
+    };
+    const morning = toRoutine('morning', 'Morning routine', [housework]);
+    const { clients } = createRoutineClients([morning], [dust, vacuum], { views: [housework] });
+
+    await openTasks(clients, '/routines/morning');
+
+    const name = "Housework, Task view, 1 step won't fit, 10 min";
+    expect(await screen.findByRole('link', { name })).toBeOnTheScreen();
+    expect(screen.getByText("1 step won't fit")).toBeOnTheScreen();
+  });
+
   it('removes a view from the routine and brings it back with Undo', async () => {
     const shower = toTask('shower', 'Shower', [5]);
     const housework = { ...toSavedView('housework', 'Housework'), tasks: [] };

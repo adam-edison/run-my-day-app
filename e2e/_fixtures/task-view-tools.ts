@@ -33,7 +33,9 @@ export async function openLimit(page: Page): Promise<Locator> {
   await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: /^Limit/ }).click();
   const limits = page.getByRole('radiogroup', { name: 'Limit by' });
+  const focusedSheet = page.locator('[role="dialog"]:focus-within').filter({ has: limits });
   await expect(limits).toBeVisible();
+  await expect(focusedSheet.first()).toBeVisible();
   return limits;
 }
 

@@ -45,10 +45,11 @@ export function toJoinedPlaces(
 ): RunPlace[] {
   const started = steps.slice(0, startedCount);
   const startedKeys = toEntryKeys(started);
+  const openPlaces = listOpenPlaces(places, started);
   return places.map(place => {
     const view = views.find(({ id }) => id === place.view?.id);
 
-    if (view === undefined) {
+    if (view === undefined || !openPlaces.includes(place)) {
       return place;
     }
 
@@ -80,10 +81,33 @@ export function listLeftStepIds(
   return left.map(({ stepId }) => stepId);
 }
 
-function listOpenPlaces(places: RunPlace[], fixed: RunStep[]): RunPlace[] {
+export function listOpenPlaces(places: RunPlace[], fixed: RunStep[]): RunPlace[] {
   const [last] = fixed.filter(step => step.returned === undefined).slice(-1);
   const lastPlace = last === undefined ? 0 : readPlace(last);
   return places.filter(({ place }) => place >= lastPlace);
+}
+
+export function isTaskFree(
+  { steps, skippedIndexes, awayTaskIds, stoppedTaskIds, busyTaskIds }: PlacedRun,
+  { taskId, steps: taskSteps }: PlannedTask,
+  { played, isInView }: { played: RunStep[]; isInView: boolean }
+): boolean {
+  const isBusy = busyTaskIds.includes(taskId);
+  const isAway = [...awayTaskIds, ...stoppedTaskIds].some(id => id.endsWith(`:${taskId}`));
+  const isSkipped = skippedIndexes.some(index => steps[index]?.taskId === taskId);
+  const isPlayedBefore = played.some(
+    step => step.taskId === taskId && step.completionCount !== taskSteps[0]?.completionCount
+  );
+  return !isBusy && !isAway && !isSkipped && !(isInView && isPlayedBefore);
+}
+
+export function toUnplayedSteps(steps: RunStep[], played: RunStep[]): RunStep[] {
+  const loopKeys = played.map(toLoopKey);
+  const playedLoops = new Set(loopKeys);
+  return steps.filter(step => {
+    const loopKey = toLoopKey(step);
+    return !playedLoops.has(loopKey);
+  });
 }
 
 function toPlaceSteps(
@@ -111,32 +135,9 @@ function toPlaceSteps(
   return toStepsWithinLimit(left, view.limit, { started: startedSteps, running, stepRuns });
 }
 
-function isTaskFree(
-  { steps, skippedIndexes, awayTaskIds, stoppedTaskIds, busyTaskIds }: PlacedRun,
-  { taskId, steps: taskSteps }: PlannedTask,
-  { played, isInView }: { played: RunStep[]; isInView: boolean }
-): boolean {
-  const isBusy = busyTaskIds.includes(taskId);
-  const isAway = [...awayTaskIds, ...stoppedTaskIds].some(id => id.endsWith(`:${taskId}`));
-  const isSkipped = skippedIndexes.some(index => steps[index]?.taskId === taskId);
-  const isPlayedBefore = played.some(
-    step => step.taskId === taskId && step.completionCount !== taskSteps[0]?.completionCount
-  );
-  return !isBusy && !isAway && !isSkipped && !(isInView && isPlayedBefore);
-}
-
 function toEntryKeys(steps: RunStep[]): Set<string> {
   const entryKeys = steps.map(step => step.entryKey);
   return new Set(entryKeys);
-}
-
-function toUnplayedSteps(steps: RunStep[], played: RunStep[]): RunStep[] {
-  const loopKeys = played.map(toLoopKey);
-  const playedLoops = new Set(loopKeys);
-  return steps.filter(step => {
-    const loopKey = toLoopKey(step);
-    return !playedLoops.has(loopKey);
-  });
 }
 
 function readPlace({ entryKey }: RunStep): number {

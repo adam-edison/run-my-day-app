@@ -3,15 +3,28 @@ import { DraggablePageList } from '../../navigation/components/DraggablePageList
 import { PageList } from '../../navigation/components/PageList.component';
 import { rowMinHeight } from '../../theme/theme.domain';
 import type { TaskListProps } from '../task.domain';
+import { toTooLongHeight } from '../too-long-steps.helpers';
 import { TaskListRow } from './TaskListRow.component';
+import { TooLongSteps } from './TooLongSteps.component';
 
-export function TaskList({ tasks, moveTask, onEndReached, onHoldTask }: TaskListProps) {
+export function TaskList({
+  tasks,
+  tooLongProps,
+  moveTask,
+  onEndReached,
+  onHoldTask,
+}: TaskListProps) {
+  const header = <TooLongSteps {...tooLongProps} />;
+  const headerHeight = toTooLongHeight(tooLongProps);
+
   if (moveTask === null) {
     return (
       <PageList
         label="Tasks"
         itemHeight={rowMinHeight}
         data={tasks}
+        header={header}
+        headerHeight={headerHeight}
         onEndReached={onEndReached}
         keyExtractor={task => task.id}
         renderItem={(task, index) => (
@@ -31,6 +44,8 @@ export function TaskList({ tasks, moveTask, onEndReached, onHoldTask }: TaskList
       label="Tasks"
       itemHeight={rowMinHeight}
       data={tasks}
+      header={header}
+      headerHeight={headerHeight}
       onEndReached={onEndReached}
       drag={{ handleWidth: dragHandleWidth, onMove: moveTask }}
       keyExtractor={task => task.id}

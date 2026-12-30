@@ -17,6 +17,7 @@ import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.ho
 import { useTaskViews } from '../../task-view/hooks/use-task-views.hook';
 import { useTaskMenu } from '../hooks/use-task-menu.hook';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
+import { useTooLongSteps } from '../hooks/use-too-long-steps.hook';
 import type { TaskListView, TasksScreenProps } from '../task.domain';
 import { DueDialog } from './DueDialog.component';
 import { TaskListMessage } from './TaskListMessage.component';
@@ -35,10 +36,11 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
   useShareViewValues(picker.newTaskValues);
   const { matchCount, conditionCount, sortListProps, viewLimitProps } = picker;
   const view = toTaskListView(state, picker.isNarrowed);
-  const tooLongStep = state.page?.tooLongStep ?? null;
+  const viewId = list.query.view?.id ?? null;
+  const tooLongProps = useTooLongSteps(state.page, viewId, viewLimitProps.onChange);
 
   if (view === 'loading' || view === 'loadFailed' || view === 'empty') {
-    return <TaskListMessage view={view} tooLongStep={tooLongStep} onRetry={refreshTasks} />;
+    return <TaskListMessage view={view} onRetry={refreshTasks} />;
   }
 
   return (
@@ -69,12 +71,13 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
       {view === 'tasks' ? (
         <TaskList
           tasks={items}
+          tooLongProps={tooLongProps}
           moveTask={picker.moveTask}
           onEndReached={list.loadMoreTasks}
           onHoldTask={menu.open}
         />
       ) : (
-        <TaskListMessage view={view} tooLongStep={tooLongStep} onRetry={refreshTasks} />
+        <TaskListMessage view={view} onRetry={refreshTasks} />
       )}
       <TaskMenu {...menu.menuProps} />
       {menu.dueDialogProps !== null && <DueDialog {...menu.dueDialogProps} canEdit />}
@@ -105,7 +108,7 @@ function toTaskListView({ phase, page }: TaskScreenState, isNarrowed: boolean): 
     return phase === 'loading' ? 'loading' : 'empty';
   }
 
-  if (page.matchCount > 0) {
+  if (page.matchCount > 0 || page.tooLongSteps.length > 0) {
     return 'tasks';
   }
 

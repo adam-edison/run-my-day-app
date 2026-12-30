@@ -1,5 +1,9 @@
 import { toTaskEstimateSeconds } from '../task/task-estimate.helpers';
-import { toLimitSeconds, toTasksWithinLimit } from '../task-view/task-view-limit.helpers';
+import {
+  listFittingTasks,
+  toLimitSeconds,
+  toTasksWithinLimit,
+} from '../task-view/task-view-limit.helpers';
 import type { EstimatedEntry, EstimatedView } from './routine.domain';
 
 export function toRoutineEstimateSeconds(entries: EstimatedEntry[]): number {
@@ -8,7 +12,7 @@ export function toRoutineEstimateSeconds(entries: EstimatedEntry[]): number {
 
 export function toViewEntries({ tasks, limit }: EstimatedView): EstimatedEntry[] {
   const shownTasks = toTasksWithinLimit(tasks, limit);
-  return shownTasks.map(task => ({ task }));
+  return shownTasks.flatMap(shown => listFittingTasks(shown, limit).map(task => ({ task })));
 }
 
 function toEntryEstimateSeconds(entry: EstimatedEntry): number {

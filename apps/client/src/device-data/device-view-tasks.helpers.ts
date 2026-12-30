@@ -1,17 +1,18 @@
 import { toRoutineMembers, toRoutineTaskIds } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
-import type { TaskListRange } from '@run-my-day/core/task-screen';
+import type { TaskListQuery, TaskListRange } from '@run-my-day/core/task-screen';
 import {
   listTooLongSteps,
   type TaskViewLimit,
-  toTasksWithinLimit,
+  toLimitedTasks,
+  toLimitSeconds,
   type TooLongStep,
 } from '@run-my-day/core/task-view';
 import { and, type SQL } from 'drizzle-orm';
 
 import type { DeviceDatabase } from './device-data.domain';
 import { deviceTaskValues } from './device-data.schema';
-import { readPlacedRows } from './device-placed-tasks.helpers';
+import { readAllRows, readPlacedRows } from './device-placed-tasks.helpers';
 import {
   readRoutineRows,
   readTasksById,
@@ -23,8 +24,14 @@ import type {
   ShownView,
   TaskListMoment,
   TaskQueryMoment,
+  ViewTasksRead,
 } from './device-task-list.domain';
-import { toIdListCondition, toViewCondition } from './device-task-query.helpers';
+import {
+  toIdListCondition,
+  toLongStepCondition,
+  toSearchCondition,
+  toViewCondition,
+} from './device-task-query.helpers';
 
 const LIMIT_PAGE_SIZE = 100;
 
@@ -80,31 +87,40 @@ export function toShownCondition(
   }
 
   const taskIds = readIdsWithinLimit(limit, range =>
-    readViewTasks(database, { view, moment, range })
+    readViewTasks(database, { view, moment, range, extraCondition: undefined })
   );
   const isWithinLimit = toIdListCondition(taskIds);
   return and(isInView, isWithinLimit);
 }
 
-export function readTooLongStep(
+export function readTooLongSteps(
   database: DeviceDatabase,
-  view: ShownView | null,
+  { view, search }: Pick<TaskListQuery, 'view' | 'search'>,
   moment: TaskListMoment
-): TooLongStep | null {
+): TooLongStep[] {
   const limit = view?.limit ?? null;
-  const range = { start: 0, end: 1 };
-  const firstTasks =
-    view === null || limit === null ? [] : readViewTasks(database, { view, moment, range });
-  const [tooLongStep = null] = firstTasks.flatMap(task => listTooLongSteps(task, limit));
-  return tooLongStep;
+
+  if (view === null || limit?.unit !== 'minutes') {
+    return [];
+  }
+
+  const isFound = toSearchCondition(search);
+  const limitSeconds = toLimitSeconds(limit);
+  const hasLongStep = toLongStepCondition(limitSeconds);
+  const extraCondition = and(isFound, hasLongStep);
+  const tasks = readAllRows(LIMIT_PAGE_SIZE, range =>
+    readViewTasks(database, { view, moment, range, extraCondition })
+  );
+  return tasks.flatMap(task => listTooLongSteps(task, limit));
 }
 
 function readViewTasks(
   database: DeviceDatabase,
-  { view, moment, range }: { view: ShownView; moment: TaskListMoment; range: TaskListRange }
+  { view, moment, range, extraCondition }: ViewTasksRead
 ): Task[] {
   const queryMoment = toQueryMoment(moment, view.id ?? null);
-  const condition = toViewCondition(view.filter, queryMoment);
+  const isInView = toViewCondition(view.filter, queryMoment);
+  const condition = and(isInView, extraCondition);
   const rows = readPlacedRows(database, { view, moment: queryMoment, condition, range });
   const ids = rows.map(row => row.id);
   const tasks = readTasksById(database, ids);
@@ -120,9 +136,9 @@ function readIdsWithinLimit(
   for (;;) {
     const page = readRange({ start: tasks.length, end: tasks.length + LIMIT_PAGE_SIZE });
     tasks.push(...page);
-    const shownTasks = toTasksWithinLimit(tasks, limit);
+    const { tasks: shownTasks, isReached } = toLimitedTasks(tasks, limit);
 
-    if (page.length < LIMIT_PAGE_SIZE || shownTasks.length < tasks.length) {
+    if (page.length < LIMIT_PAGE_SIZE || isReached) {
       return shownTasks.map(task => task.id);
     }
   }
