@@ -149,7 +149,7 @@ describe('the days when a task comes up', () => {
     const rule = onRule({ frequency: 'monthly', interval: 12, on: { type: 'day', day: 31 } });
     const input = toPlanInput([toPlanTask(['Report', 5, '2027-02-28'], rule)]);
 
-    expect(readCalendar(input, { span: 'year' }).times).toEqual(['Feb | 5 min']);
+    expect(readCalendar(input, { span: 'year' }).times).toEqual(['Feb | 5 m']);
   });
 
   it('never shows a Done, Canceled, or Archived task, with or without a due date', () => {

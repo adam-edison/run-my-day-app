@@ -60,7 +60,7 @@ describe('the days of a span', () => {
 
     expect(openPlan(input)).toMatchObject({ title: 'Dec 23 to Dec 29', canMoveBack: false });
     expect(openPlan(input, { move: 1 })).toMatchObject({
-      title: 'Dec 30 to Jan 5',
+      title: 'Dec 30 to Jan 5 2027',
       canMoveBack: true,
     });
     expect(openPlan(input, { move: 2 }).title).toBe('Jan 6 to Jan 12 2027');
@@ -93,7 +93,7 @@ describe('the days of a span', () => {
     const input = toPlanInput([], { dayAndTimeHistory: [sunday] });
     const { title, content } = openPlan(input, { span: 'month' });
 
-    expect(title).toBe('Dec 20 to Jan 23');
+    expect(title).toBe('Dec 20 to Jan 23 2027');
     expect(content).toMatchObject({
       weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     });
@@ -139,8 +139,8 @@ describe('the days of a span', () => {
 
     expect(readCalendar(input, { span: 'month' }).times).toEqual([
       '23 | 45 s',
-      '24 | 1 h 1',
-      '25 | 47 h 58',
+      '24 | 1 h 1 m',
+      '25 | 47 h 58 m',
     ]);
     expect(readWeek(input)[1]).toBe('Thu 24 | B | 1 h 1 min');
   });

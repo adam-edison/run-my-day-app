@@ -8,8 +8,6 @@ import type { PlanRange, PlanSpan } from './task-view-plan.domain';
 
 const secondsPerMinute = 60;
 
-const minutesPerHour = 60;
-
 export function toRangeTitle(
   { firstDay, lastDay }: PlanRange,
   span: PlanSpan,
@@ -20,7 +18,7 @@ export function toRangeTitle(
   }
 
   const text = `${toShortDate(firstDay)} to ${toShortDate(lastDay)}`;
-  return toYear(firstDay) === toYear(today) ? text : `${text} ${toYear(lastDay)}`;
+  return toYear(lastDay) === toYear(today) ? text : `${text} ${toYear(lastDay)}`;
 }
 
 export function toDayTitle(day: string): string {
@@ -51,14 +49,7 @@ export function toRoundedTimeText(seconds: number): string {
 }
 
 export function toCellTimeText(seconds: number): string {
-  const minutes = Math.round(seconds / secondsPerMinute);
-  const minutesLeft = minutes % minutesPerHour;
-
-  if (minutes < minutesPerHour || minutesLeft === 0) {
-    return toRoundedTimeText(seconds);
-  }
-
-  return `${Math.floor(minutes / minutesPerHour)} h ${minutesLeft}`;
+  return toRoundedTimeText(seconds).replace('min', 'm');
 }
 
 function toShortMonthTitle(day: string): string {

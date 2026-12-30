@@ -20,8 +20,11 @@ describe('the plan of a view', () => {
 
     await openTasks(clients, planPath);
 
-    expect(await screen.findByRole('heading', { name: 'Dec 21 to Jan 24' })).toBeOnTheScreen();
+    expect(await screen.findByRole('heading', { name: 'Dec 21 to Jan 24 2027' })).toBeOnTheScreen();
     expect(screen.getByText('Tasks › Cleaning')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Wednesday, Dec 30, 45 min' })).toHaveTextContent(
+      '3045 m'
+    );
     expect(screen.getByRole('radio', { name: 'Month' })).toBeChecked();
     expect(screen.getByRole('heading', { name: 'Wednesday, Dec 23 · 15 min' })).toBeOnTheScreen();
     expect(await readPlanLinks()).toEqual([
@@ -60,7 +63,7 @@ describe('the plan of a view', () => {
 
     await user.press(screen.getByRole('button', { name: 'Next 7 days' }));
 
-    expect(screen.getByRole('heading', { name: 'Dec 30 to Jan 5' })).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'Dec 30 to Jan 5 2027' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Fri 1')).toHaveTextContent('Fri 120 minVacuum');
 
     await user.press(screen.getByRole('button', { name: 'Previous 7 days' }));

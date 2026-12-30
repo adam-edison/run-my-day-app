@@ -66,29 +66,29 @@ describe('the plan of the view "Cleaning" on Wednesday, December 23', () => {
   it('shows 5 weeks with the total of each day, and today chosen first', () => {
     const month = readCalendar(toPlanInput(cleaningTasks), { span: 'month' });
 
-    expect(month.title).toBe('Dec 21 to Jan 24');
+    expect(month.title).toBe('Dec 21 to Jan 24 2027');
     expect(month.cells).toHaveLength(35);
     expect(month.times).toEqual([
-      '23 | 25 min',
-      '25 | 20 min',
-      '26 | 45 min',
-      '28 | 20 min',
-      '30 | 10 min',
-      '31 | 25 min',
-      'Jan 1 | 20 min',
-      '4 | 20 min',
-      '5 | 15 min',
-      '6 | 10 min',
-      '8 | 20 min',
-      '11 | 20 min',
-      '13 | 10 min',
-      '14 | 25 min',
-      '15 | 20 min',
-      '16 | 1 h 40',
-      '18 | 20 min',
-      '19 | 15 min',
-      '20 | 10 min',
-      '22 | 20 min',
+      '23 | 25 m',
+      '25 | 20 m',
+      '26 | 45 m',
+      '28 | 20 m',
+      '30 | 10 m',
+      '31 | 25 m',
+      'Jan 1 | 20 m',
+      '4 | 20 m',
+      '5 | 15 m',
+      '6 | 10 m',
+      '8 | 20 m',
+      '11 | 20 m',
+      '13 | 10 m',
+      '14 | 25 m',
+      '15 | 20 m',
+      '16 | 1 h 40 m',
+      '18 | 20 m',
+      '19 | 15 m',
+      '20 | 10 m',
+      '22 | 20 m',
     ]);
     expect(month.chosenTitle).toBe('Wednesday, Dec 23 · 25 min');
     expect(month.rows).toEqual([
@@ -116,7 +116,7 @@ describe('the plan of the view "Cleaning" on Wednesday, December 23', () => {
 
     expect(year.title).toBe('Dec 2026 to Nov 2027');
     expect(year.cells).toHaveLength(12);
-    expect(year.times.slice(0, 2)).toEqual(['Dec | 2 h 25', 'Jan 2027 | 6 h 40']);
+    expect(year.times.slice(0, 2)).toEqual(['Dec | 2 h 25 m', 'Jan 2027 | 6 h 40 m']);
     expect(year.chosenTitle).toBe('January 2027 · 6 h 40 min');
     expect(year.rows).toEqual([
       'Vacuum the living room | 9 times',
