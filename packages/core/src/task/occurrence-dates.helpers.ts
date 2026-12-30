@@ -9,6 +9,8 @@ import { isWeekend, toRuleCalendar, toRuleMoment } from './next-occurrence.helpe
 import { isRepeatComingDue } from './repeat-coming-due.helpers';
 import type { RepeatEnds } from './repeat.domain';
 
+const mostRulePeriods = 200_000;
+
 export function toOccurrenceDates(input: OccurrenceDatesInput): string[] {
   const { dueDate, repeat, lastDate } = input;
 
@@ -75,6 +77,7 @@ function toCalendarDates(
   const first = toRuleMoment(dueDate);
   const last = toRuleMoment(lastDate);
   return calendar
+    .with({ maxIterations: mostRulePeriods })
     .between(first, last, true)
     .map(moment => moment.toPlainDate().toString())
     .filter(date => date > lastCompleted && !(skipsWeekends && isWeekend(date)));
