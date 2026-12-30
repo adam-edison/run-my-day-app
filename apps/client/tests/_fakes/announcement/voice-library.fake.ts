@@ -1,15 +1,8 @@
 export class VoiceLibraryFake {
   readonly devices: string[] = [];
 
-  constructor(private readonly failingDevice: string) {}
-
   readonly from_pretrained = async (_modelFolder: string, { device }: { device: string }) => {
     this.devices.push(device);
-
-    if (device === this.failingDevice) {
-      throw new Error('The device cannot run the voice');
-    }
-
     return this;
   };
 
