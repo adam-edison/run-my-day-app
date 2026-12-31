@@ -21,7 +21,7 @@ export function toSavedRun(runId: string, routineName: string, startedAt: string
         waitForDone: false,
         loopNumber: 1,
         loopCount: 1,
-        group: null,
+        groups: [],
       },
     ],
     currentIndex: 0,

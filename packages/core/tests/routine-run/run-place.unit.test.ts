@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toRunPlace } from '../../src/routine-run/routine-run';
+import { toRunPlaces } from '../../src/routine-run/routine-run';
 import { toRunPlan } from '../../src/routine-run/run-plan.helpers';
 import { toRoutine } from '../_fixtures/routine-editor/ready-routine-editor';
 import { newYorkHistory } from '../_fixtures/routine-run/routine-run';
@@ -22,22 +22,16 @@ describe('the round and the loop under the name of the current step', () => {
         now
       ).steps;
       const shown = [...steps.slice(0, 1), ...steps.slice(-1)];
-      return shown.map(toRunPlace);
+      return shown.map(toRunPlaces);
     });
 
     expect(places).toEqual([
+      [[{ groupName: 'Round', positionText: '3 of 8' }], []],
       [
-        { groupName: 'Round', positionText: '3 of 8' },
-        { groupName: '', positionText: '' },
+        [{ groupName: 'Round', positionText: '3 of 8, Loop 1 of 3' }],
+        [{ groupName: '', positionText: 'Loop 3 of 3' }],
       ],
-      [
-        { groupName: 'Round', positionText: '3 of 8, Loop 1 of 3' },
-        { groupName: '', positionText: 'Loop 3 of 3' },
-      ],
-      [
-        { groupName: '', positionText: '' },
-        { groupName: '', positionText: '' },
-      ],
+      [[], []],
     ]);
   });
 });

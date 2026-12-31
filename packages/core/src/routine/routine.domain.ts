@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
-import type { EstimatedStep } from '../task/task-edit.domain';
+import type { EstimatedStep, EstimatedStepGroup } from '../task/task-edit.domain';
 import { createRequiredTextSchemas } from '../task/required-text.domain';
-import { type StepGroup, type Task, taskSchema } from '../task/task.domain';
+import { type Task, taskSchema } from '../task/task.domain';
 import { changeIdShape } from '../change/change-id.domain';
 import { itemIdsSchema, itemOrderSchema } from '../change/item-changes.domain';
 
@@ -92,12 +92,12 @@ export type UpdateRoutineRequest = z.infer<typeof updateRoutineRequestSchema>;
 export type Routine = z.infer<typeof routineSchema>;
 
 export type EstimatedEntry =
-  | { task: { steps: EstimatedStep[]; groups: Pick<StepGroup, 'id' | 'loopCount'>[] } }
+  | { task: { steps: EstimatedStep[]; groups: EstimatedStepGroup[] } }
   | { routine: EstimatedRoutine };
 
 export interface EstimatedTask {
   id: string;
-  groups: { id: string; loopCount: number }[];
+  groups: EstimatedStepGroup[];
   steps: EstimatedStep[];
 }
 

@@ -13,6 +13,7 @@ import {
   type TestInList,
 } from './hand-test.domain';
 import { listHandTests } from './hand-test-store';
+import { isMergeQuestion } from './merge-question.domain';
 import { listOpenPullRequests } from './open-pull-requests';
 import { findStream, readResultsState } from './results-progress';
 import { readStreamWords } from './stream-questions';
@@ -78,11 +79,15 @@ function listPullRequests(
   const openPulls = withProgressStore(harness.databasePath, listOpenPullRequests);
   const answered = questions.filter(({ answer }) => answer !== undefined);
   const answeredNumbers = answered.map(({ ticketNumber }) => ticketNumber);
+  const mergeNumbers = questions
+    .filter(({ question }) => question !== undefined && isMergeQuestion(question.text))
+    .map(({ ticketNumber }) => ticketNumber);
   return openPulls
     .filter(({ pull, wasSessionDone }) => {
       const { session, hasMessages } = findStream(harness, pull.ticketNumber, sessions);
       const isDone = session !== undefined && (session.isDone ?? wasSessionDone);
-      return isDone && !hasMessages && !answeredNumbers.includes(pull.ticketNumber);
+      const isFinished = isDone && !hasMessages && !answeredNumbers.includes(pull.ticketNumber);
+      return isFinished || mergeNumbers.includes(pull.ticketNumber);
     })
     .map(({ pull }) => ({ ...pull, test: findTest(tests, pull.ticketNumber) }))
     .filter(({ test }) => test?.isWaiting !== true);

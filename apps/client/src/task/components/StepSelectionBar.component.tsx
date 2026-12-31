@@ -2,7 +2,7 @@ import ClipboardPaste from 'lucide-react-native/icons/clipboard-paste';
 import Copy from 'lucide-react-native/icons/copy';
 import Trash2 from 'lucide-react-native/icons/trash-2';
 import X from 'lucide-react-native/icons/x';
-import { toItemSteps, type StepItem } from '@run-my-day/core/task-editor';
+import type { StepItem } from '@run-my-day/core/task-editor';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -30,15 +30,17 @@ export function StepSelectionBar({
   onDone,
 }: StepSelectionBarProps) {
   const [isPasteMenuOpen, setIsPasteMenuOpen] = useState(false);
-  const { steps, groupCount, isAllSelected, isGroupingAllowed } = selection;
-  const isNothingSelected = steps.length + groupCount === 0;
+  const { items, isAllSelected, isGroupingAllowed } = selection;
+  const isNothingSelected = items.length === 0;
+  const isOnlyGroups = !isNothingSelected && items.every(item => item.type === 'group');
+  const canGroupGroups = items.length > 1 && isGroupingAllowed;
   const canPaste = canEdit && copiedItems.length > 0;
-  const copiedText = copiedItems.length > 0 ? `, ${toCopiedText(copiedItems)} copied` : '';
+  const copiedText = copiedItems.length > 0 ? `, ${toCountText(copiedItems)} copied` : '';
 
   return (
     <View role="toolbar" aria-label="Selected steps" style={styles.bar}>
       <ThemedText variant="muted" aria-live="polite" style={styles.status}>
-        {`${toSelectedText(steps.length, groupCount)}${copiedText}`}
+        {`${toSelectedText(items)}${copiedText}`}
       </ThemedText>
       <View style={styles.actions}>
         <SelectAllToggle
@@ -64,7 +66,7 @@ export function StepSelectionBar({
         <StepGroupButton
           canEdit={canEdit}
           canGroup={isGroupingAllowed}
-          selectedGroupCount={groupCount}
+          canUngroup={isOnlyGroups && !canGroupGroups}
           onGroup={onGroup}
           onUngroup={onUngroup}
         />
@@ -91,9 +93,9 @@ export function StepSelectionBar({
   );
 }
 
-function toCopiedText(items: StepItem[]): string {
+function toCountText(items: StepItem[]): string {
   const groups = items.filter(item => item.type === 'group');
-  const steps = items.filter(item => item.type === 'step').flatMap(toItemSteps);
+  const steps = items.filter(item => item.type === 'step');
   const parts = [
     ...(groups.length > 0 ? [toGroupCount(groups.length)] : []),
     ...(steps.length > 0 ? [toStepCount(steps.length)] : []),
@@ -101,14 +103,9 @@ function toCopiedText(items: StepItem[]): string {
   return parts.join(' and ');
 }
 
-function toSelectedText(stepCount: number, groupCount: number): string {
-  if (groupCount === 0) {
-    return `${stepCount} selected`;
-  }
-  const groups = toGroupCount(groupCount);
-  return stepCount === 0
-    ? `${groups} selected`
-    : `${groups} and ${toStepCount(stepCount)} selected`;
+function toSelectedText(items: StepItem[]): string {
+  const hasGroup = items.some(item => item.type === 'group');
+  return `${hasGroup ? toCountText(items) : items.length} selected`;
 }
 
 function toGroupCount(count: number): string {

@@ -58,7 +58,7 @@ describe('step groups in the task editor', () => {
 
     await user.press(screen.getByRole('checkbox', { name: 'Select group Group 1' }));
 
-    expect(screen.getByText('1 group and 2 steps selected')).toBeOnTheScreen();
+    expect(screen.getByText('1 group selected')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Ungroup selected groups' }));
 
