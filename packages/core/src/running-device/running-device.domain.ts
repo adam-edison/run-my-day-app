@@ -4,16 +4,31 @@ import { type BackgroundTask, backgroundTaskSchema } from '../routine-run/backgr
 import { type EventMemory, eventMemorySchema } from '../routine-run/event-memory.domain';
 import { type SavedRun, savedRunSchema } from '../routine-run/saved-run.domain';
 
+const earlyStepEndSchema = z.strictObject({
+  taskKey: z.string(),
+  stepIndex: z.int().nonnegative(),
+  endsAt: z.int(),
+});
+
 export const runningDeviceSchema = z.strictObject({
   deviceId: z.uuid(),
   takenAt: z.int().nonnegative(),
   savedAt: z.int().nonnegative(),
   runs: z.array(savedRunSchema),
   background: z.array(backgroundTaskSchema),
+  earlyStepEnds: z.array(earlyStepEndSchema).default([]),
   eventMemory: eventMemorySchema,
 });
 
 export type RunningDevice = z.infer<typeof runningDeviceSchema>;
+
+export type EarlyStepEnd = z.infer<typeof earlyStepEndSchema>;
+
+export interface BackgroundChange {
+  saved: BackgroundTask[];
+  tasks: BackgroundTask[];
+  known: EarlyStepEnd[];
+}
 
 export interface DeviceRuns {
   runs: SavedRun[];
@@ -30,7 +45,9 @@ export interface RunningDeviceJoin {
 
 export type DeviceMoment = Pick<RunningDevice, 'deviceId' | 'takenAt' | 'savedAt'>;
 
-export interface FollowingDevice extends DeviceMoment, DeviceRuns {}
+export interface JoinedDeviceRuns extends DeviceRuns, Pick<RunningDevice, 'earlyStepEnds'> {}
+
+export interface FollowingDevice extends DeviceMoment, JoinedDeviceRuns {}
 
 export interface RunningDeviceRead {
   device: FollowingDevice;

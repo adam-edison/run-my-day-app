@@ -21,12 +21,9 @@ const LONGEST_TIMER_MILLISECONDS = 2_147_483_647;
 
 const unconfirmedEvents = new Set<RunListEvent['type']>(['itemsRead', 'calendarDue']);
 
-export const followedCalendar = [
-  'followCalendar',
-  'recordBlocksElsewhere',
-  'expectNextBlock',
-  'tellRuns',
-] as const;
+export const toldRuns = ['expectNextBlock', 'tellRuns'] as const;
+
+export const followedCalendar = ['followCalendar', 'recordBlocksElsewhere', ...toldRuns] as const;
 
 export const endedBlocks = ['rememberEndedBlocks'] as const;
 

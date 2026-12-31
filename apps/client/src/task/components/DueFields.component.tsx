@@ -14,9 +14,11 @@ export function DueFields({
   isSlidingIn,
   repeat,
   dueError,
+  hasExtraCompletions,
   canEdit,
   calendarSettings,
   onChangeDue,
+  onOpenSettings,
 }: DueFieldsProps) {
   const dialog = useDueDialog({ due, repeat, calendarSettings, onChangeDue });
   const [openedPart, setOpenedPart] = useState<DueDialogPart>('date');
@@ -49,6 +51,8 @@ export function DueFields({
         repeatProps={toOpenProps('repeat', opener)}
         missedProps={toOpenProps('missed', opener)}
         endsProps={toOpenProps('ends', opener)}
+        extraProps={{ arrow: 'dialog', canPress: canEdit, onPress: onOpenSettings }}
+        hasExtraCompletions={hasExtraCompletions}
         repeatText={details.repeatText}
         missedText={details.missedText}
         repeatEndText={details.repeatEndText}

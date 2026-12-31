@@ -68,6 +68,7 @@ const wholeTaskShape = {
   tagIds: tagIdsSchema.default([]),
   notes: taskNotesSchema.optional(),
   announcesResuming: z.boolean().optional(),
+  extraCompletions: z.boolean().optional(),
   groups: groupsSchema.default([]),
   steps: stepsSchema,
   due: optionalDueSchema,
@@ -82,10 +83,13 @@ const chosenTaskStatusSchema = taskStatusSchema.exclude(['done']);
 
 const postponeShape = { postponeChange: z.literal([1, 0, -1]).optional() };
 
+const extraShape = { isExtra: z.literal(true).optional() };
+
 const saveShape = {
   status: chosenTaskStatusSchema.optional(),
   editEventId: z.uuid().nullable().default(null),
   undoRepeatRemoval: z.literal(true).optional(),
+  ...extraShape,
   ...postponeShape,
   ...changeIdShape,
 };
@@ -101,6 +105,7 @@ export const updateTaskRequestSchema = taskIdRequestSchema.extend({
   tagChanges: tagChangesSchema.optional(),
   notes: taskNotesSchema.optional(),
   announcesResuming: z.boolean().optional(),
+  extraCompletions: z.boolean().optional(),
   groups: groupsSchema.optional(),
   steps: stepsSchema.optional(),
   stepChanges: stepChangesSchema.optional(),
@@ -155,7 +160,9 @@ const runLoopSchema = z.strictObject({
 export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   stepId: z.uuid(),
   timeSpentSeconds: timeSpentSecondsSchema,
+  doneAt: z.iso.datetime().optional(),
   run: runLoopSchema.optional(),
+  ...extraShape,
   ...changeIdShape,
 });
 

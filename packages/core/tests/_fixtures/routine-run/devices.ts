@@ -15,6 +15,7 @@ import {
   joinRunningDevices,
   type RunningDevice,
   toDeviceRuns,
+  toEarlyStepEnds,
   toTakenAt,
 } from '../../../src/running-device/running-device';
 import type { Task } from '../../../src/task/task';
@@ -46,6 +47,7 @@ class DeviceFake implements RunStoreInterface {
   readonly actor: RunListActor;
   private runs: SavedRun[] = [];
   private background: BackgroundTask[] = [];
+  private earlyStepEnds: RunningDevice['earlyStepEnds'] = [];
   private eventMemory: EventMemory = { blocks: [], toldEventIds: [] };
   private elsewhere: RunningDevice | null = null;
   private takenAt = 0;
@@ -115,14 +117,15 @@ class DeviceFake implements RunStoreInterface {
       return;
     }
 
-    const { deviceId, takenAt, savedAt, server } = this;
+    const { deviceId, takenAt, savedAt, earlyStepEnds, server } = this;
     const followed = toDeviceRuns({
-      device: { deviceId, takenAt, savedAt, ...this.toRuns() },
+      device: { deviceId, takenAt, savedAt, earlyStepEnds, ...this.toRuns() },
       server: server.stored,
     });
     this.runs = followed.runs;
     this.eventMemory = followed.eventMemory;
     this.background = followed.background;
+    this.earlyStepEnds = followed.elsewhere?.earlyStepEnds ?? followed.earlyStepEnds;
     this.elsewhere = followed.elsewhere;
     this.actor.send({ type: 'runsRead', ...this.toRuns() });
   }
@@ -164,6 +167,8 @@ class DeviceFake implements RunStoreInterface {
     await this.whenOpen();
 
     if (this.elsewhere === null) {
+      const change = { saved: this.background, tasks, known: this.earlyStepEnds };
+      this.earlyStepEnds = toEarlyStepEnds(change, Date.now());
       this.background = tasks;
       this.send();
     }
@@ -196,8 +201,9 @@ class DeviceFake implements RunStoreInterface {
 
     if (this.isOnline) {
       const { deviceId, takenAt, savedAt, runs, background, eventMemory, server } = this;
+      const { earlyStepEnds } = this;
       server.endedRunIds.push(...this.unsentEndedIds.splice(0));
-      server.save({ deviceId, takenAt, savedAt, runs, background, eventMemory });
+      server.save({ deviceId, takenAt, savedAt, runs, background, earlyStepEnds, eventMemory });
     }
   }
 }

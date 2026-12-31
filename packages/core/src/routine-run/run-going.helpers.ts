@@ -11,19 +11,3 @@ export const isRunEnded = or([
   stateIn({ active: { run: 'complete' } }),
   stateIn({ active: { run: 'stopped' } }),
 ]);
-
-export const keepingState = {
-  initial: 'waiting',
-  states: {
-    waiting: {
-      after: {
-        runSaveInterval: {
-          guard: isRunGoing,
-          target: 'waiting',
-          reenter: true,
-          actions: 'saveRun',
-        },
-      },
-    },
-  },
-} as const;

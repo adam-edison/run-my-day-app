@@ -45,7 +45,7 @@ export function TaskEditorScreen({
       <ClosableToast message={dropNotice.message} onClose={dropNotice.close} />
     ) : (
       <CompletionToast
-        nextDueText={completion.nextDueText}
+        message={completion.message}
         canUndo={state.canUndo}
         onUndo={editor.undo}
         onClose={editor.closeCompletion}
@@ -129,6 +129,8 @@ export function TaskEditorScreen({
         details={editor.details}
         isCompleted={completion.completedDue !== null}
         repeat={state.repeat}
+        hasExtraCompletions={state.extraCompletions === true}
+        onOpenSettings={onOpenSettings}
         dueError={state.dueDateError ?? state.dueTimeError}
         calendarSettings={editor.calendarSettings}
         onChangeDue={editor.changeDue}

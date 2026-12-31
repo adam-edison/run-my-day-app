@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+
+import { SoundPickerClient } from '../../../src/announcement/api/sound-picker.client';
+import { chooseFile } from '../../_fixtures/announcement/chosen-file';
+
+describe('the sound file that you choose', () => {
+  it('becomes a sound with the name of the file', async () => {
+    chooseFile(new File(['2'], 'Doorbell.mp3'));
+
+    const picked = await new SoundPickerClient().pickSound();
+
+    expect(picked).toMatchObject({
+      type: 'sound',
+      sound: { name: 'Doorbell.mp3', milliseconds: 2000 },
+    });
+  });
+
+  it('is not a sound when the browser cannot read it', async () => {
+    chooseFile(new File(['shopping list'], 'List.txt'));
+
+    expect(await new SoundPickerClient().pickSound()).toEqual({ type: 'notASound' });
+  });
+
+  it('is not a sound when nothing is in it', async () => {
+    chooseFile(new File(['0'], 'Empty.wav'));
+
+    expect(await new SoundPickerClient().pickSound()).toEqual({ type: 'notASound' });
+  });
+
+  it('is nothing when you close the list of files', async () => {
+    chooseFile(null);
+
+    expect(await new SoundPickerClient().pickSound()).toBeNull();
+  });
+
+  it('reads only the first 5 megabytes of a long file', async () => {
+    const readSizes = chooseFile(new File(['60', ' '.repeat(9_000_000)], 'Song.mp3'));
+
+    const picked = await new SoundPickerClient().pickSound();
+
+    expect(picked).toMatchObject({ sound: { milliseconds: 6000 } });
+    expect(readSizes).toEqual([5_000_000]);
+  });
+
+  it('reads the whole file when its first 5 megabytes are too short', async () => {
+    const readSizes = chooseFile(new File(['3', ' '.repeat(5_999_999)], 'Picture first.mp3'));
+
+    const picked = await new SoundPickerClient().pickSound();
+
+    expect(picked).toMatchObject({ sound: { milliseconds: 3000 } });
+    expect(readSizes).toEqual([5_000_000, 6_000_000]);
+  });
+});

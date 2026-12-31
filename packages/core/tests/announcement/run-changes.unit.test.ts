@@ -115,7 +115,7 @@ describe('the announcements of a run that changes', () => {
     await vi.advanceTimersByTimeAsync(MINUTE);
     actor.stop();
 
-    await vi.advanceTimersByTimeAsync(10 * MINUTE);
+    await vi.advanceTimersByTimeAsync(30 * SECOND);
     const { actor: reopened } = reopenKeptRun(runStore);
     const listener = new RunListener(reopened, {
       Dishes: 1,
@@ -124,7 +124,7 @@ describe('the announcements of a run that changes', () => {
     });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(listener.readPlanned()).toEqual(['07:12:00 Floor', '07:13:00 Cleaning complete']);
+    expect(listener.readPlanned()).toEqual(['07:02:00 Floor', '07:03:00 Cleaning complete']);
     reopened.stop();
   });
 

@@ -23,7 +23,7 @@ import { toRunPlan } from '../../../src/routine-run/run-plan.helpers';
 import type { DeviceRuns } from '../../../src/running-device/running-device';
 import {
   markStepDone,
-  restartRecurringTask,
+  restartCompletedTask,
   type Task,
   toStatusAfterSteps,
 } from '../../../src/task/task';
@@ -57,7 +57,8 @@ export function completeAt(task: Task, now: string): Task {
     timeSpentSeconds: 60,
   });
   const status = toStatusAfterSteps(steps, task.status);
-  return restartRecurringTask({ ...task, steps, status }, { history: newYorkHistory, now });
+  const completed = { ...task, steps, status };
+  return restartCompletedTask({ before: task, completed }, { history: newYorkHistory, now });
 }
 
 export function startRun(
@@ -181,8 +182,10 @@ export function startKeptRunOf(routine: Routine, runStore: RunStoreInterface) {
 
 export function reopenKeptRun(runStore: RunStoreInterface) {
   const runLogApi = toRunLogApi();
-  const apis = toApis({ getRoutine: vi.fn(), markStepDone: vi.fn(), runLogApi });
-  return { actor: openRunActor({ ...apis, runStore }), runLogApi };
+  const task = toTask('Shower', 60);
+  const markStepDone = toMarkedDone(task);
+  const apis = toApis({ getRoutine: vi.fn(), markStepDone, runLogApi });
+  return { actor: openRunActor({ ...apis, runStore }), runLogApi, markStepDone };
 }
 
 export function readEndText(actor: ReturnType<typeof startRun>): string {

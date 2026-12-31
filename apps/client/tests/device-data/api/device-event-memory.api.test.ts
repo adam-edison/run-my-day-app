@@ -49,6 +49,7 @@ describe('the started events on SQLite', () => {
       savedAt: takenAt,
       runs: [],
       background: [],
+      earlyStepEnds: [],
       eventMemory: memory,
     };
 

@@ -6,7 +6,6 @@ import type { SaveNoteReason } from './run-save.domain';
 import type { RunContent } from './run-source.domain';
 
 export type RunCommand =
-  | { type: 'pageHidden' }
   | { type: 'retried' }
   | { type: 'doneConfirmed' }
   | { type: 'stepSkipped' }

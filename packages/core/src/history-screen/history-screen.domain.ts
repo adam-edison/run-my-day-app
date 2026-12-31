@@ -137,7 +137,7 @@ export interface HistoryRunRecord {
 }
 
 export interface HistoryCompletion {
-  status: TaskStatus;
+  status: TaskStatus | 'extraCompletion';
   due: Due | null | undefined;
 }
 
@@ -200,6 +200,7 @@ export interface HistoryMoment {
   history: DayAndTimeHistory;
   today: string;
   eventTitles: EventTitles;
+  extraCompletionTimes: Set<string>;
 }
 
 export interface HistoryScreenContext extends HistoryLists {

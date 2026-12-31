@@ -31,11 +31,16 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
     end: (
       <>
         <KeepScreenOnButton screenOn={screenOn} />
-        {awaited === undefined && (
+        {awaited === undefined ? (
           <RunMenu
             key={state.source.id}
             onPauseFor={lengthSeconds => send({ type: 'paused', lengthSeconds })}
             onSkipTask={() => send({ type: 'taskSkipped' })}
+          />
+        ) : (
+          <RunMenu
+            key={awaited.id}
+            onSkipTask={() => send({ type: 'backgroundTaskSkipped', id: awaited.id })}
           />
         )}
       </>
@@ -47,13 +52,8 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
         waitingRuns={waitingRuns}
         onResume={runId => send({ type: 'runResumed', runId })}
       />
-      {lineStep !== undefined && (
-        <BackgroundStepLine
-          shownStep={lineStep}
-          steps={steps}
-          now={now}
-          onExtend={(id, addedSeconds) => send({ type: 'backgroundExtended', id, addedSeconds })}
-        />
+      {steps.length > 0 && (
+        <BackgroundStepLine shownStep={lineStep} steps={steps} now={now} send={send} />
       )}
       <RunNextStep nextStep={nextStep} onPress={onOpenSteps} />
     </>

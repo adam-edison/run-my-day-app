@@ -39,12 +39,14 @@ export {
 export { isAnnouncementOn } from './announcement-setting.helpers';
 export { toTaskStepsText } from './task-steps-text.helpers';
 export type { StepDoneRefusal, StepDoneResult } from './step-done.domain';
-export { toStepDone } from './step-done.helpers';
+export { toDoneMoment, toStepDone } from './step-done.helpers';
 export { toStepInterrupted } from './step-interrupt.helpers';
 export { toStepReady } from './step-ready.helpers';
 export { toPlacedGroups } from './step-tree.helpers';
 export type { StepProgress } from './step-loops.domain';
 export { toCompletionRecord, toRestoredRecord } from './completion-record.helpers';
+export type { CompletedTask } from './extra-completion.domain';
+export { isCompleted, isExtraCompletion, restartCompletedTask } from './extra-completion.helpers';
 export {
   applyStepProgress,
   completeAllSteps,
@@ -53,7 +55,6 @@ export {
   keepStepSettings,
   keepStepProgress,
   markStepDone,
-  restartRecurringTask,
   toShareDone,
   toCompletedProgress,
   toStatusAfterSteps,

@@ -1,18 +1,18 @@
 import { assertEvent, assign, cancel, enqueueActions } from 'xstate';
 
-import { toSettledTask } from './background-step-end.helpers';
+import { toSettledTask, toTasksEndedByHand } from './background-step-end.helpers';
 import { toExtendedTasks } from './background-task.helpers';
 import type { RoutineRunApis, RoutineRunClock } from './routine-run.domain';
 import { writeRun } from './routine-run-requests.helpers';
 import { readNow } from './routine-run-steps.helpers';
 import {
-  isReturnedRunDue,
   listBackgroundDelays,
   listChangedPlacements,
   toRecordedTasks,
-  toReturnedRuns,
   toUnstartedTasks,
 } from './run-list-background.helpers';
+import { listBlockStartsAfter } from './run-restore.helpers';
+import { isReturnedRunDue, toReturnedRuns } from './run-list-returned.helpers';
 import { createDeviceListSetup } from './run-list-device-setup.helpers';
 
 const BACKGROUND_TIMER_ID = 'backgroundTimer';
@@ -20,6 +20,10 @@ const BACKGROUND_TIMER_ID = 'backgroundTimer';
 export const placedTasks = ['takeStartedTasks', 'placeTasks', 'startReturnedRun'] as const;
 
 export const changedBackground = ['keepBackground', 'startBackgroundTimer'] as const;
+
+export const endedByHand = {
+  actions: ['endBackgroundStepByHand', ...changedBackground, ...placedTasks],
+} as const;
 
 export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRunClock) {
   return createDeviceListSetup(apis, clock).extend({
@@ -32,6 +36,11 @@ export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRu
         assertEvent(event, 'backgroundExtended');
         const now = readNow(clock);
         return { background: toExtendedTasks(context.background, event, now) };
+      }),
+      endBackgroundStepByHand: assign(({ context, event }) => {
+        assertEvent(event, ['backgroundDone', 'backgroundSkipped', 'backgroundTaskSkipped']);
+        const now = readNow(clock);
+        return { background: toTasksEndedByHand(context.background, event, now) };
       }),
       keepBackground: ({ context }) => {
         writeRun(() => apis.runStore.saveBackgroundTasks(context.background));
@@ -56,7 +65,8 @@ export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRu
         }
       }),
       placeTasks: enqueueActions(({ context, enqueue }) => {
-        listChangedPlacements(context).forEach(({ actor, ...placement }) =>
+        const now = readNow(clock);
+        listChangedPlacements(context, now).forEach(({ actor, ...placement }) =>
           enqueue.sendTo(actor, { type: 'tasksPlaced', ...placement })
         );
 
@@ -73,13 +83,16 @@ export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRu
 
         const now = readNow(clock);
         const runId = apis.ids.createId();
-        toReturnedRuns(context.background, { runId, now }).forEach(({ savedRun, background }) => {
+        toReturnedRuns(context, { runId, now }).forEach(({ savedRun, background }) => {
+          const returnedAt = savedRun.currentStartedAt;
+          const listed = { ...context, runs: [savedRun], background };
+          const [heldFrom = null] = listBlockStartsAfter(returnedAt, listed, { ...context, now });
           enqueue.assign(({ spawn }) => {
             const { source } = savedRun;
             const { deviceTimeZone, runs } = context;
             const { nextBlock } = context;
-            const isStartRecorded = false;
-            const input = { deviceTimeZone, runId, source, savedRun, isStartRecorded, nextBlock };
+            const saved = { savedRun, isStartRecorded: false, heldFrom };
+            const input = { deviceTimeZone, runId, source, nextBlock, ...saved };
             const actor = spawn('routineRun', { id: runId, input, syncSnapshot: true });
             const returned = { actor, snapshot: actor.getSnapshot() };
             return { runs: [...runs, returned], background, message: null };

@@ -48,7 +48,7 @@ describe('task saves on the device', () => {
       completionCount: 0,
       due: null,
       repeat: null,
-      steps: [{ ...savedStep, title: 'Pay rent' }],
+      steps: [{ ...savedStep, title: 'Pay rent', waitForDone: true }],
     });
   });
 

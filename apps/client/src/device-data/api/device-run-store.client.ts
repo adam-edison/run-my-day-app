@@ -1,8 +1,10 @@
 import { type BackgroundTask, type EventMemory, type SavedRun } from '@run-my-day/core/routine-run';
 import {
   type DeviceRuns,
+  type JoinedDeviceRuns,
   type RunningDevice,
   toDeviceRuns,
+  toEarlyStepEnds,
   toTakenAt,
 } from '@run-my-day/core/running-device';
 import type { OutboxEntry } from '@run-my-day/core/sync';
@@ -41,9 +43,9 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
 
   readRunningDevice(): RunningDevice {
     return this.database.transaction(transaction => {
-      const { deviceId, takenAt, savedAt } = readDevice(transaction);
+      const { deviceId, takenAt, savedAt, earlyStepEnds } = readDevice(transaction);
       const { runs, background, eventMemory } = this.readDeviceRuns(transaction);
-      return { deviceId, takenAt, savedAt, runs, background, eventMemory };
+      return { deviceId, takenAt, savedAt, runs, background, earlyStepEnds, eventMemory };
     });
   }
 
@@ -88,14 +90,16 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
 
   saveBackgroundTasks(tasks: BackgroundTask[], save: RunsSave): void {
     this.database.transaction(transaction => {
-      const isElsewhere = readDevice(transaction).elsewhere !== null;
+      const { elsewhere, earlyStepEnds: known } = readDevice(transaction);
       const saved = readTasks(transaction);
 
-      if (isElsewhere || JSON.stringify(saved) === JSON.stringify(tasks)) {
+      if (elsewhere !== null || JSON.stringify(saved) === JSON.stringify(tasks)) {
         return;
       }
 
+      const earlyStepEnds = toEarlyStepEnds({ saved, tasks, known }, save.now);
       writeTasks(transaction, tasks);
+      transaction.update(deviceRunningDevice).set({ earlyStepEnds }).run();
       queueRuns(transaction, save);
     });
   }
@@ -129,8 +133,9 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
 
   followServer(server: RunningDevice | null): FollowedRuns {
     const followed = this.database.transaction((transaction): FollowedRuns => {
-      const { deviceId, takenAt, savedAt } = readDevice(transaction);
-      const device = { deviceId, takenAt, savedAt, ...this.readDeviceRuns(transaction) };
+      const { deviceId, takenAt, savedAt, earlyStepEnds } = readDevice(transaction);
+      const own = { deviceId, takenAt, savedAt, earlyStepEnds };
+      const device = { ...own, ...this.readDeviceRuns(transaction) };
       const joined = toDeviceRuns({ device, server });
       const { elsewhere } = joined;
       const saved = elsewhere ?? joined;
@@ -151,7 +156,10 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
       writeMemory(transaction, saved.eventMemory);
       transaction
         .update(deviceRunningDevice)
-        .set({ elsewhere: elsewhere === null ? null : toDeviceFields(elsewhere) })
+        .set({
+          earlyStepEnds: saved.earlyStepEnds,
+          elsewhere: elsewhere === null ? null : toDeviceFields(elsewhere),
+        })
         .run();
       return { ...joined, isSaved: true };
     });
@@ -169,7 +177,7 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
   }
 
   private readDeviceRuns(transaction: DeviceTransaction): DeviceRuns {
-    const { elsewhere } = readDevice(transaction);
+    const { elsewhere, earlyStepEnds } = readDevice(transaction);
     const saved = transaction.select({ id: deviceRun.id }).from(deviceRun).all();
     const runs = saved.map(({ id }) => this.knownRuns.get(id) ?? readRun(transaction, id));
     this.knowOnly(runs);
@@ -180,15 +188,17 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
     };
     return elsewhere === null
       ? { ...contents, elsewhere: null }
-      : { ...emptyContents, elsewhere: { ...elsewhere, ...contents } };
+      : { ...emptyContents, elsewhere: { ...elsewhere, ...contents, earlyStepEnds } };
   }
 }
 
-function hasSameRuns(device: DeviceRuns, followed: DeviceRuns): boolean {
+function hasSameRuns(device: JoinedDeviceRuns, followed: JoinedDeviceRuns): boolean {
   const areRunsKept = hasSameItems(device.runs, followed.runs);
   const areTasksKept = hasSameItems(device.background, followed.background);
   const isMemoryKept = JSON.stringify(device.eventMemory) === JSON.stringify(followed.eventMemory);
-  return areRunsKept && areTasksKept && isMemoryKept && followed.elsewhere === device.elsewhere;
+  const areEndsKept = hasSameItems(device.earlyStepEnds, followed.earlyStepEnds);
+  const areContentsKept = areRunsKept && areTasksKept && isMemoryKept && areEndsKept;
+  return areContentsKept && followed.elsewhere === device.elsewhere;
 }
 
 function hasSameItems<Item>(items: Item[], others: Item[]): boolean {

@@ -84,7 +84,7 @@ describe('step drafts in the task editor', () => {
         title: 'Step 2',
         estimateSeconds: 300,
         loopCount: 1,
-        waitForDone: false,
+        waitForDone: true,
         groupId: null,
         status: 'ready',
         timeSpentSeconds: null,

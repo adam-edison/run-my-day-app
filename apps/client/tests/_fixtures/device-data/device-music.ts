@@ -25,7 +25,13 @@ export async function openDeviceMusic(database: DeviceDatabase) {
       const loadedAt = '2026-12-27T08:00:00.000Z';
       const noItems = { tasks: [], routines: [], taskViews: [], blocks: [], labels: [] };
       const others = { ...noItems, history: [] };
-      return store.replaceWithServerCopy({ ...others, playlists, playedTracks, loadedAt });
+      return store.replaceWithServerCopy({
+        ...others,
+        playlists,
+        playedTracks,
+        defaultSound: { sound: 'correct', volume: 100 },
+        loadedAt,
+      });
     },
   };
 }

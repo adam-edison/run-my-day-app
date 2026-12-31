@@ -10,6 +10,10 @@ import {
 import { toMonthDayText } from '../task/due-text.helpers';
 import { toChangeSearchTexts, toChangeText } from './history-change-text.helpers';
 import { toEntryDetails } from './history-entry-details.helpers';
+import {
+  isStepOfExtraCompletion,
+  toExtraCompletionTimes,
+} from './history-extra-completion.helpers';
 import { hasFoundText, isInRange, toFoundRuns } from './history-filter.helpers';
 import {
   isRunEvent,
@@ -50,7 +54,8 @@ export function toHistoryDays({
   const records = toRunRecords(allEvents, goingStepRuns);
   const newestFirst = [...allEvents].reverse();
   const eventTitles = toEventTitles(newestFirst, tasks, routines);
-  const moment = { history, today, eventTitles };
+  const extraCompletionTimes = toExtraCompletionTimes(allEvents);
+  const moment = { history, today, eventTitles, extraCompletionTimes };
   const days: HistoryDay[] = [];
 
   for (const event of newestFirst) {
@@ -103,7 +108,9 @@ function toEntryRows(
   event: HistoryEntryEvent,
   { filter, moment }: { filter: HistoryFilter; moment: HistoryMoment }
 ): HistoryEntry[] {
-  if ('runId' in event && event.runId !== undefined) {
+  const isOfRun = 'runId' in event && event.runId !== undefined;
+
+  if (isOfRun || isStepOfExtraCompletion(event, moment.extraCompletionTimes)) {
     return [];
   }
 

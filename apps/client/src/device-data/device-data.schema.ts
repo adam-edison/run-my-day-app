@@ -1,3 +1,4 @@
+import type { DefaultSoundSettings } from '@run-my-day/core/announcement';
 import type { Block } from '@run-my-day/core/block';
 import type { CalendarEventsRead } from '@run-my-day/core/calendar';
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
@@ -15,6 +16,13 @@ import { customType, index, integer, sqliteTable, text } from 'drizzle-orm/sqlit
 const comparedValue = customType<{ data: ListSingleValue; driverData: string | number | null }>({
   dataType: () => 'blob',
   toDriver: value => (typeof value === 'boolean' ? Number(value) : value),
+});
+
+const soundBytes = customType<{
+  data: Uint8Array<ArrayBuffer>;
+  driverData: Uint8Array<ArrayBuffer>;
+}>({
+  dataType: () => 'blob',
 });
 
 export const deviceTask = sqliteTable(
@@ -104,6 +112,23 @@ export const deviceDayAndTimeVersion = sqliteTable('day_and_time_version', {
   version: text('version', { mode: 'json' }).$type<DayAndTimeVersion>().notNull(),
 });
 
+export const deviceDefaultSound = sqliteTable('default_sound', {
+  id: integer('id').primaryKey(),
+  settings: text('settings', { mode: 'json' }).$type<DefaultSoundSettings>().notNull(),
+});
+
+export const deviceOwnSound = sqliteTable('own_sound', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  milliseconds: integer('milliseconds').notNull(),
+  isUsed: integer('is_used', { mode: 'boolean' }).notNull(),
+});
+
+export const deviceOwnSoundPart = sqliteTable('own_sound_part', {
+  position: integer('position').primaryKey(),
+  bytes: soundBytes('bytes').notNull(),
+});
+
 export const deviceCalendarRead = sqliteTable('calendar_read', {
   id: integer('id').primaryKey(),
   read: text('read', { mode: 'json' }).$type<CalendarEventsRead>().notNull(),
@@ -126,8 +151,12 @@ export const deviceRunningDevice = sqliteTable('running_device', {
   deviceId: text('device_id').notNull(),
   takenAt: integer('taken_at').notNull(),
   savedAt: integer('saved_at').notNull(),
+  earlyStepEnds: text('early_step_ends', { mode: 'json' })
+    .$type<RunningDevice['earlyStepEnds']>()
+    .notNull()
+    .default([]),
   elsewhere: text('elsewhere', { mode: 'json' }).$type<
-    Omit<RunningDevice, 'runs' | 'background' | 'eventMemory'>
+    Pick<RunningDevice, 'deviceId' | 'takenAt' | 'savedAt'>
   >(),
 });
 

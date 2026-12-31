@@ -1,10 +1,11 @@
 import type { RoutineRunApis, RoutineRunClock } from './routine-run.domain';
 import { emptyRunList } from './run-list.domain';
-import { changedBackground, placedTasks } from './run-list-background-setup.helpers';
+import { changedBackground, endedByHand, placedTasks } from './run-list-background-setup.helpers';
 import {
   createBlockListSetup,
   endedBlocks,
   followedCalendar,
+  toldRuns,
 } from './run-list-blocks-setup.helpers';
 
 const forwardedToShownRun = { actions: 'forwardToShownRun' } as const;
@@ -72,10 +73,12 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
           closed: 'closed',
           runRequested: { actions: 'keepRequest' },
           runOpened: { actions: 'keepRequest' },
+          itemsRead: { actions: 'recordItems' },
           runsRead: {
             target: 'open',
             actions: [
               'listSavedRuns',
+              ...toldRuns,
               ...endedBlocks,
               'holdWaitingRuns',
               'endBackgroundSteps',
@@ -114,11 +117,21 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
             { actions: ['dropEndedRuns', ...placedTasks] },
           ],
           runResumed: { actions: resumedRun },
-          tasksLeft: { actions: ['addBackgroundTasks', ...changedBackground, ...placedTasks] },
+          tasksLeft: {
+            actions: [
+              'addBackgroundTasks',
+              'endBackgroundSteps',
+              ...changedBackground,
+              ...placedTasks,
+            ],
+          },
           backgroundTimeUp: {
             actions: ['endBackgroundSteps', ...changedBackground, ...placedTasks],
           },
           backgroundExtended: { actions: ['extendBackgroundTask', ...changedBackground] },
+          backgroundDone: endedByHand,
+          backgroundSkipped: endedByHand,
+          backgroundTaskSkipped: endedByHand,
           'xstate.snapshot.*': [
             {
               guard: 'isFromStartingRun',
@@ -143,7 +156,6 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
           messageClosed: { actions: 'closeMessage' },
           noteClosed: { actions: 'closeOldestNote' },
           stepRefused: { actions: 'forwardRefusal' },
-          pageHidden: { actions: 'forwardToEveryRun' },
           retried: forwardedToShownRun,
           doneConfirmed: forwardedToShownRun,
           stepSkipped: forwardedToShownRun,

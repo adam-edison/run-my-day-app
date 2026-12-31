@@ -22,7 +22,7 @@ describe('step edits in the activity log', () => {
       title: 'Clean kitchen',
       estimateSeconds: 300,
       loopCount: 1,
-      waitForDone: false,
+      waitForDone: true,
       groupId: null,
     };
 
@@ -134,7 +134,7 @@ describe('step edits in the activity log', () => {
       title: 'Clean kitchen',
       estimateSeconds: 300,
       loopCount: 1,
-      waitForDone: false,
+      waitForDone: true,
       groupId: null,
     };
     const floor = {

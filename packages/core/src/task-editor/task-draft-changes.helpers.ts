@@ -9,6 +9,7 @@ import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import { keepCompletions } from '../task/repeat-completions.helpers';
 import type { StepChanges, StepList } from '../task/step-changes.domain';
 import { applyStepChanges, hasStepChanges, toStepChanges } from '../task/step-changes.helpers';
+import { defaultStepWaitForDone } from '../task/step-limits.domain';
 import { freshProgress, toMovedProgress } from '../task/step-loops.helpers';
 import { hasSameOuterGroup } from '../task/step-tree.helpers';
 import type { Task } from '../task/task.domain';
@@ -19,7 +20,8 @@ import type { TaskDraftChange, TaskDraftFields } from './task-draft-changes.doma
 import type { TaskDraft } from './task-editor.domain';
 
 export function toTaskDraft(task: Task): TaskDraft {
-  const { title, status, priority, notes, announcesResuming, groups, steps, due, repeat } = task;
+  const { title, status, priority, notes, announcesResuming, extraCompletions } = task;
+  const { groups, steps, due, repeat } = task;
   return {
     title,
     status,
@@ -27,6 +29,7 @@ export function toTaskDraft(task: Task): TaskDraft {
     ...toTaskLabels(task),
     notes,
     announcesResuming,
+    extraCompletions,
     groups: toGroupDrafts(groups),
     steps: toStepDrafts(steps),
     due: toDueDraft(due),
@@ -118,8 +121,11 @@ export function keepTypedText(saved: TaskDraft, typed: TaskDraft): TaskDraft {
 
 function toDraftFields(draft: TaskDraft): TaskDraftFields {
   const { title, status, priority, categoryId, notes, due, repeat } = draft;
-  const announcesResuming = isAnnouncementOn(draft.announcesResuming);
-  return { title, status, priority, categoryId, notes, announcesResuming, due, repeat };
+  const settings = {
+    announcesResuming: isAnnouncementOn(draft.announcesResuming),
+    extraCompletions: draft.extraCompletions ?? false,
+  };
+  return { title, status, priority, categoryId, notes, ...settings, due, repeat };
 }
 
 function toDraftStepList({ groups, steps }: TaskDraft): StepList {
@@ -131,7 +137,8 @@ function toChangedSteps(draft: TaskDraft, changes: StepChanges) {
   const { groups, steps } = applyStepChanges(before, changes);
   const stepDrafts = steps.map((step): StepDraft => {
     const { id, title, estimateSeconds, groupId = null, progress = freshProgress } = step;
-    const { loopCount = 1, waitForDone = false, runsInBackground, announcesStart } = step;
+    const { loopCount = 1, runsInBackground, announcesStart } = step;
+    const { waitForDone = defaultStepWaitForDone } = step;
     const current = draft.steps.find(candidate => candidate.key === id);
     const flags = { waitForDone, runsInBackground, announcesStart };
     const settings = { key: id, title, estimateSeconds, loopCount, ...flags, groupId };

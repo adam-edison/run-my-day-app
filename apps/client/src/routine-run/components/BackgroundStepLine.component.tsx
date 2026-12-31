@@ -9,40 +9,49 @@ import { Pressable } from 'react-native';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, spacing } from '../../theme/theme.domain';
-import type { BackgroundStepLineProps } from '../routine-run.domain';
+import type { BackgroundStepButtonProps, BackgroundStepLineProps } from '../routine-run.domain';
 import { WaitingSheet } from './WaitingSheet.component';
 
-export function BackgroundStepLine({ shownStep, steps, now, onExtend }: BackgroundStepLineProps) {
-  const styles = useStyles();
+export function BackgroundStepLine({ shownStep, steps, now, send }: BackgroundStepLineProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const { stepTitle } = shownStep;
-  const leftMilliseconds = toBackgroundTimeLeft(shownStep, now);
 
   return (
     <>
-      <Pressable
-        role="button"
-        aria-label={`Background, ${stepTitle}, ${toMinutesLeftText(leftMilliseconds)}`}
-        aria-haspopup="dialog"
-        style={styles.row}
-        onPress={() => setIsOpen(true)}
-      >
-        <ThemedText variant="muted" style={styles.background}>
-          Background
-        </ThemedText>
-        <ThemedText numberOfLines={1} style={styles.name}>
-          {stepTitle}
-        </ThemedText>
-        <ThemedText style={styles.time}>{toCountdownText(leftMilliseconds)}</ThemedText>
-      </Pressable>
+      {shownStep !== undefined && (
+        <BackgroundStepButton step={shownStep} now={now} onPress={() => setIsOpen(true)} />
+      )}
       <WaitingSheet
         steps={steps}
         now={now}
         isOpen={isOpen}
-        onExtend={onExtend}
+        send={send}
         onClose={() => setIsOpen(false)}
       />
     </>
+  );
+}
+
+function BackgroundStepButton({ step, now, onPress }: BackgroundStepButtonProps) {
+  const styles = useStyles();
+  const { stepTitle } = step;
+  const leftMilliseconds = toBackgroundTimeLeft(step, now);
+
+  return (
+    <Pressable
+      role="button"
+      aria-label={`Background, ${stepTitle}, ${toMinutesLeftText(leftMilliseconds)}`}
+      aria-haspopup="dialog"
+      style={styles.row}
+      onPress={onPress}
+    >
+      <ThemedText variant="muted" style={styles.background}>
+        Background
+      </ThemedText>
+      <ThemedText numberOfLines={1} style={styles.name}>
+        {stepTitle}
+      </ThemedText>
+      <ThemedText style={styles.time}>{toCountdownText(leftMilliseconds)}</ThemedText>
+    </Pressable>
   );
 }
 

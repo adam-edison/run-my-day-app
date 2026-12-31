@@ -6,7 +6,6 @@ import type {
   Repeat,
   RestoreProgressRequest,
   SavedTask,
-  StepDoneResult,
   StepGroup,
   StepUpdate,
   Task,
@@ -38,6 +37,7 @@ import type {
   AppliedChangeRepositoryInterface,
   AppliedChangeServiceInterface,
 } from '../applied-change/applied-change.domain';
+import type { TaskRecurrenceServiceInterface } from './task-recurrence.domain';
 
 export interface NewTask extends Pick<
   CreateTaskRequest,
@@ -84,6 +84,7 @@ export interface TaskUpdate extends TaskIdRequest {
   tagIds?: string[] | undefined;
   notes: string;
   announcesResuming?: boolean | undefined;
+  extraCompletions?: boolean | undefined;
   groups: StepGroup[];
   steps: StepUpdate[];
   due: Due | null;
@@ -110,24 +111,6 @@ export interface TaskServiceInterface {
   findTasks(): Promise<Task[]>;
   getTask(request: TaskIdRequest): Promise<Task>;
   updateTask(request: UpdateTaskRequest): Promise<SavedTask>;
-}
-
-export interface TaskRecurrenceServiceInterface {
-  restartIfRecurring(completed: Task, occurredAt: string, runId?: string): Promise<Task>;
-  toCurrentTasks(tasks: Task[]): Promise<Task[]>;
-  toCurrentTask(task: Task): Promise<Task>;
-}
-
-export interface TaskRecurrenceServiceInput {
-  signedInUser: SignedInUser;
-  taskRepository: TaskRepositoryInterface;
-  activityLogRepository: ActivityLogRepositoryInterface;
-  dayAndTimeRepository: DayAndTimeRepositoryInterface;
-  clockClient: ClockClientInterface;
-}
-
-export interface StepSave extends Pick<SetStepReadyRequest, 'changeId' | 'runId'> {
-  result: StepDoneResult;
 }
 
 export interface TaskProgressServiceInterface {

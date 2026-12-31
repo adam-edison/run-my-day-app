@@ -60,6 +60,22 @@ describe('device run on SQLite', () => {
     expect(store.readTask('task-1')?.steps[0]?.status).toBe('done');
   });
 
+  it('completes "Shower" at 07:10, when its time ran out, although the app opens at 08:00', async () => {
+    const { tasks, store } = await openDeviceRun();
+    const step = toDeviceStep('Shower', 'ready');
+    const task = { ...toDeviceTask('task-1', 'Shower'), steps: [step] };
+    const entry = toSaveEntry('c1b2c3d4-0000-4000-8000-000000000001', 'task-1', 'Shower');
+    store.saveTask(task, { entry, itemId: 'task-1' });
+    const doneAt = '2026-12-17T07:10:00.000Z';
+    const request = { id: 'task-1', stepId: step.id, timeSpentSeconds: 600, doneAt };
+    const { signal } = new AbortController();
+
+    const result = await tasks.markStepDone(request, signal);
+
+    expect(result).toMatchObject({ type: 'markedDone', task: { lastCompletedAt: doneAt } });
+    expect(store.readTask('task-1')).toMatchObject({ status: 'done', lastCompletedAt: doneAt });
+  });
+
   it('keeps a paused run next to a newer run, and replaces only the run that is saved again', async () => {
     const { runs } = await openDeviceRun();
     const morning = toSavedRun(morningRunId, 'Morning routine');
@@ -201,6 +217,7 @@ describe('device run on SQLite', () => {
       playedTracks: [],
       labels: [],
       history: [],
+      defaultSound: { sound: 'correct', volume: 100 },
       loadedAt: '2026-12-16T06:00:00.000Z',
     });
 

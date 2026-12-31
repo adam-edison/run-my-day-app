@@ -37,7 +37,7 @@ Exactly one step is current at a time. It stays current until you confirm it don
 
 The run screen of every running step has a button that opens the page of that step. The run goes on while you look at the page.
 
-Each step has a "wait for done" setting, off for a new step. With it off, the next step starts when the step's time runs out. With it on, the step counts into overtime until you confirm it is done. Confirming sets the step's real end time. The last step of a task follows its own setting too. When the last step has wait for done off, the task completes when that step's time runs out.
+Each step has a "wait for done" setting, on for a new step. With it off, the next step starts when the step's time runs out. With it on, the step counts into overtime until you confirm it is done. Confirming sets the step's real end time. The last step of a task follows its own setting too. When the last step has wait for done off, the task completes when that step's time runs out.
 
 ```text
 Pack gym bag, estimate 5 min, wait for done
@@ -143,6 +143,29 @@ Dishes starts at 07:00:00, and its speech is ready at 07:00:03
 07:00:00  the default sound   <- in place of "Dishes"
 07:00:03  nothing             <- the speech came too late
 ```
+
+You pick the default sound from ten sounds: Correct, Toast, Success, Phone, Wine glass, Game chime, Chime, Swift gesture, Emergence, and Magic. The default sound is Correct until you pick another one. You also set its volume, from 0% to 100%. The volume is 100% until you change it. It never changes how loud the speech and the music are.
+
+The picked sound and the volume are the same on all your devices. They are two separate settings: when one device changes the sound and another device changes the volume, both changes are kept.
+
+You can also choose a sound file of your own as the default sound. The device keeps a copy of it, and only that device plays it. Your other devices keep the sound that you picked from the ten. Each device has at most one sound of your own, and a new file replaces it. When you pick one of the ten sounds again, your own sound stays in the list. When a device loses its copy of your own sound, it plays the sound that you picked from the ten.
+
+A sound file of your own can have any length. When it is longer than 6 seconds, only its first 6 seconds play, and the sound fades out in the last of these seconds.
+
+```text
+You pick "Magic" on the phone          -> the phone and the laptop play "Magic"
+You choose "Doorbell.mp3" on the phone -> the phone plays "Doorbell.mp3", the laptop plays "Magic"
+You pick "Toast" on the laptop         -> the phone plays "Doorbell.mp3", the laptop plays "Toast"
+You pick "Phone" on the phone          -> the phone and the laptop play "Phone"
+
+"Doorbell.mp3" lasts 60 seconds
+0 s to 5 s  you hear it
+5 s to 6 s  it fades out
+```
+
+You can change the sound and the volume during a run. You hear the change the next time the default sound plays.
+
+You can try out each sound in the settings, also while a run is paused. The run then stays paused. A sound that you try out never overlaps an announcement: it starts half a second after the announcement ends, and an announcement that falls due waits until half a second after the sound ends. When you try out another sound, the first one stops.
 
 Every announcement's text is a template you can edit. A template is limited to 200 characters, so an announcement lasts under about 15 seconds of speech. Each announcement has its own variables:
 
@@ -553,11 +576,17 @@ A background step is a step with the "runs in the background" setting on, such a
 | ---------------------- | ----------------------------------- | ------------------------------------------------ |
 | Runs in                | the foreground, as the current step | the background, while the block runs other work  |
 | Needs you              | yes                                 | no                                               |
-| Ends                   | done, time runs out, or skip        | only when its time runs out                      |
+| Ends                   | done, time runs out, or skip        | done, time runs out, or skip                     |
 | Pause and appointments | its timer stops                     | its timer keeps running                          |
 | After it ends          | the next step starts at once        | the next step returns when the current step ends |
 
-When a background step starts, its task goes to the background, and Run My Day runs the block's other work in the foreground. When the background step's time runs out, the task returns into whatever is running when its current step ends, even when the task's own run is paused. The returning task does not cut the current step short. The task's resuming announcement plays, and its next step becomes the current step. A background step that ends during a pause returns its task when you resume. A background step has no wait for done, because it ends only when its time runs out.
+When a background step starts, its task goes to the background, and Run My Day runs the block's other work in the foreground. When the background step's time runs out, the task returns into whatever is running when its current step ends, even when the task's own run is paused. The returning task does not cut the current step short. The task's resuming announcement plays, and its next step becomes the current step. A background step that ends during a pause returns its task when you resume. A background step has no wait for done, because it needs nothing from you.
+
+You can mark a background step done before its time runs out. It ends at once. Its real time is how long it ran, also when you added time to it. When its time has already run out, marking it done or skipping it changes nothing.
+
+You can also skip a background step. It ends at once and stays not done, as with any skipped step. When the background step loops, marking it done or skipping it ends only the current loop, and the next loop starts at once.
+
+After you mark a background step done or skip it, its task returns as it does when the time runs out. A paused run stays paused.
 
 ```text
 Laundry task
@@ -579,7 +608,22 @@ Laundry task
 11:27  Dry ends on time -> Fold is ready
 ```
 
-A task can end with a background step. The task is done when the step's time runs out, and nothing returns.
+```text
+Housework routine: Laundry task, Vacuum task
+09:05  Wash starts, ends 09:50; Vacuum starts
+09:40  the machine is done early, and you mark Wash done -> Wash is Done, real time 35 min
+09:45  Vacuum ends -> "Resuming Laundry", "Load dryer"
+```
+
+```text
+Housework routine: Laundry task, Vacuum task
+09:05  Wash starts, ends 09:50; Vacuum starts
+09:10  you skip Wash -> Wash ends, and stays not done
+09:45  Vacuum ends -> "Resuming Laundry", "Load dryer"
+       Laundry stays open, and its next run plays Wash
+```
+
+A task can end with a background step. The task is done when you mark the step done or its time runs out, and nothing returns.
 
 ```text
 Dishwasher task
@@ -645,6 +689,8 @@ Housework routine: Laundry task, Vacuum task, Dust task
 ```
 
 An on-demand run that has nothing left but a background step stays open and waits. The next step starts at once when the background step ends. The time when the run ends counts this wait. When the task finishes in another run, the waiting run is complete.
+
+While the run waits, you can mark the background step done, skip it, add time to it, or skip its whole task. You cannot pause the run, because the timer of a background step keeps running.
 
 ```text
 Housework routine, on demand: Laundry task, Vacuum task

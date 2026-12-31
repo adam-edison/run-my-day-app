@@ -39,6 +39,21 @@ describe('first read of the device copy', () => {
     expect(store.readTasks().map(task => task.title)).toEqual(['Pay rent']);
   });
 
+  it('gives the tasks on the device when the wait ends before the server answers', async () => {
+    const { deviceData, syncServer } = await openHeldServer({
+      onDevice: [toDeviceTask('a', 'Pay rent')],
+      onServer: [toDeviceTask('a', 'Pay the rent')],
+    });
+    const loader = new DeviceLoaderClient(deviceData, syncServer, new ScreenPaintClient());
+    const wait = new AbortController();
+
+    const read = loader.whenLoaded(wait.signal);
+    wait.abort();
+    const { store } = await read;
+
+    expect(store.readTasks().map(task => task.title)).toEqual(['Pay rent']);
+  });
+
   it('waits for the server when the device has no copy yet, and fails when that first load fails', async () => {
     const { deviceData, syncServer, answer } = await openHeldServer({
       onDevice: null,
@@ -96,6 +111,7 @@ describe('first read of the device copy', () => {
       playedTracks: [],
       labels: [],
       history: [],
+      defaultSound: { sound: 'correct', volume: 100 },
       loadedAt: '2026-12-17T08:00:00.000Z',
     });
     const taskViews = new DeviceTaskViewClient({

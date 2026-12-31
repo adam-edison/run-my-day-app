@@ -1,0 +1,1 @@
+ALTER TABLE "task" ADD COLUMN "extra_completions" boolean DEFAULT false NOT NULL;

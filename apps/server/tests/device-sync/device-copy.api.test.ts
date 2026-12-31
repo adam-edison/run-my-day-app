@@ -7,7 +7,7 @@ const eventMemory = { blocks: [], toldEventIds: [] };
 const userId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 
 describe('the copy of a user’s data for a device', () => {
-  it('reads the tasks, routines, task views, playlists, plays, blocks, tags, settings, and the running device in one request', async () => {
+  it('reads the tasks, routines, task views, playlists, plays, blocks, tags, settings, default sound, and the running device in one request', async () => {
     const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
     await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
     await client.post('/rpc/routines/create').send({ json: { name: 'Morning routine' } });
@@ -35,12 +35,15 @@ describe('the copy of a user’s data for a device', () => {
       },
     });
 
+    await client.post('/rpc/defaultSound/save').send({ json: { sound: 'magic' } });
+
     const phoneRuns = {
       deviceId: 'd1b2c3d4-0000-4000-8000-000000000001',
       takenAt: Date.parse('2026-12-16T07:00:00.000Z'),
       savedAt: Date.parse('2026-12-16T07:00:30.000Z'),
       runs: [],
       background: [],
+      earlyStepEnds: [],
       eventMemory,
     };
     await client.post('/rpc/runningDevice/save').send({ json: phoneRuns });
@@ -57,6 +60,7 @@ describe('the copy of a user’s data for a device', () => {
       playedTracks: [{ track, playCount: 1, lastPlayedAt: playedAt }],
       labels: [expect.objectContaining({ ...tag, id: operationId, parentId: null })],
       history: [expect.objectContaining({ timeZone: 'UTC' })],
+      defaultSound: { sound: 'magic', volume: 100 },
       runningDevice: phoneRuns,
     });
   });

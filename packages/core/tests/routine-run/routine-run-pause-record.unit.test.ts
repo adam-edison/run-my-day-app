@@ -43,7 +43,7 @@ describe('a timed pause across app downtime', () => {
     reopened.stop();
   });
 
-  it('resumes Laundry with 10 min elapsed at 15:00 when its pause ended at 14:40 while the app was closed, and records the resume at 14:40', async () => {
+  it('shows Laundry with 10 of 40 min left at 15:00 when its pause ended at 14:40 while the app was closed, and records the resume at 14:40', async () => {
     vi.setSystemTime(new Date('2026-12-16T14:00:00.000Z'));
     const runStore = toRunStore();
     const { actor } = startKeptRun([toTask('Laundry', 40 * 60)], runStore);
@@ -60,7 +60,7 @@ describe('a timed pause across app downtime', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     expect(state.phase).toBe('running');
-    expect(leftAtReopen).toBe(30 * MINUTE);
+    expect(leftAtReopen).toBe(10 * MINUTE);
     const pauseChanges = runLogApi.recordRunEnd.mock.calls[0]?.[0].pauseChanges;
     expect(pauseChanges?.map(({ type, occurredAt }) => [type, occurredAt])).toEqual([
       ['paused', '2026-12-16T14:10:00.000Z'],

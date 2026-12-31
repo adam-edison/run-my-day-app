@@ -40,6 +40,11 @@ mockup are samples.
 - Each paused run has a bar of its own below it, the newest first. That bar says "paused on another
   device". "Run here" runs that routine on this device, and the other runs wait as paused. More than
   three bars scroll.
+- The window "Waiting" lists each step in the background. The name and the time left are on one line.
+  "Done", "Skip", and the button that adds time are below them.
+- When a run waits for a step in the background, its page looks like the page of every other step,
+  and says "Running in the background" below the name. You cannot pause a step in the background, so
+  the page has no "Pause", and its menu has no "Pause for a set time".
 
 ### Look
 
@@ -86,6 +91,14 @@ mockup are samples.
 - Settings has the page "Announcements". It shows the download of the voice, and how many
   announcements are prepared, with the same progress bar as the scan of the music library. It always
   shows both, also when no announcement is prepared yet.
+  - Below them is the default sound, which plays when the voice is unavailable. Its slider sets the volume,
+    from 0% to 100%.
+  - Then come the ten sounds of the app. Pressing a name picks that sound, and a check mark shows it.
+    The play button only plays the sound.
+  - The last part is "Your own sound, only on this device". "Choose a file" opens the files of the
+    device. The chosen file then has a row like the other sounds, and is picked.
+  - Only the first 6 seconds of a longer file play, with a fade-out in the last second.
+  - A message says when the file is not a sound. The sound that was picked before stays.
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
   every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.

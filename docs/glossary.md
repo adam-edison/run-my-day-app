@@ -36,9 +36,9 @@ Example: At 07:00, "Morning block" plays, then "Morning routine", then "Shower, 
 
 ### App downtime
 
-App downtime is time while no device runs your day, such as when the phone's battery dies. A lost network connection is not app downtime.
+App downtime is time while no device runs your day, such as when the phone's battery dies. A run counts by the clock during app downtime. A lost network connection is not app downtime.
 
-Example: The phone dies at 07:10 during "Stretch" and runs again at 07:40. Stretch resumes with the elapsed time it had at 07:10.
+Example: "Stretch" is 45 minutes long and starts at 07:05. The phone dies at 07:10 and runs again at 07:40. Stretch has 10 minutes left.
 
 ### Appointment
 
@@ -192,7 +192,7 @@ Example: Pack gym bag has an estimate of 5 minutes. At 2 minutes of overtime you
 
 ### Extra completion
 
-An extra completion is a completion of a task with extra completions on while the task is not due. It does not move the due date, change the postpone count, or count toward "ends after N times".
+An extra completion is a completion of a task with extra completions on while the task is not due. A task without a due date is never due. The task is then Ready again. An extra completion does not move the due date, change the postpone count, or count toward "ends after N times".
 
 Example: "Meditate" is due tomorrow, and you complete it in an evening session tonight. It stays due tomorrow.
 
