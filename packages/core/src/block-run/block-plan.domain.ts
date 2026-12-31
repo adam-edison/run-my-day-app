@@ -57,6 +57,7 @@ const stoppedTaskSchema = z.strictObject({
 export const blockProgressSchema = z.strictObject({
   position: countSchema,
   hasPassPlayed: z.boolean(),
+  isLaterPass: z.boolean().optional(),
   playCount: countSchema,
   entryRun: entryRunSchema.nullable(),
   completedTaskIds: taskIdsSchema,
@@ -103,6 +104,17 @@ export interface BlockMoment extends BlockLists {
 export type NextStep =
   | { type: 'step'; step: RunStep; progress: BlockProgress }
   | { type: 'over'; progress: BlockProgress };
+
+export interface StepAhead {
+  step: RunStep;
+  openSteps: RunStep[];
+}
+
+export interface PassAhead {
+  steps: StepAhead[];
+  progress: BlockProgress;
+  moment: BlockMoment;
+}
 
 export interface PlayedStep {
   outcome: 'done' | 'skipped';

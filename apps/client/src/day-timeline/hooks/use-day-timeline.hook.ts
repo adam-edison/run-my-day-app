@@ -5,8 +5,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAppClients } from '../../app.context';
 import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
-import { useRunningRoutine } from '../../routine-run/hooks/use-routine-run.hook';
+import { useBlocksOnNow, useRunningRoutine } from '../../routine-run/hooks/use-routine-run.hook';
+import type { DeviceDataEvent } from '../../device-data/device-data.domain';
 import { useDayRead } from './use-day-read.hook';
+
+const listEvents = new Set<DeviceDataEvent>([
+  'changeQueued',
+  'calendarRead',
+  'calendarDisconnected',
+]);
 
 export function useDayTimeline(daysFromToday: number) {
   const clients = useAppClients();
@@ -18,11 +25,13 @@ export function useDayTimeline(daysFromToday: number) {
 
   const { lists } = snapshot.context;
   const now = clock.now().toISOString();
+  const blocksOnNow = useBlocksOnNow(now);
   const timeZone = deviceTimeZone.readTimeZone();
   const savedDay = lists && {
     ...lists,
     deviceTimeZone: timeZone,
     now,
+    blocksOnNow,
     isRunGoing,
     daysFromToday,
     dayRead: null,
@@ -39,7 +48,7 @@ export function useDayTimeline(daysFromToday: number) {
   useEffect(
     () =>
       deviceData.subscribe(event => {
-        if (event === 'calendarRead') {
+        if (listEvents.has(event)) {
           refresh();
         }
       }),

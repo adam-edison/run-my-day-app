@@ -1,4 +1,5 @@
 import {
+  listBlocksOnNow,
   type GoingRun,
   isGoingPhase,
   listGoingRuns,
@@ -107,6 +108,15 @@ export function useGoingStepRuns() {
   const actor = useRunListActor();
   const snapshot = useSelector(actor, current => current);
   return useMemo(() => listGoingStepRuns(snapshot), [snapshot]);
+}
+
+export function useBlocksOnNow(now: string) {
+  const actor = useRunListActor();
+  const snapshot = useSelector(actor, current => current);
+  return useMemo(() => {
+    const moment = Date.parse(now);
+    return listBlocksOnNow(snapshot, moment);
+  }, [snapshot, now]);
 }
 
 export function useRunMessage() {

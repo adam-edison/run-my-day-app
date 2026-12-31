@@ -9,12 +9,14 @@ import { ArchivedItemsLink } from '../../navigation/components/ArchivedItemsLink
 import { PageList } from '../../navigation/components/PageList.component';
 import { rowMinHeight } from '../../theme/theme.domain';
 import { useBlockLists } from '../hooks/use-block-lists.hook';
+import { useBlockOutlooks } from '../hooks/use-block-outlooks.hook';
 import { BlockListMessage } from './BlockListMessage.component';
 import { BlockRow } from './BlockRow.component';
 import { BlocksLine } from './BlocksLine.component';
 
 export function BlocksScreen() {
   const { hasFailed, moment, refresh } = useBlockLists();
+  const outlooks = useBlockOutlooks(moment);
   const openCapture = useContext(CaptureContext);
   const [search, setSearch] = useState('');
   const notice = useContext(NextPageNoticeContext);
@@ -54,7 +56,7 @@ export function BlocksScreen() {
           scrollResetKey={search}
           keyExtractor={block => block.id}
           renderItem={(block, index) => (
-            <BlockRow block={block} moment={moment} isStriped={index % 2 === 1} />
+            <BlockRow block={block} outlooks={outlooks} isStriped={index % 2 === 1} />
           )}
           footer={
             isArchivedShown && (

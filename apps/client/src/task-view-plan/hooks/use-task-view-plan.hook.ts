@@ -10,11 +10,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAppClients } from '../../app.context';
 import type { AppClients } from '../../app.domain';
 import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
+import { readMinute } from '../../clock/minute.helpers';
 import type { DeviceDataEvent } from '../../device-data/device-data.domain';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import type { PlanActions } from '../task-view-plan.domain';
-
-const minuteMilliseconds = 60_000;
 
 const changeEvents: DeviceDataEvent[] = ['copyReplaced', 'changeQueued'];
 
@@ -63,6 +62,5 @@ function readMoment({
   deviceTimeZone,
   clock,
 }: Pick<AppClients, 'deviceTimeZone' | 'clock'>): PlanClock {
-  const minute = Math.floor(clock.now().getTime() / minuteMilliseconds) * minuteMilliseconds;
-  return { deviceTimeZone: deviceTimeZone.readTimeZone(), now: new Date(minute).toISOString() };
+  return { deviceTimeZone: deviceTimeZone.readTimeZone(), now: readMinute(clock) };
 }

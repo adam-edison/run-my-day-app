@@ -7,7 +7,9 @@ import type {
   BlockProgress,
   EntryRun,
   NextStep,
+  PassAhead,
   PlannedEntry,
+  StepAhead,
 } from './block-plan.domain';
 import {
   firstBlockProgress,
@@ -23,9 +25,8 @@ export function toNextStep({ plan, progress }: BlockPlay, moment: BlockMoment): 
   const entry = plan.entries[progress.position];
 
   if (entry === undefined) {
-    const nextPass = { ...progress, position: 0, hasPassPlayed: false };
     return plan.isRepeating && progress.hasPassPlayed
-      ? toNextStep({ plan, progress: nextPass }, moment)
+      ? toNextStep({ plan, progress: toNextPass(progress) }, moment)
       : { type: 'over', progress };
   }
 
@@ -39,9 +40,13 @@ export function toNextStep({ plan, progress }: BlockPlay, moment: BlockMoment): 
   return toNextStep({ plan, progress: toProgressAfterEntry(entry, opened) }, moment);
 }
 
-export function listStepsAhead({ plan, progress }: BlockPlay, moment: BlockMoment): RunStep[] {
+export function listStepsAhead(play: BlockPlay, moment: BlockMoment): RunStep[] {
+  return toPassAhead(play, moment).steps.map(({ step }) => step);
+}
+
+export function toPassAhead({ plan, progress }: BlockPlay, moment: BlockMoment): PassAhead {
   const onePass = { ...plan, isRepeating: false };
-  const steps: RunStep[] = [];
+  const steps: StepAhead[] = [];
   let ahead = moment;
   let next = toNextStep({ plan: onePass, progress }, ahead);
 
@@ -49,12 +54,12 @@ export function listStepsAhead({ plan, progress }: BlockPlay, moment: BlockMomen
     const { step } = next;
     const playedSeconds = toSecondsNeeded(step);
     const after = toProgressAfterStep(next.progress, { outcome: 'done', playedSeconds });
-    steps.push(step);
+    steps.push({ step, openSteps: next.progress.entryRun?.steps ?? [] });
     ahead = isTaskEnd(after, step) ? withCompletedTask(ahead, step.taskId) : ahead;
     next = toNextStep({ plan: onePass, progress: after }, ahead);
   }
 
-  return steps;
+  return { steps, progress: toNextPass(next.progress), moment: ahead };
 }
 
 export function toEndedProgress({ plan, progress }: BlockPlay, moment: BlockMoment): BlockProgress {
@@ -71,6 +76,10 @@ export function toEndedProgress({ plan, progress }: BlockPlay, moment: BlockMome
 export function hasNewWork(play: BlockPlay, moment: BlockMoment): boolean {
   const next = toNextStep(play, moment);
   return next.type === 'step';
+}
+
+function toNextPass(progress: BlockProgress): BlockProgress {
+  return { ...progress, position: 0, hasPassPlayed: false, isLaterPass: true };
 }
 
 function toOpenedProgress(

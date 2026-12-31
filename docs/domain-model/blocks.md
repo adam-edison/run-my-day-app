@@ -253,7 +253,7 @@ Morning block 07:00-07:30, buffer 5 min
 07:30  Morning ends
 ```
 
-The plan view and the overbooked check use the block's length minus its buffer.
+The plan view and the overbooked check use the block's length minus its buffer. For one block, every page shows the same number of minutes that it is overbooked by. That number assumes that you do the work that fits in the blocks before it.
 
 A step that runs when the block ends is interrupted, and it keeps its elapsed time. The next run of the step continues from there. The same happens when another block or an appointment starts: the run pauses, and the step keeps its elapsed time.
 
