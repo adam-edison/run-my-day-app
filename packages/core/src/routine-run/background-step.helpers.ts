@@ -25,6 +25,7 @@ export function toBackgroundSteps({
     const { id, startedAt, extensions, currentIndex } = task;
     return task.steps.slice(currentIndex, currentIndex + 1).map(step => ({
       id,
+      stepIndex: currentIndex,
       taskId: step.taskId,
       stepId: step.stepId,
       stepTitle: step.stepTitle,

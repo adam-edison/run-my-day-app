@@ -1,0 +1,1 @@
+ALTER TABLE "running_device" ADD COLUMN "early_step_ends" jsonb DEFAULT '[]'::jsonb NOT NULL;

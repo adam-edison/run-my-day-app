@@ -88,7 +88,7 @@ export interface RunStepPanelProps {
 }
 
 export interface RunMenuProps {
-  onPauseFor: (lengthSeconds: number) => void;
+  onPauseFor?: (lengthSeconds: number) => void;
   onSkipTask: (pressedAt: number) => void;
 }
 
@@ -144,30 +144,34 @@ export type RunStepHeadingProps = PropsWithChildren<{
 export interface RunWaitPanelProps {
   step: BackgroundStep;
   now: number;
-  onExtend: (addedSeconds: number) => void;
+  send: RunPage['send'];
 }
-
-type ExtendBackgroundStep = (id: string, addedSeconds: number) => void;
 
 export interface WaitingSheetProps {
   steps: BackgroundStep[];
   now: number;
   isOpen: boolean;
-  onExtend: ExtendBackgroundStep;
+  send: RunPage['send'];
   onClose: () => void;
 }
 
 export interface WaitingSheetRowProps {
   step: BackgroundStep;
   now: number;
-  onExtend: ExtendBackgroundStep;
+  send: RunPage['send'];
+}
+
+export interface BackgroundStepButtonProps {
+  step: BackgroundStep;
+  now: number;
+  onPress: () => void;
 }
 
 export interface BackgroundStepLineProps {
-  shownStep: BackgroundStep;
+  shownStep: BackgroundStep | undefined;
   steps: BackgroundStep[];
   now: number;
-  onExtend: ExtendBackgroundStep;
+  send: RunPage['send'];
 }
 
 export interface RunNextStepProps {

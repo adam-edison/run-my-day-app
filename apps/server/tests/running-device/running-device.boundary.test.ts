@@ -4,7 +4,7 @@ import { signUpAgent } from '../_fixtures/authentication/authentication-app';
 import { toSavedRun } from '../_fixtures/running-device/saved-run';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
 
-const eventMemory = { blocks: [], toldEventIds: [] };
+const emptyMemory = { earlyStepEnds: [], eventMemory: { blocks: [], toldEventIds: [] } };
 
 const phoneId = 'd1b2c3d4-0000-4000-8000-000000000001';
 const laptopId = 'd1b2c3d4-0000-4000-8000-000000000002';
@@ -24,7 +24,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0700,
       runs: [morning],
       background: [],
-      eventMemory,
+      ...emptyMemory,
     };
     const laptop = {
       deviceId: laptopId,
@@ -32,7 +32,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0712,
       runs: [morning],
       background: [],
-      eventMemory,
+      ...emptyMemory,
     };
 
     await client.put('/api/running-device').send(phone);
@@ -44,7 +44,7 @@ describe('the running device with PostgreSQL', () => {
     expect(afterLaptop.body).toEqual({ runningDevice: laptop });
   });
 
-  it('reads back the task that the phone has in the background', async () => {
+  it('reads back the task that the phone has in the background, and the step that you ended early', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.213');
     const { runId, source, name, timeZone, steps } = toSavedRun(
@@ -72,7 +72,8 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0712,
       runs: [],
       background: [wash],
-      eventMemory,
+      earlyStepEnds: [{ taskKey: `${runId}:dishes`, stepIndex: 0, endsAt: at0712 + 60_000 }],
+      eventMemory: emptyMemory.eventMemory,
     };
 
     await client.put('/api/running-device').send(phone);
@@ -92,7 +93,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0712,
       runs: [morning],
       background: [],
-      eventMemory,
+      ...emptyMemory,
     };
     const laptop = {
       deviceId: laptopId,
@@ -100,7 +101,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0712,
       runs: [errands],
       background: [],
-      eventMemory,
+      ...emptyMemory,
     };
 
     await Promise.all([
@@ -145,6 +146,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0712,
       runs: [],
       background: [],
+      earlyStepEnds: [],
       eventMemory: { blocks: [morning], toldEventIds: ['dentist-event'] },
     };
 
@@ -165,7 +167,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0700,
       runs: [morning],
       background: [],
-      eventMemory,
+      ...emptyMemory,
     };
 
     await client.put('/api/running-device').send(phone);

@@ -562,11 +562,17 @@ A background step is a step with the "runs in the background" setting on, such a
 | ---------------------- | ----------------------------------- | ------------------------------------------------ |
 | Runs in                | the foreground, as the current step | the background, while the block runs other work  |
 | Needs you              | yes                                 | no                                               |
-| Ends                   | done, time runs out, or skip        | only when its time runs out                      |
+| Ends                   | done, time runs out, or skip        | done, time runs out, or skip                     |
 | Pause and appointments | its timer stops                     | its timer keeps running                          |
 | After it ends          | the next step starts at once        | the next step returns when the current step ends |
 
-When a background step starts, its task goes to the background, and Run My Day runs the block's other work in the foreground. When the background step's time runs out, the task returns into whatever is running when its current step ends, even when the task's own run is paused. The returning task does not cut the current step short. The task's resuming announcement plays, and its next step becomes the current step. A background step that ends during a pause returns its task when you resume. A background step has no wait for done, because it ends only when its time runs out.
+When a background step starts, its task goes to the background, and Run My Day runs the block's other work in the foreground. When the background step's time runs out, the task returns into whatever is running when its current step ends, even when the task's own run is paused. The returning task does not cut the current step short. The task's resuming announcement plays, and its next step becomes the current step. A background step that ends during a pause returns its task when you resume. A background step has no wait for done, because it needs nothing from you.
+
+You can mark a background step done before its time runs out. It ends at once. Its real time is how long it ran, also when you added time to it. When its time has already run out, marking it done or skipping it changes nothing.
+
+You can also skip a background step. It ends at once and stays not done, as with any skipped step. When the background step loops, marking it done or skipping it ends only the current loop, and the next loop starts at once.
+
+After you mark a background step done or skip it, its task returns as it does when the time runs out. A paused run stays paused.
 
 ```text
 Laundry task
@@ -588,7 +594,22 @@ Laundry task
 11:27  Dry ends on time -> Fold is ready
 ```
 
-A task can end with a background step. The task is done when the step's time runs out, and nothing returns.
+```text
+Housework routine: Laundry task, Vacuum task
+09:05  Wash starts, ends 09:50; Vacuum starts
+09:40  the machine is done early, and you mark Wash done -> Wash is Done, real time 35 min
+09:45  Vacuum ends -> "Resuming Laundry", "Load dryer"
+```
+
+```text
+Housework routine: Laundry task, Vacuum task
+09:05  Wash starts, ends 09:50; Vacuum starts
+09:10  you skip Wash -> Wash ends, and stays not done
+09:45  Vacuum ends -> "Resuming Laundry", "Load dryer"
+       Laundry stays open, and its next run plays Wash
+```
+
+A task can end with a background step. The task is done when you mark the step done or its time runs out, and nothing returns.
 
 ```text
 Dishwasher task
@@ -654,6 +675,8 @@ Housework routine: Laundry task, Vacuum task, Dust task
 ```
 
 An on-demand run that has nothing left but a background step stays open and waits. The next step starts at once when the background step ends. The time when the run ends counts this wait. When the task finishes in another run, the waiting run is complete.
+
+While the run waits, you can mark the background step done, skip it, add time to it, or skip its whole task. You cannot pause the run, because the timer of a background step keeps running.
 
 ```text
 Housework routine, on demand: Laundry task, Vacuum task
