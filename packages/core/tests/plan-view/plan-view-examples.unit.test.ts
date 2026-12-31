@@ -13,13 +13,14 @@ import {
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 
 describe('the examples of the plan view', () => {
-  it('has no forward in the week of Mar 2, and stops the days at Wed Mar 4, with a read window of 48 hours', () => {
+  it('shows Mon Mar 2 to Wed Mar 4 in the week, with no forward, and stops the days at Wed Mar 4, with a read window of 48 hours', () => {
     const input = { now: '2026-03-02T09:00', events: [], daysAhead: 2 };
 
     const week = openPlanView(input, 'week');
     const days = [0, 1, 2, 3].map(move => openPlanView(input, 'day', move));
 
     expect(week.title).toBe('Week of Mar 2');
+    expect(week.days.map(({ date }) => date)).toEqual(['2026-03-02', '2026-03-03', '2026-03-04']);
     expect(week.canMoveForward).toBe(false);
     expect(days.map(({ title, canMoveForward }) => [title, canMoveForward])).toEqual([
       ['Monday, Mar 2', true],
@@ -117,7 +118,8 @@ describe('the examples of the plan view', () => {
   });
 
   it('plans only "Mop" at 09:20 in "Housework", after Vacuum is done and you skipped Dust', () => {
-    const home = toViewOf('Home', ['Dust', 'Mop']);
+    const home = toViewOf('Home', ['Vacuum', 'Dust', 'Mop']);
+    const vacuum = { ...toDatedTask('Vacuum', 20, '2026-03-02'), status: 'done' as const };
     const dust = toDatedTask('Dust', 15, '2026-03-02');
     const mop = toDatedTask('Mop', 15, '2026-03-02');
     const housework = toTestBlock('Housework', { entries: toEntries([home]) });
@@ -128,13 +130,18 @@ describe('the examples of the plan view', () => {
       events: [event],
       blocks: [housework],
       taskViews: [home],
-      tasks: [dust, mop],
+      tasks: [vacuum, dust, mop],
       blocksOnNow: [
         {
           eventId: 'Housework 2026-03-02T09:00',
           blockId: housework.id,
           plan: null,
-          progress: { ...firstBlockProgress, hasPassPlayed: true, outTaskIds: [dust.id] },
+          progress: {
+            ...firstBlockProgress,
+            hasPassPlayed: true,
+            completedTaskIds: [vacuum.id],
+            outTaskIds: [dust.id],
+          },
         },
       ],
     });

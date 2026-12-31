@@ -1,4 +1,9 @@
-import type { BlockMoment, BlockPlay, PassAhead } from '../block-run/block-plan.domain';
+import type {
+  BlockMoment,
+  BlockPlay,
+  BlockProgress,
+  PassAhead,
+} from '../block-run/block-plan.domain';
 import { toWorkSeconds } from '../block-run/block-room.helpers';
 import { toPassAhead } from '../block-run/block-steps.helpers';
 import type { PlannedPass, PlannedRow, PlannedStep, PlannedWork } from './plan-view.domain';
@@ -11,11 +16,12 @@ export function toPlannedWork(
   const firstPass = toPassAhead({ plan, progress }, moment);
   const steps: PlannedStep[] = [];
   let pass = firstPass;
+  let isWholePass = isPassStart(progress);
   let leftSeconds = roomSeconds;
 
   while (pass.steps.length > 0) {
     const planned = planPass(pass, leftSeconds);
-    const isStuck = planned.leftSeconds === leftSeconds;
+    const isStuck = isWholePass && planned.leftSeconds === leftSeconds;
     steps.push(...planned.steps);
     leftSeconds = planned.leftSeconds;
 
@@ -24,6 +30,7 @@ export function toPlannedWork(
     }
 
     pass = toPassAhead({ plan, progress: pass.progress }, pass.moment);
+    isWholePass = true;
   }
 
   return { steps, passSteps: firstPass.steps.map(({ step }) => step) };
@@ -54,6 +61,10 @@ export function toPlannedRows(steps: PlannedStep[]): PlannedRow[] {
   }
 
   return rows;
+}
+
+function isPassStart({ position, entryRun }: BlockProgress): boolean {
+  return position === 0 && entryRun === null;
 }
 
 function planPass(pass: PassAhead, roomSeconds: number): PlannedPass {

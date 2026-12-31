@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toTestBlock } from '../_fixtures/block/test-block';
 import { CalendarDay, toCalendarRead, toEntries } from '../_fixtures/block-run/calendar-day';
 import { toTimedEvent } from '../_fixtures/block-run/timed-events';
-import { readRunningPlan } from '../_fixtures/plan-view/plan-days';
+import { readRunningPlan, toEveryWeekTask } from '../_fixtures/plan-view/plan-days';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 
 beforeEach(() => {
@@ -46,6 +46,32 @@ describe('the plan of the block that runs now', () => {
       ['9:00 Housework | 15 min of 1 h | now', '- Cleaning, 15 min'],
       ['9:00 Housework | 10 min of 1 h | now', '- Cleaning, 10 min'],
       ['9:00 Housework | 0 min of 1 h | now'],
+    ]);
+  });
+
+  it('still plans the next repeats while a step takes longer than its estimate', async () => {
+    const weekly = toEveryWeekTask('Squats', 10, '2026-12-28');
+    const steps = weekly.steps.map(step => ({ ...step, waitForDone: true }));
+    const squats = { ...weekly, extraCompletions: true, steps };
+    const training = toRoutine('Training', [squats]);
+    const entries = toEntries([training]);
+    const day = new CalendarDay({
+      tasks: [squats],
+      routines: [training],
+      blocks: [toTestBlock('Workout', { isRepeating: true, entries })],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Workout', ['09:00', '09:30'])]),
+    });
+
+    await day.openAt('09:00');
+    await day.playUntil('09:12');
+    const plan = readRunningPlan(day, '2026-12-28T09:12');
+    day.close();
+
+    expect(plan).toEqual([
+      '9:00 Workout | 18 min of 30 min | now',
+      '- Training, 0 min',
+      '- Training, 10 min',
+      '- Training, 8 min of 10 min',
     ]);
   });
 

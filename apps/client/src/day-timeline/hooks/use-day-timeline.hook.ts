@@ -5,8 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAppClients } from '../../app.context';
 import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
-import { useRefreshWhileShown } from '../../navigation/hooks/use-refresh-while-shown.hook';
-import { useBlocksOnNow, useRunningRoutine } from '../../routine-run/hooks/use-routine-run.hook';
+import { useRunningRoutine } from '../../routine-run/hooks/use-routine-run.hook';
 import type { DeviceDataEvent } from '../../device-data/device-data-event.domain';
 import { useDayRead } from './use-day-read.hook';
 
@@ -22,13 +21,11 @@ export function useDayTimeline(daysFromToday: number) {
 
   const { lists } = snapshot.context;
   const now = clock.now().toISOString();
-  const blocksOnNow = useBlocksOnNow(now);
   const timeZone = deviceTimeZone.readTimeZone();
   const savedDay = lists && {
     ...lists,
     deviceTimeZone: timeZone,
     now,
-    blocksOnNow,
     isRunGoing,
     daysFromToday,
     dayRead: null,
@@ -42,7 +39,6 @@ export function useDayTimeline(daysFromToday: number) {
     readAgain();
   }, [refresh, readAgain]);
   useRefreshOnReturn(refreshDay);
-  useRefreshWhileShown(refresh);
   useEffect(
     () =>
       deviceData.subscribe(event => {
@@ -57,6 +53,7 @@ export function useDayTimeline(daysFromToday: number) {
     input: savedDay && { ...savedDay, dayRead },
     isRunGoing,
     hasFailed: snapshot.value === 'loadFailed',
+    refresh,
     retry: refreshDay,
   };
 }
