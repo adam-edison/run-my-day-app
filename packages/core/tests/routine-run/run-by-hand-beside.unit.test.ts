@@ -1,11 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { toRoutineRunState, toCurrentRun } from '../../src/routine-run/routine-run';
+import { toRoutineRunState } from '../../src/routine-run/routine-run';
 import { toRunStore } from '../_fixtures/routine-run/routine-run';
 import { openRunsByHand, toStepSource, toTaskOf } from '../_fixtures/routine-run/run-by-hand';
 import { readRunList } from '../_fixtures/routine-run/run-list';
-
-const eventMemory = { blocks: [], toldEventIds: [] };
 
 const MINUTE = 60 * 1000;
 
@@ -176,32 +174,4 @@ describe('a run by hand after the app closes', () => {
       reopened.stop();
     }
   );
-
-  it('continues a run that the app saved when only a routine could run', async () => {
-    const task = toTaskOf('Errands', [{ title: 'Buy stamps' }]);
-    const runStore = toRunStore();
-    const { actor, start } = openRunsByHand(task, runStore);
-    start({ type: 'routine', id: 'morning' });
-    await vi.advanceTimersByTimeAsync(4 * MINUTE);
-    actor.stop();
-    const savedRuns = runStore.saveRun.mock.calls.map(([run]) => run);
-    const olderRuns = savedRuns
-      .slice(-1)
-      .map(({ source, name, ...contents }) =>
-        toCurrentRun({ ...contents, routineId: source.id, routineName: name })
-      );
-    const deviceRuns = { runs: olderRuns, background: [], eventMemory, elsewhere: null };
-
-    const { actor: reopened } = openRunsByHand(task, {
-      ...toRunStore(),
-      readRuns: () => Promise.resolve(deviceRuns),
-      readNewestRuns: () => Promise.resolve(deviceRuns),
-    });
-    await vi.advanceTimersByTimeAsync(0);
-    const state = toRoutineRunState(reopened.getSnapshot());
-
-    expect(state.source).toEqual({ type: 'routine', id: 'morning' });
-    expect(state.currentEndsAt - Date.now()).toBe(6 * MINUTE);
-    reopened.stop();
-  });
 });

@@ -60,6 +60,7 @@ describe('History days with status changes', () => {
       events,
       routines: [],
       tasks,
+      goingStepRuns: [],
       dayAndTimeHistory: [
         {
           effectiveFrom: '2026-01-01T00:00:00.000Z',
@@ -71,7 +72,7 @@ describe('History days with status changes', () => {
       ],
       deviceTimeZone: 'UTC',
       now: '2026-12-12T16:00:00.000Z',
-      filter: { search: '', kind: 'all', range: 'allTime' },
+      filter: { search: '', range: 'allTime' },
     });
 
     expect(days[0]?.entries).toEqual([

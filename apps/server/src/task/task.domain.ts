@@ -112,7 +112,7 @@ export interface TaskServiceInterface {
 }
 
 export interface TaskRecurrenceServiceInterface {
-  restartIfRecurring(completed: Task, occurredAt: string): Promise<Task>;
+  restartIfRecurring(completed: Task, occurredAt: string, runId?: string): Promise<Task>;
   toCurrentTasks(tasks: Task[], now?: string): Promise<Task[]>;
   toCurrentTask(task: Task, now?: string): Promise<Task>;
 }

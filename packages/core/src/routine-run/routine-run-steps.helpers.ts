@@ -11,6 +11,9 @@ import { toRunLoop } from './run-loop.helpers';
 import { toPauseEndsAt } from './run-pause.helpers';
 import type { StepSave } from './run-save.domain';
 import { toCurrentEndsAt, toRealSeconds } from './run-time.helpers';
+import { toPlaceInRun } from './step-run-place.helpers';
+
+const MILLISECONDS_PER_SECOND = 1000;
 
 export function readNow(clock: RoutineRunClock): number {
   const now = clock.now();
@@ -67,7 +70,8 @@ export function toStoppedStepContents(context: RoutineRunContext, now: number) {
 
   const { taskId, stepId, stepTitle, elapsedSeconds = 0 } = step;
   const realSeconds = toCurrentRealSeconds(context, now);
-  const readying = { type: 'setStepReady' as const, request: { id: taskId, stepId }, stepTitle };
+  const request = { id: taskId, stepId, runId: context.runId };
+  const readying = { type: 'setStepReady' as const, request, stepTitle };
   return {
     ...toStepRunContents(context, { outcome: 'interrupted', realSeconds, endedAt: now }),
     saves: elapsedSeconds > 0 ? [...context.saves, readying] : context.saves,
@@ -81,7 +85,13 @@ export function readFirstSave(context: RoutineRunContext): StepSave {
     throw new Error('No step save is waiting');
   }
 
-  return save;
+  if (save.type === 'interruptStep' || save.type === 'setStepReady') {
+    return save;
+  }
+
+  const { request, stepTitle } = save;
+  const run = request.run && { ...request.run, runId: context.runId };
+  return { request: { ...request, run }, stepTitle };
 }
 
 export function toStepRunContents(
@@ -96,8 +106,18 @@ export function toStepRunContents(
 
   const { taskId, stepId, estimateSeconds } = step;
   const startedAt = new Date(context.currentStartedAt).toISOString();
-  const owner = toRoutineOwner(step);
-  const stepRun = { taskId, stepId, startedAt, estimateSeconds, realSeconds, outcome, ...owner };
+  const stepRun = {
+    taskId,
+    stepId,
+    startedAt,
+    estimateSeconds,
+    realSeconds,
+    outcome,
+    pausedSeconds: toPausedSeconds(context, endedAt),
+    addedSeconds: toAddedSeconds(context, step),
+    place: toPlaceInRun(context, step, context.currentIndex),
+    ...toRoutineOwner(step),
+  };
   return {
     currentStartedAt: endedAt,
     isStepStarted: false,
@@ -108,6 +128,25 @@ export function toStepRunContents(
     stepRuns: [...context.stepRuns, stepRun],
     pauseChanges: context.pauseChanges,
   };
+}
+
+function toAddedSeconds(
+  { extensions, currentStartedAt }: RoutineRunContext,
+  step: RunStep
+): number {
+  return extensions
+    .filter(({ taskId, stepId }) => taskId === step.taskId && stepId === step.stepId)
+    .filter(({ occurredAt }) => Date.parse(occurredAt) >= currentStartedAt)
+    .reduce((sum, { addedSeconds }) => sum + addedSeconds, 0);
+}
+
+function toPausedSeconds(
+  { pausedAt, pausedMilliseconds }: RoutineRunContext,
+  endedAt: number
+): number {
+  const openPause = pausedAt === null ? 0 : endedAt - pausedAt;
+  const paused = Math.max(0, pausedMilliseconds + openPause);
+  return Math.round(paused / MILLISECONDS_PER_SECOND);
 }
 
 function toCurrentLoop(step: RunStep, context: RoutineRunContext): RunLoop {

@@ -6,7 +6,6 @@ import { pressTabUntilFocused } from './repeat-count';
 export async function useHistoryByKeyboard(page: Page): Promise<void> {
   const range = page.getByRole('button', { name: /^Date range, / });
   const search = page.getByRole('button', { name: 'Search history' });
-  const tasks = page.getByRole('button', { name: 'Tasks', exact: true });
   const details = page.getByRole('dialog', { name: 'Buy milk' });
   const row = historyRow(page, { title: 'Buy milk', change: 'Added' });
   await page.goto('/history');
@@ -28,9 +27,6 @@ export async function useHistoryByKeyboard(page: Page): Promise<void> {
   await page.keyboard.press('Enter');
   await expect(search).toBeFocused();
 
-  await pressTabUntilFocused(page, tasks);
-  await page.keyboard.press('Enter');
-  await expect(tasks).toHaveAttribute('aria-pressed', 'true');
   await pressTabUntilFocused(page, row);
   await page.keyboard.press('Enter');
   await expect(details).toBeVisible();

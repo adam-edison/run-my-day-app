@@ -63,6 +63,7 @@ function toBlockEndContents(
     stepId,
     elapsedSeconds: elapsedSeconds + realSeconds,
     completionCount,
+    runId: played.runId,
   };
   return {
     ...played,

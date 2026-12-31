@@ -1,6 +1,6 @@
-import type { StepDoneResult, Task, TaskChangeRequest } from '@run-my-day/core/task';
+import type { SetStepReadyRequest, StepDoneResult, Task } from '@run-my-day/core/task';
 
-interface TimedSave extends Pick<TaskChangeRequest, 'changeId'> {
+interface TimedSave extends Pick<SetStepReadyRequest, 'changeId' | 'runId'> {
   occurredAt?: string;
 }
 

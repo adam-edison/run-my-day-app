@@ -10,6 +10,7 @@ import type {
   RoutineRunPieceInput,
 } from './routine-run.domain';
 import { readNow } from './routine-run-steps.helpers';
+import { toStepRunsOfRun } from './step-run-place.helpers';
 
 export const backgroundStepLeft = {
   guard: 'isAtBackgroundStep',
@@ -99,7 +100,7 @@ function toPlacedContents(context: RoutineRunContext, placement: TaskPlacement) 
     steps: [...started, ...returning, ...left],
     awayTaskIds,
     stoppedTaskIds: [...context.stoppedTaskIds, ...stoppedTaskIds],
-    stepRuns: [...context.stepRuns, ...stepRuns],
+    stepRuns: [...context.stepRuns, ...toStepRunsOfRun(context, stepRuns)],
     extensions: [...context.extensions, ...extensions],
     saves: [...context.saves, ...saves],
   };

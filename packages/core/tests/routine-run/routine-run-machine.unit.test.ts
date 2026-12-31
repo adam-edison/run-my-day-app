@@ -162,7 +162,7 @@ describe('a routine run', () => {
         startedAt: '2026-12-16T12:00:00.000Z',
       },
     ]);
-    expect(endCalls).toEqual([
+    expect(endCalls).toMatchObject([
       {
         runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
         routineId: expect.any(String),

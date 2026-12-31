@@ -2,6 +2,7 @@ import type { BackgroundStepEnd, BackgroundTask } from './background-task.domain
 import { toBackgroundEndsAt } from './background-step.helpers';
 import { toRunLoop } from './run-loop.helpers';
 import { toRealSeconds } from './run-time.helpers';
+import { toPlaceInBackground } from './step-run-place.helpers';
 
 export function toSettledTask(task: BackgroundTask, now: number): BackgroundTask {
   let settled = task;
@@ -51,6 +52,9 @@ function toStepEnds(task: BackgroundTask): BackgroundStepEnd[] {
         estimateSeconds,
         realSeconds,
         outcome: 'done',
+        pausedSeconds: 0,
+        addedSeconds: toAddedSeconds(extensions),
+        place: toPlaceInBackground(task, step),
       },
       extensions,
       save: {
@@ -59,4 +63,8 @@ function toStepEnds(task: BackgroundTask): BackgroundStepEnd[] {
       },
     };
   });
+}
+
+function toAddedSeconds(extensions: BackgroundTask['extensions']): number {
+  return extensions.reduce((sum, { addedSeconds }) => sum + addedSeconds, 0);
 }

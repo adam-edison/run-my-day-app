@@ -25,6 +25,16 @@ describe('API for the events of a run by hand', () => {
           estimateSeconds: 1200,
           realSeconds: 2100,
           outcome: 'done',
+          pausedSeconds: 360,
+          addedSeconds: 0,
+          place: {
+            position: 0,
+            entryKey: '0:entry',
+            routines: [],
+            groups: [],
+            loopNumber: 1,
+            loopCount: 1,
+          },
         },
       ],
       pauseChanges: [
@@ -61,7 +71,22 @@ describe('API for the events of a run by hand', () => {
         ...item,
         occurredAt: '2026-12-28T19:00:00.000Z',
         eventType: 'run',
-        changes: { ...changes, estimateSeconds: 1200, realSeconds: 2100, outcome: 'done' },
+        changes: {
+          ...changes,
+          estimateSeconds: 1200,
+          realSeconds: 2100,
+          outcome: 'done',
+          pausedSeconds: 360,
+          addedSeconds: 0,
+          place: {
+            position: 0,
+            entryKey: '0:entry',
+            routines: [],
+            groups: [],
+            loopNumber: 1,
+            loopCount: 1,
+          },
+        },
       },
     ]);
   });

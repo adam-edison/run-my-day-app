@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toHistoryDays } from '../../src/history-screen/history-screen';
+import { listHistoryEntries, toHistoryDays } from '../../src/history-screen/history-screen';
 
 describe('time zones in History', () => {
   it('names the time zone of a due time before and after a change', () => {
@@ -25,15 +25,17 @@ describe('time zones in History', () => {
           },
         },
       ],
+      goingStepRuns: [],
       routines: [],
       tasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'Europe/London',
       now: '2026-12-18T12:00:00.000Z',
-      filter: { search: '', kind: 'all', range: 'allTime' },
+      filter: { search: '', range: 'allTime' },
     });
 
-    expect(JSON.stringify(days[0]?.entries[0]?.details)).toContain('Dec 22 09:00, New York');
-    expect(JSON.stringify(days[0]?.entries[0]?.details)).toContain('"Dec 22 09:00"');
+    const details = JSON.stringify(listHistoryEntries(days)[0]?.details);
+    expect(details).toContain('Dec 22 09:00, New York');
+    expect(details).toContain('"Dec 22 09:00"');
   });
 });

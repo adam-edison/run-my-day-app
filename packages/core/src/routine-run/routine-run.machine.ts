@@ -13,7 +13,7 @@ import {
   toFirstContents,
 } from './routine-run-actions.helpers';
 import { isRunGoing } from './run-going.helpers';
-import { innerRunStates } from './run-log-states.helpers';
+import { innerRunStates, startingRecord } from './run-log-states.helpers';
 import { pauseStates } from './run-pause.helpers';
 import { createSkipContents, skipTransitions } from './run-skip.helpers';
 import { calendarGuards, createCalendarContents } from './run-calendar.helpers';
@@ -145,12 +145,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
           logging: {
             initial: 'starting',
             states: {
-              starting: {
-                always: [
-                  { guard: 'isStartRecorded', target: 'waitingForEnd' },
-                  { target: 'recordingStart' },
-                ],
-              },
+              starting: startingRecord,
               recordingStart: {
                 invoke: {
                   src: 'recordRunStart',

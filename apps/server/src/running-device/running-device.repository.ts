@@ -1,4 +1,4 @@
-import { type RunningDevice, toCurrentRunningDevice } from '@run-my-day/core/running-device';
+import type { RunningDevice } from '@run-my-day/core/running-device';
 import { eq, sql } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
@@ -34,8 +34,7 @@ export class RunningDeviceRepository implements RunningDeviceRepositoryInterface
   async findRunningDevices(userId: string): Promise<RunningDevice[]> {
     const ownedByUser = eq(runningDevice.userId, userId);
     const select = this.transaction.select(runningDeviceColumns).from(runningDevice);
-    const stored = await select.where(ownedByUser);
-    return stored.map(toCurrentRunningDevice);
+    return select.where(ownedByUser);
   }
 
   async saveRunningDevice(saved: RunningDevice, userId: string): Promise<void> {

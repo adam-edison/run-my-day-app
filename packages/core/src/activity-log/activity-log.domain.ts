@@ -37,6 +37,7 @@ import {
 const stepStatusChangedEventSchema = eventFieldsSchema.extend({
   itemType: z.literal('step'),
   eventType: z.literal('statusChanged'),
+  runId: z.uuid().optional(),
   changes: z.strictObject({
     status: z.strictObject({ old: stepStatusSchema, new: stepStatusSchema }),
     timeSpentSeconds: z

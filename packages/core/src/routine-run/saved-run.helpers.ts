@@ -1,8 +1,5 @@
-import type { BackgroundTask } from './background-task.domain';
 import type { RoutineRunContext } from './routine-run.domain';
-import type { RunStep } from './run-step.domain';
 import type { RunPosition, SavedRun } from './saved-run.domain';
-import type { RunStepWithOneGroup, StoredBackgroundTask, StoredRun } from './stored-run.domain';
 import { toContentsAtPlannedPause, withPlannedPause } from './run-catch-up.helpers';
 import { toContextAfterPause } from './run-pause.helpers';
 
@@ -69,22 +66,6 @@ export function toSavedRun(current: RoutineRunContext, savedAt: number): SavedRu
   };
 }
 
-export function toCurrentRun(run: StoredRun): SavedRun {
-  const steps = run.steps.map(toStepWithGroups);
-
-  if ('source' in run) {
-    return { ...run, steps };
-  }
-
-  const { routineId, routineName, ...contents } = run;
-  const source = { type: 'routine' as const, id: routineId };
-  return { ...contents, steps, source, name: routineName };
-}
-
-export function toCurrentBackgroundTask(task: StoredBackgroundTask): BackgroundTask {
-  return { ...task, steps: task.steps.map(toStepWithGroups) };
-}
-
 export function toRestoredContents(
   { savedAt: _savedAt, ...savedRun }: SavedRun,
   { openedAt, heldFrom }: { openedAt: number; heldFrom: number | null }
@@ -98,13 +79,4 @@ export function toRestoredContents(
   const pausesAt = run.pausesAt ?? (isHeld ? null : heldAt);
   const isContinued = kept.isStepStarted || isRunWaiting(kept);
   return { ...run, pausesAt, isRestored: true, isContinued, notes: [] };
-}
-
-function toStepWithGroups(step: RunStep | RunStepWithOneGroup): RunStep {
-  if ('groups' in step) {
-    return step;
-  }
-
-  const { group, ...fields } = step;
-  return { ...fields, groups: group === null ? [] : [group] };
 }

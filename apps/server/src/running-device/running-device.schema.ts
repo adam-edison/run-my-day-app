@@ -1,4 +1,4 @@
-import type { StoredRunningDevice } from '@run-my-day/core/running-device';
+import type { RunningDevice } from '@run-my-day/core/running-device';
 import { bigint, jsonb, pgTable, unique, uuid } from 'drizzle-orm/pg-core';
 
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
@@ -10,10 +10,10 @@ export const runningDevice = pgTable(
     deviceId: uuid('device_id').notNull(),
     takenAt: bigint('taken_at', { mode: 'number' }).notNull(),
     savedAt: bigint('saved_at', { mode: 'number' }).notNull(),
-    runs: jsonb('runs').$type<StoredRunningDevice['runs']>().notNull(),
-    background: jsonb('background').$type<StoredRunningDevice['background']>().notNull(),
+    runs: jsonb('runs').$type<RunningDevice['runs']>().notNull(),
+    background: jsonb('background').$type<RunningDevice['background']>().notNull(),
     eventMemory: jsonb('event_memory')
-      .$type<StoredRunningDevice['eventMemory']>()
+      .$type<RunningDevice['eventMemory']>()
       .notNull()
       .default({ blocks: [], toldEventIds: [] }),
   },

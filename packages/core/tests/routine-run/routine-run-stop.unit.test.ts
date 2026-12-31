@@ -36,6 +36,7 @@ describe('stopping a run', () => {
         timeSpentSeconds: 600,
         doneAt: '2026-12-16T12:10:00.000Z',
         run: {
+          runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
           completionCount: 0,
           roundCount: 1,
           loopCount: 1,
@@ -59,6 +60,16 @@ describe('stopping a run', () => {
             estimateSeconds: 600,
             realSeconds: 600,
             outcome: 'done',
+            pausedSeconds: 0,
+            addedSeconds: 0,
+            place: {
+              position: 0,
+              entryKey: `0:${shower.id}`,
+              routines: [],
+              groups: [],
+              loopNumber: 1,
+              loopCount: 1,
+            },
           },
           {
             taskId: packGymBag.id,
@@ -67,6 +78,16 @@ describe('stopping a run', () => {
             estimateSeconds: 300,
             realSeconds: 180,
             outcome: 'interrupted',
+            pausedSeconds: 60,
+            addedSeconds: 0,
+            place: {
+              position: 1,
+              entryKey: `1:${packGymBag.id}`,
+              routines: [],
+              groups: [],
+              loopNumber: 1,
+              loopCount: 1,
+            },
           },
         ],
         pauseChanges: [

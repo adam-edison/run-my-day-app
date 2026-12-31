@@ -1,4 +1,8 @@
-import { toStatusChangedEvents, toTaskEditedEvents } from '@run-my-day/core/activity-log';
+import {
+  toEventsOfRun,
+  toStatusChangedEvents,
+  toTaskEditedEvents,
+} from '@run-my-day/core/activity-log';
 import type { DayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import { restartRecurringTask, type Task, toCurrentTask } from '@run-my-day/core/task';
 
@@ -45,7 +49,7 @@ export class TaskRecurrenceService implements TaskRecurrenceServiceInterface {
     return current;
   }
 
-  async restartIfRecurring(completed: Task, occurredAt: string): Promise<Task> {
+  async restartIfRecurring(completed: Task, occurredAt: string, runId?: string): Promise<Task> {
     if (completed.status !== 'done' || completed.repeat === null) {
       return completed;
     }
@@ -53,10 +57,11 @@ export class TaskRecurrenceService implements TaskRecurrenceServiceInterface {
     const history = await this.findHistory();
     const restarted = restartRecurringTask(completed, { history, now: occurredAt });
     const after = await this.taskRepository.updateTask(restarted, this.userId);
-    const events = [
+    const changes = [
       ...toStatusChangedEvents(completed, after, occurredAt),
       ...toTaskEditedEvents(completed, after, occurredAt),
     ];
+    const events = toEventsOfRun(changes, runId);
     await this.activityLogRepository.addEvents(events, this.userId);
     return after;
   }
