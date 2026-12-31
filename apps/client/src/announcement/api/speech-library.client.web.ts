@@ -5,7 +5,8 @@ import speechFiles from '../speech-files.json';
 
 const CACHE_NAME = 'run-my-day-announcements';
 const LENGTH_HEADER = 'X-Speech-Milliseconds';
-const VOICE_PATH = `/announcements/${speechFiles.modelFolder}/${speechFiles.voice}`;
+const LOUDNESS = 'loud';
+const VOICE_PATH = `/announcements/${speechFiles.modelFolder}/${speechFiles.voice}/${LOUDNESS}`;
 
 export class SpeechLibraryClient implements SpeechLibraryInterface {
   async readLengths(): Promise<Map<string, number>> {
