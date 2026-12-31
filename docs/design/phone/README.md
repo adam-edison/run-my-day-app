@@ -89,8 +89,10 @@ mockup are samples.
     pictures still show an older bar of the running step, with a music icon.
 - A track in the Library has a + button on its left, which adds it to a playlist, and a play button on
   its right. While the track plays, the play button is a pause button.
-  - While a routine runs, the Library, the lists in it, and the playlists have no play buttons. The
-    play buttons are there again while the routine is paused.
+  - While a routine runs, pressing a play button in the Library, in a list in it, or in a playlist
+    plays nothing. A message at the bottom says: "You can't play music from the library while a
+    routine is running." While the routine is paused, the play buttons work again.
+  - The track that plays now still has its pause button.
 - A step and a routine always have a music setting. It is "What is already playing" at first. You can
   change it to "No music" or a playlist, and on a step also to one track.
   - A step with a playlist shows "Start" and "When the playlist ends". A step with one track shows

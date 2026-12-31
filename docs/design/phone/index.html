@@ -200,7 +200,6 @@ body:has(#phone.dark) #guide li:hover{background:#666}
 .calm .count{background:none;color:var(--soft);font-weight:500;padding:1px 0}
 .calm .av{background:none;border:1px solid var(--edge);color:var(--ink)}
 .calm .kind{background:none;color:var(--soft)}
-.runmusic :is(.b[data-a="play"],.b[data-a="playlistPlay"]){visibility:hidden;width:12px!important}.runmusic [data-a="playGroup"]{display:none}
 .calm .musicbar .kind{--deep:var(--soft)}
 .calm .crumb,.calm .crumbbtn{color:var(--soft)}
 .calm .queryline{background:var(--page)}
@@ -327,6 +326,8 @@ function sectionLine(name, info, buttons = '') {
 }
 const tool = (glyph, label, name, value, off) => `<button ${off ? 'disabled' : act(name, value)}>${icon(glyph, 19)}${label}</button>`;
 let toastTimer;
+const isRunMusic = () => Boolean(state.run && !state.run.paused);
+const refuseMusic = () => toast("You can't play music from the library while a routine is running.");
 function toast(text, undo) {
   clearTimeout(toastTimer);
   state.toast = { text, undo };
@@ -1074,7 +1075,7 @@ const REST_ACTIONS = {
   draftCategory: () => { state.overlay = { kind: 'full', name: 'category', find: '', back: { kind: 'add' } }; }, draftTags: () => { state.overlay = { kind: 'full', name: 'tags', find: '', back: { kind: 'add' } }; },
   draftStatus: (_, node) => { const draft = draftOf(state.adding); openPick(node, 'Status', ['Ready', 'Started'].map((name) => ({ v: name, label: name, lead: statusIcon(name, 0.3, 17) })), draft.status, (name) => { draft.status = name; }); },
   draftPriority: (_, node) => { const draft = draftOf(state.adding); openPick(node, 'Priority', [1, 2, 3, 4, 0].map((p) => ({ v: p, label: PRIORITY_NAMES[p], lead: flagIcon(p, 16) })), draft.p, (p) => { draft.p = p; }); },
-  play: (index) => { if (state.song === Number(index)) state.playing = !state.playing; else { state.song = Number(index); state.playing = true; } },  music: () => { state.playing = !state.playing; },
+  play: (index) => { if (state.song === Number(index)) state.playing = !state.playing; else if (isRunMusic()) refuseMusic(); else { state.song = Number(index); state.playing = true; } },  music: () => { state.playing = !state.playing; },
   theme: (name) => { state.theme = name; state.dark = name === 'Dark'; },
   pickBlocks: (_, node) => openPick(node, 'Blocks calendar', ['Run My Day blocks', 'Personal', 'Family', 'Work'], state.blocksCalendar, (name) => { state.blocksCalendar = name; }), disconnect: () => { state.calendar = false; }, connect: () => { state.calendar = true; },
   removeFolder: (index) => { state.folders.splice(index, 1); }, addFolder: () => { state.folders.push({ name: 'Audiobooks', tracks: 0 }); },
@@ -1173,7 +1174,7 @@ Object.assign(SHEETS, {
 });
 Object.assign(REST_ACTIONS, {
   browse: (name) => { state.browse = name; }, trackGroup: (id) => enter('TrackGroup', id),
-  playGroup: (id) => { state.song = groupTracks(...id.split('|'))[0][1]; state.playing = true; }, playlistPlay: (name) => { const { songs } = songListNamed(name); if (songs.length) { state.song = songs[0]; state.playing = true; } else toast('This playlist has no tracks.'); }, song: (way) => { state.song = (state.song + Number(way) + tracks.length) % tracks.length; state.playing = true; },
+  playGroup: (id) => { if (isRunMusic()) return refuseMusic(); state.song = groupTracks(...id.split('|'))[0][1]; state.playing = true; }, playlistPlay: (name) => { if (isRunMusic()) return refuseMusic(); const { songs } = songListNamed(name); if (songs.length) { state.song = songs[0]; state.playing = true; } else toast('This playlist has no tracks.'); }, song: (way) => { state.song = (state.song + Number(way) + tracks.length) % tracks.length; state.playing = true; },
   archivedPlaylists: () => enter('ArchivedPlaylists'), importList: () => { state.overlay = null; toast('The file picker opens on your device.'); }, exportList: () => { state.overlay = null; toast(`Saved "${esc(top().id)}.m3u8".`); },
   archivePlaylist: () => { const one = songListNamed(top().id); one.archived = !one.archived; state.overlay = null; state.stack.pop(); toast(one.archived ? 'Archived. Find it in the three-dot menu.' : 'Restored.'); },
   openSongs: () => { state.overlay = { kind: 'sheet', name: 'songs' }; focusLater('songfind'); }, pickPlaylist: (index) => { state.overlay = { kind: 'sheet', name: 'addTrack', track: Number(index) }; }, songAdd: (index) => { songListNamed(top().id).songs.push(Number(index)); toast(`Added to ${esc(top().id)}.`); }, songInto: (name) => { songListNamed(name).songs.push(state.overlay.track); state.overlay = null; toast(`Added to ${esc(name)}.`); },
@@ -1240,7 +1241,6 @@ function render() {
   const active = $('#phone').contains(document.activeElement) ? document.activeElement : null, focused = active?.id, caret = active?.matches('input, textarea') ? active.selectionStart : null;
   $('#phone').classList.toggle('dark', state.dark);
   $('#phone').classList.toggle('calm', state.calm);
-  $('#phone').classList.toggle('runmusic', Boolean(state.run && !state.run.paused));
   $('#phone').innerHTML = state.old ? tooOld() : state.otherTab ? otherTab() : `${updateBar()}${pageHtml()}${jumpButtons()}${musicBar()}${runBar()}${nav()}${overlay()}${dialogLayer()}${pickLayer()}${state.toast ? `<div class="toast r" role="status" ${onRun() ? 'style="bottom:1px"' : ''}><span class="g">${state.toast.text}</span>${state.toast.undo ? `<button ${act('undoDone')}>Undo</button>` : ''}<button aria-label="Close" title="Close" ${act('closeToast')}>${icon('close', 16)}</button></div>` : ''}`;
   lastKey = key();
   state.quietScroll = true;
