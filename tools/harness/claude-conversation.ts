@@ -11,7 +11,8 @@ const FINAL_REASONS = ['end_turn', 'stop_sequence'];
 const FINAL_MARKS = FINAL_REASONS.map(reason => `"stop_reason":"${reason}"`);
 const TURN_MARKS = ['"type":"user"', '"type":"assistant"'];
 const SUBAGENT_MARK = '"isSidechain":true';
-const NEEDED_MARKS = [PROMPT_MARK, ...FINAL_MARKS, '"file_uuid"'];
+const REJECTION_MARK = '"type":"hook_blocking_error","hookName":"Stop"';
+const NEEDED_MARKS = [PROMPT_MARK, REJECTION_MARK, ...FINAL_MARKS, '"file_uuid"'];
 
 type TranscriptLine = Record<string, unknown>;
 
@@ -116,10 +117,29 @@ function toConversation(lines: TranscriptLine[]): Conversation {
       prompt === undefined
         ? undefined
         : { text: readText(prompt), writtenAt: String(prompt.timestamp) },
-    messages: joinMessages(lines.filter(isFinalMessage)),
+    messages: joinMessages(dropRejected(lines).filter(isFinalMessage)),
     pictures: lines.flatMap(readPictures),
     hasEndedTurn: newest !== undefined && isFinalMessage(newest),
   };
+}
+
+function dropRejected(lines: TranscriptLine[]): TranscriptLine[] {
+  const rejected = lines.flatMap((line, index) =>
+    isRejection(line) ? [readMessageId(lines.slice(0, index).filter(isFinalMessage).at(-1))] : []
+  );
+  return lines.filter(line => !isFinalMessage(line) || !rejected.includes(readMessageId(line)));
+}
+
+function isRejection({ attachment }: TranscriptLine): boolean {
+  return (
+    isRecord(attachment) &&
+    attachment.type === 'hook_blocking_error' &&
+    attachment.hookEvent === 'Stop'
+  );
+}
+
+function readMessageId(line: TranscriptLine | undefined): string {
+  return isRecord(line?.message) ? String(line.message.id) : '';
 }
 
 function isPrompt({ type, origin }: TranscriptLine): boolean {
@@ -136,7 +156,7 @@ function joinMessages(lines: TranscriptLine[]): ChatMessage[] {
   const messages = new Map<string, ChatMessage>();
 
   lines.forEach(line => {
-    const id = isRecord(line.message) ? String(line.message.id) : '';
+    const id = readMessageId(line);
     const { text, writtenAt } = messages.get(id) ?? { text: '', writtenAt: String(line.timestamp) };
     messages.set(id, { id, text: `${text}\n\n${readText(line)}`.trim(), writtenAt });
   });

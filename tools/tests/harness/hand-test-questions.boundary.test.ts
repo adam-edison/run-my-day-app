@@ -14,6 +14,7 @@ import {
   waitForDeveloper,
   writeByDeveloper,
   writeByStream,
+  writeRejection,
   writeSentFile,
 } from '../_fixtures/harness/transcripts';
 
@@ -119,6 +120,22 @@ describe('the questions of the streams on the hand test page', () => {
     expect(listed).toMatchObject({ question: { id: 'second' } });
     expect([first, second]).toEqual([200, 409]);
     expect(await readQuestion(address)).toMatchObject({ answer: { text: 'Folders.' } });
+  });
+
+  it('never shows a message that the plain language check sent back', async () => {
+    const { address } = await startWithQuestion([
+      writeByDeveloper('Plan the ticket.'),
+      writeByStream('early', 'The research is done.'),
+      writeByStream('unclear', 'The run of a routine opens to its tasks. Correct?'),
+      ...writeRejection('This message is not in plain language.'),
+      writeByStream('clear', 'When you open a routine, you see its tasks. Correct?'),
+    ]);
+
+    const listed = await readQuestion(address);
+
+    expect(listed).toMatchObject({
+      question: { id: 'clear', earlier: ['The research is done.'] },
+    });
   });
 
   it('shows the pictures of the listed question, and no other file', async () => {
