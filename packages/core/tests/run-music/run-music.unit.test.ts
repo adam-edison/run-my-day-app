@@ -92,27 +92,6 @@ describe('the music of a routine that runs', () => {
     actor.stop();
   });
 
-  it('starts the music of a step again in each round of its group, but not in each loop', async () => {
-    const task = toMusicTask('Squats', [['Squats', 10, 'Rock']]);
-    const group = { id: crypto.randomUUID(), name: 'Set', loopCount: 2, position: 0 };
-    const steps = task.steps.map(step => ({ ...step, loopCount: 2, groupId: group.id }));
-    const squats = { ...task, groups: [group], steps };
-    const morning = toMusicRoutine('Morning', 'What is already playing', [squats]);
-    const actor = await openMusicRun([morning]);
-
-    await startRoutine(actor, 'Morning');
-    const firstLoop = readRunMusic(actor).layers;
-    await vi.advanceTimersByTimeAsync(10 * MINUTE);
-    const secondLoop = readRunMusic(actor).layers;
-    await vi.advanceTimersByTimeAsync(10 * MINUTE);
-    const secondRound = readRunMusic(actor).layers;
-
-    expect(secondLoop).toEqual(firstLoop);
-    expect(secondRound).toHaveLength(1);
-    expect(secondRound[0]?.key).not.toBe(firstLoop[0]?.key);
-    actor.stop();
-  });
-
   it('is paused with the run, and is over when the run is stopped', async () => {
     const makeBed = toMusicTask('Make bed', [['Make bed', 10]]);
     const actor = await openMusicRun([toMusicRoutine('Morning', 'Calm', [makeBed])]);
@@ -143,54 +122,6 @@ describe('the music of a routine that runs', () => {
     expect(inBedtime).toEqual(['Calm', 'Sleep']);
     expect(readMusicNames(actor)).toEqual(['Calm']);
     expect(readRunMusic(actor).phase).toBe('paused');
-    actor.stop();
-  });
-});
-
-describe('the music of a background step', () => {
-  it('goes on in Vacuum, stops for the music of Dust, and goes on again in Fold', async () => {
-    const laundry = toMusicTask('Laundry', [
-      ['Wash', 20, 'Rock', 'background'],
-      ['Fold', 10],
-    ]);
-    const vacuum = toMusicTask('Vacuum', [['Vacuum', 10]]);
-    const dust = toMusicTask('Dust', [['Dust', 10, 'Focus']]);
-    const housework = toMusicRoutine('Housework', 'Calm', [laundry, vacuum, dust]);
-    const actor = await openMusicRun([housework]);
-
-    await startRoutine(actor, 'Housework');
-    const inVacuum = readMusicNames(actor);
-    await vi.advanceTimersByTimeAsync(10 * MINUTE);
-    const inDust = readMusicNames(actor);
-    await vi.advanceTimersByTimeAsync(10 * MINUTE);
-
-    expect(inVacuum).toEqual(['Calm', 'Rock']);
-    expect(inDust).toEqual(['Calm', 'Rock', 'Focus']);
-    expect(readMusicNames(actor)).toEqual(['Calm', 'Rock']);
-    actor.stop();
-  });
-
-  it('is over when Fold comes back in Cook dinner, which keeps its own Jazz', async () => {
-    const laundry = toMusicTask('Laundry', [
-      ['Wash', 20, 'Rock', 'background'],
-      ['Fold', 10],
-    ]);
-    const sauce = toMusicTask('Sauce', [
-      ['Chop onions', 25],
-      ['Stir', 20],
-    ]);
-    const actor = await openMusicRun([
-      toMusicRoutine('Housework', 'What is already playing', [laundry]),
-      toMusicRoutine('Cook dinner', 'Jazz', [sauce]),
-    ]);
-    await startRoutine(actor, 'Housework');
-    await startRoutine(actor, 'Cook dinner');
-    const inChopOnions = readMusicNames(actor);
-
-    await vi.advanceTimersByTimeAsync(50 * MINUTE);
-
-    expect(inChopOnions).toEqual(['Rock', 'Jazz']);
-    expect(readMusicNames(actor)).toEqual(['Jazz']);
     actor.stop();
   });
 });

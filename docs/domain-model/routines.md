@@ -204,8 +204,9 @@ Each step and each routine always has a music setting:
 A new step and a new routine are set to "What is already playing". The step that runs now decides what you hear.
 
 - **A step with its own music:** its music plays from the beginning when the step starts. It goes on through the next steps of the task that are set to "What is already playing", until the task ends. A later step with other music, or with "No music", replaces it.
+- **Loops and rounds:** each loop starts the step again, and so does each round of its group. A step with its own music plays it from the beginning each time. A step that is set to "What is already playing" keeps the music on without a gap.
 - **The end of a task or an inner routine:** the music from before the task or the inner routine goes on from where it stopped.
-- **A background step:** its own music goes on while you do the next steps that are set to "What is already playing". A step with its own music plays its own.
+- **A background step:** its own music goes on while you do the next steps that are set to "What is already playing". A step with its own music plays its own. When the next step of the task also runs in the background and has its own music, you hear that music from then on.
 - **A task that comes back from the background:** its next step follows the same rules. When it is set to "What is already playing", you still hear the music of the routine that you do now.
 - **Your own music:** a routine with a playlist or with "No music" stops the music that you started yourself. After the routine, your own music goes on from where it stopped. When it was paused before the routine, it stays paused. A routine that is set to "What is already playing" leaves your own music on.
 - **The last track:** next on the last track does the same as the end of the playlist. With repeat, the first track plays again.
@@ -218,6 +219,22 @@ Morning routine, music "Calm"
     Step "Write", music "What is already playing" -> Focus goes on
   Task "Make bed"
     Step "Make bed"                               -> Calm, from where it stopped
+```
+
+```text
+Workout routine, music "Calm", Step "Plank" x 3 loops
+"Plank", music "Rock"                    -> each loop starts Rock from the beginning
+"Plank", music "What is already playing" -> Calm goes on through all loops
+```
+
+```text
+Housework, music "Calm"
+  Task "Laundry"
+    Step "Wash", in the background, music "Rock"
+    Step "Dry",  in the background, music "Focus"
+  Task "Vacuum", step "Vacuum", music "What is already playing"
+"Wash" runs while you vacuum -> Rock
+"Dry" starts by itself       -> Focus, from the beginning
 ```
 
 ```text

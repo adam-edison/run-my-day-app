@@ -65,7 +65,10 @@ function toTaskLayers(run: RoutineRunState, background: BackgroundTask[]): Place
   const { runId, steps, currentIndex } = run;
   const sent = background
     .filter(task => task.hostRunId === runId)
-    .map(task => ({ taskId: task.id, lastIndex: toSentPlace(task, run).firstIndex }));
+    .map(task => {
+      const { firstIndex, lastIndex } = toSentPlace(task, run);
+      return { taskId: task.id, lastIndex: Math.min(firstIndex + task.currentIndex, lastIndex) };
+    });
   const current = steps
     .slice(currentIndex, currentIndex + 1)
     .map(step => ({ taskId: toTaskKey(runId, step), lastIndex: currentIndex }));
@@ -102,7 +105,7 @@ function toTaskKey(runId: string, { entryKey, returned }: RunStep): string {
   return returned === undefined ? `${runId}:${entryKey}` : entryKey;
 }
 
-function toStepKey(taskKey: string, { stepId, groups }: RunStep): string {
+function toStepKey(taskKey: string, { stepId, groups, loopNumber }: RunStep): string {
   const rounds = groups.map(({ roundNumber }) => roundNumber);
-  return [taskKey, stepId, ...rounds].join(':');
+  return [taskKey, stepId, ...rounds, loopNumber].join(':');
 }
