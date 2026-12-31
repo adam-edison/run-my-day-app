@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { defaultSoundSettingsSchema } from '../announcement/default-sound.domain';
 import { blockListSchema } from '../block/block.domain';
 import { dayAndTimeHistorySchema } from '../day-and-time/day-and-time.domain';
 import { labelListSchema } from '../label/label.domain';
@@ -30,6 +31,7 @@ export const deviceCopySchema = z.strictObject({
   playedTracks: playedTrackListSchema,
   labels: labelListSchema,
   history: dayAndTimeHistorySchema,
+  defaultSound: defaultSoundSettingsSchema,
   runningDevice: runningDeviceSchema.nullable(),
 });
 

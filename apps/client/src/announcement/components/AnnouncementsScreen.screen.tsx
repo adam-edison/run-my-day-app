@@ -1,5 +1,6 @@
 import Check from 'lucide-react-native/icons/check';
 import Volume2 from 'lucide-react-native/icons/volume-2';
+import { ScrollView, StyleSheet } from 'react-native';
 
 import { WordButton } from '../../form/components/WordButton.component';
 import { IconSettingRow } from '../../layout/components/IconSettingRow.component';
@@ -14,16 +15,18 @@ import {
 } from '../announcement.messages';
 import type { PreparedStateProps, VoiceStateProps } from '../announcement.domain';
 import { useSpeechPreparation } from '../hooks/use-speech-preparation.hook';
+import { DefaultSoundSettings } from './DefaultSoundSettings.component';
 
 export function AnnouncementsScreen() {
   const { state, tryAgain } = useSpeechPreparation();
   useScreenTitleNote({ text: 'Settings', place: 'above' });
 
   return (
-    <>
+    <ScrollView style={styles.settings}>
       <VoiceState state={state} onTryAgain={tryAgain} />
       <PreparedState state={state} />
-    </>
+      <DefaultSoundSettings />
+    </ScrollView>
   );
 }
 
@@ -74,3 +77,7 @@ function PreparedState({ state }: PreparedStateProps) {
     />
   );
 }
+
+const styles = StyleSheet.create({
+  settings: { flex: 1, minHeight: 0 },
+});

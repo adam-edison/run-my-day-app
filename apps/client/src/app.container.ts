@@ -2,6 +2,7 @@ import { ServerConnectionClient } from './server-connection/api/server-connectio
 import { readServerOrigin } from './server-connection/server-origin.config';
 import type { AppClients } from './app.domain';
 import { AnnouncementPlayerClient } from './announcement/api/announcement-player.client';
+import { SoundPickerClient } from './announcement/api/sound-picker.client';
 import { SpeechLibraryClient } from './announcement/api/speech-library.client';
 import { VoiceClient } from './announcement/api/voice.client';
 import { AppUpdateClient } from './app-update/api/app-update.client';
@@ -22,6 +23,7 @@ import { ConnectionEventsClient } from './connection/api/connection-events.clien
 import { DeviceCalendarClient } from './device-data/api/device-calendar.client';
 import { DeviceDataClient } from './device-data/api/device-data.client';
 import { DeviceDayAndTimeClient } from './device-data/api/device-day-and-time.client';
+import { DeviceDefaultSoundClient } from './device-data/api/device-default-sound.client';
 import { DeviceLabelClient } from './device-data/api/device-label.client';
 import { DeviceLoaderClient } from './device-data/api/device-loader.client';
 import { DeviceBlockClient } from './device-data/api/device-block.client';
@@ -90,6 +92,7 @@ export function createAppClients(): AppClients {
   const deviceLoader = new DeviceLoaderClient(deviceData, syncServer, new ScreenPaintClient());
   const deviceRun = new DeviceRunClient({ deviceLoader, ids, clock });
   const speechLibrary = new SpeechLibraryClient();
+  const defaultSoundApi = new DeviceDefaultSoundClient({ deviceData, deviceLoader, ids });
   const musicFolderAccess = new MusicFolderAccessClient();
   const musicStore = new MusicStoreClient({ deviceData });
   const authenticationEffects = new AuthenticationEffectsClient({
@@ -154,6 +157,12 @@ export function createAppClients(): AppClients {
     tracksPerPage: new TracksPerPageClient(),
     voice: new VoiceClient(),
     speechLibrary,
-    announcementPlayer: new AnnouncementPlayerClient({ speechLibrary, clock }),
+    announcementPlayer: new AnnouncementPlayerClient({
+      speechLibrary,
+      ownSounds: defaultSoundApi,
+      clock,
+    }),
+    defaultSoundApi,
+    soundPicker: new SoundPickerClient(),
   };
 }
