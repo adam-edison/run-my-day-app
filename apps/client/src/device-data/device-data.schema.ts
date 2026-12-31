@@ -1,9 +1,10 @@
+import type { Block } from '@run-my-day/core/block';
 import type { CalendarEventsRead } from '@run-my-day/core/calendar';
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Label } from '@run-my-day/core/label';
 import type { Playlist, PlaylistTrack } from '@run-my-day/core/playlist';
 import type { SavedRoutine } from '@run-my-day/core/routine';
-import type { StoredBackgroundTask, StoredRun } from '@run-my-day/core/routine-run';
+import type { EventMemory, StoredBackgroundTask, StoredRun } from '@run-my-day/core/routine-run';
 import type { OutboxChange } from '@run-my-day/core/sync';
 import type { RunningDevice } from '@run-my-day/core/running-device';
 import type { Task } from '@run-my-day/core/task';
@@ -79,6 +80,12 @@ export const devicePlaylist = sqliteTable('playlist', {
   playlist: text('playlist', { mode: 'json' }).$type<Playlist>().notNull(),
 });
 
+export const deviceBlock = sqliteTable('block', {
+  id: text('id').primaryKey(),
+  position: integer('position').notNull(),
+  block: text('block', { mode: 'json' }).$type<Block>().notNull(),
+});
+
 export const devicePlayedTrack = sqliteTable('played_track', {
   key: text('key').primaryKey(),
   track: text('track', { mode: 'json' }).$type<PlaylistTrack>().notNull(),
@@ -120,13 +127,18 @@ export const deviceRunningDevice = sqliteTable('running_device', {
   takenAt: integer('taken_at').notNull(),
   savedAt: integer('saved_at').notNull(),
   elsewhere: text('elsewhere', { mode: 'json' }).$type<
-    Omit<RunningDevice, 'runs' | 'background'>
+    Omit<RunningDevice, 'runs' | 'background' | 'eventMemory'>
   >(),
 });
 
 export const deviceBackgroundTasks = sqliteTable('background_tasks', {
   id: integer('id').primaryKey(),
   tasks: text('tasks', { mode: 'json' }).$type<StoredBackgroundTask[]>().notNull(),
+});
+
+export const deviceEventMemory = sqliteTable('event_memory', {
+  id: integer('id').primaryKey(),
+  memory: text('memory', { mode: 'json' }).$type<EventMemory>().notNull(),
 });
 
 export const deviceAppVersion = sqliteTable('app_version', {
@@ -139,5 +151,6 @@ export const deviceLoad = sqliteTable('device_load', {
   loadedAt: text('loaded_at').notNull(),
   hasTaskViews: integer('has_task_views', { mode: 'boolean' }).notNull().default(false),
   hasPlaylists: integer('has_playlists', { mode: 'boolean' }).notNull().default(false),
+  hasBlocks: integer('has_blocks', { mode: 'boolean' }).notNull().default(false),
   hasLabels: integer('has_labels', { mode: 'boolean' }).notNull().default(false),
 });

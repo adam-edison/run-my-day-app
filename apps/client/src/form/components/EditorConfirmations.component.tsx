@@ -5,6 +5,7 @@ import type { EditorConfirmationsProps } from '../editor.domain';
 
 export function EditorConfirmations({
   archiveTitle,
+  archiveDetail,
   phase,
   onConfirmArchive,
   onCancelArchive,
@@ -17,6 +18,7 @@ export function EditorConfirmations({
     <>
       <DeleteConfirmation
         title={archiveTitle}
+        detail={archiveDetail}
         actionTitle="Archive"
         busyTitle="Archiving…"
         isOpen={phase === 'confirmingArchive' || isArchiving}

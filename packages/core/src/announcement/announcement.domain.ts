@@ -1,7 +1,7 @@
 import type { SavedRoutine } from '../routine/routine.domain';
 import type { BackgroundTask } from '../routine-run/background-task.domain';
 import type { RoutineRunState } from '../routine-run/routine-run.domain';
-import type { RunStep } from '../routine-run/saved-run.domain';
+import type { RunStep } from '../routine-run/run-step.domain';
 
 export type AnnouncedRun = Pick<
   RoutineRunState,
@@ -19,6 +19,8 @@ export type AnnouncedRun = Pick<
   | 'openTaskIds'
   | 'completedInnerRuns'
   | 'background'
+  | 'blockEndsAt'
+  | 'nextBlock'
 >;
 
 export type FollowedPlace = Pick<
@@ -28,7 +30,7 @@ export type FollowedPlace = Pick<
 
 export interface FollowedRuns {
   isElsewhere: boolean;
-  runs: { runId: string; isRestored: boolean; state: AnnouncedRun }[];
+  runs: { runId: string; isContinued: boolean; state: AnnouncedRun }[];
   background: BackgroundTask[];
 }
 

@@ -19,7 +19,7 @@ export function toRunStarts(events: ActivityEvent[]): Map<string, string> {
   const starts = new Map<string, string>();
 
   for (const event of events) {
-    if (event.eventType === 'runStarted') {
+    if (event.eventType === 'runStarted' || event.eventType === 'runRestarted') {
       starts.set(event.changes.runId, event.occurredAt);
     }
   }
@@ -36,8 +36,9 @@ export function toDoneStepCounts(events: ActivityEvent[]): Map<string, number> {
       counts.set(runId, (counts.get(runId) ?? 0) + 1);
     }
 
-    if (event.eventType === 'runEnded' && event.changes.doneStepCount !== undefined) {
-      counts.set(event.changes.runId, event.changes.doneStepCount);
+    if (event.eventType === 'runEnded' && 'doneStepCount' in event.changes) {
+      const { runId, doneStepCount } = event.changes;
+      counts.set(runId, doneStepCount ?? counts.get(runId) ?? 0);
     }
   }
 
@@ -52,6 +53,12 @@ export function toRunEndedSearchText(stepCount: number, outcome: RunEndRecord['o
 export function isStepOfRunEvent(event: ActivityEvent): event is HistoryStepOfRunEvent {
   const eventTypes = ['runStarted', 'run', 'paused', 'resumed', 'extended'];
   return event.itemType === 'step' && eventTypes.includes(event.eventType);
+}
+
+export function toRunNames({ changes }: HistoryStepOfRunEvent): string[] {
+  const names = 'routineName' in changes ? [changes.routineName] : [];
+  const blockNames = 'blockName' in changes ? [changes.blockName] : [];
+  return [...names, ...blockNames].filter(name => name !== undefined);
 }
 
 export function toStepRunText({ changes }: StepRunEvent): string {
@@ -89,6 +96,11 @@ export function toLoopFields({ changes }: HistoryLoopEvent): HistoryField[] {
 }
 
 export function toRunFields(event: RunEvent, moment: HistoryDetailsMoment): HistoryField[] {
+  if (event.itemType === 'block') {
+    const block = toTextField('Block', event.changes.blockName);
+    return [block, ...toKnownField('Started', moment.runFacts.startedText ?? '')];
+  }
+
   const source = toRunSourceFields(event, moment);
 
   if (event.eventType === 'runStarted' || event.eventType === 'resumed') {
@@ -134,7 +146,12 @@ function toRunSourceFields(
 ): HistoryField[] {
   const taskTitle = 'taskId' in changes ? relatedTitles.get(changes.taskId) : undefined;
   const routineName = 'routineName' in changes ? changes.routineName : undefined;
-  return [...toKnownField('Task', taskTitle ?? ''), ...toKnownField('Routine', routineName ?? '')];
+  const blockName = 'blockName' in changes ? changes.blockName : undefined;
+  return [
+    ...toKnownField('Task', taskTitle ?? ''),
+    ...toKnownField('Routine', routineName ?? ''),
+    ...toKnownField('Block', blockName ?? ''),
+  ];
 }
 
 function toStepCountText(count: number): string {

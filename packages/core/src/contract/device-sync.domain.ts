@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { blockListSchema } from '../block/block.domain';
 import { dayAndTimeHistorySchema } from '../day-and-time/day-and-time.domain';
 import { labelListSchema } from '../label/label.domain';
 import { playlistListSchema } from '../playlist/playlist.domain';
@@ -13,7 +14,7 @@ export const CLIENT_ID_HEADER = 'X-Client-Id';
 
 export const ALIVE_SIGNAL_MILLISECONDS = 15_000;
 
-const changedAreaSchema = z.enum(['copy', 'comments', 'runs']);
+const changedAreaSchema = z.enum(['copy', 'comments', 'calendar', 'runs']);
 
 export const changeSignalSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('alive') }),
@@ -25,6 +26,7 @@ export const deviceCopySchema = z.strictObject({
   routines: routineListSchema,
   taskViews: taskViewListSchema,
   playlists: playlistListSchema,
+  blocks: blockListSchema,
   playedTracks: playedTrackListSchema,
   labels: labelListSchema,
   history: dayAndTimeHistorySchema,

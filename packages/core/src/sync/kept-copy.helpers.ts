@@ -1,3 +1,4 @@
+import { withKnownViews } from '../block/block-list.helpers';
 import { findRoutineUpdateRefusals } from '../routine/routine-entries.helpers';
 import type { SavedEntries, SavedRoutine } from '../routine/routine.domain';
 import type { Task } from '../task/task.domain';
@@ -18,8 +19,11 @@ export function toKeptCopy(
   const routines = withRefusedItemsKept(server.routines, device.routines, fittingRoutineIds);
   const taskViews = withRefusedItemsKept(server.taskViews, device.taskViews, refusedItemIds);
   const playlists = withRefusedItemsKept(server.playlists, device.playlists, refusedItemIds);
+  const keptBlocks = withRefusedItemsKept(server.blocks, device.blocks, refusedItemIds);
+  const viewIds = taskViews.map(view => view.id);
+  const blocks = keptBlocks.map(block => withKnownViews(block, viewIds));
   const { playedTracks, labels } = server;
-  return { tasks, routines, taskViews, playlists, playedTracks, labels };
+  return { tasks, routines, taskViews, playlists, playedTracks, blocks, labels };
 }
 
 function isFittingRoutine(routine: SavedRoutine, serverEntries: SavedEntries): boolean {

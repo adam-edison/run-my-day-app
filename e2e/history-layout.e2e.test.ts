@@ -82,7 +82,7 @@ test('nothing on the History page or in the details of its rows is cut off, over
     const search = page.getByRole('button', { name: 'Search history' });
     const controls = [range, search, ...(await kinds.getByRole('button').all())];
     const boxes = await Promise.all(controls.map(control => readBox(control)));
-    expect(boxes).toHaveLength(7);
+    expect(boxes).toHaveLength(8);
     expect(hasLevelCenters(boxes.slice(2))).toBe(true);
     expect(Math.min(...boxes.map(box => box.height))).toBeGreaterThanOrEqual(44);
   });

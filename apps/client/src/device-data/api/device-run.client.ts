@@ -1,8 +1,9 @@
 import type {
   BackgroundTask,
-  RunEndRecord,
+  EventMemory,
+  LoggedRunEnd,
   RunLogApiInterface,
-  RunStartRecord,
+  LoggedRunStart,
   RunStoreInterface,
   SavedRun,
 } from '@run-my-day/core/routine-run';
@@ -46,31 +47,38 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
     const { runs } = await this.openAfterPaint();
     runs.takeRuns({ ...this.toRunsSave(), now: takenAt });
     this.deviceLoader.noticeTakenRuns();
-    this.deviceLoader.queueChange();
+    this.deviceLoader.queueRuns();
   }
 
   async saveRun(run: SavedRun): Promise<void> {
     const { runs } = await this.openAfterPaint();
     const save = this.toRunsSave();
     runs.saveRun(run, save);
-    this.deviceLoader.queueChange();
+    this.deviceLoader.queueRuns();
   }
 
   async removeRun(runId: string): Promise<void> {
     const { runs } = await this.openAfterPaint();
     const save = this.toRunsSave();
     runs.removeRun(runId, save);
-    this.deviceLoader.queueChange();
+    this.deviceLoader.queueRuns();
   }
 
   async saveBackgroundTasks(tasks: BackgroundTask[]): Promise<void> {
     const { runs } = await this.openAfterPaint();
     const save = this.toRunsSave();
     runs.saveBackgroundTasks(tasks, save);
-    this.deviceLoader.queueChange();
+    this.deviceLoader.queueRuns();
   }
 
-  async recordRunStart(request: RunStartRecord): Promise<void> {
+  async saveEventMemory(memory: EventMemory): Promise<void> {
+    const { runs } = await this.openAfterPaint();
+    const save = this.toRunsSave();
+    runs.saveEventMemory(memory, save);
+    this.deviceLoader.queueRuns();
+  }
+
+  async recordRunStart(request: LoggedRunStart): Promise<void> {
     const { store } = await this.openAfterPaint();
     const change = this.toDeviceChange({ type: 'recordRunStart', request });
 
@@ -83,7 +91,7 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
     this.deviceLoader.queueChange();
   }
 
-  async recordRunEnd(request: RunEndRecord): Promise<void> {
+  async recordRunEnd(request: LoggedRunEnd): Promise<void> {
     const { store } = await this.openAfterPaint();
     const change = this.toDeviceChange({ type: 'recordRunEnd', request });
     store.queueChange(change);

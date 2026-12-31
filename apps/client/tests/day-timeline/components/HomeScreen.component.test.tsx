@@ -1,5 +1,6 @@
 import { act, screen, userEvent, within } from '@testing-library/react-native';
 
+import { BlockApiFake } from '../../_fakes/block/block-api.fake';
 import { CalendarApiFake } from '../../_fakes/calendar/calendar-api.fake';
 import { DeviceTimeZoneFake } from '../../_fakes/day-and-time/device-time-zone.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
@@ -61,6 +62,15 @@ describe('Home', () => {
     expect(await screen.findByText('Nothing is planned today.')).toBeOnTheScreen();
   });
 
+  it('shows the day while the device has no copy of the blocks yet', async () => {
+    const blockApi = new BlockApiFake();
+    jest.spyOn(blockApi, 'listBlocks').mockRejectedValue(new Error('No copy of the blocks yet'));
+
+    await openTasks(createAppClientsFake({ blockApi }), '/');
+
+    expect(await screen.findByText('Nothing is planned today.')).toBeOnTheScreen();
+  });
+
   it('shows the new time of an event when a new read is saved', async () => {
     const { calendarApi, clients } = await openDayPage('/', '2026-12-23T08:00', [
       timed('Housework', '2026-12-23T10:00', '2026-12-23T11:30'),
@@ -72,19 +82,6 @@ describe('Home', () => {
 
     expect(await screen.findByText('3 h left')).toBeOnTheScreen();
     expect(screen.getByText('11:00')).toBeOnTheScreen();
-  });
-
-  it('reads the calendar again on the return to Home', async () => {
-    const user = userEvent.setup();
-    const { calendarApi } = await openDayPage('/', '2026-12-23T08:00', []);
-    await screen.findByText('Nothing is planned today.');
-    const readsBefore = calendarApi.readCount;
-
-    await user.press(screen.getByRole('tab', { name: 'Plan' }));
-    await user.press(screen.getByRole('tab', { name: 'Home' }));
-    await screen.findByText('Nothing is planned today.');
-
-    expect(calendarApi.readCount).toBe(readsBefore + 1);
   });
 
   it('changes Now when an event starts', async () => {

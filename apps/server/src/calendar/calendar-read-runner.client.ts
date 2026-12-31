@@ -2,6 +2,7 @@ import { asValue } from 'awilix';
 import { sql } from 'drizzle-orm';
 
 import type { DatabaseClientInterface } from '../database/database.domain';
+import type { ChangeNoticeClientInterface } from '../device-sync/device-sync.domain';
 
 import type {
   CalendarReadRunnerInput,
@@ -12,10 +13,12 @@ import type {
 export class CalendarReadRunnerClient implements CalendarReadRunnerInterface {
   private readonly appContainer: CalendarReadRunnerInput['appContainer'];
   private readonly databaseClient: DatabaseClientInterface;
+  private readonly changeNoticeClient: ChangeNoticeClientInterface;
 
-  constructor({ appContainer, databaseClient }: CalendarReadRunnerInput) {
+  constructor({ appContainer, databaseClient, changeNoticeClient }: CalendarReadRunnerInput) {
     this.appContainer = appContainer;
     this.databaseClient = databaseClient;
+    this.changeNoticeClient = changeNoticeClient;
   }
 
   async listReadUserIds(): Promise<string[]> {
@@ -32,8 +35,9 @@ export class CalendarReadRunnerClient implements CalendarReadRunnerInterface {
     return result.rows.length > 0;
   }
 
-  readCalendarForUser(userId: string): Promise<void> {
-    return this.runForUser(userId, services => services.calendarEventsReadService.readEvents());
+  async readCalendarForUser(userId: string): Promise<void> {
+    await this.runForUser(userId, services => services.calendarEventsReadService.readEvents());
+    this.changeNoticeClient.publish({ userId, area: 'calendar', clientId: '' });
   }
 
   keepWatchForUser(userId: string): Promise<void> {

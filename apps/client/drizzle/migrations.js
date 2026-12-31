@@ -24,6 +24,7 @@ import m0019 from './0019_track_known_files.sql';
 import m0020 from './0020_tracks_before_scan.sql';
 import m0021 from './0021_missing_files.sql';
 import m0022 from './0022_task_speech_texts.sql';
+import m0023 from './0023_blocks.sql';
 
 export default {
   journal,
@@ -51,5 +52,6 @@ export default {
     m0020,
     m0021,
     m0022,
+    m0023,
   },
 };

@@ -1,6 +1,7 @@
 import { toSentPlace, toStepsWithoutTask } from '../routine-run/background-task.helpers';
-import type { RunStep } from '../routine-run/saved-run.domain';
+import type { RunStep } from '../routine-run/run-step.domain';
 import { toPauseEndsAt } from '../routine-run/run-pause.helpers';
+import { toSecondsNeeded } from '../routine-run/run-time.helpers';
 import type { AnnouncedRun, PlayOrder, StepMoment } from './announcement.domain';
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -27,7 +28,8 @@ export function toPlayOrder(run: AnnouncedRun): PlayOrder {
     }
 
     moments.push({ index: currentIndex, dueAt, endedIndex });
-    dueAt = toStepEnd(step, dueAt + (step?.estimateSeconds ?? 0) * MILLISECONDS_PER_SECOND);
+    const neededSeconds = step === undefined ? 0 : toSecondsNeeded(step);
+    dueAt = toStepEnd(step, dueAt + neededSeconds * MILLISECONDS_PER_SECOND);
   }
 
   return { steps, moments, openTaskIds };

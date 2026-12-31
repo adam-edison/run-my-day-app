@@ -1,26 +1,31 @@
-import type { BackgroundTask, TaskOrigin } from './background-task.domain';
+import type { BackgroundTask } from './background-task.domain';
+import { listSkippedBlockLoops } from './run-block.helpers';
+import type { TaskOrigin } from './run-step.domain';
 import type { RoutineRunContext } from './routine-run.domain';
-import type { RunStep } from './saved-run.domain';
+import type { RunStep } from './run-step.domain';
 
 const MILLISECONDS_PER_SECOND = 1000;
 
 export function toLeavingTasks(context: RoutineRunContext): BackgroundTask[] {
-  const { steps, currentIndex, skippedIndexes, runId, source, name, timeZone } = context;
+  const { steps, currentIndex, skippedIndexes, runId, timeZone } = context;
   const step = steps[currentIndex];
 
   if (step === undefined) {
     return [];
   }
 
-  const { entryKey, returned } = step;
-  const skipped = steps.filter(
+  const { entryKey, returned, taskId } = step;
+  const skippedHere = steps.filter(
     (other, index) => other.entryKey === entryKey && skippedIndexes.includes(index)
   );
+  const skippedEarlier = listSkippedBlockLoops(context).filter(loop => loop.taskId === taskId);
+  const skipped = [...(returned?.skippedStepIds ?? []), ...toStepIds(skippedHere)];
+  const skippedStepIds = [...new Set([...skipped, ...toStepIds(skippedEarlier)])];
   return [
     {
       id: `${runId}:${entryKey}`,
       hostRunId: runId,
-      origin: returned?.origin ?? { runId, source, name, position: currentIndex },
+      origin: returned?.origin ?? toOrigin(context, step),
       timeZone,
       steps: steps.filter((other, index) => index >= currentIndex && other.entryKey === entryKey),
       currentIndex: 0,
@@ -29,7 +34,7 @@ export function toLeavingTasks(context: RoutineRunContext): BackgroundTask[] {
       extensions: [],
       endedAt: null,
       ends: [],
-      skippedStepIds: [...(returned?.skippedStepIds ?? []), ...skipped.map(({ stepId }) => stepId)],
+      skippedStepIds,
     },
   ];
 }
@@ -127,4 +132,15 @@ export function toAdoptedTasks(tasks: BackgroundTask[], origin: TaskOrigin, runI
   return tasks.map(task =>
     task.origin.runId === origin.runId ? { ...task, origin: { ...task.origin, runId } } : task
   );
+}
+
+function toStepIds(steps: Pick<RunStep, 'stepId'>[]): string[] {
+  return steps.map(({ stepId }) => stepId);
+}
+
+function toOrigin(context: RoutineRunContext, { taskId, taskTitle }: RunStep): TaskOrigin {
+  const { runId, source, name, currentIndex: position } = context;
+  return source.type === 'block'
+    ? { runId, source: { type: 'task', id: taskId }, name: taskTitle, position }
+    : { runId, source, name, position };
 }

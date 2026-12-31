@@ -24,6 +24,7 @@ import { DeviceDataClient } from './device-data/api/device-data.client';
 import { DeviceDayAndTimeClient } from './device-data/api/device-day-and-time.client';
 import { DeviceLabelClient } from './device-data/api/device-label.client';
 import { DeviceLoaderClient } from './device-data/api/device-loader.client';
+import { DeviceBlockClient } from './device-data/api/device-block.client';
 import { DevicePlaylistClient } from './device-data/api/device-playlist.client';
 import { DeviceRoutineClient } from './device-data/api/device-routine.client';
 import { DeviceRunClient } from './device-data/api/device-run.client';
@@ -107,6 +108,7 @@ export function createAppClients(): AppClients {
     routineApi: new DeviceRoutineClient({ deviceLoader, ids, clock }),
     labelApi: new DeviceLabelClient({ deviceLoader, ids, clock }),
     playlistApi: new DevicePlaylistClient({ deviceLoader, ids, clock }),
+    blockApi: new DeviceBlockClient({ deviceLoader, ids, clock }),
     taskCommentApi: new TaskCommentApiClient({ serverConnection }),
     taskImageApi: new TaskImageApiClient({ serverConnection }),
     imagePicker: new ImagePickerClient(),

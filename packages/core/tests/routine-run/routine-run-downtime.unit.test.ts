@@ -9,6 +9,8 @@ import {
   waitingForDone,
 } from '../_fixtures/routine-run/routine-run';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 
@@ -152,7 +154,12 @@ describe('a run across app downtime', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     expect(runLogApi.recordRunEnd.mock.calls[0]?.[0]).toMatchObject({ outcome: 'incomplete' });
-    expect(await runStore.readRuns()).toEqual({ runs: [], background: [], elsewhere: null });
+    expect(await runStore.readRuns()).toEqual({
+      runs: [],
+      background: [],
+      eventMemory,
+      elsewhere: null,
+    });
     actor.stop();
   });
 });

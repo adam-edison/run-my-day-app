@@ -8,7 +8,8 @@ import {
   toReturnedSteps,
 } from './background-task.helpers';
 import type { RoutineRunContext } from './routine-run.domain';
-import type { RunStep, SavedRun } from './saved-run.domain';
+import type { RunStep } from './run-step.domain';
+import type { SavedRun } from './saved-run.domain';
 import { toRunPhase } from './routine-run-state.helpers';
 import { listPlacedKeys, listStartedKeys, toEndContents } from './run-background.helpers';
 import type { ListedRun, RunListContext } from './run-list.domain';
@@ -144,7 +145,8 @@ function listReturningTasks(
   context: RoutineRunContext
 ): BackgroundTask[] {
   const step = context.steps[context.currentIndex];
-  const isEndOpen = step === undefined || step.waitForDone || context.pausedAt !== null;
+  const isEndOpen =
+    step === undefined || step.waitForDone || !context.isStepStarted || context.pausedAt !== null;
   const endsAt = isEndOpen ? Number.POSITIVE_INFINITY : toCurrentEndsAt(context);
   return toReadyTasks(background).filter(({ endedAt }) => (endedAt ?? 0) <= endsAt);
 }

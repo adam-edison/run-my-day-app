@@ -12,6 +12,10 @@ export const runningDevice = pgTable(
     savedAt: bigint('saved_at', { mode: 'number' }).notNull(),
     runs: jsonb('runs').$type<StoredRunningDevice['runs']>().notNull(),
     background: jsonb('background').$type<StoredRunningDevice['background']>().notNull(),
+    eventMemory: jsonb('event_memory')
+      .$type<StoredRunningDevice['eventMemory']>()
+      .notNull()
+      .default({ blocks: [], toldEventIds: [] }),
   },
   table => [
     unique('running_device_user_id_unique').on(table.userId),

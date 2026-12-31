@@ -1,5 +1,6 @@
 import type { AppConfig } from '../app-config.domain';
 import type { DatabaseClientInterface } from '../database/database.domain';
+import type { ChangeNoticeClientInterface } from '../device-sync/device-sync.domain';
 import type { LoggerClientInterface } from '../logging/logging.domain';
 
 export interface CalendarBackupCheckServiceInterface {
@@ -28,6 +29,7 @@ interface CalendarReadScope {
 export interface CalendarReadRunnerInput {
   appContainer: { createScope: () => CalendarReadScope };
   databaseClient: DatabaseClientInterface;
+  changeNoticeClient: ChangeNoticeClientInterface;
 }
 
 export interface CalendarBackupCheckServiceInput {

@@ -39,6 +39,7 @@ export function toEntryDetails(
 
 function toFields(event: ActivityEvent, moment: HistoryDetailsMoment): HistoryField[] {
   if (
+    event.itemType === 'block' ||
     event.eventType === 'runStarted' ||
     event.eventType === 'runEnded' ||
     isStepOfRunEvent(event)

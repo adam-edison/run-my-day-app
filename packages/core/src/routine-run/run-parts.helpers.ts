@@ -2,7 +2,7 @@ import type { BackgroundTask } from './background-task.domain';
 import { toBackgroundEndsAt } from './background-step.helpers';
 import { listFirstBackgroundSteps, toSentPlace } from './background-task.helpers';
 import type { RoutineRunState } from './routine-run.domain';
-import type { RunStep } from './saved-run.domain';
+import type { RunStep } from './run-step.domain';
 import type { RunOutlineNode, RunPart, RunProgress } from './run-outline.domain';
 
 export function toRunParts(progress: RunProgress): RunPart[] {

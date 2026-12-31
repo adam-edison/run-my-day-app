@@ -50,6 +50,8 @@ export function toOneStepRun({ routineName, stepTitle, startedAt }: OneStepRun):
     currentEndsAt: startedAt + 60_000,
     pausedAt: null,
     pauseSeconds: null,
+    blockEndsAt: null,
+    nextBlock: null,
   };
 }
 
@@ -58,7 +60,7 @@ export function followAt(
   runs: { runId: string; state: AnnouncedRun }[],
   now: number
 ) {
-  const listed = runs.map(run => ({ ...run, isRestored: false }));
+  const listed = runs.map(run => ({ ...run, isContinued: false }));
   return followRuns(
     queues,
     { runs: listed, background: [], isElsewhere: false },

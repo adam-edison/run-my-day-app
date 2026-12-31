@@ -1,12 +1,10 @@
 import { assertEvent, assign, fromCallback, setup } from 'xstate';
 
-import type {
-  DayTimelineApis,
-  DayTimelineEvent,
-  DayTimelineMachineTypes,
-} from './day-timeline.domain';
+import { loadDayLists } from '../block-screen/block-lists.helpers';
+import type { BlockScreenApis } from '../block-screen/block-screen.domain';
+import type { DayTimelineEvent, DayTimelineMachineTypes } from './day-timeline.domain';
 
-export function createDayTimelineMachine(apis: DayTimelineApis) {
+export function createDayTimelineMachine(apis: BlockScreenApis) {
   return setup({
     types: {} as DayTimelineMachineTypes,
     actors: { loadDay: createDayLoadRequest(apis) },
@@ -35,7 +33,7 @@ export function createDayTimelineMachine(apis: DayTimelineApis) {
   });
 }
 
-function createDayLoadRequest(apis: DayTimelineApis) {
+function createDayLoadRequest(apis: BlockScreenApis) {
   return fromCallback<DayTimelineEvent>(({ sendBack }) => {
     const controller = new AbortController();
     const answer = attemptDayLoad(apis, controller.signal);
@@ -46,14 +44,12 @@ function createDayLoadRequest(apis: DayTimelineApis) {
 }
 
 async function attemptDayLoad(
-  { calendarApi, dayAndTimeApi }: DayTimelineApis,
+  apis: BlockScreenApis,
   signal: AbortSignal
 ): Promise<DayTimelineEvent> {
   try {
-    const events = calendarApi.findEvents();
-    const versions = dayAndTimeApi.listDayAndTimeHistory(signal);
-    const [calendarRead, dayAndTimeHistory] = await Promise.all([events, versions] as const);
-    return { type: 'loaded', lists: { calendarRead, dayAndTimeHistory } };
+    const lists = await loadDayLists(apis, signal);
+    return { type: 'loaded', lists };
   } catch {
     return { type: 'loadFailed' };
   }
