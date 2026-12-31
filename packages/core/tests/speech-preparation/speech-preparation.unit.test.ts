@@ -21,6 +21,16 @@ describe('preparation of speech', () => {
     });
   });
 
+  it('is not prepared while the voice downloads, and counts the announcements to prepare', async () => {
+    const voice = new FakeVoice();
+    const speechStore = new MemorySpeechStore();
+    const { readState } = startPreparation({ voice, speechStore }, ['Dishes', 'Shower']);
+
+    await vi.waitFor(() => expect(readState().voice).toBe('downloading'));
+
+    expect(readState()).toMatchObject({ preparedCount: 0, textCount: 2, isPrepared: false });
+  });
+
   it('says that the voice is ready after the download', async () => {
     const voice = new FakeVoice();
     const { readState } = startPreparation({ voice, speechStore: new MemorySpeechStore() }, []);
@@ -73,7 +83,7 @@ describe('preparation of speech', () => {
     await vi.waitFor(() => expect(readState().preparedCount).toBe(3));
 
     expect(voice.spokenTexts).toEqual(texts);
-    expect(readState()).toMatchObject({ textCount: 3, isPreparing: false });
+    expect(readState()).toMatchObject({ textCount: 3, isPrepared: true });
     expect([...speechStore.lengths.keys()]).toEqual(texts);
   });
 
@@ -127,7 +137,7 @@ describe('preparation of speech', () => {
     const speechStore = new MemorySpeechStore();
     const { readState } = startPreparation({ voice, speechStore }, ['🏋️', 'Shower']);
 
-    await vi.waitFor(() => expect(readState().isPreparing).toBe(false));
+    await vi.waitFor(() => expect(readState().isPrepared).toBe(true));
     await vi.waitFor(() => expect(readState().preparedCount).toBe(1));
 
     expect(voice.spokenTexts).toEqual(['🏋️', 'Shower']);

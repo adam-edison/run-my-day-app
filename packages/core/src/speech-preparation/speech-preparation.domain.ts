@@ -68,6 +68,6 @@ export interface SpeechPreparationState {
   download: VoiceDownload | null;
   preparedCount: number;
   textCount: number;
-  isPreparing: boolean;
+  isPrepared: boolean;
   lengths: ReadonlyMap<string, number>;
 }

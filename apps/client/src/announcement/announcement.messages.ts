@@ -15,7 +15,9 @@ export function toVoiceProblem(voice: SpeechPreparationState['voice']): VoicePro
   return voiceProblems[voice] ?? null;
 }
 
-export function toVoiceText({ voice, download, isPreparing }: SpeechPreparationState): string {
+export function toVoiceText(state: SpeechPreparationState): string {
+  const { voice, download, isPrepared } = state;
+
   if (voice === 'downloading') {
     return `Downloading, ${toDownloadPercent(download)}%`;
   }
@@ -30,7 +32,7 @@ export function toVoiceText({ voice, download, isPreparing }: SpeechPreparationS
     return '';
   }
 
-  return isPreparing ? 'Preparing' : 'Ready';
+  return isPrepared ? 'Ready' : `${toPreparedShareText(state)} prepared`;
 }
 
 export function toDownloadText(download: VoiceDownload | null): string {

@@ -7,6 +7,7 @@ import type {
 export class VoiceFake implements VoiceInterface {
   readonly spokenTexts: string[] = [];
   isStartRefused = false;
+  speechWait: Promise<void> = Promise.resolve();
   private readonly downloads: Promise<void>[];
   private readonly download: VoiceDownload | null;
 
@@ -33,6 +34,7 @@ export class VoiceFake implements VoiceInterface {
 
   async speak(text: string): Promise<SpokenAudio> {
     this.spokenTexts.push(text);
+    await this.speechWait;
     return { samples: new Float32Array(1000).fill(0.5), samplesPerSecond: 1000 };
   }
 

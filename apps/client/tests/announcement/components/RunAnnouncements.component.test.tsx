@@ -97,6 +97,24 @@ describe('announcements of a run', () => {
     await waitFor(() => expect(screen.queryByText('Voice')).not.toBeOnTheScreen());
   });
 
+  it('shows how many announcements are prepared after the download, until all are', async () => {
+    const download = Promise.withResolvers<void>();
+    const speech = Promise.withResolvers<void>();
+    const voice = new VoiceFake([download.promise], { loadedBytes: 40, totalBytes: 100 });
+    voice.speechWait = speech.promise;
+    const shower = toTask('shower', 'Shower', [10]);
+    const routine = toRoutine('morning', 'Morning routine', [shower]);
+    const { clients } = createRoutineClients([routine], [shower], { voice });
+    await openTasks(clients, '/routines/morning/run');
+    expect(await screen.findByText('Downloading, 40%')).toBeOnTheScreen();
+
+    await act(async () => download.resolve());
+
+    expect(await screen.findByText('0 / 3 prepared')).toBeOnTheScreen();
+    await act(async () => speech.resolve());
+    await waitFor(() => expect(screen.queryByText('Announcements')).not.toBeOnTheScreen());
+  });
+
   it('downloads the voice again with "Try again" in the "Voice" row', async () => {
     const voice = new VoiceFake([Promise.reject(new Error('Offline')), Promise.resolve()]);
     const shower = toTask('shower', 'Shower', [10]);

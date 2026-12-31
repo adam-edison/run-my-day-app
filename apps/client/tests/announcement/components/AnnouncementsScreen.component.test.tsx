@@ -15,6 +15,25 @@ describe('announcements page', () => {
     expect(screen.getByLabelText('Voice download')).toBeOnTheScreen();
   });
 
+  it('shows "0 / 2" prepared announcements while the voice downloads', async () => {
+    const { promise } = Promise.withResolvers<void>();
+    const voice = new VoiceFake([promise], { loadedBytes: 100, totalBytes: 100 });
+    const speechTextApi = new SpeechTextApiFake(['Resuming Dishes', 'Dishes']);
+    await openSettings(createAppClientsFake({ voice, speechTextApi }), '/settings/announcements');
+
+    expect(await screen.findByText('0 / 2')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Prepared announcements')).toBeOnTheScreen();
+  });
+
+  it('shows "0 / 2" prepared announcements after a failed download', async () => {
+    const voice = new VoiceFake([Promise.reject(new Error('Offline'))]);
+    const speechTextApi = new SpeechTextApiFake(['Resuming Dishes', 'Dishes']);
+    await openSettings(createAppClientsFake({ voice, speechTextApi }), '/settings/announcements');
+
+    expect(await screen.findByText('Could not download')).toBeOnTheScreen();
+    expect(await screen.findByText('0 / 2')).toBeOnTheScreen();
+  });
+
   it('says that the download failed, and is ready after "Try again"', async () => {
     const voice = new VoiceFake([Promise.reject(new Error('Offline')), Promise.resolve()]);
     await openSettings(createAppClientsFake({ voice }), '/settings/announcements');

@@ -1,5 +1,9 @@
 import type { PlannedSound } from '@run-my-day/core/announcement';
-import type { SpeechStoreInterface, SpokenAudio } from '@run-my-day/core/speech-preparation';
+import type {
+  SpeechPreparationState,
+  SpeechStoreInterface,
+  SpokenAudio,
+} from '@run-my-day/core/speech-preparation';
 import type { PropsWithChildren } from 'react';
 
 import type { ClockClientInterface } from '../clock/clock.domain';
@@ -10,6 +14,14 @@ export interface AnnouncementProviderProps extends PropsWithChildren {
 
 export interface SpeechLibraryInterface extends SpeechStoreInterface {
   read(text: string): Promise<ArrayBuffer | null>;
+}
+
+export interface PreparedStateProps {
+  state: SpeechPreparationState;
+}
+
+export interface VoiceStateProps extends PreparedStateProps {
+  onTryAgain: () => void;
 }
 
 export interface VoiceProblem {

@@ -10,17 +10,19 @@ import { useSpeechPreparation } from '../hooks/use-speech-preparation.hook';
 export function VoiceRow() {
   const styles = useStyles();
   const { state, tryAgain } = useSpeechPreparation();
-  const { voice } = state;
+  const { voice, textCount, isPrepared } = state;
   const problem = toVoiceProblem(voice);
+  const isVoiceReady = voice === 'ready';
+  const isNothingLeft = isVoiceReady && (isPrepared || textCount === 0);
 
-  if (voice === 'ready' || voice === 'checking') {
+  if (voice === 'checking' || isNothingLeft) {
     return null;
   }
 
   return (
     <View role="status" style={styles.row}>
       <ThemedText variant="muted" style={styles.label}>
-        Voice
+        {isVoiceReady ? 'Announcements' : 'Voice'}
       </ThemedText>
       <ThemedText numberOfLines={1} style={styles.value}>
         {toVoiceText(state)}

@@ -23,7 +23,7 @@ export function toSpeechPreparationState({
     download,
     preparedCount: wanted.filter(text => lengths.has(text)).length,
     textCount: wanted.length,
-    isPreparing: value === 'opening' || value === 'speaking',
+    isPrepared: value === 'resting' && texts !== null,
     lengths,
   };
 }
