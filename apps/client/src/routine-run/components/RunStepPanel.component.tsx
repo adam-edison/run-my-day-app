@@ -3,6 +3,7 @@ import Check from 'lucide-react-native/icons/check';
 import { View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
+import { toPressTime } from '../press-time.helpers';
 import type { RunStepPanelProps } from '../routine-run.domain';
 import { Countdown } from './Countdown.component';
 import { RunControls } from './RunControls.component';
@@ -34,7 +35,7 @@ export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
         variant="primary"
         icon={Check}
         size="large"
-        onPress={() => send({ type: 'doneConfirmed' })}
+        onPress={event => send({ type: 'doneConfirmed', pressedAt: toPressTime(event) })}
       />
       <RunControls
         name={name}
@@ -43,7 +44,7 @@ export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
         onExtend={addedSeconds => send({ type: 'extended', addedSeconds })}
         onPause={() => send({ type: 'paused' })}
         onResume={() => send({ type: 'resumed' })}
-        onSkip={() => send({ type: 'stepSkipped' })}
+        onSkip={event => send({ type: 'stepSkipped', pressedAt: toPressTime(event) })}
         onStop={() => send({ type: 'stopConfirmed' })}
       />
     </View>

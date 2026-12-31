@@ -2,10 +2,16 @@ import { assertEvent, assign, enqueueActions, setup } from 'xstate';
 
 import type { RoutineRunApis, RoutineRunClock } from './routine-run.domain';
 import { createRoutineRunMachine } from './routine-run.machine';
-import { emptyRunList, type RunListMachineTypes, shownRunCommands } from './run-list.domain';
+import {
+  emptyRunList,
+  type RunListMachineTypes,
+  shownRunCommands,
+  stepEndCommands,
+} from './run-list.domain';
 import {
   isOccupied,
   isPlainPaused,
+  isPressedAgain,
   isRunChanged,
   isSettled,
   isStarting,
@@ -32,6 +38,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
       isRunListed: input => listRequestedRun(input).length > 0,
       isStarting,
       isOccupied,
+      isPressedAgain,
       isRoutineOpened: ({ event }) => event.type === 'runOpened' && event.source.type === 'routine',
       isFromStartingRun: ({ context, event }) =>
         event.type === `${SNAPSHOT_EVENT}${context.startingRun?.actor.id}`,
@@ -121,6 +128,10 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
         if (changes.message?.type === 'loadFailed' || changes.message?.type === 'notFound') {
           enqueue.stopChild(actor);
         }
+      }),
+      recordStepEnd: assign(({ event }) => {
+        assertEvent(event, stepEndCommands);
+        return { lastPressedAt: event.pressedAt ?? null };
       }),
       forwardToShownRun: enqueueActions(({ context, event, enqueue }) => {
         assertEvent(event, shownRunCommands);

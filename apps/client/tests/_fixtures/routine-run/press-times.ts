@@ -1,0 +1,18 @@
+import { fireEvent, screen } from '@testing-library/react-native';
+
+import { getCurrentStep } from './timed-run';
+
+export async function pressAt(name: string, timestamp: number): Promise<void> {
+  const button = screen.getByRole('button', { name });
+  await fireEvent.press(button, { nativeEvent: { timestamp }, timeStamp: 0 });
+}
+
+export async function pressInBrowserAt(name: string, timeStamp: number): Promise<void> {
+  const button = screen.getByRole('button', { name });
+  await fireEvent.press(button, { nativeEvent: { timestamp: undefined }, timeStamp });
+}
+
+export function readCurrentStep(): string | undefined {
+  const names = ['Step 1', 'Step 2', 'Step 3'];
+  return names.find(name => getCurrentStep().queryByRole('heading', { name }) !== null);
+}

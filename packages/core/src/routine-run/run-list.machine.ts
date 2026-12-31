@@ -8,6 +8,11 @@ import {
 
 const forwardedToShownRun = { actions: 'forwardToShownRun' } as const;
 
+const endedStep = [
+  { guard: 'isPressedAgain' },
+  { actions: ['recordStepEnd', 'forwardToShownRun'] },
+] as const;
+
 const resumedRun = ['takeRuns', 'resumeRun', 'holdWaitingRuns', ...placedTasks] as const;
 
 const followedDevice = [
@@ -124,9 +129,9 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
           stepRefused: { actions: 'forwardRefusal' },
           pageHidden: { actions: 'forwardToEveryRun' },
           retried: forwardedToShownRun,
-          doneConfirmed: forwardedToShownRun,
-          stepSkipped: forwardedToShownRun,
-          taskSkipped: forwardedToShownRun,
+          doneConfirmed: endedStep,
+          stepSkipped: endedStep,
+          taskSkipped: endedStep,
           paused: forwardedToShownRun,
           resumed: forwardedToShownRun,
           extended: forwardedToShownRun,

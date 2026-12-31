@@ -67,4 +67,21 @@ describe('wait for the screen in the browser', () => {
     expect(eventsBefore).toEqual([]);
     expect(events).toEqual(['the wait ends']);
   });
+
+  it('lets the browser handle a press between two saves, and keeps their order', async () => {
+    const page = Object.assign(new EventTarget(), { visibilityState: 'visible' });
+    vi.stubGlobal('document', page);
+    vi.stubGlobal('requestAnimationFrame', (frame: () => void) => setTimeout(frame, 16));
+    const events: string[] = [];
+    const screen = new ScreenPaintClient();
+
+    void screen.whenPainted().then(() => {
+      events.push('first save');
+      setTimeout(() => events.push('press'), 0);
+    });
+    void screen.whenPainted().then(() => events.push('second save'));
+    await vi.advanceTimersByTimeAsync(50);
+
+    expect(events).toEqual(['first save', 'press', 'second save']);
+  });
 });

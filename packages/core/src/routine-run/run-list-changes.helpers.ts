@@ -12,6 +12,8 @@ import type {
 import { hasRunsElsewhere } from './run-list-moves.helpers';
 import { isGoing, listShownRun } from './run-list-state.helpers';
 
+const SHORTEST_PRESS_PAUSE_MILLISECONDS = 300;
+
 export function listRequestedRun({ context, event }: RunListPieceInput): ListedRun[] {
   const going = context.runs.filter(isGoing);
 
@@ -40,6 +42,14 @@ export function isOccupied({ context }: RunListPieceInput): boolean {
   const isShownLoading = shown !== undefined && toRunPhase(shown.snapshot) === 'loading';
   const isStartingRun = isShownLoading || context.startingRun !== null;
   return isStartingRun || hasRunsElsewhere(context) || context.runs.some(isGoing);
+}
+
+export function isPressedAgain({ context, event }: RunListPieceInput): boolean {
+  if (!('pressedAt' in event) || event.pressedAt === undefined || context.lastPressedAt === null) {
+    return false;
+  }
+
+  return event.pressedAt - context.lastPressedAt < SHORTEST_PRESS_PAUSE_MILLISECONDS;
 }
 
 export function isReadBeforeMove({ context, event }: RunListPieceInput): boolean {

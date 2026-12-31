@@ -27,9 +27,9 @@ export function RunMenu({ onPauseFor, onSkipTask }: RunMenuProps) {
             <MenuItem
               label="Skip the whole task"
               leading={<MenuIcon icon={SkipForward} />}
-              onPress={() => {
+              onPress={event => {
                 close();
-                onSkipTask();
+                onSkipTask(event);
               }}
             />
           </>

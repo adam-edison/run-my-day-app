@@ -13,7 +13,7 @@ export interface ButtonProps {
   disabled?: boolean;
   'aria-busy'?: boolean;
   'aria-label'?: string;
-  onPress: () => void;
+  onPress: (event: GestureResponderEvent) => void;
 }
 
 export interface SubmitButtonProps {

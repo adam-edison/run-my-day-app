@@ -22,7 +22,10 @@ export const emptyRunList = {
   request: null,
   message: null,
   background: [],
+  lastPressedAt: null,
 };
+
+export const stepEndCommands = ['doneConfirmed', 'stepSkipped', 'taskSkipped'] as const;
 
 export const shownRunCommands = [
   'retried',
@@ -103,6 +106,7 @@ export interface RunListContext extends RunListInput {
   request: RunRequest | null;
   message: RunMessage | null;
   background: BackgroundTask[];
+  lastPressedAt: number | null;
 }
 
 export type RunListEvent =

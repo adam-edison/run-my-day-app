@@ -8,6 +8,7 @@ import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hoo
 import { useScreenTools } from '../../layout/hooks/use-screen-tools.hook';
 import { KeepScreenOnButton } from '../../screen-wake-lock/components/KeepScreenOnButton.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
+import { toPressTime } from '../press-time.helpers';
 import type { CurrentRunProps } from '../routine-run.domain';
 import { BackgroundStepLine } from './BackgroundStepLine.component';
 import { MinimizeButton } from './MinimizeButton.component';
@@ -37,7 +38,7 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
           <RunMenu
             key={state.source.id}
             onPauseFor={lengthSeconds => send({ type: 'paused', lengthSeconds })}
-            onSkipTask={() => send({ type: 'taskSkipped' })}
+            onSkipTask={event => send({ type: 'taskSkipped', pressedAt: toPressTime(event) })}
           />
         )}
       </>

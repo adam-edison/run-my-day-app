@@ -90,9 +90,9 @@ export interface RoutineRunContext extends Omit<SavedRun, 'savedAt'> {
 export type RunCommand =
   | { type: 'pageHidden' }
   | { type: 'retried' }
-  | { type: 'doneConfirmed' }
-  | { type: 'stepSkipped' }
-  | { type: 'taskSkipped' }
+  | { type: 'doneConfirmed'; pressedAt?: number }
+  | { type: 'stepSkipped'; pressedAt?: number }
+  | { type: 'taskSkipped'; pressedAt?: number }
   | { type: 'paused'; lengthSeconds?: number }
   | { type: 'resumed' }
   | { type: 'extended'; addedSeconds: number }
