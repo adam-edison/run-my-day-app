@@ -1,11 +1,14 @@
+import type { AfterAdd } from '@run-my-day/core/name-capture';
 import { useMachine } from '@xstate/react';
 import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useKeepOnExpiry } from '../../authentication/hooks/use-kept-input.hook';
 import type { NameCaptureInput } from '../name-capture.domain';
+import { useAddFieldText } from './use-add-field-text.hook';
 
 export function useNameCapture({
+  added,
   keptName,
   keptNameKey,
   unconfirmedMessage,
@@ -15,12 +18,13 @@ export function useNameCapture({
   onUnconfirmed,
 }: NameCaptureInput) {
   const { ids } = useAppClients();
-  const [name, setName] = useState(keptName ?? '');
+  const { text: name, setText, submitText, clearSubmittedText } = useAddFieldText(keptName ?? '');
   useKeepOnExpiry(keptNameKey, name === '' ? null : name);
   const [machine] = useState(() =>
     createMachine({
       finishCapture: item => {
-        setName('');
+        clearSubmittedText();
+        added.show(item.name);
         onCaptured(item);
       },
       refreshItems: onUnconfirmed,
@@ -35,11 +39,12 @@ export function useNameCapture({
     saveError: isSaveUnconfirmed ? unconfirmedMessage : toSaveError(saveRejection),
     isSaving: snapshot.matches('saving'),
     changeName(value: string): void {
-      setName(value);
+      setText(value);
       send({ type: 'nameChanged' });
     },
-    submit(isEditorWanted: boolean): void {
-      send({ type: 'submitted', name, operationId: ids.createId(), isEditorWanted });
+    submit(afterAdd: AfterAdd): void {
+      added.hide();
+      send({ type: 'submitted', name: submitText(), operationId: ids.createId(), afterAdd });
     },
   };
 }

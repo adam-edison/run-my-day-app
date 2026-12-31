@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react-native';
+import { screen } from '@testing-library/react-native';
 
 import {
   homeId,
@@ -34,7 +34,7 @@ describe('the category and the tags in the add form', () => {
     await user.press(screen.getByRole('button', { name: 'Tags' }));
     await user.press(await screen.findByRole('checkbox', { name: 'Home' }));
     await user.press(screen.getByRole('checkbox', { name: 'Planning' }));
-    await user.press(screen.getByRole('button', { name: 'Close' }));
+    await user.press(screen.getAllByRole('button', { name: 'Close' }).at(-1)!);
 
     expect(screen.getByRole('button', { name: 'Category, Work' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Tags, Home, Planning' })).toBeOnTheScreen();
@@ -50,7 +50,7 @@ describe('the category and the tags in the add form', () => {
     expect(screen.getByRole('button', { name: 'Tags' })).toBeOnTheScreen();
   });
 
-  it('clears the category with the rest of the form', async () => {
+  it('drops the category with the rest of the form when the X closes the window', async () => {
     const { user } = await openWithLabels({ labels: [toCategory(workId, 'Work')] }, '/tasks');
     await screen.findByText('No tasks yet.');
     const title = await openAddWindow(user);
@@ -58,9 +58,9 @@ describe('the category and the tags in the add form', () => {
     await user.press(screen.getByRole('button', { name: 'Category' }));
     await user.press(await screen.findByRole('radio', { name: 'Work' }));
 
-    await user.press(screen.getByRole('button', { name: 'Clear' }));
+    await user.press(screen.getByRole('button', { name: 'Close' }));
 
-    await waitFor(() => expect(title).toHaveDisplayValue(''));
+    expect(await openAddWindow(user)).toHaveDisplayValue('');
     expect(screen.getByRole('button', { name: 'Category' })).toBeOnTheScreen();
   });
 });

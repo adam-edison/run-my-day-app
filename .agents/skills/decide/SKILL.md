@@ -23,9 +23,13 @@ Write each assumption as one numbered item, so that the developer understands it
 
 ```markdown
 1. **When you skip a task, it stays skipped until its block ends.** The task stays due.
+
+   ![You see "Skipped" on the task](skipped-task.png)
 ```
 
-Two things still need the developer: an action that only they can do, such as a sign-in or a merge, and the confirmation of the plan. For an action, say what you need in one sentence.
+When a choice changes what a screen shows, put its picture directly under it, as in the example. Send the picture first with `SendUserFile`, and use its file name in the message. The hand test page then shows it large in that place, with your words below it. When the design does not draw the choice yet, draw it first. For a choice that only changes what the developer hears, or when something happens, use no picture. Never list the pictures in words, and never tell the developer to look for them.
+
+Two things still need the developer: an action that only they can do, such as a sign-in or a merge, and the confirmation of the plan. For an action, ask for it in one question, such as "Can you sign in to Google on the Mac mini?". The hand test page keeps an unanswered question while you work, and hides every other message.
 
 ## 2. Check the list
 

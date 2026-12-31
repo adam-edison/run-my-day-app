@@ -51,8 +51,14 @@ describe('the playlist tracks that a scan changed', () => {
     const { catalog, savePlaylists } = await openDeviceMusic(await openDeviceDatabase());
     await catalog.addFolder({ id: 'music', name: 'Music' });
     savePlaylists([toPlaylist('Kitchen', [toTrack('Open Road')])]);
+    const tags = {
+      title: 'Open Road',
+      artist: 'Lumen Trio',
+      album: 'Daylight',
+      lengthInSeconds: 180,
+    };
     const musicFolderAccess = new MusicFolderAccessFake([], {
-      music: { 'other.mp3': { type: 'read', tags: { title: 'Other', lengthInSeconds: 90 } } },
+      music: { '02 - Open Road.mp3': { type: 'read', tags } },
     });
     const clients = createAppClientsFake({ musicCatalog: catalog, musicFolderAccess });
     await openSettings(clients, '/settings/music-library');
@@ -112,12 +118,16 @@ describe('the playlist tracks that a scan changed', () => {
 
   it('leaves out a track after it is removed from its playlist', async () => {
     const { catalog, savePlaylists } = await openDeviceMusic(await openDeviceDatabase());
-    const kitchen = toPlaylist('Kitchen', [toTrack('Open Road'), toTrack('Dawn')]);
+    const tracks = [toTrack('Open Road'), toTrack('Dawn')];
+    const kitchen = toPlaylist('Kitchen', tracks);
     savePlaylists([kitchen]);
     await catalog.addFolder({ id: 'music', name: 'Music' });
     await saveFinishedScan(
       catalog,
-      [{ ...toScannedTrack('music', 'other.mp3'), title: 'Other' }],
+      tracks.map(({ fileName, ...tags }) => ({
+        ...toScannedTrack('music', `new-${fileName}`),
+        ...tags,
+      })),
       '2026-12-21T09:00:00.000Z'
     );
     savePlaylists([{ ...kitchen, entries: kitchen.entries.slice(1) }]);

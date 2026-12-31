@@ -2,6 +2,7 @@ import { toTaskStepsText } from '@run-my-day/core/task';
 import {
   isGroupPlaceAllowed,
   toEstimatedGroups,
+  toPlaceBelow,
   toStepListRows,
 } from '@run-my-day/core/task-editor';
 import { useState } from 'react';
@@ -28,6 +29,7 @@ export function StepList({
   steps,
   groups,
   stepsError,
+  saveError,
   canEdit,
   isReadOnly,
   stepMode,
@@ -45,14 +47,23 @@ export function StepList({
   const keptDigits = useKeptDigits(() => setDoneStepKey(null))(`time ${doneStepKey ?? ''}`);
   const openInsert = useStepAdder({
     isActive: canEdit && mode === 'editing',
+    saveError,
     isGroupAllowedAt: place => isGroupPlaceAllowed({ groups, steps }, place),
-    onAdd: (step, place, isEditorWanted) => {
-      const key = stepActions.addStep(step, place);
-      markFresh(key);
+    toPlaceBelow: key => toPlaceBelow({ groups, steps }, key),
+    onAdd: (step, place, afterAdd) => {
+      const result = stepActions.addStep(step, place);
 
-      if (isEditorWanted) {
-        onOpenItem(key);
+      if (result.type === 'refused') {
+        return result;
       }
+
+      markFresh(result.key);
+
+      if (afterAdd === 'open') {
+        onOpenItem(result.key);
+      }
+
+      return result;
     },
   });
   const headerRef = useScrollIntoView(mode === 'selecting' || mode === 'inserting', 'start');

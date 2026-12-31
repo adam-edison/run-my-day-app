@@ -18,6 +18,7 @@ import type { RestoreProgressResult, TaskEditorApiInterface } from '@run-my-day/
 import type { MoveToNextDateResult } from '@run-my-day/core/task-menu';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 import type { TaskView } from '@run-my-day/core/task-view';
+import type { PlayedTrack, TrackPlay } from '@run-my-day/core/track-play';
 import type { SQL, SQLWrapper } from 'drizzle-orm';
 import type { drizzle } from 'drizzle-orm/expo-sqlite';
 
@@ -25,6 +26,7 @@ import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../id/id.domain';
 import type { LabelServerInterface } from '../label/label.domain';
+import type { TrackPlayServerInterface } from '../music-library/track-play.domain';
 import type { PlaylistServerInterface } from '../playlist/playlist.domain';
 import type { RunLogServerInterface } from '../routine-run/run-log.domain';
 import type { RunningDeviceServerInterface } from '../routine-run/running-device.domain';
@@ -86,6 +88,7 @@ export interface DeviceStoreInterface {
   readSavedEntries(): SavedEntries;
   readTaskViews(): TaskView[];
   readPlaylists(): Playlist[];
+  readPlayedTracks(): PlayedTrack[];
   readLabels(): Label[];
   readLabelledTasks(): LabelledTask[];
   readHistory(): DayAndTimeVersion[];
@@ -95,6 +98,7 @@ export interface DeviceStoreInterface {
   saveTaskView(taskView: TaskView, change: DeviceChange): void;
   deleteTaskView(change: DeviceChange): void;
   savePlaylist(playlist: Playlist, change: DeviceChange): void;
+  savePlay(play: TrackPlay, change: DeviceChange): void;
   saveLabels(saved: LabelsAfterChange, change: DeviceChange): void;
   queueChange(change: DeviceChange): void;
   saveHistory(history: DayAndTimeVersion[]): void;
@@ -135,7 +139,8 @@ export type DeviceDataEvent =
   | 'refusalRecorded'
   | 'calendarRead'
   | 'calendarDisconnected'
-  | 'commentsChanged';
+  | 'commentsChanged'
+  | 'missingFilesChanged';
 
 export interface DeviceUserInterface {
   read(): string | null;
@@ -166,6 +171,7 @@ export interface DeviceServerApis {
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
   taskViewApi: TaskViewServerInterface;
   playlistApi: PlaylistServerInterface;
+  trackPlayApi: TrackPlayServerInterface;
   labelApi: LabelServerInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
   runLogApi: RunLogServerInterface;
@@ -216,17 +222,3 @@ export interface SyncServerClientInput {
 export type DeviceTransaction = Parameters<Parameters<DeviceDatabase['transaction']>[0]>[0];
 
 export type CopyReplacement = 'replaced' | 'keptForQueuedChanges';
-
-export interface RefusalRead {
-  deviceData: DeviceDataInterface;
-  itemId: string;
-  signal: AbortSignal;
-  onRefusal: (refusal: string) => void;
-}
-
-export interface SaveRefusalInput<Rejection extends string> {
-  itemId: string;
-  isOpen: boolean;
-  isRejection: (refusal: string) => refusal is Rejection;
-  send: (event: { type: 'saveRefused'; rejection: Rejection }) => void;
-}

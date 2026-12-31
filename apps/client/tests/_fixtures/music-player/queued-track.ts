@@ -6,6 +6,7 @@ export function toQueuedTrack(title: string): QueuedTrack {
   return {
     key: `music/${track.fileName}`,
     track,
+    playlistTrack: null,
     file: { folderId: 'music', path: track.fileName },
   };
 }

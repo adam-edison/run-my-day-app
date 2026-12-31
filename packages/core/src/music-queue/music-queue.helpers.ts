@@ -17,9 +17,8 @@ export function toFileKey({ folderId, path }: MusicFile): string {
 
 export function toLibraryQueue(tracks: CatalogTrack[], index: number): MusicQueue {
   const queued = tracks.map(track => {
-    const { folderId, path } = track;
-    const file = { folderId, path };
-    return { key: toFileKey(file), track: toPlaylistTrack(track), file };
+    const key = toFileKey(track);
+    return toQueuedTrack(key, track, null);
   });
   return { source: { type: 'library' }, tracks: queued, index };
 }
@@ -29,7 +28,7 @@ export function toPlaylistQueue({
   order,
   places,
   startKey,
-  catalog,
+  files,
   random,
 }: PlaylistQueueInput): MusicQueue {
   const startIndex = places.findIndex(place => place.key === startKey);
@@ -40,11 +39,20 @@ export function toPlaylistQueue({
   const isShuffled = order === 'shuffle';
   const ordered = isShuffled ? [...first, ...toShuffled(others, random)] : places;
   const startPlace = isShuffled || !isStartChosen ? 0 : startIndex;
-  const filesByTrack = toFilesByTrack(catalog);
-  const before = ordered.slice(0, startPlace).flatMap(place => toQueued(place, filesByTrack));
-  const after = ordered.slice(startPlace).flatMap(place => toQueued(place, filesByTrack));
+  const before = ordered.slice(0, startPlace).flatMap(place => toQueuedPlace(place, files));
+  const after = ordered.slice(startPlace).flatMap(place => toQueuedPlace(place, files));
   const source = { type: 'playlist', playlistId: id } as const;
   return { source, tracks: [...before, ...after], index: before.length };
+}
+
+export function toCurrentTrack({ tracks, index }: MusicQueue): QueuedTrack {
+  const current = tracks[index];
+
+  if (current === undefined) {
+    throw new Error('Only a track of the queue can play.');
+  }
+
+  return current;
 }
 
 export function isQueueOver({ tracks, index }: MusicQueue): boolean {
@@ -69,27 +77,19 @@ function toShuffled(places: PlaylistPlace[], random: () => number): PlaylistPlac
   return ranked.map(({ place }) => place);
 }
 
-function toFilesByTrack(catalog: CatalogTrack[]): Map<string, MusicFile> {
-  const files = new Map<string, MusicFile>();
-
-  for (const track of catalog) {
-    const playlistTrack = toPlaylistTrack(track);
-    const key = toTrackKey(playlistTrack);
-
-    if (!files.has(key)) {
-      files.set(key, { folderId: track.folderId, path: track.path });
-    }
-  }
-
-  return files;
+function toQueuedPlace(
+  { key, track }: PlaylistPlace,
+  files: ReadonlyMap<string, CatalogTrack>
+): QueuedTrack[] {
+  const file = files.get(key);
+  return file === undefined ? [] : [toQueuedTrack(key, file, track)];
 }
 
-function toQueued(place: PlaylistPlace, filesByTrack: Map<string, MusicFile>): QueuedTrack[] {
-  const key = toTrackKey(place.track);
-  const file = filesByTrack.get(key);
-  return file === undefined ? [] : [{ key: place.key, track: place.track, file }];
-}
-
-function toTrackKey({ title, artist, album, lengthInSeconds, fileName }: PlaylistTrack): string {
-  return JSON.stringify([title, artist, album, lengthInSeconds, fileName]);
+function toQueuedTrack(
+  key: string,
+  file: CatalogTrack,
+  playlistTrack: PlaylistTrack | null
+): QueuedTrack {
+  const { folderId, path } = file;
+  return { key, track: toPlaylistTrack(file), playlistTrack, file: { folderId, path } };
 }

@@ -3,6 +3,7 @@ export class AudioElementFake extends EventTarget {
   currentTime = 0;
   paused = true;
   ended = false;
+  seeking = false;
   playRefusal: Error | null = null;
 
   get element(): HTMLAudioElement {
@@ -35,6 +36,15 @@ export class AudioElementFake extends EventTarget {
 
   playTo(seconds: number): void {
     this.currentTime = seconds;
+    this.dispatchEvent(new Event('timeupdate'));
+  }
+
+  jumpTo(seconds: number): void {
+    this.currentTime = seconds;
+    this.seeking = true;
+    this.dispatchEvent(new Event('timeupdate'));
+    this.dispatchEvent(new Event('seeking'));
+    this.seeking = false;
     this.dispatchEvent(new Event('timeupdate'));
   }
 

@@ -16,7 +16,7 @@ import {
   type TicketOutcome,
 } from './github-posts.domain';
 import { writeReplyCommand } from './github-reply';
-import { writeAnswerMessage } from './hand-tests/hand-test-message.domain';
+import { HARNESS_LINE, writeAnswerMessage } from './hand-tests/hand-test-message.domain';
 import { readHandTest } from './hand-tests/hand-test-store';
 import { saveOpenPullRequest } from './hand-tests/open-pull-requests';
 import {
@@ -188,6 +188,7 @@ function writeFinishMessage(harness: Harness, { ticketNumber, reason }: Finished
     'When a task other than cleanup remains after the merge, do it now.',
     `Then mark this session done with this command:\n${command}`,
     'When the command refuses, follow the harness-done skill.',
+    HARNESS_LINE,
   ].join('\n');
 }
 

@@ -11,6 +11,7 @@ export interface PlaylistPlace {
 }
 
 export interface QueuedTrack extends PlaylistPlace {
+  playlistTrack: PlaylistTrack | null;
   file: MusicFile;
 }
 
@@ -26,6 +27,6 @@ export interface PlaylistRequest extends Pick<Playlist, 'id' | 'order'> {
 }
 
 export interface PlaylistQueueInput extends PlaylistRequest {
-  catalog: CatalogTrack[];
+  files: ReadonlyMap<string, CatalogTrack>;
   random: () => number;
 }

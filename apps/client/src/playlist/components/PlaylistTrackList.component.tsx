@@ -7,6 +7,7 @@ import { SortableEntryList } from '../../form/components/SortableEntryList.compo
 import { WordButton } from '../../form/components/WordButton.component';
 import { PageNote } from '../../layout/components/PageNote.component';
 import { SectionHeader } from '../../layout/components/SectionHeader.component';
+import { useShownEntries } from '../../music-library/hooks/use-shown-entries.hook';
 import { useScreenTools } from '../../layout/hooks/use-screen-tools.hook';
 import type { PlaylistTrackListProps } from '../playlist.domain';
 import { toTracksText } from '../playlist.messages';
@@ -21,6 +22,7 @@ export function PlaylistTrackList({
 }: PlaylistTrackListProps) {
   const { entries, isArchived, isSelecting, selectedKeys } = state;
   const { startSelecting, stopSelecting } = entryActions;
+  const shownEntries = useShownEntries(entries);
   useScreenTools(
     isSelecting ? (
       <SelectionBar
@@ -37,7 +39,7 @@ export function PlaylistTrackList({
 
   return (
     <View>
-      <SectionHeader title="Tracks" detail={toTracksText(entries)}>
+      <SectionHeader title="Tracks" detail={toTracksText(shownEntries)}>
         {!isArchived && (
           <>
             <WordButton
@@ -62,7 +64,7 @@ export function PlaylistTrackList({
       ) : (
         <SortableEntryList
           label="Tracks in this playlist"
-          entries={entries}
+          entries={shownEntries}
           canSort={canEdit}
           entryActions={entryActions}
           renderEntry={(entry, index) => (

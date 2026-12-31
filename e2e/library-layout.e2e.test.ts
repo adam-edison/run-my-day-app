@@ -4,6 +4,7 @@ import { checkBraveScreens } from './_fixtures/brave-layout';
 import {
   checkManyChangedTracksScreen,
   checkOneChangedTrackScreen,
+  writeChangedSong,
 } from './_fixtures/changed-tracks-layout';
 import {
   chooseInMenu,
@@ -24,9 +25,11 @@ import {
 import { checkLibraryListScreens } from './_fixtures/library-lists-layout';
 import {
   checkLongMusicScreens,
+  checkMissingFileScreen,
   checkMusicDuringRunScreens,
   checkShortMusicScreens,
 } from './_fixtures/music-layout';
+import { checkPlayedTrackScreen } from './_fixtures/played-track-layout';
 import { checkEmptyPlaylistScreens, checkFullPlaylistScreens } from './_fixtures/playlist-layout';
 import { checkEmptyRangeScreen, checkLongRangesScreen } from './_fixtures/range-layout';
 import {
@@ -46,7 +49,7 @@ import {
 test('nothing in the Library, in its filters and sorts, in the playlists, or on the pages for music folders is cut off, overlaps, or lies under a bar', async ({
   page,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   const longName = 'Workout mixes from the summer of 2019 with every spin class playlist';
   const longAlbum = 'averylongalbumnamewithoutanyspaces'.repeat(4);
   const longFile = `${'averylongfilenamewithoutanyspaces'.repeat(4)}.flac`;
@@ -75,6 +78,7 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
   await checkLongTrackScreen(page, longAlbum);
   await checkLongMusicScreens(page);
   await checkTrackDetailsScreens(page);
+  await checkPlayedTrackScreen(page, longAlbum);
   await checkLibraryListScreens(page);
   await checkSortedRowsScreen(page);
   await checkEmptyPlaylistScreens(page);
@@ -146,6 +150,8 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
   await page.getByRole('button', { name: 'Close search' }).click();
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
 
+  await checkMissingFileScreen(page);
+  await writeChangedSong(page);
   await checkScanScreens(page);
   await checkManyChangedTracksScreen(page);
   await checkClearLibraryScreens(page);
@@ -190,6 +196,7 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     await deleteMusicEntry(page, `1 ${longName}`);
     await refuseMusicFolder(page, `2 ${longName}`);
     await deleteMusicEntry(page, 'Music/go.flac');
+    await writeTaggedSong(page, 'Music/go again.flac', { title: 'Go', album: 'Dawn' });
     await scan.click();
     await expect(page.getByText('Not found')).toBeAttached({ timeout: 30_000 });
     await expect(page.getByText('No access')).toBeAttached();

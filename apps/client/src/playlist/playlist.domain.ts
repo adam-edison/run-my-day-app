@@ -5,8 +5,9 @@ import type {
   PlaylistOrder,
   PlaylistTrack,
 } from '@run-my-day/core/playlist';
-import type { PlaylistEditorState, PlaylistEntryDraft } from '@run-my-day/core/playlist-editor';
+import type { PlaylistEditorState } from '@run-my-day/core/playlist-editor';
 
+import type { ShownEntry } from '../music-library/music-library.domain';
 import type { PlaylistPlayer } from '../music-player/music-player.domain';
 import type { EntryActions } from '../form/row-controls.domain';
 import type { Notice } from '../layout/screen.domain';
@@ -33,8 +34,10 @@ export interface NewPlaylistDialogProps {
   nameError: string | null;
   saveError: string | null;
   isSaving: boolean;
+  addedName: string | null;
   onChangeName: (name: string) => void;
   onAdd: () => void;
+  onAddNext: () => void;
   onClose: () => void;
 }
 
@@ -87,7 +90,7 @@ export interface PlaylistTrackListProps {
 }
 
 export interface PlaylistTrackRowProps {
-  entry: PlaylistEntryDraft;
+  entry: ShownEntry;
   index: number;
   canEdit: boolean;
   isArchived: boolean;
@@ -106,6 +109,7 @@ export interface PlaylistOrderRowProps {
 export interface TrackTextProps {
   track: PlaylistTrack;
   isCurrent?: boolean;
+  isMissing?: boolean;
 }
 
 export interface TrackAdderProps {

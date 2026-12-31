@@ -9,13 +9,20 @@ import type {
   QueuedTrack,
 } from '../music-queue/music-queue.domain';
 import type { GoingRun } from '../routine-run/run-list.domain';
+import type { LibraryFilesInterface } from '../track-file/track-file.domain';
+import type { TrackPlayRecorderInterface } from '../track-play/track-play.domain';
 import type { createMusicPlayerMachine } from './music-player.machine';
 
 export type MusicRun = Pick<GoingRun, 'runId' | 'phase'>;
 
-export interface MusicPlace {
-  index: number;
+export interface HeardPart {
   seconds: number;
+  heardSeconds: number;
+  isPlayRecorded: boolean;
+}
+
+export interface MusicPlace extends HeardPart {
+  index: number;
   heldByRun: string | null;
 }
 
@@ -40,8 +47,10 @@ export type SoundReport =
   | { type: 'soundPlaying' }
   | { type: 'soundPaused' }
   | { type: 'soundMoved'; seconds: number }
+  | { type: 'soundJumped'; seconds: number }
   | { type: 'soundEnded' }
   | { type: 'fileUnplayable' }
+  | { type: 'fileGone' }
   | { type: 'accessRefused' };
 
 export type SoundCommand =
@@ -56,19 +65,32 @@ export interface MusicSoundInterface {
   start(request: SoundRequest, report: (event: SoundReport) => void): StartedSound;
 }
 
+export interface PlayableLibraryInterface extends LibraryFilesInterface {
+  forgetFile(file: MusicFile): Promise<void>;
+  restoreFile(file: MusicFile): Promise<void>;
+}
+
 export interface MusicPlayerPorts {
-  catalog: { listTracks(): Promise<CatalogTrack[]> };
+  catalog: PlayableLibraryInterface;
+  trackPlays: TrackPlayRecorderInterface;
   sound: MusicSoundInterface;
   store: MusicStoreInterface;
   random: () => number;
 }
 
-export type MusicMessage =
-  'emptyPlaylist' | 'noFiles' | 'noFilesFromHere' | 'catalogUnread' | 'nothingPlays' | 'noAccess';
+export type FixedMusicMessage =
+  | 'emptyPlaylist'
+  | 'noMusic'
+  | 'noFiles'
+  | 'noFilesFromHere'
+  | 'catalogUnread'
+  | 'nothingPlays'
+  | 'noAccess';
 
-export interface MusicPlayerContext {
+export type MusicMessage = FixedMusicMessage | { type: 'fileMissing'; title: string };
+
+export interface MusicPlayerContext extends HeardPart {
   queue: MusicQueue;
-  seconds: number;
   hasPlayed: boolean;
   isRestored: boolean;
   heldByRun: string | null;
@@ -83,13 +105,12 @@ export type MusicPlayerEvent =
   | { type: 'musicRead'; music: SavedMusic[] }
   | { type: 'tracksRequested'; tracks: CatalogTrack[]; index: number }
   | { type: 'playlistRequested'; playlist: PlaylistRequest }
-  | { type: 'queueReady'; queue: MusicQueue }
+  | { type: 'queueReady'; queue: MusicQueue; message: MusicMessage | null }
   | { type: 'matchFailed'; message: MusicMessage }
   | { type: 'playRequested' }
   | { type: 'pauseRequested' }
   | { type: 'nextRequested' }
   | { type: 'previousRequested' }
-  | { type: 'trackChosen'; index: number }
   | { type: 'seekRequested'; seconds: number }
   | { type: 'runPaused'; runId: string }
   | { type: 'runResumed'; runId: string }
@@ -103,16 +124,10 @@ export interface MusicPlayerMachineTypes {
   events: MusicPlayerEvent;
 }
 
-export interface NextTrack {
-  queued: QueuedTrack;
-  index: number;
-}
-
 export interface MusicPlayerState {
   current: QueuedTrack | null;
   source: MusicSource;
   isPlaying: boolean;
-  nextTracks: NextTrack[];
   message: MusicMessage | null;
 }
 

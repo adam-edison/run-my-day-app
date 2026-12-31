@@ -10,11 +10,8 @@ import type {
   MusicLibraryClock,
   MusicLibraryPorts,
   MusicLibraryRequestEvent,
-  ScanOrder,
-  ScanProgressControl,
-  ScanReport,
-  ScanTiming,
 } from './music-library-screen.domain';
+import type { ScanOrder, ScanProgressControl, ScanReport, ScanTiming } from './scan.domain';
 import { createScanControl } from './scan-control.helpers';
 
 export function createScanRequest(ports: MusicLibraryPorts) {

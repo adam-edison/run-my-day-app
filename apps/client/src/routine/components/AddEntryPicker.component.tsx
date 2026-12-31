@@ -20,6 +20,7 @@ export function AddEntryPicker({
   matches,
   canAdd,
   isAdding,
+  addedName,
   onChangeTitle,
   onChooseEntry,
   onSubmitTitle,
@@ -27,7 +28,7 @@ export function AddEntryPicker({
 }: AddEntryPickerProps) {
   const [isHoverShown, setHoverShown] = useState(false);
   const highlight = useMatchHighlight({ title, matches, onChooseEntry, onSubmitTitle });
-  const { options, highlightedOption, submittedOption } = highlight;
+  const { options, highlightedOption } = highlight;
   const shownPick = useShownPick({
     error: titleError ?? saveError ?? editorError,
     onPick: highlight.choose,
@@ -62,6 +63,7 @@ export function AddEntryPicker({
         editorError={editorError}
         canAdd={canAdd && !isPicking}
         isAdding={isAdding}
+        addedName={addedName}
         listId={LIST_ID}
         highlightedId={highlightedId}
         onKeyPress={event => {
@@ -72,9 +74,7 @@ export function AddEntryPicker({
           highlight.reset();
           onChangeTitle(value);
         }}
-        onSubmit={() =>
-          submittedOption === undefined ? highlight.submit() : shownPick.pick(submittedOption)
-        }
+        onSubmit={highlight.submit}
       />
       <AddOptionList
         listId={LIST_ID}

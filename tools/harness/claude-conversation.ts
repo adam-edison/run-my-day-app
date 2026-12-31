@@ -2,6 +2,7 @@ import { glob, open, stat, type FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { isRecord } from '../github/settings-value';
+import { isHarnessNotice } from './hand-tests/hand-test-message.domain';
 import type { Harness } from './harness.domain';
 
 const FIRST_READ_LENGTH = 1_000_000;
@@ -11,15 +12,17 @@ const FINAL_REASONS = ['end_turn', 'stop_sequence'];
 const FINAL_MARKS = FINAL_REASONS.map(reason => `"stop_reason":"${reason}"`);
 const TURN_MARKS = ['"type":"user"', '"type":"assistant"'];
 const SUBAGENT_MARK = '"isSidechain":true';
-const REJECTION_MARK = '"type":"hook_blocking_error","hookName":"Stop"';
-const NEEDED_MARKS = [PROMPT_MARK, REJECTION_MARK, ...FINAL_MARKS, '"file_uuid"'];
+const REJECTION_START = 'Stop hook feedback:';
+const CHECK_END = 'stop_hook_summary';
+const NEEDED_MARKS = [PROMPT_MARK, REJECTION_START, CHECK_END, ...FINAL_MARKS, '"file_uuid"'];
 
 type TranscriptLine = Record<string, unknown>;
 
-interface ChatMessage {
+export interface ChatMessage {
   id: string;
   text: string;
   writtenAt: string;
+  isChecked: boolean;
 }
 
 export interface SentPicture {
@@ -32,7 +35,6 @@ export interface Conversation {
   prompt: { text: string; writtenAt: string } | undefined;
   messages: ChatMessage[];
   pictures: SentPicture[];
-  hasEndedTurn: boolean;
 }
 
 export async function readConversation(
@@ -111,15 +113,13 @@ function parseLine(text: string): TranscriptLine[] {
 
 function toConversation(lines: TranscriptLine[]): Conversation {
   const prompt = lines.find(isPrompt);
-  const newest = lines.at(-1);
   return {
     prompt:
       prompt === undefined
         ? undefined
         : { text: readText(prompt), writtenAt: String(prompt.timestamp) },
-    messages: joinMessages(dropRejected(lines).filter(isFinalMessage)),
+    messages: joinMessages(dropRejected(lines)),
     pictures: lines.flatMap(readPictures),
-    hasEndedTurn: newest !== undefined && isFinalMessage(newest),
   };
 }
 
@@ -130,20 +130,18 @@ function dropRejected(lines: TranscriptLine[]): TranscriptLine[] {
   return lines.filter(line => !isFinalMessage(line) || !rejected.includes(readMessageId(line)));
 }
 
-function isRejection({ attachment }: TranscriptLine): boolean {
-  return (
-    isRecord(attachment) &&
-    attachment.type === 'hook_blocking_error' &&
-    attachment.hookEvent === 'Stop'
-  );
+function isRejection(line: TranscriptLine): boolean {
+  return line.isMeta === true && readText(line).startsWith(REJECTION_START);
 }
 
 function readMessageId(line: TranscriptLine | undefined): string {
   return isRecord(line?.message) ? String(line.message.id) : '';
 }
 
-function isPrompt({ type, origin }: TranscriptLine): boolean {
-  return type === 'user' && isRecord(origin) && origin.kind === 'human';
+function isPrompt(line: TranscriptLine): boolean {
+  const { type, origin } = line;
+  const isTyped = type === 'user' && isRecord(origin) && origin.kind === 'human';
+  return isTyped && !isHarnessNotice(readText(line));
 }
 
 function isFinalMessage({ type, message }: TranscriptLine): boolean {
@@ -154,11 +152,17 @@ function isFinalMessage({ type, message }: TranscriptLine): boolean {
 
 function joinMessages(lines: TranscriptLine[]): ChatMessage[] {
   const messages = new Map<string, ChatMessage>();
+  const lastCheckEnd = lines.map(({ subtype }) => subtype).lastIndexOf(CHECK_END);
 
-  lines.forEach(line => {
+  lines.forEach((line, index) => {
+    if (!isFinalMessage(line)) {
+      return;
+    }
+
     const id = readMessageId(line);
     const { text, writtenAt } = messages.get(id) ?? { text: '', writtenAt: String(line.timestamp) };
-    messages.set(id, { id, text: `${text}\n\n${readText(line)}`.trim(), writtenAt });
+    const isChecked = index < lastCheckEnd;
+    messages.set(id, { id, text: `${text}\n\n${readText(line)}`.trim(), writtenAt, isChecked });
   });
 
   return [...messages.values()].filter(({ text }) => text !== '');

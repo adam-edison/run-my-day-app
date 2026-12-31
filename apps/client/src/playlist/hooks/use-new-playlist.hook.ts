@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useAddressKey, useKeptInput } from '../../authentication/hooks/use-kept-input.hook';
+import { useAddedName } from '../../form/hooks/use-added-name.hook';
 import { useNameCapture } from '../../form/hooks/use-name-capture.hook';
 import type { NewPlaylistDialogProps, NewPlaylistInput } from '../playlist.domain';
 import { PLAYLIST_UNCONFIRMED_MESSAGE, toPlaylistSaveError } from '../playlist.messages';
@@ -15,14 +16,16 @@ export function useNewPlaylist({ onAdded, onUnconfirmed }: NewPlaylistInput) {
   const keptName = useKeptInput<string>(nameKey);
   const createItem = toCreateItem(playlistApi);
   const [isOpen, setIsOpen] = useState(keptName !== null);
+  const added = useAddedName(isOpen);
   const { changeName, submit, ...capture } = useNameCapture({
+    added,
     keptName,
     keptNameKey: nameKey,
     unconfirmedMessage: PLAYLIST_UNCONFIRMED_MESSAGE,
     createMachine: effects => createNameCaptureMachine(createItem, effects),
     toSaveError: toPlaylistSaveError,
-    onCaptured: ({ id }) => {
-      setIsOpen(false);
+    onCaptured: ({ id, afterAdd }) => {
+      setIsOpen(afterAdd === 'stay');
       onAdded(id);
     },
     onUnconfirmed,
@@ -30,8 +33,10 @@ export function useNewPlaylist({ onAdded, onUnconfirmed }: NewPlaylistInput) {
   const dialogProps: NewPlaylistDialogProps = {
     ...capture,
     isOpen,
+    addedName: added.name,
     onChangeName: changeName,
-    onAdd: () => submit(false),
+    onAdd: () => submit('close'),
+    onAddNext: () => submit('stay'),
     onClose(): void {
       changeName('');
       setIsOpen(false);

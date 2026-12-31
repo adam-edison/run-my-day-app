@@ -158,14 +158,24 @@ export function toCreatedTaskError(problem: CreatedTaskProblem | null): string |
 
 const UNCONFIRMED_NEW_TASK = 'The server did not confirm the new task.';
 
-const TASK_ADD_UNCONFIRMED = `${UNCONFIRMED_NEW_TASK} Press "Add a task or routine", and then press Enter to try again.`;
+const TASK_ADD_UNCONFIRMED = {
+  page: `${UNCONFIRMED_NEW_TASK} Press "Add a task or routine", and then press Enter to try again.`,
+  picker: `${UNCONFIRMED_NEW_TASK} Press Enter to try again.`,
+};
 
-export function toTaskAddError(problem: TaskAddProblem | null): string | null {
+export function toTaskAddError(
+  problem: TaskAddProblem | null,
+  isPickerOpen: boolean
+): string | null {
   if (problem === null) {
     return null;
   }
 
-  return problem.type === 'refused' ? toTaskSaveError(problem.rejection) : TASK_ADD_UNCONFIRMED;
+  if (problem.type === 'refused') {
+    return toTaskSaveError(problem.rejection);
+  }
+
+  return isPickerOpen ? TASK_ADD_UNCONFIRMED.picker : TASK_ADD_UNCONFIRMED.page;
 }
 
 export function isRoutineEditorRejection(refusal: string): refusal is RoutineEditorRejection {

@@ -43,7 +43,7 @@ describe('the order of the questions on the hand test page', () => {
     const address = await openPage(harness);
     const before = await readPageList(address);
 
-    await sendAnswer(address, 'folders', 'Music.');
+    await sendAnswer(address, 'Which one?', 'Music.');
     await checkStreams(harness);
     const wake = (await listClaudeCalls(harness, '--bg')).at(-1);
     const reply = writeByStream('new', 'All of them?');

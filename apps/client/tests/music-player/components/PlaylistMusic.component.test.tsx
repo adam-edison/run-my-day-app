@@ -111,16 +111,44 @@ describe('playing a playlist', () => {
     expect(getMusicBar().getByText('Sunday Socks')).toBeOnTheScreen();
   });
 
+  it('shows a warning icon only on the track without a file, and plays the track below it', async () => {
+    const kitchen = toPlaylist('Kitchen', [toTrack('Open Road'), toTrack('Tide')]);
+    const { user, musicSound } = await openMusic(`/playlists/${kitchen.id}`, {
+      titles: ['Open Road (Live)', 'Tide'],
+      playlistApi: new PlaylistApiFake([kitchen]),
+    });
+    const missingRow = await screen.findByRole('button', { name: 'Play Open Road, file missing' });
+    expect(screen.getAllByLabelText('File missing')).toHaveLength(1);
+
+    await user.press(missingRow);
+
+    await screen.findByLabelText('Music bar');
+    expect(musicSound.startedPaths).toEqual(['tide.mp3']);
+    expect(screen.getByRole('button', { name: 'Pause Tide' })).toBeOnTheScreen();
+  });
+
   it.each([
-    { name: 'Empty', tracks: [], message: 'This playlist has no tracks.' },
+    {
+      name: 'Empty',
+      titles: ['Sunday Socks'],
+      tracks: [],
+      message: 'This playlist has no tracks.',
+    },
     {
       name: 'Elsewhere',
+      titles: [],
+      tracks: [toTrack('Second Cup')],
+      message: 'This device has no music yet. Add a music folder and scan it.',
+    },
+    {
+      name: 'Laptop only',
+      titles: ['Sunday Socks'],
       tracks: [toTrack('Second Cup')],
       message: 'None of the tracks of this playlist are on this device.',
     },
-  ])('says why the playlist $name does not play', async ({ name, tracks, message }) => {
+  ])('says why the playlist $name does not play', async ({ name, titles, tracks, message }) => {
     const { user } = await openMusic('/playlists', {
-      titles: ['Sunday Socks'],
+      titles,
       playlistApi: new PlaylistApiFake([toPlaylist(name, tracks)]),
     });
 

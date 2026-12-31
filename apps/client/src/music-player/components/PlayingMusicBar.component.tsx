@@ -1,3 +1,4 @@
+import type { MusicFile } from '@run-my-day/core/music-player';
 import { toPlaylistTrackTitle } from '@run-my-day/core/playlist';
 import Music from 'lucide-react-native/icons/music';
 import { useState } from 'react';
@@ -9,35 +10,30 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius } from '../../theme/theme.domain';
 import type { PlayingMusicProps } from '../music-player.domain';
 import { MusicButtons } from './MusicButtons.component';
-import { NowPlayingSheet } from './NowPlayingSheet.component';
+import { PlayingTrackDetails } from './PlayingTrackDetails.component';
 import { SeekSlider } from './SeekSlider.component';
 
 export function PlayingMusicBar({ current, state, send }: PlayingMusicProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const { track } = current;
+  const [openedFile, setOpenedFile] = useState<MusicFile | null>(null);
+  const { track, file } = current;
   const title = toPlaylistTrackTitle(track);
   const artist = track.artist ?? 'No artist';
 
   return (
     <View role="group" aria-label="Music bar" style={styles.bar}>
-      <Pressable
-        aria-hidden
-        tabIndex={-1}
-        style={styles.cover}
-        onPress={() => setIsSheetOpen(true)}
-      >
+      <Pressable aria-hidden tabIndex={-1} style={styles.cover} onPress={() => setOpenedFile(file)}>
         <Music size={20} color={colors.foreground} strokeWidth={iconStrokeWidth} />
       </Pressable>
       <View style={styles.contents}>
         <View style={styles.player}>
           <Pressable
             role="button"
-            aria-label={`Open Now playing, ${title}, ${artist}`}
+            aria-label={`Open Track details, ${title}, ${artist}`}
             aria-haspopup="dialog"
             style={styles.names}
-            onPress={() => setIsSheetOpen(true)}
+            onPress={() => setOpenedFile(file)}
           >
             <ThemedText numberOfLines={1} style={styles.title}>
               {title}
@@ -50,13 +46,9 @@ export function PlayingMusicBar({ current, state, send }: PlayingMusicProps) {
         </View>
         <SeekSlider lengthInSeconds={track.lengthInSeconds} />
       </View>
-      <NowPlayingSheet
-        current={current}
-        state={state}
-        send={send}
-        isOpen={isSheetOpen}
-        onClose={() => setIsSheetOpen(false)}
-      />
+      {openedFile !== null && (
+        <PlayingTrackDetails file={openedFile} onClose={() => setOpenedFile(null)} />
+      )}
     </View>
   );
 }

@@ -110,7 +110,9 @@ describe('starting the harness', () => {
       const result = await startHarness(harness);
 
       const [, resume] = await listClaudeCalls(harness, '--bg');
-      const message = 'Continue the work that the restart interrupted.';
+      const message =
+        'Continue the work that the restart interrupted. ' +
+        'The harness wrote this message, and not the developer.';
       expect(result).toContain('Stream 1 on the MacBook Pro: resumed #38 Scan folders');
       expect(resume).toEqual(['--bg', '--resume', sessionId, message]);
     });

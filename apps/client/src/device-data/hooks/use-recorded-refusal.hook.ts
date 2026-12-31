@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { RefusalRead } from '../device-data.domain';
+import type { RefusalRead } from '../refusal.domain';
 
 export function useRecordedRefusal(
   itemId: string,

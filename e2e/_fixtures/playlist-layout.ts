@@ -52,9 +52,11 @@ export async function checkEmptyPlaylistScreens(page: Page): Promise<void> {
 }
 
 export async function checkFullPlaylistScreens(page: Page): Promise<void> {
-  const tracks = Array.from({ length: 200 }, (_, index) => ({
-    title: `${index + 1} ${'Song About Every Morning '.repeat(6)}`.trim(),
-    artist: 'The Very Long Named Orchestra Of The Northern Coast '.repeat(3).trim(),
+  const tracks = Array.from({ length: 201 }, (_, index) => ({
+    title: (index === 0 ? 'Missing Song About Every Morning ' : 'Zebra Song About Every Morning ')
+      .repeat(5)
+      .trim(),
+    artist: 'The Very Long Named Orchestra Of The Northern Coast '.repeat(4).trim(),
     album: 'averylongalbumnamewithoutanyspaces'.repeat(4),
     lengthInSeconds: 5999,
     fileName: `${index + 1}.flac`,
@@ -86,8 +88,12 @@ export async function checkFullPlaylistScreens(page: Page): Promise<void> {
     await expect(page.getByText('Archived, read-only')).toBeVisible();
   });
 
-  await checkScreen(page, '200 long tracks, a name error, and the selection bar', async () => {
+  await checkScreen(page, 'a long track without a file above 200 long tracks', async () => {
     await page.goto(`/playlists/${longId}`);
+    await expect(page.getByRole('img', { name: 'File missing' })).toHaveCount(1);
+  });
+
+  await checkScreen(page, '201 long tracks, a name error, and the selection bar', async () => {
     await page.getByRole('textbox', { name: 'Name' }).fill('');
     await expect(page.getByText('Enter a name.')).toBeVisible();
     await page.getByRole('button', { name: 'Select', exact: true }).click();
