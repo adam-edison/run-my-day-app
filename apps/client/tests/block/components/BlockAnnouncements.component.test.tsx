@@ -1,6 +1,6 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 
-import { openBlockPages, toBlock } from '../../_fixtures/block/block-pages';
+import { openBlockPages, pressKey, toBlock } from '../../_fixtures/block/block-pages';
 
 describe('announcements page of a block', () => {
   it('opens from the row "Announces", and shows four switches that are on', async () => {
@@ -67,6 +67,39 @@ describe('announcements page of a block', () => {
 
     expect(screen.getByText('"Morning ends in 1 minute 30 seconds"')).toBeOnTheScreen();
     await waitFor(() => expect(blockApi.savedBlocks[0]).toMatchObject({ warningSeconds: 90 }));
+  });
+
+  it('types the warning length with a keyboard, saves it with Enter, and drops it with Cancel', async () => {
+    const morning = toBlock('Morning');
+    const user = userEvent.setup();
+    await openBlockPages(`/blocks/${morning.id}/announcements`, { blocks: [morning] });
+
+    await user.press(await screen.findByRole('button', { name: 'How long before, 5 min' }));
+    await pressKey('1');
+    await pressKey('0');
+    await pressKey('0');
+    await pressKey('Enter');
+    const saved = await screen.findByRole('button', { name: 'How long before, 1 min' });
+    await user.press(saved);
+    await pressKey('9');
+    await user.press(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.getByRole('button', { name: 'How long before, 1 min' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+  });
+
+  it('says on the announcements page that the empty name of the block is not saved', async () => {
+    const morning = toBlock('Morning');
+    const user = userEvent.setup();
+    const { blockApi } = await openBlockPages(`/blocks/${morning.id}`, { blocks: [morning] });
+
+    await user.clear(await screen.findByLabelText('Name'));
+    await user.press(screen.getByRole('button', { name: /^Announces, 4 of 4/ }));
+
+    expect(
+      await screen.findByText('Not saved. Fix the errors on the block page to save.')
+    ).toBeOnTheScreen();
+    expect(blockApi.savedBlocks[0]).toMatchObject({ name: 'Morning' });
   });
 
   it('hides "How long before" while the warning is off', async () => {

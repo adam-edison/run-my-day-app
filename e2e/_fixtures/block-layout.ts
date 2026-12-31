@@ -40,6 +40,20 @@ export async function checkBlockPages(
     await expect(list.getByRole('listitem')).toHaveCount(20);
   });
 
+  await checkScreen(page, 'the announcements of a block with a long name', async () => {
+    await page.getByRole('button', { name: 'Announces, 4 of 4 announcements' }).click();
+    await expect(page.getByRole('switch', { name: 'When it ends' })).toBeChecked();
+  });
+
+  await checkScreen(page, 'the window for the warning with a refused length', async () => {
+    await page.getByRole('button', { name: 'How long before, 5 min' }).click();
+    await page.keyboard.press('0');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Enter at least 1 second.')).toBeVisible();
+  });
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Back to the block' }).click();
+
   await checkScreen(page, 'the sheet of a long routine in a block', async () => {
     await list
       .getByRole('button', { name: /^Morning routine/ })
