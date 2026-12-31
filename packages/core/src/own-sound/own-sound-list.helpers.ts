@@ -1,4 +1,4 @@
-import { toShownTitle } from '../music-library/track-title.helpers';
+import { toFileTitle } from '../music-library/track-title.helpers';
 import type { StartSoundSettings } from '../task/start-sound.domain';
 import type { OwnSound } from './own-sound.domain';
 
@@ -14,7 +14,7 @@ export function toOrderedOwnSounds(ownSounds: OwnSound[]): OwnSound[] {
 }
 
 export function toOwnSoundName(fileName: string): string {
-  const name = toShownTitle({ title: null, path: fileName });
+  const name = toFileTitle(fileName);
   return name === '' ? fileName : name;
 }
 

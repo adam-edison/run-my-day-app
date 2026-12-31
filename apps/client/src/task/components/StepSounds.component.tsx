@@ -17,12 +17,13 @@ import { StartSoundRow } from './StartSoundRow.component';
 
 export function StepSounds({ step, ownSounds, stepActions, canEdit }: StepSoundsProps) {
   const [openSheet, setOpenSheet] = useState<'sound' | 'track' | null>(null);
-  const list = useStartSoundList(step, stepActions);
   const startSounds = toStartSounds({ id: step.key, startSounds: step.startSounds });
   const tracks = startSounds.filter(sound => sound.type === 'track');
   const { lookedUpIds, files } = useTrackFiles(tracks);
   const playSound = useStartSoundPlayer(files);
   const shownSounds = toShownStartSounds(startSounds, { ownSounds, lookedUpIds, files });
+  const shownIds = shownSounds.map(({ key }) => key);
+  const list = useStartSoundList(step, shownIds, stepActions);
   const hasAnnouncement = startSounds.some(({ type }) => type === 'announcement');
   const sheetProps = {
     onAdd: (sound: NewStartSound) => {

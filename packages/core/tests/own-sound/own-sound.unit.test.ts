@@ -14,6 +14,8 @@ describe('the sounds that you add yourself', () => {
   it.each([
     ['Whistle.mp3', 'Whistle'],
     ['coach-whistle.wav', 'Coach Whistle'],
+    ['10-second-warning.mp3', '10 Second Warning'],
+    ['3-2-1.mp3', '3 2 1'],
     ['.mp3', '.mp3'],
   ])('takes the name of the file "%s"', (fileName, name) => {
     expect(toOwnSoundName(fileName)).toBe(name);

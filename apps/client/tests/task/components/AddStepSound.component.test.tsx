@@ -132,10 +132,12 @@ describe('the play button of a step sound', () => {
       )
     ).toBeOnTheScreen();
     expect(player.triedSounds).toEqual([]);
+    const reloadsBefore = player.reloadCount;
     await user.press(play);
     await waitForSaves();
 
     expect(player.triedSounds).toEqual([song]);
+    expect(player.reloadCount).toBe(reloadsBefore + 1);
   });
 
   it('plays your own sound', async () => {

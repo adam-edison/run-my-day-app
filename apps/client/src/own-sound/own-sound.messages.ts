@@ -6,9 +6,9 @@ import type { RemovedSound } from './own-sound-page.domain';
 const RENAME_PROBLEMS: Record<OwnSoundRejection, string> = {
   invalidName: 'Enter a name.',
   notFound: 'You removed this sound on another device.',
-  unauthorized: 'Your session has expired. Sign out and sign in again to rename this sound.',
-  forbidden: 'You do not have permission to rename this sound.',
 };
+
+export const NO_FOLDER_ACCESS = 'Pause and resume the run, and allow access to your music folder.';
 
 export const SOUND_NOT_SAVED = 'The sound was not saved. Try again.';
 

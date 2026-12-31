@@ -35,7 +35,7 @@ export type RenameOwnSoundRequest = z.infer<typeof renameOwnSoundRequestSchema>;
 
 export type DeleteOwnSoundRequest = z.infer<typeof deleteOwnSoundRequestSchema>;
 
-export type OwnSoundRejection = 'invalidName' | 'notFound' | 'unauthorized' | 'forbidden';
+export type OwnSoundRejection = 'invalidName' | 'notFound';
 
 export type SaveOwnSoundResult =
   { type: 'saved'; ownSound: OwnSound } | { type: 'rejected'; rejection: OwnSoundRejection };

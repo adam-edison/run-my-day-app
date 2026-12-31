@@ -8,18 +8,19 @@ import type { NewStartSound } from '../step-sounds.domain';
 
 export function useStartSoundList(
   { key }: Pick<StepDraft, 'key'>,
+  shownIds: string[],
   { changeStepStartSounds, startDrag, stopDrag }: StepListProps['stepActions']
 ) {
   const { ids } = useAppClients();
 
   return {
     moveSound(id: string, toIndex: number): void {
-      changeStepStartSounds(key, sounds => toMovedSounds(sounds, id, toIndex));
+      changeStepStartSounds(key, sounds => toMovedSounds(sounds, id, shownIds[toIndex]));
     },
     startDrag,
     endDrag(id: string, toIndex: number): void {
       stopDrag();
-      changeStepStartSounds(key, sounds => toMovedSounds(sounds, id, toIndex));
+      changeStepStartSounds(key, sounds => toMovedSounds(sounds, id, shownIds[toIndex]));
     },
     addSound(sound: NewStartSound): void {
       const added = { ...sound, id: ids.createId() };
@@ -34,7 +35,12 @@ export function useStartSoundList(
   };
 }
 
-function toMovedSounds(sounds: StartSound[], id: string, toIndex: number): StartSound[] {
+function toMovedSounds(
+  sounds: StartSound[],
+  id: string,
+  placeId: string | undefined
+): StartSound[] {
+  const toIndex = sounds.findIndex(sound => sound.id === placeId);
   const keyed = sounds.map(sound => ({ key: sound.id, sound }));
   return moveKeyedDraft(keyed, id, toIndex).map(({ sound }) => sound);
 }

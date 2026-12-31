@@ -2,6 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { closeStep, openStep } from '../../_fixtures/task/step-list';
 import {
+  bellId,
   openSoundPage,
   firstItemId,
   soundsAddress,
@@ -109,6 +110,24 @@ describe('the sounds and vibrations of a step', () => {
       { type: 'builtInSound' },
       { type: 'announcement' },
     ]);
+  });
+
+  it('moves a row above the one before it while the step still holds a removed sound', async () => {
+    const task = toWorkout([
+      { id: stretchId, type: 'announcement' },
+      { id: bellId, type: 'ownSound', ownSoundId: whistleId },
+      { id: firstItemId, type: 'builtInSound', name: 'wineGlass' },
+    ]);
+    await openSoundPage(soundsAddress, { tasks: [task] });
+
+    await act(() =>
+      fireEvent(screen.getByLabelText('Move Wine glass'), 'accessibilityAction', {
+        nativeEvent: { actionName: 'moveUp' },
+      })
+    );
+    await waitForSaves();
+
+    expect(readRowNames('Sounds and vibrations')).toEqual(['Wine glass', 'Announcement']);
   });
 
   it('says that nothing plays after you remove every item, on both pages', async () => {

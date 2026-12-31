@@ -12,6 +12,7 @@ import type {
 export class StepTrackClient implements StepTrackFilesInterface {
   private readonly clients: StepTrackClientInput;
   private readonly refusedFolderIds = new Set<string>();
+  private readonly foundFiles = new Map<string, CatalogTrack>();
   private access: Promise<unknown> = Promise.resolve();
 
   constructor(clients: StepTrackClientInput) {
@@ -28,7 +29,9 @@ export class StepTrackClient implements StepTrackFilesInterface {
       musicCatalog.listPlayableTracks(),
       musicCatalog.listTrackFiles(),
     ]);
-    return findPlaylistFiles({ entries: tracks, savedFiles, tracks: playable });
+    const files = findPlaylistFiles({ entries: tracks, savedFiles, tracks: playable });
+    this.rememberFiles(tracks, files);
+    return files;
   }
 
   requestAccess(folderIds: string[]): Promise<FolderAccessAnswer> {
@@ -38,8 +41,7 @@ export class StepTrackClient implements StepTrackFilesInterface {
   }
 
   async readTrackSound(track: StepTrack): Promise<ArrayBuffer | null> {
-    const files = await this.findFiles([track]);
-    const file = files.get(track.id);
+    const file = this.foundFiles.get(track.id) ?? (await this.findFiles([track])).get(track.id);
     await this.access;
 
     if (file === undefined || this.refusedFolderIds.has(file.folderId)) {
@@ -49,6 +51,11 @@ export class StepTrackClient implements StepTrackFilesInterface {
     const opened = await this.clients.musicFolderAccess.openFile(file);
     const sound = opened.type === 'opened' ? await readSoundFile(opened.file) : null;
     return sound?.bytes ?? null;
+  }
+
+  private rememberFiles(tracks: StepTrack[], files: ReadonlyMap<string, CatalogTrack>): void {
+    tracks.forEach(({ id }) => this.foundFiles.delete(id));
+    files.forEach((file, id) => this.foundFiles.set(id, file));
   }
 
   private async askForFolders(folderIds: string[]): Promise<FolderAccessAnswer> {

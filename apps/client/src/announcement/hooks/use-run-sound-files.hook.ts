@@ -1,13 +1,14 @@
 import { isSoundAhead, toFollowedRuns } from '@run-my-day/core/announcement';
+import type { CatalogTrack } from '@run-my-day/core/music-library';
 import type { RunListActor } from '@run-my-day/core/routine-run';
 import { useSelector } from '@xstate/react';
 import { useEffect, useMemo, useRef } from 'react';
 
 import { useAppClients } from '../../app.context';
 import type { Notice } from '../../layout/screen.domain';
-import { toMusicMessageText } from '../../music-player/music-player.messages';
 import { useOwnSounds } from '../../own-sound/hooks/use-own-sounds.hook';
 import { useTrackFiles } from '../../own-sound/hooks/use-track-files.hook';
+import { NO_FOLDER_ACCESS } from '../../own-sound/own-sound.messages';
 import { listRunTracks, toFileMilliseconds } from '../../own-sound/start-sound-files.helpers';
 import type { RunSoundFiles } from '../announcement.domain';
 
@@ -20,9 +21,13 @@ export function useRunSoundFiles(runList: RunListActor, notice: Notice): RunSoun
   const folderIds = [...files.values()].map(({ folderId }) => folderId);
   const isRunGoing = isSoundAhead(followed);
   useFolderAccess([...new Set(folderIds)], isRunGoing, notice);
-  useChangedFiles();
+  useChangedFiles(files);
   return useMemo(
-    () => ({ lookedUpIds, fileMilliseconds: toFileMilliseconds(ownSounds ?? [], files) }),
+    () => ({
+      areOwnSoundsRead: ownSounds !== null,
+      lookedUpIds,
+      fileMilliseconds: toFileMilliseconds(ownSounds ?? [], files),
+    }),
     [lookedUpIds, files, ownSounds]
   );
 }
@@ -42,8 +47,7 @@ function useFolderAccess(folderIds: string[], isRunGoing: boolean, { show, close
     const answers = stepTracks.requestAccess(folders).catch(() => 'refused' as const);
     void answers.then(answer => {
       if (answer === 'refused') {
-        const text = toMusicMessageText('noAccess');
-        show(text);
+        show(NO_FOLDER_ACCESS);
       } else if (wasRefused.current) {
         close();
         announcementPlayer.reloadFiles();
@@ -53,8 +57,12 @@ function useFolderAccess(folderIds: string[], isRunGoing: boolean, { show, close
   }, [folderText, isRunGoing, stepTracks, announcementPlayer, show, close]);
 }
 
-function useChangedFiles(): void {
+function useChangedFiles(files: ReadonlyMap<string, CatalogTrack>): void {
   const { deviceData, announcementPlayer } = useAppClients();
+  const places = [...files].map(([id, { folderId, path }]) => [id, folderId, path]);
+  const placeText = JSON.stringify(places);
+
+  useEffect(() => announcementPlayer.reloadFiles(), [placeText, announcementPlayer]);
 
   useEffect(
     () =>

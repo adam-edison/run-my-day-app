@@ -14,7 +14,7 @@ import { useEffect, useRef } from 'react';
 import { useAppClients } from '../../app.context';
 import type { AppClients } from '../../app.domain';
 import type { Notice } from '../../layout/screen.domain';
-import { listRunTracks } from '../../own-sound/start-sound-files.helpers';
+import { isLookingUpFiles } from '../../own-sound/start-sound-files.helpers';
 import { useRunListActor } from '../../routine-run/hooks/use-routine-run.hook';
 import type { RunSoundFiles } from '../announcement.domain';
 import { toChosenSound } from '../default-sound.helpers';
@@ -87,10 +87,9 @@ function createRunFollower(
     const now = clock.now().getTime();
     const snapshot = runList.getSnapshot();
     const followed = toFollowedRuns(snapshot);
-    const { lookedUpIds, fileMilliseconds } = readFiles();
-    const isLookingUp = listRunTracks(followed).some(({ id }) => !lookedUpIds.has(id));
+    const { fileMilliseconds, ...lookedUp } = readFiles();
 
-    if (isLookingUp) {
+    if (isLookingUpFiles(followed, lookedUp)) {
       return;
     }
 

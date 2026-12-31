@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { StepTrackClient } from '../../../src/own-sound/api/step-track.client';
 import { chooseFile } from '../../_fixtures/announcement/chosen-file';
@@ -40,6 +40,22 @@ describe('a music track as a sound of a step', () => {
     expect([...files]).toEqual([['item-1', song]]);
     expect(opened).toEqual(['Rock/song.mp3']);
     expect(bytes?.byteLength).toBe(headerBytes + 6 * samplesPerSecond * bytesPerSample);
+  });
+
+  it('reads the library once for a track that it already found', async () => {
+    const listPlayableTracks = vi.fn(async () => [song]);
+    const client = new StepTrackClient({
+      musicCatalog: { listPlayableTracks, listTrackFiles: async () => [] },
+      musicFolderAccess: {
+        requestAccess: async () => 'allowed',
+        openFile: async () => ({ type: 'notFound' }),
+      },
+    });
+
+    await client.findFiles([item]);
+    await client.readTrackSound(item);
+
+    expect(listPlayableTracks).toHaveBeenCalledTimes(1);
   });
 
   it('has no sound when the track is not on this device', async () => {

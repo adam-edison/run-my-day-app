@@ -287,7 +287,7 @@ A sound in the list is one of these:
 
 A sound of your own and a music track stop after 6 seconds, in the same way as your own default sound. A device skips a sound when it has no file for it, and the next item plays at once. In the list, a track without a file has a red warning icon, as in a playlist. A sound of your own without a file shows "Not on this device". The volume of the voice changes how loud the announcement in the list is. The sounds in the list always play at full loudness.
 
-A vibration is one short buzz of half a second. You feel it on an Android phone while the app is on the screen. Another device skips it, and the next item plays at once.
+A vibration takes half a second: a buzz of 0.4 seconds, and then 0.1 seconds without a buzz. So you feel two vibrations in a row as two. You feel it on an Android phone while the app is on the screen. Another device skips it, and the next item plays at once.
 
 An announcement that falls due while a list plays starts half a second after the whole list ends. When the speech is not ready at the moment the list starts, the default sound plays in the place of the speech.
 

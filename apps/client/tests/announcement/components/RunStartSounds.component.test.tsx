@@ -1,5 +1,5 @@
 import type { StartSound } from '@run-my-day/core/task';
-import { screen, waitFor } from '@testing-library/react-native';
+import { act, screen, waitFor } from '@testing-library/react-native';
 
 import { OwnSoundApiFake } from '../../_fakes/own-sound/own-sound-api.fake';
 import { StepTracksFake } from '../../_fakes/own-sound/step-tracks.fake';
@@ -38,15 +38,27 @@ describe('the sounds of a step in a run', () => {
     expect(player.plan.sounds[0]).toMatchObject({ sound: kettle });
   });
 
+  it('plans nothing until your own sounds are read, and then plays them', async () => {
+    const reading = Promise.withResolvers<void>();
+    const ownSoundApi = new OwnSoundApiFake([{ ...ownWhistle, fileMilliseconds: 800 }]);
+    const ownSounds = await ownSoundApi.listOwnSounds();
+    jest.spyOn(ownSoundApi, 'listOwnSounds').mockReturnValue(reading.promise.then(() => ownSounds));
+
+    const player = await openSoundingRun([whistle], { ownSoundApi });
+    const plannedBefore = player.plan.sounds;
+    await act(async () => reading.resolve());
+
+    expect(plannedBefore).toEqual([]);
+    await waitFor(() => expect(player.plan.sounds[0]).toMatchObject({ sound: whistle }));
+  });
+
   it('shows a message when you refuse the folder of a track', async () => {
     const stepTracks = new StepTracksFake({ 'Slow Kettle': kettleFile }, ['refused']);
 
     await openSoundingRun([kettle], { stepTracks });
 
     expect(
-      await screen.findByText(
-        'Run My Day needs access to your music folder. Press play again, and allow it.'
-      )
+      await screen.findByText('Pause and resume the run, and allow access to your music folder.')
     ).toBeOnTheScreen();
   });
 });

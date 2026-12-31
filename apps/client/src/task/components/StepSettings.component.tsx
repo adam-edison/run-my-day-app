@@ -25,7 +25,7 @@ export function StepSettings({
   saveStatus,
   onOpenSounds,
 }: StepSettingsProps) {
-  const ownSounds = useOwnSounds() ?? [];
+  const ownSounds = useOwnSounds();
   const [openEntry, setOpenEntry] = useState<StepDigitEntry | null>(null);
   const { key, title, estimateSeconds, loopCount, waitForDone, announcesStart } = step;
   const { runsInBackground = false, startSounds } = step;
@@ -80,7 +80,7 @@ export function StepSettings({
       {isAnnouncementOn(announcesStart) && (
         <OpenRow
           label="Sounds and vibrations"
-          value={toStartSoundsText(listedSounds, ownSounds)}
+          value={ownSounds === null ? undefined : toStartSoundsText(listedSounds, ownSounds)}
           onPress={onOpenSounds}
         />
       )}

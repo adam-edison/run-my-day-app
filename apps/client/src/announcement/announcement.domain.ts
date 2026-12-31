@@ -53,6 +53,7 @@ export interface SpeechTextApiInterface {
 }
 
 export interface RunSoundFiles {
+  areOwnSoundsRead: boolean;
   lookedUpIds: ReadonlySet<string>;
   fileMilliseconds: ReadonlyMap<string, number>;
 }

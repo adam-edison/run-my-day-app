@@ -28,6 +28,11 @@ export function useStartSoundPlayer(
     }
 
     notice.close();
+
+    if (sound.type === 'track') {
+      announcementPlayer.reloadFiles();
+    }
+
     announcementPlayer.tryOut(sound);
   };
 }
