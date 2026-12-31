@@ -15,6 +15,32 @@ export const stepRunResultSchema = z.strictObject({
   outcome: z.enum(['done', 'skipped', 'interrupted']),
 });
 
+const routinePlaceSchema = z.strictObject({ key: z.string().min(1), name: routineNameSchema });
+
+const groupPlaceSchema = z.strictObject({
+  id: z.uuid(),
+  name: z.string().min(1),
+  roundNumber: z.int().positive(),
+  roundCount: z.int().positive(),
+});
+
+const stepRunPlaceSchema = z.strictObject({
+  position: z.int().nonnegative(),
+  entryKey: z.string().min(1),
+  routines: z.array(routinePlaceSchema),
+  groups: z.array(groupPlaceSchema),
+  loopNumber: z.int().positive(),
+  loopCount: z.int().positive(),
+});
+
+export const stepRunDetailsSchema = stepRunResultSchema.extend({
+  pausedSeconds: z.int().nonnegative(),
+  addedSeconds: z.int().nonnegative(),
+  place: stepRunPlaceSchema,
+});
+
+export const outerRunIdSchema = z.uuid().optional();
+
 const runEventFieldsSchema = z.strictObject({
   occurredAt: z.iso.datetime(),
   itemId: z.uuid(),
@@ -24,13 +50,18 @@ const routineEventFieldsSchema = runEventFieldsSchema.extend({ itemType: z.liter
 
 export const routineRunStartedEventSchema = routineEventFieldsSchema.extend({
   eventType: z.literal('runStarted'),
-  changes: z.strictObject({ runId: z.uuid(), routineName: routineNameSchema }),
+  changes: z.strictObject({
+    runId: z.uuid(),
+    outerRunId: outerRunIdSchema,
+    routineName: routineNameSchema,
+  }),
 });
 
 export const routineRunEndedEventSchema = routineEventFieldsSchema.extend({
   eventType: z.literal('runEnded'),
   changes: z.strictObject({
     runId: z.uuid(),
+    outerRunId: outerRunIdSchema,
     routineName: routineNameSchema,
     outcome: z.enum(['complete', 'incomplete']),
     doneStepCount: doneStepCountSchema,
@@ -84,7 +115,7 @@ export const stepExtendedEventSchema = stepEventFieldsSchema.extend({
 
 export const stepRunEventSchema = stepEventFieldsSchema.extend({
   eventType: z.literal('run'),
-  changes: stepRunChangesSchema.extend(stepRunResultSchema.shape).refine(hasTimeUnlessSkipped),
+  changes: stepRunChangesSchema.extend(stepRunDetailsSchema.shape).refine(hasTimeUnlessSkipped),
 });
 
 export function hasTimeUnlessSkipped({
@@ -105,5 +136,7 @@ export type RunEvent =
   | z.infer<typeof stepResumedEventSchema>
   | z.infer<typeof stepExtendedEventSchema>
   | z.infer<typeof stepRunEventSchema>;
+
+export type StepRunPlace = z.infer<typeof stepRunPlaceSchema>;
 
 export type StepRunEvent = z.infer<typeof stepRunEventSchema>;

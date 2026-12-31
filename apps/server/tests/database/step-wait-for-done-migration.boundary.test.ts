@@ -4,7 +4,6 @@ import { DatabaseClient } from '../../src/database/database.client';
 import { DatabasePoolClient } from '../../src/database/database-pool.client';
 import { LoggerClientFake } from '../_fakes/logging/logger-client.fake';
 import { createEmptyTestDatabase, migrateBefore } from '../_fixtures/database/migration-database';
-import { migrateTestDatabase } from '../_fixtures/database/prepare-test-database';
 import { toOwnerTestConfig } from '../_fixtures/server-config';
 import { MigratedTaskRepository } from '../_repositories/migrated-task.repository';
 import { TestTaskRepository } from '../_repositories/test-task.repository';
@@ -73,7 +72,7 @@ describe('step wait for done migration', () => {
         eventType: 'added',
         changes: taskAdded,
       });
-      await migrateTestDatabase(settings);
+      await migrateBefore(settings, '0056_run_tree');
 
       const saved = await tasks.findTasks(userId);
       const stepChanges = await migratedTasks.findEventChanges(stepId);

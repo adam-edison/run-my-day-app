@@ -5,6 +5,9 @@ import type { RunStep, StepSave } from './saved-run.domain';
 import { toPauseEndsAt } from './run-pause.helpers';
 import type { RunEndRecord, RunFields, RunStartRecord } from './run-record.domain';
 import { toCurrentEndsAt, toRealSeconds } from './run-time.helpers';
+import { toPlaceInRun } from './step-run-place.helpers';
+
+const MILLISECONDS_PER_SECOND = 1000;
 
 export function readNow(clock: RoutineRunClock): number {
   const now = clock.now();
@@ -81,7 +84,9 @@ export function readFirstSave(context: RoutineRunContext): StepSave {
     throw new Error('No step save is waiting');
   }
 
-  return save;
+  const { request, stepTitle } = save;
+  const run = request.run && { ...request.run, runId: context.runId };
+  return { request: { ...request, run }, stepTitle };
 }
 
 export function toStepRunContents(
@@ -96,7 +101,17 @@ export function toStepRunContents(
 
   const { taskId, stepId, estimateSeconds } = step;
   const startedAt = new Date(context.currentStartedAt).toISOString();
-  const stepRun = { taskId, stepId, startedAt, estimateSeconds, realSeconds, outcome };
+  const stepRun = {
+    taskId,
+    stepId,
+    startedAt,
+    estimateSeconds,
+    realSeconds,
+    outcome,
+    pausedSeconds: toPausedSeconds(context, endedAt),
+    addedSeconds: Math.round(context.extendedMilliseconds / MILLISECONDS_PER_SECOND),
+    place: toPlaceInRun(context, step, context.currentIndex),
+  };
   return {
     currentStartedAt: endedAt,
     pausedAt: null,
@@ -108,7 +123,11 @@ export function toStepRunContents(
   };
 }
 
-function toRunFields({ runId, source, name }: RoutineRunContext): RunFields {
+export function toRunFields({
+  runId,
+  source,
+  name,
+}: Pick<RoutineRunContext, 'runId' | 'source' | 'name'>): RunFields {
   if (source.type === 'routine') {
     return { runId, routineId: source.id, routineName: name };
   }
@@ -116,6 +135,19 @@ function toRunFields({ runId, source, name }: RoutineRunContext): RunFields {
   return source.type === 'task'
     ? { runId, taskId: source.id }
     : { runId, taskId: source.taskId, stepId: source.id };
+}
+
+function toPausedSeconds(
+  { pausedAt, pausedMilliseconds, downtimes, currentStartedAt }: RoutineRunContext,
+  endedAt: number
+): number {
+  const openPause = pausedAt === null ? 0 : endedAt - pausedAt;
+  const ownDowntimes = downtimes.filter(({ startedAt }) => startedAt >= currentStartedAt);
+  const downMilliseconds = ownDowntimes
+    .map(({ startedAt, endedAt: downUntil }) => downUntil - startedAt)
+    .reduce((sum, length) => sum + length, 0);
+  const paused = pausedMilliseconds + openPause - downMilliseconds;
+  return Math.round(Math.max(0, paused) / MILLISECONDS_PER_SECOND);
 }
 
 function toCurrentLoop(

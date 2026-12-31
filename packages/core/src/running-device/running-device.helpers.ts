@@ -1,9 +1,5 @@
 import type { SavedRun } from '../routine-run/saved-run.domain';
-import {
-  isRunWaiting,
-  toCurrentBackgroundTask,
-  toCurrentRun,
-} from '../routine-run/saved-run.helpers';
+import { isRunWaiting } from '../routine-run/saved-run.helpers';
 import { toJoinedTasks } from './joined-tasks.helpers';
 import type {
   DeviceRuns,
@@ -12,7 +8,6 @@ import type {
   RunningDeviceJoin,
   RunningDeviceRead,
   RunProgress,
-  StoredRunningDevice,
 } from './running-device.domain';
 import { toLastCountedAt, toRunPausedFrom } from './run-paused-from.helpers';
 
@@ -49,12 +44,6 @@ export function toDeviceRuns({ device, server }: RunningDeviceRead): DeviceRuns 
   return server.takenAt > device.takenAt
     ? { runs: [], background: [], elsewhere: server }
     : { runs, background, elsewhere: null };
-}
-
-export function toCurrentRunningDevice(stored: StoredRunningDevice): RunningDevice {
-  const runs = stored.runs.map(toCurrentRun);
-  const background = stored.background.map(toCurrentBackgroundTask);
-  return { ...stored, runs, background };
 }
 
 export function toMovedRun(run: SavedRun, now: number): SavedRun {

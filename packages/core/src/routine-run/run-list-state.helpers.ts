@@ -1,5 +1,7 @@
 import type { RoutineRunPhase, RoutineRunState } from './routine-run.domain';
+import type { StepRunEvent } from '../activity-log/run-event.domain';
 import type { RunningDevice } from '../running-device/running-device.domain';
+import { toRunFields } from './routine-run-steps.helpers';
 import { toRunPhase, toRunState } from './routine-run-state.helpers';
 import type {
   GoingRun,
@@ -8,6 +10,7 @@ import type {
   RunListSnapshot,
   RunListState,
 } from './run-list.domain';
+import { toStepRunEvent } from './run-events.helpers';
 import { isRunWaiting, toRunsInPauseOrder } from './saved-run.helpers';
 
 const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
@@ -82,6 +85,18 @@ export function isGoingPhase(phase: RoutineRunPhase): boolean {
 export function isGoing({ snapshot }: ListedRun): boolean {
   const phase = toRunPhase(snapshot);
   return isGoingPhase(phase);
+}
+
+export function listGoingStepRuns({ context }: RunListSnapshot): (StepRunEvent & { id: string })[] {
+  const going = context.runs.filter(isGoing).map(({ snapshot }) => snapshot.context);
+  const runs = [...going, ...(context.elsewhere?.runs ?? [])];
+  return runs.flatMap(run => {
+    const fields = toRunFields(run);
+    return run.stepRuns.map((stepRun, index) => ({
+      id: `${run.runId} ${index}`,
+      ...toStepRunEvent(fields, stepRun),
+    }));
+  });
 }
 
 function toRunsElsewhere(elsewhere: RunningDevice | null): RunElsewhere[] {

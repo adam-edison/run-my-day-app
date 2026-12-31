@@ -1,96 +1,196 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { ActivityEvent } from '../../src/activity-log/activity-log';
 import {
-  toRunEndedEvent,
-  toRunHistoryDetails,
-  toRunStartedEvent,
-  toStepRunEvent,
-  toTaskWithSteps,
-} from '../_fixtures/history-screen/run-history';
+  readHistory,
+  readStepDetails,
+  toLoggedEvents,
+} from '../_fixtures/history-screen/played-history';
+import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
+import { openRunAt, playUntil, startRoutine } from '../_fixtures/routine-run/background-run';
+import { openRunsByHand, toTaskOf } from '../_fixtures/routine-run/run-by-hand';
 
-describe('Details of a routine run in History', () => {
-  it('shows the run details of the run start, the step run, and the run end', () => {
-    const runId = '3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f';
-    const stepId = '4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f7a';
-    const events = [
-      toRunStartedEvent(runId, 'Evening', '2026-03-03T08:00:00.000Z'),
-      toStepRunEvent(runId, {
-        stepId,
-        routineName: 'Evening',
-        startedAt: '2026-03-03T08:00:00.000Z',
-        estimateSeconds: 120,
-        realSeconds: 90,
-      }),
-      toRunEndedEvent(runId, 'Evening', '2026-03-03T08:02:00.000Z'),
-    ];
-    const tasks = [toTaskWithSteps([{ id: stepId, title: 'Brush teeth' }])];
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date('2026-12-16T10:00:00.000Z') });
+});
 
-    const details = toRunHistoryDetails({ events, tasks, kind: 'all', search: '' });
+afterEach(() => {
+  vi.useRealTimers();
+});
 
-    expect(details).toEqual([
-      [
-        'Routine, Today, Tue, Mar 3, 08:02',
-        [
-          { label: 'Routine', type: 'value', value: { type: 'text', text: 'Evening' } },
-          { label: 'Started', type: 'value', value: { type: 'text', text: '08:00' } },
-          { label: 'Done', type: 'value', value: { type: 'text', text: '1 step' } },
-          { label: 'Result', type: 'value', value: { type: 'text', text: 'Complete' } },
-        ],
-      ],
-      [
-        'Step, Today, Tue, Mar 3, 08:00',
-        [
-          { label: 'Task', type: 'value', value: { type: 'text', text: 'Get ready' } },
-          { label: 'Routine', type: 'value', value: { type: 'text', text: 'Evening' } },
-          { label: 'Length', type: 'value', value: { type: 'text', text: '2 min' } },
-          { label: 'Time spent', type: 'value', value: { type: 'text', text: '1 min 30 s' } },
-          { label: 'Result', type: 'value', value: { type: 'text', text: 'Done' } },
-        ],
-      ],
-      [
-        'Routine, Today, Tue, Mar 3, 08:00',
-        [{ label: 'Routine', type: 'value', value: { type: 'text', text: 'Evening' } }],
-      ],
+describe('the details of a step of a run in History', () => {
+  it('show the total of two pauses, and the total time added', async () => {
+    const task = toTaskOf('Chores', [{ title: 'Dishes', estimateSeconds: 60 }]);
+    const { actor, runLogApi, start } = openRunsByHand(task);
+    start({ type: 'task', id: task.id });
+    await vi.advanceTimersByTimeAsync(10_000);
+    actor.send({ type: 'paused' });
+    await vi.advanceTimersByTimeAsync(20_000);
+    actor.send({ type: 'resumed' });
+    await vi.advanceTimersByTimeAsync(10_000);
+    actor.send({ type: 'paused' });
+    await vi.advanceTimersByTimeAsync(5000);
+    actor.send({ type: 'resumed' });
+    actor.send({ type: 'extended', addedSeconds: 60 });
+    actor.send({ type: 'extended', addedSeconds: 300 });
+    await vi.advanceTimersByTimeAsync(400_000);
+
+    const history = { events: toLoggedEvents(runLogApi), tasks: [task], pressed: ['Chores'] };
+
+    expect(readStepDetails(history, 'Dishes')).toEqual([
+      'Dishes',
+      'Step, Today, Wed, Dec 16, 10:00',
+      'Task: Chores',
+      'Length: 1 min',
+      'Time spent: 7 min',
+      'Paused: 25 s',
+      'Time added: 6 min',
+      'Result: Done',
     ]);
+    actor.stop();
   });
 
-  it('opens a run that ended after midnight to its start with the day it started', () => {
-    const runId = '4d5e6f7a-8b9c-4d0e-8f1a-3c4d5e6f7a8b';
-    const events = [
-      toRunStartedEvent(runId, 'Evening', '2026-03-02T23:50:00.000Z'),
-      toRunEndedEvent(runId, 'Evening', '2026-03-03T08:02:00.000Z'),
-    ];
+  it('count one pause when you choose a length during the pause', async () => {
+    const task = toTaskOf('Chores', [{ title: 'Dishes', estimateSeconds: 60 }]);
+    const { actor, runLogApi, start } = openRunsByHand(task);
+    start({ type: 'task', id: task.id });
+    await vi.advanceTimersByTimeAsync(10_000);
+    actor.send({ type: 'paused', lengthSeconds: 60 });
+    await vi.advanceTimersByTimeAsync(20_000);
+    actor.send({ type: 'paused', lengthSeconds: 30 });
+    await vi.advanceTimersByTimeAsync(80_000);
 
-    const [endDetails] = toRunHistoryDetails({ events, tasks: [], kind: 'all', search: '' });
+    const history = { events: toLoggedEvents(runLogApi), tasks: [task], pressed: ['Chores'] };
 
-    expect(endDetails).toEqual([
-      'Routine, Today, Tue, Mar 3, 08:02',
-      [
-        { label: 'Routine', type: 'value', value: { type: 'text', text: 'Evening' } },
-        {
-          label: 'Started',
-          type: 'value',
-          value: { type: 'text', text: 'Yesterday, Mon, Mar 2, 23:50' },
+    expect(readStepDetails(history, 'Dishes')).toContain('Paused: 50 s');
+    actor.stop();
+  });
+
+  it('count a pause until the stop, and give the result Stopped', async () => {
+    const task = toTaskOf('Chores', [{ title: 'Dishes', estimateSeconds: 60 }]);
+    const { actor, runLogApi, start } = openRunsByHand(task);
+    start({ type: 'task', id: task.id });
+    await vi.advanceTimersByTimeAsync(2000);
+    actor.send({ type: 'paused' });
+    await vi.advanceTimersByTimeAsync(20_000);
+    actor.send({ type: 'stopConfirmed' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    const history = { events: toLoggedEvents(runLogApi), tasks: [task], pressed: ['Chores'] };
+
+    expect(readStepDetails(history, 'Dishes').slice(2)).toEqual([
+      'Task: Chores',
+      'Length: 1 min',
+      'Time spent: 2 s',
+      'Paused: 20 s',
+      'Result: Stopped',
+    ]);
+    actor.stop();
+  });
+
+  it('show the routine and the loop, and no time for a skipped loop', async () => {
+    const workout = toTaskOf('Workout', [{ title: 'Push-ups', loopCount: 2 }]);
+    const { actor, runLogApi } = await openRunAt('10:00', { Morning: [workout] });
+    await startRoutine(actor, 'Morning');
+    await playUntil('10:01');
+    actor.send({ type: 'stepSkipped' });
+    await playUntil('10:02');
+
+    const history = {
+      events: toLoggedEvents(runLogApi),
+      tasks: [workout],
+      pressed: ['Morning', 'Workout'],
+    };
+
+    expect(readStepDetails(history, 'Loop 2 of 2')).toEqual([
+      'Push-ups',
+      'Step, Today, Wed, Dec 16, 10:01',
+      'Task: Workout',
+      'Routine: Morning',
+      'Loop: 2 of 2',
+      'Length: 1 min',
+      'Result: Skipped',
+    ]);
+    actor.stop();
+  });
+
+  it('show Done and the new due date at the last step of a daily task, until you undo it, and add no other row', async () => {
+    const plants = toTaskOf('Water plants', [{ title: 'Kitchen' }, { title: 'Balcony' }]);
+    const { actor, runLogApi } = await openRunAt('10:00', { Morning: [plants] });
+    await startRoutine(actor, 'Morning');
+    await playUntil('10:03');
+    const runEvents = toLoggedEvents(runLogApi);
+    const runId = runLogApi.recordRunStart.mock.calls[0]?.[0].runId ?? '';
+    const change = {
+      occurredAt: '2026-12-16T10:02:00.000Z',
+      itemType: 'task' as const,
+      itemId: plants.id,
+      runId,
+    };
+    const completion: ActivityEvent[] = [
+      {
+        ...change,
+        id: 'done',
+        eventType: 'statusChanged',
+        changes: { status: { old: 'ready', new: 'done' } },
+      },
+      {
+        ...change,
+        id: 'ready-again',
+        eventType: 'statusChanged',
+        changes: { status: { old: 'done', new: 'ready' } },
+      },
+      {
+        ...change,
+        id: 'due-moved',
+        eventType: 'edited',
+        changes: {
+          due: {
+            old: { date: '2026-12-16', time: null, isOptional: false },
+            new: { date: '2026-12-17', time: null, isOptional: false },
+          },
         },
-        { label: 'Done', type: 'value', value: { type: 'text', text: '0 steps' } },
-        { label: 'Result', type: 'value', value: { type: 'text', text: 'Complete' } },
-      ],
+      },
+    ];
+    const pressed = ['Morning', 'Water plants'];
+    const done = { events: [...runEvents, ...completion], tasks: [plants], pressed };
+    const undone = { events: runEvents, tasks: [plants], pressed };
+
+    expect(readHistory(done)).toEqual([
+      '10:00 Morning: Complete, 2 min',
+      '  Water plants: 2 min',
+      '    Kitchen: 1 min',
+      '    Balcony: 1 min',
     ]);
+    expect(readStepDetails(done, 'Balcony').slice(-3)).toEqual([
+      'Result: Done',
+      'Status: Done',
+      'Due: Dec 17',
+    ]);
+    expect(readStepDetails(done, 'Kitchen').at(-1)).toBe('Result: Done');
+    expect(readStepDetails(undone, 'Balcony').at(-1)).toBe('Result: Done');
+    actor.stop();
   });
 
-  it('opens a run end without its start when the start is no longer in the log', () => {
-    const runId = '5e6f7a8b-9c0d-4e1f-8a2b-4d5e6f7a8b9c';
-    const events = [toRunEndedEvent(runId, 'Evening', '2026-03-03T08:02:00.000Z')];
+  it('keep a row of its own for a status change that no run caused', async () => {
+    const read = toTask('Read', 60);
+    const { actor, runLogApi } = await openRunAt('10:00', {
+      Evening: [toRoutine('Quiet time', [read])],
+    });
+    await startRoutine(actor, 'Evening');
+    await playUntil('10:02');
+    const byHand: ActivityEvent = {
+      id: 'by-hand',
+      occurredAt: '2026-12-16T10:02:00.000Z',
+      itemType: 'task',
+      itemId: read.id,
+      eventType: 'statusChanged',
+      changes: { status: { old: 'done', new: 'ready' } },
+    };
 
-    const [endDetails] = toRunHistoryDetails({ events, tasks: [], kind: 'all', search: '' });
+    const rows = readHistory({ events: [...toLoggedEvents(runLogApi), byHand], tasks: [read] });
 
-    expect(endDetails).toEqual([
-      'Routine, Today, Tue, Mar 3, 08:02',
-      [
-        { label: 'Routine', type: 'value', value: { type: 'text', text: 'Evening' } },
-        { label: 'Done', type: 'value', value: { type: 'text', text: '0 steps' } },
-        { label: 'Result', type: 'value', value: { type: 'text', text: 'Complete' } },
-      ],
-    ]);
+    expect(rows).toEqual(['10:02 Read: Ready', '10:00 Evening: Complete, 1 min']);
+    actor.stop();
   });
 });

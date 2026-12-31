@@ -37,7 +37,7 @@ describe('History days with finished loops', () => {
       },
     ];
 
-    expect(toHistoryEntryRows(events, 'step').map(([, , change]) => change)).toEqual([
+    expect(toHistoryEntryRows(events).map(([, , change]) => change)).toEqual([
       'Loop 3 of 3 finished',
       'Loop 2 of 3 finished',
       'Loop 1 of 3 finished',

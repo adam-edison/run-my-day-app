@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DeviceRunStoreClient } from '../../../src/device-data/api/device-run-store.client';
-import { deviceRun } from '../../../src/device-data/device-data.schema';
-import {
-  createDeviceDatabase,
-  migrateDeviceDatabase,
-  openDeviceDatabase,
-} from '../../_fixtures/device-data/device-database';
+import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
 import {
   acceptWaitingEntries,
   openDeviceRun,
@@ -153,33 +148,6 @@ describe('the running device on SQLite', () => {
     runStore.followServer(olderAnswer);
 
     expect(await runs.readRuns()).toEqual({ runs: [], background: [], elsewhere: null });
-  });
-
-  it('keeps a run of an older app version, and counts its start as the moment this device took over', async () => {
-    const database = createDeviceDatabase();
-    const run = toSavedRun(morningRunId, 'Morning routine');
-    const { source, name, ...contents } = run;
-    const olderRun = { ...contents, routineId: source.id, routineName: name };
-    await migrateDeviceDatabase(database, 16);
-    database.insert(deviceRun).values({ id: run.runId, run: olderRun }).run();
-
-    await migrateDeviceDatabase(database);
-    const store = new DeviceRunStoreClient(database);
-    const earlier = Date.parse('2026-12-16T06:59:59.000Z');
-    store.followServer({
-      deviceId: laptopId,
-      takenAt: earlier,
-      savedAt: earlier,
-      runs: [],
-      background: [],
-    });
-    const afterEarlierStart = store.readRuns();
-    const later = Date.parse('2026-12-16T07:00:01.000Z');
-    const laptop = { deviceId: laptopId, takenAt: later, savedAt: later, runs: [], background: [] };
-    store.followServer(laptop);
-
-    expect(afterEarlierStart).toEqual({ runs: [run], background: [], elsewhere: null });
-    expect(store.readRuns()).toEqual({ runs: [], background: [], elsewhere: laptop });
   });
 
   it('reads back a run of 2 million characters after a restart, without a read above 1 MB', async () => {

@@ -1,4 +1,5 @@
 import {
+  toEventsOfRun,
   toRestoredEventIds,
   toStatusChangedEvents,
   toStepsFinishedEvents,
@@ -7,12 +8,10 @@ import {
 import {
   applyStepProgress,
   type CompleteTaskRequest,
-  endBeforeDueMessage,
   isLockedStatus,
   type MarkStepDoneRequest,
   moveToNextDate,
   type NextDateRequest,
-  type NextDateRefusal,
   type RestoreProgressRequest,
   type SetStepReadyRequest,
   type Task,
@@ -20,7 +19,6 @@ import {
   toCompletedProgress,
   toCompletionRecord,
   toRestoredRecord,
-  type StepDoneRefusal,
   toStepDone,
   toStepReady,
 } from '@run-my-day/core/task';
@@ -34,12 +32,7 @@ import type {
   TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
 } from './task.domain';
-import {
-  InvalidTaskSaveError,
-  StepAlreadyDoneError,
-  StepNotFoundError,
-  TaskLockedError,
-} from './task.error';
+import { TaskLockedError, toNextDateError, toStepDoneError } from './task.error';
 
 export class TaskProgressService implements TaskProgressServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -71,7 +64,8 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     }
 
     const toEvents = request.run === undefined ? toStepsFinishedEvents : toStatusChangedEvents;
-    return this.saveProgress(before, { ...result, changeId: request.changeId }, toEvents);
+    const change = { ...result, changeId: request.changeId, runId: request.run?.runId };
+    return this.saveProgress(before, change, toEvents);
   }
 
   async setStepReady(request: SetStepReadyRequest): Promise<Task> {
@@ -173,7 +167,9 @@ export class TaskProgressService implements TaskProgressServiceInterface {
       steps,
       status,
       changeId,
-    }: Pick<Task, 'steps' | 'status'> & Pick<TaskChangeRequest, 'changeId'>,
+      runId,
+    }: Pick<Task, 'steps' | 'status'> &
+      Pick<TaskChangeRequest, 'changeId'> & { runId?: string | undefined },
     toEvents: typeof toStatusChangedEvents
   ): Promise<Task> {
     const { id, title, priority, notes, due, repeat } = before;
@@ -192,9 +188,10 @@ export class TaskProgressService implements TaskProgressServiceInterface {
       ...completion,
     };
     const after = await this.taskRepository.updateTask(update, this.userId);
-    const events = toEvents(before, after, occurredAt);
+    const changes = toEvents(before, after, occurredAt);
+    const events = toEventsOfRun(changes, runId);
     await this.activityLogRepository.addEvents(events, this.userId);
-    const current = await this.taskRecurrenceService.restartIfRecurring(after, occurredAt);
+    const current = await this.taskRecurrenceService.restartIfRecurring(after, occurredAt, runId);
     await this.appliedChangeService.recordTaskChange(changeId, {
       before,
       after: current,
@@ -206,20 +203,4 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   private readTime(): string {
     return this.clockClient.now().toISOString();
   }
-}
-
-function toNextDateError(refusal: NextDateRefusal): Error {
-  if (refusal === 'taskLocked') {
-    return new TaskLockedError();
-  }
-
-  return new InvalidTaskSaveError([{ message: endBeforeDueMessage, path: ['due', 'date'] }]);
-}
-
-function toStepDoneError(refusal: StepDoneRefusal): Error {
-  if (refusal === 'notFound') {
-    return new StepNotFoundError();
-  }
-
-  return refusal === 'taskLocked' ? new TaskLockedError() : new StepAlreadyDoneError();
 }

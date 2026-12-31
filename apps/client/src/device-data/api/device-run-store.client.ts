@@ -1,10 +1,4 @@
-import {
-  type BackgroundTask,
-  type SavedRun,
-  type StoredRun,
-  toCurrentBackgroundTask,
-  toCurrentRun,
-} from '@run-my-day/core/routine-run';
+import { type BackgroundTask, type SavedRun } from '@run-my-day/core/routine-run';
 import {
   type DeviceRuns,
   type RunningDevice,
@@ -167,7 +161,7 @@ function readDevice(transaction: DeviceTransaction) {
 
 function readTasks(transaction: DeviceTransaction): BackgroundTask[] {
   const saved = transaction.select().from(deviceBackgroundTasks).get();
-  return (saved?.tasks ?? []).map(toCurrentBackgroundTask);
+  return saved?.tasks ?? [];
 }
 
 function writeTasks(transaction: DeviceTransaction, tasks: BackgroundTask[]): void {
@@ -189,8 +183,7 @@ function readRun(transaction: DeviceTransaction, id: string): SavedRun {
     return transaction.select({ text }).from(deviceRun).where(isRun).get()?.text ?? '';
   });
   const text = pieces.join('');
-  const run = JSON.parse(text) as StoredRun;
-  return toCurrentRun(run);
+  return JSON.parse(text) as SavedRun;
 }
 
 function hasSameRuns(device: DeviceRuns, followed: DeviceRuns): boolean {

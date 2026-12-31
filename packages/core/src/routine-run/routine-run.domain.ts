@@ -85,6 +85,8 @@ export interface RoutineRunContext extends Omit<SavedRun, 'savedAt'> {
   notes: SaveNote[];
 }
 
+export type RunWithSteps = Pick<RoutineRunContext, 'runId' | 'steps' | 'currentIndex'>;
+
 export type PausedStep = Pick<
   RoutineRunContext,
   'steps' | 'currentIndex' | 'pausedAt' | 'pauseSeconds' | 'pausedMilliseconds' | 'pauseChanges'

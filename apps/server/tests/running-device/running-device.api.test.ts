@@ -120,6 +120,16 @@ describe('running device API', () => {
       estimateSeconds: 1800,
       realSeconds: 600,
       outcome: 'done',
+      pausedSeconds: 0,
+      addedSeconds: 0,
+      place: {
+        position: 0,
+        entryKey: '0:entry',
+        routines: [],
+        groups: [],
+        loopNumber: 1,
+        loopCount: 1,
+      },
     };
     const end = {
       runId: stretchRunId,

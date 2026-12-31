@@ -29,13 +29,13 @@ export function toFollowedInnerRuns(
   now: number = context.currentStartedAt
 ): InnerRunContents {
   const { steps, currentIndex, awayTaskIds, stoppedTaskIds } = context;
-  const { innerRuns, innerRunRecords, stepRuns } = context;
+  const { innerRuns, innerRunRecords } = context;
   const current = steps.slice(currentIndex, currentIndex + 1);
   const currentRoutines = current.flatMap(step => listRoutines(context, step));
   const left = steps.slice(currentIndex).flatMap(step => listRoutines(context, step));
   const away = awayTaskIds.flatMap(id => listRoutinesOfTask(context, id));
   const stopped = stoppedTaskIds.flatMap(id => listRoutinesOfTask(context, id));
-  const playing = toInnerRuns(currentRoutines, stepRuns.length);
+  const playing = toInnerRuns(context, currentRoutines);
   const startedAt = toMoment(now);
   const ended = withoutRuns(innerRuns, [...left, ...away]);
   const completed = withoutRuns(ended, stopped);
@@ -79,11 +79,15 @@ function listRoutinesOfTask({ steps }: RoutineRunContext, taskKey: string): RunR
   return first?.routines ?? [];
 }
 
-function toInnerRuns(routines: RunRoutine[], earlierStepRunCount: number): InnerRun[] {
+function toInnerRuns(
+  { runId: outerRunId, stepRuns }: RoutineRunContext,
+  routines: RunRoutine[]
+): InnerRun[] {
+  const earlierStepRunCount = stepRuns.length;
   return routines.flatMap(({ name, routineId, runId }) =>
     routineId === undefined || runId === undefined
       ? []
-      : [{ run: { runId, routineId, routineName: name }, earlierStepRunCount }]
+      : [{ run: { runId, outerRunId, routineId, routineName: name }, earlierStepRunCount }]
   );
 }
 

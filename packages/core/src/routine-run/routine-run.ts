@@ -5,8 +5,6 @@ export type {
   SaveNote,
 } from './routine-run.domain';
 export type { RunStep, SavedRun } from './saved-run.domain';
-export { toCurrentBackgroundTask, toCurrentRun } from './saved-run.helpers';
-export type { StoredBackgroundTask, StoredRun } from './stored-run.domain';
 export type { RunLinePhase, RunOutlineLine } from './run-outline.domain';
 export type { RunSource } from './run-source.domain';
 export { toRunPlaces } from './run-outline-text.helpers';
@@ -28,6 +26,7 @@ export { toRunEnding } from './routine-run-state.helpers';
 export {
   isGoingPhase,
   listGoingRuns,
+  listGoingStepRuns,
   toRoutineRunState,
   toRunListState,
 } from './run-list-state.helpers';

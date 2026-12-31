@@ -74,6 +74,7 @@ export const taskDeletedEventSchema = eventFieldsSchema.extend({
 
 export const taskEditedEventSchema = eventFieldsSchema.extend({
   eventType: z.literal('edited'),
+  runId: z.uuid().optional(),
   changes: z
     .strictObject({
       title: z.strictObject({ old: taskTitleValueSchema, new: taskTitleValueSchema }).optional(),
@@ -98,6 +99,7 @@ export const taskEditedEventSchema = eventFieldsSchema.extend({
 
 export const taskStatusChangedEventSchema = eventFieldsSchema.extend({
   eventType: z.literal('statusChanged'),
+  runId: z.uuid().optional(),
   changes: z.strictObject({
     status: z.strictObject({ old: taskStatusSchema, new: taskStatusSchema }),
   }),

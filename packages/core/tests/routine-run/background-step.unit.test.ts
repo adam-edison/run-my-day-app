@@ -132,6 +132,7 @@ describe('a background step in a run', () => {
         stepId: dishwasher.steps[1]?.id,
         timeSpentSeconds: 90 * 60,
         run: {
+          runId: expect.any(String),
           completionCount: 0,
           roundCount: 1,
           loopCount: 1,

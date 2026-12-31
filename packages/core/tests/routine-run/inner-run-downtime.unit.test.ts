@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { toRoutineRunState, toCurrentRun } from '../../src/routine-run/routine-run';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
-import { toRunLines, toSavedByOlderApp } from '../_fixtures/routine-run/logged-run';
+import { toRunLines } from '../_fixtures/routine-run/logged-run';
 import { reopenKeptRun, startKeptRunOf, toRunStore } from '../_fixtures/routine-run/routine-run';
 
 const MINUTE = 60 * 1000;
@@ -41,37 +40,6 @@ describe('the run of a routine inside a routine, across a reload', () => {
     expect(reopenedLog.recordRunEnd.mock.calls[0]?.[0].runId).toBe(
       runLogApi.recordRunStart.mock.calls[1]?.[0].runId
     );
-    reopened.stop();
-  });
-
-  it('continues a run that an older app saved, and records no run of Cleaning routine', async () => {
-    const runStore = toRunStore();
-    const morning = toRoutine('Morning routine', [
-      toRoutine('Cleaning routine', [toTask('Wipe counter', 5 * 60)]),
-      toTask('Shower', 5 * 60),
-    ]);
-    const { actor } = startKeptRunOf(morning, runStore);
-    await vi.advanceTimersByTimeAsync(MINUTE);
-    actor.send({ type: 'pageHidden' });
-    actor.stop();
-    const { runs: savedRuns } = await runStore.readRuns();
-    const olderRuns = {
-      runs: savedRuns.map(run => toCurrentRun(toSavedByOlderApp(run))),
-      background: [],
-      elsewhere: null,
-    };
-    runStore.readRuns.mockResolvedValue(olderRuns);
-    runStore.readNewestRuns.mockResolvedValue(olderRuns);
-
-    const { actor: reopened, runLogApi } = reopenKeptRun(runStore);
-    await vi.advanceTimersByTimeAsync(4 * MINUTE);
-    const state = toRoutineRunState(reopened.getSnapshot());
-
-    expect(state.steps[state.currentIndex]?.taskTitle).toBe('Shower');
-
-    await vi.advanceTimersByTimeAsync(5 * MINUTE);
-
-    expect(toRunLines(runLogApi)).toEqual(['08:10 Morning routine complete']);
     reopened.stop();
   });
 });

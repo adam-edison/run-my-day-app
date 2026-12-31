@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 import { type BackgroundTask, backgroundTaskSchema } from '../routine-run/background-task.domain';
 import { type SavedRun, savedRunSchema } from '../routine-run/saved-run.domain';
-import type { StoredBackgroundTask, StoredRun } from '../routine-run/stored-run.domain';
 
 export const runningDeviceSchema = z.strictObject({
   deviceId: z.uuid(),
@@ -13,11 +12,6 @@ export const runningDeviceSchema = z.strictObject({
 });
 
 export type RunningDevice = z.infer<typeof runningDeviceSchema>;
-
-export interface StoredRunningDevice extends Omit<RunningDevice, 'runs' | 'background'> {
-  runs: StoredRun[];
-  background: StoredBackgroundTask[];
-}
 
 export interface DeviceRuns {
   runs: SavedRun[];
