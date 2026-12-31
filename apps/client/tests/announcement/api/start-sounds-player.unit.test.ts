@@ -77,7 +77,7 @@ describe('the list of a step in the browser', () => {
     ]);
   });
 
-  it('buzzes for 0.4 seconds, and starts the next item half a second after the start of the buzz', async () => {
+  it('buzzes for half a second, and starts the next item when the buzz ends', async () => {
     const { player, readPlayed } = openPlayer({ Stretch: 2 });
     const vibrate = vi.fn();
     vi.stubGlobal('navigator', { userAgent: 'Android', vibrate });
@@ -96,7 +96,7 @@ describe('the list of a step in the browser', () => {
     await vi.advanceTimersByTimeAsync(1);
 
     expect(callsBefore).toBe(0);
-    expect(vibrate.mock.calls).toEqual([[400]]);
+    expect(vibrate.mock.calls).toEqual([[500]]);
     expect(readPlayed()).toEqual([
       '07:00:00.000 /sounds/chime.wav',
       '07:00:01.000 still',

@@ -1,4 +1,8 @@
-import { type AnnouncementVolumes, LARGEST_VOLUME } from '@run-my-day/core/announcement';
+import {
+  type AnnouncementVolumes,
+  LARGEST_VOLUME,
+  VIBRATION_MILLISECONDS,
+} from '@run-my-day/core/announcement';
 
 import type { ClockClientInterface } from '../../clock/clock.domain';
 import type {
@@ -10,7 +14,6 @@ import type {
 } from '../announcement.domain';
 import { MILLISECONDS_PER_SECOND } from './player-sound.helpers';
 
-const BUZZ_MILLISECONDS = 400;
 const FADE_SECONDS = 0.01;
 
 export class SoundOutputClient {
@@ -94,7 +97,7 @@ export class SoundOutputClient {
 
 function withBuzz(source: AudioBufferSourceNode, waitSeconds: number): PlacedSound['source'] {
   const waitMilliseconds = waitSeconds * MILLISECONDS_PER_SECOND;
-  const timer = setTimeout(() => navigator.vibrate(BUZZ_MILLISECONDS), waitMilliseconds);
+  const timer = setTimeout(() => navigator.vibrate(VIBRATION_MILLISECONDS), waitMilliseconds);
   return {
     stop: () => {
       clearTimeout(timer);
