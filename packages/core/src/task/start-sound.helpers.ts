@@ -9,10 +9,6 @@ import {
 } from '../change/item-changes.helpers';
 import type { StartSound, StartSoundChanges, StartSoundSettings } from './start-sound.domain';
 
-export function toStepAnnouncement(stepId: string): StartSound {
-  return { id: stepId, type: 'announcement' };
-}
-
 export function toStartSounds({ id, startSounds }: StartSoundSettings & Identified): StartSound[] {
   const announcement = toStepAnnouncement(id);
   return startSounds === undefined
@@ -63,4 +59,8 @@ export function withoutOwnSounds(startSounds: StartSound[], ownSoundIds: string[
   return startSounds.filter(
     sound => sound.type !== 'ownSound' || !ownSoundIds.includes(sound.ownSoundId)
   );
+}
+
+function toStepAnnouncement(stepId: string): StartSound {
+  return { id: stepId, type: 'announcement' };
 }

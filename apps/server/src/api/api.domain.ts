@@ -107,3 +107,22 @@ export async function resolveApiResult<T>(
     throw toApiError(error);
   }
 }
+
+export interface EmptyChange {
+  changeId: string | undefined;
+  apply: () => Promise<void>;
+  toApiError: (error: unknown) => unknown;
+}
+
+export async function applyEmptyChangeOnce(
+  appliedChangeService: AppliedChangeServiceInterface,
+  { changeId, apply, toApiError }: EmptyChange
+): Promise<Record<string, never>> {
+  const result = appliedChangeService.applyOnce({
+    changeId,
+    apply,
+    readApplied: () => Promise.resolve(),
+  });
+  await resolveApiResult(result, toApiError);
+  return {};
+}

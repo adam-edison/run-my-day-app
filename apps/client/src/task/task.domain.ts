@@ -70,6 +70,14 @@ export interface StepEditorScreenProps {
   onBack: () => void;
 }
 
+export interface StepPageInput {
+  state: TaskEditorState;
+  textAbove: string;
+  backLabel: string;
+  isErrorShown?: boolean;
+  onBack: () => void;
+}
+
 export type StepStatusAccess = 'locked' | 'waiting' | 'open';
 
 export interface StepStatusRowProps {

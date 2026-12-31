@@ -1,15 +1,11 @@
 import { isLockedStatus } from '@run-my-day/core/task';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 
-import { IconButton } from '../../form/components/IconButton.component';
 import { PageMessage } from '../../layout/components/PageMessage.component';
-import { useSaveProblemToast } from '../../layout/hooks/use-save-problem-toast.hook';
-import { useScreenHeaderActions } from '../../layout/hooks/use-screen-header-actions.hook';
-import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
 import { useOwnSounds } from '../../own-sound/hooks/use-own-sounds.hook';
+import { useStepPage } from '../hooks/use-step-page.hook';
 import type { StepSoundsScreenProps } from '../step-sounds.domain';
 import { useOpenTask } from '../task-editor.context';
-import { STEP_NOT_FOUND, toStepPageProblem } from '../task.messages';
+import { STEP_NOT_FOUND } from '../task.messages';
 import { StepSounds } from './StepSounds.component';
 import { TaskLoadMessage } from './TaskLoadMessage.component';
 
@@ -18,13 +14,7 @@ export function StepSoundsScreen({ stepKey, onBack }: StepSoundsScreenProps) {
   const { state, stepActions } = editor;
   const ownSounds = useOwnSounds();
   const step = state.steps.find(({ key }) => key === stepKey);
-  const problem = toStepPageProblem(state, false);
-  useScreenTitleNote({ text: step?.title ?? '', place: 'above' });
-  useScreenHeaderActions({
-    start: <IconButton label="Back to the step" icon={ArrowLeft} isInBar onPress={onBack} />,
-    end: null,
-  });
-  useSaveProblemToast(problem, state.saveStatus === 'saving');
+  useStepPage({ state, textAbove: step?.title ?? '', backLabel: 'Back to the step', onBack });
 
   if (state.phase === 'loading' || state.phase === 'loadFailed') {
     return <TaskLoadMessage state={state} onRetry={editor.retryLoad} />;

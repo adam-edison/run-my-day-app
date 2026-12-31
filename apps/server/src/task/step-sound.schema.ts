@@ -27,14 +27,14 @@ export const stepSound = pgTable(
       .notNull()
       .references(() => step.id, { onDelete: 'cascade' }),
     id: uuid('id').notNull(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
     position: integer('position').notNull(),
     type: text('type').$type<StartSound['type']>().notNull(),
     builtInSound: text('built_in_sound').$type<DefaultSoundName>(),
     ownSoundId: uuid('own_sound_id').references(() => ownSound.id, { onDelete: 'cascade' }),
     trackId: uuid('track_id').references(() => track.id, { onDelete: 'cascade' }),
-    userId: uuid('user_id')
-      .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
   },
   table => [
     primaryKey({ columns: [table.stepId, table.id] }),
