@@ -1,7 +1,7 @@
 import type { SoundStreamInterface } from '../sound-stream/sound-stream.domain';
 import { FadingVolume } from './fading-volume';
 
-const LONGEST_HOLD_MILLISECONDS = 1000;
+const LONGEST_HOLD_MILLISECONDS = 5000;
 
 export class MusicOutput {
   readonly element: HTMLAudioElement;

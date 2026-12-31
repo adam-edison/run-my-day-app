@@ -96,13 +96,13 @@ describe('the music when another track replaces the one that plays', () => {
     expect(next.volume).toBeCloseTo(0.2);
   });
 
-  it('stops the old track after a second when no other track plays', async () => {
+  it('stops the old track after 5 seconds when no other track plays', async () => {
     const file = new Blob(['a']);
     const { audio, sound } = startSound({ type: 'opened', file });
     await vi.advanceTimersByTimeAsync(0);
 
     sound.stop();
-    await vi.advanceTimersByTimeAsync(900);
+    await vi.advanceTimersByTimeAsync(4900);
     const isPausedBefore = audio.paused;
     await vi.advanceTimersByTimeAsync(100);
 

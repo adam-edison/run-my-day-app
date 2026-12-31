@@ -129,16 +129,19 @@ describe('the sound of a music file in the browser', () => {
     expect(reports.at(-1)).toEqual({ type: 'fileUnplayable' });
   });
 
-  it('gives the file back and reports nothing more after it stops', async () => {
+  it('gives the file back and reports nothing more after another track replaces it', async () => {
     const revoke = vi.spyOn(URL, 'revokeObjectURL');
-    const { audio, sound, reports } = startSound({ type: 'opened', file: new Blob(['a']) });
+    const opened = startSound({ type: 'opened', file: new Blob(['a']) });
+    const { audio, client, sound, reports } = opened;
     await vi.waitFor(() => expect(audio.paused).toBe(false));
     const address = audio.src;
+    const next = { file: { folderId: 'music', path: 'calm.mp3' }, seconds: 0, volume: 1 };
 
     sound.stop();
+    client.start(next, () => undefined);
     audio.playTo(5);
 
-    await vi.waitFor(() => expect(revoke).toHaveBeenCalledWith(address), { timeout: 2000 });
+    await vi.waitFor(() => expect(revoke).toHaveBeenCalledWith(address));
     expect(audio.src).toBe('');
     expect(reports).toEqual([{ type: 'soundPlaying' }]);
   });
