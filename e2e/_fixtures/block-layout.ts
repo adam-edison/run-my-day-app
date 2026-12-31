@@ -74,7 +74,14 @@ export async function checkBlockRun(
     steps: [{ title: 'Deep work', estimateSeconds: 7200 }],
   });
   const routineId = await addRoutine(page, longName, [stretch, deepWork]);
-  await addBlock(page, { name: longName, contents: [{ routineId }] });
+  const blockId = await addBlock(page, { name: longName, contents: [{ routineId }] });
+  await page.request.patch(`/api/blocks/${blockId}`, {
+    data: { bufferMinutes: 5 },
+    headers: { 'x-csrf-token': 'orpc' },
+    failOnStatusCode: true,
+  });
+  const start = page.getByRole('button', { name: 'Start', exact: true });
+  const openStep = page.getByRole('button', { name: 'Open the step' });
   const now = Date.now();
   google.calendarEvents.calendars = [
     {
@@ -111,12 +118,20 @@ export async function checkBlockRun(
     await expect(page.getByRole('button', { name: 'Stop', exact: true })).toBeHidden();
   });
 
-  await checkScreen(page, 'the run of a block with a step that needs too much time', async () => {
+  await checkScreen(page, 'the run of a block with a step that waits', async () => {
     await resume.click();
     await done.click();
+    await expect(current.getByText('Not started')).toBeVisible();
+    for (const button of [start, done, openStep]) {
+      await expect(button).toBeInViewport({ ratio: 1 });
+    }
+  });
+
+  await checkScreen(page, 'the run of a block with a step that needs too much time', async () => {
+    await start.click();
     await expect(page.getByRole('heading', { name: 'Deep work', exact: true })).toBeVisible();
     await expect(page.getByRole('group', { name: /this needs 2 h$/ })).toBeVisible();
-    for (const button of [done, pause, page.getByRole('button', { name: 'Open the step' })]) {
+    for (const button of [done, pause, openStep]) {
       await expect(button).toBeInViewport({ ratio: 1 });
     }
   });

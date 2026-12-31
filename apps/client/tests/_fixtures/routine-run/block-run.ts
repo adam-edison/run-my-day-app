@@ -40,6 +40,12 @@ export async function openMorning(address: string, tasks: Task[], event: Calenda
   return openBlockDay(address, { tasks, routines: [routine], blocks, events: [event] });
 }
 
+export async function openMorningWithBuffer(tasks: Task[], event: CalendarEvent) {
+  const routine = toMorningRoutine(tasks);
+  const blocks = [{ ...toMorningBlock(routine), bufferMinutes: 1 }];
+  return openBlockDay('/tasks', { tasks, routines: [routine], blocks, events: [event] });
+}
+
 export async function openBlockApp(
   address: string,
   {

@@ -6,7 +6,7 @@ This folder holds the approved phone design of every screen (#162). The desktop 
 
 - `index.html` is a clickable mockup of the whole app. Open it in a browser and press anything.
   - The buttons beside the phone show the dark theme, a running routine, a step that needs more time
-    than its block has left, a routine on another device, music, and offline.
+    than its block has left, a step that waits before the buffer, a routine on another device, music, and offline.
   - They also show how pages look while loading, after a failure, with nothing in them, and with
     problems.
 - `screenshots/` has one light and one dark picture of each screen, at 393 by 659 pixels.
@@ -34,6 +34,8 @@ mockup are samples.
 - Home shows what runs now and what comes next. The whole day has its own page.
 - The run screen always shows the countdown and every button. "Open the step" opens the page of the
   step that runs. When the step needs more time than is left, a line above the countdown says so.
+  - A step that would run into the buffer waits. Its countdown stands still, and "Start", "Done",
+    and "Skip" take the place of the other buttons.
 - While a routine runs on another device, a bar above the bottom bar shows its name and "Run here"
   on every page. It shows no step and no time. Pressing "Run here" moves the run to this device. The bar also
   shows for a block whose event is on while the running device is off.

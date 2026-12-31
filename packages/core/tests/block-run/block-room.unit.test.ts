@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { toOverbookedMinutes, toWorkSeconds } from '../../src/block-run/block-room.helpers';
+import {
+  isIntoBuffer,
+  toOverbookedMinutes,
+  toWorkSeconds,
+} from '../../src/block-run/block-room.helpers';
 import {
   listStepsOf,
   toPlan,
@@ -10,6 +14,45 @@ import {
   toWeeklyTask,
 } from '../_fixtures/block-run/block-play';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
+
+describe('the buffer of a block', () => {
+  it('is in the way of a step that ends at 07:27, and not of a step that ends at 07:25', () => {
+    const stops = {
+      blockEndsAt: Date.parse('2026-12-16T07:30:00.000Z'),
+      bufferMinutes: 5,
+      nextBlockStartsAt: null,
+    };
+
+    const endsAt0727 = isIntoBuffer(stops, Date.parse('2026-12-16T07:27:00.000Z'));
+    const endsAt0725 = isIntoBuffer(stops, Date.parse('2026-12-16T07:25:00.000Z'));
+
+    expect([endsAt0727, endsAt0725]).toEqual([true, false]);
+  });
+
+  it('is in the way of nothing without minutes, also for a step that ends after the block', () => {
+    const stops = {
+      blockEndsAt: Date.parse('2026-12-16T07:30:00.000Z'),
+      bufferMinutes: 0,
+      nextBlockStartsAt: null,
+    };
+
+    const endsAt0735 = isIntoBuffer(stops, Date.parse('2026-12-16T07:35:00.000Z'));
+
+    expect(endsAt0735).toBe(false);
+  });
+
+  it('is in the way of nothing when the next block starts before it', () => {
+    const stops = {
+      blockEndsAt: Date.parse('2026-12-16T07:30:00.000Z'),
+      bufferMinutes: 5,
+      nextBlockStartsAt: Date.parse('2026-12-16T07:20:00.000Z'),
+    };
+
+    const endsAt0727 = isIntoBuffer(stops, Date.parse('2026-12-16T07:27:00.000Z'));
+
+    expect(endsAt0727).toBe(false);
+  });
+});
 
 describe('the work of a day', () => {
   it('overbooks a block of 30 minutes with 45 minutes of steps by 15 minutes', () => {

@@ -216,7 +216,7 @@ Housework block 09:00-11:00, Dentist 09:30-09:45
 
 Each block has a buffer, in minutes. The buffer is 0 until you set it.
 
-Every step starts, also when it needs more time than is left. The run screen then shows a line above the countdown. The line says when the block ends, or when the next block starts, and how much time the step needs. You keep every button: you can finish the step early, skip it, pause it, or give it more time.
+A block without a buffer starts every step, also when the step needs more time than is left. The run screen then shows a line above the countdown. The line says when the block ends, or when the next block starts, and how much time the step needs. You keep every button: you can finish the step early, skip it, pause it, or give it more time.
 
 The line shows while the step's time left goes past the next known stop. The next known stop is the earliest of these: the running block's end minus its buffer, the start of the next calendar block, and the start of an appointment. A run that you start yourself has no block end, so only the other two apply. The line goes away when the step fits again, such as after you make the event longer. A step in overtime shows no line.
 
@@ -226,16 +226,31 @@ Morning block 07:00-07:30, buffer 0
        the line says "Morning ends in 13 min, this needs 15 min"
 07:25  you press Done -> the next step starts
 
-Morning block 07:00-07:30, buffer 5 min
-07:17  the next step "Stretch" needs 10 min, and 07:27 is after 07:25 -> Stretch starts
-       the line says "Morning ends in 13 min, with a buffer of 5 min, this needs 10 min"
-
 Write report, step "Draft", 30 min, 12 min elapsed
 Work block 09:00-09:30, buffer 0, Draft is next at 09:10
 09:10  Draft needs 18 min, and 09:28 is before 09:30 -> Draft resumes without a line
 ```
 
-The buffer stops no step. The plan view and the overbooked check use the block's length minus its buffer.
+A step does not start by itself when it would run into the buffer. The step waits, and its countdown stands still. The same line above the countdown says why. You can start the step anyway, mark it done, skip it, or open its page. After a skip, the next step starts when it ends before the buffer. The waiting step starts by itself when it fits again, such as after you make the event longer. When the block ends first, the step stays due.
+
+```text
+Morning block 07:00-07:30, buffer 5 min
+07:17  the next step "Stretch" needs 10 min, and 07:27 is after 07:25 -> Stretch waits
+       the line says "Morning ends in 13 min, with a buffer of 5 min, this needs 10 min"
+07:30  Morning ends; Stretch stays due
+```
+
+The first step of a block always starts. A step that already runs keeps going past the buffer until the block ends, another block starts, or an appointment starts.
+
+```text
+Morning block 07:00-07:30, buffer 5 min
+07:15  Pack gym bag starts, 5 min, wait for done
+07:20  overtime
+07:28  you confirm done -> the next step waits
+07:30  Morning ends
+```
+
+The plan view and the overbooked check use the block's length minus its buffer.
 
 A step that runs when the block ends is interrupted, and it keeps its elapsed time. The next run of the step continues from there. The same happens when another block or an appointment starts: the run pauses, and the step keeps its elapsed time.
 

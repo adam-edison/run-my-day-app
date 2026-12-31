@@ -35,6 +35,7 @@ export const emptyRunList = {
 
 export const shownRunCommands = [
   'retried',
+  'stepStartConfirmed',
   'doneConfirmed',
   'stepSkipped',
   'taskSkipped',

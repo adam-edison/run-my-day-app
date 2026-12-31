@@ -120,6 +120,7 @@ export type RoutineRunPhase =
   | 'running'
   | 'paused'
   | 'waiting'
+  | 'held'
   | 'stopped'
   | 'complete';
 

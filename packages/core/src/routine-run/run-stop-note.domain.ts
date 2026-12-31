@@ -2,6 +2,7 @@ import type { RoutineRunState } from './routine-run.domain';
 
 export type StoppableRun = Pick<
   RoutineRunState,
+  | 'phase'
   | 'name'
   | 'blockEndsAt'
   | 'bufferMinutes'

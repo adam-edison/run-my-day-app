@@ -40,6 +40,7 @@ export const advancingState = {
     { guard: 'isTaskStopped', target: 'stopped' },
     { guard: 'isRunOver', target: 'complete', actions: 'stopInnerRuns' },
     { guard: 'isPaused', target: 'paused' },
+    { guard: 'isStepIntoBuffer', target: 'held' },
     { target: 'running', actions: ['startStep', 'followInnerRuns'] },
   ],
 } as const;

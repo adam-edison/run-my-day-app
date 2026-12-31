@@ -1,6 +1,5 @@
-import { toNextStop } from '../block-run/block-room.helpers';
+import { isBlockEndFirst, toNextStop } from '../block-run/block-room.helpers';
 import { formatEstimate } from '../task/task-estimate.helpers';
-import type { NextBlock } from './run-block.domain';
 import type { RunStopNote, StoppableRun } from './run-stop-note.domain';
 import { toStepTimeLeft } from './run-time.helpers';
 
@@ -27,7 +26,9 @@ function toStopNote(
   needText: string,
   now: number
 ): RunStopNote {
-  if (blockEndsAt !== null && isEndFirst(blockEndsAt, bufferMinutes, nextBlock)) {
+  const nextBlockStartsAt = nextBlock?.startsAt ?? null;
+
+  if (blockEndsAt !== null && isBlockEndFirst({ blockEndsAt, bufferMinutes, nextBlockStartsAt })) {
     const bufferText = bufferMinutes === 0 ? '' : `with a buffer of ${bufferMinutes} min, `;
     return {
       blockName: name,
@@ -36,17 +37,12 @@ function toStopNote(
     };
   }
 
-  const startsAt = nextBlock?.startsAt ?? now;
+  const startsAt = nextBlockStartsAt ?? now;
   return {
     blockName: nextBlock?.name ?? name,
     stopText: `starts in ${toWaitText(startsAt - now)},`,
     needText,
   };
-}
-
-function isEndFirst(endsAt: number, bufferMinutes: number, nextBlock: NextBlock | null): boolean {
-  const lastStart = endsAt - bufferMinutes * MILLISECONDS_PER_MINUTE;
-  return nextBlock === null || lastStart <= nextBlock.startsAt;
 }
 
 function toWaitText(milliseconds: number): string {

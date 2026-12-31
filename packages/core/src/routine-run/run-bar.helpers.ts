@@ -8,6 +8,8 @@ import {
   toTimeLeftLabel,
 } from './run-time.helpers';
 
+export const NOT_STARTED = 'Not started';
+
 const MILLISECONDS_PER_SECOND = 1000;
 const FULL_PERCENT = 100;
 
@@ -25,8 +27,14 @@ export function toRunBarStep(state: RoutineRunState, now: number): RunBarStep {
   const { steps, currentIndex, phase } = state;
   const [awaited] = phase === 'waiting' ? toBackgroundSteps(state) : [];
 
+  const stepTitle = steps[currentIndex]?.stepTitle ?? '';
+
+  if (phase === 'held') {
+    const time = { text: NOT_STARTED, label: 'not started', fillPercent: FULL_PERCENT };
+    return { stepTitle, time };
+  }
+
   if (awaited === undefined) {
-    const stepTitle = steps[currentIndex]?.stepTitle ?? '';
     return { stepTitle, time: toRunBarTime(state, now) };
   }
 

@@ -57,8 +57,8 @@ export function toRunsLeftHere(listed: ListedRun[], { runs, elsewhere }: DeviceR
       run => run.runId === context.runId && isFurtherAlong(run, context)
     );
     const phase = toRunPhase(snapshot);
-    const isHeld = phase === 'paused' || phase === 'waiting';
-    return !isHeld || !isOutdated;
+    const isStandingStill = ['paused', 'waiting', 'held'].includes(phase);
+    return !isStandingStill || !isOutdated;
   });
 }
 

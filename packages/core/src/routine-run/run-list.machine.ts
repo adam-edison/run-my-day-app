@@ -145,6 +145,7 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
           stepRefused: { actions: 'forwardRefusal' },
           pageHidden: { actions: 'forwardToEveryRun' },
           retried: forwardedToShownRun,
+          stepStartConfirmed: forwardedToShownRun,
           doneConfirmed: forwardedToShownRun,
           stepSkipped: forwardedToShownRun,
           taskSkipped: forwardedToShownRun,

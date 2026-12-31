@@ -128,13 +128,13 @@ describe('a block while the app is closed', () => {
     day.close();
   });
 
-  it('gives "Stretch" the 9 minutes that it had left when the app closed', async () => {
+  it('gives "Stretch" its whole 10 minutes when it waited while the app was closed', async () => {
     const tasks = [toTask('Shower', 300), toTask('Stretch', 600)];
     const routine = toRoutine('Morning routine', tasks);
     const day = new CalendarDay({
       tasks,
       routines: [routine],
-      blocks: [toTestBlock('Morning', { entries: toEntries([routine]) })],
+      blocks: [toTestBlock('Morning', { bufferMinutes: 5, entries: toEntries([routine]) })],
       calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '07:14'])]),
     });
     await day.openAt('07:00');
@@ -145,9 +145,9 @@ describe('a block while the app is closed', () => {
 
     await day.changeEvents([toTimedEvent('event', 'Morning', ['07:00', '08:00'])]);
 
-    expect(beforeClose).toBe('Morning: Stretch, running');
+    expect(beforeClose).toBe('Morning: Stretch, held');
     expect(day.now).toBe('Morning: Stretch, running');
-    expect(day.state.currentEndsAt - Date.now()).toBe(540_000);
+    expect(day.state.currentEndsAt - Date.now()).toBe(600_000);
     day.close();
   });
 });

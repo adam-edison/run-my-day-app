@@ -96,9 +96,9 @@ Example: The calendar with the "Morning" and "Workout" events is a blocks calend
 
 ### Buffer
 
-A block's buffer is the minutes at the end of the block that you want to keep free. The overbooked check leaves them out. It is 0 until you set it.
+A block's buffer is the minutes at the end of the block that you want to keep free. A step that would run into them does not start by itself. It is 0 until you set it.
 
-Example: The Morning block runs 07:00-07:30 with a 5-minute buffer, so the block has room for 25 minutes of steps.
+Example: The Morning block runs 07:00-07:30 with a 5-minute buffer, so a 10-minute step does not start by itself at 07:17.
 
 ### By completion date
 
@@ -324,9 +324,9 @@ Example: The Errands view has a 10-minute limit. After steps of 4 and 3 minutes,
 
 ### Look-ahead
 
-The look-ahead checks whether the current step's time left fits before the next known stop. When it does not fit, the run screen says so in a line above the countdown.
+The look-ahead checks whether the current step's time left fits before the next known stop. When it does not fit, the run screen says so in a line above the countdown. A step that would run into the buffer waits for you.
 
-Example: Morning ends at 07:30 with a 5-minute buffer, so at 07:17 the 10-minute step "Stretch" starts with that line.
+Example: Morning ends at 07:30 without a buffer, so at 07:17 the 15-minute step "Stretch" starts with that line.
 
 ### Loop
 

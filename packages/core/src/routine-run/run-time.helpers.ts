@@ -27,10 +27,12 @@ export function toSecondsNeeded({
 }
 
 export function toStepTimeLeft(
-  state: Pick<RoutineRunState, 'currentCountsFrom' | 'currentEndsAt' | 'pausedAt'>,
+  state: Pick<RoutineRunState, 'phase' | 'currentCountsFrom' | 'currentEndsAt' | 'pausedAt'>,
   now: number
 ): number {
-  return state.currentEndsAt - (state.pausedAt ?? Math.max(now, state.currentCountsFrom));
+  const { phase, currentCountsFrom, currentEndsAt, pausedAt } = state;
+  const playedUntil = phase === 'held' ? currentCountsFrom : Math.max(now, currentCountsFrom);
+  return currentEndsAt - (pausedAt ?? playedUntil);
 }
 
 export function toRealSeconds(elapsedMilliseconds: number): number {
