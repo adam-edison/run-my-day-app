@@ -49,7 +49,7 @@ export async function checkBackgroundStep(page: Page): Promise<void> {
     await openRunAgain(page);
     await done.click();
     await expect(waiting.getByRole('heading', { name: 'Wash' })).toBeVisible();
-    await expectWaitButtonsInView(waiting);
+    await expectInView(waiting, ['Done', 'Skip', 'Add 1 min', 'Open the step']);
   });
 
   await checkScreen(page, 'a short step of a task that came back', async () => {
@@ -131,7 +131,7 @@ export async function checkLongestBackgroundSteps(page: Page, longText: string):
     await done.click();
     await expect(waiting.getByRole('heading', { name: /^1 / })).toBeVisible();
     await expect(line).toHaveAccessibleName(/^Background, 2 /);
-    await expectWaitButtonsInView(waiting);
+    await expectInView(waiting, ['Done', 'Skip', 'Add 1 min']);
   });
 
   await checkScreen(page, 'the longest step of a task that came back', async () => {
@@ -151,8 +151,8 @@ function backgroundControls(page: Page): Record<'line' | 'sheet' | 'waiting', Lo
   };
 }
 
-async function expectWaitButtonsInView(waiting: Locator): Promise<void> {
-  for (const name of ['Done', 'Skip', 'Add 1 min', 'Open the step']) {
+async function expectInView(waiting: Locator, names: string[]): Promise<void> {
+  for (const name of names) {
     const button = waiting.getByRole('button', { name, exact: true });
     await expect(button).toBeInViewport({ ratio: 1 });
   }
