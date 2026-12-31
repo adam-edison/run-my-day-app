@@ -131,3 +131,7 @@ export interface RunLogApiInterface {
   recordRunStart(record: LoggedRunStart): Promise<void>;
   recordRunEnd(record: LoggedRunEnd): Promise<void>;
 }
+
+export interface PlacedStep extends Pick<StepRunRecord, 'stepId'> {
+  place: Pick<StepRunRecord['place'], 'loopNumber'> & { groups: { roundNumber: number }[] };
+}

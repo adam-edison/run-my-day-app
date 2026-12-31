@@ -1,13 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { toRoutineRunState, toRunEnding } from '../../src/routine-run/routine-run';
 import {
+  endByHand,
   openRunAt,
   playUntil,
   readBackground,
   readCurrent,
+  startByHand,
   startRoutine,
   toLaundry,
   toStepTask,
+  toWashingTask,
 } from '../_fixtures/routine-run/background-run';
 
 beforeEach(() => {
@@ -129,6 +133,22 @@ describe('a task in the background after a stop', () => {
       { stepId: laundry.steps[1]?.id, outcome: 'done', realSeconds: 2700 },
       { stepId: laundry.steps[2]?.id, outcome: 'interrupted', realSeconds: 120 },
     ]);
+    actor.stop();
+  });
+
+  it('ends Laundry as still open when you skipped Wash after you stopped it', async () => {
+    const laundry = toWashingTask();
+    const { actor } = await openRunAt('09:00', { Housework: [laundry] });
+    await startByHand(actor, { type: 'task', id: laundry.id });
+    await playUntil('09:10');
+    actor.send({ type: 'stopConfirmed' });
+    endByHand(actor, 'backgroundSkipped');
+    await playUntil('09:16');
+
+    const state = toRoutineRunState(actor.getSnapshot());
+
+    expect(readCurrent(actor)).toBe('Laundry: nothing, complete');
+    expect(toRunEnding(state)).toBe('ended');
     actor.stop();
   });
 });

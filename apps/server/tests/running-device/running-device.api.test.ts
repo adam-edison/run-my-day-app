@@ -34,6 +34,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [laundry],
       background: [],
+      earlyStepEnds: [],
       eventMemory,
     };
     const phone = {
@@ -42,6 +43,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [stretch],
       background: [],
+      earlyStepEnds: [],
       eventMemory,
     };
 
@@ -66,6 +68,7 @@ describe('running device API', () => {
       savedAt: at0905,
       runs: [stretch],
       background: [],
+      earlyStepEnds: [],
       eventMemory,
     };
 
@@ -93,6 +96,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [],
       background: [],
+      earlyStepEnds: [],
       eventMemory,
     };
     const phone = {
@@ -101,6 +105,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [stretch],
       background: [],
+      earlyStepEnds: [],
       eventMemory,
     };
 
@@ -153,6 +158,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [],
       background: [],
+      earlyStepEnds: [],
       eventMemory,
     };
     const phone = {
@@ -161,6 +167,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [stamps],
       background: [],
+      earlyStepEnds: [],
       eventMemory,
     };
 
@@ -195,6 +202,7 @@ describe('running device API', () => {
       savedAt: at0900,
       runs: [],
       background: [],
+      earlyStepEnds: [],
       eventMemory,
     });
 

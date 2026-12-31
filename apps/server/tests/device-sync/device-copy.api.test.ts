@@ -41,6 +41,7 @@ describe('the copy of a user’s data for a device', () => {
       savedAt: Date.parse('2026-12-16T07:00:30.000Z'),
       runs: [],
       background: [],
+      earlyStepEnds: [],
       eventMemory,
     };
     await client.post('/rpc/runningDevice/save').send({ json: phoneRuns });

@@ -1,6 +1,6 @@
 import type { RoutineRunApis, RoutineRunClock } from './routine-run.domain';
 import { emptyRunList } from './run-list.domain';
-import { changedBackground, placedTasks } from './run-list-background-setup.helpers';
+import { changedBackground, endedByHand, placedTasks } from './run-list-background-setup.helpers';
 import {
   createBlockListSetup,
   endedBlocks,
@@ -129,6 +129,9 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
             actions: ['endBackgroundSteps', ...changedBackground, ...placedTasks],
           },
           backgroundExtended: { actions: ['extendBackgroundTask', ...changedBackground] },
+          backgroundDone: endedByHand,
+          backgroundSkipped: endedByHand,
+          backgroundTaskSkipped: endedByHand,
           'xstate.snapshot.*': [
             {
               guard: 'isFromStartingRun',

@@ -67,6 +67,7 @@ describe('the running device on SQLite', () => {
       savedAt: takenAt,
       runs: [run],
       background: [],
+      earlyStepEnds: [],
       eventMemory,
     };
 
@@ -93,6 +94,7 @@ describe('the running device on SQLite', () => {
       savedAt: takenAt,
       runs: [],
       background: [wash],
+      earlyStepEnds: [],
       eventMemory,
     };
 
@@ -136,6 +138,7 @@ describe('the running device on SQLite', () => {
       deviceId: laptopId,
       takenAt,
       savedAt: takenAt,
+      earlyStepEnds: [],
       ...noRuns,
     });
 
@@ -192,5 +195,23 @@ describe('the running device on SQLite', () => {
     expect(runs).toEqual([longRun]);
     expect(Math.max(...reads)).toBeGreaterThan(50_000);
     expect(Math.max(...reads)).toBeLessThan(500_000);
+  });
+
+  it('does not take Wash back from the server after you ended it early', async () => {
+    const { runs, outbox, runStore } = await openDeviceRun();
+    const startedAt = Date.parse('2026-12-17T07:58:00.000Z');
+    const wash = { ...toBackgroundTask('laundry', 'Wash'), startedAt };
+    await runs.saveBackgroundTasks([wash]);
+    const saved = runStore.readRunningDevice();
+    await runs.saveBackgroundTasks([]);
+    const sent = runStore.readRunningDevice();
+    acceptWaitingEntries(outbox);
+
+    runStore.followServer({ ...saved, savedAt: sent.savedAt });
+
+    expect(sent.earlyStepEnds).toEqual([
+      { taskKey: 'laundry', stepIndex: 0, endsAt: Date.parse('2026-12-17T08:03:00.000Z') },
+    ]);
+    expect((await runs.readRuns()).background).toEqual([]);
   });
 });

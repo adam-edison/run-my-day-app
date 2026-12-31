@@ -5,7 +5,13 @@ import {
   getWaitingSheet,
   openWashRun,
 } from '../../_fixtures/routine-run/background-run';
-import { openTimedRun, passSeconds, toRunTask } from '../../_fixtures/routine-run/timed-run';
+import {
+  getCurrentStep,
+  getTimeLeft,
+  openTimedRun,
+  passSeconds,
+  toRunTask,
+} from '../../_fixtures/routine-run/timed-run';
 import { toRoutine } from '../../_fixtures/routine/routine-editor';
 
 beforeEach(() => {
@@ -28,6 +34,32 @@ describe('the Waiting sheet', () => {
     expect(getWaitingSheet().getByText('7 min left')).toBeOnTheScreen();
   });
 
+  it('closes when you mark its only step done, and plays Load dryer after Vacuum', async () => {
+    const user = userEvent.setup();
+    await openWashRun(100);
+    await user.press(getBackgroundLine());
+
+    await user.press(getWaitingSheet().getByRole('button', { name: 'Mark Wash done' }));
+
+    expect(screen.queryByLabelText('Waiting')).not.toBeOnTheScreen();
+    expect(getCurrentStep().getByRole('heading', { name: 'Vacuum' })).toBeOnTheScreen();
+    expect(getTimeLeft()).toHaveTextContent('1:40');
+    await passSeconds(100);
+    expect(getCurrentStep().getByRole('heading', { name: 'Load dryer' })).toBeOnTheScreen();
+  });
+
+  it('closes when you skip its only step, and plays Load dryer after Vacuum', async () => {
+    const user = userEvent.setup();
+    await openWashRun(100);
+    await user.press(getBackgroundLine());
+
+    await user.press(getWaitingSheet().getByRole('button', { name: 'Skip Wash' }));
+
+    expect(screen.queryByLabelText('Waiting')).not.toBeOnTheScreen();
+    await passSeconds(100);
+    expect(getCurrentStep().getByRole('heading', { name: 'Load dryer' })).toBeOnTheScreen();
+  });
+
   it('closes when the time of its only step runs out', async () => {
     const user = userEvent.setup();
     await openWashRun(150);
@@ -38,7 +70,7 @@ describe('the Waiting sheet', () => {
     expect(screen.queryByLabelText('Waiting')).not.toBeOnTheScreen();
   });
 
-  it('lists two steps with the same name in the order in which they end, and adds time to one', async () => {
+  it('lists two steps with the same name in the order in which they end, and adds time to one and ends it', async () => {
     const user = userEvent.setup();
     const towels = toRunTask('Towels', [
       { title: 'Wash', estimateSeconds: 600, runsInBackground: true },
@@ -59,5 +91,32 @@ describe('the Waiting sheet', () => {
 
     const times = getWaitingSheet().getAllByText(/ left$/);
     expect(times.map(text => text.props.children)).toEqual(['6 min left', '10 min left']);
+
+    const [firstDone] = getWaitingSheet().getAllByRole('button', { name: 'Mark Wash done' });
+    await user.press(firstDone!);
+
+    const left = getWaitingSheet().getAllByText(/ left$/);
+    expect(left.map(text => text.props.children)).toEqual(['10 min left']);
+  });
+
+  it('stays open while one step is left, also when the run waits for that step', async () => {
+    const user = userEvent.setup();
+    const laundry = toRunTask('Laundry', [
+      { title: 'Wash', estimateSeconds: 300, runsInBackground: true },
+    ]);
+    const dishes = toRunTask('Dishes', [
+      { title: 'Rinse', estimateSeconds: 600, runsInBackground: true },
+    ]);
+    const vacuum = toRunTask('Vacuum', [{ title: 'Vacuum', estimateSeconds: 10 }]);
+    const housework = toRoutine('housework', 'Housework', [laundry, dishes, vacuum]);
+    await openTimedRun([housework], [laundry, dishes, vacuum]);
+    await passSeconds(11);
+    await user.press(getBackgroundLine());
+
+    await user.press(screen.getByRole('button', { name: 'Mark Rinse done' }));
+
+    expect(screen.getByRole('button', { name: 'Mark Wash done' })).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Mark Wash done' }));
+    expect(screen.queryByLabelText('Waiting')).not.toBeOnTheScreen();
   });
 });

@@ -12,7 +12,7 @@ export function AlsoToday() {
   return background.steps.length === 0 ? null : <AlsoTodaySteps {...background} />;
 }
 
-function AlsoTodaySteps({ steps, now, onExtend }: AlsoTodayStepsProps) {
+function AlsoTodaySteps({ steps, now, send }: AlsoTodayStepsProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -33,7 +33,7 @@ function AlsoTodaySteps({ steps, now, onExtend }: AlsoTodayStepsProps) {
         steps={steps}
         now={now}
         isOpen={isOpen}
-        onExtend={onExtend}
+        send={send}
         onClose={() => setIsOpen(false)}
       />
     </>
