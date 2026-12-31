@@ -460,7 +460,7 @@ const tracks = [
 const ran = (n, s, more = {}) => ({ n, s, ...more }), partOf = (n, c, more = {}) => ({ n, c, ...more });
 const roundOfTabata = (n, rest = {}) => partOf(`Round ${n} of 2`, [ran('Work', 5), ran('Rest', 5, rest)]);
 const tabataRun = [
-  partOf('Set 1 of 3', [roundOfTabata(1, { paused: '8:45, for 20 s' }), roundOfTabata(2), ran('Set break', 1)]),
+  partOf('Set 1 of 3', [roundOfTabata(1, { paused: '20 s' }), roundOfTabata(2), ran('Set break', 1)]),
   partOf('Set 2 of 3', [roundOfTabata(1), partOf('Round 2 of 2', [ran('Work', 2, { how: 'Stopped' })])]),
 ];
 const morningRun = [
@@ -1946,11 +1946,11 @@ PAGES.History = () => {
   const partsOf = (nodes, key, depth) => nodes.map((node, index) => {
     if (holdsFound(nodes) && !isFound(node)) return '';
     const own = `${key}-${index}`, isOpen = node.c && isPartOpen(own, holdsFound(node.c) || !node.isClosed), length = lengthOf(secondsOf(node)), words = node.how === 'Stopped' ? `Stopped at ${length}` : node.how ?? length;
-    return `<div class="r row plain" style="padding-left:${61 + depth * 15}px;min-height:42px" ${node.c ? `aria-expanded="${isOpen}" ${act('historyFold', own)}` : act('historyStep', own)}><span class="g r" style="min-width:0"><span class="e" style="font-weight:${node.c ? 600 : 400}">${esc(node.n)}</span>${node.c ? arrow(isOpen) : ''}</span><span class="m side">${words}</span></div>${isOpen ? partsOf(node.c, own, depth + 1) : ''}`;
+    return `<div class="r row plain" style="gap:3px;padding:0 15px 0 57px;min-height:42px" ${node.c ? `aria-expanded="${isOpen}" ${act('historyFold', own)}` : act('historyStep', own)}>${guides(depth + 1)}<span class="g r" style="min-width:0;padding-left:4px"><span class="e" style="font-weight:${node.c ? 600 : 400}">${esc(node.n)}</span>${node.c ? arrow(isOpen) : ''}</span><span class="m side">${words}</span></div>${isOpen ? partsOf(node.c, own, depth + 1) : ''}`;
   }).join('');
   const rowOf = ([row, index], name) => {
     const key = `${name}|${index}`, run = row[7], isOpen = run && isPartOpen(key, holdsFound(run));
-    return `<div class="r row plain" ${run ? `aria-expanded="${isOpen}" ${act('historyFold', key)}` : act('entry', key)}><span class="num m" style="width:36px">${row[0]}</span><span class="g r" style="min-width:0"><span class="t e">${esc(row[2])}</span>${run ? arrow(isOpen) : ''}</span><span class="m side">${run ? `${row[3]}, ${lengthOf(secondsOf({ c: run }))}` : row[3].split(',')[0]}</span></div>${isOpen ? partsOf(run, key, 0) : ''}`;
+    return `<div class="r row plain" ${run ? `aria-expanded="${isOpen}" ${act('historyFold', key)}` : act('entry', key)}><span class="num m" style="width:36px">${row[0]}</span><span class="g r" style="min-width:0"><span class="t e">${esc(row[2])}</span>${run ? arrow(isOpen) : ''}</span><span class="m side">${run ? row[3] === 'In progress' ? row[3] : `${row[3]}, ${lengthOf(secondsOf({ c: run }))}` : row[3].split(',')[0]}</span></div>${isOpen ? partsOf(run, key, 0) : ''}`;
   };
   const top3 = state.query === null ? `<div class="r view"><button class="r g vname" aria-label="Date range, ${state.range}" ${act('pickRange')}><b>${state.range}</b>${icon('down', 16)}</button>${button('search', 'Search history', 'search')}</div>` : viewLine('', '', null, '');
   return tabBar() + top3 + list(shown.map(([name, rows]) => `<h3>${name}</h3>${rows.map((one) => rowOf(one, name)).join('')}`).join('') || empty('Nothing matches the search and filters.'));
