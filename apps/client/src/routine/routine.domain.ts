@@ -1,6 +1,7 @@
 import type { Routine } from '@run-my-day/core/routine';
 import type { EntryContent, EntryDraft, EntryMode } from '@run-my-day/core/routine-editor';
 import type { SaveStatus } from '@run-my-day/core/task-editor';
+import type { PropsWithChildren } from 'react';
 import type { TextInputKeyPressEvent } from 'react-native';
 
 import type { UndoControls } from '../form/editor.domain';
@@ -35,9 +36,19 @@ export interface RoutineListRowProps {
   onOpenRun: (id: string) => void;
 }
 
+export interface RoutineEditorProviderProps extends PropsWithChildren {
+  id: string;
+  onDone: () => void;
+}
+
 export interface RoutineEditorScreenProps {
   id: string;
   onDone: () => void;
+  onOpenSettings: () => void;
+}
+
+export interface RoutineSettingsScreenProps {
+  onBack: () => void;
 }
 
 export interface RoutineTitleActionProps {

@@ -4,13 +4,14 @@ import type {
   EditorPhase,
   EntryListEvent,
 } from '../editor/editor.domain';
-import type { ListDraft } from '../editor/list-draft.domain';
+import type { ListDraft, ListDraftChange } from '../editor/list-draft.domain';
 import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
 } from '../day-and-time/day-and-time.domain';
 import type {
   Routine,
+  RoutineAnnouncements,
   RoutineIdRequest,
   RoutineRejection,
   UpdateRoutineRequest,
@@ -28,7 +29,9 @@ export type EntryContent = { task: Task } | { routine: Routine };
 
 export type EntryDraft = EntryContent & { key: string };
 
-export type RoutineDraft = ListDraft<EntryDraft>;
+export interface RoutineDraft extends ListDraft<EntryDraft>, RoutineAnnouncements {}
+
+export interface RoutineDraftChange extends ListDraftChange<EntryDraft>, RoutineAnnouncements {}
 
 export type RoutineEditorRejection =
   | RoutineRejection
@@ -136,6 +139,7 @@ export type RoutineEditorEvent =
     }
   | { type: 'refreshFailed' }
   | { type: 'nameChanged'; name: string }
+  | { type: 'announcementsChanged'; announcements: RoutineAnnouncements }
   | ({ type: 'draftRestored' } & KeptRoutineDraft)
   | { type: 'itemRefreshed'; routine: Routine }
   | {

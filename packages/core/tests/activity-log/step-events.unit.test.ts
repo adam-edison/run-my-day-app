@@ -15,6 +15,7 @@ describe('step events in one editing session', () => {
         estimateSeconds: { old: null, new: 300 },
         loopCount: { old: null, new: 1 },
         waitForDone: { old: null, new: false },
+        announcesStart: { old: null, new: true },
       },
     };
     const rename = {
@@ -25,6 +26,7 @@ describe('step events in one editing session', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        announcesStart: true,
       },
       after: {
         type: 'present' as const,
@@ -32,6 +34,7 @@ describe('step events in one editing session', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        announcesStart: true,
       },
     };
 
@@ -45,6 +48,7 @@ describe('step events in one editing session', () => {
           estimateSeconds: { old: null, new: 300 },
           loopCount: { old: null, new: 1 },
           waitForDone: { old: null, new: false },
+          announcesStart: { old: null, new: true },
         },
       },
     });
@@ -62,6 +66,7 @@ describe('step events in one editing session', () => {
         estimateSeconds: { old: null, new: 300 },
         loopCount: { old: null, new: 1 },
         waitForDone: { old: null, new: false },
+        announcesStart: { old: null, new: true },
       },
     };
     const deletion = {
@@ -72,6 +77,7 @@ describe('step events in one editing session', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        announcesStart: true,
       },
       after: { type: 'missing' as const },
     };
@@ -99,6 +105,7 @@ describe('step events in one editing session', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        announcesStart: true,
       },
       after: {
         type: 'present' as const,
@@ -106,6 +113,7 @@ describe('step events in one editing session', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        announcesStart: true,
       },
     };
 
@@ -132,6 +140,7 @@ describe('step events in one editing session', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        announcesStart: true,
       },
       after: { type: 'missing' as const },
     };
@@ -147,6 +156,7 @@ describe('step events in one editing session', () => {
           estimateSeconds: { old: 600, new: null },
           loopCount: { old: 1, new: null },
           waitForDone: { old: false, new: null },
+          announcesStart: { old: true, new: null },
         },
       },
     });

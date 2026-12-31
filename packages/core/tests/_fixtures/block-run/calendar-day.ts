@@ -15,6 +15,7 @@ import {
 import { applyStepDone, applyStepInterruption, applyStepReady } from '../../../src/sync/sync';
 import type { Task } from '../../../src/task/task';
 import type { TaskView } from '../../../src/task-view/task-view.domain';
+import { BackgroundListener } from '../announcement/background-listener';
 import { openRunActor, toRunStore } from '../routine-run/routine-run';
 import { toTestView } from '../task-view/test-view';
 import { emptyLists, toBlockApis } from './block-apis';
@@ -76,6 +77,10 @@ export class CalendarDay {
 
   async changeEvents(events: CalendarEvent[]): Promise<void> {
     await this.change({ calendarRead: { ...this.lists.calendarRead, events } });
+  }
+
+  listen(): BackgroundListener {
+    return new BackgroundListener(this.requireActor());
   }
 
   get now(): string {

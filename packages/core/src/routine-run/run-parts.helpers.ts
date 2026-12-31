@@ -1,18 +1,13 @@
 import type { BackgroundTask } from './background-task.domain';
 import { toBackgroundEndsAt } from './background-step.helpers';
-import { listFirstBackgroundSteps } from './background-task.helpers';
+import { listFirstBackgroundSteps, toSentPlace } from './background-task.helpers';
 import type { RoutineRunState } from './routine-run.domain';
 import type { RunStep } from './run-step.domain';
 import type { RunOutlineNode, RunPart, RunProgress } from './run-outline.domain';
 
 export function toRunParts(progress: RunProgress): RunPart[] {
-  const { steps, currentIndex, skippedIndexes } = progress;
-  const playedKeys = steps.slice(0, currentIndex).map(step => step.entryKey);
-  const sent = listSentTasks(progress).map(task => {
-    const lastIndex = playedKeys.lastIndexOf(task.steps[0]?.entryKey ?? '');
-    const stepCount = listFirstBackgroundSteps(task.steps).length;
-    return { task, firstIndex: lastIndex - stepCount + 1, lastIndex };
-  });
+  const { steps, skippedIndexes } = progress;
+  const sent = listSentTasks(progress).map(task => ({ task, ...toSentPlace(task, progress) }));
   return steps.flatMap((step, index) => {
     const own = sent.find(({ firstIndex, lastIndex }) => index >= firstIndex && index <= lastIndex);
 

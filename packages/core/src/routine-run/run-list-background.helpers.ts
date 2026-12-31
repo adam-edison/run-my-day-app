@@ -130,6 +130,8 @@ export function toReturnedRuns(
     pausedMilliseconds: 0,
     runStartedAt: new Date(startedAt).toISOString(),
     ...toEndContents(ends),
+    announcesStart: false,
+    announcesEnd: false,
     savedAt: now,
   };
   const others = adopted.filter(({ id }) => id !== first.id);

@@ -6,6 +6,8 @@ import { DeviceLoaderClient } from '../../../src/device-data/api/device-loader.c
 import { DevicePlaylistClient } from '../../../src/device-data/api/device-playlist.client';
 import { DeviceRoutineClient } from '../../../src/device-data/api/device-routine.client';
 import { DeviceRunClient } from '../../../src/device-data/api/device-run.client';
+import { ScreenPaintClient } from '../../../src/device-data/api/screen-paint.client';
+import { DeviceSpeechTextClient } from '../../../src/device-data/api/device-speech-text.client';
 import { DeviceTaskClient } from '../../../src/device-data/api/device-task.client';
 import { DeviceTaskListClient } from '../../../src/device-data/api/device-task-list.client';
 import { DeviceTaskViewClient } from '../../../src/device-data/api/device-task-view.client';
@@ -27,7 +29,7 @@ export function createDeviceAppClients(
   const { clock, deviceTimeZone } = clients;
   const deviceData = createOpenDeviceData(database, { clock, deviceTimeZone });
   const syncServer = new SyncServerClient({ deviceData, serverApis: apis, clock });
-  const deviceLoader = new DeviceLoaderClient(deviceData, syncServer);
+  const deviceLoader = new DeviceLoaderClient(deviceData, syncServer, new ScreenPaintClient());
   const changeInput = { deviceLoader, ids, clock };
   const deviceRun = new DeviceRunClient(changeInput);
   return {
@@ -37,6 +39,7 @@ export function createDeviceAppClients(
     syncApis: { outbox: new SyncOutboxClient(deviceData), syncServer },
     taskApi: new DeviceTaskClient(changeInput),
     taskListApi: new DeviceTaskListClient({ deviceLoader, clock, deviceTimeZone }),
+    speechTextApi: new DeviceSpeechTextClient({ deviceLoader, clock, deviceTimeZone }),
     taskViewApi: new DeviceTaskViewClient(changeInput),
     routineApi: new DeviceRoutineClient(changeInput),
     labelApi: new DeviceLabelClient(changeInput),

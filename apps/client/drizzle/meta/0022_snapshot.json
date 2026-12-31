@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "94b59d7b-3eee-4fde-a671-7e1f2faebe97",
+  "id": "578ec0c4-e77a-4819-aa5c-a07ae06cf5f6",
   "prevId": "0a4e374c-63cd-4e95-87ee-2455ac1c6035",
   "tables": {
     "app_version": {
@@ -52,37 +52,6 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "block": {
-      "name": "block",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "position": {
-          "name": "position",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "block": {
-          "name": "block",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
     "calendar_read": {
       "name": "calendar_read",
       "columns": {
@@ -119,30 +88,6 @@
         },
         "version": {
           "name": "version",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "event_memory": {
-      "name": "event_memory",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "memory": {
-          "name": "memory",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -213,14 +158,6 @@
         },
         "has_playlists": {
           "name": "has_playlists",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        },
-        "has_blocks": {
-          "name": "has_blocks",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -436,7 +373,15 @@
           "autoincrement": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "task_position": {
+          "name": "task_position",
+          "columns": [
+            "position"
+          ],
+          "isUnique": false
+        }
+      },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
@@ -591,6 +536,14 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "speech_texts": {
+          "name": "speech_texts",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
         }
       },
       "indexes": {

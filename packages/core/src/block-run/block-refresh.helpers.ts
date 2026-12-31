@@ -1,4 +1,5 @@
-import { isTaskPlaying, toCompletedTask, toOpenRunSteps } from '../routine-run/run-task.helpers';
+import { toTaskRunSteps } from '../routine-run/run-plan-steps.helpers';
+import { isTaskPlaying, toCompletedTask } from '../routine-run/run-task.helpers';
 import type { RunStep } from '../routine-run/run-step.domain';
 import type { Task } from '../task/task.domain';
 import type { BlockLists, BlockPlay, PlannedEntry } from './block-plan.domain';
@@ -31,7 +32,7 @@ function toCurrentSteps(entry: PlannedEntry, steps: RunStep[], lists: BlockLists
 
     const completed = toCompletedTask(task, history, now);
     tasksById.set(taskId, completed);
-    const openSteps = toOpenRunSteps({ task, entryKey, routines });
+    const openSteps = toTaskRunSteps({ task, entryKey, routines });
     return openSteps.map(step => ({ ...step, viewName }));
   });
 }

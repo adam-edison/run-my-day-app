@@ -1,6 +1,7 @@
 import type { SnapshotFrom } from 'xstate';
 
 import type { DayAndTimeHistoryApiInterface } from '../day-and-time/day-and-time.domain';
+import type { RoutineAnnouncements } from '../routine/routine.domain';
 import type { RoutineEditorApiInterface } from '../routine-editor/routine-editor.domain';
 import type {
   RunStepApiInterface,
@@ -10,7 +11,7 @@ import type { BlockScreenApis } from '../block-screen/block-screen.domain';
 import type { DeviceRuns } from '../running-device/running-device.domain';
 import type { BackgroundTask } from './background-task.domain';
 import type { EventMemory } from './event-memory.domain';
-import type { InnerRun, RunIdsInterface } from './inner-run.domain';
+import type { CompletedInnerRun, InnerRun, RunIdsInterface } from './inner-run.domain';
 import type { BlockContents, NextBlock } from './run-block.domain';
 import type { RoutineRunEvent } from './routine-run-event.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
@@ -84,22 +85,12 @@ export interface RoutineRunContext
   busyTaskIds: string[];
   innerRuns: InnerRun[];
   innerRunRecords: InnerRunRecord[];
+  completedInnerRuns: CompletedInnerRun[];
   isRestored: boolean;
+  isContinued: boolean;
   isStartRecorded: boolean;
   notes: SaveNote[];
 }
-
-export type PausedStep = Pick<
-  RoutineRunContext,
-  | 'steps'
-  | 'currentIndex'
-  | 'currentStartedAt'
-  | 'isStepStarted'
-  | 'pausedAt'
-  | 'pauseSeconds'
-  | 'pausedMilliseconds'
-  | 'pauseChanges'
->;
 
 export interface RoutineRunMachineTypes {
   context: RoutineRunContext;
@@ -123,7 +114,7 @@ export type RoutineRunPhase =
   | 'stopped'
   | 'complete';
 
-export interface RoutineRunState {
+export interface RoutineRunState extends RoutineAnnouncements {
   phase: RoutineRunPhase;
   runId: string;
   source: RunSource;
@@ -131,6 +122,7 @@ export interface RoutineRunState {
   steps: RunStep[];
   currentIndex: number;
   skippedIndexes: number[];
+  currentStartedAt: number;
   currentCountsFrom: number;
   currentEndsAt: number;
   pausedAt: number | null;
@@ -138,6 +130,8 @@ export interface RoutineRunState {
   isOvertime: boolean;
   timeZone: string;
   notes: SaveNote[];
+  openTaskIds: string[];
+  completedInnerRuns: CompletedInnerRun[];
   background: BackgroundTask[];
   blockEndsAt: number | null;
   bufferMinutes: number;

@@ -84,6 +84,7 @@ export interface TaskUpdate extends TaskIdRequest {
   categoryId?: string | null | undefined;
   tagIds?: string[] | undefined;
   notes: string;
+  announcesResuming?: boolean | undefined;
   groups: StepGroup[];
   steps: StepUpdate[];
   due: Due | null;

@@ -17,11 +17,15 @@ const comparedValue = customType<{ data: ListSingleValue; driverData: string | n
   toDriver: value => (typeof value === 'boolean' ? Number(value) : value),
 });
 
-export const deviceTask = sqliteTable('task', {
-  id: text('id').primaryKey(),
-  position: integer('position').notNull(),
-  task: text('task', { mode: 'json' }).$type<Task>().notNull(),
-});
+export const deviceTask = sqliteTable(
+  'task',
+  {
+    id: text('id').primaryKey(),
+    position: integer('position').notNull(),
+    task: text('task', { mode: 'json' }).$type<Task>().notNull(),
+  },
+  table => [index('task_position').on(table.position)]
+);
 
 export const deviceTaskValues = sqliteTable(
   'task_values',
@@ -29,6 +33,7 @@ export const deviceTaskValues = sqliteTable(
     id: text('id').primaryKey(),
     searchText: text('search_text').notNull(),
     staleAfter: text('stale_after'),
+    speechTexts: text('speech_texts', { mode: 'json' }).$type<string[]>().notNull().default([]),
     title: comparedValue('title'),
     titleOrder: comparedValue('title_order'),
     status: comparedValue('status'),

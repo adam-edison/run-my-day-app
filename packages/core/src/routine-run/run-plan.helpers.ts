@@ -1,14 +1,15 @@
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
-import type { Routine } from '../routine/routine.domain';
+import type { Routine, RoutineAnnouncements } from '../routine/routine.domain';
 import type { RoundCounts } from '../task/step-loops.domain';
 import { toLoopsLeft, toRoundCounts } from '../task/step-loops.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Step, Task } from '../task/task.domain';
+import { toOpenRunSteps, toTaskRunSteps } from './run-plan-steps.helpers';
 import type { PlayedTask, RunPlan } from './run-plan.domain';
 import type { DoneStepSave } from './run-save.domain';
 import type { RunContent } from './run-source.domain';
 import type { RunRoutine, RunStep } from './run-step.domain';
-import { isTaskPlaying, toCompletedTask, toOpenRunSteps } from './run-task.helpers';
+import { isTaskPlaying, toCompletedTask } from './run-task.helpers';
 
 export function toRunName(content: RunContent): string {
   if (content.type === 'routine') {
@@ -16,6 +17,15 @@ export function toRunName(content: RunContent): string {
   }
 
   return content.type === 'task' ? content.task.title : content.step.title;
+}
+
+export function toRunAnnouncements(content: RunContent): RoutineAnnouncements {
+  if (content.type !== 'routine') {
+    return { announcesStart: false, announcesEnd: false };
+  }
+
+  const { announcesStart, announcesEnd } = content.routine;
+  return { announcesStart, announcesEnd };
 }
 
 export function toRunPlan(content: RunContent, history: DayAndTimeHistory, now: string): RunPlan {
@@ -28,7 +38,7 @@ export function toRunPlan(content: RunContent, history: DayAndTimeHistory, now: 
       ? toPlayedTasks(content.routine, history, now)
       : toStartedTasks(content.task);
   return {
-    steps: playedTasks.flatMap(toOpenRunSteps),
+    steps: playedTasks.flatMap(toTaskRunSteps),
     saves: playedTasks.flatMap(toLooplessStepSaves),
   };
 }
@@ -122,8 +132,9 @@ function toEntryTasks(
       return [{ task: entry.task, routines }];
     }
 
-    const { id: routineId, name, isArchived } = entry.routine;
-    const inner = { key: `${index}:${routineId}`, name, routineId };
+    const { id: routineId, name, isArchived, announcesStart, announcesEnd } = entry.routine;
+    const key = `${index}:${routineId}`;
+    const inner = { key, name, routineId, announcesStart, announcesEnd };
     return isArchived ? [] : toEntryTasks(entry.routine, [...routines, inner]);
   });
 }

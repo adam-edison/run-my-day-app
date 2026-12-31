@@ -1,4 +1,4 @@
-import { toLastRunText } from '@run-my-day/core/routine';
+import { type RoutineAnnouncements, toLastRunText } from '@run-my-day/core/routine';
 import {
   createRoutineEditorMachine,
   type EntryContent,
@@ -93,6 +93,8 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     undoControls,
     retryLoad: () => send({ type: 'retried' }),
     changeName: (name: string) => send({ type: 'nameChanged', name }),
+    changeAnnouncements: (announcements: RoutineAnnouncements) =>
+      send({ type: 'announcementsChanged', announcements }),
     changeTaskTitle(title: string): void {
       titleField.setText(title);
       send({ type: 'taskTitleChanged' });

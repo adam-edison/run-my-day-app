@@ -111,6 +111,12 @@ test('nothing on the Routines and Blocks pages, in their editors, or around the 
   });
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
 
+  await checkScreen(page, 'the settings of a routine with a long name', async () => {
+    await chooseInEditorMenu(page, 'Routine settings');
+    await expect(page.getByRole('switch', { name: 'When it ends' })).toContainText(morning);
+  });
+  await page.getByRole('button', { name: 'Back to the routine' }).click();
+
   await checkScreen(page, 'the tools for selected tasks and routines', async () => {
     await chooseInEditorMenu(page, 'Select');
     await page.getByRole('checkbox', { name: `Select ${longTitle}` }).click();

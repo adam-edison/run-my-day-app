@@ -10,7 +10,7 @@ import {
 } from './run-record.domain';
 import { stepSaveSchema } from './run-save.domain';
 import { runSourceSchema } from './run-source.domain';
-import { runStepSchema } from './run-step.domain';
+import { announcementFields, runStepSchema } from './run-step.domain';
 
 const countSchema = z.int().nonnegative();
 
@@ -41,6 +41,7 @@ export const savedRunSchema = z.strictObject({
   runId: z.uuid(),
   source: runSourceSchema,
   name: z.string(),
+  ...announcementFields,
   timeZone: z.string(),
   steps: z.array(runStepSchema),
   currentIndex: countSchema,

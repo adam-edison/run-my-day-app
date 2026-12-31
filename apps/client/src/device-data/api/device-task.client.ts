@@ -106,9 +106,8 @@ export class DeviceTaskClient
       const change = { type: 'updateTask' as const, request: counted };
       return { change, result: applyTaskSave(before, counted, moment) };
     });
-    const editEventId = request.editEventId;
     return result.type === 'changed'
-      ? { type: 'saved', savedTask: { task: result.task, editEventId } }
+      ? { type: 'saved', savedTask: { task: result.task, editEventId: request.editEventId } }
       : result;
   }
 
@@ -201,6 +200,7 @@ export class DeviceTaskClient
     signal: AbortSignal,
     apply: (before: Task, moment: DeviceMoment) => AppliedTaskChange<Result>
   ): Promise<Result | DeviceTaskChange> {
+    await this.deviceLoader.whenPainted();
     const { store } = await this.deviceLoader.whenLoaded(signal);
     const before = store.readTask(id);
 

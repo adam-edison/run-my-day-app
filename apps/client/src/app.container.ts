@@ -1,6 +1,9 @@
 import { ServerConnectionClient } from './server-connection/api/server-connection.client';
 import { readServerOrigin } from './server-connection/server-origin.config';
 import type { AppClients } from './app.domain';
+import { AnnouncementPlayerClient } from './announcement/api/announcement-player.client';
+import { SpeechLibraryClient } from './announcement/api/speech-library.client';
+import { VoiceClient } from './announcement/api/voice.client';
 import { AppUpdateClient } from './app-update/api/app-update.client';
 import { ContractVersionCheckClient } from './app-update/api/contract-version-check.client';
 import { AuthenticationClient } from './authentication/api/authentication.client';
@@ -26,6 +29,7 @@ import { DevicePlaylistClient } from './device-data/api/device-playlist.client';
 import { DeviceRoutineClient } from './device-data/api/device-routine.client';
 import { DeviceRunClient } from './device-data/api/device-run.client';
 import { DeviceTaskClient } from './device-data/api/device-task.client';
+import { DeviceSpeechTextClient } from './device-data/api/device-speech-text.client';
 import { DeviceTaskListClient } from './device-data/api/device-task-list.client';
 import { DeviceTaskViewClient } from './device-data/api/device-task-view.client';
 import { DeviceTrackPlayClient } from './device-data/api/device-track-play.client';
@@ -33,6 +37,7 @@ import { DeviceUserClient } from './device-data/api/device-user.client';
 import { createDeviceServerApis } from './device-data/device-server-apis';
 import { readAppVersion } from './device-data/app-version.config';
 import { PageReturnClient } from './device-data/api/page-return.client';
+import { ScreenPaintClient } from './device-data/api/screen-paint.client';
 import { SyncOutboxClient } from './device-data/api/sync-outbox.client';
 import { ChangeStreamClient } from './device-data/api/change-stream.client';
 import { SyncServerClient } from './device-data/api/sync-server.client';
@@ -82,8 +87,9 @@ export function createAppClients(): AppClients {
   const momentSource = { clock, deviceTimeZone };
   const deviceData = new DeviceDataClient(new DeviceUserClient(), readAppVersion(), momentSource);
   const syncServer = new SyncServerClient({ deviceData, serverApis, clock });
-  const deviceLoader = new DeviceLoaderClient(deviceData, syncServer);
+  const deviceLoader = new DeviceLoaderClient(deviceData, syncServer, new ScreenPaintClient());
   const deviceRun = new DeviceRunClient({ deviceLoader, ids, clock });
+  const speechLibrary = new SpeechLibraryClient();
   const musicFolderAccess = new MusicFolderAccessClient();
   const musicStore = new MusicStoreClient({ deviceData });
   const authenticationEffects = new AuthenticationEffectsClient({
@@ -96,6 +102,7 @@ export function createAppClients(): AppClients {
   return {
     taskApi: new DeviceTaskClient({ deviceLoader, ids, clock }),
     taskListApi: new DeviceTaskListClient({ deviceLoader, clock, deviceTimeZone }),
+    speechTextApi: new DeviceSpeechTextClient({ deviceLoader, clock, deviceTimeZone }),
     copiedSteps: new CopiedStepsClient(),
     taskViewApi: new DeviceTaskViewClient({ deviceLoader, ids, clock }),
     routineApi: new DeviceRoutineClient({ deviceLoader, ids, clock }),
@@ -145,5 +152,8 @@ export function createAppClients(): AppClients {
     passwordStrength: new PasswordStrengthClient(),
     themeChoice: new ThemeChoiceClient(),
     tracksPerPage: new TracksPerPageClient(),
+    voice: new VoiceClient(),
+    speechLibrary,
+    announcementPlayer: new AnnouncementPlayerClient({ speechLibrary, clock }),
   };
 }

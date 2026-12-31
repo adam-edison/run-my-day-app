@@ -41,6 +41,8 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     runId: context.runId,
     source: context.source,
     name: context.name,
+    announcesStart: context.announcesStart,
+    announcesEnd: context.announcesEnd,
     timeZone: context.timeZone,
     steps: context.steps,
     currentIndex: context.currentIndex,
@@ -90,7 +92,7 @@ export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, openedAt:
   const pauseEndsAt = toPauseEndsAt(kept);
   const startedAt = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);
   const restored = run.isStepStarted ? withDowntime(run, { startedAt, endedAt: now }) : run;
-  return { ...restored, isRestored: true, notes: [] };
+  return { ...restored, isRestored: true, isContinued: kept.isStepStarted, notes: [] };
 }
 
 function withDowntime<

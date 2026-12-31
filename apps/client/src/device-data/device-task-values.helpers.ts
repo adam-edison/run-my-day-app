@@ -1,3 +1,4 @@
+import { toTaskTexts } from '@run-my-day/core/announcement';
 import {
   type DayAndTimeVersion,
   toDayAndTimeHistory,
@@ -17,6 +18,7 @@ import type {
 } from './device-data.domain';
 import { deviceTask, deviceTaskValues, deviceTaskValuesMoment } from './device-data.schema';
 import {
+  listChangedTasks,
   readTaskRows,
   readTasksById,
   toCurrentDeviceTask,
@@ -38,17 +40,15 @@ export function toTaskValuesMoment(
 
 export function replaceTaskValues(
   transaction: DeviceTransaction,
-  { before, after }: TaskReplacement,
+  replacement: TaskReplacement,
   moment: TaskValuesMoment
 ): void {
-  const textPairs = before.map(task => [task.id, JSON.stringify(task)] as const);
-  const textsBefore = new Map(textPairs);
-  const changed = after.filter(task => textsBefore.get(task.id) !== JSON.stringify(task));
+  const changed = listChangedTasks(replacement);
   const written = transaction.select().from(deviceTaskValuesMoment).get();
   const isSameMoment = written?.settings === moment.settings && written.today === moment.today;
 
   if (!isSameMoment || changed.length > WRITE_PAGE_SIZE) {
-    const tasks = after.map(toTaskFields);
+    const tasks = replacement.after.map(toTaskFields);
     writeAllTaskValues(transaction, tasks, moment);
     return;
   }
@@ -70,7 +70,7 @@ export function writeTaskValues(
   task: Task,
   moment: TaskValuesMoment
 ): void {
-  const titleOrder = toTitleOrder(transaction, task.title);
+  const titleOrder = toTitleOrder(transaction, task);
   const values = { ...toValuesRow(task, moment), titleOrder: titleOrder ?? 0 };
   const update = { set: values, target: deviceTaskValues.id };
   transaction.insert(deviceTaskValues).values(values).onConflictDoUpdate(update).run();
@@ -150,6 +150,7 @@ function toValuesRow(task: Task, moment: TaskValuesMoment) {
     id: task.id,
     searchText,
     staleAfter,
+    speechTexts: toTaskTexts(current),
     ...filterValues,
     statusOrder: sortValues.status,
     priorityOrder: sortValues.priority,

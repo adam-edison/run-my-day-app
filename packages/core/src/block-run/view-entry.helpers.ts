@@ -1,6 +1,7 @@
 import type { RunStep } from '../routine-run/run-step.domain';
 import { toSecondsNeeded } from '../routine-run/run-time.helpers';
-import { isTaskPlaying, isTaskRunnable, toOpenRunSteps } from '../routine-run/run-task.helpers';
+import { toTaskRunSteps } from '../routine-run/run-plan-steps.helpers';
+import { isTaskPlaying, isTaskRunnable } from '../routine-run/run-task.helpers';
 import { toTaskViewTasks } from '../task-view/task-view-tasks.helpers';
 import type { Task } from '../task/task.domain';
 import type {
@@ -97,6 +98,6 @@ function toTaskSteps(
 ): RunStep[] {
   const stopped = stoppedTasks.find(({ taskId }) => taskId === task.id);
   const entryKey = stopped?.entryKey ?? `${playCount}:${task.id}`;
-  const steps = toOpenRunSteps({ task, entryKey, routines: [] });
+  const steps = toTaskRunSteps({ task, entryKey, routines: [] });
   return withoutSkippedLoops(steps, skippedLoops);
 }

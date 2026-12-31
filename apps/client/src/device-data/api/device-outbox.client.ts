@@ -2,6 +2,7 @@ import {
   findAllRefusedEntryIds,
   findDroppedUndoIds,
   findItemRefusals,
+  findRefusedEntryIds,
   findUndoneRefusalIds,
   type OutboxEntry,
   type StoredOutboxEntry,
@@ -11,6 +12,7 @@ import {
 import { asc, eq, inArray } from 'drizzle-orm';
 
 import type {
+  DeviceChange,
   DeviceDatabase,
   DeviceOutboxInterface,
   DeviceTransaction,
@@ -102,4 +104,12 @@ export function readStoredEntries(
   const bySequence = asc(outboxEntry.sequence);
   const rows = database.select().from(outboxEntry).orderBy(bySequence).all();
   return rows.map(({ id, change, refusal }) => ({ id, change, refusal }));
+}
+
+export function queueChange(transaction: DeviceTransaction, { entry, itemId }: DeviceChange): void {
+  const entries = readStoredEntries(transaction);
+  const requeued = findRefusedEntryIds(entries, itemId);
+  const isRequeued = inArray(outboxEntry.id, requeued);
+  transaction.update(outboxEntry).set({ refusal: null }).where(isRequeued).run();
+  transaction.insert(outboxEntry).values(entry).run();
 }

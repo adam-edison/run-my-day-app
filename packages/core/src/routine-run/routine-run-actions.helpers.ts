@@ -19,7 +19,7 @@ import { emptyRunContents } from './empty-run.helpers';
 import type { RunIdsInterface } from './inner-run.domain';
 import { withInnerRunIds } from './inner-run.helpers';
 import { skipTransitions } from './run-skip.helpers';
-import { toPlanWithoutTasks, toRunName, toRunPlan } from './run-plan.helpers';
+import { toPlanWithoutTasks, toRunAnnouncements, toRunName, toRunPlan } from './run-plan.helpers';
 import { toContextAfterPause, toPausedContents, toResumedContents } from './run-pause.helpers';
 import { toExtendedContents } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
@@ -66,7 +66,8 @@ export function toFirstContents(
   const { deviceTimeZone } = input;
   const restored = toRestoredContents(savedRun, now);
   const expected = nextBlock ?? restored.nextBlock;
-  return { ...restored, deviceTimeZone, isStartRecorded, nextBlock: expected };
+  const contents = { deviceTimeZone, isStartRecorded, completedInnerRuns: [], ...restored };
+  return { ...contents, nextBlock: expected };
 }
 
 export function createRunDelays(clock: RoutineRunClock) {
@@ -163,6 +164,7 @@ function toStartedContents({ context, event }: RoutineRunPieceInput, now: Date) 
     runId: context.runId,
     source: context.source,
     name: toRunName(event.content),
+    ...toRunAnnouncements(event.content),
     timeZone: toTimeZoneAt(history, moment),
     ...toPlanWithoutTasks(plan, context.busyTaskIds),
     currentStartedAt: now.getTime(),

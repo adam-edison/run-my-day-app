@@ -29,9 +29,11 @@ export function createOpenDeviceData(
 
 export function createOpenDeviceLoader(
   deviceData: DeviceDataFake,
-  queueChange: DeviceLoaderInterface['queueChange']
+  queueChange: DeviceLoaderInterface['queueChange'],
+  painted: Promise<void> = Promise.resolve()
 ): DeviceLoaderInterface {
   return {
+    whenPainted: () => painted,
     whenOpen: () => deviceData.whenOpen(),
     whenCopied: () => deviceData.whenOpen(),
     whenLoaded: () => deviceData.whenOpen(),

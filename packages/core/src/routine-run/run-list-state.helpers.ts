@@ -4,6 +4,7 @@ import type {
   BlockMessage,
   GoingRun,
   ListedRun,
+  ListedRunState,
   RunElsewhere,
   RunListContext,
   RunListSnapshot,
@@ -18,6 +19,7 @@ const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
   steps: [],
   currentIndex: 0,
   skippedIndexes: [],
+  currentStartedAt: 0,
   currentCountsFrom: 0,
   currentEndsAt: 0,
   pausedAt: null,
@@ -25,6 +27,8 @@ const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
   isOvertime: false,
   timeZone: '',
   notes: [],
+  openTaskIds: [],
+  completedInnerRuns: [],
   blockEndsAt: null,
   bufferMinutes: 0,
   nextBlock: null,
@@ -45,6 +49,14 @@ export function toRoutineRunState(snapshot: RunListSnapshot): RoutineRunState {
 
   const notes = context.runs.flatMap(run => run.snapshot.context.notes);
   return { ...toRunState(shown.snapshot), background, notes };
+}
+
+export function listRunStates({ context }: RunListSnapshot): ListedRunState[] {
+  return context.runs.map(({ snapshot }) => ({
+    runId: snapshot.context.runId,
+    isContinued: snapshot.context.isContinued,
+    state: { ...toRunState(snapshot), background: context.background },
+  }));
 }
 
 export function toRunListState(snapshot: RunListSnapshot): RunListState {

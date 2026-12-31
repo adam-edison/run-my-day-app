@@ -2,20 +2,19 @@ import type { Routine, SavedRoutine } from '@run-my-day/core/routine';
 import { type DeviceCopy, toKeptCopy } from '@run-my-day/core/sync';
 
 import type { CopyArrival, DeviceTransaction, ServerCopy } from './device-data.domain';
+import { readBlockRows, writeBlocks } from './device-block-rows.helpers';
 import { readLabels, writeLabels } from './device-label-rows.helpers';
+import { writeLoad } from './device-load-rows.helpers';
 import { readPlayedTracks, writePlayedTracks } from './device-played-track-rows.helpers';
 import {
-  readBlockRows,
   readPlaylistRows,
   readRoutineRows,
   readTaskRows,
   readTaskViewRows,
-  writeBlocks,
+  replaceTasks,
   writeHistory,
-  writeLoad,
   writePlaylists,
   writeRoutines,
-  writeTasks,
   writeTaskViews,
 } from './device-store-rows.helpers';
 import { replaceTaskValues } from './device-task-values.helpers';
@@ -27,7 +26,7 @@ export function replaceDeviceCopy(
   const server = toDeviceCopy(copy);
   const device = readDeviceCopy(transaction);
   const kept = toKeptCopy(server, device, refusedItemIds);
-  writeDeviceCopy(transaction, kept);
+  writeDeviceCopy(transaction, device, kept);
   writeHistory(transaction, copy.history);
   const replacement = { before: device.tasks, after: kept.tasks };
   replaceTaskValues(transaction, replacement, moment);
@@ -55,14 +54,40 @@ function readDeviceCopy(transaction: DeviceTransaction): DeviceCopy {
   };
 }
 
-function writeDeviceCopy(transaction: DeviceTransaction, copy: DeviceCopy): void {
-  writeTasks(transaction, copy.tasks);
-  writeRoutines(transaction, copy.routines);
-  writeTaskViews(transaction, copy.taskViews);
-  writePlaylists(transaction, copy.playlists);
-  writeBlocks(transaction, copy.blocks);
-  writePlayedTracks(transaction, copy.playedTracks);
-  writeLabels(transaction, copy.labels);
+function writeDeviceCopy(
+  transaction: DeviceTransaction,
+  before: DeviceCopy,
+  after: DeviceCopy
+): void {
+  replaceTasks(transaction, { before: before.tasks, after: after.tasks });
+
+  if (!isSameContent(before.routines, after.routines)) {
+    writeRoutines(transaction, after.routines);
+  }
+
+  if (!isSameContent(before.taskViews, after.taskViews)) {
+    writeTaskViews(transaction, after.taskViews);
+  }
+
+  if (!isSameContent(before.playlists, after.playlists)) {
+    writePlaylists(transaction, after.playlists);
+  }
+
+  if (!isSameContent(before.blocks, after.blocks)) {
+    writeBlocks(transaction, after.blocks);
+  }
+
+  if (!isSameContent(before.playedTracks, after.playedTracks)) {
+    writePlayedTracks(transaction, after.playedTracks);
+  }
+
+  if (!isSameContent(before.labels, after.labels)) {
+    writeLabels(transaction, after.labels);
+  }
+}
+
+function isSameContent(before: unknown[], after: unknown[]): boolean {
+  return JSON.stringify(before) === JSON.stringify(after);
 }
 
 function toSavedRoutine({ entries, ...routine }: Routine): SavedRoutine {

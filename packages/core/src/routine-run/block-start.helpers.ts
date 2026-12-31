@@ -53,6 +53,8 @@ export function toStartedBlock(
     runId,
     source: { type: 'block', id: event.blockId },
     name: event.blockName,
+    announcesStart: false,
+    announcesEnd: false,
     timeZone: toTimeZoneAt(lists.history, now),
     steps: withInnerRunIds(steps, ids),
     currentIndex: 0,

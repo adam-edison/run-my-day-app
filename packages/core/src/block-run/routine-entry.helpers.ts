@@ -11,8 +11,9 @@ export function toRoutineEntrySteps(
   lists: RoutineLists
 ): RunStep[] {
   const { playCount, outTaskIds } = progress;
-  const { id: routineId, name } = entry.routine;
-  const outer = { key: `${playCount}:${routineId}`, name, routineId, isInBlock: true };
+  const { id: routineId, name, announcesStart, announcesEnd } = entry.routine;
+  const key = `${playCount}:${routineId}`;
+  const outer = { key, name, routineId, announcesStart, announcesEnd, isInBlock: true };
   const { steps } = toRoutineEntryPlan(entry, outTaskIds, lists);
   return steps.map(step => ({
     ...step,

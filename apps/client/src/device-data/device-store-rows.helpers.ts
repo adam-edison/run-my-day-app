@@ -1,4 +1,3 @@
-import { type Block, withoutTaskView } from '@run-my-day/core/block';
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { SavedRoutine } from '@run-my-day/core/routine';
@@ -11,11 +10,15 @@ import {
 import type { TaskView } from '@run-my-day/core/task-view';
 import { asc, eq, gt, inArray, max } from 'drizzle-orm';
 
-import type { DeviceDatabase, DeviceTransaction, TaskValuesMoment } from './device-data.domain';
+import type {
+  DeviceDatabase,
+  DeviceTransaction,
+  TaskReplacement,
+  TaskValuesMoment,
+} from './device-data.domain';
 import {
   deviceBlock,
   deviceDayAndTimeVersion,
-  deviceLoad,
   devicePlaylist,
   deviceRoutine,
   deviceTask,
@@ -39,17 +42,22 @@ export function toNextPosition(
   return (row?.last ?? -1) + 1;
 }
 
-export function writeTasks(transaction: DeviceTransaction, tasks: Task[]): void {
-  transaction.delete(deviceTask).run();
-
-  for (let start = 0; start < tasks.length; start += WRITE_PAGE_SIZE) {
-    const rows = tasks.slice(start, start + WRITE_PAGE_SIZE).map((task, offset) => ({
-      id: task.id,
-      position: start + offset,
-      task,
-    }));
-    transaction.insert(deviceTask).values(rows).run();
+export function replaceTasks(transaction: DeviceTransaction, replacement: TaskReplacement): void {
+  if (!hasSameOrder(replacement)) {
+    writeAllTasks(transaction, replacement.after);
+    return;
   }
+
+  for (const task of listChangedTasks(replacement)) {
+    const isTask = eq(deviceTask.id, task.id);
+    transaction.update(deviceTask).set({ task }).where(isTask).run();
+  }
+}
+
+export function listChangedTasks({ before, after }: TaskReplacement): Task[] {
+  const textPairs = before.map(task => [task.id, JSON.stringify(task)] as const);
+  const textsBefore = new Map(textPairs);
+  return after.filter(task => textsBefore.get(task.id) !== JSON.stringify(task));
 }
 
 export function writeRoutines(transaction: DeviceTransaction, saved: SavedRoutine[]): void {
@@ -73,43 +81,23 @@ export function writePlaylists(transaction: DeviceTransaction, playlists: Playli
   );
 }
 
-export function writeBlocks(transaction: DeviceTransaction, blocks: Block[]): void {
-  transaction.delete(deviceBlock).run();
-  blocks.forEach((block, position) =>
-    transaction.insert(deviceBlock).values({ id: block.id, position, block }).run()
-  );
-}
-
-export function takeViewFromBlocks(transaction: DeviceTransaction, taskViewId: string): void {
-  const rows = readBlockRows(transaction);
-  const blocks = rows.map(row => withoutTaskView(row.block, taskViewId));
-  writeBlocks(transaction, blocks);
-}
-
 export function writeHistory(transaction: DeviceTransaction, history: DayAndTimeVersion[]): void {
+  const saved = readHistory(transaction);
+
+  if (JSON.stringify(saved) === JSON.stringify(history)) {
+    return;
+  }
+
   transaction.delete(deviceDayAndTimeVersion).run();
   history.forEach((version, position) =>
     transaction.insert(deviceDayAndTimeVersion).values({ position, version }).run()
   );
 }
 
-export function readHistory(database: DeviceDatabase): DayAndTimeVersion[] {
+export function readHistory(database: DeviceDatabase | DeviceTransaction): DayAndTimeVersion[] {
   const byPosition = asc(deviceDayAndTimeVersion.position);
   const rows = database.select().from(deviceDayAndTimeVersion).orderBy(byPosition).all();
   return rows.map(row => row.version);
-}
-
-export function readLoads(database: DeviceDatabase | DeviceTransaction) {
-  return database.select().from(deviceLoad).all();
-}
-
-export function writeLoad(transaction: DeviceTransaction, loadedAt: string): void {
-  const loaded = { hasTaskViews: true, hasPlaylists: true, hasBlocks: true, hasLabels: true };
-  transaction.delete(deviceLoad).run();
-  transaction
-    .insert(deviceLoad)
-    .values({ id: 1, loadedAt, ...loaded })
-    .run();
 }
 
 export function readTaskRows(database: DeviceDatabase | DeviceTransaction) {
@@ -207,15 +195,27 @@ export function readPlaylistRows(database: DeviceDatabase | DeviceTransaction) {
   });
 }
 
-export function readBlockRows(database: DeviceDatabase | DeviceTransaction) {
-  const byPosition = asc(deviceBlock.position);
-  return database.select().from(deviceBlock).orderBy(byPosition).all();
-}
-
 function toPlaylistFields(playlist: Playlist): Playlist {
   return { ...playlist, order: playlist.order ?? 'inOrder' };
 }
 
 function toRoutineFields(routine: SavedRoutine): SavedRoutine {
   return { ...routine, lastRunAt: routine.lastRunAt ?? null };
+}
+
+function hasSameOrder({ before, after }: TaskReplacement): boolean {
+  return before.length === after.length && after.every(({ id }, index) => before[index]?.id === id);
+}
+
+function writeAllTasks(transaction: DeviceTransaction, tasks: Task[]): void {
+  transaction.delete(deviceTask).run();
+
+  for (let start = 0; start < tasks.length; start += WRITE_PAGE_SIZE) {
+    const rows = tasks.slice(start, start + WRITE_PAGE_SIZE).map((task, offset) => ({
+      id: task.id,
+      position: start + offset,
+      task,
+    }));
+    transaction.insert(deviceTask).values(rows).run();
+  }
 }

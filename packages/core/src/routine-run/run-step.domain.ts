@@ -16,12 +16,18 @@ const runGroupSchema = z.strictObject({
   estimateSeconds: secondsSchema,
 });
 
+export const announcementFields = {
+  announcesStart: z.boolean().optional(),
+  announcesEnd: z.boolean().optional(),
+};
+
 const runRoutineSchema = z.strictObject({
   key: z.string(),
   name: z.string(),
   routineId: z.string().optional(),
   runId: z.string().optional(),
   isInBlock: z.boolean().optional(),
+  ...announcementFields,
 });
 
 export const taskOriginSchema = z.strictObject({
@@ -52,6 +58,9 @@ export const runStepSchema = z.strictObject({
   loopNumber: countSchema,
   loopCount: countSchema,
   groups: z.array(runGroupSchema),
+  announcesStart: z.boolean().optional(),
+  announcesResuming: z.boolean().optional(),
+  isResumed: z.boolean().optional(),
   returned: taskReturnSchema.optional(),
 });
 

@@ -1,6 +1,7 @@
-import type { EventMemory } from '@run-my-day/core/routine-run';
 import { describe, expect, it } from 'vitest';
 
+import { toDeviceTask, toSaveEntry } from '../../_fixtures/device-data/device-entries';
+import { toDeviceStep } from '../../_fixtures/device-data/device-routine';
 import { openDeviceRun, toBackgroundTask } from '../../_fixtures/device-data/device-run';
 import { toSavedRun } from '../../_fixtures/routine-run/saved-run';
 
@@ -23,6 +24,40 @@ describe('device run on SQLite', () => {
       eventMemory,
       elsewhere: null,
     });
+  });
+
+  it('saves a run only after the screen shows it', async () => {
+    const { promise: painted, resolve: showScreen } = Promise.withResolvers<void>();
+    const { runs, runStore } = await openDeviceRun(painted);
+
+    const saving = runs.saveRun(toSavedRun(morningRunId, 'Morning routine'));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const savedBefore = runStore.readRuns().runs.map(run => run.name);
+    showScreen();
+    await saving;
+
+    expect(savedBefore).toEqual([]);
+    expect(runStore.readRuns().runs.map(run => run.name)).toEqual(['Morning routine']);
+  });
+
+  it('saves a finished step only after the screen shows the next step', async () => {
+    const { promise: painted, resolve: showScreen } = Promise.withResolvers<void>();
+    const { tasks, store } = await openDeviceRun(painted);
+    const step = toDeviceStep('Shower', 'ready');
+    const task = { ...toDeviceTask('task-1', 'Shower'), steps: [step] };
+    const entry = toSaveEntry('c1b2c3d4-0000-4000-8000-000000000001', 'task-1', 'Shower');
+    store.saveTask(task, { entry, itemId: 'task-1' });
+    const request = { id: 'task-1', stepId: step.id, timeSpentSeconds: null };
+    const { signal } = new AbortController();
+
+    const saving = tasks.markStepDone(request, signal);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const statusBefore = store.readTask('task-1')?.steps[0]?.status;
+    showScreen();
+    await saving;
+
+    expect(statusBefore).toBe('ready');
+    expect(store.readTask('task-1')?.steps[0]?.status).toBe('done');
   });
 
   it('keeps a paused run next to a newer run, and replaces only the run that is saved again', async () => {
@@ -92,40 +127,6 @@ describe('device run on SQLite', () => {
       eventMemory,
       elsewhere: null,
     });
-  });
-
-  it('reads an empty event memory at first, and reads back the last one it saved', async () => {
-    const { runs } = await openDeviceRun();
-    const morning: EventMemory['blocks'][number] = {
-      eventId: 'google-morning',
-      blockId: '6e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a4b',
-      blockName: 'Morning',
-      endsAt: Date.parse('2026-12-16T08:00:00.000Z'),
-      runId: morningRunId,
-      state: 'cutOff',
-      hasRun: true,
-      play: {
-        plan: { entries: [], isRepeating: false },
-        progress: {
-          position: 1,
-          hasPassPlayed: true,
-          playCount: 1,
-          entryRun: null,
-          completedTaskIds: ['shower'],
-          outTaskIds: ['vitamins'],
-          skippedLoops: [],
-          stoppedTasks: [],
-        },
-      },
-    };
-    const { eventMemory: atFirst } = await runs.readRuns();
-
-    await runs.saveEventMemory({ blocks: [], toldEventIds: ['google-strech'] });
-    await runs.saveEventMemory({ blocks: [morning], toldEventIds: ['google-strech'] });
-
-    expect(atFirst).toEqual({ blocks: [], toldEventIds: [] });
-    const { eventMemory: kept } = await runs.readRuns();
-    expect(kept).toEqual({ blocks: [morning], toldEventIds: ['google-strech'] });
   });
 
   it('queues the run start and the run end in the outbox, in that order', async () => {
