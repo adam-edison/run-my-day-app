@@ -6,7 +6,7 @@ A music folder includes its subfolders. A device refuses a folder that is alread
 
 A scan adds new files, updates changed tags, and removes the tracks of files that are gone from a folder. A track keeps the date it was first added. When a scan cannot open a folder, it keeps that folder's tracks, marks the folder as not found or with no access, and scans the other folders. Run My Day reads music files where they are and never copies them.
 
-A scan first counts the folders it has checked and the folders it has found, and then the files it has read. It keeps running while you use other pages, and the screen stays on until it ends. When Chrome on a phone is in the background, the scan pauses, and it continues when you return. The time left does not count the pause. A scan that makes no progress for 60 seconds while the app is on the screen stops with a message, and you can scan again.
+A scan first counts the folders it has checked and the folders it has found, and then the files it has read. It keeps running while you use other pages, and the screen stays on until it ends. When Chrome on a phone is in the background, the scan continues for as long as Chrome lets the page run. When Chrome stops the page, the scan pauses, and it continues when you return. The time left does not count the pause. A scan that makes no progress for 60 seconds while the app is on the screen stops with a message, and you can scan again.
 
 You can stop a scan. The tracks that a scan has read stay in the catalog when you stop it, when it fails, and when the app closes or reloads. A scan that ends early removes no tracks. A scan does not read a file again when the file has the same size and the same change date as when it was last read.
 
