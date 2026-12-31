@@ -1360,7 +1360,7 @@ PAGES.Day = () => {
     return `<div class="r row plain ${isNow ? 'now-slot' : ''}" ${block === null ? '' : act('block', block)}><span class="num ${isNow ? '' : 'm'}" style="width:42px">${time}</span><span class="g t">${name}</span><span class="m">${date < TODAY ? 'done' : right}</span></div>`;
   }).join('') + (isToday ? `<h3>Also today</h3>${plain('', '', act('sheet', 'missed'), '2 steps missed', icon('right', 16, SOFT))}${plain('', '', act('sheet', 'waiting'), 'Dishwasher', '24 min left')}` : ''));
 };
-PAGES.Blocks = () => tabBar() + viewLine('Blocks', blocks.length, null, button('search', 'Search', 'search') + button('calendar', 'Plan view', 'planView')) + list(blocks.map((block, index) => (match(block.name) ? plain('Blocks', block.name, act('block', index), esc(block.name), block.over ? `<span class="red">${block.over}</span>` : block.next) : '')).join('') || empty('No blocks match.'));
+PAGES.Blocks = () => tabBar() + viewLine('Blocks', blocks.length, null, button('search', 'Search', 'search')) + list(blocks.map((block, index) => (match(block.name) ? plain('Blocks', block.name, act('block', index), esc(block.name), block.over ? `<span class="red">${block.over}</span>` : block.next) : '')).join('') || empty('No blocks match.'));
 PAGES.Playlists = () => { const archived = songLists.filter((one) => one.archived).length, shown = songLists.filter((one) => !one.archived && match(one.name)); return tabBar() + viewLine('Playlists', shown.length, null, button('search', 'Search playlists', 'search') + button('plus', 'New playlist', 'addNew', 'Playlists') + button('more', 'More', 'menu', 'playlists')) + list((shown.map((one) => plain('Playlists', one.name, act('playlist', one.name), esc(one.name), plural(one.songs.length, 'track'), { end: button('play', 'Play ' + one.name, 'playlistPlay', one.name) })).join('') || empty(state.query ? 'No playlists match.' : 'No playlists yet.')) + (archived && !state.query ? `<button class="r row" style="width:100%;height:50px;gap:10px;padding:0 15px;text-align:left" ${act('archivedPlaylists')}>${icon('archive', 17, SOFT)}<span class="g m" style="font-size:15px">Archived playlists</span><span class="m">${archived}</span>${icon('right', 16, SOFT)}</button>` : '')); };
 PAGES.ArchivedPlaylists = LIST_MORE.ArchivedPlaylists;
 PAGES.Playlist = LIST_MORE.Playlist;
@@ -1837,17 +1837,35 @@ SHEETS.blockEntry = () => {
   const entry = blocks[top().id].entries[state.overlay.id];
   return [entry.name, `${entry.kind === 'routine' ? wideButton('Open the routine', act('routineNamed', entry.name)) : ''}<div style="padding:12px 15px 10px"><button class="ghost danger" style="width:100%" ${act('blockTake', state.overlay.id)}>Remove from the block</button></div>`];
 };
-MENUS.block = () => item('calendar', 'Plan view', act('planView')) + item('archive', 'Archive block', act('blockArchive'));
-const planned = (date) => (date === TODAY ? DAYS.today : DAYS.other).filter(([time, , right, block]) => block !== null && blocks[block] && right !== 'done' && (date < addDays(TODAY, 30) || Number.parseInt(time, 10) < 8));
+MENUS.block = () => item('calendar', 'Plan', act('planView')) + item('archive', 'Archive block', act('blockArchive'));
+const PLAN_END = addDays(TODAY, 30);
+const MORNINGS = { 1: [['Reply to emails', '10 min']], 2: [], 3: [['Plan the week', '15 min']], 4: [['Take out the trash', '5 min']], 5: [['Water the plants', '10 min']] };
+const plannedIn = (index, date) => {
+  const row = date < TODAY || date > PLAN_END ? undefined : (date === TODAY ? DAYS.today : DAYS.other).find(([, , , block]) => block === index), weekday = day(date).getDay();
+  if (!row || row[2] === 'done' || (index < 2 && !MORNINGS[weekday]) || (index === 2 && [1, 5].includes(weekday)) || (date === PLAN_END && Number.parseInt(row[0], 10) >= 8)) return undefined;
+  const { ahead, over } = blocks[index], isFull = index !== 0 || date === addDays(TODAY, 1), items = isFull ? ahead.slice(1) : [ahead[1], ...MORNINGS[weekday]];
+  const work = items.reduce((sum, [, time]) => { const [, h = 0, m = 0] = /^(?:(\d+) h ?)?(?:(\d+) min)?/.exec(time); return sum + 60 * (60 * Number(h) + Number(m)); }, 0);
+  return { at: row[0], work, items, over: isFull ? over : undefined, use: `${hours(work)} of ${ahead[0].split(' of ')[1]}` };
+};
+const planCell = (press, id, name, time, most, { isOff, isOn, isOver }) => `<button class="plancell ${isOn ? 'on' : ''}" ${isOff ? 'disabled' : act(press, id)} style="background:color-mix(in srgb,var(--glow) ${time ? 6 + Math.round((34 * time) / most) : 0}%,transparent)"><span class="m" ${id === TODAY ? 'style="color:var(--ink);font-weight:700"' : ''}>${name}</span><b ${isOver ? 'style="color:var(--redink)"' : ''}>${time ? hours(time).replace('min', 'm') : ''}</b></button>`;
+const planWhen = (date, time) => `<div class="planwhen"><span><b>${date === TODAY ? 'Today' : WEEK[day(date).getDay()]}</b> <span class="m">${day(date).getDate()}</span></span><span class="m">${time ? hours(time) : ''}</span></div>`;
+const planMonth = (press, all, most, toCell, title, rows) => `<div class="plangrid days">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name) => `<span class="m">${name}</span>`).join('')}${all.map((date) => { const { time, ...rest } = toCell(date); return planCell(press, date, day(date).getDate() === 1 ? shortDay(date) : day(date).getDate(), time, most, rest); }).join('')}</div><h3>${title}</h3>${rows}`;
+const planTop = (note, span, start, end, press, spans, isFirst, isLast) => subHeader(note, span === 'Year' ? `${MONTHS[day(start).getMonth()].slice(0, 3)} ${day(start).getFullYear()} to ${MONTHS[day(end).getMonth()].slice(0, 3)} ${day(end).getFullYear()}` : `${shortDay(start)} ${day(start).getFullYear()} to ${shortDay(end)} ${day(end).getFullYear()}`, button('left', 'Back', `${press}Move`, -1, isFirst ? 'disabled style="width:38px;opacity:.35"' : 'style="width:38px"') + button('right', 'Forward', `${press}Move`, 1, isLast ? 'disabled style="width:38px;opacity:.35"' : 'style="width:38px"')) + `<div class="r view" style="padding:0 12px"><span class="g">${segment(spans, span, `${press}Span`)}</span></div>`;
 PAGES.PlanView = () => {
-  const date = addDays(TODAY, Number(top().id)), isWeek = state.planWeek, start = isWeek ? monday(date) : date, last = addDays(TODAY, 30);
-  const title = (text) => `${WEEKLONG[day(text).getDay()]}, ${MONTHS[day(text).getMonth()].slice(0, 3)} ${day(text).getDate()}`;
-  const blockRow = ([time, name, right, index]) => `<div class="r row plain ${right === 'now' ? 'now-slot' : ''}" ${act('block', index)}><span class="num ${right === 'now' ? '' : 'm'}" style="width:42px">${time}</span><span class="g t">${name}</span><span class="m side planside">${blocks[index].over ? `<span class="red">${blocks[index].over}</span>` : ''}<span>${blocks[index].ahead[0]}</span></span></div>`;
-  const body = isWeek ? Array.from({ length: 7 }, (_, n) => addDays(start, n)).filter((one) => one >= TODAY && one <= last).map((one) => `<h3>${title(one)}</h3>${planned(one).map(blockRow).join('')}`).join('')
-    : planned(date).map((row) => blockRow(row) + blocks[row[3]].ahead.slice(1).map(([name, time]) => `<div class="r planline"><span class="g e">${esc(name)}</span><span class="m">${time}</span></div>`).join('')).join('') || empty(date === TODAY ? 'No more blocks today.' : 'No blocks on this day.');
-  const readEnd = (isWeek ? addDays(start, 6) : date) >= last ? empty(`Your calendar is read until ${title(last)} at 8:00.`) : '';
-  const step = isWeek ? 7 : 1, isFirst = isWeek ? start <= TODAY : date <= TODAY, isLast = addDays(start, step) > last;
-  return subHeader('Plan › Blocks', isWeek ? `Week of ${MONTHS[day(start).getMonth()].slice(0, 3)} ${day(start).getDate()}` : title(date), button('left', 'Back', 'planMove', -step, isFirst ? 'disabled style="width:38px;opacity:.35"' : 'style="width:38px"') + button('right', 'Forward', 'planMove', step, isLast ? 'disabled style="width:38px;opacity:.35"' : 'style="width:38px"')) + `<div class="r view" style="padding:0 12px"><span class="g">${segment(['Day', 'Week'], isWeek ? 'Week' : 'Day', 'planSpan')}</span></div>` + list(body + readEnd);
+  const page = top(), move = Number(page.id), index = page.block ?? 0, block = blocks[index];
+  page.span ??= 'Week';
+  const isWeek = page.span === 'Week', count = isWeek ? 7 : 35, start = addDays(isWeek ? TODAY : monday(TODAY), count * move), end = addDays(start, count - 1), all = Array.from({ length: count }, (_, n) => addDays(start, n));
+  const timeOn = (date) => plannedIn(index, date)?.work ?? 0, none = (date) => (date === TODAY && DAYS.today.some((row) => row[3] === index) ? 'Ended' : 'Not on this day');
+  const head = ({ at, over, use }) => `<span class="num m g">${at}</span><span class="m side planside">${over ? `<span class="red">${over}</span>` : ''}<span>${use}</span></span>`;
+  const week = () => all.filter((date) => date <= PLAN_END).map((date) => { const plan = plannedIn(index, date); return `<div class="planday ${date === TODAY ? 'now-slot' : ''}">${planWhen(date, 0)}<div class="g">${plan ? `<div class="r plantask" style="font-size:13.5px">${head(plan)}</div>${plan.items.map(([name, time]) => `<div class="r plantask" style="min-height:36px"><span class="g t wrap">${esc(name)}</span><span class="m" style="font-size:13.5px">${time}</span></div>`).join('')}` : `<div class="r plantask m">${none(date)}</div>`}</div></div>`; }).join('');
+  const month = () => {
+    if (!all.includes(page.chosen)) page.chosen = all.includes(TODAY) ? TODAY : start;
+    const plan = plannedIn(index, page.chosen), title = `${WEEKLONG[day(page.chosen).getDay()]}, ${shortDay(page.chosen)}${plan ? ` · ${hours(plan.work)}` : ''}`;
+    const rows = plan ? `<div class="r row plain">${head(plan)}</div>${plan.items.map(([name, time]) => `<div class="r row plain" style="min-height:44px"><span class="g t wrap">${esc(name)}</span><span class="m side">${time}</span></div>`).join('')}` : `<div class="r row plain m" style="min-height:44px">${none(page.chosen)}</div>`;
+    return planMonth('planPick', all, Math.max(...all.map(timeOn), 1), (date) => ({ time: timeOn(date), isOff: date < TODAY || date > PLAN_END, isOn: page.chosen === date, isOver: plannedIn(index, date)?.over }), title, rows);
+  };
+  const readEnd = end >= PLAN_END ? empty(`Your calendar is read until ${WEEKLONG[day(PLAN_END).getDay()]}, ${shortDay(PLAN_END)} at 8:00.`) : '';
+  return planTop(`Blocks › ${esc(block.name)}`, page.span, start, end, 'plan', ['Week', 'Month'], !move, end >= PLAN_END) + list((isWeek ? week() : month()) + readEnd);
 };
 const planDates = (task, last) => {
   if (!task.due) return [];
@@ -1873,28 +1891,26 @@ PAGES.ViewPlan = () => {
   const end = page.span === 'Week' ? addDays(start, 6) : page.span === 'Month' ? addDays(start, 34) : addDays(addMonths(start, 12), -1);
   const dates = new Map(shown.map((task) => [task, new Set(planDates(task, end))]));
   const tasksOn = (date) => shown.filter((task) => dates.get(task).has(date)), timeOn = (all) => all.reduce((sum, date) => sum + tasksOn(date).reduce((time, task) => time + taskTime(task), 0), 0);
-  const cell = (id, name, time, most, isPast) => `<button class="plancell ${page.chosen === id ? 'on' : ''}" ${isPast ? 'disabled' : act('viewPlanPick', id)} style="background:color-mix(in srgb,var(--glow) ${time ? 6 + Math.round((34 * time) / most) : 0}%,transparent)"><span class="m" ${id === TODAY ? 'style="color:var(--ink);font-weight:700"' : ''}>${name}</span><b>${time ? hours(time).replace('min', 'm') : ''}</b></button>`;
   const planRow = (task, right, times) => `<div class="r row plain" style="min-height:${times ? 62 : 44}px" ${act('task', task.id)}><span class="g"><span class="t wrap" ${times ? 'style="margin:0"' : ''}>${esc(task.title)}</span>${times ? `<span class="m" style="display:block;font-size:13.5px;line-height:18px">${times}</span>` : ''}</span><span class="m side">${right}</span></div>`;
   const quiet = '<div class="r row plain m" style="min-height:44px">No tasks</div>';
   const undated = shown.filter((task) => !task.due), anyDay = undated.length ? `<h3>Any day</h3>${undated.map((task) => planRow(task, hours(taskTime(task)))).join('')}` : '';
   const week = () => {
     const task = (one) => `<div class="r plantask" ${act('task', one.id)}><span class="g t wrap">${esc(one.title)}</span></div>`;
-    return Array.from({ length: 7 }, (_, n) => addDays(start, n)).map((date) => `<div class="planday ${date === TODAY ? 'now-slot' : ''}"><div class="planwhen"><span><b>${date === TODAY ? 'Today' : WEEK[day(date).getDay()]}</b> <span class="m">${day(date).getDate()}</span></span><span class="m">${timeOn([date]) ? hours(timeOn([date])) : ''}</span></div><div class="g">${tasksOn(date).map(task).join('') || '<div class="r plantask m">No tasks</div>'}</div></div>`).join('');
+    return Array.from({ length: 7 }, (_, n) => addDays(start, n)).map((date) => `<div class="planday ${date === TODAY ? 'now-slot' : ''}">${planWhen(date, timeOn([date]))}<div class="g">${tasksOn(date).map(task).join('') || '<div class="r plantask m">No tasks</div>'}</div></div>`).join('');
   };
   const month = () => {
     const all = Array.from({ length: 35 }, (_, n) => addDays(start, n)), most = Math.max(...all.map((date) => timeOn([date])), 1);
     if (!all.includes(page.chosen)) page.chosen = all.includes(TODAY) ? TODAY : start;
     const chosen = tasksOn(page.chosen);
-    return `<div class="plangrid days">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name) => `<span class="m">${name}</span>`).join('')}${all.map((date) => cell(date, day(date).getDate() === 1 ? shortDay(date) : day(date).getDate(), timeOn([date]), most, date < TODAY)).join('')}</div><h3>${WEEKLONG[day(page.chosen).getDay()]}, ${shortDay(page.chosen)}${chosen.length ? ` · ${hours(timeOn([page.chosen]))}` : ''}</h3>${chosen.map((task) => planRow(task, hours(taskTime(task)))).join('') || quiet}`;
+    return planMonth('viewPlanPick', all, most, (date) => ({ time: timeOn([date]), isOff: date < TODAY, isOn: page.chosen === date }), `${WEEKLONG[day(page.chosen).getDay()]}, ${shortDay(page.chosen)}${chosen.length ? ` · ${hours(timeOn([page.chosen]))}` : ''}`, chosen.map((task) => planRow(task, hours(taskTime(task)))).join('') || quiet);
   };
   const year = () => {
     const all = Array.from({ length: 12 }, (_, n) => addMonths(start, n)), most = Math.max(...all.map((first) => timeOn(monthDays(first))), 1);
     if (!all.includes(page.chosen)) page.chosen = all[0];
     const inMonth = monthDays(page.chosen), rows = shown.map((task) => [task, inMonth.filter((date) => dates.get(task).has(date))]).filter(([, on]) => on.length);
-    return `<div class="plangrid months">${all.map((first) => cell(first, `${MONTHS[day(first).getMonth()].slice(0, 3)}${day(first).getMonth() ? '' : ' ' + day(first).getFullYear()}`, timeOn(monthDays(first)), most)).join('')}</div><h3>${MONTHS[day(page.chosen).getMonth()]} ${day(page.chosen).getFullYear()}${rows.length ? ` · ${hours(timeOn(inMonth))}` : ''}</h3>${rows.map(([task, on]) => planRow(task, hours(on.length * taskTime(task)), on.length === 1 ? '1 time' : `${on.length} times, ${hours(taskTime(task))} each`)).join('') || quiet}`;
+    return `<div class="plangrid months">${all.map((first) => planCell('viewPlanPick', first, `${MONTHS[day(first).getMonth()].slice(0, 3)}${day(first).getMonth() ? '' : ' ' + day(first).getFullYear()}`, timeOn(monthDays(first)), most, { isOn: page.chosen === first })).join('')}</div><h3>${MONTHS[day(page.chosen).getMonth()]} ${day(page.chosen).getFullYear()}${rows.length ? ` · ${hours(timeOn(inMonth))}` : ''}</h3>${rows.map(([task, on]) => planRow(task, hours(on.length * taskTime(task)), on.length === 1 ? '1 time' : `${on.length} times, ${hours(taskTime(task))} each`)).join('') || quiet}`;
   };
-  const title = page.span === 'Year' ? `${MONTHS[day(start).getMonth()].slice(0, 3)} ${day(start).getFullYear()} to ${MONTHS[day(end).getMonth()].slice(0, 3)} ${day(end).getFullYear()}` : `${shortDay(start)} ${day(start).getFullYear()} to ${shortDay(end)} ${day(end).getFullYear()}`;
-  return subHeader(`Tasks › ${esc(state.view)}`, title, button('left', 'Back', 'viewPlanMove', -1, move ? 'style="width:38px"' : 'disabled style="width:38px;opacity:.35"') + button('right', 'Forward', 'viewPlanMove', 1, 'style="width:38px"')) + `<div class="r view" style="padding:0 12px"><span class="g">${segment(['Week', 'Month', 'Year'], page.span, 'viewPlanSpan')}</span></div>` + list({ Week: week, Month: month, Year: year }[page.span]() + anyDay);
+  return planTop(`Tasks › ${esc(state.view)}`, page.span, start, end, 'viewPlan', ['Week', 'Month', 'Year'], !move, false) + list({ Week: week, Month: month, Year: year }[page.span]() + anyDay);
 };
 const DAYS_AGO = { today: 0, yesterday: 1, 'Dec 20': 3, 'Dec 19': 4, 'Oct 2': 82 };
 FIELDS.routines = { name: ['Name', 'text', (one) => one.name], tags: ['Tags', 'text', (one) => [one.cat, ...one.tags].join(' ')], last: ['Days since last run', 'number', (one) => DAYS_AGO[one.last] ?? 999], length: ['Length', 'number', (one) => routineTotals(one).time / 60, 'Minutes'], steps: ['Steps', 'number', (one) => routineTotals(one).steps], inside: ['Task or routine inside', 'text', (one) => one.entries.map((entry) => entry.routine ?? tasks.find((task) => task.id === entry.task).title).join(', ')] };
@@ -1941,12 +1957,12 @@ Object.assign(ACTIONS, {
   blockArchive: () => { state.overlay = null; ask('Archive this block?', 'Its calendar events stop starting it.', [cancelButton, ['Archive', 'danger', () => { const [block] = blocks.splice(top().id, 1); state.stack.pop(); toast(`${block.name} is archived.`); }]]); },
   nameEdit: () => { const target = here() === 'Block' ? blocks[top().id] : songListNamed(top().id); nameDialog('Name', target.name, (name) => { target.name = name; if (here() === 'Playlist') top().id = name; }); },
   viewPlan: () => enter('ViewPlan', 0), viewPlanMove: (n) => { top().id = Math.max(0, Number(top().id) + Number(n)); }, viewPlanSpan: (name) => { Object.assign(top(), { span: name, id: 0, chosen: undefined }); }, viewPlanPick: (id) => { top().chosen = id; },
-  planView: () => enter('PlanView', 1), planMove: (n) => { top().id = Math.max(0, Number(top().id) + Number(n)); }, planSpan: (name) => { state.planWeek = name === 'Week'; },
+  planView: () => { const block = Number(top().id); enter('PlanView', 0); top().block = block; }, planMove: (n) => { top().id = Math.max(0, Number(top().id) + Number(n)); }, planSpan: (name) => { Object.assign(top(), { span: name, id: 0, chosen: undefined }); }, planPick: (date) => { top().chosen = date; },
   routineView: (name) => { state.routineView = name; queries.routines = clone(routineViews[name]); state.overlay = null; }, routineViewSave: () => nameDialog('Save view', '', (name) => { routineViews[name] = clone(queries.routines); state.routineView = name; }),
 });
 Object.assign(BINDS, { playlistName: (value) => { const one = songListNamed(top().id); one.name = value.replace(/\n/g, ' '); top().id = one.name; }, musicFind: (value) => { state.musicFind = value; } });
 const reorderable = () => ({ Block: () => blocks[top().id].entries, Playlist: () => songListNamed(top().id).songs, Level: () => levelAt(top().id).slots, QuickAdd: () => chipsShown })[here()]?.();
-Object.assign(PAGE_TITLES, { StepSettings: 'One step › Settings', TaskSettings: 'One task › Settings', MusicChoice: 'Choose the music', RoutineMusic: 'One routine › Music', RoutineSays: 'One routine › Announcements', BlockSays: 'One block › Announcements', PlanView: 'Blocks › Plan view', ViewPlan: 'Tasks › Plan of a view' });
+Object.assign(PAGE_TITLES, { StepSettings: 'One step › Settings', TaskSettings: 'One task › Settings', MusicChoice: 'Choose the music', RoutineMusic: 'One routine › Music', RoutineSays: 'One routine › Announcements', BlockSays: 'One block › Announcements', PlanView: 'Blocks › Plan of a block', ViewPlan: 'Tasks › Plan of a view' });
 metricEntries['Standing hold'] = [newEntry(TODAY, '07:14', 66, 's', 'Tree pose'), newEntry(TUE, '07:12', 63, 's', 'Tree pose'), newEntry(MON, '07:15', 65, 's', 'Horse stance')];
 metricEntries['Reading time'] = [newEntry(TUE, '21:40', 20, 'min', 'Read')];
 metrics.push(['Standing hold', 'Count', 'Time', '', 's'], ['Reading time', 'Count', 'Time', '', 'min']);
@@ -2222,7 +2238,7 @@ SETTINGS.noVoice = () => { state.voice = state.voice === 'failed' ? null : 'fail
 SETTINGS.preparing = () => { state.voice = state.voice === 'preparing' ? null : 'preparing'; };
 Object.assign(PAGE_TITLES, { RoutineSays: 'One routine › Settings', Jot: 'Plan › Notes › One note', Import: 'Settings › Import tasks', QuickAdd: 'Settings › New tasks › Buttons', Passkeys: 'Settings › Passkeys', TwoStep: 'Settings › Multi-factor authentication', DeleteAccount: 'Settings › Delete your account', Brave: 'Settings › Music folders in Brave' });
 const HOW = {
-  StepSettings: 'Open a task, then tap a step', TaskSettings: 'Open a task, then the three-dot menu', RoutineSays: 'Open a routine, then the three-dot menu', RoutineMusic: 'Open a routine, then Music', MusicChoice: 'Music in a step or a routine, then add', BlockSays: 'Open a block, then Says', PlanView: 'Blocks, then the calendar button',
+  StepSettings: 'Open a task, then tap a step', TaskSettings: 'Open a task, then the three-dot menu', RoutineSays: 'Open a routine, then the three-dot menu', RoutineMusic: 'Open a routine, then Music', MusicChoice: 'Music in a step or a routine, then add', BlockSays: 'Open a block, then Says', PlanView: 'Open a block, then the three-dot menu',
   HabitLevel: 'A habit, then a level', Goal: 'Progress, then a goal', Habit: 'Progress, then a habit', Progression: 'Progress, then a progression', Level: 'A progression, then a level', Session: 'A level, then a session', ReportEdit: 'Reports, then + or the pencil', Notes: 'Plan in the bottom bar, then Notes at the top', Jot: 'Notes, then a note', Import: 'Settings, then Import tasks', QuickAdd: 'Settings, then New tasks',
   Passkeys: 'Settings, then Sign-in and security', TwoStep: 'Settings, then Sign-in and security', DeleteAccount: 'Settings, then Sign-in and security', Brave: 'Press "Problems" beside the phone, then open Settings and Music library',
 };

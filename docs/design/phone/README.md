@@ -133,16 +133,18 @@ mockup are samples.
   - Its nested tags are hidden during the drag, and move with it.
 - A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
   no handles.
-- The plan view shows the blocks ahead, with the work expected in each (#637). It opens from the calendar
-  button on the Blocks page, and from the three-dot menu of a block.
-  - It has Day and Week, and opens on today. Day lists the routines and tasks under each block. Week
-    shows only the blocks. Pressing a block opens its page.
-  - A block shows the time that its work takes and the time that it has, such as "35 min of 40 min".
-    An overbooked block also shows "over by 12 min" above that.
-  - A task that a block starts but does not finish shows both times, such as "3 min of 15 min". The rest
-    is in the next block that plays it.
-  - A block that has ended is not listed. The block that runs now has the color of what runs now.
+- The three-dot menu of a block has Plan, which opens the plan of that block (#637). It looks like the
+  plan of a task view, with the name of the block at the top.
+  - It has Week and Month, and opens on Week. It has no Year, because the calendar is read at most 90
+    days ahead.
+  - Week shows when the block starts on each day, and its routines and tasks with their times. Month
+    shows the time that its work takes on each day. Pressing a day shows its routines and tasks below.
+  - A day shows the time that the work takes and the time that the block has, such as "1 h 42 min of
+    1 h 50 min". An overbooked day also shows "over by 12 min" above that, and its time in Month is red.
+  - A task that the block starts but does not finish shows both times, such as "3 min of 15 min".
+  - A day without the block says "Not on this day". Today says "Ended" after the block has ended.
   - Under the last day, a line says until when the calendar is read.
+- The page that shows all blocks together waits for its design (#637).
 - The three-dot menu of a view that you made has Plan, which opens the plan of that view (#961). The
   other views do not have it.
   - The plan shows whether the tasks of the view work together as a schedule. It has Week, Month, and
