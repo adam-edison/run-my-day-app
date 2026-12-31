@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "a511d343-0c52-4c06-84c7-49a9b9e8aaa6",
+  "id": "5078287b-f775-4d21-b950-c2b98f886ffb",
   "prevId": "417e149f-96ba-4bf3-9938-0237821b099c",
   "tables": {
     "app_version": {
@@ -294,6 +294,23 @@
           "name": "is_used",
           "type": "integer",
           "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "own_sound_part": {
+      "name": "own_sound_part",
+      "columns": {
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": true,
           "notNull": true,
           "autoincrement": false
         },

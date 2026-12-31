@@ -43,6 +43,22 @@ describe('the default sound on SQLite', () => {
     expect(reopened.outbox.readQueuedEntries()).toEqual([]);
   });
 
+  it('reads a sound of 6 seconds in parts that fit into the 1,000,000 characters of the browser database', async () => {
+    const readSizes: number[] = [];
+    const database = await openDeviceDatabase((_sql, _rowCount, characters) =>
+      readSizes.push(characters)
+    );
+    const { client } = await openDeviceDefaultSound(database);
+    const values = Array.from({ length: 576_044 }, (_, index) => index % 251);
+    await client.saveOwnSound({ ...doorbell, bytes: toBytes(values) });
+
+    const { ownSound } = await client.readChoice();
+    const bytes = await client.readOwnSound(ownSound?.id ?? '');
+
+    expect(Buffer.from(bytes ?? new ArrayBuffer()).equals(Buffer.from(values))).toBe(true);
+    expect(Math.max(...readSizes)).toBeLessThan(1_000_000);
+  });
+
   it('replaces the sound of your own with a new file', async () => {
     const { client } = await openDeviceDefaultSound(await openDeviceDatabase());
     await client.saveOwnSound(doorbell);

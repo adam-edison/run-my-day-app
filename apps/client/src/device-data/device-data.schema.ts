@@ -122,6 +122,10 @@ export const deviceOwnSound = sqliteTable('own_sound', {
   name: text('name').notNull(),
   milliseconds: integer('milliseconds').notNull(),
   isUsed: integer('is_used', { mode: 'boolean' }).notNull(),
+});
+
+export const deviceOwnSoundPart = sqliteTable('own_sound_part', {
+  position: integer('position').primaryKey(),
   bytes: soundBytes('bytes').notNull(),
 });
 
