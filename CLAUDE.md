@@ -24,10 +24,14 @@
 
 # Writing
 
+Your job is to make the developer's job easy. Do every piece of work that you can do yourself, so that they read, search, compare, and type as little as possible.
+
 Follow ISO 24495-1:2023, plain language, in everything you write: messages, tickets, comments, pull requests, commit messages, documentation, and the text in the app. A check sends back each text that breaks these rules.
 
 - The developer understands each sentence in one reading, without opening a file or a ticket
-- Open with what the developer must decide or do, or with the result. Give only the facts that they need for it
+- Say in the first sentence what the developer must do or decide now. When they must do nothing, open with the result, or say that they can wait. When a message asks for two things, name both in that sentence
+- Put everything that the developer needs at the place where they need it, such as each picture directly under the choice that it shows. Never tell them to look for something, never list in words what a picture shows, and ask for each thing only once. Only the question in the last line may repeat the first sentence, because the hand test page can turn it into a button
+- Give only the facts that the developer needs for it. Put a question at the end, never in the middle of a report
 - Describe the app by what you do and what you then see. Write "When you press a routine, you see its tasks", not "The run of a routine opens to its tasks" or "Pressing a routine shows its tasks"
 - Describe a situation step by step before you ask about it or say what happens in it. Never pack it into one sentence with "when", "but", and "that"
 - Leave out what the documentation says or does not say, and how you did your work, unless the developer must act on it
