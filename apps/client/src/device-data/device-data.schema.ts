@@ -10,7 +10,7 @@ import type { RunningDevice } from '@run-my-day/core/running-device';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
 import type { ListSingleValue } from '@run-my-day/core/list-query';
-import { customType, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { customType, index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 const comparedValue = customType<{ data: ListSingleValue; driverData: string | number | null }>({
   dataType: () => 'blob',
@@ -120,6 +120,17 @@ export const deviceRun = sqliteTable('routine_run', {
   id: text('id').primaryKey(),
   run: text('run', { mode: 'json' }).$type<SavedRun>().notNull(),
 });
+
+export const deviceRunItem = sqliteTable(
+  'routine_run_item',
+  {
+    runId: text('run_id').notNull(),
+    list: text('list').notNull(),
+    position: integer('position').notNull(),
+    item: text('item', { mode: 'json' }).$type<unknown>().notNull(),
+  },
+  table => [primaryKey({ columns: [table.runId, table.list, table.position] })]
+);
 
 export const deviceRunningDevice = sqliteTable('running_device', {
   id: integer('id').primaryKey(),
