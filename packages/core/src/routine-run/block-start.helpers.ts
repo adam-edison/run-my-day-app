@@ -47,6 +47,7 @@ export function toStartedBlock(
   }
 
   const startedAt = toRunStart(start, moment.now);
+  const heardAt = event.startsAt < moment.openedAt ? moment.now : startedAt;
   const steps = listStepsAhead({ plan, progress: next.progress }, blockMoment);
   const block = moment.lists.blocks.find(({ id }) => id === event.blockId);
   const bufferMinutes = block?.bufferMinutes ?? 0;
@@ -68,8 +69,8 @@ export function toStartedBlock(
       bufferMinutes,
       isRestart: hasRun,
       announcements: {
-        startedAt,
-        endSetAt: startedAt,
+        startedAt: heardAt,
+        endSetAt: heardAt,
         overbookedMinutes,
         ...toBlockAnnouncements(block ?? {}),
       },

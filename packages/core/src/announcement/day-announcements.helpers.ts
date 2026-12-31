@@ -16,7 +16,7 @@ import type {
   AnnouncedDay,
   DayMoment,
   EmptyBlockStart,
-  FreeTimeEnd,
+  FreeTimeChange,
 } from './day-announcements.domain';
 import { toFreeTimeEnd } from './free-time.helpers';
 
@@ -27,6 +27,8 @@ export const closedDay: AnnouncedDay = {
   blockStarts: [],
   freeTime: [],
 };
+
+const LONGEST_SPEECH_WAIT_MILLISECONDS = 10_000;
 
 const placeOutsideRuns: FollowedPlace = {
   currentIndex: 0,
@@ -60,10 +62,11 @@ export function followDay(
   }
 
   const { blockStarts, hasNewStart } = followBlockStarts(day, context, outlook);
-  const end = toFreeTimeEnd(outlook, background, now);
-  const endBefore = toFreeTimeEnd({ ...day.outlook, today: outlook.today }, background, now);
-  const isNews = !day.isFree || hasNewStart || end.endsAt !== endBefore.endsAt;
-  const freeTime = isNews ? toFreeTimeNews(end, moment) : day.freeTime;
+  const freeTime = followFreeTime(
+    { ...day, outlook: day.outlook },
+    { outlook, background, hasNewStart },
+    moment
+  );
   return isFree ? { ...followed, blockStarts, freeTime } : { ...followed, blockStarts };
 }
 
@@ -80,11 +83,22 @@ export function followDayAnnouncements(
   return followAnnouncements(current, { announced, place: placeOutsideRuns }, moment);
 }
 
-function toFreeTimeNews(
-  { text }: FreeTimeEnd,
+function followFreeTime(
+  day: AnnouncedDay & { outlook: DayOutlook },
+  { outlook, background, hasNewStart }: FreeTimeChange,
   { now, announcesFreeTime }: DayMoment
 ): DueAnnouncement[] {
-  return announcesFreeTime ? [{ key: `free:${now}`, text, dueAt: now }] : [];
+  const end = toFreeTimeEnd(outlook, background, now);
+  const endBefore = toFreeTimeEnd({ ...day.outlook, today: outlook.today }, background, now);
+  const isStart = !day.isFree || hasNewStart;
+
+  if (!isStart && end.endsAt === endBefore.endsAt) {
+    return day.freeTime;
+  }
+
+  const waitsForSpeechUntil = isStart ? now : now + LONGEST_SPEECH_WAIT_MILLISECONDS;
+  const news = { key: `free:${now}`, text: end.text, dueAt: now, waitsForSpeechUntil };
+  return announcesFreeTime ? [news] : [];
 }
 
 function followBlockStarts(

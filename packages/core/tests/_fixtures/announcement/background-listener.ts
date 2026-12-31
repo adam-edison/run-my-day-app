@@ -10,8 +10,6 @@ import {
 } from '../../../src/announcement/announcement';
 import type { RunListActor } from '../../../src/routine-run/routine-run';
 
-const sounds = { speechMilliseconds: new Map<string, number>(), defaultSoundMilliseconds: 1000 };
-
 export class BackgroundListener {
   announcesFreeTime: boolean;
   private readonly actor: RunListActor;
@@ -20,12 +18,18 @@ export class BackgroundListener {
   private day: AnnouncedDay = closedDay;
   private queues: RunQueues = new Map();
   private planned: PlannedSound[] = [];
+  private readonly speechMilliseconds = new Map<string, number>();
 
   constructor(actor: RunListActor, announcesFreeTime = false) {
     this.announcesFreeTime = announcesFreeTime;
     this.actor = actor;
     this.follow();
     actor.subscribe(() => this.follow());
+  }
+
+  addSpeech(text: string): void {
+    this.speechMilliseconds.set(text, 1000);
+    this.follow();
   }
 
   readHeard(): string[] {
@@ -44,6 +48,8 @@ export class BackgroundListener {
     const { announcesFreeTime } = this;
     this.day = followDay(this.day, snapshot, { now, announcesFreeTime });
     const followed = toFollowedRuns(snapshot, this.day);
+    const { speechMilliseconds } = this;
+    const sounds = { speechMilliseconds, defaultSoundMilliseconds: 1000 };
     this.queues = followRuns(this.queues, followed, { openedAt: this.openedAt, now, sounds });
     this.planned = listPlannedSounds(this.queues);
   }

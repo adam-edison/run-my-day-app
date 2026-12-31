@@ -95,7 +95,7 @@ describe('block API', () => {
     expect([buffer.status, emptyItem.status]).toEqual([400, 400]);
   });
 
-  it('refuses a warning of 0 seconds, and keeps the warning at 5 minutes', async () => {
+  it('refuses a warning of 0 seconds and one of 95 years, and keeps the warning at 5 minutes', async () => {
     const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
     const created = await client.post('/rpc/blocks/create').send({ json: { name: 'Morning' } });
     const { id } = created.body.json;
@@ -103,9 +103,12 @@ describe('block API', () => {
     const refused = await client
       .post('/rpc/blocks/update')
       .send({ json: { id, warningSeconds: 0 } });
+    const tooLong = await client
+      .post('/rpc/blocks/update')
+      .send({ json: { id, warningSeconds: 3_000_000_000 } });
     const list = await client.post('/rpc/blocks/list').send({ json: {} });
 
-    expect(refused.status).toBe(400);
+    expect([refused.status, tooLong.status]).toEqual([400, 400]);
     expect(list.body.json).toMatchObject([{ announcesWarning: true, warningSeconds: 300 }]);
   });
 

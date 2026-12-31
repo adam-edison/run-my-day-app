@@ -22,6 +22,7 @@ export type AnnouncedRun = Pick<
   | 'background'
   | 'blockEndsAt'
   | 'blockAnnouncements'
+  | 'isBlockRepeating'
   | 'nextBlock'
 >;
 
@@ -41,6 +42,7 @@ export interface DueAnnouncement {
   key: string;
   text: string;
   dueAt: number;
+  waitsForSpeechUntil?: number;
 }
 
 export type AnnouncementKind =
@@ -78,6 +80,7 @@ export interface QueuePause extends PauseSpan {
 
 export interface PauseSpan {
   startedAt: number;
+  heldFrom: number;
   endsAt: number;
 }
 
@@ -103,6 +106,12 @@ export type RunQueues = ReadonlyMap<string, AnnouncementQueue>;
 export interface PlannedSound extends AnnouncementPlay {
   key: string;
   text: string;
+}
+
+export interface SpeechTextSources {
+  otherRuns: AnnouncedRun[];
+  dayTexts: string[];
+  runnableTexts: string[];
 }
 
 export interface RunnableItems {

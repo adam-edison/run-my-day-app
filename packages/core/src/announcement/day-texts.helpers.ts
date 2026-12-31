@@ -6,6 +6,7 @@ import { isReached } from '../day-timeline/timeline-moment.helpers';
 import { toStartedBlock } from '../routine-run/block-start.helpers';
 import type { CalendarDay, CalendarMoment } from '../routine-run/calendar-following.domain';
 import { listFirstStarts, toCalendarDay } from '../routine-run/calendar-following.helpers';
+import { isSameEvent } from '../routine-run/event-memory.helpers';
 import { toCurrentEndsAt, toViewEndsAt } from '../routine-run/run-time.helpers';
 import type { SavedRun } from '../routine-run/saved-run.domain';
 import { toBlockStartText, toFreeTimeText, toRestOfDayText } from './announcement-texts.helpers';
@@ -27,7 +28,11 @@ export function toDayTexts(
   const later = events.filter(({ startsAt }) => !isReached(startsAt, instant));
   const eventsToday = later.filter(({ firstDate }) => firstDate === today);
   const eventsAfterToday = later.filter(({ firstDate }) => firstDate !== today);
+  const awaited = day.schedule.eventsOnNow.filter(event =>
+    eventMemory.blocks.every(kept => !isSameEvent(kept, event))
+  );
   const texts = [
+    ...awaited.flatMap(event => toBlockTexts(event, true, moment)),
     ...(announcesFreeTime ? [toFreeTimeEnd(dayOutlook, background, now).text] : []),
     ...eventsToday.flatMap(event => toEventTexts(event, day, { moment, announcesFreeTime })),
     ...(announcesFreeTime ? [toRestOfDayText()] : []),
@@ -86,6 +91,7 @@ function toBlockTexts(event: BlockEvent, isNext: boolean, moment: CalendarMoment
     background: [],
     blockEndsAt: endsAt,
     blockAnnouncements: { startedAt: startsAt, endSetAt: startsAt, overbookedMinutes, ...settings },
+    isBlockRepeating: false,
     nextBlock: null,
   });
   return planned.map(({ text }) => text);

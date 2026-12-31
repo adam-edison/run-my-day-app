@@ -74,31 +74,34 @@ export function toBlockEnds(run: AnnouncedRun, workEndsAt: number): PlannedAnnou
   return [{ kind: 'blockEnd', key: `block:end:${dueAt}`, text: toBlockEndText(name), dueAt }];
 }
 
-export function listHeldWarningTexts(run: AnnouncedRun): string[] {
-  const { name, pausedAt, blockEndsAt, blockAnnouncements } = run;
+export function listLateWarningTexts(run: AnnouncedRun): string[] {
+  const { name, phase, currentStartedAt, blockEndsAt, blockAnnouncements } = run;
+  const isOver = phase === 'complete' || phase === 'stopped';
 
-  if (pausedAt === null || blockEndsAt === null || blockAnnouncements?.announcesWarning !== true) {
+  if (isOver || blockEndsAt === null || blockAnnouncements?.announcesWarning !== true) {
     return [];
   }
 
   const warningMilliseconds = blockAnnouncements.warningSeconds * MILLISECONDS_PER_SECOND;
-
-  if (blockEndsAt - warningMilliseconds < pausedAt) {
-    return [];
-  }
-
-  const minuteCount = Math.ceil(warningMilliseconds / MILLISECONDS_PER_MINUTE);
-  return Array.from({ length: minuteCount }, (_, index) =>
+  const longestLeft = Math.min(warningMilliseconds, blockEndsAt - currentStartedAt);
+  const minuteCount = Math.ceil(longestLeft / MILLISECONDS_PER_MINUTE);
+  return Array.from({ length: Math.max(0, minuteCount) }, (_, index) =>
     toLateBlockWarningText(name, (minuteCount - 1 - index) * MILLISECONDS_PER_MINUTE)
   );
 }
 
-function toMomentAfterPause(moment: number, { startedAt, endsAt }: PauseSpan): number {
-  return startedAt <= moment && moment < endsAt ? endsAt : moment;
+function toMomentAfterPause(moment: number, { heldFrom, endsAt }: PauseSpan): number {
+  return heldFrom <= moment && moment < endsAt ? endsAt : moment;
 }
 
 function toOpenPause({ pausedAt, pauseSeconds }: AnnouncedRun): PauseSpan[] {
   return pausedAt === null
     ? []
-    : [{ startedAt: pausedAt, endsAt: toPauseEndsAt({ pausedAt, pauseSeconds }) }];
+    : [
+        {
+          startedAt: pausedAt,
+          heldFrom: pausedAt,
+          endsAt: toPauseEndsAt({ pausedAt, pauseSeconds }),
+        },
+      ];
 }

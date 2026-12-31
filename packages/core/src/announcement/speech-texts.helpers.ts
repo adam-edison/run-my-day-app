@@ -4,24 +4,33 @@ import { toReturnedSteps } from '../routine-run/background-task.helpers';
 import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Task } from '../task/task.domain';
-import type { AnnouncedRun, RunnableItems, RunnableTextSources } from './announcement.domain';
+import type {
+  AnnouncedRun,
+  RunnableItems,
+  RunnableTextSources,
+  SpeechTextSources,
+} from './announcement.domain';
 import {
   toResumingText,
   toRoutineCompleteText,
   toRoutineStartText,
   toStepStartText,
 } from './announcement-texts.helpers';
-import { listHeldWarningTexts } from './block-announcements.helpers';
+import { listLateWarningTexts } from './block-announcements.helpers';
 import { toPlannedAnnouncements, toStepAnnouncements } from './run-announcements.helpers';
 
 export function toSpeechTexts(
   run: AnnouncedRun,
-  { dayTexts, runnableTexts }: { dayTexts: string[]; runnableTexts: string[] }
+  { otherRuns, dayTexts, runnableTexts }: SpeechTextSources
 ): string[] {
   const texts = [
     ...toPlannedAnnouncements(run).map(({ text }) => text),
-    ...listHeldWarningTexts(run),
+    ...listLateWarningTexts(run),
     ...run.background.flatMap(toReturningTexts),
+    ...otherRuns.flatMap(other => [
+      ...toPlannedAnnouncements(other).map(({ text }) => text),
+      ...listLateWarningTexts(other),
+    ]),
     ...dayTexts,
     ...runnableTexts,
   ];

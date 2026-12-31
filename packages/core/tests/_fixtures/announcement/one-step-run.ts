@@ -53,6 +53,7 @@ export function toOneStepRun({ routineName, stepTitle, startedAt }: OneStepRun):
     pauseSeconds: null,
     blockEndsAt: null,
     blockAnnouncements: null,
+    isBlockRepeating: false,
     nextBlock: null,
   };
 }

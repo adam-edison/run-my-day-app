@@ -35,6 +35,7 @@ const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
   blockEndsAt: null,
   bufferMinutes: 0,
   blockAnnouncements: null,
+  isBlockRepeating: false,
   nextBlock: null,
 };
 

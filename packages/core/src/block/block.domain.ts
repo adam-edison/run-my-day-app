@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { changeIdShape } from '../change/change-id.domain';
 import { itemIdsSchema, itemOrderSchema } from '../change/item-changes.domain';
 import { createRequiredTextSchemas } from '../task/required-text.domain';
+import { maxTimeSpentSeconds } from '../task/step-limits.domain';
 
 const nameSchemas = createRequiredTextSchemas('name');
 
@@ -17,7 +18,7 @@ const announcementFields = {
   announcesOverbooked: z.boolean().optional(),
   announcesWarning: z.boolean().optional(),
   announcesEnd: z.boolean().optional(),
-  warningSeconds: z.int().positive().optional(),
+  warningSeconds: z.int().positive().max(maxTimeSpentSeconds).optional(),
 };
 
 const routineEntrySchema = z.strictObject({ id: z.uuid(), routineId: z.uuid() });

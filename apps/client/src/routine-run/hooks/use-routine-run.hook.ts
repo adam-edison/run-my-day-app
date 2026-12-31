@@ -3,6 +3,7 @@ import {
   isGoingPhase,
   listGoingRuns,
   listGoingStepRuns,
+  listRunStates,
   type RoutineRunState,
   type RunListActor,
   type RunListEvent,
@@ -34,6 +35,15 @@ export function useRunListActor(): RunListActor {
 export function useCurrentRunState(): RoutineRunState {
   const actor = useRunListActor();
   return useRunningRoutineState(actor);
+}
+
+export function useOtherRunStates(shownRunId: string): RoutineRunState[] {
+  const actor = useRunListActor();
+  const snapshot = useSelector(actor, current => current);
+  return useMemo(() => {
+    const states = listRunStates(snapshot).map(({ state }) => state);
+    return states.filter(({ runId }) => runId !== shownRunId);
+  }, [snapshot, shownRunId]);
 }
 
 export function useRunPages(): RunPage {

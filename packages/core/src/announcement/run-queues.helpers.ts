@@ -1,6 +1,7 @@
 import type { RunListSnapshot } from '../routine-run/run-list.domain';
-import { listRunStates } from '../routine-run/run-list-state.helpers';
+import { isGoingPhase, listRunStates } from '../routine-run/run-list-state.helpers';
 import type {
+  AnnouncedRun,
   AnnouncementMoment,
   AnnouncementPlay,
   AnnouncementQueue,
@@ -48,7 +49,7 @@ export function followRuns(
 
   const isDaySilent = dayAnnouncements.length === 0 && !queues.has(DAY_ID);
   const listed = [
-    ...runs.map(run => ({ id: run.runId, run })),
+    ...toEndedFirst(runs, now).map(run => ({ id: run.runId, run })),
     ...background.map(task => ({ id: task.id, task })),
     ...(isDaySilent ? [] : [{ id: DAY_ID, dayAnnouncements }]),
   ];
@@ -104,6 +105,27 @@ export function isSoundAhead({ runs, background }: FollowedRuns): boolean {
   const phases = runs.map(({ state }) => state.phase);
   const isPlaying = phases.includes('running') || phases.includes('waiting');
   return isPlaying || (background.length > 0 && listPausedRun(runs).length === 0);
+}
+
+function toEndedFirst(runs: FollowedRuns['runs'], now: number): FollowedRuns['runs'] {
+  const current = runs.map(run => ({ ...run, state: toStateAtBlockEnd(run.state, now) }));
+  const ended = current.filter(({ state }) => !isGoingPhase(state.phase));
+  const going = current.filter(({ state }) => isGoingPhase(state.phase));
+  return [...ended, ...going];
+}
+
+function toStateAtBlockEnd(run: AnnouncedRun, now: number): AnnouncedRun {
+  const { phase, steps, blockEndsAt } = run;
+  return phase === 'paused' && blockEndsAt !== null && blockEndsAt <= now
+    ? {
+        ...run,
+        phase: 'complete',
+        currentIndex: steps.length,
+        currentStartedAt: blockEndsAt,
+        pausedAt: null,
+        pauseSeconds: null,
+      }
+    : run;
 }
 
 function toOthersFreeAt(

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toTaskWithSteps } from '../_fixtures/announcement/announced-run';
+import { toMorningDay } from '../_fixtures/announcement/morning-day';
 import { toTestBlock } from '../_fixtures/block/test-block';
 import {
   CalendarDay,
@@ -67,6 +68,17 @@ describe('the announcements during a block', () => {
     await day.playUntil('07:00:04');
 
     expect(listener.readHeard()).toEqual(['07:00:02 Morning', '07:00:03 Dishes']);
+    day.close();
+  });
+
+  it('says the block when you open the app 20 seconds after its start', async () => {
+    const day = toMorningDay(['07:00', '07:30'], 300);
+    await day.openAt('07:00:20');
+    const listener = day.listen();
+
+    await day.playUntil('07:01');
+
+    expect(listener.readHeard()).toEqual(['07:00:20 Morning']);
     day.close();
   });
 

@@ -143,6 +143,7 @@ export interface RoutineRunState extends RoutineAnnouncements {
   blockEndsAt: number | null;
   bufferMinutes: number;
   blockAnnouncements: RunBlockAnnouncements | null;
+  isBlockRepeating: boolean;
   nextBlock: NextBlock | null;
 }
 

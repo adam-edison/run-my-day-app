@@ -28,3 +28,9 @@ export interface FreeTimeEnd {
   endsAt: number | null;
   text: string;
 }
+
+export interface FreeTimeChange {
+  outlook: DayOutlook;
+  background: RunListContext['background'];
+  hasNewStart: boolean;
+}

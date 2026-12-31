@@ -4,6 +4,7 @@ import type {
   RoutineRunState,
   RunEnding,
 } from './routine-run.domain';
+import type { RunBlock } from './run-block.domain';
 import { toCurrentCountsFrom } from './run-extension.helpers';
 import { toCurrentEndsAt, toViewEndsAt } from './run-time.helpers';
 
@@ -35,9 +36,7 @@ export function toRunState(snapshot: RoutineRunSnapshot): Omit<RoutineRunState, 
     notes,
     openTaskIds: [...awayTaskIds, ...stoppedTaskIds],
     completedInnerRuns,
-    blockEndsAt: block?.endsAt ?? null,
-    bufferMinutes: block?.bufferMinutes ?? 0,
-    blockAnnouncements: block?.announcements ?? null,
+    ...toBlockState(block),
     nextBlock,
   };
 }
@@ -76,4 +75,18 @@ export function toRunEnding({
   const isSkipped = skippedIndexes.length > 0 || isSkippedEarlier;
   const hasOpenStep = source.type !== 'routine' && isSkipped;
   return hasOpenStep ? 'ended' : 'complete';
+}
+
+function toBlockState(
+  block: RunBlock | null
+): Pick<
+  RoutineRunState,
+  'blockEndsAt' | 'bufferMinutes' | 'blockAnnouncements' | 'isBlockRepeating'
+> {
+  return {
+    blockEndsAt: block?.endsAt ?? null,
+    bufferMinutes: block?.bufferMinutes ?? 0,
+    blockAnnouncements: block?.announcements ?? null,
+    isBlockRepeating: block?.plan.isRepeating ?? false,
+  };
 }

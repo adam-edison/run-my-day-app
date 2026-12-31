@@ -42,7 +42,7 @@ export function isRunAnnounced({ phase }: Pick<AnnouncedRun, 'phase'>): boolean 
 
 export function toRunAnnouncements(run: AnnouncedRun, pauses: PauseSpan[] = []): DueAnnouncement[] {
   if (!isRunAnnounced(run)) {
-    return run.phase === 'stopped' ? toBlockEnds(run, run.currentStartedAt).map(toDue) : [];
+    return toPlannedAnnouncements(run).map(toDue);
   }
 
   const stopsAt = toStopsAt(run);
@@ -63,7 +63,7 @@ export function toPlannedAnnouncements(
   pauses: PauseSpan[] = []
 ): PlannedAnnouncement[] {
   if (!isRunAnnounced(run)) {
-    return [];
+    return run.phase === 'stopped' ? toBlockEnds(run, run.currentStartedAt) : [];
   }
 
   const order = toPlayOrder(run);
@@ -71,7 +71,8 @@ export function toPlannedAnnouncements(
   const paths = order.steps.map(step => toRoutinePath(planned, step));
   const span = toRoutineSpan(paths);
   const openKeys = listOpenKeys(planned, order);
-  const workEndsAt = order.moments.at(-1)?.dueAt ?? run.currentStartedAt;
+  const listEndsAt = order.moments.at(-1)?.dueAt ?? run.currentStartedAt;
+  const workEndsAt = run.isBlockRepeating ? Number.POSITIVE_INFINITY : listEndsAt;
   const played = order.moments.flatMap(moment => {
     const { index, dueAt, endedIndex } = moment;
     const ended = endedIndex === null ? [] : (paths[endedIndex] ?? []);
