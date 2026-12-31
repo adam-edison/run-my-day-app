@@ -37,6 +37,10 @@ mockup are samples.
 - Each paused run has a bar of its own below it, the newest first. That bar says "paused on another
   device". "Run here" runs that routine on this device, and the other runs wait as paused. More than
   three bars scroll.
+- The window "Waiting" lists each step in the background. Each step has its time left, a button that
+  adds time, and "Done".
+- When a run waits for a step in the background, its page shows that step with its time left, a large
+  "Done" button, and the button that adds time.
 
 ### Look
 
