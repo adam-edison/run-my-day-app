@@ -59,6 +59,7 @@ mockup are samples.
 - History shows each run as one row, with an arrow after its name. Pressing the row opens or closes it.
   - A run says "Complete", "Stopped", or "In progress". A skipped step or task says "Skipped".
   - The run of a routine opens to its tasks. A task opens to its sets, rounds, and steps, all at once.
+    A task with one step opens to that step, also when both have the same name.
   - Each level is 15 pixels further to the right, and has a thin vertical line like a step group. A row inside a run has no time of day.
   - Pressing a step opens its details, with the total time paused and added.
   - A search shows only the matching steps of a run, with the rows around them.

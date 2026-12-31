@@ -466,7 +466,7 @@ const tabataRun = [
 const morningRun = [
   partOf('Wake up', [ran('Drink water', 60), ran('Take vitamins', 0, { how: 'Skipped' }), ran('Make the bed', 180)], { isClosed: true, task: 'Wake up' }),
   partOf('Workout', [partOf('Morning workout', [ran('Warm up', 300), ...[1, 2, 3].map((n) => partOf(`Set ${n} of 3`, [ran('Squats', 130), partOf('Push-ups', [ran('Loop 1 of 2', 80), ran('Loop 2 of 2', 95)]), ran('Rest', 60)])), ran('Stretch', 420)], { isClosed: true, task: 'Morning workout' })], { isClosed: true }),
-  ran('Shower', 540, { task: 'Shower' }),
+  partOf('Shower', [ran('Shower', 540)], { isClosed: true, task: 'Shower' }),
   partOf('Breakfast', [ran('Kettle on', 60), ran('Eat breakfast', 840)], { isClosed: true, task: 'Breakfast' }),
 ];
 const workoutRun = [partOf('Morning workout', [ran('Warm up', 310), ran('Side plank', 120)], { isClosed: true, task: 'Morning workout' })];
