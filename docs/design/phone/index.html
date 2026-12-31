@@ -1695,9 +1695,16 @@ PAGES.StepSettings = () => {
     <h3>Music and metrics</h3>${goRow('Music', pref(key + '/music', "The routine's music"), act('musicChoice', key + '/music'))}${goRow('Metrics', item.metrics?.length ? item.metrics.map((one) => esc(one.name)).join(', ') : 'None', act('stepSettingMetrics'))}
     <h3>Play it only when</h3>${count > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}`);
 };
+const stepSays = (task) => everyItem(task.steps).filter(({ item }) => !item.c).map(({ item, id }) => ({ isDone: Boolean(item.done), key: `step/${task.id}|${id}/start` }));
+const everyStepSays = (task) => {
+  const says = stepSays(task), done = says.filter((one) => one.isDone).length, isOn = (one) => pref(one.key, true);
+  const button = (text, on) => `<button class="ghost" ${says.some((one) => !one.isDone && isOn(one) !== on) ? '' : 'disabled'} ${act('stepsSay', `${task.id}|${on ? 1 : 0}`)}>${text}</button>`;
+  const kept = done ? ` ${plural(done, 'done step')} ${done === 1 ? 'keeps its' : 'keep their'} setting.` : '';
+  return `<h3>Steps</h3>${setRow('Say when each step starts', `On for ${says.filter(isOn).length} of ${plural(says.length, 'step')}.${kept}`, '', '')}<div class="r" style="gap:8px;padding:12px 15px;border-bottom:1px solid ${LINE}">${button('Turn all on', true)}${button('Turn all off', false)}</div>`;
+};
 PAGES.TaskSettings = () => {
   const task = tasks.find((one) => one.id === top().id), key = 'task/' + task.id;
-  return subHeader(esc(task.title), 'Task settings') + list(`${flipRow(key + '/extra', 'Extra completions', 'Plays in every run, even when it is not due. The due date stays.')}${sayRow(key + '/resume', 'Say when it resumes', `Resuming ${task.title}`, true)}<h3>Show it only when</h3>${conditionsAt(key).length > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}${wideButton(`${icon('copy', 17)}Duplicate this task`, act('duplicate', task.id))}`);
+  return subHeader(esc(task.title), 'Task settings') + list(`${flipRow(key + '/extra', 'Extra completions', 'Plays in every run, even when it is not due. The due date stays.')}${sayRow(key + '/resume', 'Say when it resumes', `Resuming ${task.title}`, true)}${everyStepSays(task)}<h3>Show it only when</h3>${conditionsAt(key).length > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}${wideButton(`${icon('copy', 17)}Duplicate this task`, act('duplicate', task.id))}`);
 };
 const TRACK_NAMES = () => tracks.map((track) => [track[0], [track[1], track[4]].filter(Boolean).join(', ')]);
 PAGES.MusicChoice = () => {
@@ -1921,6 +1928,7 @@ SHEETS.appointments = () => ['Warn before an appointment', WARN_TIMES.map((n) =>
 const WARN_TIMES = [60, 30, 15, 10, 5], warnAt = [10, 5];
 Object.assign(ACTIONS, {
   warnFlip: (n) => { const at = warnAt.indexOf(Number(n)); if (at < 0) warnAt.push(Number(n)); else warnAt.splice(at, 1); warnAt.sort((a, b) => b - a); },
+  stepsSay: (value) => { const [id, on] = value.split('|'); stepSays(tasks.find((one) => one.id === Number(id))).filter((one) => !one.isDone).forEach((one) => { prefs[one.key] = on === '1'; }); },
   prefFlip: (value) => { const at = value.lastIndexOf('|'), key = value.slice(0, at); prefs[key] = !pref(key, value.slice(at + 1) === '1'); },
   prefPick: (key, node) => { const { label, options, fallback } = prefSpecs[key]; openPick(node, label, options, pref(key, fallback), (value) => { prefs[key] = value; }); },
   prefCount: (key) => { const { label, unit, fallback, least, most } = prefSpecs[key]; formDialog(label, { n: String(pref(key, fallback)) }, (dialog) => `<div class="r" style="gap:10px;margin-top:12px">${formField('n', dialog.values.n, label, 'formNumber', 'inputmode="numeric" style="text-align:center;font-size:19px!important;font-weight:600"')}<span class="m" style="font-size:16px">${unit}</span></div>${errorLine(dialog)}${bigButton('Save', 'prefCountSave')}`, { key, least, most }); focusLater('f-n'); },
