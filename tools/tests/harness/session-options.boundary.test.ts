@@ -44,7 +44,10 @@ describe('choosing the model and the effort level of the streams', () => {
         const running = await listRunningFakeSessions(harness);
         expect(result).toContain('Stream 1 on the MacBook Pro: resumed #38 Scan folders');
         expect(launches.at(-1)?.slice(0, 3)).toEqual(['--bg', '--resume', sessionId]);
-        expect(launches.at(-1)?.at(-1)).toBe('Continue the work that the restart interrupted.');
+        expect(launches.at(-1)?.at(-1)).toBe(
+          'Continue the work that the restart interrupted. ' +
+            'The harness wrote this message, and not the developer.'
+        );
         expect(running).toMatchObject([{ name: SESSION_NAME, model, effort }]);
       }
     );

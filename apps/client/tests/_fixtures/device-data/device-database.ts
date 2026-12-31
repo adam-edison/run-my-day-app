@@ -12,15 +12,19 @@ const migrationFolder = new URL('../../../drizzle/', import.meta.url);
 
 export type StatementListener = (sql: string, rowCount: number, characters: number) => void;
 
+let migratedDatabase: Promise<Uint8Array> | null = null;
+
 export async function openDeviceDatabase(onStatement?: StatementListener): Promise<DeviceDatabase> {
-  const database = createDeviceDatabase(onStatement);
-  await migrateDeviceDatabase(database);
-  return database;
+  migratedDatabase ??= createMigratedDatabase();
+  const content = await migratedDatabase;
+  const sqlite = new DatabaseSync(':memory:');
+  sqlite.deserialize(content);
+  return drizzle(toExpoClient(sqlite, onStatement));
 }
 
-export function createDeviceDatabase(onStatement?: StatementListener): DeviceDatabase {
+export function createDeviceDatabase(): DeviceDatabase {
   const sqlite = new DatabaseSync(':memory:');
-  return drizzle(toExpoClient(sqlite, onStatement));
+  return drizzle(toExpoClient(sqlite));
 }
 
 export async function migrateDeviceDatabase(
@@ -30,6 +34,13 @@ export async function migrateDeviceDatabase(
   const entries = journal.entries.slice(0, migrationCount);
   const migrations = Object.fromEntries(entries.map(readMigration));
   await migrate(database, { journal: { ...journal, entries }, migrations });
+}
+
+async function createMigratedDatabase(): Promise<Uint8Array> {
+  const sqlite = new DatabaseSync(':memory:');
+  const database = drizzle(toExpoClient(sqlite));
+  await migrateDeviceDatabase(database);
+  return sqlite.serialize();
 }
 
 function readMigration({ idx, tag }: { idx: number; tag: string }): [string, string] {

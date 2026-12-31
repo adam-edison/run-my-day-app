@@ -1,5 +1,5 @@
 {
-  "id": "f400f7ae-7687-4d5f-a8cf-5c0c1fb98f80",
+  "id": "058160af-e6f5-45e3-bdc3-e014eba05e0a",
   "prevId": "db1d8cb1-c5c0-4f53-b7bb-6fe81598a886",
   "version": "7",
   "dialect": "postgresql",
@@ -72,12 +72,6 @@
         },
         "task_id": {
           "name": "task_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "run_id": {
-          "name": "run_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -3747,6 +3741,127 @@
           "value": "\"task\".\"repeat\" is null or \"task\".\"due_date\" is not null"
         }
       },
+      "isRLSEnabled": true
+    },
+    "public.track_play": {
+      "name": "track_play",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "track_id": {
+          "name": "track_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "played_at": {
+          "name": "played_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "track_play_track_id_index": {
+          "name": "track_play_track_id_index",
+          "columns": [
+            {
+              "expression": "track_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "track_play_user_id_index": {
+          "name": "track_play_user_id_index",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "track_play_user_id_user_id_fk": {
+          "name": "track_play_user_id_user_id_fk",
+          "tableFrom": "track_play",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "track_play_track_id_track_id_fk": {
+          "name": "track_play_track_id_track_id_fk",
+          "tableFrom": "track_play",
+          "tableTo": "track",
+          "columnsFrom": [
+            "track_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "row_of_signed_in_user": {
+          "name": "row_of_signed_in_user",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"track_play\".\"user_id\" = signed_in_user_id()",
+          "withCheck": "\"track_play\".\"user_id\" = signed_in_user_id()"
+        }
+      },
+      "checkConstraints": {},
       "isRLSEnabled": true
     }
   },

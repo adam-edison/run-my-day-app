@@ -1,22 +1,14 @@
 import { writeAnswerText } from '../assumption-notes.domain';
-import type {
-  AnswerInList,
-  AnswerState,
-  QuestionInList,
-  StreamQuestion,
-} from '../hand-test.domain';
+import type { AnswerInList, QuestionInList, StreamQuestion } from '../hand-test.domain';
+import { readQuickAnswer } from '../quick-answer.domain';
 import { readDraft, removeDraft, saveDraft } from './answer-draft';
+import { makeAnswer } from './answer-view';
 import { AssumptionBoxes } from './assumption-boxes';
-import { make, makeButton, makeIcon, writeTestTitle } from './elements';
+import { make, makeButton, writeTestTitle } from './elements';
 import { sendAnswer } from './entries';
+import { makeQuestionLinks } from './question-links';
 
-const ANSWER_LINES: Record<AnswerState, string> = {
-  undelivered: 'Sent. The work stream gets it soon.',
-  undeliveredWhileBusy: 'Sent. The work stream gets it when its current work ends.',
-  working: 'The work stream is working on it.',
-  delivered: 'The work stream has it, and has not replied yet.',
-};
-const NOT_WAITING = 'This question is not open right now. Your text stays here.';
+const NEWER = 'The work stream wrote a newer message.';
 const CHANGED = 'The work stream wrote something new. Read it before you send.';
 
 export class QuestionView {
@@ -25,16 +17,14 @@ export class QuestionView {
   private readonly body = make('div', { class: 'message' });
   private readonly field: HTMLTextAreaElement;
   private readonly problem = make('p', { class: 'bad', role: 'status' });
+  private readonly newer = make('p', { class: 'newer', role: 'status', hidden: '' });
   private readonly choices = make('div', { class: 'choices' });
   private readonly form: HTMLElement;
-  private readonly send = makeButton(
-    { class: 'main send', 'aria-keyshortcuts': 'Meta+Enter' },
-    ['Send', make('span', { 'aria-hidden': 'true' }, '⌘ Enter')],
-    () => void this.sendText()
-  );
+  private readonly send = makeButton({ class: 'main send' }, [], () => void this.sendText());
   private readonly boxes: AssumptionBoxes;
   private shown = '';
   private question: StreamQuestion | undefined;
+  private newest: QuestionInList | undefined;
   private draftQuestionId: string | undefined;
   private answeredQuestionId: string | undefined;
 
@@ -55,6 +45,7 @@ export class QuestionView {
       this.title,
       this.body,
       this.form,
+      this.newer,
       this.problem,
       this.choices
     );
@@ -64,8 +55,15 @@ export class QuestionView {
     return this.question !== undefined;
   }
 
-  get hasText(): boolean {
-    return this.answerText !== '';
+  get askedAt(): string {
+    return this.question?.writtenAt ?? '';
+  }
+
+  get isInUse(): boolean {
+    const { activeElement } = document;
+    const isTyping =
+      activeElement instanceof HTMLTextAreaElement && this.element.contains(activeElement);
+    return this.isOpen && (isTyping || this.hasText);
   }
 
   update(listed: QuestionInList): void {
@@ -78,45 +76,62 @@ export class QuestionView {
       return;
     }
 
-    this.shown = newest;
-    this.title.textContent = writeTestTitle(listed);
-
-    if (listed.answer !== undefined) {
-      this.showAnswer(listed.answer);
-    } else if (question !== undefined && question.id !== this.question?.id) {
-      this.showQuestion(question);
+    if (this.isInUse) {
+      this.offerNewer(listed);
+      return;
     }
 
-    this.question = question;
-    this.showControls(listed);
+    this.show(listed);
   }
 
-  pause(): void {
-    this.shown = '';
-    this.question = undefined;
-    this.showBox();
-    this.problem.textContent = '';
-    const line = make('p', { class: 'soft', role: 'status' }, NOT_WAITING);
-    this.body.replaceChildren(line, ...this.boxes.makeUnsentNotes());
+  private get hasText(): boolean {
+    return this.answerText !== '';
   }
 
   private get answerText(): string {
     return writeAnswerText(this.boxes.notes, this.field.value);
   }
 
-  private showAnswer({ text, state }: AnswerInList): void {
-    if (text === this.answerText) {
+  private get quickAnswer(): string {
+    return this.hasText ? '' : (readQuickAnswer(this.question?.text ?? '') ?? '');
+  }
+
+  private show(listed: QuestionInList): void {
+    const { question } = listed;
+    this.shown = JSON.stringify(listed);
+    this.newer.hidden = true;
+    this.title.textContent = writeTestTitle(listed);
+
+    if (listed.answer !== undefined) {
+      this.showAnswer(listed.answer);
+    } else if (question !== undefined) {
+      this.showQuestion(question);
+    }
+
+    this.question = question;
+    this.showBox();
+    this.choices.replaceChildren(...makeQuestionLinks(listed), this.send);
+  }
+
+  private offerNewer(listed: QuestionInList): void {
+    const isNewer = listed.question !== undefined && listed.question.id !== this.question?.id;
+
+    if (isNewer && this.newer.hidden) {
+      const button = makeButton({}, ['Show it'], () => this.show(this.newest ?? listed));
+      this.newer.replaceChildren(NEWER, ' ', button);
+    }
+
+    this.newest = listed;
+    this.newer.hidden = !isNewer;
+  }
+
+  private showAnswer(answer: AnswerInList): void {
+    if (answer.text === this.answerText) {
       this.clearText();
     }
 
-    const line = make('p', { class: 'soft', role: 'status' }, ANSWER_LINES[state]);
     this.problem.textContent = '';
-    this.body.replaceChildren(
-      make('h3', {}, 'You wrote'),
-      make('p', {}, text),
-      line,
-      ...this.boxes.makeUnsentNotes()
-    );
+    this.body.replaceChildren(...makeAnswer(answer), ...this.boxes.makeUnsentNotes());
   }
 
   private showQuestion(question: StreamQuestion): void {
@@ -135,45 +150,30 @@ export class QuestionView {
       onInput();
       this.draftQuestionId = this.question?.id;
       this.saveDraft();
+      this.showBox();
       this.problem.textContent = '';
     });
     field.addEventListener('keydown', event => {
       if (event.key === 'Enter' && event.metaKey) {
         event.preventDefault();
-        this.send.click();
+        void (this.hasText && this.sendText());
       }
     });
-  }
-
-  private showControls({ ticketNumber, chatAddress, test }: QuestionInList): void {
-    const chat = {
-      class: 'main plain',
-      href: chatAddress ?? '',
-      target: '_blank',
-      rel: 'noopener',
-      'aria-label': `Claude chat of #${ticketNumber}`,
-    };
-    const steps = {
-      class: 'main plain',
-      href: `#${ticketNumber}`,
-      'aria-label': `Test steps of #${ticketNumber}`,
-    };
-    const links = [
-      ...(test === undefined ? [] : [make('a', steps, 'Test steps')]),
-      ...(chatAddress === undefined ? [] : [make('a', chat, 'Claude chat', makeIcon('open', 16))]),
-    ];
-    this.showBox();
-    this.choices.replaceChildren(...links, this.send);
   }
 
   private showBox(): void {
     this.send.disabled = !this.isOpen;
     this.send.hidden = !this.isOpen && !this.hasText;
     this.form.hidden = this.send.hidden;
+    const shortcut = make('span', { 'aria-hidden': 'true' }, '⌘ Enter');
+    this.send.replaceChildren(
+      ...(this.quickAnswer === '' ? ['Send', shortcut] : [this.quickAnswer])
+    );
   }
 
   private async sendText(): Promise<void> {
-    const { question, answerText: text } = this;
+    const { question } = this;
+    const text = this.answerText || this.quickAnswer;
 
     if (question === undefined || text === '') {
       this.field.focus();
@@ -184,10 +184,11 @@ export class QuestionView {
     this.problem.textContent = '';
 
     try {
-      await sendAnswer(this.ticketNumber, question.id, text);
+      await sendAnswer(this.ticketNumber, question.text, text);
       this.answeredQuestionId = question.id;
       this.shown = '';
       this.question = undefined;
+      this.newer.hidden = true;
       this.showAnswer({ text, state: 'undelivered' });
       this.showBox();
     } catch (error) {

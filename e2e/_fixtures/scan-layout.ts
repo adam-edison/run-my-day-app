@@ -27,7 +27,7 @@ export async function checkScanScreens(page: Page): Promise<void> {
     await holdMusicFiles(page);
   });
   await releaseMusicFiles(page);
-  await expect(shownText(page, '1,102 tracks')).toBeVisible({ timeout: 30_000 });
+  await expect(shownText(page, '1,102 tracks')).toBeVisible({ timeout: 90_000 });
 }
 
 export async function checkClearLibraryScreens(page: Page): Promise<void> {

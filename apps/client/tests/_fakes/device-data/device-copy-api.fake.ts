@@ -1,6 +1,7 @@
 import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { LabelApiInterface } from '@run-my-day/core/label';
 import type { PlaylistApiInterface } from '@run-my-day/core/playlist';
+import type { PlayedTrack } from '@run-my-day/core/track-play';
 
 import type {
   DeviceCopyApiInterface,
@@ -13,6 +14,7 @@ interface ListApis extends Omit<
   'deviceCopyApi' | 'runLogApi' | 'runningDeviceApi'
 > {
   playlistApi: PlaylistApiInterface;
+  trackPlayApi: DeviceServerApis['trackPlayApi'] & { listPlayedTracks(): Promise<PlayedTrack[]> };
   labelApi: DeviceServerApis['labelApi'] & Pick<LabelApiInterface, 'listLabels'>;
 }
 
@@ -26,17 +28,20 @@ export class DeviceCopyApiFake implements DeviceCopyApiInterface {
   }
 
   async readCopy(signal: AbortSignal): Promise<DeviceCopy> {
-    const { taskApi, routineApi, taskViewApi, playlistApi, labelApi, dayAndTimeApi } =
-      this.listApis;
-    const [tasks, routines, taskViews, playlists, labels, history] = await Promise.all([
-      taskApi.listTasks(signal),
-      routineApi.listRoutines(signal),
-      taskViewApi.listTaskViews(signal),
-      playlistApi.listPlaylists(signal),
-      labelApi.listLabels(signal),
-      dayAndTimeApi.listDayAndTimeHistory(signal),
-    ]);
+    const { taskApi, routineApi, taskViewApi } = this.listApis;
+    const { playlistApi, trackPlayApi, labelApi, dayAndTimeApi } = this.listApis;
+    const [tasks, routines, taskViews, playlists, playedTracks, labels, history] =
+      await Promise.all([
+        taskApi.listTasks(signal),
+        routineApi.listRoutines(signal),
+        taskViewApi.listTaskViews(signal),
+        playlistApi.listPlaylists(signal),
+        trackPlayApi.listPlayedTracks(),
+        labelApi.listLabels(signal),
+        dayAndTimeApi.listDayAndTimeHistory(signal),
+      ]);
+    const lists = { tasks, routines, taskViews, playlists, playedTracks, labels, history };
     const { stored: runningDevice } = this.runningDeviceApi;
-    return { tasks, routines, taskViews, playlists, labels, history, runningDevice };
+    return { ...lists, runningDevice };
   }
 }

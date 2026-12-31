@@ -59,6 +59,29 @@ describe('the stream of changes from other devices', () => {
     );
   });
 
+  it('tells the phone about a play on the laptop', async () => {
+    const origin = await startListeningServer();
+    const laptop = openDevice(origin, { userId, clientId: 'laptop' });
+    const phone = openDevice(origin, { userId, clientId: 'phone' });
+    const signals = await phone.watchChanges();
+
+    await laptop.send('trackPlays/record', {
+      id: 'c1b2c3d4-0000-4000-8000-000000000002',
+      playedAt: '2026-12-10T09:00:00.000Z',
+      track: {
+        title: 'Second Cup',
+        artist: 'Lumen Trio',
+        album: 'Daylight',
+        lengthInSeconds: 206,
+        fileName: 'second-cup.mp3',
+      },
+    });
+
+    await vi.waitFor(() =>
+      expect(signals).toEqual([{ type: 'alive' }, { type: 'changed', area: 'copy' }])
+    );
+  });
+
   it('sends no signal for a refused save, a read, or a change of another user', async () => {
     const origin = await startListeningServer();
     const laptop = openDevice(origin, { userId, clientId: 'laptop' });

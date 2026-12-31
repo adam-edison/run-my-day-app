@@ -2,6 +2,12 @@ import type { SoundCommand, SoundReport, StartedSound } from '@run-my-day/core/m
 
 import type { OpenedMusicFile } from './music-player.domain';
 
+const unopenedReports = {
+  refused: 'accessRefused',
+  notFound: 'fileUnplayable',
+  gone: 'fileGone',
+} as const;
+
 export class FileSound implements StartedSound {
   private readonly element: HTMLAudioElement;
   private readonly listening = new AbortController();
@@ -30,7 +36,7 @@ export class FileSound implements StartedSound {
     }
 
     if (opened.type !== 'opened') {
-      this.report({ type: opened.type === 'refused' ? 'accessRefused' : 'fileUnplayable' });
+      this.report({ type: unopenedReports[opened.type] });
       return;
     }
 
@@ -97,11 +103,13 @@ export class FileSound implements StartedSound {
     element.addEventListener('ended', () => report({ type: 'soundEnded' }), { signal });
     element.addEventListener('error', () => report({ type: 'fileUnplayable' }), { signal });
     element.addEventListener('pause', () => this.reportPause(), { signal });
-    element.addEventListener(
-      'timeupdate',
-      () => report({ type: 'soundMoved', seconds: element.currentTime }),
-      { signal }
-    );
+    element.addEventListener('timeupdate', () => this.reportPlace(), { signal });
+    element.addEventListener('seeking', () => this.reportPlace(), { signal });
+  }
+
+  private reportPlace(): void {
+    const { seeking, currentTime } = this.element;
+    this.report({ type: seeking ? 'soundJumped' : 'soundMoved', seconds: currentTime });
   }
 
   private reportPause(): void {

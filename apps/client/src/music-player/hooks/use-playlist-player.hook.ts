@@ -13,6 +13,7 @@ export function usePlaylistPlayer({ id, order, places }: PlaylistPlayerInput): P
     currentKey,
     isPlaying,
     playAll: () => send({ type: 'playlistRequested', playlist: { ...playlist, startKey: null } }),
+    playFrom: key => send({ type: 'playlistRequested', playlist: { ...playlist, startKey: key } }),
     togglePlace(key: string): void {
       if (key === currentKey) {
         send({ type: isPlaying ? 'pauseRequested' : 'playRequested' });

@@ -15,8 +15,11 @@ const BROWSER_SCRIPTS = [
   'list-view',
   'pull-request-row',
   'question-view',
+  'question-links',
   'assumption-boxes',
   'answer-draft',
+  'answer-view',
+  'message-pictures',
   'message-view',
   'test-view',
   'case-view',
@@ -25,8 +28,15 @@ const BROWSER_SCRIPTS = [
   'times',
 ];
 
+const DOMAIN_SCRIPTS = [
+  'hand-test.domain',
+  'message-text.domain',
+  'assumption-notes.domain',
+  'quick-answer.domain',
+];
+
 const PAGE_FILES = new Map([
-  ...['hand-test.domain', 'message-text.domain', 'assumption-notes.domain'].map(
+  ...DOMAIN_SCRIPTS.map(
     name => [`/${name}`, { path: join(import.meta.dirname, `${name}.ts`), type: SCRIPT }] as const
   ),
   ['/', { path: join(BROWSER_FOLDER, 'index.html'), type: HTML }],

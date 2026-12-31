@@ -1,4 +1,4 @@
-import type { ScanControl } from './music-library-screen.domain';
+import type { ScanControl } from './scan.domain';
 
 export function createScanControl(): ScanControl {
   const controller = new AbortController();

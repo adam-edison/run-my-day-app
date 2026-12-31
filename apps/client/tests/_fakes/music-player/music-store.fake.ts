@@ -12,7 +12,8 @@ export class MusicStoreFake implements MusicStoreInterface {
   }
 
   async saveTracks({ source, tracks }: Pick<SavedMusic, 'source' | 'tracks'>): Promise<void> {
-    this.saved = [{ source, tracks, index: 0, seconds: 0, heldByRun: null }];
+    const nothingHeard = { seconds: 0, heardSeconds: 0, isPlayRecorded: false };
+    this.saved = [{ source, tracks, index: 0, ...nothingHeard, heldByRun: null }];
   }
 
   async savePlace(place: MusicPlace): Promise<void> {

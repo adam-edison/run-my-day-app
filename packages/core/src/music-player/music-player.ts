@@ -1,4 +1,5 @@
 export type {
+  FixedMusicMessage,
   MusicMessage,
   MusicPlace,
   MusicPlayerActor,
@@ -6,7 +7,7 @@ export type {
   MusicPlayerState,
   MusicSoundInterface,
   MusicStoreInterface,
-  NextTrack,
+  PlayableLibraryInterface,
   SavedMusic,
   SoundCommand,
   SoundReport,

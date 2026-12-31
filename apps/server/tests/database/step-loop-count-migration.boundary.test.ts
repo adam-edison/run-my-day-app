@@ -66,7 +66,7 @@ describe('step loop count migration', () => {
         eventType: 'edited',
         changes: { estimateSeconds: { old: 60, new: 90 } },
       });
-      await migrateBefore(settings, '0057_run_tree');
+      await migrateBefore(settings, '0058_run_tree');
 
       const saved = await tasks.findTasks(userId);
       const taskChanges = await migratedTasks.findEventChanges(taskId);

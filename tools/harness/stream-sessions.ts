@@ -9,6 +9,7 @@ import {
   restartSession,
   wakeSession,
 } from './claude-sessions';
+import { HARNESS_LINE } from './hand-tests/hand-test-message.domain';
 import { describeTicket, type Harness, type HeldTicket } from './harness.domain';
 import { HarnessError } from './harness.error';
 import { readPlaces } from './place-store';
@@ -32,7 +33,7 @@ import {
   type StreamWithSession,
 } from './stream-session.domain';
 
-const CONTINUE_MESSAGE = 'Continue the work that the restart interrupted.';
+const CONTINUE_MESSAGE = `Continue the work that the restart interrupted. ${HARNESS_LINE}`;
 
 export async function readStreams(harness: Harness): Promise<StreamWithSession[]> {
   const sessions = await listClaudeSessions(harness);
