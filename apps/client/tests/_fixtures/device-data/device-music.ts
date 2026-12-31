@@ -29,7 +29,7 @@ export async function openDeviceMusic(database: DeviceDatabase) {
         ...others,
         playlists,
         playedTracks,
-        defaultSound: { sound: 'correct', volume: 100 },
+        defaultSound: { sound: 'correct' },
         loadedAt,
       });
     },

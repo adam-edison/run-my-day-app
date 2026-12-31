@@ -10,7 +10,8 @@ const doorbell: ChosenSound = { type: 'own', id: 'doorbell', milliseconds: 6000 
 describe('the default sound of the announcement player', () => {
   it('plays the picked sound at 40% when the voice is unavailable, and speech at full volume', async () => {
     const { player, readPlayed } = openPlayer({ Dishes: 1 });
-    player.changeDefaultSound(toast, 40);
+    player.changeDefaultSound(toast);
+    player.changeVolumes({ voice: 100, defaultSound: 40 });
 
     player.follow({
       sounds: [toDefault('Cleaning', 0, 1), toSpeech('Dishes', 5, 6)],
@@ -24,7 +25,7 @@ describe('the default sound of the announcement player', () => {
 
   it('plays the sound file of the device', async () => {
     const { player, readPlayed } = openPlayer({});
-    player.changeDefaultSound(doorbell, 100);
+    player.changeDefaultSound(doorbell);
 
     player.follow({ sounds: [toDefault('Dishes', 0, 6)], nextTexts: [], isRunGoing: true });
     await vi.advanceTimersByTimeAsync(0);
@@ -38,7 +39,7 @@ describe('the default sound of the announcement player', () => {
     player.follow({ sounds, nextTexts: [], isRunGoing: true });
     await vi.advanceTimersByTimeAsync(10_000);
 
-    player.changeDefaultSound(toast, 100);
+    player.changeDefaultSound(toast);
     await vi.advanceTimersByTimeAsync(0);
 
     expect(readPlayed()).toEqual([
@@ -54,18 +55,16 @@ describe('the default sound of the announcement player', () => {
     player.follow({ sounds: [toDefault('Dishes', 60, 60.5)], nextTexts: [], isRunGoing: true });
     await vi.advanceTimersByTimeAsync(0);
 
-    player.changeDefaultSound(
-      { type: 'app', address: '/sounds/correct.wav', milliseconds: 1160 },
-      25
-    );
+    player.changeVolumes({ voice: 100, defaultSound: 25 });
 
-    expect(readContext()?.outputs.map(({ gain }) => gain.value)).toEqual([0.25]);
+    expect(readContext()?.outputs.map(({ gain }) => gain.value)).toEqual([1, 0.25]);
     expect(readPlayed()).toEqual(['07:01:00.000 /sounds/correct.wav']);
   });
 
   it('plays a sound that you try out at the chosen volume, without a run', async () => {
     const { player, readPlayed } = openPlayer({});
-    player.changeDefaultSound(toast, 50);
+    player.changeDefaultSound(toast);
+    player.changeVolumes({ voice: 100, defaultSound: 50 });
 
     player.tryOut(magic);
     await vi.advanceTimersByTimeAsync(0);
@@ -148,7 +147,7 @@ describe('the default sound of the announcement player', () => {
     player.tryOut(doorbell);
     await vi.advanceTimersByTimeAsync(6200);
 
-    player.changeDefaultSound(toast, 100);
+    player.changeDefaultSound(toast);
     await vi.advanceTimersByTimeAsync(0);
 
     expect(readPlayed().at(-1)).toBe('07:00:06.500 Dishes');

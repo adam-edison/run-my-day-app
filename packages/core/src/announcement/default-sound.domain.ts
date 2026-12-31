@@ -2,8 +2,6 @@ import { z } from 'zod';
 
 import { changeIdShape } from '../change/change-id.domain';
 
-export const LARGEST_VOLUME = 100;
-
 const defaultSoundNames = [
   'correct',
   'toast',
@@ -19,17 +17,14 @@ const defaultSoundNames = [
 
 const defaultSoundNameSchema = z.enum(defaultSoundNames);
 
-const volumeSchema = z.int().min(0).max(LARGEST_VOLUME);
-
 export const defaultSoundSettingsSchema = z.strictObject({
   sound: defaultSoundNameSchema.catch('correct'),
-  volume: volumeSchema.catch(LARGEST_VOLUME),
 });
 
-export const saveDefaultSoundRequestSchema = z.union([
-  z.strictObject({ sound: defaultSoundNameSchema, ...changeIdShape }),
-  z.strictObject({ volume: volumeSchema, ...changeIdShape }),
-]);
+export const saveDefaultSoundRequestSchema = z.strictObject({
+  sound: defaultSoundNameSchema,
+  ...changeIdShape,
+});
 
 export type DefaultSoundName = z.infer<typeof defaultSoundNameSchema>;
 

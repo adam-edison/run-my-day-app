@@ -90,6 +90,8 @@ mockup are samples.
 - Settings has the page "Announcements". It shows the download of the voice, and how many
   announcements are prepared, with the same progress bar as the scan of the music library. It always
   shows both, also when no announcement is prepared yet.
+  - Between "Voice" and "Prepared" is "Voice volume". Its slider goes from 0% to 100%. The play
+    button next to it says a short sentence at that volume, also before the voice is downloaded.
   - "Voice" and "Prepared" also show how much space each of them uses.
   - Below them, "Space used" shows how much space the voice and the announcements use together.
   - "Space limit" opens a dialog with the limit. The limit includes the voice. The minus and plus

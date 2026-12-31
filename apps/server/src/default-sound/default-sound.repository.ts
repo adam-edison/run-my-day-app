@@ -22,7 +22,7 @@ export class DefaultSoundRepository implements DefaultSoundRepositoryInterface {
   async findDefaultSound(userId: string): Promise<DefaultSoundSettings> {
     const ownedByUser = eq(defaultSound.userId, userId);
     const [row] = await this.transaction
-      .select({ sound: defaultSound.sound, volume: defaultSound.volume })
+      .select({ sound: defaultSound.sound })
       .from(defaultSound)
       .where(ownedByUser);
     return toDefaultSoundSettings(row);

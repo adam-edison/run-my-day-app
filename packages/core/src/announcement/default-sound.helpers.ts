@@ -24,9 +24,9 @@ export const defaultSounds: readonly DefaultSound[] = [
 ];
 
 export function toDefaultSoundSettings(
-  saved: { sound: unknown; volume: unknown } | undefined
+  saved: { sound: unknown } | undefined
 ): DefaultSoundSettings {
-  return defaultSoundSettingsSchema.parse({ sound: saved?.sound, volume: saved?.volume });
+  return defaultSoundSettingsSchema.parse({ sound: saved?.sound });
 }
 
 export function findDefaultSound(name: DefaultSoundName): DefaultSound {
