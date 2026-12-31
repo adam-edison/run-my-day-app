@@ -63,7 +63,8 @@ mockup are samples.
 - The bottom bar has Home, Plan, the + button, Progress, and Music.
 - Plan has Routines, Blocks, Tasks, and Notes.
 - Progress has Progress, Reports, Trophies, History, and Metrics.
-- Music has Library and Playlists. Library shows tracks, artists, albums, or genres.
+- Music has Library, Playlists, and Sounds. Library shows tracks, artists, albums, or genres. Sounds
+  shows your own sound files, which never show in Library.
 - History shows each run as one row, with an arrow after its name. Pressing the row opens or closes it.
   - A run says "Complete", "Stopped", or "In progress". A skipped step or task says "Skipped".
   - A block is one row too, with its routines and tasks inside. It says "Ended" or "In progress". A
@@ -101,9 +102,11 @@ mockup are samples.
 - The page of a step has the row "Sounds and vibrations" below "When it starts". It shows what plays, in
   its order, and opens a page with the list. The row is hidden while "When it starts" is off.
   - Each row of the list moves by dragging, and has an X that removes it. A sound also has a play button.
-  - "Add a sound" opens the ten sounds of the app. Its first row, "Your own sound", opens a search of the
-    tracks in the Library.
+  - "Add a sound" opens a window with your own sounds, a row that opens a search of the tracks in the
+    Library, and the ten sounds of the app.
   - "Add the voice" shows only while the list has no voice.
+- Each row on the Sounds page has a play button and a menu with "Rename", "Choose another file", and
+  "Remove". A sound whose file is not on this device shows "Not on this device" and "Choose a file".
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
   every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.
