@@ -26,8 +26,9 @@ function listTooLongInPlace(run: PlacedRun, { view, tasks }: RunPlace): TooLongS
   const free = tasks.filter(task => isTaskFree(run, task, { played, isInView: true }));
   const left = free.flatMap(({ steps }) => toUnplayedSteps(steps, played));
   const tooLong = left.filter(step => isOverLimit(step, limit));
-  return tooLong.map(({ taskId, stepId, stepTitle, estimateSeconds }) => ({
+  return tooLong.map(({ taskId, taskTitle, stepId, stepTitle, estimateSeconds }) => ({
     taskId,
+    taskTitle,
     stepId,
     stepTitle,
     estimateSeconds,

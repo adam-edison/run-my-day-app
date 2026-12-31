@@ -1,19 +1,16 @@
-import { Temporal } from 'temporal-polyfill';
-
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { toUserDate } from '../day-and-time/user-date.helpers';
 import type { Routine } from '../routine/routine.domain';
 import { toCompletionRecord } from '../task/completion-record.helpers';
 import { completeAllSteps, restartRecurringTask } from '../task/task-progress.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
-import type { Task, TaskStatus } from '../task/task.domain';
+import { isPlayedOn } from '../task/task-day.helpers';
+import type { Task } from '../task/task.domain';
 import type { EntryPlace, PlanMoment, PlayedTask, RunPlan } from './run-plan.domain';
 import { isSameRound, toLooplessStepSaves, toOpenRunSteps } from './run-plan-steps.helpers';
 import type { RunContent } from './run-source.domain';
 import { toFittingRunSteps, toStepsWithinLimit } from './run-view-limit.helpers';
 import type { PlannedTask, RunPlace, RunRoutine, StepSave } from './saved-run.domain';
-
-const runnableStatuses = new Set<TaskStatus>(['ready', 'started']);
 
 export function toRunName(content: RunContent): string {
   if (content.type === 'routine') {
@@ -190,14 +187,6 @@ function toCompletedTask(task: Task, history: DayAndTimeHistory, now: string): T
 }
 
 function isTaskPlaying(task: Task, history: DayAndTimeHistory, now: string): boolean {
-  if (!runnableStatuses.has(task.status)) {
-    return false;
-  }
-
-  if (task.due === null) {
-    return true;
-  }
-
   const today = toUserDate(history, now);
-  return Temporal.PlainDate.compare(task.due.date, today) <= 0;
+  return isPlayedOn(task, today);
 }

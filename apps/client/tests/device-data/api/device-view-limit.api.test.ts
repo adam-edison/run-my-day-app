@@ -14,7 +14,7 @@ const isHigh = toConditionFilter({ property: 'priority', operator: 'isAnyOf', va
 const isInRoutine = toConditionFilter({ property: 'routine', operator: 'is', value: true });
 
 describe('the limit of a view on the device database', () => {
-  it('counts the first 2 of 4 tasks by the sort, the Done task Clean up included, and lists the other 2 after them', async () => {
+  it('counts the first 2 open tasks by the sort, and lists Vacuum and the Done task Clean up after them', async () => {
     const { taskList } = await openDeviceTaskList({
       tasks: [
         toDeviceTask('vacuum', 'Vacuum'),
@@ -28,8 +28,36 @@ describe('the limit of a view on the device database', () => {
 
     const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);
 
-    expect(page.tasks.map(task => task.title)).toEqual(['Clean up', 'Dust', 'Mop', 'Vacuum']);
+    expect(page.tasks.map(task => task.title)).toEqual(['Dust', 'Mop', 'Clean up', 'Vacuum']);
     expect(page).toMatchObject({ matchCount: 2, afterLimitCount: 2, limitUse: { limit, used: 2 } });
+  });
+
+  it('puts Dust of the next day last, and counts Mop, which is overdue, and Read without a due date', async () => {
+    const { taskList } = await openDeviceTaskList({
+      now: '2026-12-18T15:00:00.000Z',
+      tasks: [
+        {
+          ...toDeviceTask('dust', 'Dust'),
+          due: { date: '2026-12-19', time: null, isOptional: false },
+        },
+        {
+          ...toDeviceTask('mop', 'Mop'),
+          due: { date: '2026-12-17', time: null, isOptional: false },
+        },
+        toDeviceTask('read', 'Read'),
+        {
+          ...toDeviceTask('wash', 'Wash'),
+          due: { date: '2026-12-18', time: null, isOptional: false },
+        },
+      ],
+    });
+    const limit = { unit: 'tasks' as const, count: 2 };
+    const view = toSavedView(choresId, 'Chores', { limit });
+
+    const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);
+
+    expect(page.tasks.map(task => task.title)).toEqual(['Mop', 'Read', 'Wash', 'Dust']);
+    expect(page).toMatchObject({ matchCount: 2, afterLimitCount: 1, otherDaysCount: 1 });
   });
 
   it('leaves out only Mop of 20 minutes with a limit of 10 minutes, and names it as too long', async () => {

@@ -4,14 +4,16 @@ import type { LimitParts } from '@run-my-day/core/task-view';
 import type { PageListMove } from '../navigation/page-list-drag.domain';
 import type { TaskListEntry } from './task.domain';
 
-export function toTaskListEntries({ within, after }: LimitParts<TaskListItem>): TaskListEntry[] {
-  const withinEntries = within.map(toTaskEntry);
-
-  if (after.length === 0) {
-    return withinEntries;
-  }
-
-  return [...withinEntries, { type: 'afterLimit' }, ...after.map(toTaskEntry)];
+export function toTaskListEntries({
+  within,
+  after,
+  otherDays,
+}: LimitParts<TaskListItem>): TaskListEntry[] {
+  return [
+    ...within.map(toTaskEntry),
+    ...toPartEntries('afterLimit', after),
+    ...toPartEntries('otherDays', otherDays),
+  ];
 }
 
 export function toEntryKey(entry: TaskListEntry): string {
@@ -34,6 +36,10 @@ export function listTaskMoves({
   const tasks = listTasks(items);
   const isMoved = tasks[tasksBefore.length] !== task;
   return isMoved ? [{ items: tasks, item: task, toIndex: tasksBefore.length }] : [];
+}
+
+function toPartEntries(type: 'afterLimit' | 'otherDays', tasks: TaskListItem[]): TaskListEntry[] {
+  return tasks.length === 0 ? [] : [{ type }, ...tasks.map(toTaskEntry)];
 }
 
 function toTaskEntry(task: TaskListItem, index: number): TaskListEntry {

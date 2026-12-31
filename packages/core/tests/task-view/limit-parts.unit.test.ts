@@ -7,7 +7,10 @@ import {
 } from '../../src/task-view/limit-parts.helpers';
 import { toStepTask } from '../_fixtures/routine-run/background-run';
 import { toPushUpWorkout } from '../_fixtures/task/push-up-workout';
+import { toWeeklyTask } from '../_fixtures/routine-run/view-run';
 import { toTimedTask, toTitles } from '../_fixtures/task-view/view-tasks';
+
+const today = '2026-12-14';
 
 const errands = [
   toTimedTask('Buy milk', 10),
@@ -35,7 +38,7 @@ describe('the tasks within and after the limit of a view', () => {
   it('are Buy milk and Call bank, then Post letter and Return book, when 2 are within the limit', () => {
     const limit = { unit: 'minutes' as const, count: 20 };
 
-    const { within, after } = toLimitParts({ tasks: errands, limit, withinCount: 2 });
+    const { within, after } = toLimitParts({ tasks: errands, limit, withinCount: 2, today });
 
     expect(toTitles(within)).toEqual(['Buy milk', 'Call bank']);
     expect(toTitles(after)).toEqual(['Post letter', 'Return book']);
@@ -44,7 +47,7 @@ describe('the tasks within and after the limit of a view', () => {
   it('are Clean dishwasher, then Water herbs, and never Mop, whose only step is too long', () => {
     const limit = { unit: 'minutes' as const, count: 10 };
 
-    const { within, after } = toLimitParts({ tasks: kitchenCare, limit, withinCount: 1 });
+    const { within, after } = toLimitParts({ tasks: kitchenCare, limit, withinCount: 1, today });
 
     expect(toTitles(within)).toEqual(['Clean dishwasher']);
     expect(toTitles(after)).toEqual(['Water herbs']);
@@ -55,17 +58,35 @@ describe('the tasks within and after the limit of a view', () => {
     const tasks = [mop, toTimedTask('Water herbs', 5)];
     const limit = { unit: 'minutes' as const, count: 10 };
 
-    const { within, after } = toLimitParts({ tasks, limit, withinCount: 1 });
+    const { within, after } = toLimitParts({ tasks, limit, withinCount: 1, today });
 
     expect(toTitles(within)).toEqual(['Water herbs']);
     expect(toTitles(after)).toEqual(['Mop']);
   });
 
-  it('are every task and none without a limit', () => {
-    const { within, after } = toLimitParts({ tasks: errands, limit: null, withinCount: 4 });
+  it('are Dust and Sweep on Monday, with Vacuum of Tuesday under the other days', () => {
+    const dust = toWeeklyTask('Dust', 'monday', '2026-12-14');
+    const sweep = toWeeklyTask('Sweep', 'monday', '2026-12-14');
+    const vacuum = toWeeklyTask('Vacuum', 'tuesday', '2026-12-15');
+    const tasks = [vacuum, dust, sweep];
+    const limit = { unit: 'tasks' as const, count: 1 };
 
-    expect(within).toHaveLength(4);
-    expect(after).toEqual([]);
+    const { within, after, otherDays } = toLimitParts({ tasks, limit, withinCount: 1, today });
+
+    expect(toTitles(within)).toEqual(['Dust']);
+    expect(toTitles(after)).toEqual(['Sweep']);
+    expect(toTitles(otherDays)).toEqual(['Vacuum']);
+  });
+
+  it('are every task and none without a limit, also with Vacuum of the next day', () => {
+    const vacuum = toWeeklyTask('Vacuum', 'tuesday', '2026-12-15');
+    const tasks = [...errands, vacuum];
+
+    const parts = toLimitParts({ tasks, limit: null, withinCount: 5, today });
+
+    expect(parts.within).toHaveLength(5);
+    expect(parts.after).toEqual([]);
+    expect(parts.otherDays).toEqual([]);
   });
 });
 

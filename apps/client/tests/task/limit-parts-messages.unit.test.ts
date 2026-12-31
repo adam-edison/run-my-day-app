@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { toLimitEndText, toLimitUseText } from '../../src/task/limit-parts.messages';
+import {
+  toLimitEndText,
+  toLimitUseText,
+  toTooLongRowLabel,
+} from '../../src/task/limit-parts.messages';
 
 describe('the texts beside "Within the limit" and "After the limit"', () => {
   it.each([
@@ -42,5 +46,20 @@ describe('the texts beside "Within the limit" and "After the limit"', () => {
   ])('are "$useText" and "$endText"', ({ limit, used, nextSeconds, useText, endText }) => {
     expect(toLimitUseText({ limit, used, nextSeconds })).toBe(useText);
     expect(toLimitEndText({ limit, used, nextSeconds })).toBe(endText);
+  });
+});
+
+describe('the label of a step that is longer than the limit', () => {
+  it.each([
+    {
+      stepTitle: 'Shampoo the carpet',
+      taskTitle: 'Cleaning for Thursday',
+      label: 'Shampoo the carpet, Cleaning for Thursday, 25 min, longer than the limit',
+    },
+    { stepTitle: 'Mop', taskTitle: 'Mop', label: 'Mop, 25 min, longer than the limit' },
+  ])('of $stepTitle in the task $taskTitle is "$label"', ({ stepTitle, taskTitle, label }) => {
+    const step = { taskId: 'task', stepId: 'step', estimateSeconds: 1500, limitSeconds: 900 };
+
+    expect(toTooLongRowLabel({ ...step, stepTitle, taskTitle })).toBe(label);
   });
 });

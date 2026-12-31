@@ -2,7 +2,7 @@ export * from './routine.domain';
 export * from './routine-outline.domain';
 export { toRoutineOutline, toTaskOutline } from './routine-outline.helpers';
 export { toLastRunText, withRunStart } from './routine-last-run.helpers';
-export { toRoutineEstimateSeconds } from './routine-estimate.helpers';
+export { toRoutineEstimateSeconds, toRunTasks } from './routine-estimate.helpers';
 export { findSaveProblems } from './routine-nesting.helpers';
 export type * from './routine-views.domain';
 export { toRoutineMembers, toRoutineTaskIds, toRoutineViews } from './routine-views.helpers';

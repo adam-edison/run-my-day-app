@@ -3,6 +3,7 @@ import type { TaskViewLimit } from './task-view.domain';
 
 export interface TooLongStep {
   taskId: string;
+  taskTitle: string;
   stepId: string;
   stepTitle: string;
   estimateSeconds: number;
@@ -24,11 +25,13 @@ export interface LimitPartsInput<ViewTask> {
   tasks: ViewTask[];
   limit: TaskViewLimit | null;
   withinCount: number;
+  today: string;
 }
 
 export interface LimitParts<ViewTask> {
   within: ViewTask[];
   after: ViewTask[];
+  otherDays: ViewTask[];
 }
 
 export interface LimitedStep extends Pick<Step, 'estimateSeconds'> {

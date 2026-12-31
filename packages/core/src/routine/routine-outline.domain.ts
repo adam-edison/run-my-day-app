@@ -32,7 +32,7 @@ export interface OutlineTaskPlace {
 export type OutlineEntry =
   | { id: string; task: OutlineTask }
   | { id: string; routine: OutlineRoutine }
-  | { id: string; view: Pick<RoutineView, 'id' | 'name' | 'tasks' | 'limit'> };
+  | { id: string; view: Pick<RoutineView, 'id' | 'name' | 'tasks' | 'playedTasks' | 'limit'> };
 
 export interface OutlineRoutine {
   id: string;

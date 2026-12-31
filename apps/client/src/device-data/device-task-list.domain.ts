@@ -25,12 +25,17 @@ export interface TaskQueryMoment {
 
 export type ShownView = OrderedTaskViewQuery & { id?: string | null };
 
+export interface PlacedParts {
+  firstIds: string[];
+  isLast: SQL;
+}
+
 export interface PlacedRead {
   view: OrderedTaskViewQuery | null;
   moment: TaskQueryMoment;
   condition: SQL | undefined;
   range: TaskListRange;
-  firstIds?: string[];
+  parts?: PlacedParts;
 }
 
 export interface LimitedView {

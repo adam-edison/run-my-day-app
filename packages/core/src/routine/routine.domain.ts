@@ -98,6 +98,7 @@ export type SentRoutine = Routine<TaskView>;
 
 export interface RoutineView extends TaskView {
   tasks: Task[];
+  playedTasks?: Task[];
 }
 
 export type RoutineEntry<View extends TaskView = RoutineView> =
@@ -122,7 +123,7 @@ export interface NestedRoutine {
   entries: ({ routine: NestedRoutine } | { task: unknown } | { view: unknown })[];
 }
 
-export type EstimatedView = Pick<RoutineView, 'tasks' | 'limit'>;
+export type EstimatedView = Pick<RoutineView, 'tasks' | 'playedTasks' | 'limit'>;
 
 export interface RoutineCounts {
   taskCount: number;

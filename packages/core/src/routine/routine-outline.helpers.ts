@@ -2,8 +2,7 @@ import type { StepTreeItem } from '../task/step-group.domain';
 import { toStepTree } from '../task/step-tree.helpers';
 import type { StepGroup } from '../task/task.domain';
 import { toGroupEstimateSeconds, toTaskEstimateSeconds } from '../task/task-estimate.helpers';
-import { toTasksWithinLimit } from '../task-view/task-view-limit.helpers';
-import { toRoutineEstimateSeconds } from './routine-estimate.helpers';
+import { toRoutineEstimateSeconds, toRunTasks } from './routine-estimate.helpers';
 import type {
   OutlineEntry,
   OutlineLine,
@@ -88,8 +87,7 @@ function toViewLines(
     isHere: false,
     trail,
   };
-  const tasks = toTasksWithinLimit(view.tasks, view.limit);
-  const taskLines = tasks.flatMap(task =>
+  const taskLines = toRunTasks(view).flatMap(task =>
     toTaskLines({ task, key: `${key}:${task.id}`, depth: depth + 1, trail })
   );
   return [line, ...taskLines];

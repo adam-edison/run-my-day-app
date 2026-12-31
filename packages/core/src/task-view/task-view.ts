@@ -13,6 +13,7 @@ export {
   toOrderWithJoinedTasks,
 } from './manual-order.helpers';
 export {
+  listPlayedTasks,
   listTooLongSteps,
   toFittingLimit,
   toLimitedTasks,

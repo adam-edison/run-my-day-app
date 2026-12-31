@@ -4,7 +4,7 @@ import { toQueriedItems } from '../list-query/list-items.helpers';
 import type { ListSort } from '../list-query/list-query.domain';
 import type { Task, TaskStatus } from '../task/task.domain';
 import { compareByCreation, isManualSort, toManuallyOrderedTasks } from './manual-order.helpers';
-import { toTasksWithinLimit } from './task-view-limit.helpers';
+import { listPlayedTasks, toTasksWithinLimit } from './task-view-limit.helpers';
 import { taskViewProperties } from './task-view-properties.helpers';
 import {
   manualSortProperty,
@@ -36,7 +36,13 @@ export function toTaskViewTasks<ViewTask extends Task>(
     compareTies: compareByCreation,
   });
   const ordered = isManualSort(sorts) ? toManuallyOrderedTasks(viewTasks, manualOrder) : viewTasks;
-  return toTasksWithinLimit(ordered, limit);
+
+  if (limit === null) {
+    return ordered;
+  }
+
+  const playedTasks = listPlayedTasks(ordered, today);
+  return toTasksWithinLimit(playedTasks, limit);
 }
 
 export function toHiddenStatuses(filter: TaskViewGroup): TaskStatus[] {

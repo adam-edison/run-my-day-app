@@ -30,7 +30,7 @@ Morning routine contains Cleaning routine
 put Morning routine inside Cleaning routine            -> refused, Cleaning routine would contain itself
 ```
 
-A routine's estimate is the sum of its entries' estimates. The estimate counts every routine inside the routine and every loop inside its tasks. It counts every entry, whether or not the entry plays on a given day. For a task view, it counts the matching tasks that are not Done or Canceled, up to the view's limit. A view with a limit of minutes never counts more than those minutes. A routine can be as long as you want.
+A routine's estimate is the sum of its entries' estimates. The estimate counts every routine inside the routine and every loop inside its tasks. It counts every entry, whether or not the entry plays on a given day. For a task view, it counts the matching tasks that are not Done or Canceled. For a task view with a limit, it counts only the tasks that a run can play now, up to the limit. A view with a limit of minutes never counts more than those minutes. A routine can be as long as you want.
 
 ```text
 Evening routine

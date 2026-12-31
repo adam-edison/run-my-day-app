@@ -102,8 +102,8 @@ describe('task list from SQL and from the task view engine', () => {
         const placedTasks = await taskList.listPlacedTasks(query, signal);
         const requests = await taskList.listJoinRequests([view], signal);
         const pickedInput = toPickedInput(engineTasks, query);
-        const { within, after } = toListedTasks(engineTasks, query);
-        const listed = [...within, ...after];
+        const { within, after, otherDays } = toListedTasks(engineTasks, query);
+        const listed = [...within, ...after, ...otherDays];
 
         expect(page).toEqual(toEngineTaskList(engineTasks, query, range));
         expect(placedTasks).toEqual(listed.map(({ id, createdAt }) => ({ id, createdAt })));

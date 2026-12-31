@@ -1,5 +1,7 @@
+import { toUserDate } from '../day-and-time/user-date.helpers';
 import type { Task } from '../task/task.domain';
 import { isLockedStatus } from '../task/task-lock.helpers';
+import { listPlayedTasks } from '../task-view/task-view-limit.helpers';
 import { toTaskViewTasks } from '../task-view/task-view-tasks.helpers';
 import type { TaskView, TaskViewContext, TaskViewGroup } from '../task-view/task-view.domain';
 import type { RoutineView, SavedRoutine } from './routine.domain';
@@ -13,16 +15,17 @@ import type {
 export function toRoutineViews<View extends MatchingView>(
   views: View[],
   source: ViewTaskSource
-): (View & Pick<RoutineView, 'tasks'>)[] {
+): (View & Pick<RoutineView, 'tasks' | 'playedTasks'>)[] {
   const members = toRoutineMembers(source.routines, source.views);
-
+  const today = toUserDate(source.history, source.now);
   const listMatches = createMatchList(source);
   return views.map(view => {
     const routineTaskIds = isRoutineUsed(view)
       ? toRoutineTaskIds(members, listMatches, view.id)
       : new Set<string>();
     const matches = toMatchingTasks(view, source, routineTaskIds);
-    return { ...view, tasks: matches.filter(task => !isLockedStatus(task.status)) };
+    const tasks = matches.filter(task => !isLockedStatus(task.status));
+    return { ...view, tasks, playedTasks: listPlayedTasks(tasks, today) };
   });
 }
 

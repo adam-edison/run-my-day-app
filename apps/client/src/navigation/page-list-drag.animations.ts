@@ -20,13 +20,14 @@ export function isFollowingPointer({ fromIndex, isDropping }: PageListDragValues
 
 export function isRowLiftable(
   { scrollOffset, fromIndex }: PageListDragValues,
-  { headerHeight, itemHeight, itemCount, fixedIndex }: PageListRows,
+  { headerHeight, itemHeight, itemCount, fixedIndexes }: PageListRows,
   pointerY: number
 ): boolean {
   'worklet';
   const contentY = pointerY + scrollOffset.get() - headerHeight;
   const isOnRow = contentY >= 0 && contentY < itemCount * itemHeight;
-  const isOnFixedRow = Math.floor(contentY / itemHeight) === fixedIndex;
+  const row = Math.floor(contentY / itemHeight);
+  const isOnFixedRow = fixedIndexes.includes(row);
   return fromIndex.get() === noDraggedIndex && isOnRow && !isOnFixedRow;
 }
 

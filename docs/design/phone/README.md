@@ -83,13 +83,15 @@ mockup are samples.
   - A limit is a number of tasks or minutes, never a number of steps.
   - A step that is longer than the limit never plays. The other steps of its task still count, and the
     other tasks still show below it.
-  - The page shows every task. "Within the limit" has the tasks that fit, with the part of the limit
-    that they use, such as "10 of 15 min". "After the limit" has the others, in the same colors. Its
-    line gives the reason, such as "5 min left, next needs 10 min".
+  - The limit counts for one run. The page shows every task, in the same colors, in three parts.
+    "Within the limit" has the tasks that a run plays now, with the part of the limit that they use,
+    such as "10 of 15 min". "After the limit" has the tasks that do not fit in that run. Its line
+    gives the reason, such as "5 min left, next needs 10 min". "Other days" has the tasks that are due
+    after today.
   - With a limit of minutes, each task shows its minutes below its due date. A task without a due date
     shows only its minutes.
-  - The list starts with "Longer than the limit". Each such step is a row with its time in red, and pressing the
-    row opens the step. One button raises the limit to the longest of them, such as "Raise limit to
+  - The list starts with "Longer than the limit". Each such step is a row with its time in red.
+    Its task is named below it, unless both have the same name. Pressing the row opens the step. One button raises the limit to the longest of them, such as "Raise limit to
     15 min". After three steps, a row says how many more there are.
   - Each of these rows has a "Split" button. It opens a sheet that already has as many equal steps as
     the limit needs, each with a name and a length to change. Undo joins them again. The page of every

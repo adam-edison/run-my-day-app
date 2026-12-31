@@ -33,6 +33,7 @@ import type {
 import {
   toIdListCondition,
   toLongStepCondition,
+  toPlayedOnCondition,
   toSearchCondition,
   toViewCondition,
 } from './device-task-query.helpers';
@@ -90,8 +91,9 @@ export function toWithinLimitCondition(
     return isInView;
   }
 
+  const isPlayed = toPlayedOnCondition(moment.today);
   const { ids } = readTasksWithinLimit(limit, range =>
-    readViewTasks(database, { view, moment, range, extraCondition: undefined })
+    readViewTasks(database, { view, moment, range, extraCondition: isPlayed })
   );
   const isWithinLimit = toIdListCondition(ids);
   return and(isInView, isWithinLimit);
@@ -108,8 +110,9 @@ export function listLimitedViews(
     return [];
   }
 
+  const isPlayed = toPlayedOnCondition(moment.today);
   const { ids, use } = readTasksWithinLimit(limit, range =>
-    readViewTasks(database, { view, moment, range, extraCondition: undefined })
+    readViewTasks(database, { view, moment, range, extraCondition: isPlayed })
   );
   const longTasks = readLongTasks(database, { view, limit, search }, moment);
   const tooLongTasks = longTasks.filter(task => isTooLongTask(task, limit));

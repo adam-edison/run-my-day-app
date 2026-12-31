@@ -12,7 +12,7 @@ import {
   toView,
 } from '../_fixtures/routine/routine-views';
 import { toStepTask } from '../_fixtures/routine-run/background-run';
-import { toNewYorkContext, toViewTask } from '../_fixtures/task-view/view-tasks';
+import { toNewYorkContext, toTimedTask, toViewTask } from '../_fixtures/task-view/view-tasks';
 
 const context = toNewYorkContext('2026-12-16T15:00:00.000Z');
 
@@ -156,6 +156,20 @@ describe('a routine with a task view', () => {
     const morning = toRoutineWithViews('Morning routine', [makeBed, cleaning], { tasks, context });
 
     expect(toRoutineSummaryText(morning.entries)).toBe('3 tasks, 3 steps, 15 min');
+  });
+
+  it('counts Dust of today with a limit of 15 minutes, and not Vacuum, which is due the next day', () => {
+    const later = { date: '2026-12-17', time: null, isOptional: false };
+    const vacuum = { ...toTimedTask('Vacuum', 5), due: later };
+    const dust = toTimedTask('Dust', 10);
+    const cleaning = toView('Cleaning view', { limit: { unit: 'minutes', count: 15 } });
+    const tasks = [dust, vacuum];
+    const morning = toRoutineWithViews('Morning routine', [cleaning], { tasks, context });
+
+    const lines = toRoutineOutline(morning, { kind: 'routine', id: morning.id });
+
+    expect(toRoutineSummaryText(morning.entries)).toBe('1 task, 1 step, 10 min');
+    expect(lines.filter(line => line.kind === 'task').map(line => line.name)).toEqual(['Dust']);
   });
 
   it('takes at most the 60 minutes of the limit, although Write report takes 100 minutes', () => {

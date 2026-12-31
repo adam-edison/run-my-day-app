@@ -56,7 +56,7 @@ export function useTaskScreen(viewQuery: Omit<TaskListQuery, 'areDoneAndCanceled
   return {
     state,
     query,
-    parts: toLimitParts({ tasks: listed, limit, withinCount: matchCount }),
+    parts: toLimitParts({ tasks: listed, limit, withinCount: matchCount, today }),
     limitUse,
     areDoneAndCanceledShown,
     refreshTasks,

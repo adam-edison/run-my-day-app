@@ -50,30 +50,31 @@ describe('the limit of a task view', () => {
     expect(toTitles(toTaskViewTasks(view, errands, context))).toEqual(titles);
   });
 
-  it('shows Dust on Monday with a limit of 1 task, although Dust repeats on Tuesday', () => {
+  it('counts Vacuum on Monday with a limit of 1 task, and not Dust, which repeats on Tuesday', () => {
     const dust = toWeeklyTask('Dust', 'tuesday', '2026-12-15');
     const vacuum = toWeeklyTask('Vacuum', 'monday', '2026-12-14');
     const view = toView('Cleaning view', { limit: { unit: 'tasks', count: 1 } });
     const monday = toNewYorkContext('2026-12-14T15:00:00.000Z');
 
-    expect(toTitles(toTaskViewTasks(view, [dust, vacuum], monday))).toEqual(['Dust']);
+    expect(toTitles(toTaskViewTasks(view, [dust, vacuum], monday))).toEqual(['Vacuum']);
   });
 
-  it('shows Call bank and Post letter once Buy milk is complete, when the filter leaves out Done', () => {
-    const [milk, ...others] = errands;
-    const tasks = [{ ...milk!, status: 'done' as const }, ...others];
-    const filter = toFilter({ property: 'status', operator: 'isNoneOf', value: ['done'] });
-    const view = toView('Errands view', { filter, limit: { unit: 'tasks', count: 2 } });
+  it('gives the evening run Sweep and the whole 15 minutes again, once the morning run did Dust', () => {
+    const dust = toTimedTask('Dust', 10);
+    const sweep = toTimedTask('Sweep', 10);
+    const view = toView('Chores view', { limit: { unit: 'minutes', count: 15 } });
+    const evening = [{ ...dust, status: 'done' as const }, sweep];
 
-    expect(toTitles(toTaskViewTasks(view, tasks, context))).toEqual(['Call bank', 'Post letter']);
+    expect(toTitles(toTaskViewTasks(view, [dust, sweep], context))).toEqual(['Dust']);
+    expect(toTitles(toTaskViewTasks(view, evening, context))).toEqual(['Sweep']);
   });
 
-  it('counts the Done task Buy milk toward a limit of 2 tasks when the filter has no status', () => {
+  it('shows Call bank and Post letter once Buy milk is complete', () => {
     const [milk, ...others] = errands;
     const tasks = [{ ...milk!, status: 'done' as const }, ...others];
     const view = toView('Errands view', { limit: { unit: 'tasks', count: 2 } });
 
-    expect(toTitles(toTaskViewTasks(view, tasks, context))).toEqual(['Buy milk', 'Call bank']);
+    expect(toTitles(toTaskViewTasks(view, tasks, context))).toEqual(['Call bank', 'Post letter']);
   });
 
   it('counts the 3 loops of Wash dishes and the 2 rounds of Stretch toward a limit of minutes', () => {

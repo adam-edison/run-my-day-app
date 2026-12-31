@@ -16,6 +16,8 @@ export const WITHIN_LIMIT_TITLE = 'Within the limit';
 
 export const AFTER_LIMIT_TITLE = 'After the limit';
 
+export const OTHER_DAYS_TITLE = 'Other days';
+
 export function toLimitUseText({ limit, used }: LimitUse): string {
   const limitText = toLimitText(limit);
 
@@ -50,6 +52,14 @@ export function toRaiseLimitText(limit: TaskViewLimit): string {
   return `Raise limit to ${toLimitText(limit)}`;
 }
 
-export function toTooLongRowLabel({ stepTitle, estimateSeconds }: TooLongStep): string {
-  return `${stepTitle}, ${formatEstimate(estimateSeconds)}, longer than the limit`;
+export function toTooLongRowLabel(step: TooLongStep): string {
+  const { stepTitle, estimateSeconds } = step;
+  const time = formatEstimate(estimateSeconds);
+  return [stepTitle, toOtherTaskTitle(step), time, 'longer than the limit']
+    .filter(part => part !== null)
+    .join(', ');
+}
+
+export function toOtherTaskTitle({ stepTitle, taskTitle }: TooLongStep): string | null {
+  return taskTitle === stepTitle ? null : taskTitle;
 }

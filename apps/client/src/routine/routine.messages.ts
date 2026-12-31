@@ -4,6 +4,7 @@ import {
   routineDepthLimitMessage,
   type RoutineRejection,
   toRoutineEstimateSeconds,
+  toRunTasks,
   toRoutineSummaryText,
 } from '@run-my-day/core/routine';
 import type {
@@ -21,7 +22,7 @@ import {
   toTaskEstimateText,
 } from '@run-my-day/core/task';
 
-import { listTooLongSteps, toTasksWithinLimit } from '@run-my-day/core/task-view';
+import { listTooLongSteps } from '@run-my-day/core/task-view';
 
 import type { StartedRunPhase } from '../routine-run/routine-run.domain';
 import { toTaskSaveError } from '../task/task.messages';
@@ -222,8 +223,8 @@ export function toAddOptionText(option: AddOption): AddOptionText {
   }
 
   if ('view' in option) {
-    const { id, name, tasks, limit } = option.view;
-    const taskCount = toTasksWithinLimit(tasks, limit).length;
+    const { id, name } = option.view;
+    const taskCount = toRunTasks(option.view).length;
     const seconds = toRoutineEstimateSeconds([option]);
     const caption = `Task view, ${toCountText(taskCount, 'task')}, ${formatEstimate(seconds)}`;
     return { kind: 'view', id: `matching-view-${id}`, name, caption };

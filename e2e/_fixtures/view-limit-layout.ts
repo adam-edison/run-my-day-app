@@ -8,6 +8,8 @@ import { chooseView, closeSheet, openLimit, openViews } from './task-view-tools'
 export async function checkLimitOfOpenView(page: Page, viewName: string): Promise<void> {
   const withinLimit = page.getByRole('heading', { name: 'Within the limit' });
   const afterLimit = page.getByRole('heading', { name: 'After the limit' });
+  const otherDays = page.getByRole('heading', { name: 'Other days' });
+  const longName = `Paint ${'all the walls of the garden house '.repeat(8)}`.slice(0, 200).trim();
 
   await checkScreen(page, 'the Limit sheet without a limit', async () => {
     const limits = await openLimit(page);
@@ -20,22 +22,37 @@ export async function checkLimitOfOpenView(page: Page, viewName: string): Promis
     await expect(page.getByText('Use a number from 1 to 9999.')).toBeVisible();
   });
 
-  await checkScreen(page, 'the steps that are longer than the limit', async () => {
-    await page.getByRole('textbox', { name: 'Limit', exact: true }).fill('1');
-    await closeSheet(page);
-    await expect(page.getByRole('heading', { name: 'Longer than the limit' })).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Raise limit to / })).toBeVisible();
-    await expect(page.getByText('All changes saved')).toBeVisible();
-  });
+  await checkScreen(
+    page,
+    'the steps with the longest names that are longer than the limit',
+    async () => {
+      await page.getByRole('textbox', { name: 'Limit', exact: true }).fill('1');
+      await closeSheet(page);
+      await expect(page.getByText('All changes saved')).toBeVisible();
+      const due = { date: toIsoDate(dayFromToday(3)), time: null, isOptional: false };
+      const steps = [{ title: `${longName}s`.slice(-200), estimateSeconds: 86_399 }];
+      await addTask(page, { title: longName, status: 'ready', steps, due });
+      await page.reload();
+      await chooseView(page, viewName);
+      await expect(page.getByRole('heading', { name: 'Longer than the limit' })).toBeVisible();
+      await expect(page.getByRole('button', { name: /^Raise limit to / })).toBeVisible();
+    }
+  );
 
-  await checkScreen(page, 'the tasks within a limit of 1 task and after it', async () => {
-    await openLimit(page);
-    await page.getByRole('radio', { name: 'Tasks' }).click();
-    await closeSheet(page);
-    await expect(withinLimit).toBeVisible();
-    await expect(afterLimit).toBeVisible();
-    await expect(page.getByText('All changes saved')).toBeVisible();
-  });
+  await checkScreen(
+    page,
+    'the tasks within a limit of 1 task, after it, and of other days',
+    async () => {
+      await openLimit(page);
+      await page.getByRole('radio', { name: 'Tasks' }).click();
+      await closeSheet(page);
+      await expect(withinLimit).toBeVisible();
+      await expect(afterLimit).toBeVisible();
+      await expect(page.getByText('All changes saved')).toBeVisible();
+      await otherDays.scrollIntoViewIfNeeded();
+      await expect(otherDays).toBeInViewport();
+    }
+  );
 
   await checkScreen(page, 'the longest texts beside "After the limit" and in a task', async () => {
     const steps = [{ title: 'Paint the walls', estimateSeconds: 86_399 }];
@@ -45,7 +62,7 @@ export async function checkLimitOfOpenView(page: Page, viewName: string): Promis
     await chooseView(page, viewName);
     await openLimit(page);
     await page.getByRole('radio', { name: 'Minutes' }).click();
-    await page.getByRole('textbox', { name: 'Limit', exact: true }).fill('1500');
+    await page.getByRole('textbox', { name: 'Limit', exact: true }).fill('1440');
     await closeSheet(page);
     await afterLimit.scrollIntoViewIfNeeded();
     const longestTask = page.getByRole('link', { name: /^Paint the walls, .*, overdue, 23 h/ });

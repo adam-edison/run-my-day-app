@@ -1,6 +1,7 @@
 import { listNextStep } from '../task/next-step.helpers';
 import { toLoopsLeft, toRoundCounts } from '../task/step-loops.helpers';
 import { toTaskEstimateSeconds } from '../task/task-estimate.helpers';
+import { isPlayedOn } from '../task/task-day.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Step, Task } from '../task/task.domain';
 import type { LimitedStep, LimitedTasks, TooLongStep } from './task-view-limit.domain';
@@ -18,6 +19,13 @@ export function toTasksWithinLimit<ViewTask extends Task>(
   limit: TaskViewLimit | null
 ): ViewTask[] {
   return toLimitedTasks(tasks, limit).tasks;
+}
+
+export function listPlayedTasks<ViewTask extends Task>(
+  tasks: ViewTask[],
+  today: string
+): ViewTask[] {
+  return tasks.filter(task => isPlayedOn(task, today));
 }
 
 export function toLimitedTasks<ViewTask extends Task>(
@@ -67,6 +75,7 @@ export function listTooLongSteps(task: Task, limit: TaskViewLimit | null): TooLo
   const tooLong = listOpenSteps(task).filter(step => isOverLimit(step, limit));
   return tooLong.map(({ id, title, estimateSeconds }) => ({
     taskId: task.id,
+    taskTitle: task.title,
     stepId: id,
     stepTitle: title,
     estimateSeconds,
