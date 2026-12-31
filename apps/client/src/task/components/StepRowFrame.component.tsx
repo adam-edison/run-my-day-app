@@ -7,9 +7,9 @@ import { guideWidth, stepRowHeight, type StepRowFrameProps } from '../step-list-
 import { StepRowLead } from './StepRowLead.component';
 import { StepRowPressArea } from './StepRowPressArea.component';
 
-export function StepRowFrame({ row, isInGroup, children, ...lead }: StepRowFrameProps) {
+export function StepRowFrame({ row, children, ...lead }: StepRowFrameProps) {
   const styles = useStyles();
-  const { key, isStriped, type } = row;
+  const { key, isStriped, type, outerGroupKeys } = row;
   const { list } = lead;
   const isHighlighted = useHighlightedStep() === key;
   const isFresh = list.freshKey === key;
@@ -26,7 +26,9 @@ export function StepRowFrame({ row, isInGroup, children, ...lead }: StepRowFrame
       <View style={styles.line}>
         <StepRowPressArea {...lead} rowKey={key} />
         <StepRowLead {...lead} rowKey={key} />
-        {isInGroup && <View style={styles.guide} />}
+        {outerGroupKeys.map(groupKey => (
+          <View key={groupKey} style={styles.guide} />
+        ))}
         {children}
       </View>
       {isOutlined && (

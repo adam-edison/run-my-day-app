@@ -8,6 +8,7 @@ import {
   getRunRows,
   openRunRows,
 } from '../../_fixtures/routine-run/timed-run';
+import { toPushUpTask } from '../../_fixtures/task/push-up-task';
 import { toTabataTask } from '../../_fixtures/task/tabata-task';
 
 describe('a run with loops', () => {
@@ -33,6 +34,14 @@ describe('a run with loops', () => {
 
     const panel = within(screen.getByLabelText('Current step'));
     expect(panel.getByLabelText('Round 1 of 8, Loop 1 of 3')).toBeOnTheScreen();
+  });
+
+  it('shows the round of both groups of the push-up workout, with the outer one first', async () => {
+    await openMorningRun(toPushUpTask(true));
+
+    const panel = within(screen.getByLabelText('Current step'));
+    expect(panel.getByRole('heading', { name: 'Down' })).toBeOnTheScreen();
+    expect(panel.getByLabelText('Set 1 of 3, Rep 1 of 10')).toBeOnTheScreen();
   });
 
   it('shows no round and no loop for a step that plays once', async () => {

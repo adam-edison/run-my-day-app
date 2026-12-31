@@ -26,5 +26,5 @@ export function toPushUpWorkout(): Task {
 export function readCurrentStep(actor: ReturnType<typeof startChangeableRun>['actor']) {
   const { steps, currentIndex } = toRoutineRunState(actor.getSnapshot());
   const step = steps[currentIndex];
-  return [step?.stepTitle, step?.group?.roundNumber ?? null];
+  return [step?.stepTitle, step?.groups[0]?.roundNumber ?? null];
 }

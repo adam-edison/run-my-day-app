@@ -1,29 +1,22 @@
 import type { StepItem, StepPasteInput, StepPastePosition, StepPlace } from './step-draft.domain';
 import {
+  isPlaceAllowed,
   toFreshStep,
-  toItemKey,
-  toItemSteps,
   toPlacesOf,
   toStepItems,
+  toTopmostItems,
   withItemsAt,
   withStepItems,
 } from './step-items.helpers';
+import { toJoinedItems } from './step-joins.helpers';
 import type { TaskDraft } from './task-editor.domain';
 
 export function toCopiedItems(
   draft: Pick<TaskDraft, 'groups' | 'steps'>,
   selectedKeys: string[]
 ): StepItem[] {
-  return toStepItems(draft).flatMap((item): StepItem[] => {
-    const itemKey = toItemKey(item);
-
-    if (selectedKeys.includes(itemKey)) {
-      return [item];
-    }
-
-    const steps = toItemSteps(item).filter(step => selectedKeys.includes(step.key));
-    return steps.map(step => ({ type: 'step', step }));
-  });
+  const items = toStepItems(draft);
+  return toTopmostItems(items, selectedKeys);
 }
 
 export function isPasteAllowed(
@@ -31,9 +24,9 @@ export function isPasteAllowed(
   copiedItems: StepItem[],
   position: StepPastePosition
 ): boolean {
-  const hasGroup = copiedItems.some(item => item.type === 'group');
+  const items = toStepItems(draft);
   const places = toPastePlaces(draft, position);
-  return places.some(({ groupKey }) => !hasGroup || groupKey === null);
+  return places.some(({ groupKey }) => isPlaceAllowed(items, copiedItems, groupKey));
 }
 
 export function pasteItems(
@@ -47,8 +40,9 @@ export function pasteItems(
   }
 
   const items = toStepItems(draft);
-  const pasted = copiedItems.map(item => toPastedItem(item, toKey));
-  const withPasted = withItemsAt(items, pasted, place);
+  const pasted = copiedItems.map(item => toPastedItem(item, null, toKey));
+  const joined = toJoinedItems(items, pasted, place.groupKey);
+  const withPasted = withItemsAt(items, joined, place);
   return withStepItems(draft, withPasted);
 }
 
@@ -67,18 +61,14 @@ function toPastePlaces(
   return places.map(place => ({ ...place, index: place.index + offset }));
 }
 
-function toPastedItem(item: StepItem, toKey: () => string): StepItem {
+function toPastedItem(item: StepItem, groupKey: string | null, toKey: () => string): StepItem {
   const key = toKey();
 
   if (item.type === 'step') {
     const step = toFreshStep(item.step, key);
-    return { type: 'step', step: { ...step, groupId: null } };
+    return { type: 'step', step: { ...step, groupId: groupKey } };
   }
 
-  const steps = item.steps.map(step => {
-    const stepKey = toKey();
-    const fresh = toFreshStep(step, stepKey);
-    return { ...fresh, groupId: key };
-  });
-  return { type: 'group', group: { ...item.group, key }, steps };
+  const group = { ...item.group, key, parentGroupId: groupKey ?? undefined };
+  return { type: 'group', group, items: item.items.map(inner => toPastedItem(inner, key, toKey)) };
 }

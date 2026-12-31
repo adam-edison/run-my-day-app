@@ -24,9 +24,7 @@ export function StepSelectionTools({
   const draft = { groups, steps };
   const deleteMessage = toGroupDeleteMessage(groups, steps, selectedKeys);
   const selection = {
-    steps: steps.filter(step => selectedKeys.includes(step.key)),
     items: toCopiedItems(draft, selectedKeys),
-    groupCount: groups.filter(group => selectedKeys.includes(group.key)).length,
     isAllSelected: selectedKeys.length === steps.length + groups.length,
     isGroupingAllowed: isGroupingAllowed(draft, selectedKeys),
     isPasteAllowed: (position: StepPastePosition) => isPasteAllowed(draft, copiedItems, position),

@@ -5,6 +5,7 @@ import { toStepRefusals } from '../../src/task-editor/step-refusal.helpers';
 import {
   markStepDoneRequestSchema,
   updateTaskRequestSchema,
+  wholeTaskRequestSchema,
 } from '../../src/task/task-request.domain';
 
 const id = '0b4d5f0e-6c1a-4a8b-9f2e-3d4c5b6a7980';
@@ -26,6 +27,29 @@ describe('step refusals from the server', () => {
     const issues = parsed.error?.issues.map(toPublicSchemaIssue);
 
     expect(toStepRefusals({ issues })).toEqual(['repeatedStep']);
+  });
+
+  it('reads a third level of groups as groups that are nested too deep', () => {
+    const [setId, repId, halfId] = [
+      '1b2c3d4e-5f6a-4b7c-8d9e-1f2a3b4c5d6e',
+      '2c3d4e5f-6a7b-4c8d-9e0f-3a4b5c6d7e8f',
+      '3d4e5f6a-7b8c-4d9e-8f1a-4b5c6d7e8f9a',
+    ];
+    const parsed = wholeTaskRequestSchema.safeParse({
+      id,
+      title: 'Push-up workout',
+      groups: [
+        { id: setId, name: 'Set', loopCount: 3 },
+        { id: repId, name: 'Rep', loopCount: 10, parentGroupId: setId },
+        { id: halfId, name: 'Half', loopCount: 2, parentGroupId: repId },
+      ],
+      due: null,
+      repeat: null,
+      steps: [{ id: stepId, title: 'Down', estimateSeconds: 2, groupId: halfId }],
+    });
+    const issues = parsed.error?.issues.map(toPublicSchemaIssue);
+
+    expect(toStepRefusals({ issues })).toContain('groupNestedTooDeep');
   });
 
   it('reads an estimate of 24 h 0 m 1 s as a step that is too long', () => {

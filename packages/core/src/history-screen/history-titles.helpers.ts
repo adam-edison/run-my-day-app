@@ -1,4 +1,5 @@
 import type { ActivityEvent } from '../activity-log/activity-log.domain';
+import type { StepGroupAssignment } from '../activity-log/task-event-schemas.domain';
 import type { Routine } from '../routine/routine.domain';
 import type { Task } from '../task/task.domain';
 import { isStepOfRunEvent } from './history-run-text.helpers';
@@ -73,18 +74,12 @@ function toStepGroupStepIds(change: {
 }
 
 function toStepGroupIds(change: {
-  old: { groupId: string | null }[];
-  new: { groupId: string | null }[];
+  old: StepGroupAssignment[];
+  new: StepGroupAssignment[];
 }): string[] {
   const items = [...change.old, ...change.new];
-  return items.flatMap(item => toGroupId(item.groupId));
-}
-
-function toGroupId(groupId: string | null): string[] {
-  if (groupId === null) {
-    return [];
-  }
-  return [groupId];
+  const ids = items.flatMap(({ outerGroupId, groupId }) => [outerGroupId, groupId]);
+  return ids.filter(id => id != null);
 }
 
 function addStepTitles(event: ActivityEvent, titles: Map<string, string>): void {

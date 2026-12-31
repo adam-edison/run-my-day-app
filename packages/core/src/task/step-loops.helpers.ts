@@ -1,8 +1,16 @@
-import type { LoopedStep, StepProgress } from './step-loops.domain';
+import type { NestedGroup } from './step-group.domain';
+import type {
+  LoopedStep,
+  MovedStep,
+  NextLoop,
+  RoundCounts,
+  StepProgress,
+} from './step-loops.domain';
 import { maxTimeSpentSeconds } from './step-limits.domain';
-import type { Step, StepGroup } from './task.domain';
+import { toGroupPath } from './step-tree.helpers';
+import type { Step } from './task.domain';
 
-export const freshLoops = { finishedRounds: 0, finishedLoops: 0 };
+export const freshLoops = { finishedOuterRounds: undefined, finishedRounds: 0, finishedLoops: 0 };
 
 export const freshProgress: StepProgress = {
   ...freshLoops,
@@ -11,89 +19,118 @@ export const freshProgress: StepProgress = {
 };
 
 export function toStepProgress(step: StepProgress): StepProgress {
-  const { status, timeSpentSeconds, finishedRounds, finishedLoops } = step;
-  return { status, timeSpentSeconds, finishedRounds, finishedLoops };
+  const { status, timeSpentSeconds, finishedOuterRounds, finishedRounds, finishedLoops } = step;
+  return { status, timeSpentSeconds, finishedOuterRounds, finishedRounds, finishedLoops };
+}
+
+export function toMovedProgress({
+  saved,
+  progress,
+  isSameGroup,
+  isSameOuterGroup,
+}: MovedStep): StepProgress {
+  if (saved.status === 'done' || (isSameGroup && isSameOuterGroup)) {
+    return toStepProgress(saved);
+  }
+
+  const timeSpentSeconds = isSameGroup ? saved.timeSpentSeconds : progress.timeSpentSeconds;
+  return { ...toStepProgress(progress), status: saved.status, timeSpentSeconds };
 }
 
 export function hasProgress(step: StepProgress): boolean {
   return (
     step.status !== freshProgress.status ||
     step.timeSpentSeconds !== null ||
+    (step.finishedOuterRounds ?? 0) > 0 ||
     step.finishedRounds > 0 ||
     step.finishedLoops > 0
   );
 }
 
-export function toRoundCount(
+export function toRoundCounts(
   groupId: string | null | undefined,
-  groups: Pick<StepGroup, 'id' | 'loopCount'>[]
-): number {
-  const group = groups.find(candidate => candidate.id === groupId);
-  return group?.loopCount ?? 1;
+  groups: (NestedGroup & { loopCount: number })[]
+): RoundCounts {
+  const loopCounts = toGroupPath(groupId, groups).map(group => group.loopCount);
+  const [roundCount = 1, outerRoundCount] = loopCounts.reverse();
+  return { roundCount, outerRoundCount };
 }
 
-export function toLoopTotal(step: Pick<LoopedStep, 'loopCount'>, roundCount: number): number {
-  return step.loopCount * roundCount;
+export function toLoopTotal(step: Pick<LoopedStep, 'loopCount'>, counts: RoundCounts): number {
+  return step.loopCount * counts.roundCount * (counts.outerRoundCount ?? 1);
 }
 
-export function toLoopsLeft(step: LoopedStep, roundCount: number): number {
-  const { round, loop } = toNextLoop(step);
-  return Math.max(0, (roundCount - round) * step.loopCount - loop);
+export function toLoopsLeft(step: LoopedStep, counts: RoundCounts): number {
+  const { roundCount, outerRoundCount = 1 } = counts;
+  const { outerRound, round, loop } = toNextLoop(step, roundCount);
+  const roundsLeft = (outerRoundCount - outerRound) * roundCount - round;
+  return Math.max(0, roundsLeft * step.loopCount - loop);
 }
 
-export function toFinishedLoopTotal(step: LoopedStep, roundCount: number): number {
-  return toLoopTotal(step, roundCount) - toLoopsLeft(step, roundCount);
+export function toFinishedLoopTotal(step: LoopedStep, counts: RoundCounts): number {
+  return toLoopTotal(step, counts) - toLoopsLeft(step, counts);
 }
 
 export function toLoopProgressText(
   step: LoopedStep & Pick<Step, 'status'>,
-  roundCount: number
+  counts: RoundCounts
 ): string {
-  const finished = toFinishedLoopTotal(step, roundCount);
+  const finished = toFinishedLoopTotal(step, counts);
   const isStarted = finished > 0 && step.status === 'ready';
-  return isStarted ? `${finished} of ${toLoopTotal(step, roundCount)}` : '';
+  return isStarted ? `${finished} of ${toLoopTotal(step, counts)}` : '';
 }
 
-export function toNextLoop({ loopCount, finishedRounds, finishedLoops }: LoopedStep) {
+export function toNextLoop(step: LoopedStep, roundCount: number): NextLoop {
+  const { round, loop } = toNextLoopOfGroup(step);
+  const outerRound = step.finishedOuterRounds ?? 0;
+  return round >= roundCount
+    ? { outerRound: outerRound + 1, round: 0, loop: 0 }
+    : { outerRound, round, loop };
+}
+
+export function toNextLoopOfGroup({ loopCount, finishedRounds, finishedLoops }: LoopedStep) {
   return finishedLoops >= loopCount
     ? { round: finishedRounds + 1, loop: 0 }
     : { round: finishedRounds, loop: finishedLoops };
 }
 
-export function finishLoop(step: Step, roundCount: number, timeSpentSeconds: number | null): Step {
-  const { round, loop } = toNextLoop(step);
-  const isRoundOver = loop + 1 >= step.loopCount;
-  const finished = {
-    finishedRounds: isRoundOver ? round + 1 : round,
-    finishedLoops: isRoundOver ? 0 : loop + 1,
-  };
-  const loops = toLoopsLeft(step, roundCount) === 0 ? {} : finished;
-  const after = { ...step, ...loops };
-  const isDone = toLoopsLeft(after, roundCount) === 0;
+export function finishLoop(step: Step, counts: RoundCounts, timeSpentSeconds: number | null): Step {
+  const isNothingLeft = toLoopsLeft(step, counts) === 0;
+  const after = isNothingLeft ? step : { ...step, ...toLoopsAfterNext(step, counts) };
+  const isDone = toLoopsLeft(after, counts) === 0;
   const status = isDone ? ('done' as const) : step.status;
   return withAddedTime({ ...after, status }, timeSpentSeconds);
 }
 
-export function finishEveryLoop(step: Step, roundCount: number): Step {
-  const loopsLeft = toLoopsLeft(step, roundCount);
+export function finishEveryLoop(step: Step, counts: RoundCounts): Step {
+  const { roundCount, outerRoundCount = 1 } = counts;
+  const loopsLeft = toLoopsLeft(step, counts);
   const secondsLeft = loopsLeft === 0 ? null : loopsLeft * step.estimateSeconds;
-  const finishedRounds = Math.max(roundCount, step.finishedRounds);
-  const finished = { ...step, status: 'done' as const, finishedRounds, finishedLoops: 0 };
+  const outerRounds = Math.max(outerRoundCount - 1, step.finishedOuterRounds ?? 0);
+  const finished = {
+    ...step,
+    status: 'done' as const,
+    ...toOuterProgress(outerRounds),
+    finishedRounds: Math.max(roundCount, step.finishedRounds),
+    finishedLoops: 0,
+  };
   return withAddedTime(finished, secondsLeft);
 }
 
-export function toGroupRound(
-  steps: (LoopedStep & Pick<Step, 'status'>)[],
-  roundCount: number
-): number {
-  const openSteps = steps.filter(step => step.status !== 'done');
+export function toOuterProgress(outerRound: number): Pick<StepProgress, 'finishedOuterRounds'> {
+  return { finishedOuterRounds: outerRound === 0 ? undefined : outerRound };
+}
 
-  if (steps.length === 0) {
-    return 0;
-  }
-
-  const rounds = openSteps.map(step => toNextLoop(step).round);
-  return Math.min(...rounds, roundCount - 1);
+function toLoopsAfterNext(step: LoopedStep, { roundCount, outerRoundCount = 1 }: RoundCounts) {
+  const { outerRound, round, loop } = toNextLoop(step, roundCount);
+  const isRoundOver = loop + 1 >= step.loopCount;
+  const roundAfter = isRoundOver ? round + 1 : round;
+  const isOuterRoundOver = roundAfter >= roundCount && outerRound + 1 < outerRoundCount;
+  return {
+    ...toOuterProgress(isOuterRoundOver ? outerRound + 1 : outerRound),
+    finishedRounds: isOuterRoundOver ? 0 : roundAfter,
+    finishedLoops: isRoundOver ? 0 : loop + 1,
+  };
 }
 
 function withAddedTime(step: Step, addedSeconds: number | null): Step {
