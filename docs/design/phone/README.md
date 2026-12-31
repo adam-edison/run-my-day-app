@@ -85,10 +85,10 @@ mockup are samples.
 - Settings has the page "Announcements". It shows the download of the voice, and how many
   announcements are prepared, with the same progress bar as the scan of the music library. It always
   shows both, also when no announcement is prepared yet.
-- The Task settings page has "Turn all on" and "Turn all off" under "Say when each step starts".
-  - A line above the buttons says for how many steps it is on.
+- A setting that is on or off has a switch, and never buttons.
+- The Task settings page has the switch "Say when each step starts", which changes all steps at once.
+  - The line below its name says for how many steps it is on. The switch is on when it is on for all.
   - A done step keeps its setting. When the task has one, the line says so.
-  - A button is gray when it would change nothing.
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
   every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.

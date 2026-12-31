@@ -1697,10 +1697,9 @@ PAGES.StepSettings = () => {
 };
 const stepSays = (task) => everyItem(task.steps).filter(({ item }) => !item.c).map(({ item, id }) => ({ isDone: Boolean(item.done), key: `step/${task.id}|${id}/start` }));
 const everyStepSays = (task) => {
-  const says = stepSays(task), done = says.filter((one) => one.isDone).length, isOn = (one) => pref(one.key, true);
-  const button = (text, on) => `<button class="ghost" ${says.some((one) => !one.isDone && isOn(one) !== on) ? '' : 'disabled'} ${act('stepsSay', `${task.id}|${on ? 1 : 0}`)}>${text}</button>`;
+  const says = stepSays(task), open = says.filter((one) => !one.isDone), done = says.length - open.length, isOn = (one) => pref(one.key, true), isAllOn = open.every(isOn);
   const kept = done ? ` ${plural(done, 'done step')} ${done === 1 ? 'keeps its' : 'keep their'} setting.` : '';
-  return `<h3>Steps</h3>${setRow('Say when each step starts', `On for ${says.filter(isOn).length} of ${plural(says.length, 'step')}.${kept}`, '', '')}<div class="r" style="gap:8px;padding:12px 15px;border-bottom:1px solid ${LINE}">${button('Turn all on', true)}${button('Turn all off', false)}</div>`;
+  return setRow('Say when each step starts', `On for ${says.filter(isOn).length} of ${plural(says.length, 'step')}.${kept}`, toggle(isAllOn), act('stepsSay', `${task.id}|${isAllOn ? 0 : 1}`));
 };
 PAGES.TaskSettings = () => {
   const task = tasks.find((one) => one.id === top().id), key = 'task/' + task.id;
