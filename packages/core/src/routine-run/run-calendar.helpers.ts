@@ -6,24 +6,14 @@ import type {
   RoutineRunContext,
   RoutineRunPieceInput,
 } from './routine-run.domain';
-import {
-  readNow,
-  toCurrentRealSeconds,
-  toEndedStepContents,
-  toStepRunContents,
-} from './routine-run-steps.helpers';
+import { readNow, toCurrentRealSeconds, toStepRunContents } from './routine-run-steps.helpers';
 import { toBlockAfterInterruption } from './run-block.helpers';
 import { toPlannedContents } from './run-block-plan.helpers';
 import { toContextAfterPause } from './run-pause.helpers';
-import { toCurrentEndsAt } from './run-time.helpers';
 
-export function createCalendarGuards(clock: RoutineRunClock) {
-  return {
-    isBlockPast: ({ context }: RoutineRunPieceInput) =>
-      context.block !== null && context.block.endsAt <= readNow(clock),
-    isStoppable: ({ context }: RoutineRunPieceInput) => context.source.type !== 'block',
-  };
-}
+export const calendarGuards = {
+  isStoppable: ({ context }: RoutineRunPieceInput) => context.source.type !== 'block',
+};
 
 export function createCalendarContents(clock: RoutineRunClock, ids: RunIdsInterface) {
   return {
@@ -38,10 +28,16 @@ export function createCalendarContents(clock: RoutineRunClock, ids: RunIdsInterf
       };
     },
     stepsPlanned: ({ context }: RoutineRunPieceInput) => {
-      const now = readNow(clock);
-      return toPlannedContents(context, ids, now);
+      const { isStepStarted, pausedAt, currentStartedAt } = context;
+      const isAtStart = !isStepStarted && pausedAt === null;
+      return toPlannedContents(context, ids, isAtStart ? currentStartedAt : readNow(clock));
     },
     stepStarted: { isStepStarted: true },
+    blockEndFollowed: ({ context, event }: RoutineRunPieceInput) => {
+      assertEvent(event, 'blockEnded');
+      const { block } = context;
+      return { block: block === null ? null : { ...block, endsAt: event.endedAt } };
+    },
     blockEnded: ({ context, event }: RoutineRunPieceInput) => {
       const endedAt = event.type === 'blockEnded' ? event.endedAt : context.block?.endsAt;
       return toBlockEndContents(context, endedAt ?? readNow(clock));
@@ -53,8 +49,7 @@ function toBlockEndContents(
   context: RoutineRunContext,
   endedAt: number
 ): Partial<RoutineRunContext> {
-  const resumed = toContextAfterPause(context, endedAt);
-  const played = { ...resumed, ...toContentsOfLastStep(resumed, endedAt) };
+  const played = toContextAfterPause(context, endedAt);
   const step = played.steps[played.currentIndex];
 
   if (step === undefined || !played.isStepStarted) {
@@ -75,13 +70,4 @@ function toBlockEndContents(
     ...toBlockAfterInterruption(played, { realSeconds, endedAt }),
     saves: [...played.saves, { type: 'interruptStep', request, stepTitle }],
   };
-}
-
-function toContentsOfLastStep(context: RoutineRunContext, endedAt: number) {
-  const { steps, currentIndex, isStepStarted, pausedAt } = context;
-  const stepEndsAt = toCurrentEndsAt(context);
-  const isPlayingToEnd = steps[currentIndex]?.waitForDone === false && pausedAt === null;
-  const isTimeUp = isStepStarted && isPlayingToEnd && stepEndsAt <= endedAt;
-  const realSeconds = toCurrentRealSeconds(context, stepEndsAt);
-  return isTimeUp ? toEndedStepContents(context, realSeconds, stepEndsAt) : {};
 }

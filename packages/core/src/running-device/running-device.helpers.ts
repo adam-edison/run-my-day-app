@@ -17,7 +17,7 @@ import type {
   RunProgress,
   StoredRunningDevice,
 } from './running-device.domain';
-import { toLastCountedAt, toRunPausedFrom } from './run-paused-from.helpers';
+import { toRunPausedFrom } from './run-paused-from.helpers';
 
 export function joinRunningDevices({
   stored,
@@ -62,10 +62,6 @@ export function toCurrentRunningDevice(stored: StoredRunningDevice): RunningDevi
   const runs = stored.runs.map(toCurrentRun);
   const background = stored.background.map(toCurrentBackgroundTask);
   return { ...stored, runs, background };
-}
-
-export function toMovedRun(run: SavedRun, now: number): SavedRun {
-  return { ...run, savedAt: toLastCountedAt(run, now) };
 }
 
 export function isFurtherAlong(run: RunProgress, other: RunProgress): boolean {

@@ -33,7 +33,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
   return setup({
     types: {} as RunListMachineTypes,
     actors: {
-      readSavedRuns: createSavedRunsRead(apis.runStore),
+      readSavedRuns: createSavedRunsRead(apis),
       readBlockLists: createBlockListsRead(apis.blockApis),
       readNewestRuns: createNewestRunsRead(apis.runStore),
       routineRun: createRoutineRunMachine(apis, clock),
@@ -148,10 +148,6 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
           enqueue.sendTo(shown.actor, event);
         }
       }),
-      forwardToEveryRun: enqueueActions(({ context, event, enqueue }) => {
-        assertEvent(event, 'pageHidden');
-        context.runs.forEach(({ actor }) => enqueue.sendTo(actor, event));
-      }),
       forwardRefusal: enqueueActions(({ context, event, enqueue }) => {
         assertEvent(event, 'stepRefused');
         const withStep = context.runs.filter(({ snapshot }) =>
@@ -174,10 +170,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
       closeRuns: enqueueActions(({ context, enqueue }) => {
         const { runs, startingRun } = context;
         const open = startingRun === null ? runs : [...runs, startingRun];
-        open.forEach(({ actor }) => {
-          enqueue.sendTo(actor, { type: 'pageHidden' });
-          enqueue.stopChild(actor);
-        });
+        open.forEach(({ actor }) => enqueue.stopChild(actor));
         enqueue.assign(emptyRunList);
       }),
     },

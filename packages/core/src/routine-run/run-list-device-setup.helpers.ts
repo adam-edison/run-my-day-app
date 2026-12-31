@@ -58,7 +58,7 @@ export function createDeviceListSetup(apis: RoutineRunApis, clock: RoutineRunClo
         }
 
         enqueue.assign(({ spawn }) => {
-          const runs = toRunsJoinedHere(context, clock, input =>
+          const runs = toRunsJoinedHere(context, input =>
             spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
           );
           const background = toTasksJoinedHere(context);
@@ -72,7 +72,7 @@ export function createDeviceListSetup(apis: RoutineRunApis, clock: RoutineRunClo
         }
       }),
       moveRunsHere: assign(({ context, spawn }) => {
-        const runs = toRunsJoinedHere(context, clock, input =>
+        const runs = toRunsJoinedHere(context, input =>
           spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
         );
         const movedFromTakenAt = context.elsewhere?.takenAt ?? context.movedFromTakenAt;

@@ -4,12 +4,24 @@ import { loadBlockLists } from '../block-screen/block-lists.helpers';
 import type { BlockScreenApis } from '../block-screen/block-screen.domain';
 import type { DeviceRuns } from '../running-device/running-device.domain';
 import { emptyEventMemory } from './event-memory.helpers';
-import type { RoutineRunClock, RunStoreInterface } from './routine-run.domain';
+import type { RoutineRunApis, RoutineRunClock, RunStoreInterface } from './routine-run.domain';
 import { writeRun } from './routine-run-requests.helpers';
 import type { RunListEvent } from './run-list.domain';
 
-export function createSavedRunsRead(runStore: RunStoreInterface) {
-  return createRunsRead(() => readRunsToRestore(runStore));
+export function createSavedRunsRead({
+  runStore,
+  blockApis,
+}: Pick<RoutineRunApis, 'runStore' | 'blockApis'>) {
+  return fromCallback<RunListEvent>(({ sendBack }) => {
+    const controller = new AbortController();
+    void attemptRunsRead(() => readRunsToRestore(runStore)).then(async read => {
+      const hasBlock = read.runs.some(run => run.block);
+      const listsRead = hasBlock ? await attemptListsRead(blockApis, controller.signal) : [];
+      listsRead.forEach(sendBack);
+      sendBack({ type: 'runsRead', ...read });
+    });
+    return () => controller.abort();
+  });
 }
 
 export function createNewestRunsRead(runStore: RunStoreInterface) {

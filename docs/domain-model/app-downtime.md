@@ -13,6 +13,7 @@ The app is down while no device runs your day, such as when the phone's battery 
 - A run that waits behind another run stays paused, also when the other run completes during downtime.
 - Time on the sign-in page after the session ends counts too.
 - A block that should have started during downtime starts when the app runs again, with its end unchanged.
+- A run that goes on when a block's event starts during downtime pauses at the start of the event, as with the app open. The run stays paused until you resume it, even when the event is over.
 - A block with an event that ended during downtime ends at its event end. The step that would be current at that moment gets the Interrupted status, with the elapsed time it would have then.
 - A block started by hand, with a length and no event, ends at its end in the same way when that end passed during downtime. Unreached tasks stay due.
 - A block whose whole event started and ended during downtime never starts and is not recorded. Its tasks stay due.
@@ -59,6 +60,13 @@ Morning routine: Shower 10 min, Dress 10 min
 "Stretch" 09:00-09:30 and "Work" 09:30-10:30
 08:50  the app stops
 11:00  the app runs again -> neither block starts, nothing is recorded
+
+"Morning" 07:00-08:00
+Laundry run, on demand: Fold 15 min
+06:55  Fold starts
+06:56  the app stops
+07:45  the app runs again -> Fold is paused since 07:00 with 5 min elapsed;
+       Morning starts, 15 min left
 
 Dentist 09:30-09:45 (appointment)
 09:05  Stretch starts, 45 min

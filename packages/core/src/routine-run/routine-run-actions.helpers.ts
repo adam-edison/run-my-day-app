@@ -25,7 +25,6 @@ import { toExtendedContents } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
 import { toRestoredContents } from './saved-run.helpers';
 
-const RUN_SAVE_MILLISECONDS = 30_000;
 const LONGEST_TIMER_MILLISECONDS = 2_147_483_647;
 
 export const endedAtTimeUp = {
@@ -77,7 +76,6 @@ export function createRunDelays(clock: RoutineRunClock) {
       return Math.min(timeLeft, LONGEST_TIMER_MILLISECONDS);
     },
     pauseTimeLeft: ({ context }: RoutineRunPieceInput) => toPauseTimeLeft(context, clock),
-    runSaveInterval: RUN_SAVE_MILLISECONDS,
   };
 }
 

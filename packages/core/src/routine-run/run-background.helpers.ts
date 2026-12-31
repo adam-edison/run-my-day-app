@@ -19,7 +19,11 @@ export const backgroundStepLeft = {
 } as const;
 
 export const waitingState = {
-  on: { tasksPlaced: { target: 'advancing', actions: ['placeTasks', 'saveRun'] } },
+  entry: 'dropPausePlan',
+  on: {
+    tasksPlaced: { target: 'advancing', actions: ['placeTasks', 'saveRun'] },
+    resumed: { actions: ['followResume', 'saveRun'] },
+  },
 } as const;
 
 export const backgroundGuards = {
@@ -44,12 +48,12 @@ export function createBackgroundContents(clock: RoutineRunClock) {
     }),
     tasksPlaced: ({ context, event }: RoutineRunPieceInput) => {
       assertEvent(event, 'tasksPlaced');
-      const now = readNow(clock);
-      const placed = toPlacedContents(context, event, now);
+      const placed = toPlacedContents(context, event);
       const endTimes = event.ends.map(({ endedAt }) => endedAt);
-      const placedAt = endTimes.length > 0 ? Math.max(...endTimes) : now;
+      const placedAt = endTimes.length > 0 ? Math.max(...endTimes) : event.startsAt;
       return { ...placed, ...toFollowedInnerRuns({ ...context, ...placed }, placedAt) };
     },
+    waitingResumed: () => ({ currentStartedAt: readNow(clock) }),
   };
 }
 
@@ -84,9 +88,9 @@ function countStartedSteps({ currentIndex, isStepStarted }: StartedSteps): numbe
   return isStepStarted === false ? currentIndex : currentIndex + 1;
 }
 
-function toPlacedContents(context: RoutineRunContext, placement: TaskPlacement, now: number) {
+function toPlacedContents(context: RoutineRunContext, placement: TaskPlacement) {
   const { steps, currentIndex } = context;
-  const { ends, returning, awayTaskIds, stoppedTaskIds } = placement;
+  const { ends, returning, awayTaskIds, stoppedTaskIds, startsAt } = placement;
   const placedKeys = listPlacedKeys(context);
   const startedCount = countStartedSteps(context);
   const started = steps.slice(0, startedCount);
@@ -109,6 +113,6 @@ function toPlacedContents(context: RoutineRunContext, placement: TaskPlacement, 
 
   const endTimes = ends.map(({ endedAt }) => endedAt);
   const isOver = returning.length === 0 && endTimes.length > 0;
-  const currentStartedAt = isOver ? Math.max(...endTimes) : now;
+  const currentStartedAt = isOver ? Math.max(...endTimes) : startsAt;
   return { ...placed, currentStartedAt, pausedMilliseconds: 0, extendedMilliseconds: 0 };
 }

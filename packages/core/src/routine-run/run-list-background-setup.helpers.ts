@@ -56,7 +56,8 @@ export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRu
         }
       }),
       placeTasks: enqueueActions(({ context, enqueue }) => {
-        listChangedPlacements(context).forEach(({ actor, ...placement }) =>
+        const now = readNow(clock);
+        listChangedPlacements(context, now).forEach(({ actor, ...placement }) =>
           enqueue.sendTo(actor, { type: 'tasksPlaced', ...placement })
         );
 
@@ -73,7 +74,7 @@ export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRu
 
         const now = readNow(clock);
         const runId = apis.ids.createId();
-        toReturnedRuns(context.background, { runId, now }).forEach(({ savedRun, background }) => {
+        toReturnedRuns(context, { runId, now }).forEach(({ savedRun, background }) => {
           enqueue.assign(({ spawn }) => {
             const { source } = savedRun;
             const { deviceTimeZone, runs } = context;

@@ -23,11 +23,39 @@ afterEach(() => {
 });
 
 describe('a run across app downtime', () => {
-  it('resumes Stretch with 5 min elapsed when the app is down from 07:10 to 07:40', async () => {
+  it('shows Pack gym bag 15 min over time after the app was closed from 07:05 to 07:40, with Shower and Dishes done', async () => {
+    vi.setSystemTime(new Date('2026-12-16T07:00:00.000Z'));
     const runStore = toRunStore();
-    const { actor } = startKeptRun([toTask('Stretch', 10 * 60)], runStore);
+    const { actor } = startKeptRun(
+      [
+        toTask('Shower', 10 * 60),
+        toTask('Dishes', 10 * 60),
+        waitingForDone(toTask('Pack gym bag', 5 * 60)),
+      ],
+      runStore
+    );
     await vi.advanceTimersByTimeAsync(5 * MINUTE);
-    actor.send({ type: 'pageHidden' });
+    actor.stop();
+    vi.setSystemTime(new Date('2026-12-16T07:40:00.000Z'));
+
+    const { actor: reopened, markStepDone } = reopenKeptRun(runStore);
+    await vi.advanceTimersByTimeAsync(SECOND);
+    const state = toRoutineRunState(reopened.getSnapshot());
+
+    expect(state.steps[state.currentIndex]?.taskTitle).toBe('Pack gym bag');
+    expect(state.isOvertime).toBe(true);
+    expect(Date.now() - state.currentEndsAt).toBe(15 * MINUTE + SECOND);
+    expect(markStepDone.mock.calls.map(([request]) => request)).toMatchObject([
+      { doneAt: '2026-12-16T07:10:00.000Z', timeSpentSeconds: 600 },
+      { doneAt: '2026-12-16T07:20:00.000Z', timeSpentSeconds: 600 },
+    ]);
+    reopened.stop();
+  });
+
+  it('gives Stretch 10 of 45 min when the battery is empty from 07:10 to 07:40', async () => {
+    const runStore = toRunStore();
+    const { actor } = startKeptRun([toTask('Stretch', 45 * 60)], runStore);
+    await vi.advanceTimersByTimeAsync(5 * MINUTE);
     actor.stop();
     vi.setSystemTime(new Date('2026-12-16T07:40:00.000Z'));
 
@@ -37,6 +65,43 @@ describe('a run across app downtime', () => {
 
     expect(state.phase).toBe('running');
     expect(state.steps[state.currentIndex]?.taskTitle).toBe('Stretch');
+    expect(state.currentEndsAt - Date.now()).toBe(10 * MINUTE);
+    reopened.stop();
+  });
+
+  it('completes the run at 07:20 when its last step ended while the app was closed', async () => {
+    vi.setSystemTime(new Date('2026-12-16T07:00:00.000Z'));
+    const runStore = toRunStore();
+    const tasks = [toTask('Shower', 10 * 60), toTask('Dress', 10 * 60)];
+    const { actor } = startKeptRun(tasks, runStore);
+    await vi.advanceTimersByTimeAsync(MINUTE);
+    actor.stop();
+    vi.setSystemTime(new Date('2026-12-16T07:40:00.000Z'));
+
+    const { actor: reopened, runLogApi } = reopenKeptRun(runStore);
+    await vi.advanceTimersByTimeAsync(SECOND);
+
+    expect(toRoutineRunState(reopened.getSnapshot()).phase).toBe('complete');
+    expect(runLogApi.recordRunEnd.mock.calls).toMatchObject([
+      [{ outcome: 'complete', endedAt: '2026-12-16T07:20:00.000Z' }],
+    ]);
+    reopened.stop();
+  });
+
+  it('ends a pause of 30 min at 14:40 while the app is closed, and Fold has 5 min left at 14:45', async () => {
+    vi.setSystemTime(new Date('2026-12-16T14:00:00.000Z'));
+    const runStore = toRunStore();
+    const { actor } = startKeptRun([toTask('Fold', 20 * 60)], runStore);
+    await vi.advanceTimersByTimeAsync(10 * MINUTE);
+    actor.send({ type: 'paused', lengthSeconds: 30 * 60 });
+    actor.stop();
+    vi.setSystemTime(new Date('2026-12-16T14:45:00.000Z'));
+
+    const { actor: reopened } = reopenKeptRun(runStore);
+    await vi.advanceTimersByTimeAsync(0);
+    const state = toRoutineRunState(reopened.getSnapshot());
+
+    expect(state.phase).toBe('running');
     expect(state.currentEndsAt - Date.now()).toBe(5 * MINUTE);
     reopened.stop();
   });
@@ -62,27 +127,11 @@ describe('a run across app downtime', () => {
     reopened.stop();
   });
 
-  it('counts only the 30 s saves when the app stops 50 s after Shower starts, without a page-hidden save', async () => {
-    const runStore = toRunStore();
-    const { actor } = startKeptRun([toTask('Shower', 5 * 60)], runStore);
-    await vi.advanceTimersByTimeAsync(50 * SECOND);
-    actor.stop();
-    await vi.advanceTimersByTimeAsync(10 * MINUTE);
-
-    const { actor: reopened } = reopenKeptRun(runStore);
-    await vi.advanceTimersByTimeAsync(0);
-    const state = toRoutineRunState(reopened.getSnapshot());
-
-    expect(state.currentEndsAt - Date.now()).toBe(4 * MINUTE + 30 * SECOND);
-    reopened.stop();
-  });
-
-  it('keeps Pack gym bag at +2:15 overtime across a reload 10 min later', async () => {
+  it('shows Pack gym bag at +12:15 overtime when the app was closed for 10 min at +2:15', async () => {
     const runStore = toRunStore();
     const task = waitingForDone(toTask('Pack gym bag', 5 * 60));
     const { actor } = startKeptRun([task], runStore);
     await vi.advanceTimersByTimeAsync(7 * MINUTE + 15 * SECOND);
-    actor.send({ type: 'pageHidden' });
     actor.stop();
     await vi.advanceTimersByTimeAsync(10 * MINUTE);
 
@@ -92,14 +141,14 @@ describe('a run across app downtime', () => {
 
     expect(state.phase).toBe('running');
     expect(state.isOvertime).toBe(true);
-    expect(Date.now() - state.currentEndsAt).toBe(2 * MINUTE + 15 * SECOND);
+    expect(Date.now() - state.currentEndsAt).toBe(12 * MINUTE + 15 * SECOND);
     reopened.stop();
   });
 
-  it('resumes Shower with 2 min elapsed when the session ends at 08:02 and the sign-in is at 08:07', async () => {
+  it('gives Shower 3 of 10 min when the session ends at 08:02 and the sign-in is at 08:07', async () => {
     vi.setSystemTime(new Date('2026-12-16T08:00:00.000Z'));
     const runStore = toRunStore();
-    const { actor } = startKeptRun([toTask('Shower', 5 * 60)], runStore);
+    const { actor } = startKeptRun([toTask('Shower', 10 * 60)], runStore);
     await vi.advanceTimersByTimeAsync(2 * MINUTE);
 
     actor.send({ type: 'closed' });
@@ -119,7 +168,6 @@ describe('a run across app downtime', () => {
     const runStore = toRunStore();
     const { actor, runLogApi } = startKeptRun([toTask('Shower', 5 * 60)], runStore);
     await vi.advanceTimersByTimeAsync(MINUTE);
-    actor.send({ type: 'pageHidden' });
     actor.stop();
 
     const { actor: reopened, runLogApi: reopenedLog } = reopenKeptRun(runStore);

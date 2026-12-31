@@ -1,7 +1,6 @@
 import type { BackgroundTask } from './background-task.domain';
-import type { RoutineRunClock } from './routine-run.domain';
 import type { DeviceRuns } from '../running-device/running-device.domain';
-import { isFurtherAlong, toMovedRun } from '../running-device/running-device.helpers';
+import { isFurtherAlong } from '../running-device/running-device.helpers';
 import { toRunPhase } from './routine-run-state.helpers';
 import type { ListedRun, RunActorStart, RunListContext } from './run-list.domain';
 import { isGoing, toWaitingRuns } from './run-list-state.helpers';
@@ -23,14 +22,9 @@ export function toRestoredRuns(
 
 export function toRunsJoinedHere(
   context: Pick<RunListContext, 'deviceTimeZone' | 'elsewhere' | 'runs'>,
-  clock: RoutineRunClock,
   startActor: RunActorStart
 ): ListedRun[] {
-  const now = clock.now();
-  const movedAt = now.getTime();
-  const runs = context.elsewhere?.runs ?? [];
-  const moved = runs.map(run => toMovedRun(run, movedAt));
-  const joined = toRestoredRuns(moved, context, startActor);
+  const joined = toRestoredRuns(context.elsewhere?.runs ?? [], context, startActor);
   return withJoinedRuns(context.runs, joined);
 }
 

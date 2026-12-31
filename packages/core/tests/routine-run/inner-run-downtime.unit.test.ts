@@ -26,7 +26,6 @@ describe('the run of a routine inside a routine, across a reload', () => {
     ]);
     const { actor, runLogApi } = startKeptRunOf(morning, runStore);
     await vi.advanceTimersByTimeAsync(6 * MINUTE);
-    actor.send({ type: 'pageHidden' });
     actor.stop();
 
     const { actor: reopened, runLogApi: reopenedLog } = reopenKeptRun(runStore);
@@ -54,7 +53,6 @@ describe('the run of a routine inside a routine, across a reload', () => {
     ]);
     const { actor } = startKeptRunOf(morning, runStore);
     await vi.advanceTimersByTimeAsync(MINUTE);
-    actor.send({ type: 'pageHidden' });
     actor.stop();
     const { runs: savedRuns } = await runStore.readRuns();
     const olderRuns = {
