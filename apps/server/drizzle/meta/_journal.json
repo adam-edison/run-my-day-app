@@ -372,6 +372,13 @@
       "when": 1799002300000,
       "tag": "0057_track_play",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1799002400000,
+      "tag": "0058_announcement_settings",
+      "breakpoints": true
     }
   ]
 }

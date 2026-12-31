@@ -32,6 +32,8 @@ describe('routines with PostgreSQL', () => {
         id: create.body.id,
         createdAt: create.body.createdAt,
         name: 'Morning routine',
+        announcesStart: true,
+        announcesEnd: true,
         isArchived: false,
         lastRunAt: null,
         entries: [

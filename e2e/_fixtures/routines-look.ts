@@ -14,6 +14,7 @@ export async function expectEvenRoutineRows(page: Page): Promise<void> {
   expect(new Set(boxes.map(box => box.height))).toEqual(new Set([50]));
   expect(boxes.filter(box => box.y + box.height <= areas.y).length).toBeGreaterThanOrEqual(9);
 
+  await expect(page.getByText('Connecting…')).toBeHidden();
   const top = await readBox(plan);
   await rows.first().hover();
   await page.mouse.wheel(0, 5000);

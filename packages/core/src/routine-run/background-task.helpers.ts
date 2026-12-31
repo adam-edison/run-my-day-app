@@ -42,15 +42,20 @@ export function toContentsWithoutTask(context: RoutineRunContext) {
     return {};
   }
 
-  const entryKey = steps[currentIndex]?.entryKey;
-  const kept = [...steps.slice(0, currentIndex), ...listFirstBackgroundSteps(leaving.steps)];
-  const others = steps.slice(currentIndex).filter(step => step.entryKey !== entryKey);
   const isAwaited = leaving.origin.runId === runId;
   return {
-    steps: [...kept, ...others],
-    currentIndex: kept.length,
+    ...toStepsWithoutTask(steps, currentIndex),
     awayTaskIds: isAwaited ? [...awayTaskIds, leaving.id] : awayTaskIds,
   };
+}
+
+export function toStepsWithoutTask(steps: RunStep[], leavingIndex: number) {
+  const entryKey = steps[leavingIndex]?.entryKey;
+  const left = steps.slice(leavingIndex);
+  const leaving = left.filter(step => step.entryKey === entryKey);
+  const kept = [...steps.slice(0, leavingIndex), ...listFirstBackgroundSteps(leaving)];
+  const others = left.filter(step => step.entryKey !== entryKey);
+  return { steps: [...kept, ...others], currentIndex: kept.length };
 }
 
 export function toEndedTasks(tasks: BackgroundTask[]): BackgroundTask[] {
@@ -74,13 +79,24 @@ export function listFirstBackgroundSteps(steps: RunStep[]): RunStep[] {
   return firstOther === -1 ? steps : steps.slice(0, firstOther);
 }
 
+export function toSentPlace(
+  task: BackgroundTask,
+  { steps, currentIndex }: Pick<RoutineRunContext, 'steps' | 'currentIndex'>
+) {
+  const playedKeys = steps.slice(0, currentIndex).map(step => step.entryKey);
+  const lastIndex = playedKeys.lastIndexOf(task.steps[0]?.entryKey ?? '');
+  const stepCount = listFirstBackgroundSteps(task.steps).length;
+  return { firstIndex: lastIndex - stepCount + 1, lastIndex };
+}
+
 export function toReturnedSteps(task: BackgroundTask): RunStep[] {
   const { id, origin, skippedStepIds } = task;
   const left = task.steps.slice(task.currentIndex);
-  return left.map(step => ({
+  return left.map((step, index) => ({
     ...step,
     entryKey: id,
     routines: [],
+    isResumed: index === 0,
     returned: { origin, skippedStepIds },
   }));
 }

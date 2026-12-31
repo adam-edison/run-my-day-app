@@ -29,7 +29,7 @@ export function toFollowedInnerRuns(
   now: number = context.currentStartedAt
 ): InnerRunContents {
   const { steps, currentIndex, awayTaskIds, stoppedTaskIds } = context;
-  const { innerRuns, innerRunRecords, stepRuns } = context;
+  const { innerRuns, innerRunRecords, completedInnerRuns, stepRuns } = context;
   const current = steps.slice(currentIndex, currentIndex + 1);
   const currentRoutines = current.flatMap(step => listRoutines(context, step));
   const left = steps.slice(currentIndex).flatMap(step => listRoutines(context, step));
@@ -45,25 +45,26 @@ export function toFollowedInnerRuns(
     type: 'started' as const,
     record: { ...run, startedAt },
   }));
-  const ends = [...ended].reverse().map(innerRun => {
+  const endedInnerFirst = [...ended].reverse();
+  const newlyCompleted = endedInnerFirst.filter(innerRun => completed.includes(innerRun));
+  const ends = endedInnerFirst.map(innerRun => {
     const outcome = completed.includes(innerRun) ? 'complete' : 'incomplete';
     return toEndRecord(context, innerRun, { outcome, endedAt: startedAt });
   });
   return {
     innerRuns: [...innerRuns.filter(innerRun => !ended.includes(innerRun)), ...started],
     innerRunRecords: [...innerRunRecords, ...ends, ...starts],
+    completedInnerRuns: [
+      ...completedInnerRuns,
+      ...newlyCompleted.map(({ run }) => ({ runId: run.runId, completedAt: now })),
+    ],
   };
 }
 
-function toStoppedInnerRuns(context: RoutineRunContext): InnerRunContents {
-  const endedAt = toMoment(context.currentStartedAt);
-  const ends = [...context.innerRuns]
-    .reverse()
-    .map(innerRun => toEndRecord(context, innerRun, { outcome: 'incomplete', endedAt }));
-  return { innerRuns: [], innerRunRecords: [...context.innerRunRecords, ...ends] };
-}
-
-function listRoutines(context: RoutineRunContext, step: RunStep): RunRoutine[] {
+export function listRoutines(
+  context: Pick<RoutineRunContext, 'runId' | 'steps'>,
+  step: RunStep
+): RunRoutine[] {
   if (step.returned === undefined) {
     return step.routines;
   }
@@ -72,11 +73,23 @@ function listRoutines(context: RoutineRunContext, step: RunStep): RunRoutine[] {
   return isOwn ? listRoutinesOfTask(context, step.entryKey) : [];
 }
 
-function listRoutinesOfTask({ steps }: RoutineRunContext, taskKey: string): RunRoutine[] {
+export function listRoutinesOfTask(
+  { steps }: Pick<RoutineRunContext, 'steps'>,
+  taskKey: string
+): RunRoutine[] {
   const first = steps.find(
     ({ returned, entryKey }) => returned === undefined && taskKey.endsWith(`:${entryKey}`)
   );
   return first?.routines ?? [];
+}
+
+function toStoppedInnerRuns(context: RoutineRunContext): InnerRunContents {
+  const endedAt = toMoment(context.currentStartedAt);
+  const ends = [...context.innerRuns]
+    .reverse()
+    .map(innerRun => toEndRecord(context, innerRun, { outcome: 'incomplete', endedAt }));
+  const { innerRunRecords, completedInnerRuns } = context;
+  return { innerRuns: [], innerRunRecords: [...innerRunRecords, ...ends], completedInnerRuns };
 }
 
 function toInnerRuns(routines: RunRoutine[], earlierStepRunCount: number): InnerRun[] {

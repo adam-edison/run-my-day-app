@@ -24,9 +24,9 @@ export function applyRoutineSave(
     return { type: 'rejected', rejection };
   }
 
-  const { name } = result.update;
-  const entries = result.update.entries.map(entry => ({ ...entry, id: entry.id ?? createId() }));
-  return { type: 'changed', routine: { ...before, name, entries } };
+  const { update } = result;
+  const entries = update.entries.map(entry => ({ ...entry, id: entry.id ?? createId() }));
+  return { type: 'changed', routine: { ...before, ...update, entries } };
 }
 
 export function applyRoutineArchive(before: SavedRoutine, isArchived: boolean): SavedRoutine {

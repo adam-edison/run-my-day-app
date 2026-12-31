@@ -2,16 +2,11 @@ import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Label, LabelledTask, LabelsAfterChange } from '@run-my-day/core/label';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
-import {
-  findRefusedEntryIds,
-  findRefusedItemIds,
-  toSendableEntries,
-  toKeptCopy,
-} from '@run-my-day/core/sync';
+import { findRefusedItemIds, toSendableEntries, toKeptCopy } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
 import type { PlayedTrack, TrackPlay } from '@run-my-day/core/track-play';
 import type { TaskView } from '@run-my-day/core/task-view';
-import { eq, inArray } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 
 import type {
   CopyReplacement,
@@ -19,11 +14,10 @@ import type {
   DeviceDatabase,
   DeviceMomentSource,
   DeviceStoreInterface,
-  DeviceTransaction,
   ServerCopy,
 } from '../device-data.domain';
-import { deviceTask, deviceTaskView, outboxEntry } from '../device-data.schema';
-import { readDeviceCopy, toDeviceCopy, writeDeviceCopy } from '../device-copy-rows.helpers';
+import { deviceTask, deviceTaskView } from '../device-data.schema';
+import { readDeviceCopy, replaceDeviceCopy, toDeviceCopy } from '../device-copy-rows.helpers';
 import { readLabelledTasks, readLabels, saveLabelRows } from '../device-label-rows.helpers';
 import { addPlayRow, readPlayedTracks } from '../device-played-track-rows.helpers';
 import {
@@ -35,7 +29,6 @@ import {
 } from '../device-saved-rows.helpers';
 import {
   readHistory,
-  readLoads,
   readPlaylistRows,
   readRoutineRows,
   readTaskRows,
@@ -50,36 +43,38 @@ import {
   replaceTaskValues,
   writeTaskValues,
 } from '../device-task-values.helpers';
-import { readStoredEntries } from './device-outbox.client';
+import { DeviceLoadsClient } from './device-loads.client';
+import { queueChange, readStoredEntries } from './device-outbox.client';
 
 export class DeviceStoreClient implements DeviceStoreInterface {
   private readonly database: DeviceDatabase;
   private readonly momentSource: DeviceMomentSource;
+  private readonly loads: DeviceLoadsClient;
 
   constructor(database: DeviceDatabase, momentSource: DeviceMomentSource) {
     this.database = database;
     this.momentSource = momentSource;
+    this.loads = new DeviceLoadsClient(database);
   }
 
   hasLoaded(): boolean {
-    return readLoads(this.database).length > 0;
+    return this.loads.readLoad() !== undefined;
   }
 
   hasLoadedTaskViews(): boolean {
-    return readLoads(this.database).some(load => load.hasTaskViews);
+    return this.loads.readLoad()?.hasTaskViews === true;
   }
 
   hasLoadedPlaylists(): boolean {
-    return readLoads(this.database).some(load => load.hasPlaylists);
+    return this.loads.readLoad()?.hasPlaylists === true;
   }
 
   hasLoadedLabels(): boolean {
-    return readLoads(this.database).some(load => load.hasLabels);
+    return this.loads.readLoad()?.hasLabels === true;
   }
 
   hasTasks(): boolean {
-    const row = this.database.select({ id: deviceTask.id }).from(deviceTask).limit(1).get();
-    return row !== undefined;
+    return this.loads.hasTasks();
   }
 
   readTasks(): Task[] {
@@ -197,6 +192,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement {
+    this.loads.forget();
     return this.database.transaction(transaction => {
       const entries = readStoredEntries(transaction);
       const queuedEntries = toSendableEntries(entries).filter(
@@ -211,7 +207,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       const server = toDeviceCopy(copy);
       const device = readDeviceCopy(transaction);
       const kept = toKeptCopy(server, device, refusedItemIds);
-      writeDeviceCopy(transaction, kept);
+      replaceDeviceCopy(transaction, device, kept);
       writeHistory(transaction, copy.history);
       const moment = toTaskValuesMoment(copy.history, this.momentSource);
       const replacement = { before: device.tasks, after: kept.tasks };
@@ -220,12 +216,4 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       return 'replaced';
     });
   }
-}
-
-function queueChange(transaction: DeviceTransaction, { entry, itemId }: DeviceChange): void {
-  const entries = readStoredEntries(transaction);
-  const requeued = findRefusedEntryIds(entries, itemId);
-  const isRequeued = inArray(outboxEntry.id, requeued);
-  transaction.update(outboxEntry).set({ refusal: null }).where(isRequeued).run();
-  transaction.insert(outboxEntry).values(entry).run();
 }

@@ -10,10 +10,10 @@ import { useCallback, useEffect } from 'react';
 
 import { goBackOr } from '../../navigation/go-back';
 import { toRunPath, toStartPath } from '../run-paths';
-import { useRoutineRunActorRef, useRunList, useRunningRoutineState } from './use-routine-run.hook';
+import { useRunListActor, useRunList, useRunningRoutineState } from './use-routine-run.hook';
 
 export function useRunsElsewhere() {
-  const actor = useRoutineRunActorRef();
+  const actor = useRunListActor();
   const { runsElsewhere } = useRunList(actor);
   const runHere = useCallback(
     async (runId: string) => {
@@ -31,7 +31,7 @@ export function useRunsElsewhere() {
 }
 
 export function useLeaveMovedRun(source: RunSource): void {
-  const actor = useRoutineRunActorRef();
+  const actor = useRunListActor();
   const { phase } = useRunningRoutineState(actor);
   const { hasOtherRunningDevice } = useRunList(actor);
   const isFocused = useIsFocused();

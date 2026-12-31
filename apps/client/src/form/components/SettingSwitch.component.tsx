@@ -1,16 +1,16 @@
 import { Pressable } from 'react-native';
 
-import { SwitchMark } from '../../form/components/SwitchMark.component';
 import { SettingRow } from '../../layout/components/SettingRow.component';
-import type { StepSwitchRowProps } from '../step-dialog.domain';
+import type { SettingSwitchProps } from '../form.domain';
+import { SwitchMark } from './SwitchMark.component';
 
-export function StepSwitchRow({ label, note, isOn, canEdit, onChange }: StepSwitchRowProps) {
+export function SettingSwitch({ label, note, isOn, isDisabled, onChange }: SettingSwitchProps) {
   return (
     <Pressable
       role="switch"
       aria-label={label}
       aria-checked={isOn}
-      disabled={!canEdit}
+      disabled={isDisabled}
       onPress={() => onChange(!isOn)}
     >
       <SettingRow label={label} note={note}>

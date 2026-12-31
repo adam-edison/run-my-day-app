@@ -26,6 +26,7 @@ export default function TaskEditor() {
             router.push({ pathname: '/tasks/[id]/steps/[step]', params: { id, step: key } })
           }
           onOpenNotes={() => router.push({ pathname: '/tasks/[id]/notes', params: { id } })}
+          onOpenSettings={() => router.push({ pathname: '/tasks/[id]/settings', params: { id } })}
         />
       </HighlightedStepContext>
     </ScreenLayout>
