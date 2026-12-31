@@ -134,4 +134,18 @@ describe('a "Sleep" event from 23:00', () => {
     expect(message).not.toBeNull();
     expect(screen.queryByText(/overlaps with Sleep/)).toBeNull();
   });
+
+  it('cuts the long title of an event that overlaps with it', async () => {
+    const title = 'Breakfast with the whole family and friends';
+    const events = [
+      timed('Sleep', '2026-12-28T23:00', '2026-12-29T07:00'),
+      timed(title, '2026-12-29T06:30', '2026-12-29T07:30'),
+    ];
+
+    await openBlockDay('/tasks', { tasks: [], blocks: [], events });
+
+    expect(
+      screen.getByText("The 'Breakfast with the whole famil…' calendar event overlaps with Sleep.")
+    ).toBeOnTheScreen();
+  });
 });

@@ -89,6 +89,24 @@ describe('a block with an event that overlaps with "Sleep" from 23:00 to 07:00',
     day.close();
   });
 
+  it('starts at once when you rename "Sleep" to "Morning" at 03:00', async () => {
+    const shower = toTask('Shower', 1800);
+    const routine = toRoutine('Morning routine', [shower]);
+    const day = new CalendarDay({
+      tasks: [shower],
+      routines: [routine],
+      blocks: [toTestBlock('Morning', { entries: toEntries([routine]) })],
+      calendarRead: toCalendarRead([toTimedEvent('sleep', 'Sleep', ['23:00', '2026-12-29T07:00'])]),
+    });
+    await day.openAt('22:00');
+    await day.playUntil('2026-12-29T03:00');
+
+    await day.changeEvents([toTimedEvent('sleep', 'Morning', ['23:00', '2026-12-29T07:00'])]);
+
+    expect(day.now).toBe('Morning: Shower, running');
+    day.close();
+  });
+
   it('pauses and does not end when Sleep moves over the running block', async () => {
     const shower = toTask('Shower', 1800);
     const routine = toRoutine('Morning routine', [shower]);

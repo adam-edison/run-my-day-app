@@ -95,6 +95,30 @@ describe('the built-in Sleep block', () => {
     day.close();
   });
 
+  it('is silent about a step that waits for Done when Sleep starts', async () => {
+    const read = toTask('Read', 600);
+    const steps = read.steps.map(step => ({ ...step, waitForDone: true })) as typeof read.steps;
+    const task = { ...read, steps };
+    const evening = toRoutine('Evening', [task]);
+    const day = new CalendarDay({
+      tasks: [task],
+      routines: [evening],
+      calendarRead: toCalendarRead([toTimedEvent('sleep', 'Sleep', ['23:00', '2026-12-29T07:00'])]),
+    });
+    await day.openAt('22:40');
+    await day.startRoutine(evening.id);
+    const listener = day.listen();
+    await day.playUntil('22:59');
+    const isOvertimeBefore = day.state.isOvertime;
+
+    await day.playUntil('2026-12-29T07:10');
+
+    expect(isOvertimeBefore).toBe(true);
+    expect(day.now).toBe('Evening: Read, paused');
+    expect(listener.readHeard().filter(line => /^(23|0\d):/.test(line))).toEqual([]);
+    day.close();
+  });
+
   it('keeps a run paused that you paused at 22:50 for 30 minutes', async () => {
     const read = toTask('Read', 3600);
     const evening = toRoutine('Evening', [read]);
