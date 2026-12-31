@@ -8,6 +8,7 @@ import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { createDeviceAppClients } from '../../_fixtures/device-data/device-app-clients';
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
 import { toSaveEntry } from '../../_fixtures/device-data/device-entries';
+import { emptyCopy } from '../../_fixtures/device-data/empty-copy';
 import { createOpenDeviceData } from '../../_fixtures/device-data/open-device-data';
 import { readEntryNames, toRoutine } from '../../_fixtures/routine/routine-editor';
 import { toOneStepTask } from '../../_fixtures/task/one-step-task';
@@ -67,17 +68,8 @@ describe('open screens while another device makes changes', () => {
     const server = new DeviceServerFake({ tasks: [rent, milk] });
     const database = await openDeviceDatabase();
     const { store } = await createOpenDeviceData(database).whenOpen();
-    const noLists = {
-      routines: [],
-      taskViews: [],
-      playlists: [],
-      playedTracks: [],
-      blocks: [],
-      labels: [],
-      history: [],
-    };
     const loadedAt = '2026-12-17T08:00:00.000Z';
-    store.replaceWithServerCopy({ ...noLists, tasks: [rent, milk], loadedAt });
+    store.replaceWithServerCopy({ ...emptyCopy, tasks: [rent, milk], loadedAt });
     const entry = toSaveEntry('a1b2c3d4-0000-4000-8000-000000000001', milkId, 'Buy oat milk');
     store.saveTask({ ...milk, title: 'Buy oat milk' }, { entry, itemId: milkId });
     server.refuse('saveTask', 'routineTooLong');

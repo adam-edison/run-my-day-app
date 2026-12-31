@@ -1,5 +1,5 @@
 {
-  "id": "5f0a2d0a-b881-4f65-a69f-bfdd9d798b72",
+  "id": "d8a83fc3-d19e-4c43-810c-e2a12648a96a",
   "prevId": "c7bbf2cf-a3ca-4bb6-bd9a-1cf07b84bd11",
   "version": "7",
   "dialect": "postgresql",
@@ -1653,6 +1653,102 @@
         "day_and_time_settings_first_day_of_week_is_a_day": {
           "name": "day_and_time_settings_first_day_of_week_is_a_day",
           "value": "\"day_and_time_settings\".\"first_day_of_week\" in ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.default_sound": {
+      "name": "default_sound",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sound": {
+          "name": "sound",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'correct'"
+        },
+        "volume": {
+          "name": "volume",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 100
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "default_sound_user_id_user_id_fk": {
+          "name": "default_sound_user_id_user_id_fk",
+          "tableFrom": "default_sound",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "default_sound_user_id_unique": {
+          "name": "default_sound_user_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id"
+          ]
+        }
+      },
+      "policies": {
+        "row_of_signed_in_user": {
+          "name": "row_of_signed_in_user",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"default_sound\".\"user_id\" = signed_in_user_id()",
+          "withCheck": "\"default_sound\".\"user_id\" = signed_in_user_id()"
+        }
+      },
+      "checkConstraints": {
+        "default_sound_sound_is_nonblank": {
+          "name": "default_sound_sound_is_nonblank",
+          "value": "\"default_sound\".\"sound\" <> ''"
+        },
+        "default_sound_volume_is_in_range": {
+          "name": "default_sound_volume_is_in_range",
+          "value": "\"default_sound\".\"volume\" between 0 and 100"
         }
       },
       "isRLSEnabled": true
@@ -3992,13 +4088,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": true
-        },
-        "extra_completions": {
-          "name": "extra_completions",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         },
         "operation_id": {
           "name": "operation_id",

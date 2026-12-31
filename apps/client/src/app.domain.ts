@@ -40,6 +40,10 @@ import type {
   SpeechTextApiInterface,
 } from './announcement/announcement.domain';
 import type {
+  DefaultSoundApiInterface,
+  SoundPickerInterface,
+} from './announcement/default-sound.domain';
+import type {
   KeptInputInterface,
   PasswordStrengthInterface,
   RememberedSignInInterface,
@@ -116,4 +120,6 @@ export interface AppClients {
   speechLibrary: SpeechLibraryInterface;
   speechTextApi: SpeechTextApiInterface;
   announcementPlayer: AnnouncementPlayerInterface;
+  defaultSoundApi: DefaultSoundApiInterface;
+  soundPicker: SoundPickerInterface;
 }

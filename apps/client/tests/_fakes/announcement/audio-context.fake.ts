@@ -3,6 +3,7 @@ export class AudioContextFake extends EventTarget {
   readonly destination = {};
   readonly played: string[] = [];
   readonly states: string[] = [];
+  readonly outputs: { gain: { value: number }; connect: () => void }[] = [];
   state = 'suspended';
   stalledSeconds = 0;
 
@@ -36,14 +37,24 @@ export class AudioContextFake extends EventTarget {
     return { name, duration: Number(duration) };
   }
 
+  createGain() {
+    const output = { gain: { value: 1 }, connect: () => undefined };
+    this.outputs.push(output);
+    return output;
+  }
+
   createBufferSource() {
-    const { played, stalledSeconds } = this;
+    const { played, stalledSeconds, destination } = this;
+    let volumeText = '';
     const source = Object.assign(new EventTarget(), {
       buffer: { name: '', duration: 0 },
-      connect: () => undefined,
+      connect(output: { gain?: { value: number } }): void {
+        const volume = output === destination ? 1 : (output.gain?.value ?? 0);
+        volumeText = volume === 1 ? '' : ` at ${volume * 100}%`;
+      },
       start(when: number): void {
         const clock = new Date((when + stalledSeconds) * 1000).toISOString().slice(11, 23);
-        played.push(`${clock} ${source.buffer.name}`);
+        played.push(`${clock} ${source.buffer.name}${volumeText}`);
       },
       stop(): void {
         played.push(`stop ${source.buffer.name}`);

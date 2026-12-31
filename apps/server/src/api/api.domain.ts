@@ -15,6 +15,7 @@ import type {
 } from '../calendar/calendar.domain';
 import type { DatabaseClientInterface, DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeServiceInterface } from '../day-and-time/day-and-time.domain';
+import type { DefaultSoundServiceInterface } from '../default-sound/default-sound.domain';
 import type { HealthReaderInterface } from '../health/health.domain';
 import type { LabelServiceInterface } from '../label/label.domain';
 import type { PlaylistServiceInterface } from '../playlist/playlist.domain';
@@ -52,6 +53,7 @@ interface ApiServices {
   activityLogService: ActivityLogServiceInterface;
   runningDeviceService: RunningDeviceServiceInterface;
   dayAndTimeService: DayAndTimeServiceInterface;
+  defaultSoundService: DefaultSoundServiceInterface;
   calendarService: CalendarServiceInterface;
   calendarSettingsService: CalendarSettingsServiceInterface;
   calendarEventsReadService: CalendarEventsReadServiceInterface;
@@ -76,6 +78,7 @@ export interface ApiRouterInput {
   activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };
   runningDeviceController: { routes: Router<typeof contract.runningDevice, ApiContext> };
   dayAndTimeController: { routes: Router<typeof contract.dayAndTime, ApiContext> };
+  defaultSoundController: { routes: Router<typeof contract.defaultSound, ApiContext> };
   deviceSyncController: { routes: Router<typeof contract.deviceSync, ApiContext> };
   calendarController: { routes: Router<typeof contract.calendar, ApiContext> };
 }
