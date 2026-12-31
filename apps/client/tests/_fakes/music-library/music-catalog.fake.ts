@@ -43,6 +43,10 @@ export class MusicCatalogFake
     return this.tracks;
   }
 
+  async listPlayableTracks(): Promise<CatalogTrack[]> {
+    return this.tracks.filter(track => !track.isMissing);
+  }
+
   async listTrackFiles(): Promise<TrackFile[]> {
     return [];
   }
@@ -75,7 +79,10 @@ export class MusicCatalogFake
     this.removeFiles(savedPath => savedPath === path);
 
     if (scannedFile.type === 'track') {
-      this.tracks = [...this.tracks, { ...scannedFile.track, addedAt: scannedAt }];
+      this.tracks = [
+        ...this.tracks,
+        { ...scannedFile.track, addedAt: scannedAt, isMissing: false },
+      ];
       this.summary = { ...this.summary, trackCount: this.tracks.length };
     } else {
       const unaddedFiles = [...this.summary.unaddedFiles, scannedFile.file];
@@ -99,7 +106,9 @@ export class MusicCatalogFake
   }
 
   async forgetFile({ path }: MusicFile): Promise<void> {
-    this.removeFiles(savedPath => savedPath === path);
+    this.tracks = this.tracks.map(track =>
+      track.path === path ? { ...track, isMissing: true } : track
+    );
   }
 
   async clearTracks(): Promise<void> {

@@ -12,14 +12,14 @@ import { asc } from 'drizzle-orm';
 import type { DeviceDatabase, DeviceTransaction } from '../device-data/device-data.domain';
 import { readLoads, readPlaylistRows } from '../device-data/device-store-rows.helpers';
 import { readInPages, ROWS_PER_READ, toPages } from '../device-data/table-pages';
-import { readTracks } from './catalog-tracks';
+import { readPlayableTracks } from './catalog-tracks';
 import { saveEarlierDetails } from './earlier-details';
 import { closeFinishedScans, readFolderScanState, readTracksBeforeScan } from './folder-scan-state';
 import type { FilePlace } from './music-library.domain';
 import { trackFiles } from './music-library.schema';
 
 export function matchTrackFiles(transaction: DeviceTransaction): void {
-  const after = readTracks(transaction);
+  const after = readPlayableTracks(transaction);
   const savedTracks = readTracksBeforeScan(transaction);
   const { openFolderIds, startedFolderIds } = readFolderScanState(transaction);
   const before = toTracksBefore({ after, savedTracks, folderIds: openFolderIds });
@@ -30,7 +30,7 @@ export function matchTrackFiles(transaction: DeviceTransaction): void {
 }
 
 export function updateTrackFilesWithout(transaction: DeviceTransaction, file: FilePlace): void {
-  const before = readTracks(transaction);
+  const before = readPlayableTracks(transaction);
   const goneKey = toFileKey(file);
   const after = before.filter(track => toFileKey(track) !== goneKey);
   updateTrackFiles(transaction, { before, after }, findFilesWithoutTrack);

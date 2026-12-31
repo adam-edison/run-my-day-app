@@ -74,7 +74,7 @@ async function attemptPlaylistMatch(
 ): Promise<MusicPlayerEvent> {
   try {
     const [tracks, savedFiles] = await Promise.all([
-      catalog.listTracks(),
+      catalog.listPlayableTracks(),
       catalog.listTrackFiles(),
     ]);
 

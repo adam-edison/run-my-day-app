@@ -14,14 +14,17 @@ const liveOpenRoad = { ...openRoad, path: 'live.mp3', album: 'Live', lengthInSec
 const kitchen = toTestPlaylist('Kitchen', [toTestTrack('Open Road')]);
 
 describe('the files that change during a scan, and the files that are gone before one', () => {
-  it('plays no other recording for a track whose file is forgotten, and leaves the file out of the library', async () => {
+  it('plays no other recording for a track whose file is forgotten, and keeps the track in the library as missing', async () => {
     const catalog = await openPlaylistCatalog(kitchen);
     await saveFinishedScan(catalog, [openRoad, liveOpenRoad], '2026-12-21T09:00:00.000Z');
 
     await catalog.forgetFile({ folderId: 'music', path: fileName });
 
     const tracks = await catalog.listTracks();
-    expect(tracks.map(track => track.path)).toEqual(['live.mp3']);
+    expect(tracks).toMatchObject([
+      { path: 'live.mp3', isMissing: false },
+      { path: fileName, isMissing: true },
+    ]);
     expect(await listPlayedPaths(catalog, kitchen)).toEqual([]);
   });
 
@@ -44,10 +47,27 @@ describe('the files that change during a scan, and the files that are gone befor
     await saveFinishedScan(catalog, [openRoad], '2026-12-21T09:00:00.000Z');
     await catalog.forgetFile({ folderId: 'music', path: fileName });
 
+    const savedFiles = await catalog.readSavedFiles('music');
     await saveFinishedScan(catalog, [openRoad], '2026-12-22T09:00:00.000Z');
 
+    expect(savedFiles).toEqual([]);
     expect(await listPlayedPaths(catalog, kitchen)).toEqual([fileName]);
     expect(await catalog.listChangedTracks()).toEqual([]);
+    expect(await catalog.listTracks()).toMatchObject([
+      { path: fileName, addedAt: '2026-12-21T09:00:00.000Z', isMissing: false },
+    ]);
+  });
+
+  it('takes a forgotten file out of the library after a finished scan does not find it', async () => {
+    const catalog = await openPlaylistCatalog(kitchen);
+    await saveFinishedScan(catalog, [openRoad, liveOpenRoad], '2026-12-21T09:00:00.000Z');
+    await catalog.forgetFile({ folderId: 'music', path: fileName });
+
+    await saveFinishedScan(catalog, [liveOpenRoad], '2026-12-22T09:00:00.000Z');
+
+    const tracks = await catalog.listTracks();
+    expect(tracks.map(track => track.path)).toEqual(['live.mp3']);
+    expect(await listPlayedPaths(catalog, kitchen)).toEqual([]);
   });
 
   it('keeps the list of the last scan when a file is forgotten', async () => {

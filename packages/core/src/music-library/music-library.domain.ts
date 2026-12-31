@@ -47,6 +47,7 @@ export interface ScannedTrack {
 
 export interface CatalogTrack extends ScannedTrack {
   addedAt: string;
+  isMissing: boolean;
 }
 
 export type UnaddedFileReason = 'noLength' | 'unreadableTags';

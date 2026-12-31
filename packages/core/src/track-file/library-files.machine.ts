@@ -30,7 +30,7 @@ export function createLibraryFilesMachine(catalog: LibraryFilesInterface) {
 async function attemptFilesLoad(catalog: LibraryFilesInterface): Promise<LibraryFilesEvent> {
   try {
     const [tracks, savedFiles] = await Promise.all([
-      catalog.listTracks(),
+      catalog.listPlayableTracks(),
       catalog.listTrackFiles(),
     ]);
     return { type: 'loaded', library: { tracks, savedFiles } };

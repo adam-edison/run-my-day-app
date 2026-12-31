@@ -17,3 +17,7 @@ export function readTracks(database: DeviceDatabase | DeviceTransaction): Catalo
       .all()
   );
 }
+
+export function readPlayableTracks(database: DeviceDatabase | DeviceTransaction): CatalogTrack[] {
+  return readTracks(database).filter(track => !track.isMissing);
+}

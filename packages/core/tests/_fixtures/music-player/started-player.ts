@@ -56,7 +56,7 @@ export async function startMusicPlayer({
   const reports: ((event: SoundReport) => void)[] = [];
   const machine = createMusicPlayerMachine({
     catalog: {
-      listTracks,
+      listPlayableTracks: listTracks,
       listTrackFiles: async () => savedFiles,
       async forgetFile(file) {
         forgotten.push(file.path);

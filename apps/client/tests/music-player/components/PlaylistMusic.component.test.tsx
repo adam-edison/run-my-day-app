@@ -1,6 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react-native';
 
-import { themeColors } from '../../../src/theme/theme.domain';
 import { PlaylistApiFake } from '../../_fakes/playlist/playlist-api.fake';
 import { getMusicBar, openMusic } from '../../_fixtures/music-player/open-music';
 import { toPlaylist, toTrack } from '../../_fixtures/playlist/test-playlist';
@@ -112,17 +111,16 @@ describe('playing a playlist', () => {
     expect(getMusicBar().getByText('Sunday Socks')).toBeOnTheScreen();
   });
 
-  it('shows a track without a file in gray, and plays the track below it', async () => {
+  it('shows a warning icon only on the track without a file, and plays the track below it', async () => {
     const kitchen = toPlaylist('Kitchen', [toTrack('Open Road'), toTrack('Tide')]);
     const { user, musicSound } = await openMusic(`/playlists/${kitchen.id}`, {
       titles: ['Open Road (Live)', 'Tide'],
       playlistApi: new PlaylistApiFake([kitchen]),
     });
-    const gray = { color: themeColors.light.mutedForeground };
-    await waitFor(() => expect(screen.getByText('Open Road')).toHaveStyle(gray));
-    expect(screen.getByText('Tide')).not.toHaveStyle(gray);
+    const missingRow = await screen.findByRole('button', { name: 'Play Open Road, file missing' });
+    expect(screen.getAllByLabelText('File missing')).toHaveLength(1);
 
-    await user.press(screen.getByRole('button', { name: 'Play Open Road, file missing' }));
+    await user.press(missingRow);
 
     await screen.findByLabelText('Music bar');
     expect(musicSound.startedPaths).toEqual(['tide.mp3']);

@@ -3,7 +3,7 @@ import { and, asc, eq, isNotNull, isNull } from 'drizzle-orm';
 
 import type { DeviceTransaction } from '../device-data/device-data.domain';
 import { readInPages, ROWS_PER_READ, toPages } from '../device-data/table-pages';
-import { readTracks } from './catalog-tracks';
+import { readPlayableTracks } from './catalog-tracks';
 import type { FolderScanState } from './music-library.domain';
 import { musicFolders, tracksBeforeScan } from './music-library.schema';
 
@@ -14,7 +14,7 @@ export function startFolderScan(transaction: DeviceTransaction, folderId: string
   const unopened = transaction.select().from(musicFolders).where(isUnopened).get();
 
   if (unopened !== undefined) {
-    const tracks = readTracks(transaction).filter(track => track.folderId === folderId);
+    const tracks = readPlayableTracks(transaction).filter(track => track.folderId === folderId);
     saveTracksBeforeScan(transaction, tracks);
   }
 

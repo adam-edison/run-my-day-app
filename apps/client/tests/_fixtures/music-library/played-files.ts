@@ -16,7 +16,7 @@ export async function listPlayedPaths(
   catalog: MusicCatalogClient,
   { entries }: Playlist
 ): Promise<string[]> {
-  const tracks = await catalog.listTracks();
+  const tracks = await catalog.listPlayableTracks();
   const savedFiles = await catalog.listTrackFiles();
   const files = findPlaylistFiles({ entries, savedFiles, tracks });
   return [...files.values()].map(file => file.path);

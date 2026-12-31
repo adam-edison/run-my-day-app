@@ -22,6 +22,7 @@ import m0017 from './0017_scanned_files.sql';
 import m0018 from './0018_track_plays.sql';
 import m0019 from './0019_track_known_files.sql';
 import m0020 from './0020_tracks_before_scan.sql';
+import m0021 from './0021_missing_files.sql';
 
 export default {
   journal,
@@ -47,5 +48,6 @@ export default {
     m0018,
     m0019,
     m0020,
+    m0021,
   },
 };

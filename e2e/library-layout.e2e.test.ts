@@ -25,6 +25,7 @@ import {
 import { checkLibraryListScreens } from './_fixtures/library-lists-layout';
 import {
   checkLongMusicScreens,
+  checkMissingFileScreen,
   checkMusicDuringRunScreens,
   checkShortMusicScreens,
 } from './_fixtures/music-layout';
@@ -149,6 +150,7 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
   await page.getByRole('button', { name: 'Close search' }).click();
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
 
+  await checkMissingFileScreen(page);
   await writeChangedSong(page);
   await checkScanScreens(page);
   await checkManyChangedTracksScreen(page);

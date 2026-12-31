@@ -18,12 +18,12 @@ import { asc, count, eq, max } from 'drizzle-orm';
 import type { DeviceDataInterface, DeviceTransaction } from '../../device-data/device-data.domain';
 import { readPlaylistRows } from '../../device-data/device-store-rows.helpers';
 import type { MusicCatalogClientInput } from '../music-library.domain';
-import { readTracks } from '../catalog-tracks';
+import { readPlayableTracks, readTracks } from '../catalog-tracks';
 import { finishFolderScan, startFolderScan } from '../folder-scan-state';
 import { catalogTracks, musicFolders, scannedFiles, unaddedFiles } from '../music-library.schema';
 import {
+  markFileMissing,
   removeAllFiles,
-  removeFile,
   removeFolderFiles,
   removeOtherFiles,
   saveFileVersion,
@@ -77,6 +77,11 @@ export class MusicCatalogClient
   async listTracks(): Promise<CatalogTrack[]> {
     const { database } = await this.deviceData.whenOpen();
     return readTracks(database);
+  }
+
+  async listPlayableTracks(): Promise<CatalogTrack[]> {
+    const { database } = await this.deviceData.whenOpen();
+    return readPlayableTracks(database);
   }
 
   async listTrackFiles(): Promise<TrackFile[]> {
@@ -161,7 +166,7 @@ export class MusicCatalogClient
     database.transaction(transaction => {
       updateTrackFilesWithout(transaction, file);
       startFolderScan(transaction, file.folderId);
-      removeFile(transaction, file);
+      markFileMissing(transaction, file);
     });
     this.deviceData.notify('musicFileForgotten');
   }

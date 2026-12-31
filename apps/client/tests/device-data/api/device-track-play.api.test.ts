@@ -111,4 +111,23 @@ describe('the plays of tracks on SQLite', () => {
     const plays = await trackPlays.readFilePlays(toCatalogTrack('live.flac', live));
     expect(plays.playCount).toBe(4);
   });
+
+  it('still shows the 4 plays of a playlist track for its file after the file is gone', async () => {
+    const { catalog, trackPlays, savePlaylists } = await openDeviceMusic(
+      await openDeviceDatabase()
+    );
+    const track = { ...slowKettle, fileName: 'slow-kettle.mp3' };
+    const played = [{ track, playCount: 4, lastPlayedAt: '2026-12-17T06:00:00.000Z' }];
+    savePlaylists([toTestPlaylist('Kitchen', [track])], played);
+    await catalog.addFolder({ id: 'music', name: 'Music' });
+    const live = { ...toScannedTrack('music', 'live.mp3'), ...slowKettle, album: 'Live' };
+    await saveFinishedScan(catalog, [live], '2026-12-18T06:00:00.000Z');
+
+    await catalog.forgetFile({ folderId: 'music', path: 'live.mp3' });
+
+    const [missing] = await catalog.listTracks();
+    expect(missing).toMatchObject({ path: 'live.mp3', isMissing: true });
+    const file = toCatalogTrack('live.mp3', { ...slowKettle, album: 'Live' });
+    expect(await trackPlays.readFilePlays(file)).toMatchObject({ playCount: 4 });
+  });
 });

@@ -27,7 +27,10 @@ export function saveScannedFile(
     transaction
       .insert(catalogTracks)
       .values({ folderId, path, ...tags, addedAt: scannedAt })
-      .onConflictDoUpdate({ target: [catalogTracks.folderId, catalogTracks.path], set: tags })
+      .onConflictDoUpdate({
+        target: [catalogTracks.folderId, catalogTracks.path],
+        set: { ...tags, isMissing: false },
+      })
       .run();
     return;
   }
@@ -81,8 +84,15 @@ export function removeOtherFiles(
   }
 }
 
-export function removeFile(transaction: DeviceTransaction, place: FilePlace): void {
-  fileTables.forEach(table => removeRow(transaction, table, place));
+export function markFileMissing(
+  transaction: DeviceTransaction,
+  { folderId, path }: FilePlace
+): void {
+  const isInFolder = eq(catalogTracks.folderId, folderId);
+  const hasPath = eq(catalogTracks.path, path);
+  const isFile = and(isInFolder, hasPath);
+  transaction.update(catalogTracks).set({ isMissing: true }).where(isFile).run();
+  removeRow(transaction, scannedFiles, { folderId, path });
 }
 
 export function removeFolderFiles(transaction: DeviceTransaction, folderId: string): void {

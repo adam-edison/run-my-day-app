@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 import { keptRunControls } from './kept-run';
 import { addRoutine, addTask, startRoutine } from './routine-run';
+import { deleteMusicEntry } from './music-folders';
 import { checkScreen } from './screen-fit';
 
 export async function checkShortMusicScreens(page: Page): Promise<void> {
@@ -36,6 +37,20 @@ export async function checkLongMusicScreens(page: Page): Promise<void> {
   });
   await page.keyboard.press('Escape');
   await expect(details).toBeHidden();
+}
+
+export async function checkMissingFileScreen(page: Page): Promise<void> {
+  const tracks = page.getByRole('list', { name: 'Tracks' });
+
+  await checkScreen(page, 'the Library with a very long track without its file', async () => {
+    await deleteMusicEntry(page, 'Music/b.flac');
+    await page.getByRole('button', { name: /^Play Zebra Song/ }).click();
+    await expect(tracks.getByRole('img', { name: 'File missing' })).toHaveCount(1);
+    await expect(page.getByText(/can't play, because its file/)).toBeVisible();
+  });
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Play Go', exact: true }).click();
+  await expect(findMusicBar(page)).toBeVisible();
 }
 
 export async function checkMusicDuringRunScreens(page: Page): Promise<void> {

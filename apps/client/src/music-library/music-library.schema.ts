@@ -24,6 +24,7 @@ export const catalogTracks = sqliteTable(
       .references(() => musicFolders.id),
     path: text('path').notNull(),
     addedAt: text('added_at').notNull(),
+    isMissing: integer('is_missing', { mode: 'boolean' }).notNull().default(false),
     title: text('title'),
     artist: text('artist'),
     album: text('album'),

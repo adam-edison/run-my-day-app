@@ -51,7 +51,7 @@ export interface ChangedFile {
 }
 
 export interface LibraryFilesInterface {
-  listTracks(): Promise<CatalogTrack[]>;
+  listPlayableTracks(): Promise<CatalogTrack[]>;
   listTrackFiles(): Promise<TrackFile[]>;
 }
 
