@@ -7,11 +7,11 @@ import type { StepGroupButtonProps } from '../step-list-bar.domain';
 export function StepGroupButton({
   canEdit,
   canGroup,
-  selectedGroupCount,
+  canUngroup,
   onGroup,
   onUngroup,
 }: StepGroupButtonProps) {
-  if (selectedGroupCount > 0) {
+  if (canUngroup) {
     return (
       <LabeledIconButton
         label="Ungroup selected groups"

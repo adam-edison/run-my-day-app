@@ -34,6 +34,7 @@ describe('all dates of a repeat up to a last date', () => {
             lastDate,
             firstDayOfWeek: 'monday',
             toDay: date => date,
+            toDueDate: day => day,
           })
         ).toEqual(toDatesOneByOne(repeat, dueDate, lastDate));
       }),

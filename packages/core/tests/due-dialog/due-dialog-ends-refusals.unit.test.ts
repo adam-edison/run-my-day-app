@@ -6,13 +6,12 @@ describe('repeat ends that the due date dialog refuses', () => {
   it('refuses an end date before the due date', () => {
     const { actor, effects } = startDueDialog();
     const due = { date: '2026-12-14', time: '', isOptional: false };
-    const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
     actor.send({ type: 'endsChosen', choice: 'onDate', today: '2026-12-14' });
     actor.send({ type: 'endDatePressed', date: '2026-12-13' });
-    actor.send({ type: 'setPressed', repeat: null, ...settings });
+    actor.send({ type: 'setPressed', repeat: null });
 
     expect(actor.getSnapshot().context.endsError).toBe('Choose an end date after the due date.');
     expect(effects.setDue).not.toHaveBeenCalled();
@@ -30,7 +29,7 @@ describe('repeat ends that the due date dialog refuses', () => {
 
     actor.send({ type: 'opened', due, repeat, today: '2026-12-14' });
     actor.send({ type: 'draftChanged', draft: '2026-12-19' });
-    actor.send({ type: 'setPressed', repeat, today: '2026-12-14', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat });
 
     expect(actor.getSnapshot().context.endsError).toBe('Choose an end date after the due date.');
     expect(effects.setDue).not.toHaveBeenCalled();
@@ -39,13 +38,12 @@ describe('repeat ends that the due date dialog refuses', () => {
   it('clears the end date error when a date shortcut is chosen', () => {
     const { actor } = startDueDialog();
     const due = { date: '2026-12-14', time: '', isOptional: false };
-    const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
     actor.send({ type: 'endsChosen', choice: 'onDate', today: '2026-12-14' });
     actor.send({ type: 'endDatePressed', date: '2026-12-13' });
-    actor.send({ type: 'setPressed', repeat: null, ...settings });
+    actor.send({ type: 'setPressed', repeat: null });
     actor.send({ type: 'shortcutChosen', shortcut: 'tomorrow', today: '2026-12-14' });
 
     expect(actor.getSnapshot().context.endsError).toBeNull();

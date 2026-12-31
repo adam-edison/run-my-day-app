@@ -1,5 +1,11 @@
 import { routineTooLongMessage, toContainerTooLongMessage } from '@run-my-day/core/routine';
-import { type TaskPriority, type TaskRejection, toNextDueText } from '@run-my-day/core/task';
+import type { DueCalendarSettings } from '@run-my-day/core/due-dialog';
+import {
+  type TaskPriority,
+  type TaskRejection,
+  toDueHere,
+  toNextDueText,
+} from '@run-my-day/core/task';
 import type {
   TaskEditorRejection,
   TaskEditorState,
@@ -20,6 +26,8 @@ const TASK_SAVE_ERRORS: Record<TaskRejection, string> = {
 export function toTaskSaveError(rejection: TaskRejection | null): string | null {
   return rejection === null ? null : TASK_SAVE_ERRORS[rejection];
 }
+
+export const GROUP_DROP_REFUSED = 'A group inside a group cannot hold another group.';
 
 export const TASK_UNCONFIRMED_MESSAGE = 'The task was not added. Try again.';
 
@@ -84,6 +92,7 @@ const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineTooLong'>,
   repeatedStep: repeatedStepMessage,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
   groupTooLong: 'A group can be at most 24 hours. Shorten the group to save again.',
+  groupNestedTooDeep: 'A group inside a group cannot hold another group. Move one out to save.',
   timeSpentTooLong: 'The server rejected this time spent. Enter a shorter time.',
   taskTooLong: `A task can be at most 24 hours. ${SHORTEN_TASK_MESSAGE}`,
 };
@@ -104,9 +113,13 @@ const taskMenuNoticeTexts = {
   failed: 'Your change is not saved. Try again.',
 };
 
-export function toTaskMenuNoticeText(notice: TaskMenuNotice, today: string): string {
+export function toTaskMenuNoticeText(
+  notice: TaskMenuNotice,
+  { moment, today }: Pick<DueCalendarSettings, 'moment' | 'today'>
+): string {
   if (notice.type === 'dueMoved') {
-    return `Due ${toNextDueText({ due: notice.due, today })}.`;
+    const due = toDueHere(notice.due, moment);
+    return `Due ${toNextDueText({ due, today })}.`;
   }
 
   return notice.type === 'refused'

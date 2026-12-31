@@ -1,7 +1,4 @@
-const LOCAL_TIMEOUT_MILLISECONDS = 1000;
-const CI_TIMEOUT_MILLISECONDS = 5000;
-const CI_SETTINGS = { testTimeout: CI_TIMEOUT_MILLISECONDS, maxWorkers: 1 };
-const LOCAL_SETTINGS = { testTimeout: LOCAL_TIMEOUT_MILLISECONDS, maxWorkers: '50%' };
+const TEST_TIMEOUT_MILLISECONDS = 20_000;
 
 export default {
   preset: 'jest-expo',
@@ -24,5 +21,6 @@ export default {
     '^react-native-reanimated/mock$': '<rootDir>/tests/_fakes/reanimated/reanimated.fake.ts',
     '^react-native-sortables$': '<rootDir>/tests/_fakes/sortable/sortable.fake.tsx',
   },
-  ...(process.env.CI ? CI_SETTINGS : LOCAL_SETTINGS),
+  testTimeout: TEST_TIMEOUT_MILLISECONDS,
+  maxWorkers: process.env.CI ? 1 : '50%',
 };

@@ -1,6 +1,6 @@
 import { toDayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
-import type { Task } from '@run-my-day/core/task';
+import { dueDraftSchema, type Task } from '@run-my-day/core/task';
 import {
   createTaskMenuMachine,
   hasRedo,
@@ -42,8 +42,8 @@ export function useTaskMenu(page: TaskListPage | null, refreshTasks: () => void)
     due: toDueDraft(shownTask.due),
     repeat: shownTask.repeat,
     calendarSettings,
-    onChangeDue: ({ date, time, isOptional }, _timing, repeat) => {
-      const due = date === '' ? null : { date, time: time === '' ? null : time, isOptional };
+    onChangeDue: (draft, _timing, repeat) => {
+      const due = dueDraftSchema.parse(draft);
       send({ type: 'changeChosen', change: toPickedDateChange(shownTask, { due, repeat }) });
     },
   });
@@ -63,7 +63,7 @@ export function useTaskMenu(page: TaskListPage | null, refreshTasks: () => void)
       onClose: () => send({ type: 'closed' }),
     },
     toastProps: {
-      message: notice === null ? null : toTaskMenuNoticeText(notice, calendarSettings.today),
+      message: notice === null ? null : toTaskMenuNoticeText(notice, calendarSettings),
       onClose: () => send({ type: 'noticeClosed' }),
     },
     undoControls: {

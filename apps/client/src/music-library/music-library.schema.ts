@@ -34,6 +34,19 @@ export const catalogTracks = sqliteTable(
   table => [primaryKey({ columns: [table.folderId, table.path] })]
 );
 
+export const scannedFiles = sqliteTable(
+  'scanned_files',
+  {
+    folderId: text('folder_id')
+      .notNull()
+      .references(() => musicFolders.id),
+    path: text('path').notNull(),
+    size: integer('size').notNull(),
+    modifiedAt: integer('modified_at').notNull(),
+  },
+  table => [primaryKey({ columns: [table.folderId, table.path] })]
+);
+
 export const trackFiles = sqliteTable('track_files', {
   entryId: text('entry_id').primaryKey(),
   details: text('details', { mode: 'json' }).$type<PlaylistTrack>().notNull(),

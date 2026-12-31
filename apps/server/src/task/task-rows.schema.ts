@@ -1,12 +1,20 @@
-import { optionalRepeatSchema, type Step, type Task } from '@run-my-day/core/task';
+import { optionalRepeatSchema, type Step, type StepGroup, type Task } from '@run-my-day/core/task';
 
 import type { step } from './step.schema';
-import type { stepColumns, taskColumns } from './task-columns.schema';
+import type { stepGroup } from './step-group.schema';
+import type { stepColumns, stepGroupColumns, taskColumns } from './task-columns.schema';
 import type { task } from './task.schema';
 
 export function toStep(row: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
-  const { taskId: _taskId, position: _position, ...fields } = row;
-  return fields;
+  const { taskId: _taskId, position: _position, finishedOuterRounds, ...fields } = row;
+  return finishedOuterRounds === 0 ? fields : { ...fields, finishedOuterRounds };
+}
+
+export function toStepGroup(
+  row: Pick<typeof stepGroup.$inferSelect, keyof typeof stepGroupColumns>
+): StepGroup {
+  const { taskId: _taskId, parentGroupId, ...fields } = row;
+  return parentGroupId === null ? fields : { ...fields, parentGroupId };
 }
 
 export function toTask(
@@ -14,6 +22,7 @@ export function toTask(
     createdAt,
     dueDate,
     dueTime,
+    dueTimeZone,
     isDueOptional,
     repeat,
     lastCompletedAt,
@@ -23,7 +32,9 @@ export function toTask(
   parts: Pick<Task, 'groups' | 'steps' | 'tagIds'>
 ): Task {
   const time = dueTime?.slice(0, 5) ?? null;
-  const due = dueDate === null ? null : { date: dueDate, time, isOptional: isDueOptional };
+  const zoneFields = dueTimeZone === null ? {} : { timeZone: dueTimeZone };
+  const due =
+    dueDate === null ? null : { date: dueDate, time, ...zoneFields, isOptional: isDueOptional };
   return {
     ...fields,
     createdAt: createdAt.toISOString(),

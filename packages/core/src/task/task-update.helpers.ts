@@ -6,8 +6,8 @@ import type {
   TaskUpdateMoment,
   TaskUpdateResult,
 } from './task-edit.domain';
-import { toPostponeCount } from './postpone.helpers';
-import { toPlacedGroups } from './step-group-rules.helpers';
+import { isDueDayChanged, toPostponeCount } from './postpone.helpers';
+import { toPlacedGroups } from './step-tree.helpers';
 import { isLockedTaskEdited } from './task-lock.helpers';
 import { toCompletionRecord } from './completion-record.helpers';
 import {
@@ -22,7 +22,7 @@ import type { WholeTaskRequest } from './task-request.domain';
 export function toTaskUpdate(
   before: Task,
   request: WholeTaskRequest,
-  { previousRepeat, now }: TaskUpdateMoment
+  { previousRepeat, history, now }: TaskUpdateMoment
 ): TaskUpdateResult {
   const { id, title, status, priority, categoryId, tagIds, notes } = request;
   const { groups, steps, due, repeat } = request;
@@ -47,12 +47,13 @@ export function toTaskUpdate(
   }
 
   const requestedStatus = status ?? before.status;
-  const savedSteps = keepStepProgress(before, stepEdits, requestedStatus);
-  const savedStatus = toStatusAfterSteps(savedSteps, requestedStatus);
-  const postponeCount = toPostponeCount(before, {
-    dueDate: due?.date,
-    change: request.postponeChange,
+  const savedSteps = keepStepProgress(before, stepEdits, {
+    status: requestedStatus,
+    groups: placedGroups,
   });
+  const savedStatus = toStatusAfterSteps(savedSteps, requestedStatus);
+  const isDayChanged = isDueDayChanged(before.due, due, { history, now });
+  const postponeCount = toPostponeCount(before, { change: request.postponeChange, isDayChanged });
   const completion = toCompletionRecord({ ...before, postponeCount }, savedStatus, now);
   const removal = toRemovedRepeatChange(before.repeat, savedRepeat);
   const update = {

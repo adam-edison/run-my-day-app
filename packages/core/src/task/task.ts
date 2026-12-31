@@ -34,13 +34,13 @@ export {
   freshProgress,
   toFinishedLoopTotal,
   toLoopTotal,
-  toRoundCount,
+  toRoundCounts,
 } from './step-loops.helpers';
 export { toTaskStepsText } from './task-steps-text.helpers';
 export type { StepDoneRefusal } from './step-done.domain';
 export { toStepDone } from './step-done.helpers';
 export { toStepReady } from './step-ready.helpers';
-export { toPlacedGroups } from './step-group-rules.helpers';
+export { toPlacedGroups } from './step-tree.helpers';
 export type { StepProgress } from './step-loops.domain';
 export { toCompletionRecord, toRestoredRecord } from './completion-record.helpers';
 export {
@@ -66,6 +66,7 @@ export type { NextDateRefusal, NextDateResult } from './next-date.domain';
 export { moveToNextDate, toNextDate } from './next-date.helpers';
 export { isEndCountBelowCompletions, keepCompletions } from './repeat-completions.helpers';
 export { toRemovedRepeatChange, toRepeatBeforeEdit } from './repeat-removal.helpers';
+export { toDueHere } from './due-zone.helpers';
 export { toCurrentTask } from './optional-due.helpers';
 export { toPresetChoices } from './repeat-preset.helpers';
 export { toRepeatText } from './repeat-text.helpers';

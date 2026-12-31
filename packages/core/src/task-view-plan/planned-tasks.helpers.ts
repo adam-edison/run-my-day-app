@@ -1,3 +1,4 @@
+import { toDueOnDay } from '../task/due-zone.helpers';
 import { toOccurrenceDates } from '../task/occurrence-dates.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Task } from '../task/task.domain';
@@ -14,12 +15,14 @@ import type {
   TaskViewPlanInput,
 } from './task-view-plan.domain';
 
+const mostDaysBetweenZones = 2;
+
 export function toPlannedTasks(
   { view, tasks }: Pick<TaskViewPlanInput, 'view' | 'tasks'>,
   moment: PlanMoment,
   { firstDay, lastDay }: PlanRange
 ): PlannedTask[] {
-  const lastDate = toShiftedDay(lastDay, 1);
+  const lastDate = toShiftedDay(lastDay, mostDaysBetweenZones);
   const readDueDay = createDueDayReader(moment);
   const planned = tasks
     .flatMap(task => toOccurrences(task, { ...moment, lastDate }, readDueDay))
@@ -68,10 +71,11 @@ export function toTasksByKey(
 
 function toOccurrences(
   task: Task,
-  { today, firstDayOfWeek, lastDate }: PlanMoment & { lastDate: string },
+  { lastDate, ...moment }: PlanMoment & { lastDate: string },
   readDueDay: DueDayReader
 ): PlannedTask[] {
   const { due, repeat, status } = task;
+  const { today, firstDayOfWeek } = moment;
 
   if (due === null || isLockedStatus(status)) {
     return [];
@@ -84,6 +88,7 @@ function toOccurrences(
     lastDate,
     firstDayOfWeek,
     toDay: date => readDueDay({ ...due, date }),
+    toDueDate: day => toDueOnDay(due, day, moment).date,
   });
   const dueDay = readDueDay(due);
   const firstDay = dueDay < today ? today : dueDay;
@@ -98,7 +103,7 @@ function toOccurrences(
 function createDueDayReader(moment: PlanMoment): DueDayReader {
   const days = new Map<string, string>();
   return due => {
-    const key = `${due.date} ${due.time}`;
+    const key = `${due.date} ${due.time} ${due.timeZone}`;
     const day = days.get(key) ?? toDueDay(due, moment);
     days.set(key, day);
     return day;

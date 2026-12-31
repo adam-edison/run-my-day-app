@@ -168,7 +168,7 @@ Example: "Pay rent" is a one-time task due Dec 1.
 
 ### Due time
 
-A due time is an optional clock time on a due date. It keeps its clock time when the time zone in your settings changes, unless keep the moment is on.
+A due time is an optional clock time on a due date. It keeps its clock time when the time zone in your settings changes, unless it has a time zone of its own.
 
 Example: "Due Fri 02:00" means 02:00 on calendar Friday.
 
@@ -291,12 +291,6 @@ Example: "Pay rent" is due Monday. On Tuesday it is overdue.
 Keep just one is a choice of If you miss one under which one missed date stays due, however many you missed.
 
 Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday it is overdue, you complete it once, and it is due Friday.
-
-### Keep the moment
-
-Keep the moment is a due time setting under which the due time stays the same moment, in the time zone it was set in, after the time zone in your settings changes.
-
-Example: "Call the New York office" is due 9:00 with keep the moment on, set in New York, so in London it is due 14:00.
 
 ### Keep them all
 
@@ -673,6 +667,12 @@ A time window is an unlock condition that is met while the current time is insid
 Example: "Wipe condensation off the windows" repeats daily and has the time window every year, October 1 through March 31. It is hidden from April 1 and unlocks on October 1.
 
 Example: "Walk the dog" unlocks when any one condition is met. Its time windows are every week Mon–Fri 06:00–08:00, and every week Sat–Sun 08:00–10:00.
+
+### Time zone of a task
+
+The time zone of a task is the due time setting that says whose clock the due time follows: "Automatic", or a time zone that you choose.
+
+Example: "Call the New York office" is due 9:00 with the time zone New York, so in London it is due 14:00.
 
 ### Undo
 

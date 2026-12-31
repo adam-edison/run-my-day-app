@@ -1,3 +1,5 @@
+import type { StepGroupAssignment } from '../activity-log/task-event-schemas.domain';
+import { toTimeZonePlace } from '../day-and-time/time-zone.helpers';
 import { toMonthDayText } from '../task/due-text.helpers';
 import { toRepeatText } from '../task/repeat-text.helpers';
 import type { Repeat } from '../task/repeat.domain';
@@ -30,9 +32,7 @@ export function toStepOrderFormat(titles: Map<string, string>) {
 }
 
 export function toStepGroupsFormat(titles: Map<string, string>) {
-  return function toStepGroups(
-    value: { stepId: string; groupId: string | null }[] | null
-  ): HistoryValue {
+  return function toStepGroups(value: StepGroupAssignment[] | null): HistoryValue {
     const values = value ?? [];
     const items = values.map(item => toStepGroupItem(item, titles));
     const known = items.filter(item => item !== '');
@@ -83,18 +83,16 @@ export function toSteps(steps: HistoryStepValue[] | null): HistoryValue {
 }
 
 function toStepGroupItem(
-  item: { stepId: string; groupId: string | null },
+  { stepId, groupId, outerGroupId }: StepGroupAssignment,
   titles: Map<string, string>
 ): string {
-  const stepTitle = titles.get(item.stepId) ?? '';
+  const stepTitle = titles.get(stepId) ?? '';
   if (stepTitle === '') {
     return '';
   }
-  const groupName = item.groupId === null ? '' : (titles.get(item.groupId) ?? '');
-  if (groupName === '') {
-    return stepTitle;
-  }
-  return `${stepTitle} (${groupName})`;
+  const groupIds = [outerGroupId, groupId];
+  const groupNames = groupIds.map(id => titles.get(id ?? '') ?? '').filter(name => name !== '');
+  return groupNames.length === 0 ? stepTitle : `${stepTitle} (${groupNames.join(' › ')})`;
 }
 
 function toStepText({ title, estimateSeconds, loopCount }: HistoryStepValue): string {
@@ -107,5 +105,6 @@ function toDueText(due: Due | null, today: string): string {
     return 'No due date';
   }
   const time = due.time === null ? '' : ` ${due.time}`;
-  return `${toMonthDayText(due.date, today)}${time}`;
+  const place = due.timeZone === undefined ? '' : `, ${toTimeZonePlace(due.timeZone)}`;
+  return `${toMonthDayText(due.date, today)}${time}${place}`;
 }

@@ -14,9 +14,8 @@ export function useMusicLibrary() {
   }
 
   const snapshot = useSelector(actor, current => current);
-  const state: MusicLibraryScreenState = { phase: snapshot.value, ...snapshot.context };
-
-  const { phase } = state;
+  const phase = typeof snapshot.value === 'string' ? snapshot.value : 'scanning';
+  const state: MusicLibraryScreenState = { phase, ...snapshot.context };
 
   return {
     state,
@@ -36,6 +35,12 @@ export function useMusicLibrary() {
     },
     scan(): void {
       actor.send({ type: 'scanRequested' });
+    },
+    stopScan(): void {
+      actor.send({ type: 'stopRequested' });
+    },
+    clearLibrary(): void {
+      actor.send({ type: 'clearRequested' });
     },
   };
 }

@@ -76,4 +76,22 @@ describe('task due date API', () => {
     expect([update.status, get.status]).toEqual([400, 200]);
     expect(get.body.json.due).toBeNull();
   });
+
+  it('refuses a time zone without a due time, and a time zone that is not a primary identifier', async () => {
+    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Submit form' } });
+    const { id } = create.body.json;
+    const due = { date: '2026-12-18', isOptional: false };
+
+    const withoutTime = await client
+      .post('/rpc/tasks/update')
+      .send({ json: { id, due: { ...due, time: null, timeZone: 'Asia/Tokyo' } } });
+    const otherName = await client
+      .post('/rpc/tasks/update')
+      .send({ json: { id, due: { ...due, time: '09:00', timeZone: 'Japan' } } });
+    const get = await client.post('/rpc/tasks/get').send({ json: { id } });
+
+    expect([withoutTime.status, otherName.status]).toEqual([400, 400]);
+    expect(get.body.json.due).toBeNull();
+  });
 });

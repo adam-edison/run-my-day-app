@@ -6,11 +6,15 @@ import { categoryIdSchema, tagChangesSchema, tagIdsSchema } from '../label/label
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
 import { optionalRepeatSchema, type RepeatDueInput } from './repeat.domain';
 import {
+  groupNestedTooDeepMessage,
   hasContiguousStepGroups,
+  hasKnownOuterGroups,
   hasKnownStepGroups,
+  hasTwoGroupLevels,
   hasUniqueStepGroupIds,
   repeatedStepGroupMessage,
   separatedStepGroupMessage,
+  unknownOuterGroupMessage,
   unknownStepGroupMessage,
 } from './step-group-rules.helpers';
 import {
@@ -44,6 +48,7 @@ export const neverDueAgainMessage = 'This task would never come due again.';
 const repeatNeverDue = { error: neverDueAgainMessage, path: ['due', 'date'] };
 export const endBeforeDueMessage = 'Choose an end date after the due date.';
 const repeatEndsBeforeDue = { error: endBeforeDueMessage, path: ['due', 'date'] };
+const groupNestedTooDeep = { error: groupNestedTooDeepMessage, path: ['groups'] };
 const groupTooLong = { error: groupTooLongMessage, path: ['groups'] };
 
 const groupsSchema = z
@@ -137,6 +142,7 @@ export const nextDateRequestSchema = taskIdRequestSchema.extend({
 
 const runLoopSchema = z.strictObject({
   completionCount: completionCountSchema,
+  outerRoundCount: stepLoopCountSchema.optional(),
   roundCount: stepLoopCountSchema,
   loopCount: stepLoopCountSchema,
   isLastOfStep: z.boolean(),
@@ -171,8 +177,10 @@ export function withRepeatRules<T extends z.ZodType<RepeatDueInput>>(schema: T):
 function withTaskGroupRules<
   T extends z.ZodType<{ groups: StepGroupInput[]; steps: StepGroupStepInput[] }>,
 >(schema: T): T {
-  const withKnown = schema.refine(hasKnownStepGroupsInTask, unknownStepGroupMessage);
-  const withContiguous = withKnown.refine(hasContiguousStepGroupsInTask, separatedStepGroupMessage);
+  const withKnown = schema.refine(hasKnownStepGroups, unknownStepGroupMessage);
+  const withOuter = withKnown.refine(hasKnownOuterGroups, unknownOuterGroupMessage);
+  const withLevels = withOuter.refine(hasTwoGroupLevels, groupNestedTooDeep);
+  const withContiguous = withLevels.refine(hasContiguousStepGroups, separatedStepGroupMessage);
   return withContiguous.refine(isNoGroupTooLong, groupTooLong);
 }
 
@@ -180,6 +188,7 @@ interface StepGroupInput {
   id: string;
   name: string;
   loopCount: number;
+  parentGroupId?: string | null | undefined;
 }
 
 interface StepGroupStepInput {
@@ -192,17 +201,6 @@ function hasDueForRepeat({ due, repeat }: { due: unknown; repeat: unknown }): bo
   return repeat === null || due !== null;
 }
 
-function hasKnownStepGroupsInTask(input: {
-  groups: StepGroupInput[];
-  steps: StepGroupStepInput[];
-}): boolean {
-  return hasKnownStepGroups(input.steps, input.groups);
-}
-
-function hasContiguousStepGroupsInTask(input: { steps: StepGroupStepInput[] }): boolean {
-  return hasContiguousStepGroups(input.steps);
-}
-
 function isNoGroupTooLong(input: {
   groups: StepGroupInput[];
   steps: StepGroupStepInput[];
@@ -213,6 +211,6 @@ function isNoGroupTooLong(input: {
     groupId: step.groupId ?? null,
   }));
   return input.groups.every(
-    group => toGroupEstimateSeconds(steps, group) <= maxTaskEstimateSeconds
+    group => toGroupEstimateSeconds(steps, input.groups, group) <= maxTaskEstimateSeconds
   );
 }

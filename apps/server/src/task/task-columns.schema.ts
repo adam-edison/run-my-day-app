@@ -13,6 +13,7 @@ export const taskColumns = {
   createdAt: task.createdAt,
   dueDate: task.dueDate,
   dueTime: task.dueTime,
+  dueTimeZone: task.dueTimeZone,
   isDueOptional: task.isDueOptional,
   repeat: task.repeat,
   lastCompletedAt: task.lastCompletedAt,
@@ -24,6 +25,7 @@ export const taskColumns = {
 export const stepGroupColumns = {
   id: stepGroup.id,
   taskId: stepGroup.taskId,
+  parentGroupId: stepGroup.parentGroupId,
   name: stepGroup.name,
   loopCount: stepGroup.loopCount,
   position: stepGroup.position,
@@ -41,6 +43,7 @@ export const stepColumns = {
   runsInBackground: step.runsInBackground,
   status: step.status,
   timeSpentSeconds: step.timeSpentSeconds,
+  finishedOuterRounds: step.finishedOuterRounds,
   finishedRounds: step.finishedRounds,
   finishedLoops: step.finishedLoops,
 };
@@ -49,6 +52,7 @@ export function toDueColumns(due: NewTask['due']) {
   return {
     dueDate: due?.date ?? null,
     dueTime: due?.time ?? null,
+    dueTimeZone: due?.timeZone ?? null,
     isDueOptional: due?.isOptional ?? false,
   };
 }

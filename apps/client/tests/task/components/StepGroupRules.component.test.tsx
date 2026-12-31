@@ -24,7 +24,7 @@ afterEach(() => {
 });
 
 describe('the rules of step groups in the task editor', () => {
-  it('groups only plain steps that are next to each other', async () => {
+  it('groups only steps that are next to each other in the same place', async () => {
     const taskApi = new TaskApiFake([toTabataTask(true)]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
@@ -33,11 +33,15 @@ describe('the rules of step groups in the task editor', () => {
     await addToSteps(user, 'Step', 'Stretch');
     await chooseInEditorMenu(user, 'Select steps');
 
-    await selectRows(user, ['Work']);
+    await selectRows(user, ['Rest']);
+
+    expect(screen.getByRole('button', { name: 'Group selected steps' })).toBeEnabled();
+
+    await selectRows(user, ['Set break']);
 
     expect(screen.getByRole('button', { name: 'Group selected steps' })).toBeDisabled();
 
-    await selectRows(user, ['Work', 'Set break']);
+    await selectRows(user, ['Rest']);
 
     expect(screen.getByRole('button', { name: 'Group selected steps' })).toBeEnabled();
 

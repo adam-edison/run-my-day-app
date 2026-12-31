@@ -38,7 +38,9 @@ describe('a Started task is archived', () => {
       waitForDone,
     }));
 
-    const restoredSteps = keepStepProgress({ status: 'archived', steps }, stepEdits, 'started');
+    const restoredSteps = keepStepProgress({ status: 'archived', steps }, stepEdits, {
+      status: 'started',
+    });
 
     expect(restoredSteps.map(step => [step.status, step.timeSpentSeconds])).toEqual([
       ['done', 720],

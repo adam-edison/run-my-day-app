@@ -32,7 +32,7 @@ const timeZoneRequestSchema = z
   .refine(isKnownTimeZone, 'Choose a time zone from the list.')
   .transform(toPrimaryTimeZone);
 
-const primaryTimeZoneSchema = z
+export const primaryTimeZoneSchema = z
   .string()
   .refine(isPrimaryTimeZone, 'Store the time zone as its primary identifier.');
 

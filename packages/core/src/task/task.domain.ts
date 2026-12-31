@@ -1,11 +1,12 @@
 import { z } from 'zod';
 
-import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
+import { type DayAndTimeHistory, primaryTimeZoneSchema } from '../day-and-time/day-and-time.domain';
 import { categoryIdSchema, tagIdsSchema } from '../label/label.domain';
 import { optionalRepeatSchema } from './repeat.domain';
 import { createRequiredTextSchemas } from './required-text.domain';
 import {
   finishedLoopsSchema,
+  finishedOuterRoundsSchema,
   stepEstimateSecondsSchema,
   stepLoopCountSchema,
   timeSpentSecondsSchema,
@@ -51,32 +52,47 @@ export const defaultStepEstimateSeconds = 300;
 
 export const taskTitleSchema = titleSchemas.request;
 
-export const dueSchema = z.strictObject({
-  date: dueDateSchema,
-  time: dueTimeSchema.nullable(),
-  isOptional: z.boolean().catch(false),
-});
+export const dueSchema = z
+  .strictObject({
+    date: dueDateSchema,
+    time: dueTimeSchema.nullable(),
+    timeZone: primaryTimeZoneSchema.optional(),
+    isOptional: z.boolean().catch(false),
+  })
+  .refine(({ time, timeZone }) => time !== null || timeZone === undefined, {
+    error: 'Set the due time first.',
+    path: ['timeZone'],
+  });
 
 export const optionalDueSchema = dueSchema.nullable();
 
 export const dueDraftSchema = z
-  .strictObject({ date: z.string().trim(), time: z.string().trim(), isOptional: z.boolean() })
+  .strictObject({
+    date: z.string().trim(),
+    time: z.string().trim(),
+    timeZone: z.string().optional(),
+    isOptional: z.boolean(),
+  })
   .refine(({ date, time }) => date !== '' || time === '', {
     error: 'Set the due date first.',
     path: ['time'],
   })
-  .transform(({ date, time, isOptional }): z.input<typeof optionalDueSchema> =>
-    date === '' ? null : { date, time: time || null, isOptional }
-  )
+  .transform(({ date, time, timeZone, isOptional }): z.input<typeof optionalDueSchema> => {
+    const zoneFields = time === '' || timeZone === undefined ? {} : { timeZone };
+    return date === '' ? null : { date, time: time || null, ...zoneFields, isOptional };
+  })
   .pipe(optionalDueSchema);
 
 export const groupPositionSchema = z.int().min(0).default(0);
+
+export const parentGroupIdSchema = z.uuid().nullable().optional();
 
 export const stepGroupSchema = z.strictObject({
   id: z.uuid(),
   name: titleSchemas.stored,
   loopCount: stepLoopCountSchema,
   position: groupPositionSchema,
+  parentGroupId: parentGroupIdSchema,
 });
 
 export const stepSchema = z.strictObject({
@@ -88,6 +104,7 @@ export const stepSchema = z.strictObject({
   runsInBackground: z.boolean().optional(),
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
+  finishedOuterRounds: finishedOuterRoundsSchema,
   finishedRounds: finishedLoopsSchema,
   finishedLoops: finishedLoopsSchema,
   groupId: z.uuid().nullable(),

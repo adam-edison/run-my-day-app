@@ -1,13 +1,14 @@
 import { Temporal } from 'temporal-polyfill';
 
-import type {
-  CompletionRepeat,
-  DueDatesRepeat,
-  OccurrenceDatesInput,
-} from './occurrence-dates.domain';
-import { isWeekend, toRuleCalendar, toRuleMoment } from './next-occurrence.helpers';
+import type { DueDatesRepeat, OccurrenceDatesInput } from './occurrence-dates.domain';
+import {
+  isWeekend,
+  toDateAfterCompletion,
+  toRuleCalendar,
+  toRuleMoment,
+} from './next-occurrence.helpers';
 import { isRepeatComingDue } from './repeat-coming-due.helpers';
-import type { RepeatEnds } from './repeat.domain';
+import type { CompletionRepeat, RepeatEnds } from './repeat.domain';
 
 const mostRulePeriods = 200_000;
 
@@ -38,40 +39,38 @@ function toLaterCount(ends: RepeatEnds): number {
 }
 
 function toDatesAfterCompletion(
-  { interval, unit }: CompletionRepeat,
-  { dueDate, today, lastDate, toDay }: OccurrenceDatesInput
+  repeat: CompletionRepeat,
+  { dueDate, today, lastDate, toDay, toDueDate }: OccurrenceDatesInput
 ): string[] {
   const dates: string[] = [];
   const firstDay = toDay(dueDate);
-  let completed = Temporal.PlainDate.from(firstDay > today ? firstDay : today);
-  let date = completed.add({ [unit]: interval }).toString();
+  let completed = firstDay > today ? firstDay : today;
+  let nextDay = toDateAfterCompletion(repeat, completed);
+  let date = toDueDate(nextDay);
 
   while (date <= lastDate) {
     dates.push(date);
-    const day = toDay(date);
-    const nextDay = completed.add({ days: 1 });
-    const dueDay = Temporal.PlainDate.from(day);
-    completed = toLater(nextDay, dueDay);
-    date = completed.add({ [unit]: interval }).toString();
+    const dueDay = toDay(date);
+    const dayAfter = Temporal.PlainDate.from(completed).add({ days: 1 }).toString();
+    completed = dueDay > dayAfter ? dueDay : dayAfter;
+    nextDay = toDateAfterCompletion(repeat, completed);
+    date = toDueDate(nextDay);
   }
 
   return dates;
 }
 
-function toLater(day: Temporal.PlainDate, other: Temporal.PlainDate): Temporal.PlainDate {
-  return Temporal.PlainDate.compare(day, other) > 0 ? day : other;
-}
-
 function toCalendarDates(
   { rule, ifMissed }: DueDatesRepeat,
-  { dueDate, today, lastDate, firstDayOfWeek }: OccurrenceDatesInput
+  { dueDate, today, lastDate, firstDayOfWeek, toDueDate }: OccurrenceDatesInput
 ): string[] {
   if (lastDate <= dueDate) {
     return [];
   }
 
-  const isStayingOverdue = ifMissed === 'stayOverdue' && today > dueDate;
-  const lastCompleted = isStayingOverdue ? today : dueDate;
+  const dateToday = toDueDate(today);
+  const isStayingOverdue = ifMissed === 'stayOverdue' && dateToday > dueDate;
+  const lastCompleted = isStayingOverdue ? dateToday : dueDate;
   const skipsWeekends = rule.frequency === 'daily' && rule.skipWeekends;
   const calendar = toRuleCalendar(rule, dueDate, firstDayOfWeek);
   const first = toRuleMoment(dueDate);

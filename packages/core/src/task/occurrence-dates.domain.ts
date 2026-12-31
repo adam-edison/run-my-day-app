@@ -8,8 +8,7 @@ export interface OccurrenceDatesInput {
   lastDate: string;
   firstDayOfWeek: DayOfTheWeek;
   toDay: (date: string) => string;
+  toDueDate: (day: string) => string;
 }
 
 export type DueDatesRepeat = Extract<Repeat, { type: 'dueDates' }>;
-
-export type CompletionRepeat = Extract<Repeat, { type: 'completionDate' }>;
