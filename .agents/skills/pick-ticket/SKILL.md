@@ -37,7 +37,7 @@ description: Clean up finished branches, check the pull request queue, and choos
    node_modules/.bin/tsx tools/harness/run-harness-pick.script.ts
    ```
 
-   The harness picks a ticket whenever a stream is free and any ticket can start. A ticket that waits for another open ticket cannot start. The harness chooses in this order:
+   The harness picks a ticket whenever a stream is free and any ticket can start. A ticket that waits for another open ticket cannot start. A ticket cannot start either while two unfinished tickets have one of its `area: ` labels. So in each area, one ticket is built, and the next one is planned. The harness chooses in this order:
 
    1. It takes tickets of the current milestone first. That is the first open milestone, by title, with an open ticket.
    2. Within the milestone, it takes In Progress tickets before Todo tickets.
