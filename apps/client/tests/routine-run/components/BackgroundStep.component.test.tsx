@@ -150,6 +150,18 @@ describe('a step that runs in the background', () => {
     expect(getBackgroundLine()).toHaveTextContent('BackgroundWash1:40');
   });
 
+  it('still waits for Wash after you close and open the app', async () => {
+    const { clients } = await openWashRun(60);
+    await passSeconds(60);
+
+    await openAppAgain(clients, '/routines/housework/run');
+    const waiting = within(await screen.findByLabelText('Waiting'));
+
+    expect(waiting.getByRole('heading', { name: 'Wash' })).toBeOnTheScreen();
+    expect(waiting.getByRole('button', { name: 'Done' })).toBeOnTheScreen();
+    expect(getTimeLeft()).toHaveTextContent(/^(1:00|0:59)$/);
+  });
+
   it('starts Load dryer when Wash ends after you stop Housework', async () => {
     const user = userEvent.setup();
     await openWashRun(150);
