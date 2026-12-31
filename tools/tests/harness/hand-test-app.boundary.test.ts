@@ -75,7 +75,7 @@ describe('the app of a hand test', { timeout: TIMEOUT_MILLISECONDS }, () => {
     const lines = await checkStreams(harness);
     const message = await readLastMessage(harness);
     expect(readApp(harness).state).toBe('failed');
-    expect(lines).toContain('Stream 1: woken with a hand test message');
+    expect(lines).toContain('Stream 1: woken with a harness message');
     expect(message?.match(/The app copy did not start/g)).toHaveLength(1);
     expect(message).toContain('The web build failed');
   });

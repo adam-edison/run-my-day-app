@@ -8,6 +8,7 @@ import { findMainFolder, listGitLines, listWorktrees, runGit } from './git-folde
 import { describeTicket, type Harness } from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
 import { runOutsideProgram } from './outside-program';
+import { requireTicketNumber } from './ticket-number';
 
 const WORKTREES_FOLDER = '.claude/worktrees';
 const LOCAL_PREFIX = 'refs/heads/';
@@ -24,7 +25,7 @@ export async function beginTicket(
   folder: string,
   numberText: string | undefined
 ): Promise<string> {
-  const number = readNumber(numberText);
+  const number = requireTicketNumber(numberText);
   const { title, isOpen } = await readTicket(harness.github, number);
 
   if (!isOpen) {
@@ -44,16 +45,6 @@ export async function beginTicket(
     `Folder: ${workFolder}`,
     ...updateLines,
   ].join('\n');
-}
-
-function readNumber(text: string | undefined): number {
-  const number = Number(text?.replace(/^#/, ''));
-
-  if (!Number.isInteger(number) || number < 1) {
-    throw new HarnessError('Give the number of the ticket, such as 38');
-  }
-
-  return number;
 }
 
 async function setInProgress({ github }: Harness, number: number): Promise<void> {

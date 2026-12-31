@@ -1,3 +1,4 @@
+import { listOpenBuilds } from './build-store';
 import { isConnectedToPhone } from './claude-sessions';
 import { listPageProblems } from './hand-tests/page-program';
 import { findFinishedTicket } from './finished-tickets';
@@ -7,6 +8,7 @@ import { listHeldTickets, withProgressStore } from './progress-store';
 import { COMPUTER_NAMES } from './stream-place.domain';
 import type { ClaudeSession } from './stream-session.domain';
 import { readStreams } from './stream-sessions';
+import { listTicketsAhead } from './ticket-builds.domain';
 
 export async function listStreams(harness: Harness): Promise<string> {
   const places = readPlaces(harness);
@@ -21,7 +23,7 @@ export async function listStreams(harness: Harness): Promise<string> {
     }
 
     const own = streams.find(({ saved }) => saved.stream === stream);
-    const state = await describeSession(harness, own?.session);
+    const state = await describeSession(harness, held.ticketNumber, own?.session);
     const ticket = describeTicket(held.ticketNumber, held.ticketTitle);
     return [`${label}: ${ticket}.`, ...describeFinish(harness, held.ticketNumber), state].join(' ');
   });
@@ -58,6 +60,7 @@ function describeFinish(harness: Harness, ticketNumber: number): string[] {
 
 async function describeSession(
   harness: Harness,
+  ticketNumber: number,
   session: ClaudeSession | undefined
 ): Promise<string> {
   if (session?.pid === undefined) {
@@ -65,6 +68,17 @@ async function describeSession(
   }
 
   const isConnected = await isConnectedToPhone(harness, session.pid);
-  const work = session.isWorking ? 'It is working' : 'It waits for you';
+  const work = session.isWorking ? 'It is working' : describeWait(harness, ticketNumber);
   return `${work}, and the phone is ${isConnected ? 'connected' : 'not connected'}.`;
+}
+
+function describeWait({ databasePath }: Harness, ticketNumber: number): string {
+  const builds = withProgressStore(databasePath, listOpenBuilds);
+  const isWaiting = builds.some(
+    build => build.ticketNumber === ticketNumber && build.state === 'waiting'
+  );
+  const ahead = listTicketsAhead(ticketNumber, builds).map(number => `#${number}`);
+  return isWaiting && ahead.length > 0
+    ? `Its plan is ready, and it waits for ${ahead.join(', ')} in the same area`
+    : 'It waits for you';
 }
