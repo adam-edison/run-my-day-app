@@ -86,7 +86,7 @@ mockup are samples.
 - The run page has a "Voice" row at the bottom until the voice is on the device. It shows how much is
   downloaded, or a "Try again" button after a failed download.
   - The row then changes to "Announcements", and shows how many are prepared. It goes away when all
-    announcements are prepared.
+    announcements are prepared, or when their space is full.
 - Settings has the page "Announcements". It shows the download of the voice, and how many
   announcements are prepared, with the same progress bar as the scan of the music library. It always
   shows both, also when no announcement is prepared yet.
