@@ -90,6 +90,8 @@ mockup are samples.
 - Settings has the page "Announcements". It shows the download of the voice, and how many
   announcements are prepared, with the same progress bar as the scan of the music library. It always
   shows both, also when no announcement is prepared yet.
+  - Between them is "Voice volume". Its slider goes from 0% to 200%, and 100% is in the middle. The play
+    button next to it says a short sentence at that volume, also before the voice is downloaded.
   - Below them is the default sound, which plays when the voice is unavailable. Its slider sets the volume,
     from 0% to 100%.
   - Then come the ten sounds of the app. Pressing a name picks that sound, and a check mark shows it.
