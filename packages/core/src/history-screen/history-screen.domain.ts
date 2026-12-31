@@ -5,22 +5,17 @@ import type {
   DayAndTimeVersion,
 } from '../day-and-time/day-and-time.domain';
 import type { Routine } from '../routine/routine.domain';
-import type { Task } from '../task/task.domain';
+import type { Due, Task, TaskStatus } from '../task/task.domain';
 
-export type HistoryTaskEvent = Exclude<
-  Extract<ActivityEvent, { itemType: 'task' }>,
-  { eventType: 'runStarted' | 'runEnded' }
->;
+export type HistoryRunEvent = Extract<ActivityEvent, { changes: { runId: string } }>;
 
-export type HistoryStepOfRunEvent = Extract<
-  ActivityEvent,
-  { itemType: 'step'; eventType: 'runStarted' | 'run' | 'paused' | 'resumed' | 'extended' }
->;
+export type HistoryStepRunEvent = Extract<ActivityEvent, { eventType: 'run' }>;
 
-export type HistoryStepEvent = Exclude<
-  Extract<ActivityEvent, { itemType: 'step' }>,
-  HistoryStepOfRunEvent
->;
+export type HistoryEntryEvent = Exclude<ActivityEvent, HistoryRunEvent>;
+
+export type HistoryTaskEvent = Extract<HistoryEntryEvent, { itemType: 'task' }>;
+
+export type HistoryStepEvent = Extract<HistoryEntryEvent, { itemType: 'step' }>;
 
 export type HistoryLoopEvent = Extract<ActivityEvent, { eventType: 'loopEnded' }>;
 
@@ -60,24 +55,12 @@ export interface HistoryScreenApis {
 type HistoryItemKind =
   'routine' | 'block' | 'task' | 'step' | 'group' | 'comment' | 'category' | 'tag';
 
-export type HistoryKindFilter = 'all' | 'routine' | 'block' | 'step' | 'task' | 'metric';
-
 export type HistoryRange = 'today' | 'last7Days' | 'last30Days' | 'allTime';
 
 export interface HistoryFilter {
   search: string;
-  kind: HistoryKindFilter;
   range: HistoryRange;
 }
-
-export const historyKindChoices: { value: HistoryKindFilter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'routine', label: 'Routines' },
-  { value: 'block', label: 'Blocks' },
-  { value: 'step', label: 'Steps' },
-  { value: 'task', label: 'Tasks' },
-  { value: 'metric', label: 'Metrics' },
-];
 
 export const historyRangeChoices: { value: HistoryRange; label: string }[] = [
   { value: 'today', label: 'Today' },
@@ -118,14 +101,49 @@ export interface HistoryEntry {
   details: HistoryEntryDetails;
 }
 
+interface HistoryStepPart {
+  type: 'step';
+  id: string;
+  name: string;
+  entry: HistoryEntry;
+}
+
+interface HistorySectionPart {
+  type: 'section';
+  id: string;
+  name: string;
+  change: string;
+  isOpen: boolean;
+  parts: HistoryRunPart[];
+}
+
+export type HistoryRunPart = HistoryStepPart | HistorySectionPart;
+
+export interface HistoryRun {
+  id: string;
+  time: string;
+  title: string;
+  kind: 'routine' | 'block' | 'task' | 'step';
+  change: string;
+  isOpen: boolean;
+  parts: HistoryRunPart[];
+}
+
+export interface HistoryRunRecord {
+  first: HistoryRunEvent;
+  state: 'complete' | 'stopped' | 'ended' | 'inProgress';
+  stepRuns: HistoryStepRunEvent[];
+  taskChanges: HistoryTaskEvent[];
+}
+
+export interface HistoryCompletion {
+  status: TaskStatus;
+  due: Due | null | undefined;
+}
+
 export interface EventTitles {
   titles: Map<string, string>;
   relatedTitles: Map<string, Map<string, string>>;
-}
-
-export interface HistoryRunFacts {
-  startedText: string | null;
-  doneStepCount: number;
 }
 
 export interface HistoryDetailsMoment {
@@ -134,23 +152,35 @@ export interface HistoryDetailsMoment {
   time: string;
   title: string;
   relatedTitles: Map<string, string>;
-  runFacts: HistoryRunFacts;
-}
-
-export interface HistorySearchTexts {
-  kind: HistoryItemKind;
-  texts: string[];
+  completion: HistoryCompletion | null;
 }
 
 export interface HistoryDay {
   date: string;
   label: string;
-  entries: HistoryEntry[];
+  entries: (HistoryEntry | HistoryRun)[];
 }
 
 export type HistoryListItem =
   | { type: 'day'; id: string; label: string }
-  | { type: 'entry'; id: string; entry: HistoryEntry; isStriped: boolean };
+  | { type: 'entry'; id: string; entry: HistoryEntry; isStriped: boolean }
+  | { type: 'run'; id: string; run: HistoryRun; isOpen: boolean; isStriped: boolean }
+  | {
+      type: 'part';
+      id: string;
+      part: HistoryRunPart;
+      depth: number;
+      isOpen: boolean;
+      isStriped: boolean;
+    };
+
+export type HistoryRowItem = Exclude<HistoryListItem, { type: 'day' }>;
+
+export interface HistoryPressedRows {
+  filter: HistoryFilter;
+  pressedIds: string[];
+  pressedIdsInSearch: string[];
+}
 
 export interface HistoryLists {
   events: ActivityEvent[];
@@ -160,6 +190,7 @@ export interface HistoryLists {
 }
 
 export interface HistoryDaysInput extends HistoryLists {
+  goingStepRuns: HistoryStepRunEvent[];
   deviceTimeZone: string;
   now: string;
   filter: HistoryFilter;
@@ -168,12 +199,13 @@ export interface HistoryDaysInput extends HistoryLists {
 export interface HistoryMoment {
   history: DayAndTimeHistory;
   today: string;
-  runStarts: Map<string, string>;
-  doneStepCounts: Map<string, number>;
+  eventTitles: EventTitles;
 }
 
 export interface HistoryScreenContext extends HistoryLists {
   filter: HistoryFilter;
+  pressedIds: string[];
+  pressedIdsInSearch: string[];
   openEntryId: string | null;
   isEntryOpen: boolean;
 }
@@ -181,8 +213,8 @@ export interface HistoryScreenContext extends HistoryLists {
 export type HistoryScreenEvent =
   | { type: 'refreshed' }
   | { type: 'searched'; search: string }
-  | { type: 'kindChosen'; kind: HistoryKindFilter }
   | { type: 'rangeChosen'; range: HistoryRange }
+  | { type: 'rowPressed'; id: string }
   | { type: 'entryOpened'; id: string }
   | { type: 'entryClosed' }
   | ({ type: 'loaded' } & HistoryLists)
@@ -201,7 +233,9 @@ export const emptyHistoryLists: HistoryLists = {
 };
 
 export const initialHistoryScreenContext: Omit<HistoryScreenContext, keyof HistoryLists> = {
-  filter: { search: '', kind: 'all', range: 'last7Days' },
+  filter: { search: '', range: 'last7Days' },
+  pressedIds: [],
+  pressedIdsInSearch: [],
   openEntryId: null,
   isEntryOpen: false,
 };

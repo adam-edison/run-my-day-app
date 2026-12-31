@@ -4,7 +4,7 @@ import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Label } from '@run-my-day/core/label';
 import type { Playlist, PlaylistTrack } from '@run-my-day/core/playlist';
 import type { SavedRoutine } from '@run-my-day/core/routine';
-import type { EventMemory, StoredBackgroundTask, StoredRun } from '@run-my-day/core/routine-run';
+import type { BackgroundTask, EventMemory, SavedRun } from '@run-my-day/core/routine-run';
 import type { OutboxChange } from '@run-my-day/core/sync';
 import type { RunningDevice } from '@run-my-day/core/running-device';
 import type { Task } from '@run-my-day/core/task';
@@ -118,7 +118,7 @@ export const outboxEntry = sqliteTable('outbox_entry', {
 
 export const deviceRun = sqliteTable('routine_run', {
   id: text('id').primaryKey(),
-  run: text('run', { mode: 'json' }).$type<StoredRun>().notNull(),
+  run: text('run', { mode: 'json' }).$type<SavedRun>().notNull(),
 });
 
 export const deviceRunningDevice = sqliteTable('running_device', {
@@ -133,7 +133,7 @@ export const deviceRunningDevice = sqliteTable('running_device', {
 
 export const deviceBackgroundTasks = sqliteTable('background_tasks', {
   id: integer('id').primaryKey(),
-  tasks: text('tasks', { mode: 'json' }).$type<StoredBackgroundTask[]>().notNull(),
+  tasks: text('tasks', { mode: 'json' }).$type<BackgroundTask[]>().notNull(),
 });
 
 export const deviceEventMemory = sqliteTable('event_memory', {

@@ -8,6 +8,7 @@ import type { RunStep } from './run-step.domain';
 import { readNow, toStepRunContents } from './routine-run-steps.helpers';
 import { toBlockAfterStep, toBlockAfterTaskSkip } from './run-block.helpers';
 import { toContextAfterPause, toResumedContents } from './run-pause.helpers';
+import { toPlaceInRun } from './step-run-place.helpers';
 
 export const skipTransitions = {
   stepSkipped: { target: 'advancing', actions: ['skipStep', 'saveRun'] },
@@ -64,6 +65,9 @@ function toSkippedTaskContents(context: RoutineRunContext, endedAt: number) {
     estimateSeconds: step.estimateSeconds,
     realSeconds: 0,
     outcome: 'skipped' as const,
+    pausedSeconds: 0,
+    addedSeconds: 0,
+    place: toPlaceInRun(context, step, currentIndex + loopsLeft.indexOf(step)),
     ...toRoutineOwner(step),
   }));
   return {

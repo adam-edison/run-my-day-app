@@ -1,127 +1,196 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { toRunEndedEvents, toRunStartedEvent } from '../../src/routine-run/routine-run';
+import { toTestBlock } from '../_fixtures/block/test-block';
 import {
-  toRunHistoryDetails,
-  toRunHistoryRows,
-  toTaskWithSteps,
-  withEventIds,
-} from '../_fixtures/history-screen/run-history';
+  CalendarDay,
+  toCalendarRead,
+  toEntries,
+  toViewOf,
+} from '../_fixtures/block-run/calendar-day';
+import { toTimedEvent } from '../_fixtures/block-run/timed-events';
+import {
+  readHistory,
+  readStepDetails,
+  toEventsOfRuns,
+} from '../_fixtures/history-screen/played-history';
+import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 
-const blockId = '1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b';
-const taskId = '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f';
+beforeEach(() => {
+  vi.useFakeTimers();
+});
 
-describe('History days with a block', () => {
-  it('shows a row for each start, end, and restart of the block under the blocks filter', () => {
-    const morning = {
-      runId: '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a',
-      blockId,
-      blockName: 'Morning',
-    };
-    const again = { ...morning, runId: '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e' };
-    const changes = { stepRuns: [], pauseChanges: [], extensions: [] };
-    const events = withEventIds([
-      toRunStartedEvent({ ...morning, startedAt: '2026-03-03T07:00:00.000Z', isRestart: false }),
-      ...toRunEndedEvents({ ...morning, ...changes, endedAt: '2026-03-03T07:30:00.000Z' }),
-      toRunStartedEvent({ ...again, startedAt: '2026-03-03T07:40:00.000Z', isRestart: true }),
-      ...toRunEndedEvents({ ...again, ...changes, endedAt: '2026-03-03T08:00:00.000Z' }),
-      toRunStartedEvent({
-        runId: '5e6f7a8b-9c0d-4e1f-8a2b-4c5d6e7f8a9b',
-        routineId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
-        routineName: 'Evening',
-        startedAt: '2026-03-03T09:00:00.000Z',
-      }),
-    ]);
+afterEach(() => {
+  vi.useRealTimers();
+});
 
-    const rows = toRunHistoryRows({ events, tasks: [], kind: 'block', search: '' });
+describe('the run of a block in History', () => {
+  it('shows "Morning" as one row that holds its routine and the task of its view', async () => {
+    const tasks = [toTask('Shower', 600), toTask('Wipe mirror', 480)];
+    const getUp = toRoutine('Get up', tasks.slice(0, 1));
+    const tidy = toViewOf('Tidy', ['Wipe']);
+    const day = new CalendarDay({
+      tasks,
+      routines: [getUp],
+      taskViews: [tidy],
+      blocks: [toTestBlock('Morning', { entries: toEntries([getUp, tidy]) })],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '07:30'])]),
+    });
+    await day.openAt('07:00');
+    await day.playUntil('07:18');
+
+    const rows = readHistory({
+      events: toEventsOfRuns(day),
+      tasks,
+      pressed: ['Morning', 'Get up', 'Shower'],
+    });
 
     expect(rows).toEqual([
-      ['08:00', 'Morning', 'block', 'Ended'],
-      ['07:40', 'Morning', 'block', 'Restarted'],
-      ['07:30', 'Morning', 'block', 'Ended'],
-      ['07:00', 'Morning', 'block', 'Started'],
+      '07:00 Morning: Ended, 18 min',
+      '  Get up: 10 min',
+      '    Shower: 10 min',
+      '      Do it: 10 min',
+      '  Wipe mirror: 8 min',
     ]);
+    day.close();
   });
 
-  it('shows the start time in the details of an end, and the block of a step in the details of the step', () => {
-    const run = { runId: '3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f', blockId, blockName: 'Morning' };
-    const stepId = '4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f7a';
-    const events = withEventIds([
-      toRunStartedEvent({ ...run, startedAt: '2026-03-03T07:00:00.000Z', isRestart: false }),
-      ...toRunEndedEvents({
-        ...run,
-        endedAt: '2026-03-03T07:30:00.000Z',
-        stepRuns: [
-          {
-            taskId,
-            stepId,
-            startedAt: '2026-03-03T07:01:00.000Z',
-            estimateSeconds: 120,
-            realSeconds: 90,
-            outcome: 'done',
-          },
-        ],
-        pauseChanges: [],
-        extensions: [],
-      }),
-    ]);
-    const tasks = [toTaskWithSteps([{ id: stepId, title: 'Brush teeth' }])];
+  it('shows a step that the end of the block cut off as stopped', async () => {
+    const mop = toTask('Mop floor', 1200);
+    const getUp = toRoutine('Get up', [mop]);
+    const day = new CalendarDay({
+      tasks: [mop],
+      routines: [getUp],
+      blocks: [toTestBlock('Morning', { entries: toEntries([getUp]) })],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '07:15'])]),
+    });
+    await day.openAt('07:00');
+    await day.playUntil('07:15');
 
-    const details = toRunHistoryDetails({ events, tasks, kind: 'all', search: '' });
+    const rows = readHistory({
+      events: toEventsOfRuns(day),
+      tasks: [mop],
+      pressed: ['Morning', 'Get up', 'Mop floor'],
+    });
 
-    expect(details).toEqual([
-      [
-        'Block, Today, Tue, Mar 3, 07:30',
-        [
-          { label: 'Block', type: 'value', value: { type: 'text', text: 'Morning' } },
-          { label: 'Started', type: 'value', value: { type: 'text', text: '07:00' } },
-        ],
-      ],
-      [
-        'Step, Today, Tue, Mar 3, 07:01',
-        [
-          { label: 'Task', type: 'value', value: { type: 'text', text: 'Get ready' } },
-          { label: 'Block', type: 'value', value: { type: 'text', text: 'Morning' } },
-          { label: 'Length', type: 'value', value: { type: 'text', text: '2 min' } },
-          { label: 'Time spent', type: 'value', value: { type: 'text', text: '1 min 30 s' } },
-          { label: 'Result', type: 'value', value: { type: 'text', text: 'Done' } },
-        ],
-      ],
-      [
-        'Block, Today, Tue, Mar 3, 07:00',
-        [{ label: 'Block', type: 'value', value: { type: 'text', text: 'Morning' } }],
-      ],
+    expect(rows).toEqual([
+      '07:00 Morning: Ended, 15 min',
+      '  Get up: 15 min',
+      '    Mop floor: 15 min',
+      '      Do it: Stopped at 15 min',
     ]);
+    day.close();
   });
 
-  it('finds the step of a routine in a block by the name of the block', () => {
-    const stepId = '7a8b9c0d-1e2f-4a3b-9c4d-6f7a8b9c0d1e';
-    const events = withEventIds(
-      toRunEndedEvents({
-        runId: '6f7a8b9c-0d1e-4f2a-8b3c-5e6f7a8b9c0d',
-        routineId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
-        routineName: 'Get up',
-        block: { id: blockId, name: 'Morning' },
-        endedAt: '2026-03-03T07:30:00.000Z',
-        outcome: 'complete',
-        stepRuns: [
-          {
-            taskId,
-            stepId,
-            startedAt: '2026-03-03T07:00:00.000Z',
-            estimateSeconds: 120,
-            realSeconds: 120,
-            outcome: 'done',
-          },
-        ],
-        pauseChanges: [],
-        extensions: [],
-      })
+  it('gives "Morning" a second row when it starts again at 07:22', async () => {
+    const shower = toTask('Wipe shower', 1080);
+    const mirror = toTask('Wipe mirror', 300);
+    const tidy = toViewOf('Tidy', ['Wipe']);
+    const day = new CalendarDay({
+      tasks: [shower],
+      taskViews: [tidy],
+      blocks: [toTestBlock('Morning', { entries: toEntries([tidy]) })],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '07:30'])]),
+    });
+    await day.openAt('07:00');
+    await day.playUntil('07:22');
+    await day.change({ tasks: [...day.lists.tasks, mirror] });
+    await day.playUntil('07:27');
+
+    const rows = readHistory({ events: toEventsOfRuns(day), tasks: [shower, mirror] });
+
+    expect(rows).toEqual(['07:22 Morning: Ended, 5 min', '07:00 Morning: Ended, 18 min']);
+    day.close();
+  });
+
+  it('shows the ended steps of "Morning" while it still runs', async () => {
+    const tasks = [toTask('Shower', 600), toTask('Dress', 300), toTask('Wipe mirror', 480)];
+    const getUp = toRoutine('Get up', tasks.slice(0, 2));
+    const tidy = toViewOf('Tidy', ['Wipe']);
+    const day = new CalendarDay({
+      tasks,
+      routines: [getUp],
+      taskViews: [tidy],
+      blocks: [toTestBlock('Morning', { entries: toEntries([getUp, tidy]) })],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '07:30'])]),
+    });
+    const pressed = ['Morning', 'Get up'];
+    await day.openAt('07:00');
+    await day.playUntil('07:12');
+    const duringRoutine = readHistory({
+      events: toEventsOfRuns(day),
+      goingStepRuns: day.goingStepRuns,
+      tasks,
+      pressed,
+    });
+    await day.playUntil('07:16');
+    const duringView = readHistory({
+      events: toEventsOfRuns(day),
+      goingStepRuns: day.goingStepRuns,
+      tasks,
+      pressed,
+    });
+
+    expect(duringRoutine).toEqual([
+      '07:00 Morning: In progress',
+      '  Get up: 10 min',
+      '    Shower: 10 min',
+    ]);
+    expect(duringView).toEqual([
+      '07:00 Morning: In progress',
+      '  Get up: 15 min',
+      '    Shower: 10 min',
+      '    Dress: 5 min',
+    ]);
+    day.close();
+  });
+
+  it('names the routine and the block in the details of a step', async () => {
+    const shower = toTask('Shower', 600);
+    const getUp = toRoutine('Get up', [shower]);
+    const day = new CalendarDay({
+      tasks: [shower],
+      routines: [getUp],
+      blocks: [toTestBlock('Morning', { entries: toEntries([getUp]) })],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '07:30'])]),
+    });
+    await day.openAt('07:00');
+    await day.playUntil('07:10');
+
+    const details = readStepDetails(
+      {
+        events: toEventsOfRuns(day),
+        tasks: [shower],
+        pressed: ['Morning', 'Get up', 'Shower'],
+      },
+      'Do it'
     );
-    const tasks = [toTaskWithSteps([{ id: stepId, title: 'Stretch' }])];
 
-    const rows = toRunHistoryRows({ events, tasks, kind: 'step', search: 'morning' });
+    expect(details.slice(2)).toEqual([
+      'Task: Shower',
+      'Routine: Get up',
+      'Block: Morning',
+      'Length: 10 min',
+      'Time spent: 10 min',
+      'Result: Done',
+    ]);
+    day.close();
+  });
 
-    expect(rows).toEqual([['07:00', 'Stretch', 'step', '2 min']]);
+  it('finds "Morning" by the word "block"', async () => {
+    const shower = toTask('Shower', 600);
+    const getUp = toRoutine('Get up', [shower]);
+    const day = new CalendarDay({
+      tasks: [shower],
+      routines: [getUp],
+      blocks: [toTestBlock('Morning', { entries: toEntries([getUp]) })],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '07:30'])]),
+    });
+    await day.openAt('07:00');
+    await day.playUntil('07:10');
+
+    const rows = readHistory({ events: toEventsOfRuns(day), tasks: [shower], search: 'block' });
+
+    expect(rows).toEqual(['07:00 Morning: Ended, 10 min']);
+    day.close();
   });
 });

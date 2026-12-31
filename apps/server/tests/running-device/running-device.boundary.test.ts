@@ -190,6 +190,16 @@ describe('the running device with PostgreSQL', () => {
       estimateSeconds: 300,
       realSeconds: 300,
       outcome: 'done',
+      pausedSeconds: 0,
+      addedSeconds: 0,
+      place: {
+        position: 0,
+        entryKey: '0:entry',
+        routines: [],
+        groups: [],
+        loopNumber: 1,
+        loopCount: 1,
+      },
     };
     const phoneEnd = { ...run, endedAt: '2026-12-16T07:05:00.000Z', stepRuns: [stepRun] };
     const laterRun = { ...stepRun, startedAt: '2026-12-16T07:20:00.000Z' };

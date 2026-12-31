@@ -21,6 +21,16 @@ describe('block run events API', () => {
           estimateSeconds: 60,
           realSeconds: 15,
           outcome: 'interrupted',
+          pausedSeconds: 0,
+          addedSeconds: 0,
+          place: {
+            position: 0,
+            entryKey: '1:4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f',
+            routines: [],
+            groups: [],
+            loopNumber: 1,
+            loopCount: 1,
+          },
         },
       ],
     };
@@ -60,6 +70,16 @@ describe('block run events API', () => {
           estimateSeconds: 60,
           realSeconds: 15,
           outcome: 'interrupted',
+          pausedSeconds: 0,
+          addedSeconds: 0,
+          place: {
+            position: 0,
+            entryKey: '1:4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f',
+            routines: [],
+            groups: [],
+            loopNumber: 1,
+            loopCount: 1,
+          },
         },
       },
       {
