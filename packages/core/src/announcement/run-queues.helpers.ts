@@ -70,12 +70,12 @@ export function listPlannedSounds(queues: RunQueues): PlannedSound[] {
   );
 }
 
-export function toStartsEndAt(queues: RunQueues, now: number): number {
+export function toMusicStartsAt(queues: RunQueues, now: number): number {
   const announcements = [...queues.values()].flatMap(queue => queue.announcements);
-  const spoken = announcements.filter(
-    ({ key, dueAt }) => key.startsWith(START_KEY) && dueAt <= now
-  );
-  const ends = spoken.flatMap(({ play }) => (play === null ? [] : [play.endsAt]));
+  const ends = announcements.flatMap(({ key, dueAt, play }) => {
+    const isName = key.startsWith(START_KEY) && dueAt <= now;
+    return play !== null && (isName || play.startsAt <= now) ? [play.endsAt] : [];
+  });
   return Math.max(now, ...ends);
 }
 

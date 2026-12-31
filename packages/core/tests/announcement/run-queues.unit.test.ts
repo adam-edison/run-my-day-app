@@ -3,18 +3,20 @@ import { describe, expect, it } from 'vitest';
 import {
   type AnnouncedRun,
   listNextTexts,
-  toStartsEndAt,
+  toMusicStartsAt,
 } from '../../src/announcement/announcement';
 import { followAt, toLines, toOneStepRun } from '../_fixtures/announcement/one-step-run';
 
-describe('the time when the names of the started routines are said', () => {
-  it('is the end of the name while the app says it, and now after that', () => {
+describe('the time when new music can start', () => {
+  it('is the end of a name while the app says it, and now between two names', () => {
     const state = toOneStepRun({ routineName: 'Cleaning', stepTitle: 'Dishes', startedAt: 0 });
     const queues = followAt(new Map(), [{ runId: 'cleaning', state }], 0);
 
-    expect(toStartsEndAt(queues, 400)).toBe(1000);
-    expect(toStartsEndAt(queues, 1200)).toBe(1200);
-    expect(toStartsEndAt(new Map(), 400)).toBe(400);
+    expect(toMusicStartsAt(queues, 400)).toBe(1000);
+    expect(toMusicStartsAt(queues, 1200)).toBe(1200);
+    expect(toMusicStartsAt(queues, 1600)).toBe(2500);
+    expect(toMusicStartsAt(queues, 2600)).toBe(2600);
+    expect(toMusicStartsAt(new Map(), 400)).toBe(400);
   });
 });
 

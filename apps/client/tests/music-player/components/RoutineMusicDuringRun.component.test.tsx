@@ -55,6 +55,33 @@ describe('the music of a routine during its run', () => {
     expect(musicSound.commands).toEqual([]);
   });
 
+  it('starts the track of the next step only after the app said the name of the step', async () => {
+    const track = { type: 'track' as const, track: toTestTrack('Green Hour') };
+    const getReady = toRunTask('Get ready', [
+      { title: 'Brush teeth', estimateSeconds: 300 },
+      { title: 'Shower', estimateSeconds: 300, music: track },
+    ]);
+    const taskApi = new TaskApiFake([getReady]);
+    const morning = toRoutine('morning', 'Morning routine', [getReady]);
+    const { user, musicSound } = await openMusic('/routines/morning/run', {
+      titles: ['Green Hour'],
+      taskApi,
+      routineApi: new CurrentTasksRoutineApiFake([morning], taskApi),
+    });
+    await screen.findByLabelText('Current step');
+    await waitFor(() => expect(musicSound.isLowered).toBe(false), { timeout: 2000 });
+
+    await user.press(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(musicSound.isLowered).toBe(true));
+    const startedWhileSpeaking = [...musicSound.startedPaths];
+    await waitFor(() => expect(musicSound.startedPaths).toEqual(['green-hour.mp3']), {
+      timeout: 3000,
+    });
+
+    expect(startedWhileSpeaking).toEqual([]);
+    expect(musicSound.isLowered).toBe(false);
+  });
+
   it('plays nothing from the library during the run, and says why', async () => {
     const makeBed = toRunTask('Make bed');
     const taskApi = new TaskApiFake([makeBed]);
