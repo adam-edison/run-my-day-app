@@ -59,6 +59,9 @@ mockup are samples.
 - The + button adds a task, a routine, or a block from any page. The app then opens that list and
   highlights the new item.
   - On the page of one task, it adds a step, a step group, or a task.
+- In a window that adds an item, Enter adds it and keeps the window open. The field is then empty and
+  has the cursor, and a line says what was added. The "Add" button adds the item and closes the window.
+  - Enter does the same in the picker of a routine. Pressing a row there adds it and closes the picker.
 - A page's less common actions are in its three-dot menu.
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
   every other bar. It never covers a field.
