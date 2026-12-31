@@ -424,6 +424,12 @@ A pause stops the run.
 
 Example: Dishes pauses at 4 minutes elapsed and resumes at 4 minutes elapsed with 6 minutes left.
 
+### Plan of a task view
+
+The plan of a task view shows on which days the tasks of the view come up, and how much time each day takes. It shows a week, a month, or a year.
+
+Example: The plan of the Cleaning view shows that Wash the windows, Clean the oven, and Change the water filter all come up on Saturday, January 16, for 1 h 40 min.
+
 ### Plan view
 
 The plan view shows the blocks ahead for a day or a week, with the routines and tasks expected in each block and their estimates.
