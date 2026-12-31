@@ -22,6 +22,7 @@ const TICKET_TABLES = [
   'stream_messages',
   'open_pull_requests',
   'stream_answers',
+  'read_replies',
 ];
 
 interface HandTestRow {

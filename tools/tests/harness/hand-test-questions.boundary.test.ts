@@ -43,9 +43,9 @@ describe('the questions of the streams on the hand test page', () => {
           question: {
             id: 'newest',
             text: 'Which one?\n\n- A. Folders\n- B. Files',
-            others: ['The research is done.'],
-            pictures: [],
           },
+          replies: [{ id: 'early', text: 'The research is done.' }],
+          pictures: [],
         },
       ],
       tests: [],
@@ -77,8 +77,11 @@ describe('the questions of the streams on the hand test page', () => {
     expect(wake?.at(-1)).toContain(`that starts with:\n\n> Which one?\n\n`);
     expect(wake?.at(-1)).toContain(`This is their answer:\n\n${text}`);
     expect(whenDelivered).toMatchObject({ answer: { text, state: 'working' } });
-    expect(whenReplied).toMatchObject({ question: { id: 'second', others: [] } });
-    expect(whenReplied).not.toHaveProperty('answer');
+    expect(whenReplied).toMatchObject({
+      answer: { text, state: 'replied' },
+      replies: [{ id: 'second', text: 'Here are three designs.' }],
+    });
+    expect(whenReplied).not.toHaveProperty('question');
   });
 
   it('never interrupts the background work of a stream to give it a text', async () => {
@@ -122,7 +125,8 @@ describe('the questions of the streams on the hand test page', () => {
     const listed = await readQuestion(address);
 
     expect(listed).toMatchObject({
-      question: { id: 'clear', others: ['The research is done.'] },
+      question: { id: 'clear' },
+      replies: [{ id: 'early', text: 'The research is done.' }],
     });
   });
 
@@ -145,7 +149,7 @@ describe('the questions of the streams on the hand test page', () => {
     const older = await fetch(`${address}/questions/38/pictures/old-picture`);
     const notPicture = await fetch(`${address}/questions/38/pictures/not-a-picture`);
 
-    expect(listed?.question?.pictures[0]).toEqual({
+    expect(listed?.pictures[0]).toEqual({
       address: '/questions/38/pictures/new-picture',
       caption: 'The new design',
       name: 'design.png',
@@ -167,7 +171,8 @@ describe('the questions of the streams on the hand test page', () => {
     const listed = await readQuestion(address);
 
     expect(listed).toMatchObject({
-      question: { id: 'newest', others: ['The research is done.'] },
+      question: { id: 'newest' },
+      replies: [{ id: 'early', text: 'The research is done.' }],
     });
   });
 
@@ -201,6 +206,6 @@ describe('the questions of the streams on the hand test page', () => {
 
     const listed = await readQuestion(address);
 
-    expect(listed).toMatchObject({ question: { text: 'API Error: Overloaded' } });
+    expect(listed).toMatchObject({ replies: [{ text: 'API Error: Overloaded' }] });
   });
 });

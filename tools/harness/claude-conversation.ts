@@ -14,6 +14,7 @@ const TURN_MARKS = ['"type":"user"', '"type":"assistant"'];
 const SUBAGENT_MARK = '"isSidechain":true';
 const REJECTION_START = 'Stop hook feedback:';
 const CHECK_END = 'stop_hook_summary';
+const WORK_NOTE_MARKS = ['"stop_reason":"tool_use"', '"type":"text"'];
 const NEEDED_MARKS = [PROMPT_MARK, REJECTION_START, CHECK_END, ...FINAL_MARKS, '"file_uuid"'];
 
 type TranscriptLine = Record<string, unknown>;
@@ -25,6 +26,8 @@ export interface ChatMessage {
   isChecked: boolean;
 }
 
+export type WorkNote = Pick<ChatMessage, 'id' | 'text' | 'writtenAt'>;
+
 export interface SentPicture {
   id: string;
   path: string;
@@ -34,6 +37,7 @@ export interface SentPicture {
 export interface Conversation {
   prompt: { text: string; writtenAt: string } | undefined;
   messages: ChatMessage[];
+  workNotes: WorkNote[];
   pictures: SentPicture[];
 }
 
@@ -93,13 +97,18 @@ async function readEnd(file: FileHandle, size: number, length: number): Promise<
   const wholeLines = position === 0 ? lines : lines.slice(1);
   const newest = wholeLines.map(isPartOfTurn).lastIndexOf(true);
   const needed = wholeLines.filter(
-    (line, index) => index === newest || NEEDED_MARKS.some(mark => line.includes(mark))
+    (line, index) =>
+      index === newest || NEEDED_MARKS.some(mark => line.includes(mark)) || isWorkNote(line)
   );
   return needed.flatMap(parseLine).filter(line => line.isSidechain !== true);
 }
 
 function isPartOfTurn(line: string): boolean {
   return !line.includes(SUBAGENT_MARK) && TURN_MARKS.some(mark => line.includes(mark));
+}
+
+function isWorkNote(line: string): boolean {
+  return WORK_NOTE_MARKS.every(mark => line.includes(mark));
 }
 
 function parseLine(text: string): TranscriptLine[] {
@@ -119,8 +128,16 @@ function toConversation(lines: TranscriptLine[]): Conversation {
         ? undefined
         : { text: readText(prompt), writtenAt: String(prompt.timestamp) },
     messages: joinMessages(dropRejected(lines)),
+    workNotes: lines.flatMap(readWorkNote),
     pictures: lines.flatMap(readPictures),
   };
+}
+
+function readWorkNote(line: TranscriptLine): WorkNote[] {
+  const { type, message, timestamp } = line;
+  const isNote = type === 'assistant' && isRecord(message) && message.stop_reason === 'tool_use';
+  const text = isNote ? readText(line).trim() : '';
+  return text === '' ? [] : [{ id: readMessageId(line), text, writtenAt: String(timestamp) }];
 }
 
 function dropRejected(lines: TranscriptLine[]): TranscriptLine[] {

@@ -1,15 +1,21 @@
 import { writeAnswerText } from '../assumption-notes.domain';
-import type { AnswerInList, QuestionInList, StreamQuestion } from '../hand-test.domain';
+import type { QuestionInList, StreamReply } from '../hand-test.domain';
 import { readQuickAnswer } from '../quick-answer.domain';
 import { readDraft, removeDraft, saveDraft } from './answer-draft';
-import { makeAnswer } from './answer-view';
 import { AssumptionBoxes } from './assumption-boxes';
 import { make, makeButton, writeTestTitle } from './elements';
-import { sendAnswer } from './entries';
+import { markRepliesRead, sendAnswer } from './entries';
+import { MessagePictures } from './message-pictures';
+import {
+  CHANGED,
+  makeNewerLine,
+  chooseTarget,
+  hasNewerMessage,
+  makeQuestionBody,
+  makeSendLabel,
+  toSent,
+} from './question-body';
 import { makeQuestionLinks } from './question-links';
-
-const NEWER = 'The work stream wrote a newer message.';
-const CHANGED = 'The work stream wrote something new. Read it before you send.';
 
 export class QuestionView {
   readonly element: HTMLElement;
@@ -23,10 +29,11 @@ export class QuestionView {
   private readonly send = makeButton({ class: 'main send' }, [], () => void this.sendText());
   private readonly boxes: AssumptionBoxes;
   private shown = '';
-  private question: StreamQuestion | undefined;
+  private listed: QuestionInList | undefined;
+  private target: StreamReply | undefined;
   private newest: QuestionInList | undefined;
   private draftQuestionId: string | undefined;
-  private answeredQuestionId: string | undefined;
+  private answeredId: string | undefined;
 
   constructor(
     private readonly ticketNumber: number,
@@ -52,11 +59,15 @@ export class QuestionView {
   }
 
   get isOpen(): boolean {
-    return this.question !== undefined;
+    return this.target !== undefined;
+  }
+
+  get hasQuestion(): boolean {
+    return this.isOpen && this.listed?.question !== undefined;
   }
 
   get askedAt(): string {
-    return this.question?.writtenAt ?? '';
+    return this.target?.writtenAt ?? '';
   }
 
   get isInUse(): boolean {
@@ -68,9 +79,8 @@ export class QuestionView {
 
   update(listed: QuestionInList): void {
     const newest = JSON.stringify(listed);
-
-    const { question } = listed;
-    const isAnswered = question !== undefined && question.id === this.answeredQuestionId;
+    const target = chooseTarget(listed);
+    const isAnswered = target !== undefined && target.id === this.answeredId;
 
     if (newest === this.shown || isAnswered) {
       return;
@@ -93,62 +103,69 @@ export class QuestionView {
   }
 
   private get quickAnswer(): string {
-    return this.hasText ? '' : (readQuickAnswer(this.question?.text ?? '') ?? '');
+    return this.hasText ? '' : (readQuickAnswer(this.target?.text ?? '') ?? '');
   }
 
   private show(listed: QuestionInList): void {
-    const { question } = listed;
+    const target = chooseTarget(listed);
+    const pictures = new MessagePictures(listed.pictures);
     this.shown = JSON.stringify(listed);
     this.newer.hidden = true;
     this.title.textContent = writeTestTitle(listed);
 
-    if (listed.answer !== undefined) {
-      this.showAnswer(listed.answer);
-    } else if (question !== undefined) {
-      this.showQuestion(question);
+    if (target === undefined && listed.answer?.text === this.answerText) {
+      this.clearText();
     }
 
-    this.question = question;
+    const isChanged = this.hasText && this.draftQuestionId !== target?.id;
+    this.problem.textContent = target !== undefined && isChanged ? CHANGED : '';
+    const targetText =
+      target === undefined ? this.boxes.makeUnsentNotes() : this.makeTarget(target, pictures);
+    const onRead = (): void => void this.markRead(listed);
+    this.body.replaceChildren(...makeQuestionBody(listed, { targetText, onRead, pictures }));
+    this.listed = listed;
+    this.target = target;
     this.showBox();
     this.choices.replaceChildren(...makeQuestionLinks(listed), this.send);
   }
 
+  private makeTarget({ text }: StreamReply, pictures: MessagePictures): HTMLElement[] {
+    const { content, otherNotes } = this.boxes.makeMessage(text, pictures);
+
+    if (writeAnswerText(otherNotes, '') !== '') {
+      this.field.value = writeAnswerText(otherNotes, this.field.value);
+      this.saveDraft();
+    }
+
+    return content;
+  }
+
   private offerNewer(listed: QuestionInList): void {
-    const isNewer = listed.question !== undefined && listed.question.id !== this.question?.id;
+    const isNewer = hasNewerMessage(this.listed, listed);
 
     if (isNewer && this.newer.hidden) {
-      const button = makeButton({}, ['Show it'], () => this.show(this.newest ?? listed));
-      this.newer.replaceChildren(NEWER, ' ', button);
+      this.newer.replaceChildren(...makeNewerLine(() => this.show(this.newest ?? listed)));
     }
 
     this.newest = listed;
     this.newer.hidden = !isNewer;
   }
 
-  private showAnswer(answer: AnswerInList): void {
-    if (answer.text === this.answerText) {
-      this.clearText();
+  private async markRead(listed: QuestionInList): Promise<void> {
+    try {
+      await markRepliesRead(this.ticketNumber, listed.replies.at(-1)?.writtenAt ?? '');
+      this.show({ ...listed, replies: [] });
+    } catch (error) {
+      this.problem.textContent = `Not saved. ${(error as Error).message}`;
     }
 
-    this.problem.textContent = '';
-    this.body.replaceChildren(...makeAnswer(answer), ...this.boxes.makeUnsentNotes());
-  }
-
-  private showQuestion(question: StreamQuestion): void {
-    const isNewer = this.hasText && this.draftQuestionId !== question.id;
-    this.problem.textContent = isNewer ? CHANGED : '';
-    const otherNotes = this.boxes.showIn(this.body, question);
-
-    if (writeAnswerText(otherNotes, '') !== '') {
-      this.field.value = writeAnswerText(otherNotes, this.field.value);
-      this.saveDraft();
-    }
+    await this.followAnswer();
   }
 
   private watchField(field: HTMLTextAreaElement, onInput: () => void): void {
     field.addEventListener('input', () => {
       onInput();
-      this.draftQuestionId = this.question?.id;
+      this.draftQuestionId = this.target?.id;
       this.saveDraft();
       this.showBox();
       this.problem.textContent = '';
@@ -165,17 +182,14 @@ export class QuestionView {
     this.send.disabled = !this.isOpen;
     this.send.hidden = !this.isOpen && !this.hasText;
     this.form.hidden = this.send.hidden;
-    const shortcut = make('span', { 'aria-hidden': 'true' }, '⌘ Enter');
-    this.send.replaceChildren(
-      ...(this.quickAnswer === '' ? ['Send', shortcut] : [this.quickAnswer])
-    );
+    this.send.replaceChildren(...makeSendLabel(this.quickAnswer));
   }
 
   private async sendText(): Promise<void> {
-    const { question } = this;
+    const { listed, target } = this;
     const text = this.answerText || this.quickAnswer;
 
-    if (question === undefined || text === '') {
+    if (listed === undefined || target === undefined || text === '') {
       this.field.focus();
       return;
     }
@@ -184,13 +198,9 @@ export class QuestionView {
     this.problem.textContent = '';
 
     try {
-      await sendAnswer(this.ticketNumber, question.text, text);
-      this.answeredQuestionId = question.id;
-      this.shown = '';
-      this.question = undefined;
-      this.newer.hidden = true;
-      this.showAnswer({ text, state: 'undelivered' });
-      this.showBox();
+      await sendAnswer(this.ticketNumber, target.text, text);
+      this.answeredId = target.id;
+      this.show(toSent(listed, text));
     } catch (error) {
       this.problem.textContent = `Not sent. ${(error as Error).message}`;
       this.send.disabled = false;

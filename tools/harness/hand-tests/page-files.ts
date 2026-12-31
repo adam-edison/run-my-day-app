@@ -16,6 +16,7 @@ const BROWSER_SCRIPTS = [
   'pull-request-row',
   'question-view',
   'question-links',
+  'question-body',
   'assumption-boxes',
   'answer-draft',
   'answer-view',

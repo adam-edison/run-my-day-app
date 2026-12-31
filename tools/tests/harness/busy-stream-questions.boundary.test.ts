@@ -40,7 +40,7 @@ describe('the question of a stream whose work still runs in the background', () 
     expect(whenAnswered).toMatchObject({ answer: { text: 'K2', state: 'undeliveredWhileBusy' } });
   });
 
-  it('lists the request of a stream while a message waits for its background program', async () => {
+  it('lists the request of a stream while a message waits for the stream', async () => {
     const { harness, address } = await startWithQuestion([
       writeByStream('first', 'Connect your phone.'),
     ]);
@@ -52,8 +52,8 @@ describe('the question of a stream whose work still runs in the background', () 
 
     const whileBusy = await readQuestion(address);
 
-    expect(whileIdle).toBeUndefined();
-    expect(whileBusy).toMatchObject({ question: { text: 'Connect your phone.' } });
+    expect(whileIdle).toMatchObject({ replies: [{ text: 'Connect your phone.' }] });
+    expect(whileBusy).toMatchObject({ replies: [{ text: 'Connect your phone.' }] });
   });
 
   it('stops a background program that runs 10 minutes after the last message, to give a text', async () => {
@@ -68,8 +68,10 @@ describe('the question of a stream whose work still runs in the background', () 
 
     expect(lines).toEqual(['Stream 1: woken with an answer from the developer']);
     expect(await listClaudeCalls(harness, 'stop')).toHaveLength(1);
-    expect(await readLastMessage(harness)).toMatch(
-      /It is connected\.\n\nThis message stopped your programs that still ran in the background/
+    const message = await readLastMessage(harness);
+    expect(message).toContain('This is their answer:\n\nIt is connected.\n\n');
+    expect(message).toMatch(
+      /\n\nThis message stopped your programs that still ran in the background/
     );
   });
 });

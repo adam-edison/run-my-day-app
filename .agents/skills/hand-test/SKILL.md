@@ -49,7 +49,9 @@ Ask the developer to test only after this section has run for that branch, every
 The developer must know from the first sentence what to do. Write one of these two messages, with the address of the test on the hand test page:
 
 - When the developer has seen every assumption, start with "Please test #<number>: <address>".
-- When some assumptions are new, check them first, as section 2 of the `decide` skill describes. Then start with "Correct each choice below that is wrong, and then test #<number>: <address>". List the choices right after it, each with its picture, as section 1 of the `decide` skill describes. End the message with "Is one of these choices wrong?". The hand test page then shows a "Nothing is wrong" button, and it shows a message beside a waiting hand test only when it holds a question.
+- When some assumptions are new, check them first, as section 2 of the `decide` skill describes. Then start with "Correct each choice below that is wrong, and then test #<number>: <address>". List the choices right after it, each with its picture, as section 1 of the `decide` skill describes. End the message with "Is one of these choices wrong?". The hand test page then shows a "Nothing is wrong" button.
+
+When a note of the developer asks something, answer it first, before the sentence above. The page keeps each reply until the developer has read it, so never repeat an earlier one.
 
 After a fix, add one short bullet for each thing that changed. Say what the developer does and what they then see.
 

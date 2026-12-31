@@ -95,15 +95,23 @@ export interface QuestionPicture {
   name: string;
 }
 
-export interface StreamQuestion {
+export interface StreamReply {
   id: string;
   text: string;
   writtenAt: string;
-  others: string[];
-  pictures: QuestionPicture[];
 }
 
-export type AnswerState = 'undelivered' | 'undeliveredWhileBusy' | 'working' | 'delivered';
+interface StreamQuestion extends StreamReply {
+  isRead: boolean;
+}
+
+export type AnswerState =
+  | 'undelivered'
+  | 'undeliveredWhileBusy'
+  | 'working'
+  | 'delivered'
+  | 'replied'
+  | 'repliedWhileWorking';
 
 export interface AnswerInList {
   text: string;
@@ -114,8 +122,11 @@ export interface QuestionInList {
   ticketNumber: number;
   title: string;
   chatAddress: string | undefined;
-  question: StreamQuestion | undefined;
   answer: AnswerInList | undefined;
+  workNotes: string[];
+  replies: StreamReply[];
+  question: StreamQuestion | undefined;
+  pictures: QuestionPicture[];
   test: TestInList | undefined;
 }
 

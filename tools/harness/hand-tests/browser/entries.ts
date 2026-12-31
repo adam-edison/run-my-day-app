@@ -75,6 +75,10 @@ export async function sendAnswer(
   await send('POST', `/api/questions/${ticketNumber}/answer`, body);
 }
 
+export async function markRepliesRead(ticketNumber: number, readUntil: string): Promise<void> {
+  await send('POST', `/api/questions/${ticketNumber}/read`, JSON.stringify({ readUntil }));
+}
+
 async function saveWhileChanged(test: OpenTest, listed: OpenCase): Promise<void> {
   while (listed.unsaved !== undefined) {
     const change: EntryChange = listed.unsaved;

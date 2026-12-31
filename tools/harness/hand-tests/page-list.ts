@@ -7,17 +7,19 @@ import { listHeldTickets, withProgressStore } from '../progress-store';
 import type { ClaudeSession } from '../stream-session.domain';
 import {
   isReadyToTest,
+  type AnswerState,
   type PageList,
   type PullRequestInList,
   type QuestionInList,
   type TestInList,
 } from './hand-test.domain';
 import { listHandTests } from './hand-test-store';
-import { isMergeQuestion } from './merge-question.domain';
 import { listOpenPullRequests } from './open-pull-requests';
+import { isMergeQuestion, isOnlyMergeRequest } from './question-text.domain';
 import { findStream, readResultsState } from './results-progress';
 import { readStreamWords } from './stream-questions';
 
+const REPLIED_STATES: AnswerState[] = ['replied', 'repliedWhileWorking'];
 const STREAM_PROBLEM = 'The harness could not read its work streams. This list can be old.';
 
 interface AskingTicket {
@@ -49,7 +51,9 @@ export async function readPageList(harness: PageHarness): Promise<PageList> {
   const questions = await listQuestions(harness, held, { tests, sessions });
   const pullRequests = listPullRequests(harness, { tests, sessions, questions });
   const approved = pullRequests.map(({ ticketNumber }) => ticketNumber);
-  const asked = questions.filter(({ ticketNumber }) => !approved.includes(ticketNumber));
+  const asked = questions
+    .map(listed => (approved.includes(listed.ticketNumber) ? keepReplies(listed) : listed))
+    .filter(hasNews);
   const listedAbove = [...pullRequests, ...asked].flatMap(({ test }) => test?.ticketNumber ?? []);
   return {
     pullRequests,
@@ -77,7 +81,7 @@ function listPullRequests(
   }: { tests: TestInList[]; sessions: ClaudeSession[]; questions: QuestionInList[] }
 ): PullRequestInList[] {
   const openPulls = withProgressStore(harness.databasePath, listOpenPullRequests);
-  const answered = questions.filter(({ answer }) => answer !== undefined);
+  const answered = questions.filter(isAnswerWaiting);
   const answeredNumbers = answered.map(({ ticketNumber }) => ticketNumber);
   const mergeNumbers = questions
     .filter(({ question }) => question !== undefined && isMergeQuestion(question.text))
@@ -104,9 +108,9 @@ async function listQuestions(
     const test = findTest(tests, ticketNumber);
     const stream = findStream(harness, ticketNumber, sessions);
     const words = await readStreamWords(harness, {
-      ...stream,
+      session: stream.session,
       ticketNumber,
-      mayOnlyReport: isFinished || test?.isWaiting === true,
+      isFinished,
       submittedAt: test?.submission?.submittedAt,
     });
     const pid = stream.session?.pid;
@@ -117,7 +121,7 @@ async function listQuestions(
   });
   const questions = await Promise.all(listed);
   return questions
-    .filter(({ question, answer }) => question !== undefined || answer !== undefined)
+    .filter(hasNews)
     .sort(
       (first, second) =>
         readQuestionTime(first).localeCompare(readQuestionTime(second)) ||
@@ -125,8 +129,22 @@ async function listQuestions(
     );
 }
 
-function readQuestionTime({ question }: QuestionInList): string {
-  return question?.writtenAt ?? '';
+function hasNews(listed: QuestionInList): boolean {
+  return listed.question !== undefined || listed.replies.length > 0 || isAnswerWaiting(listed);
+}
+
+function isAnswerWaiting({ answer }: QuestionInList): boolean {
+  return answer !== undefined && !REPLIED_STATES.includes(answer.state);
+}
+
+function keepReplies(listed: QuestionInList): QuestionInList {
+  const { question, replies } = listed;
+  const isReply = question !== undefined && !question.isRead && !isOnlyMergeRequest(question.text);
+  return { ...listed, question: undefined, replies: isReply ? [...replies, question] : replies };
+}
+
+function readQuestionTime({ question, replies }: QuestionInList): string {
+  return (question ?? replies.at(-1))?.writtenAt ?? '';
 }
 
 function findTest(tests: TestInList[], ticketNumber: number): TestInList | undefined {

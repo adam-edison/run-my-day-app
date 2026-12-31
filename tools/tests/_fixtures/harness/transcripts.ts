@@ -3,6 +3,8 @@ import { join } from 'node:path';
 
 import type { QuestionInList } from '../../../harness/hand-tests/hand-test.domain';
 import type { Harness } from '../../../harness/harness.domain';
+import { checkStreams } from '../../../harness/stream-check';
+import { readLastMessage } from './github';
 import { openPage, readPageList, sendToPage, startWithTicketBranch } from './hand-tests';
 import { changeFakeSession, findFakeSession } from './harness';
 
@@ -26,6 +28,12 @@ export function writeByStream(
 ): TranscriptLine {
   const content = [{ type: 'text', text }];
   return { type: 'assistant', timestamp, message: { id, stop_reason: 'end_turn', content } };
+}
+
+export function writeWorkNote(id: string, text: string): TranscriptLine {
+  const content = [{ type: 'text', text }];
+  const message = { id, stop_reason: 'tool_use', content };
+  return { type: 'assistant', timestamp: new Date().toISOString(), message };
 }
 
 export function writeRejection(reason: string): TranscriptLine[] {
@@ -85,6 +93,12 @@ export async function readQuestion(address: string): Promise<QuestionInList | un
   return questions[0];
 }
 
+export async function markRead(address: string, readUntil: unknown): Promise<number> {
+  const body = JSON.stringify({ readUntil });
+  const { status } = await sendToPage(address, '/api/questions/38/read', { method: 'POST', body });
+  return status;
+}
+
 export async function sendAnswer(address: string, question: string, text: string): Promise<number> {
   const body = JSON.stringify({ question, text });
   const { status } = await sendToPage(address, '/api/questions/38/answer', {
@@ -92,4 +106,18 @@ export async function sendAnswer(address: string, question: string, text: string
     body,
   });
   return status;
+}
+
+export async function deliverText(harness: Harness): Promise<void> {
+  await checkStreams(harness);
+  await addToTranscript(harness, [writeByDeveloper((await readLastMessage(harness)) ?? '')]);
+}
+
+export async function startWithAnswer(
+  text: string
+): Promise<{ harness: Harness; address: string }> {
+  const { harness, address } = await startWithQuestion([writeByStream('first', 'Which one?')]);
+  await sendAnswer(address, 'Which one?', text);
+  await deliverText(harness);
+  return { harness, address };
 }

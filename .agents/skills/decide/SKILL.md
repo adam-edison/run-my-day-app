@@ -27,9 +27,9 @@ Write each assumption as one numbered item, so that the developer understands it
    ![You see "Skipped" on the task](skipped-task.png)
 ```
 
-When a choice changes what a screen shows, put its picture directly under it, as in the example. Send the picture first with `SendUserFile`, and use its file name in the message. The hand test page then shows it large in that place, with your words below it. When the design does not draw the choice yet, draw it first. For a choice that only changes what the developer hears, or when something happens, use no picture. Never list the pictures in words, and never tell the developer to look for them.
+When a choice changes what a screen shows, put its picture directly under it, as in the example. Send the picture first with `SendUserFile`, and use its file name in the message. The hand test page then shows it large in that place, with your words below it. It moves a picture that your message does not name to the end, far from its choice. When the design does not draw the choice yet, draw it first. For a choice that only changes what the developer hears, or when something happens, use no picture. Never list the pictures in words, and never tell the developer to look for them.
 
-Two things still need the developer: an action that only they can do, such as a sign-in or a merge, and the confirmation of the plan. For an action, ask for it in one question, such as "Can you sign in to Google on the Mac mini?". The hand test page keeps an unanswered question while you work, and hides every other message.
+Two things still need the developer: an action that only they can do, such as a sign-in or a merge, and the confirmation of the plan. For an action, ask for it in one question, such as "Can you sign in to Google on the Mac mini?". The hand test page keeps an unanswered question until the developer answers it. When the question no longer applies, start a line of your next message with "I take my question back." The page then removes the question.
 
 ## 2. Check the list
 
@@ -61,12 +61,13 @@ Read each quote in its place. When it settles the point, follow it, change the p
 
 The developer corrects only what is wrong. Every assumption that they do not mention is right.
 
-1. After each reply, add "Seen" and the date to every assumption that your message listed. The next message lists only the ones without that mark.
-2. Save each correction right away in the "Answers" section of the working comment, as one bullet. Start with the decision as a short question in bold. Then give the decision in one or two sentences, with only the context needed to understand it. End with the developer and the date. Then take the assumption off the list.
+1. When the reply also asks you something, answer each question first in your next message, before anything else.
+2. After each reply, add "Seen" and the date to every assumption that your message listed. The next message lists only the ones without that mark.
+3. Save each correction right away in the "Answers" section of the working comment, as one bullet. Start with the decision as a short question in bold. Then give the decision in one or two sentences, with only the context needed to understand it. End with the developer and the date. Then take the assumption off the list.
 
    ```markdown
    - **Should the harness commands be package scripts?** No. Package scripts are only for things the developer runs regularly. The harness uses plain TypeScript scripts, and skills run them. (Developer, 2026-12-21)
    ```
 
-3. Change everything that the correction affects: the plan, the design, the steps, and the code. When the correction leaves something open, settle it as section 1 describes. File each proposed ticket that the developer did not refuse, with the `file-issue` skill.
-4. When a correction or an assumption sets or changes a rule during planning, write the new rule in the plan, and the `build-ticket` skill puts it into `docs/domain-model`. After planning, correct `docs/domain-model` on the ticket's branch before changing the code.
+4. Change everything that the correction affects: the plan, the design, the steps, and the code. When the correction leaves something open, settle it as section 1 describes. File each proposed ticket that the developer did not refuse, with the `file-issue` skill.
+5. When a correction or an assumption sets or changes a rule during planning, write the new rule in the plan, and the `build-ticket` skill puts it into `docs/domain-model`. After planning, correct `docs/domain-model` on the ticket's branch before changing the code.

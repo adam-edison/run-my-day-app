@@ -48,6 +48,10 @@ export const CREATE_HAND_TEST_TABLES = `
     answered_at TEXT NOT NULL,
     is_delivered INTEGER NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS read_replies (
+    ticket_number INTEGER PRIMARY KEY,
+    read_until TEXT NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS stream_messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ticket_number INTEGER NOT NULL,

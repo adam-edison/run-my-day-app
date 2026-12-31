@@ -1,7 +1,7 @@
 import { readAssumption, writeAnswerText, type AssumptionNote } from '../assumption-notes.domain';
-import type { StreamQuestion } from '../hand-test.domain';
 import { make } from './elements';
-import { makeQuestion } from './message-view';
+import type { MessagePictures } from './message-pictures';
+import { formatMessage } from './message-view';
 
 export class AssumptionBoxes {
   notes: AssumptionNote[] = [];
@@ -11,12 +11,19 @@ export class AssumptionBoxes {
     private readonly watchField: (field: HTMLTextAreaElement, onInput: () => void) => void
   ) {}
 
-  showIn(body: HTMLElement, question: StreamQuestion): AssumptionNote[] {
+  makeMessage(
+    text: string,
+    pictures: MessagePictures
+  ): { content: HTMLElement[]; otherNotes: AssumptionNote[] } {
     const before = this.notes;
     this.notes = [];
-    const content = makeQuestion(question, (number, item) => this.makeBox(before, number, item));
-    body.replaceChildren(...content);
-    return before.filter(({ sentence }) => !this.notes.some(note => note.sentence === sentence));
+    const content = formatMessage(text, pictures, (number, item) =>
+      this.makeBox(before, number, item)
+    );
+    const otherNotes = before.filter(
+      ({ sentence }) => !this.notes.some(note => note.sentence === sentence)
+    );
+    return { content, otherNotes };
   }
 
   makeUnsentNotes(): HTMLElement[] {

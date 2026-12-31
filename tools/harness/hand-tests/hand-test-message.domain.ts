@@ -3,7 +3,23 @@ import type { ListedCase, ListedHandTest } from './hand-test.domain';
 const QUOTE_LENGTH = 300;
 const FROM_DEVELOPER =
   /^(?:The developer answered on the hand test page|The developer sent the results|New on GitHub from the developer:)/m;
-const KEEPS_QUESTIONS = 'An open question stays on the hand test page, so never ask it again.';
+const RESULTS_START = 'The developer sent the results of the hand test for';
+const ANSWER_START = 'This is their answer:';
+const CASE_WITH_NOTES =
+  /^(\d+\. .+): (?:passed|failed|not checked)\n {3}Notes: (.*(?:\n {3}(?!Screenshot: ).*)*)/gm;
+const KEEPS_QUESTIONS =
+  'An open question stays on the hand test page, so never ask it again. When it no longer ' +
+  'applies, start a line of your message with "I take my question back." The page then removes it.';
+const REPLY_RULES = [
+  'The developer reads your replies on the hand test page. Follow these rules in every full ' +
+    'reply from now on, also when a skill on your branch says something else:',
+  '- Answer each question of the developer first, before anything else.',
+  '- Send each picture with `SendUserFile`. Then put it directly under the sentence that it ' +
+    'belongs to, as `![What you see](file-name.png)`. ' +
+    'The page moves every other picture to the end.',
+  '- A reply stays on the page until the developer has read it, so never repeat an earlier one.',
+  `- ${KEEPS_QUESTIONS}`,
+].join('\n');
 
 export const HARNESS_LINE = 'The harness wrote this message, and not the developer.';
 
@@ -16,11 +32,9 @@ export function writeResultsMessage(
   toPath: (fileName: string) => string
 ): string {
   const lines = cases.map(listed => describeCase(listed, toPath));
-  return [
-    `The developer sent the results of the hand test for #${ticketNumber}:`,
-    lines.join('\n'),
-    NEXT_STEP,
-  ].join('\n\n');
+  return [`${RESULTS_START} #${ticketNumber}:`, lines.join('\n'), NEXT_STEP, REPLY_RULES].join(
+    '\n\n'
+  );
 }
 
 export function writeAnswerMessage({ question, text }: { question: string; text: string }): string {
@@ -29,9 +43,25 @@ export function writeAnswerMessage({ question, text }: { question: string; text:
   return [
     'The developer answered on the hand test page. They answered your message that starts with:',
     `> ${quote}`,
-    'This is their answer:',
+    ANSWER_START,
     text,
+    REPLY_RULES,
   ].join('\n\n');
+}
+
+export function hasAnswer(message: string, text: string): boolean {
+  return message.includes(`${ANSWER_START}\n\n${text}`);
+}
+
+export function readResultNotes(message: string): string | undefined {
+  if (!message.includes(RESULTS_START)) {
+    return undefined;
+  }
+
+  const notes = [...message.matchAll(CASE_WITH_NOTES)].map(
+    ([, title, text]) => `${title}\n   Note: ${text}`
+  );
+  return notes.length === 0 ? undefined : notes.join('\n\n');
 }
 
 export function writeProblemMessage(ticketNumber: number, reason: string): string {

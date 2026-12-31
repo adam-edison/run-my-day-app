@@ -26,7 +26,7 @@ const WORKING = { state: 'working', status: 'busy' };
 const TOOL_RESULT = { type: 'user', message: { content: 'A finished task.' } };
 
 describe('a question that the developer has not answered', () => {
-  it('stays on the page while its stream works again, and a report does not', async () => {
+  it('stays on the page while its stream works again, and so does a report', async () => {
     const asking = await startWithQuestion([writeByStream('ask', 'Which one?'), writeCheckEnd()]);
     const reporting = await startWithQuestion([writeByStream('tell', 'Done.'), writeCheckEnd()]);
 
@@ -36,10 +36,10 @@ describe('a question that the developer has not answered', () => {
     await changeFakeSession(reporting.harness, SESSION, WORKING);
 
     expect(await readQuestion(asking.address)).toMatchObject({ question: { id: 'ask' } });
-    expect(await readQuestion(reporting.address)).toBeUndefined();
+    expect(await readQuestion(reporting.address)).toMatchObject({ replies: [{ id: 'tell' }] });
   });
 
-  it('stays in place of a later report, which is then one of the other messages', async () => {
+  it('stays below a later report', async () => {
     const { address } = await startWithQuestion([
       writeByStream('ask', 'Which one?'),
       writeByStream('tell', 'Every check passed.'),
@@ -47,7 +47,10 @@ describe('a question that the developer has not answered', () => {
 
     const listed = await readQuestion(address);
 
-    expect(listed).toMatchObject({ question: { id: 'ask', others: ['Every check passed.'] } });
+    expect(listed).toMatchObject({
+      question: { id: 'ask' },
+      replies: [{ id: 'tell', text: 'Every check passed.' }],
+    });
   });
 
   it('stays while the harness tells the stream about a conflict, and after that', async () => {
@@ -69,6 +72,26 @@ describe('a question that the developer has not answered', () => {
     expect(beforeDelivery).toMatchObject({ question: { id: 'ask' } });
     expect(whileSolving).toMatchObject({ question: { id: 'ask' } });
     expect(whenSolved).toMatchObject({ question: { id: 'ask' } });
+  });
+
+  it('leaves the page when the stream takes it back, and what the stream wrote stays', async () => {
+    const { harness, address } = await startWithQuestion([
+      writeByStream('ask', 'Can you merge pull request #965?'),
+      writeCheckEnd(),
+    ]);
+    const beforehand = await readQuestion(address);
+
+    await addToTranscript(harness, [
+      writeByStream('back', 'I take my question back. The checks run again.'),
+    ]);
+    const whenTakenBack = await readQuestion(address);
+    await addToTranscript(harness, [writeByStream('again', 'Can you merge it now?')]);
+    const whenAskedAgain = await readQuestion(address);
+
+    expect(beforehand).toMatchObject({ question: { id: 'ask' } });
+    expect(whenTakenBack).toMatchObject({ replies: [{ id: 'ask' }, { id: 'back' }] });
+    expect(whenTakenBack).not.toHaveProperty('question');
+    expect(whenAskedAgain).toMatchObject({ question: { id: 'again' } });
   });
 
   it('leaves the page when the developer writes in the chat of the stream', async () => {
@@ -110,6 +133,6 @@ describe('a question that the developer has not answered', () => {
 
     expect(whileChecking).toBeUndefined();
     expect(whenSentBack).toBeUndefined();
-    expect(whenAccepted).toMatchObject({ question: { id: 'clear', others: [] } });
+    expect(whenAccepted).toMatchObject({ question: { id: 'clear' }, replies: [] });
   });
 });

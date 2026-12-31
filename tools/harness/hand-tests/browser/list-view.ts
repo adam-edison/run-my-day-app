@@ -83,13 +83,16 @@ function arrangeList(main: HTMLElement, { pullRequests, tests, streamProblem }: 
   const readyPulls = pullRequests.filter(({ readiness }) => readiness === 'ready');
   const unreadyPulls = pullRequests.filter(({ readiness }) => readiness !== 'ready');
   const nothing = make('p', { class: 'empty' }, 'Nothing waits for you.');
-  const questionRows = listQuestionRows(view => view.isOpen);
+  const questionRows = listQuestionRows(view => view.hasQuestion);
+  const replyRows = listQuestionRows(view => view.isOpen && !view.hasQuestion);
   const answeredRows = listQuestionRows(view => !view.isOpen);
-  const isNothingWaiting =
-    readyPulls.length === 0 && questionRows.length === 0 && waiting.length === 0;
+  const isNothingWaiting = [readyPulls, questionRows, replyRows, waiting].every(
+    rows => rows.length === 0
+  );
   const waitingGroups = [
     { title: 'Waiting for your approval', rows: readyPulls.map(makePullRequestRow) },
     { title: 'Questions', rows: questionRows },
+    { title: 'Replies', rows: replyRows },
     {
       title: 'Waiting for you',
       rows: isNothingWaiting ? [nothing] : waiting.map(makeWaitingRow),

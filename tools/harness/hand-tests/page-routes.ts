@@ -16,6 +16,7 @@ import {
   RefusedRequest,
   type PageAnswer,
 } from './page-request';
+import { saveReadReplies } from './read-replies';
 import {
   deleteScreenshot,
   readPicture,
@@ -33,6 +34,7 @@ const GONE = 'This hand test is no longer on the page.';
 const OLD_PAGE = 'This page is old. Your text stays when you load the page again. Then send it.';
 const ENDED = 'No work stream works on this ticket any more.';
 const STILL_SENDING = 'Your last answer is still on its way. Send again in a minute.';
+const TIME = /^\d{4}-\d\d-\d\dT[\d:.]+Z$/;
 const LONGEST_ANSWER = 100_000;
 
 interface RouteRequest {
@@ -58,6 +60,7 @@ const ROUTES: Route[] = [
   },
   { method: 'POST', pattern: /^\/api\/tests\/(\d+)\/submission$/, answer: submit },
   { method: 'POST', pattern: /^\/api\/questions\/(\d+)\/answer$/, answer: sendAnswer },
+  { method: 'POST', pattern: /^\/api\/questions\/(\d+)\/read$/, answer: markRead },
   {
     method: 'GET',
     pattern: /^\/questions\/(\d+)\/pictures\/([\w-]+)$/,
@@ -175,6 +178,19 @@ async function sendAnswer({ harness, request, parts }: RouteRequest): Promise<Pa
 
       saveStreamAnswer(database, ticketNumber, { question, text: text.trim() });
     })
+  );
+  return answerJson({});
+}
+
+async function markRead({ harness, request, parts }: RouteRequest): Promise<PageAnswer> {
+  const { readUntil } = await readJsonBody(request);
+
+  if (typeof readUntil !== 'string' || !TIME.test(readUntil)) {
+    throw new RefusedRequest(400, OLD_PAGE);
+  }
+
+  withProgressStore(harness.databasePath, database =>
+    saveReadReplies(database, Number(parts[0]), readUntil)
   );
   return answerJson({});
 }

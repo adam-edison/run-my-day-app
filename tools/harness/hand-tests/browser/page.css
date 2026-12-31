@@ -298,7 +298,18 @@ a {
   font-weight: 500;
   cursor: pointer;
 }
-.other {
+.message > h3 {
+  margin: 14px 0 6px;
+  font-size: 15px;
+  line-height: 20px;
+}
+.message > .main {
+  margin: 4px 0 14px;
+}
+.sent {
+  color: var(--soft);
+}
+.reply {
   margin-bottom: 10px;
   border-bottom: 1px solid var(--line);
 }
