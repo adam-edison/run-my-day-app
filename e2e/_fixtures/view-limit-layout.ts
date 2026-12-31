@@ -54,32 +54,37 @@ export async function checkLimitOfOpenView(page: Page, viewName: string): Promis
     }
   );
 
-  await checkScreen(page, 'the longest texts beside "After the limit" and in a task', async () => {
-    const steps = [{ title: 'Paint the walls', estimateSeconds: 86_399 }];
-    const due = { date: toIsoDate(dayFromToday(-400)), time: '23:45', isOptional: false };
-    await addTask(page, { title: 'Paint the walls', status: 'ready', steps, due });
-    await page.reload();
-    await chooseView(page, viewName);
-    await openLimit(page);
-    await page.getByRole('radio', { name: 'Minutes' }).click();
-    await page.getByRole('textbox', { name: 'Limit', exact: true }).fill('1440');
-    await closeSheet(page);
-    await afterLimit.scrollIntoViewIfNeeded();
-    const longestTask = page.getByRole('link', { name: /^Paint the walls, .*, overdue, 23 h/ });
-    await longestTask.scrollIntoViewIfNeeded();
-    await expect(longestTask).toBeInViewport();
-    await expect(page.getByText(/ left, next needs 23 h 59 min 59 s$/)).toBeInViewport();
-    await expect(page.getByText('All changes saved')).toBeVisible();
-  });
+  await checkScreen(
+    page,
+    'the longest due date and time of a task in a view with a limit',
+    async () => {
+      const steps = [{ title: 'Paint the walls', estimateSeconds: 86_399 }];
+      const due = { date: toIsoDate(dayFromToday(-400)), time: '23:45', isOptional: false };
+      await addTask(page, { title: 'Paint the walls', status: 'ready', steps, due });
+      await page.reload();
+      await chooseView(page, viewName);
+      await openLimit(page);
+      await page.getByRole('radio', { name: 'Minutes' }).click();
+      await page.getByRole('textbox', { name: 'Limit', exact: true }).fill('1440');
+      await closeSheet(page);
+      const longestTask = page.getByRole('link', { name: /^Paint the walls, .*, overdue, 23 h/ });
+      await longestTask.scrollIntoViewIfNeeded();
+      await expect(longestTask).toBeInViewport();
+      await expect(page.getByText('All changes saved')).toBeVisible();
+    }
+  );
 
   await checkScreen(
     page,
-    'the view with a filter, a sort, the longest limit, and Reset',
+    'the view with a filter, a sort, the longest limit with its use, and Reset',
     async () => {
       await openLimit(page);
       await page.getByRole('textbox', { name: 'Limit', exact: true }).fill('9999');
       await closeSheet(page);
       await expect(page.getByRole('button', { name: '9999 min' })).toBeVisible();
+      const longestUse = page.getByText(/ 59 s of 9999 min$/);
+      await longestUse.scrollIntoViewIfNeeded();
+      await expect(longestUse).toBeInViewport();
       await expect(page.getByText('All changes saved')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Reset' })).toBeVisible();
     }
