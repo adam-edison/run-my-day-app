@@ -1,3 +1,4 @@
+import { toBlockAnnouncements } from '../block/block-announcements.helpers';
 import type { BlockIdRequest } from '../block/block.domain';
 import { toAutosaveRegion, toLoadingStates } from '../editor/editor-regions.helpers';
 import { historyRegion } from '../editor/history-region.helpers';
@@ -6,7 +7,13 @@ import { dialogRegion, entriesRegion, refreshingRegion } from './block-editor-re
 import { setupBlockEditor } from './block-editor-setup.helpers';
 import type { BlockDraft, BlockEditorApiInterface } from './block-editor.domain';
 
-const emptyDraft: BlockDraft = { name: '', bufferMinutes: 0, isRepeating: false, entries: [] };
+const emptyDraft: BlockDraft = {
+  name: '',
+  bufferMinutes: 0,
+  isRepeating: false,
+  ...toBlockAnnouncements({}),
+  entries: [],
+};
 
 const autosaveRegion = toAutosaveRegion('#blockEditor.done', 'saveBlock', toSaveRequest);
 

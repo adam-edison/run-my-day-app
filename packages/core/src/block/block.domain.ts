@@ -12,6 +12,14 @@ export const blockNameSchema = nameSchemas.request;
 
 export const bufferMinutesSchema = z.int().min(0).max(maxBufferMinutes);
 
+const announcementFields = {
+  announcesStart: z.boolean().optional(),
+  announcesOverbooked: z.boolean().optional(),
+  announcesWarning: z.boolean().optional(),
+  announcesEnd: z.boolean().optional(),
+  warningSeconds: z.int().positive().optional(),
+};
+
 const routineEntrySchema = z.strictObject({ id: z.uuid(), routineId: z.uuid() });
 
 const viewEntrySchema = z.strictObject({ id: z.uuid(), taskViewId: z.uuid() });
@@ -25,6 +33,7 @@ export const blockSchema = z.strictObject({
   isArchived: z.boolean(),
   bufferMinutes: bufferMinutesSchema,
   isRepeating: z.boolean(),
+  ...announcementFields,
   entries: z.array(blockEntrySchema),
 });
 
@@ -43,6 +52,7 @@ export const updateBlockRequestSchema = blockChangeRequestSchema.extend({
   name: blockNameSchema.optional(),
   bufferMinutes: bufferMinutesSchema.optional(),
   isRepeating: z.boolean().optional(),
+  ...announcementFields,
   entryChanges: z
     .strictObject({
       added: z.array(blockEntrySchema),
@@ -56,6 +66,12 @@ export type BlockEntry = z.infer<typeof blockEntrySchema>;
 
 export type Block = z.infer<typeof blockSchema>;
 
+export type BlockAnnouncements = Pick<Block, keyof typeof announcementFields>;
+
+export type ChosenBlockAnnouncements = {
+  [Setting in keyof BlockAnnouncements]-?: NonNullable<BlockAnnouncements[Setting]>;
+};
+
 export type CreateBlockRequest = z.infer<typeof createBlockRequestSchema>;
 
 export type BlockIdRequest = z.infer<typeof blockIdRequestSchema>;
@@ -66,7 +82,8 @@ export type UpdateBlockRequest = z.infer<typeof updateBlockRequestSchema>;
 
 export type BlockEntryChanges = NonNullable<UpdateBlockRequest['entryChanges']>;
 
-export type BlockUpdate = Omit<Block, 'createdAt' | 'isArchived'>;
+export type BlockUpdate = Omit<Block, 'createdAt' | 'isArchived' | keyof BlockAnnouncements> &
+  ChosenBlockAnnouncements;
 
 export interface NamedBlock {
   id?: string;

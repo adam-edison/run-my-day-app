@@ -140,6 +140,7 @@ describe('task list on the device database', () => {
       playedTracks: [],
       labels: [],
       history: [newYorkVersion],
+      announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct', volume: 100 },
       loadedAt: '2026-12-18T15:01:00.000Z',
     });
@@ -174,6 +175,7 @@ describe('task list on the device database', () => {
       playedTracks: [],
       labels: [],
       history: [newYorkVersion],
+      announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct', volume: 100 },
       loadedAt: '2026-12-18T15:01:00.000Z',
     });

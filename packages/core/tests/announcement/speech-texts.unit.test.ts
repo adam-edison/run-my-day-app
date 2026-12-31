@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 describe('the order in which speech is prepared', () => {
-  it('takes what is left of the current run first, then the routines, then the other tasks, each text once', async () => {
+  it('takes what is left of the current run first, then the day, the routines, and the other tasks, each text once', async () => {
     const chores = toTaskWithSteps('Chores', [
       { title: 'Dishes', estimateSeconds: 60 },
       { title: 'Counters', estimateSeconds: 60, waitForDone: true },
@@ -34,12 +34,13 @@ describe('the order in which speech is prepared', () => {
       routines: [toSavedRoutine('Morning', [shower]), toSavedRoutine('Cleaning', [chores])],
       textsByTask: toTextsByTask([rent, shower, chores]),
     });
-    const texts = toSpeechTexts(run, runnableTexts);
+    const texts = toSpeechTexts(run, { dayTexts: ['Work'], runnableTexts });
 
     expect(texts).toEqual([
       'Counters',
       'Floor',
       'Cleaning complete',
+      'Work',
       'Morning',
       'Wash',
       'Resuming Shower',

@@ -11,12 +11,18 @@ import {
   toRoutineStartText,
   toStepStartText,
 } from './announcement-texts.helpers';
+import { listHeldWarningTexts } from './block-announcements.helpers';
 import { toPlannedAnnouncements, toStepAnnouncements } from './run-announcements.helpers';
 
-export function toSpeechTexts(run: AnnouncedRun, runnableTexts: string[]): string[] {
+export function toSpeechTexts(
+  run: AnnouncedRun,
+  { dayTexts, runnableTexts }: { dayTexts: string[]; runnableTexts: string[] }
+): string[] {
   const texts = [
     ...toPlannedAnnouncements(run).map(({ text }) => text),
+    ...listHeldWarningTexts(run),
     ...run.background.flatMap(toReturningTexts),
+    ...dayTexts,
     ...runnableTexts,
   ];
   return [...new Set(texts)];

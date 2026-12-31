@@ -193,9 +193,9 @@ export function readEndText(actor: ReturnType<typeof startRun>): string {
   return toRunEndText(state, Date.now());
 }
 
-export function openRunActor(apis: RoutineRunApis) {
+export function openRunActor(apis: RoutineRunApis, deviceTimeZone = 'America/New_York') {
   const machine = createRunListMachine(apis, { now: () => new Date() });
-  const actor = createActor(machine, { input: { deviceTimeZone: 'America/New_York' } });
+  const actor = createActor(machine, { input: { deviceTimeZone } });
   actor.start();
   actor.send({ type: 'opened' });
   return actor;

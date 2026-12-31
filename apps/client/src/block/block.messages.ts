@@ -1,8 +1,15 @@
 import { type BlockRejection, maxBufferMinutes, toNameTakenMessage } from '@run-my-day/core/block';
-import type { BlockArchiveChange, BlockProblem } from '@run-my-day/core/block-editor';
+import type {
+  BlockArchiveChange,
+  BlockEditorState,
+  BlockProblem,
+  BlockSettings,
+} from '@run-my-day/core/block-editor';
 import { type BlockOutlook, toOverText } from '@run-my-day/core/block-screen';
 import type { NameCaptureRejection } from '@run-my-day/core/name-capture';
 import { toCountText } from '@run-my-day/core/task';
+
+import { SAVE_STATUS_TEXTS } from '../form/autosave.messages';
 
 const SAVE_ERRORS: Record<NameCaptureRejection, string> = {
   invalidName: 'The server rejected this name. Edit it and try again.',
@@ -43,6 +50,29 @@ export function toBlockEditorError(
   return problem.takenName === undefined
     ? EDITOR_ERRORS[problem.rejection]
     : toNameTakenMessage(problem.takenName);
+}
+
+export function toBlockSaveProblem(state: BlockEditorState): string | null {
+  const reason = toBlockEditorError(state.problem, state.unconfirmedChange);
+
+  if (state.saveStatus === 'invalid') {
+    return 'Not saved. Fix the errors on the block page to save.';
+  }
+
+  return state.saveStatus === 'retrying' || state.saveStatus === 'refused'
+    ? (reason ?? SAVE_STATUS_TEXTS[state.saveStatus])
+    : reason;
+}
+
+export function toOverbookedExample(name: string): string {
+  return `${name} is overbooked by {minutes over}`;
+}
+
+export function toAnnouncementsText(settings: BlockSettings): string {
+  const { announcesStart, announcesOverbooked, announcesWarning, announcesEnd } = settings;
+  const switches = [announcesStart, announcesOverbooked, announcesWarning, announcesEnd];
+  const onCount = switches.filter(isOn => isOn).length;
+  return `${onCount} of ${switches.length} announcements`;
 }
 
 export function isBlockRejection(refusal: string): refusal is BlockRejection {

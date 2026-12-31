@@ -4,15 +4,15 @@ import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { useScrollToTop } from '../../layout/hooks/use-scroll-to-top.hook';
 import { useBackLabel } from '../../navigation/hooks/use-back-label.hook';
 import type { BlockEditorScreenProps } from '../block.domain';
+import { useOpenBlock } from '../block-editor.context';
 import { toBlockMenuItems } from '../block-menu.helpers';
 import { toBlockEditorError } from '../block.messages';
-import { useBlockEditor } from '../hooks/use-block-editor.hook';
 import { useBlockLists } from '../hooks/use-block-lists.hook';
 import { BlockEditorForm } from './BlockEditorForm.component';
 import { BlockEditorMessage } from './BlockEditorMessage.component';
 
-export function BlockEditorScreen({ id, onDone }: BlockEditorScreenProps) {
-  const editor = useBlockEditor(id, onDone);
+export function BlockEditorScreen({ onDone, onOpenAnnouncements }: BlockEditorScreenProps) {
+  const editor = useOpenBlock();
   const { hasFailed, moment, refresh } = useBlockLists();
   const { state } = editor;
   const { phase, isArchived, saveStatus } = state;
@@ -38,7 +38,11 @@ export function BlockEditorScreen({ id, onDone }: BlockEditorScreenProps) {
         onClose={onDone}
       />
       {isLoaded && moment !== null ? (
-        <BlockEditorForm editor={editor} moment={moment} />
+        <BlockEditorForm
+          editor={editor}
+          moment={moment}
+          onOpenAnnouncements={onOpenAnnouncements}
+        />
       ) : (
         <BlockEditorMessage
           hasFailed={hasFailed || phase === 'loadFailed'}

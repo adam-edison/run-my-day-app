@@ -36,6 +36,8 @@ describe('the copy of a user’s data for a device', () => {
     });
 
     await client.post('/rpc/defaultSound/save').send({ json: { sound: 'magic' } });
+    const quiet = { announcesFreeTime: false };
+    await client.post('/rpc/announcementSettings/save').send({ json: quiet });
 
     const phoneRuns = {
       deviceId: 'd1b2c3d4-0000-4000-8000-000000000001',
@@ -60,6 +62,7 @@ describe('the copy of a user’s data for a device', () => {
       playedTracks: [{ track, playCount: 1, lastPlayedAt: playedAt }],
       labels: [expect.objectContaining({ ...tag, id: operationId, parentId: null })],
       history: [expect.objectContaining({ timeZone: 'UTC' })],
+      announcementSettings: { announcesFreeTime: false },
       defaultSound: { sound: 'magic', volume: 100 },
       runningDevice: phoneRuns,
     });

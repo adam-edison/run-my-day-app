@@ -2,6 +2,7 @@ import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
 import type { BlockScreenLists } from '../block-screen/block-screen.domain';
 import type { BackgroundStop, BackgroundTask } from './background-task.domain';
+import type { DayOutlook } from './day-outlook.domain';
 import type { EventMemory } from './event-memory.domain';
 import { emptyEventMemory } from './event-memory.helpers';
 import type {
@@ -33,6 +34,7 @@ export const emptyRunList = {
   itemsToRead: [],
   eventMemory: emptyEventMemory,
   nextBlock: null,
+  dayOutlook: null,
   blockMessages: [],
   openedAt: 0,
 };
@@ -143,6 +145,7 @@ export interface RunListContext extends RunListInput {
   itemsToRead: ItemsToRead;
   eventMemory: EventMemory;
   nextBlock: NextBlock | null;
+  dayOutlook: DayOutlook | null;
   blockMessages: BlockMessage[];
   openedAt: number;
 }

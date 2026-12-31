@@ -1,6 +1,7 @@
 import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 
 import { AnnouncementPlayerFake } from '../../_fakes/announcement/announcement-player.fake';
+import { AnnouncementSettingsApiFake } from '../../_fakes/announcement/announcement-settings-api.fake';
 import { VoiceFake } from '../../_fakes/announcement/voice.fake';
 import { SessionFake } from '../../_fakes/authentication/session.fake';
 import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
@@ -46,11 +47,32 @@ describe('announcements of a run', () => {
     );
   });
 
-  it('empties the plan of the player when you stop the run', async () => {
+  it('leaves only the free time in the plan of the player when you stop the run', async () => {
     const announcementPlayer = new AnnouncementPlayerFake();
     const shower = toTask('shower', 'Shower', [10]);
     const routine = toRoutine('morning', 'Morning routine', [shower]);
     const { clients } = createRoutineClients([routine], [shower], { announcementPlayer });
+    const user = userEvent.setup();
+    await openTasks(clients, '/routines/morning/run');
+    await screen.findByRole('button', { name: 'Done' });
+
+    await stopRun(user, 'Morning routine');
+
+    await waitFor(() =>
+      expect(announcementPlayer.readTexts()).toEqual(['Free time for the rest of the day'])
+    );
+    expect(announcementPlayer.plan).toMatchObject({ nextTexts: [], isRunGoing: false });
+  });
+
+  it('empties the plan of the player when you stop the run while the free time switch is off', async () => {
+    const announcementPlayer = new AnnouncementPlayerFake();
+    const announcementSettingsApi = new AnnouncementSettingsApiFake({ announcesFreeTime: false });
+    const shower = toTask('shower', 'Shower', [10]);
+    const routine = toRoutine('morning', 'Morning routine', [shower]);
+    const { clients } = createRoutineClients([routine], [shower], {
+      announcementPlayer,
+      announcementSettingsApi,
+    });
     const user = userEvent.setup();
     await openTasks(clients, '/routines/morning/run');
     await screen.findByRole('button', { name: 'Done' });
@@ -112,7 +134,7 @@ describe('announcements of a run', () => {
 
     await act(async () => download.resolve());
 
-    expect(await screen.findByText('0 / 3 prepared')).toBeOnTheScreen();
+    expect(await screen.findByText('0 / 4 prepared')).toBeOnTheScreen();
     await act(async () => speech.resolve());
     await waitFor(() => expect(screen.queryByText('Announcements')).not.toBeOnTheScreen());
   });

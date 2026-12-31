@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 
+import { toDayTexts } from '../../../src/announcement/announcement';
 import type { BlockEntry } from '../../../src/block/block';
 import type { BlockScreenLists } from '../../../src/block-screen/block-screen';
 import type { CalendarEvent } from '../../../src/calendar/calendar';
@@ -19,7 +20,7 @@ import type { TaskView } from '../../../src/task-view/task-view.domain';
 import { BackgroundListener } from '../announcement/background-listener';
 import { openRunActor, toRunStore } from '../routine-run/routine-run';
 import { toTestView } from '../task-view/test-view';
-import { emptyLists, toBlockApis } from './block-apis';
+import { emptyLists, toBlockApis, withSavedTasks } from './block-apis';
 import { toMoment } from './timed-events';
 
 type TaskApi = RoutineRunApis['taskApi'];
@@ -31,14 +32,16 @@ export class CalendarDay {
   readonly ends: LoggedRunEnd[] = [];
   taskListReads = 0;
   private actor: RunListActor | null = null;
+  private readonly deviceTimeZone: string;
 
-  constructor(lists: Partial<BlockScreenLists>) {
+  constructor(lists: Partial<BlockScreenLists>, deviceTimeZone = 'America/New_York') {
     this.lists = { ...emptyLists, ...lists };
+    this.deviceTimeZone = deviceTimeZone;
   }
 
   async openAt(time: string): Promise<void> {
     vi.setSystemTime(toMoment(time));
-    this.actor = openRunActor({
+    const apis: RoutineRunApis = {
       routineApi: { getRoutine: ({ id }) => this.loadRoutine(id) },
       taskApi: this.toTaskApi(),
       blockApis: toBlockApis(
@@ -52,7 +55,8 @@ export class CalendarDay {
       },
       runStore: this.runStore,
       ids: { createId: () => crypto.randomUUID() },
-    });
+    };
+    this.actor = openRunActor(apis, this.deviceTimeZone);
     await this.settle();
   }
 
@@ -90,8 +94,8 @@ export class CalendarDay {
     await this.change({ calendarRead: { ...this.lists.calendarRead, events } });
   }
 
-  listen(): BackgroundListener {
-    return new BackgroundListener(this.requireActor());
+  listen({ announcesFreeTime } = { announcesFreeTime: false }): BackgroundListener {
+    return new BackgroundListener(this.requireActor(), announcesFreeTime);
   }
 
   get now(): string {
@@ -99,6 +103,11 @@ export class CalendarDay {
     const step = steps[currentIndex];
     const isOver = phase === 'complete' || phase === 'stopped' || phase === 'idle';
     return isOver ? 'nothing runs' : `${name}: ${step?.taskTitle ?? 'nothing'}, ${phase}`;
+  }
+
+  readDayTexts({ announcesFreeTime }: { announcesFreeTime: boolean }): string[] {
+    const { context } = this.requireActor().getSnapshot();
+    return toDayTexts(context, { now: Date.now(), announcesFreeTime });
   }
 
   get state() {
@@ -148,17 +157,8 @@ export class CalendarDay {
     return Promise.resolve(
       routine === undefined
         ? { type: 'rejected' as const, rejection: 'notFound' as const }
-        : { type: 'loaded' as const, routine: this.withSavedTasks(routine) }
+        : { type: 'loaded' as const, routine: withSavedTasks(routine, this.lists.tasks) }
     );
-  }
-
-  private withSavedTasks(routine: Routine): Routine {
-    const entries = routine.entries.map(entry =>
-      'task' in entry
-        ? { ...entry, task: this.lists.tasks.find(({ id }) => id === entry.task.id) ?? entry.task }
-        : entry
-    );
-    return { ...routine, entries };
   }
 
   private toTaskApi(): TaskApi {

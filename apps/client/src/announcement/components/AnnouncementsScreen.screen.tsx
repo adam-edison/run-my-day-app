@@ -16,6 +16,7 @@ import {
 import type { PreparedStateProps, VoiceStateProps } from '../announcement.domain';
 import { useSpeechPreparation } from '../hooks/use-speech-preparation.hook';
 import { DefaultSoundSettings } from './DefaultSoundSettings.component';
+import { FreeTimeSwitch } from './FreeTimeSwitch.component';
 
 export function AnnouncementsScreen() {
   const { state, tryAgain } = useSpeechPreparation();
@@ -25,6 +26,7 @@ export function AnnouncementsScreen() {
     <ScrollView style={styles.settings}>
       <VoiceState state={state} onTryAgain={tryAgain} />
       <PreparedState state={state} />
+      <FreeTimeSwitch />
       <DefaultSoundSettings />
     </ScrollView>
   );

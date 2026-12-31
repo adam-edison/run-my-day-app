@@ -6,6 +6,7 @@ import type {
   BlockOutlook,
   BlockScreenMoment,
 } from '@run-my-day/core/block-screen';
+import type { PropsWithChildren } from 'react';
 
 import type { MoveActions } from '../form/row-controls.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
@@ -38,9 +39,30 @@ export interface OverTextProps {
   minutes: number;
 }
 
-export interface BlockEditorScreenProps {
+export interface BlockEditorProviderProps extends PropsWithChildren {
   id: string;
   onDone: () => void;
+}
+
+export interface BlockEditorScreenProps {
+  onDone: () => void;
+  onOpenAnnouncements: () => void;
+}
+
+export interface BlockAnnouncementsScreenProps {
+  onBack: () => void;
+}
+
+export interface WarningLengthRowProps {
+  warningSeconds: number;
+  canEdit: boolean;
+  onChange: (warningSeconds: number) => void;
+}
+
+export interface WarningLengthDialogProps {
+  warningSeconds: number;
+  onSave: (warningSeconds: number) => void;
+  onClose: () => void;
 }
 
 export interface BlockEditorMessageProps {
@@ -54,7 +76,9 @@ export interface BlockDetailsProps {
   outlook: BlockOutlook;
   bufferMinutes: number;
   isRepeating: boolean;
+  announcementsText: string;
   canEdit: boolean;
+  onOpenAnnouncements: () => void;
   onChangeBuffer: (bufferMinutes: number) => void;
   onChangeRepeat: (isRepeating: boolean) => void;
 }

@@ -17,27 +17,40 @@ import {
   toFreeAt,
 } from './announcement-queue.helpers';
 import { listPausedRun, followBackgroundTask } from './background-queue.helpers';
+import type { AnnouncedDay } from './day-announcements.domain';
+import { followDayAnnouncements } from './day-announcements.helpers';
 import { toPlannedAnnouncements } from './run-announcements.helpers';
 
 const NEXT_TEXTS_PER_RUN = 10;
+const DAY_ID = 'day';
 
-export function toFollowedRuns(snapshot: RunListSnapshot): FollowedRuns {
+export function toFollowedRuns(
+  snapshot: RunListSnapshot,
+  { blockStarts, freeTime }: AnnouncedDay
+): FollowedRuns {
   const { background, elsewhere } = snapshot.context;
-  return { runs: listRunStates(snapshot), background, isElsewhere: elsewhere !== null };
+  return {
+    runs: listRunStates(snapshot),
+    background,
+    isElsewhere: elsewhere !== null,
+    dayAnnouncements: [...blockStarts, ...freeTime],
+  };
 }
 
 export function followRuns(
   queues: RunQueues,
-  { runs, background, isElsewhere }: FollowedRuns,
+  { runs, background, dayAnnouncements, isElsewhere }: FollowedRuns,
   { openedAt, now, sounds }: AnnouncementMoment & { openedAt: number }
 ): RunQueues {
   if (isElsewhere) {
     return new Map();
   }
 
+  const isDaySilent = dayAnnouncements.length === 0 && !queues.has(DAY_ID);
   const listed = [
     ...runs.map(run => ({ id: run.runId, run })),
     ...background.map(task => ({ id: task.id, task })),
+    ...(isDaySilent ? [] : [{ id: DAY_ID, dayAnnouncements }]),
   ];
   const listedIds = listed.map(({ id }) => id);
   const left = [...queues]
@@ -52,11 +65,17 @@ export function followRuns(
     const queue = queues.get(id) ?? openAnnouncementQueue(isContinued ? now : openedAt);
     const othersFreeAt = toOthersFreeAt({ id, queues, followed }, now);
     const moment = { now, sounds, freeAt: Math.max(now, othersFreeAt) };
-    const next =
-      'run' in source
-        ? followRun(queue, source.run.state, moment)
-        : followBackgroundTask(queue, { task: source.task, runs }, moment);
-    followed.set(id, next);
+
+    if ('run' in source) {
+      const next = followRun(queue, source.run.state, moment);
+      followed.set(id, next);
+    } else if ('task' in source) {
+      const next = followBackgroundTask(queue, { task: source.task, runs }, moment);
+      followed.set(id, next);
+    } else {
+      const next = followDayAnnouncements(queue, source.dayAnnouncements, moment);
+      followed.set(id, next);
+    }
   }
 
   return withoutOverlaps(followed, now);

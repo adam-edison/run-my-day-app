@@ -1,4 +1,7 @@
 import {
+  type AnnouncedDay,
+  closedDay,
+  followDay,
   followRuns,
   isSoundAhead,
   listNextTexts,
@@ -6,24 +9,32 @@ import {
   type RunQueues,
   toFollowedRuns,
 } from '@run-my-day/core/announcement';
-import type { RunListActor } from '@run-my-day/core/routine-run';
 import type { SpeechPreparationActor } from '@run-my-day/core/speech-preparation';
 import { useEffect, useRef } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { AppClients } from '../../app.domain';
 import { useRunListActor } from '../../routine-run/hooks/use-routine-run.hook';
 import { toChosenSound } from '../default-sound.helpers';
+import type { RunFollowerInput } from '../announcement.domain';
+import { useAnnouncementSettings } from './use-announcement-settings.hook';
 import { useDefaultSound } from './use-default-sound.hook';
 
 export function useRunAnnouncements(speech: SpeechPreparationActor): void {
   const { announcementPlayer, clock } = useAppClients();
   const runList = useRunListActor();
   const defaultSound = useDefaultSound();
+  const settings = useAnnouncementSettings();
+  const announcesFreeTimeRef = useRef(true);
   const followRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    const follow = createRunFollower({ announcementPlayer, clock }, runList, speech);
+    const follow = createRunFollower({
+      announcementPlayer,
+      clock,
+      runList,
+      speech,
+      readAnnouncesFreeTime: () => announcesFreeTimeRef.current,
+    });
     const runs = runList.subscribe(follow);
     const speeches = speech.subscribe(follow);
     followRef.current = follow;
@@ -43,20 +54,29 @@ export function useRunAnnouncements(speech: SpeechPreparationActor): void {
       followRef.current?.();
     }
   }, [defaultSound, announcementPlayer]);
+
+  useEffect(() => {
+    announcesFreeTimeRef.current = settings?.announcesFreeTime ?? true;
+  }, [settings]);
 }
 
-function createRunFollower(
-  { announcementPlayer, clock }: Pick<AppClients, 'announcementPlayer' | 'clock'>,
-  runList: RunListActor,
-  speech: SpeechPreparationActor
-): () => void {
+function createRunFollower({
+  announcementPlayer,
+  clock,
+  runList,
+  speech,
+  readAnnouncesFreeTime,
+}: RunFollowerInput): () => void {
   const openedAt = clock.now().getTime();
+  let day: AnnouncedDay = closedDay;
   let queues: RunQueues = new Map();
 
   return () => {
     const now = clock.now().getTime();
     const snapshot = runList.getSnapshot();
-    const followed = toFollowedRuns(snapshot);
+    const announcesFreeTime = readAnnouncesFreeTime();
+    day = followDay(day, snapshot, { now, announcesFreeTime });
+    const followed = toFollowedRuns(snapshot, day);
     const { lengths: speechMilliseconds } = speech.getSnapshot().context;
     const { defaultSoundMilliseconds } = announcementPlayer;
     const sounds = { speechMilliseconds, defaultSoundMilliseconds };

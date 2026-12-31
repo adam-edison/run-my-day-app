@@ -42,6 +42,7 @@ describe('task list from SQL and from the task view engine', () => {
           playedTracks: [],
           labels: queriedLabels,
           history: [newYorkVersion],
+          announcementSettings: { announcesFreeTime: true },
           defaultSound: { sound: 'correct', volume: 100 },
           loadedAt: now,
         });

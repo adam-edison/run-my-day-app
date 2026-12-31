@@ -1,4 +1,5 @@
 export * from './block.domain';
+export { toBlockAnnouncements } from './block-announcements.helpers';
 export {
   toActiveBlocks,
   toArchivedBlocks,

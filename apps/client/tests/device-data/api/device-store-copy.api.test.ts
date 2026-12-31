@@ -30,6 +30,7 @@ describe('server copy in the device store on SQLite', () => {
       playedTracks: [],
       labels: [],
       history: [],
+      announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct', volume: 100 } as const,
       loadedAt,
     });
@@ -53,6 +54,7 @@ describe('server copy in the device store on SQLite', () => {
       playedTracks: [],
       labels: [],
       history: [],
+      announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct', volume: 100 } as const,
       loadedAt,
     };
@@ -80,6 +82,7 @@ describe('server copy in the device store on SQLite', () => {
       playedTracks: [],
       labels: [],
       history: [],
+      announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct', volume: 100 } as const,
       loadedAt,
     };

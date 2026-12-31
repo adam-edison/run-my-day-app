@@ -10,6 +10,7 @@ export function sendChange(
 ): Promise<ServerResult> {
   const { taskApi, routineApi, taskViewApi, blockApi, labelApi } = serverApis;
   const { playlistApi, runLogApi, trackPlayApi, defaultSoundApi } = serverApis;
+  const { announcementSettingsApi } = serverApis;
   const senders: ChangeSenders = {
     createTask: request => taskApi.createTask(request, signal),
     updateTask: request => taskApi.saveTask(request, signal),
@@ -45,6 +46,8 @@ export function sendChange(
     recordRunStart: request => runLogApi.recordRunStart(request, signal),
     recordRunEnd: request => runLogApi.recordRunEnd(request, signal),
     recordPlay: request => trackPlayApi.recordPlay(request, signal),
+    saveAnnouncementSettings: request =>
+      announcementSettingsApi.saveAnnouncementSettings(request, signal),
     saveDefaultSound: request => defaultSoundApi.saveDefaultSound(request, signal),
   };
   const send = senders[change.type] as (request: RequestChange['request']) => Promise<ServerResult>;

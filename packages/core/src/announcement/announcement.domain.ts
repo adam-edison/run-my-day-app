@@ -20,6 +20,7 @@ export type AnnouncedRun = Pick<
   | 'completedInnerRuns'
   | 'background'
   | 'blockEndsAt'
+  | 'blockAnnouncements'
   | 'nextBlock'
 >;
 
@@ -32,6 +33,7 @@ export interface FollowedRuns {
   isElsewhere: boolean;
   runs: { runId: string; isContinued: boolean; state: AnnouncedRun }[];
   background: BackgroundTask[];
+  dayAnnouncements: DueAnnouncement[];
 }
 
 export interface DueAnnouncement {
@@ -40,7 +42,8 @@ export interface DueAnnouncement {
   dueAt: number;
 }
 
-export type AnnouncementKind = 'end' | 'start' | 'resuming' | 'step';
+export type AnnouncementKind =
+  'blockEnd' | 'blockStart' | 'overbooked' | 'end' | 'start' | 'resuming' | 'step' | 'blockWarning';
 
 export interface PlannedAnnouncement extends DueAnnouncement {
   kind: AnnouncementKind;
@@ -68,8 +71,11 @@ export interface QueuedAnnouncement extends DueAnnouncement {
   play: AnnouncementPlay | null;
 }
 
-export interface QueuePause {
+export interface QueuePause extends PauseSpan {
   stepIndex: number;
+}
+
+export interface PauseSpan {
   startedAt: number;
   endsAt: number;
 }
@@ -77,6 +83,7 @@ export interface QueuePause {
 export interface AnnouncementQueue {
   openedAt: number;
   pause: QueuePause | null;
+  pastPauses: PauseSpan[];
   announcements: QueuedAnnouncement[];
 }
 

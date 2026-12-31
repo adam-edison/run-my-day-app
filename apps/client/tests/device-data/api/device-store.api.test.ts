@@ -26,6 +26,7 @@ describe('device store on SQLite', () => {
       playedTracks: [],
       labels: [],
       history: [],
+      announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct', volume: 100 } as const,
       loadedAt,
     });
@@ -52,6 +53,7 @@ describe('device store on SQLite', () => {
       playedTracks: [],
       labels: [],
       history: [],
+      announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct', volume: 100 } as const,
       loadedAt,
     });
@@ -93,6 +95,7 @@ describe('device store on SQLite', () => {
       playedTracks: [],
       labels: [],
       history: [],
+      announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct', volume: 100 } as const,
       loadedAt,
     };
@@ -116,6 +119,7 @@ describe('device store on SQLite', () => {
       playedTracks: [],
       labels: [],
       history: [],
+      announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct', volume: 100 } as const,
       loadedAt,
     };
@@ -145,6 +149,7 @@ describe('device store on SQLite', () => {
       playedTracks: [],
       labels: [],
       history: [],
+      announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct', volume: 100 } as const,
       loadedAt,
     });

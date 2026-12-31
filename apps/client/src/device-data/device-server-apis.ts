@@ -1,3 +1,4 @@
+import { AnnouncementSettingsApiClient } from '../announcement/api/announcement-settings-api.client';
 import { DefaultSoundApiClient } from '../announcement/api/default-sound-api.client';
 import { BlockApiClient } from '../block/api/block-api.client';
 import { DayAndTimeApiClient } from '../day-and-time/api/day-and-time-api.client';
@@ -26,6 +27,7 @@ export function createDeviceServerApis(
     blockApi: new BlockApiClient({ serverConnection }),
     trackPlayApi: new TrackPlayApiClient({ serverConnection }),
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
+    announcementSettingsApi: new AnnouncementSettingsApiClient({ serverConnection }),
     defaultSoundApi: new DefaultSoundApiClient({ serverConnection }),
     runLogApi: new RunLogApiClient({ serverConnection }),
     runningDeviceApi: new RunningDeviceApiClient({ serverConnection }),

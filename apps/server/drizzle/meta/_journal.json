@@ -414,6 +414,13 @@
       "when": 1799002900000,
       "tag": "0063_extra_completions",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1799003000000,
+      "tag": "0064_block_announcements",
+      "breakpoints": true
     }
   ]
 }

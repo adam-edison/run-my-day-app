@@ -36,6 +36,7 @@ export function toRunState(snapshot: RoutineRunSnapshot): Omit<RoutineRunState, 
     completedInnerRuns,
     blockEndsAt: block?.endsAt ?? null,
     bufferMinutes: block?.bufferMinutes ?? 0,
+    blockAnnouncements: block?.announcements ?? null,
     nextBlock,
   };
 }

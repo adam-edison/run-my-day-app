@@ -6,6 +6,7 @@ import type {
   AnnouncedRun,
   AnnouncementKind,
   DueAnnouncement,
+  PauseSpan,
   PlannedAnnouncement,
   PlayOrder,
   StepMoment,
@@ -17,24 +18,36 @@ import {
   toStepStartText,
 } from './announcement-texts.helpers';
 import { toNextStop } from '../block-run/block-room.helpers';
+import { toBlockEnds, toBlockStarts, toBlockWarnings } from './block-announcements.helpers';
 import { toPlayOrder } from './play-order.helpers';
 
 const announcedPhases = new Set<RoutineRunPhase>(['running', 'paused', 'waiting', 'complete']);
 
-const kindsInOrder: AnnouncementKind[] = ['end', 'start', 'resuming', 'step'];
+const kindsInOrder: AnnouncementKind[] = [
+  'blockEnd',
+  'blockStart',
+  'overbooked',
+  'end',
+  'start',
+  'resuming',
+  'step',
+  'blockWarning',
+];
+
+const kindsAtStop: AnnouncementKind[] = ['blockEnd', 'end'];
 
 export function isRunAnnounced({ phase }: Pick<AnnouncedRun, 'phase'>): boolean {
   return announcedPhases.has(phase);
 }
 
-export function toRunAnnouncements(run: AnnouncedRun): DueAnnouncement[] {
+export function toRunAnnouncements(run: AnnouncedRun, pauses: PauseSpan[] = []): DueAnnouncement[] {
   if (!isRunAnnounced(run)) {
-    return [];
+    return run.phase === 'stopped' ? toBlockEnds(run, run.currentStartedAt).map(toDue) : [];
   }
 
   const stopsAt = toStopsAt(run);
-  const beforeStop = toPlannedAnnouncements(run).filter(
-    ({ kind, dueAt }) => dueAt < stopsAt || (kind === 'end' && dueAt === stopsAt)
+  const beforeStop = toPlannedAnnouncements(run, pauses).filter(
+    ({ kind, dueAt }) => dueAt < stopsAt || (kindsAtStop.includes(kind) && dueAt === stopsAt)
   );
   const planned = [...toPastEnds(run), ...beforeStop];
   const timed = planned.filter(({ dueAt }) => Number.isFinite(dueAt));
@@ -42,20 +55,24 @@ export function toRunAnnouncements(run: AnnouncedRun): DueAnnouncement[] {
     (one, other) =>
       one.dueAt - other.dueAt || kindsInOrder.indexOf(one.kind) - kindsInOrder.indexOf(other.kind)
   );
-  return inOrder.map(({ key, text, dueAt }) => ({ key, text, dueAt }));
+  return inOrder.map(toDue);
 }
 
-export function toPlannedAnnouncements(run: AnnouncedRun): PlannedAnnouncement[] {
+export function toPlannedAnnouncements(
+  run: AnnouncedRun,
+  pauses: PauseSpan[] = []
+): PlannedAnnouncement[] {
   if (!isRunAnnounced(run)) {
     return [];
   }
 
   const order = toPlayOrder(run);
-  const played = { ...run, steps: order.steps };
-  const paths = order.steps.map(step => toRoutinePath(played, step));
+  const planned = { ...run, steps: order.steps };
+  const paths = order.steps.map(step => toRoutinePath(planned, step));
   const span = toRoutineSpan(paths);
-  const openKeys = listOpenKeys(played, order);
-  return order.moments.flatMap(moment => {
+  const openKeys = listOpenKeys(planned, order);
+  const workEndsAt = order.moments.at(-1)?.dueAt ?? run.currentStartedAt;
+  const played = order.moments.flatMap(moment => {
     const { index, dueAt, endedIndex } = moment;
     const ended = endedIndex === null ? [] : (paths[endedIndex] ?? []);
     const over = ended.filter(
@@ -69,6 +86,12 @@ export function toPlannedAnnouncements(run: AnnouncedRun): PlannedAnnouncement[]
       ...order.steps.slice(index, index + 1).flatMap(step => toStepAnnouncements(step, moment)),
     ];
   });
+  return [
+    ...toBlockStarts(run),
+    ...played,
+    ...toBlockWarnings(run, workEndsAt, pauses),
+    ...toBlockEnds(run, workEndsAt),
+  ];
 }
 
 export function toStepAnnouncements(
@@ -89,6 +112,10 @@ export function toStepAnnouncements(
     ...(isResumed === true && isAnnouncementOn(step.announcesResuming) ? [resuming] : []),
     ...(isAnnouncementOn(step.announcesStart) ? [start] : []),
   ];
+}
+
+function toDue({ key, text, dueAt }: PlannedAnnouncement): DueAnnouncement {
+  return { key, text, dueAt };
 }
 
 function toStopsAt({ blockEndsAt, nextBlock }: AnnouncedRun): number {

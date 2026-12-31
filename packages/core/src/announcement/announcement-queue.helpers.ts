@@ -15,7 +15,7 @@ import { isRunAnnounced, toRunAnnouncements } from './run-announcements.helpers'
 export const ANNOUNCEMENT_GAP_MILLISECONDS = 500;
 
 export function openAnnouncementQueue(openedAt: number): AnnouncementQueue {
-  return { openedAt, pause: null, announcements: [] };
+  return { openedAt, pause: null, pastPauses: [], announcements: [] };
 }
 
 export function followRun(
@@ -23,12 +23,15 @@ export function followRun(
   run: AnnouncedRun,
   { now, sounds, freeAt = now }: AnnouncementMoment & { freeAt?: number }
 ): AnnouncementQueue {
-  if (!isRunAnnounced(run)) {
+  if (!isRunAnnounced(run) && run.blockAnnouncements === null) {
     return openAnnouncementQueue(queue.openedAt);
   }
 
-  const announced = toRunAnnouncements(run);
-  return followAnnouncements(queue, { announced, place: run }, { now, sounds, freeAt });
+  const followed = isRunAnnounced(run)
+    ? toQueueAfterPause(queue, run, now)
+    : toStartedQueue(queue, now);
+  const announced = toRunAnnouncements(run, followed.pastPauses);
+  return followAnnouncements(followed, { announced, place: run }, { now, sounds, freeAt });
 }
 
 export function followAnnouncements(
@@ -36,7 +39,7 @@ export function followAnnouncements(
   { announced, place }: { announced: DueAnnouncement[]; place: FollowedPlace },
   { now, sounds, freeAt }: AnnouncementMoment & { freeAt: number }
 ): AnnouncementQueue {
-  const { openedAt } = queue;
+  const { openedAt, pastPauses } = queue;
   const pause = isPausedAt(place, now) ? toQueuePause(place, now) : null;
   const right = withoutWrongGuesses(queue.announcements, announced, { place, now });
   const started = right.filter(({ play }) => isStarted(play, pause, now));
@@ -46,7 +49,7 @@ export function followAnnouncements(
   const startedFreeAt = toFreeAt(started);
   const nextFreeAt = Math.max(pause?.endsAt ?? freeAt, startedFreeAt);
   const announcements = [...started, ...lineUp([...waitingLonger, ...unsaid], nextFreeAt, sounds)];
-  return { openedAt, pause, announcements };
+  return { openedAt, pause, pastPauses, announcements };
 }
 
 export function toFreeAt(announcements: Pick<QueuedAnnouncement, 'play'>[]): number {
@@ -54,6 +57,30 @@ export function toFreeAt(announcements: Pick<QueuedAnnouncement, 'play'>[]): num
     play === null ? [] : [play.endsAt + ANNOUNCEMENT_GAP_MILLISECONDS]
   );
   return Math.max(0, ...freeTimes);
+}
+
+function toStartedQueue(queue: AnnouncementQueue, now: number): AnnouncementQueue {
+  const announcements = queue.announcements.filter(({ play }) => isStarted(play, queue.pause, now));
+  return { ...queue, pause: null, announcements };
+}
+
+function toQueueAfterPause(
+  queue: AnnouncementQueue,
+  place: FollowedPlace,
+  now: number
+): AnnouncementQueue {
+  const { openedAt, pause, pastPauses } = queue;
+
+  if (pause === null || (isPausedAt(place, now) && place.pausedAt === pause.startedAt)) {
+    return queue;
+  }
+
+  if (isPauseEndedByStep(pause, place)) {
+    return { ...queue, openedAt: Math.max(openedAt, place.currentStartedAt) };
+  }
+
+  const endsAt = Math.min(pause.endsAt, place.pausedAt ?? now);
+  return { ...queue, pastPauses: [...pastPauses, { startedAt: pause.startedAt, endsAt }] };
 }
 
 function isPausedAt(place: FollowedPlace, now: number): boolean {

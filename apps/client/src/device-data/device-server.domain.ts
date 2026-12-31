@@ -11,6 +11,7 @@ import type {
 import type { MoveToNextDateResult } from '@run-my-day/core/task-menu';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
+import type { AnnouncementSettingsServerInterface } from '../announcement/announcement-settings.domain';
 import type { DefaultSoundServerInterface } from '../announcement/default-sound.domain';
 import type { BlockServerInterface } from '../block/block.domain';
 import type { LabelServerInterface } from '../label/label.domain';
@@ -43,6 +44,7 @@ export interface DeviceServerApis {
   blockApi: BlockServerInterface;
   labelApi: LabelServerInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
+  announcementSettingsApi: AnnouncementSettingsServerInterface;
   defaultSoundApi: DefaultSoundServerInterface;
   runLogApi: RunLogServerInterface;
   runningDeviceApi: RunningDeviceServerInterface;

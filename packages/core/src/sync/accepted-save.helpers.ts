@@ -26,6 +26,7 @@ const replacedWholeTypes: OutboxChange['type'][] = [
   'updateTaskView',
   'renameTaskView',
   'saveManualOrder',
+  'saveAnnouncementSettings',
 ];
 
 const listSaveTypes: ListSave['type'][] = ['updateRoutine', 'updatePlaylist', 'updateBlock'];

@@ -8,16 +8,15 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { EditorConfirmations } from '../../form/components/EditorConfirmations.component';
 import { EditorHeading } from '../../form/components/EditorHeading.component';
 import type { BlockEditorFormProps } from '../block-editor.domain';
-import { toBlockEditorError } from '../block.messages';
+import { toAnnouncementsText, toBlockEditorError } from '../block.messages';
 import { BlockAddSheet } from './BlockAddSheet.component';
 import { BlockDetails } from './BlockDetails.component';
 import { BlockEntryList } from './BlockEntryList.component';
 import { BlockEntrySheet } from './BlockEntrySheet.component';
 
-export function BlockEditorForm({ editor, moment }: BlockEditorFormProps) {
+export function BlockEditorForm({ editor, moment, onOpenAnnouncements }: BlockEditorFormProps) {
   const { state, savedName, changeSettings } = editor;
   const { phase, isArchived, entries, problem, unconfirmedChange } = state;
   const [isAdding, setIsAdding] = useState(false);
@@ -42,7 +41,9 @@ export function BlockEditorForm({ editor, moment }: BlockEditorFormProps) {
         outlook={toBlockOutlook(plannedBlock, moment)}
         bufferMinutes={state.bufferMinutes}
         isRepeating={state.isRepeating}
+        announcementsText={toAnnouncementsText(state)}
         canEdit={canEdit}
+        onOpenAnnouncements={onOpenAnnouncements}
         onChangeBuffer={bufferMinutes => changeSettings({ bufferMinutes })}
         onChangeRepeat={isRepeating => changeSettings({ isRepeating })}
       />
@@ -73,15 +74,6 @@ export function BlockEditorForm({ editor, moment }: BlockEditorFormProps) {
           editor.removeEntry(key);
         }}
         onClose={() => setOpenedKey(null)}
-      />
-      <EditorConfirmations
-        archiveTitle="Archive this block?"
-        archiveDetail="Its calendar events stop starting it."
-        phase={phase}
-        onConfirmArchive={editor.confirmArchive}
-        onCancelArchive={editor.cancelArchive}
-        onLeave={editor.leaveWithoutChange}
-        onCancelLeave={editor.cancelLeave}
       />
     </View>
   );

@@ -23,6 +23,7 @@ import { ConnectionEventsClient } from './connection/api/connection-events.clien
 import { DeviceCalendarClient } from './device-data/api/device-calendar.client';
 import { DeviceDataClient } from './device-data/api/device-data.client';
 import { DeviceDayAndTimeClient } from './device-data/api/device-day-and-time.client';
+import { DeviceAnnouncementSettingsClient } from './device-data/api/device-announcement-settings.client';
 import { DeviceDefaultSoundClient } from './device-data/api/device-default-sound.client';
 import { DeviceLabelClient } from './device-data/api/device-label.client';
 import { DeviceLoaderClient } from './device-data/api/device-loader.client';
@@ -162,6 +163,7 @@ export function createAppClients(): AppClients {
       ownSounds: defaultSoundApi,
       clock,
     }),
+    announcementSettingsApi: new DeviceAnnouncementSettingsClient({ deviceLoader, ids }),
     defaultSoundApi,
     soundPicker: new SoundPickerClient(),
   };

@@ -1,6 +1,7 @@
 import type { AppClients } from '../../../src/app.domain';
 import { DeviceBlockClient } from '../../../src/device-data/api/device-block.client';
 import { DeviceDayAndTimeClient } from '../../../src/device-data/api/device-day-and-time.client';
+import { DeviceAnnouncementSettingsClient } from '../../../src/device-data/api/device-announcement-settings.client';
 import { DeviceDefaultSoundClient } from '../../../src/device-data/api/device-default-sound.client';
 import { DeviceLabelClient } from '../../../src/device-data/api/device-label.client';
 import { DeviceLoaderClient } from '../../../src/device-data/api/device-loader.client';
@@ -45,6 +46,7 @@ export function createDeviceAppClients(
     routineApi: new DeviceRoutineClient(changeInput),
     labelApi: new DeviceLabelClient(changeInput),
     playlistApi: new DevicePlaylistClient(changeInput),
+    announcementSettingsApi: new DeviceAnnouncementSettingsClient({ deviceLoader, ids }),
     defaultSoundApi: new DeviceDefaultSoundClient({ deviceData, deviceLoader, ids }),
     runLogApi: deviceRun,
     runStore: deviceRun,

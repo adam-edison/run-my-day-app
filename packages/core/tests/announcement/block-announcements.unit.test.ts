@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 describe('the announcements during a block', () => {
-  it('says the routine and each step of the block, and leaves out the name of the block', async () => {
+  it('says the block, the routine, each step, the warning, and the end of the block', async () => {
     const shower = toTaskWithSteps('Shower', [{ title: 'Shower', estimateSeconds: 300 }]);
     const dishes = toTaskWithSteps('Dishes', [{ title: 'Dishes', estimateSeconds: 600 }]);
     const routine = toRoutine('Morning routine', [shower]);
@@ -39,15 +39,18 @@ describe('the announcements during a block', () => {
 
     expect(day.now).toBe('nothing runs');
     expect(listener.readHeard()).toEqual([
-      '07:00:00 Morning routine',
-      '07:00:01 Shower',
+      '07:00:00 Morning',
+      '07:00:01 Morning routine',
+      '07:00:03 Shower',
       '07:05:00 Morning routine complete',
       '07:05:01 Dishes',
+      '07:10:00 Morning ends in 5 minutes',
+      '07:15:00 Morning ended',
     ]);
     day.close();
   });
 
-  it('says the first step when the app starts the block 2 seconds late', async () => {
+  it('says the block and the first step when the app starts the block 2 seconds late', async () => {
     const dishes = toTaskWithSteps('Dishes', [{ title: 'Dishes', estimateSeconds: 600 }]);
     const home = toViewOf('Home', ['Dishes']);
     const day = new CalendarDay({
@@ -61,7 +64,9 @@ describe('the announcements during a block', () => {
 
     await day.changeEvents([toTimedEvent('event', 'Morning', ['07:00', '07:15'])]);
 
-    expect(listener.readHeard()).toEqual(['07:00:02 Dishes']);
+    await day.playUntil('07:00:04');
+
+    expect(listener.readHeard()).toEqual(['07:00:02 Morning', '07:00:03 Dishes']);
     day.close();
   });
 
@@ -81,7 +86,13 @@ describe('the announcements during a block', () => {
     await day.playUntil('07:01');
 
     expect(day.stepsAhead).toEqual(['Shower', 'Dishes']);
-    expect(listener.readPlanned()).toEqual(['07:00:00 Shower']);
+    expect(listener.readPlanned()).toEqual([
+      '07:00:00 Morning',
+      '07:00:01 Morning is overbooked by 15 minutes',
+      '07:00:03 Shower',
+      '07:00:04 Morning ends in 5 minutes',
+      '07:05:00 Morning ended',
+    ]);
     day.close();
   });
 
@@ -109,7 +120,8 @@ describe('the announcements during a block', () => {
     expect(listener.readHeard()).toEqual([
       '07:00:00 Cleaning',
       '07:00:01 Shower',
-      '07:05:00 Report',
+      '07:05:00 Work',
+      '07:05:01 Report',
     ]);
     day.close();
   });
@@ -117,24 +129,32 @@ describe('the announcements during a block', () => {
   it('says "Resuming" before a step that an earlier block stopped', async () => {
     const draft = toTaskWithSteps('Draft', [{ title: 'Draft', estimateSeconds: 1800 }]);
     const work = toViewOf('Work view', ['Draft']);
-    const day = new CalendarDay({
-      tasks: [draft],
-      taskViews: [work],
-      blocks: [toTestBlock('Work', { entries: toEntries([work]) })],
-      calendarRead: toCalendarRead([
-        toTimedEvent('first', 'Work', ['07:00', '07:12']),
-        toTimedEvent('second', 'Work', ['08:00', '08:30']),
-      ]),
-    });
+    const day = new CalendarDay(
+      {
+        tasks: [draft],
+        taskViews: [work],
+        blocks: [toTestBlock('Work', { entries: toEntries([work]) })],
+        calendarRead: toCalendarRead([
+          toTimedEvent('first', 'Work', ['07:00', '07:12']),
+          toTimedEvent('second', 'Work', ['08:00', '08:30']),
+        ]),
+      },
+      'UTC'
+    );
     await day.openAt('06:59');
     const listener = day.listen();
 
     await day.playUntil('08:01');
 
     expect(listener.readHeard()).toEqual([
-      '07:00:00 Draft',
-      '08:00:00 Resuming Draft',
-      '08:00:01 Draft',
+      '07:00:00 Work',
+      '07:00:01 Work is overbooked by 18 minutes',
+      '07:00:03 Draft',
+      '07:07:00 Work ends in 5 minutes',
+      '07:12:00 Work ended',
+      '08:00:00 Work',
+      '08:00:01 Resuming Draft',
+      '08:00:03 Draft',
     ]);
     day.close();
   });

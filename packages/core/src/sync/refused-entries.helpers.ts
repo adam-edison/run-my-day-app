@@ -9,6 +9,7 @@ const creationTypes = [
   'createLabel',
 ] as const;
 
+const ANNOUNCEMENT_SETTINGS_ITEM_ID = 'announcement-settings';
 const DEFAULT_SOUND_ITEM_ID = 'default-sound';
 
 export function toItemId({ id, change }: OutboxEntry): string {
@@ -18,6 +19,10 @@ export function toItemId({ id, change }: OutboxEntry): string {
 
   if (change.type === 'saveRunningDevice') {
     return change.request.deviceId;
+  }
+
+  if (change.type === 'saveAnnouncementSettings') {
+    return ANNOUNCEMENT_SETTINGS_ITEM_ID;
   }
 
   if (change.type === 'saveDefaultSound') {

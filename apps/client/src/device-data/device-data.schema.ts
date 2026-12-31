@@ -1,4 +1,4 @@
-import type { DefaultSoundSettings } from '@run-my-day/core/announcement';
+import type { AnnouncementSettings, DefaultSoundSettings } from '@run-my-day/core/announcement';
 import type { Block } from '@run-my-day/core/block';
 import type { CalendarEventsRead } from '@run-my-day/core/calendar';
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
@@ -110,6 +110,11 @@ export const deviceLabel = sqliteTable('label', {
 export const deviceDayAndTimeVersion = sqliteTable('day_and_time_version', {
   position: integer('position').primaryKey(),
   version: text('version', { mode: 'json' }).$type<DayAndTimeVersion>().notNull(),
+});
+
+export const deviceAnnouncementSettings = sqliteTable('announcement_settings', {
+  id: integer('id').primaryKey(),
+  settings: text('settings', { mode: 'json' }).$type<AnnouncementSettings>().notNull(),
 });
 
 export const deviceDefaultSound = sqliteTable('default_sound', {

@@ -1,5 +1,7 @@
 import type { PlannedSound } from '@run-my-day/core/announcement';
+import type { RunListActor } from '@run-my-day/core/routine-run';
 import type {
+  SpeechPreparationActor,
   SpeechPreparationState,
   SpeechStoreInterface,
   SpokenAudio,
@@ -7,6 +9,7 @@ import type {
 import type { PropsWithChildren } from 'react';
 
 import type { ClockClientInterface } from '../clock/clock.domain';
+import type { SettingSwitchProps } from '../form/form.domain';
 import type { ChosenSound, OwnSoundStoreInterface } from './default-sound.domain';
 
 export interface AnnouncementProviderProps extends PropsWithChildren {
@@ -23,6 +26,10 @@ export interface PreparedStateProps {
 
 export interface VoiceStateProps extends PreparedStateProps {
   onTryAgain: () => void;
+}
+
+export interface AnnouncementSwitchProps extends Omit<SettingSwitchProps, 'note'> {
+  words: string;
 }
 
 export interface VoiceProblem {
@@ -45,6 +52,14 @@ export interface AnnouncementPlayerInterface {
   follow(plan: PlayerPlan): void;
   changeDefaultSound(sound: ChosenSound, volume: number): void;
   tryOut(sound: ChosenSound): void;
+}
+
+export interface RunFollowerInput {
+  announcementPlayer: AnnouncementPlayerInterface;
+  clock: ClockClientInterface;
+  runList: RunListActor;
+  speech: SpeechPreparationActor;
+  readAnnouncesFreeTime: () => boolean;
 }
 
 export interface PlayerClients {

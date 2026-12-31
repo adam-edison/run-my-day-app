@@ -6,6 +6,7 @@ import type { Task } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
 
 import type { DeviceServerApis } from '../../../src/device-data/device-server.domain';
+import { AnnouncementSettingsServerFake } from '../announcement/announcement-settings-server.fake';
 import { DefaultSoundServerFake } from '../announcement/default-sound-server.fake';
 import { SessionFake } from '../authentication/session.fake';
 import { BlockApiFake } from '../block/block-api.fake';
@@ -50,6 +51,7 @@ export class DeviceServerFake {
   readonly playlistApi: PlaylistApiFake;
   readonly blockApi: BlockApiFake;
   readonly trackPlayApi = new TrackPlayServerFake();
+  readonly announcementSettingsApi = new AnnouncementSettingsServerFake();
   readonly defaultSoundApi = new DefaultSoundServerFake();
   readonly labelApi: LabelServerFake;
   readonly runLogApi = new RunLogServerFake();
@@ -81,6 +83,7 @@ export class DeviceServerFake {
       playlistApi: this.toAnswering(this.playlistApi),
       blockApi: this.toAnswering(this.blockApi),
       trackPlayApi: this.toAnswering(this.trackPlayApi),
+      announcementSettingsApi: this.toAnswering(this.announcementSettingsApi),
       defaultSoundApi: this.toAnswering(this.defaultSoundApi),
       labelApi: this.toAnswering(this.labelApi),
       dayAndTimeApi: this.toAnswering(new DayAndTimeApiFake()),
