@@ -157,8 +157,8 @@ describe('a run by hand beside a task in the background', () => {
     closed.actor.send({ type: 'closed' });
     closed.actor.stop();
 
-    vi.setSystemTime(new Date('2026-12-16T11:00:00.000Z'));
-    const { actor } = await openRunAt('11:00', { Housework: [laundry] }, runStore);
+    vi.setSystemTime(new Date('2026-12-16T10:52:00.000Z'));
+    const { actor } = await openRunAt('10:52', { Housework: [laundry] }, runStore);
     actor.send({
       type: 'runOpened',
       source: { type: 'task', id: laundry.id },

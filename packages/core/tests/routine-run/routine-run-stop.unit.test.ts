@@ -34,6 +34,7 @@ describe('stopping a run', () => {
         id: shower.id,
         stepId: shower.steps[0]?.id,
         timeSpentSeconds: 600,
+        doneAt: '2026-12-16T12:10:00.000Z',
         run: {
           runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
           completionCount: 0,

@@ -25,7 +25,7 @@ import type {
 import type { SaveNote } from './run-save.domain';
 import type { RunSource } from './run-source.domain';
 import type { RunStep } from './run-step.domain';
-import type { Downtime, SavedRun } from './saved-run.domain';
+import type { SavedRun } from './saved-run.domain';
 
 export interface StepEnd {
   outcome: StepRunRecord['outcome'];
@@ -67,6 +67,7 @@ export interface RoutineRunInput {
   isStartRecorded?: boolean;
   busyTaskIds?: string[];
   nextBlock?: NextBlock | null;
+  heldFrom?: number | null;
 }
 
 export interface RoutineRunContext
@@ -75,8 +76,8 @@ export interface RoutineRunContext
   nextBlock: NextBlock | null;
   isStepStarted: boolean;
   pauseSeconds: number | null;
+  pausesAt: number | null;
   pauseChanges: OwnedByRoutine<PauseChange>[];
-  downtimes: Downtime[];
   extendedMilliseconds: number;
   extensions: OwnedByRoutine<StepExtension>[];
   skippedIndexes: number[];

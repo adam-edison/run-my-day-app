@@ -24,21 +24,21 @@ afterEach(() => {
 });
 
 describe('an extended step across app downtime', () => {
-  it('keeps Dishes at 11 min left when the app closes right after an extension of 5 min and opens 30 min later', async () => {
+  it('shows Dishes with 6 min left when the app closes right after an extension of 5 min and opens 5 min later', async () => {
     const runStore = toRunStore();
     const { actor } = startKeptRun([toTask('Dishes', 10 * 60)], runStore);
     await vi.advanceTimersByTimeAsync(4 * MINUTE);
     actor.send({ type: 'extended', addedSeconds: 300 });
     actor.stop();
-    await vi.advanceTimersByTimeAsync(30 * MINUTE);
+    await vi.advanceTimersByTimeAsync(5 * MINUTE);
 
     const { actor: reopened, runLogApi } = reopenKeptRun(runStore);
     await vi.advanceTimersByTimeAsync(0);
     const state = toRoutineRunState(reopened.getSnapshot());
     const leftAtReopen = state.currentEndsAt - Date.now();
-    await vi.advanceTimersByTimeAsync(11 * MINUTE);
+    await vi.advanceTimersByTimeAsync(6 * MINUTE);
 
-    expect(leftAtReopen).toBe(11 * MINUTE);
+    expect(leftAtReopen).toBe(6 * MINUTE);
     const record = runLogApi.recordRunEnd.mock.calls[0]?.[0];
     expect(record?.stepRuns.map(stepRun => stepRun.realSeconds)).toEqual([15 * 60]);
     expect(record?.extensions.map(({ occurredAt }) => occurredAt)).toEqual([
@@ -51,7 +51,6 @@ describe('an extended step across app downtime', () => {
     const runStore = toRunStore();
     const { actor } = startKeptRun([toTask('Dishes', 10 * 60)], runStore);
     await vi.advanceTimersByTimeAsync(4 * MINUTE);
-    actor.send({ type: 'pageHidden' });
     actor.stop();
     const { runs: savedRuns } = await runStore.readRuns();
     const olderRuns = savedRuns.map(run => {

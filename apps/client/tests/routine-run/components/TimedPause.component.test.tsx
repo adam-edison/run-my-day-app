@@ -123,11 +123,11 @@ describe('a pause for a set time', () => {
 
     await pauseFor(user, '1000');
     await screen.unmount();
-    await passSeconds(1800);
+    await passSeconds(660);
     await openTasks(clients, '/routines/morning/run');
 
     expect(await screen.findByRole('button', { name: 'Pause' })).toBeOnTheScreen();
-    expect(getTimeLeft()).toHaveTextContent(/^(5:00|4:59)$/);
+    expect(getTimeLeft()).toHaveTextContent(/^(4:00|3:59)$/);
   });
 
   it('ends with Done and with Stop, and records each pause with its length and each resume', async () => {

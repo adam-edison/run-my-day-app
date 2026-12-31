@@ -17,11 +17,11 @@ afterEach(() => {
 });
 
 describe('paused routines across app downtime', () => {
-  it('shows Errands running with 14 min left, and Housework waiting, after 30 min of downtime', async () => {
+  it('shows Errands running with 14 of 45 min left, and Housework waiting, after 30 min with the app closed', async () => {
     const runStore = toRunStore();
     const routines = {
       Housework: [toTask('Vacuum', 60 * 60)],
-      Errands: [toTask('Buy stamps', 15 * 60)],
+      Errands: [toTask('Buy stamps', 45 * 60)],
     };
     const { actor } = openRunList(routines, runStore);
     actor.send(toRunRequest('Housework', 'housework-run'));
@@ -43,6 +43,32 @@ describe('paused routines across app downtime', () => {
       message: null,
     });
     expect(currentEndsAt - Date.now()).toBe(14 * MINUTE);
+    reopened.stop();
+  });
+
+  it('completes Errands at 07:16 while the app is closed, and Housework still waits for you', async () => {
+    const runStore = toRunStore();
+    const routines = {
+      Housework: [toTask('Vacuum', 60 * 60)],
+      Errands: [toTask('Buy stamps', 15 * 60)],
+    };
+    const { actor } = openRunList(routines, runStore);
+    actor.send(toRunRequest('Housework', 'housework-run'));
+    await vi.advanceTimersByTimeAsync(MINUTE);
+    actor.send(toRunRequest('Errands', 'errands-run'));
+    await vi.advanceTimersByTimeAsync(MINUTE);
+    actor.stop();
+    await vi.advanceTimersByTimeAsync(30 * MINUTE);
+
+    const { actor: reopened, runLogApi } = openRunList(routines, runStore);
+    await vi.advanceTimersByTimeAsync(SECOND);
+    const { currentEndsAt, pausedAt } = toRoutineRunState(reopened.getSnapshot());
+
+    expect(readRunList(reopened)).toMatchObject({ shown: 'Housework', phase: 'paused' });
+    expect(currentEndsAt - (pausedAt ?? 0)).toBe(59 * MINUTE);
+    expect(runLogApi.recordRunEnd.mock.calls).toMatchObject([
+      [{ routineName: 'Errands', endedAt: '2026-12-16T07:16:00.000Z' }],
+    ]);
     reopened.stop();
   });
 

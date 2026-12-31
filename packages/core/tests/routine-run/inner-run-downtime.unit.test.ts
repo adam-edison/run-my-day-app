@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { toRoutineRunState } from '../../src/routine-run/routine-run';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 import { toRunLines } from '../_fixtures/routine-run/logged-run';
 import { reopenKeptRun, startKeptRunOf, toRunStore } from '../_fixtures/routine-run/routine-run';
@@ -23,7 +24,6 @@ describe('the run of a routine inside a routine, across a reload', () => {
     ]);
     const { actor, runLogApi } = startKeptRunOf(morning, runStore);
     await vi.advanceTimersByTimeAsync(6 * MINUTE);
-    actor.send({ type: 'pageHidden' });
     actor.stop();
 
     const { actor: reopened, runLogApi: reopenedLog } = reopenKeptRun(runStore);
@@ -40,6 +40,27 @@ describe('the run of a routine inside a routine, across a reload', () => {
     expect(reopenedLog.recordRunEnd.mock.calls[0]?.[0].runId).toBe(
       runLogApi.recordRunStart.mock.calls[1]?.[0].runId
     );
+    reopened.stop();
+  });
+
+  it('ends Cleaning routine at 08:05 while the app is closed, and Shower has 6 min left at 08:09', async () => {
+    const runStore = toRunStore();
+    const morning = toRoutine('Morning routine', [
+      toRoutine('Cleaning routine', [toTask('Wipe counter', 5 * 60)]),
+      toTask('Shower', 10 * 60),
+    ]);
+    const { actor } = startKeptRunOf(morning, runStore);
+    await vi.advanceTimersByTimeAsync(MINUTE);
+    actor.stop();
+    vi.setSystemTime(new Date('2026-12-16T08:09:00.000Z'));
+
+    const { actor: reopened, runLogApi } = reopenKeptRun(runStore);
+    await vi.advanceTimersByTimeAsync(0);
+    const state = toRoutineRunState(reopened.getSnapshot());
+
+    expect(toRunLines(runLogApi)).toEqual(['08:05 Cleaning routine complete']);
+    expect(state.steps[state.currentIndex]?.taskTitle).toBe('Shower');
+    expect(state.currentEndsAt - Date.now()).toBe(6 * MINUTE);
     reopened.stop();
   });
 });

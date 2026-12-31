@@ -18,6 +18,7 @@ import {
   type Task,
   toCompletedProgress,
   toCompletionRecord,
+  toDoneMoment,
   toRestoredRecord,
   toStepDone,
   toStepInterrupted,
@@ -28,12 +29,12 @@ import type { ActivityLogRepositoryInterface } from '../activity-log/activity-lo
 import type { AppliedChangeServiceInterface } from '../applied-change/applied-change.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type {
-  StepSave,
   TaskProgressServiceInput,
   TaskProgressServiceInterface,
   TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
 } from './task.domain';
+import type { ProgressSave, StepSave } from './task-progress.domain';
 import { TaskLockedError } from './task.error';
 import { toNextDateError, toStepDoneError } from './task-refusal.error';
 
@@ -55,10 +56,13 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   }
 
   async markStepDone(request: MarkStepDoneRequest): Promise<Task> {
-    const before = await this.lockCurrentTask(request.id);
+    const now = this.readTime();
+    const occurredAt = toDoneMoment(request, now);
+    const before = await this.lockCurrentTask(request.id, occurredAt);
     const result = toStepDone(before, request);
+    const { changeId, run } = request;
+    const save = { result, changeId, runId: run?.runId, occurredAt };
     const toEvents = request.run === undefined ? toStepsFinishedEvents : toStatusChangedEvents;
-    const save = { result, changeId: request.changeId, runId: request.run?.runId };
     return this.saveStepResult(before, save, toEvents);
   }
 
@@ -148,14 +152,14 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     return after;
   }
 
-  private async lockCurrentTask(id: string): Promise<Task> {
+  private async lockCurrentTask(id: string, now?: string): Promise<Task> {
     const saved = await this.taskRepository.lockTask({ id }, this.userId);
-    return this.taskRecurrenceService.toCurrentTask(saved);
+    return this.taskRecurrenceService.toCurrentTask(saved, now);
   }
 
   private async saveStepResult(
     before: Task,
-    { result, changeId, runId }: StepSave,
+    { result, changeId, runId, occurredAt }: StepSave,
     toEvents: typeof toStatusChangedEvents
   ): Promise<Task> {
     if (result.type === 'refused') {
@@ -164,21 +168,15 @@ export class TaskProgressService implements TaskProgressServiceInterface {
 
     return result.type === 'unchanged'
       ? before
-      : this.saveProgress(before, { ...result, changeId, runId }, toEvents);
+      : this.saveProgress(before, { ...result, changeId, runId, occurredAt }, toEvents);
   }
 
   private async saveProgress(
     before: Task,
-    {
-      steps,
-      status,
-      changeId,
-      runId,
-    }: Pick<Task, 'steps' | 'status'> & Pick<StepSave, 'changeId' | 'runId'>,
+    { steps, status, changeId, runId, occurredAt = this.readTime() }: ProgressSave,
     toEvents: typeof toStatusChangedEvents
   ): Promise<Task> {
     const { id, title, priority, notes, due, repeat } = before;
-    const occurredAt = this.readTime();
     const completion = toCompletionRecord(before, status, occurredAt);
     const update = {
       id,
