@@ -85,7 +85,7 @@ describe('the run of a block', () => {
     expect(screen.getByRole('heading', { name: 'Stretch' })).toBeOnTheScreen();
     expect(screen.getByText('Does not fit: it needs 5 min')).toBeOnTheScreen();
     expect(screen.getByText('Morning ends in 3 min')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'All steps' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Next Stretch' })).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'More' }));
     await user.press(await screen.findByRole('menuitem', { name: 'Skip the step' }));

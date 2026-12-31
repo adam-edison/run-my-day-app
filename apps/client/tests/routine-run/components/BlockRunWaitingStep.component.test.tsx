@@ -28,7 +28,7 @@ describe('a step that does not fit before the end of its block', () => {
     await user.press(screen.getByRole('link', { name: /^Open the run of Morning/ }));
     await passSeconds(330);
 
-    await openRunRows(user, 'All steps');
+    await openRunRows(user, 'Next Stretch');
 
     expect(screen.getByRole('heading', { name: 'Step 2 of 2' })).toBeOnTheScreen();
     expect(getRunRows().map(readRow).at(-1)).toBe('Stretch5 min');
