@@ -2,6 +2,7 @@ import { vi } from 'vitest';
 
 import type { RoutineRunApis, RunSource } from '../../../src/routine-run/routine-run';
 import { restartRecurringTask, type Step, type Task, toStepDone } from '../../../src/task/task';
+import { toBlockApis } from '../block-run/block-apis';
 import { toRoutine, toTask } from '../routine-editor/ready-routine-editor';
 import { newYorkHistory, openRunActor, toRunLogApi, toRunStore } from './routine-run';
 
@@ -39,7 +40,8 @@ export function openRunsByHand(task: Task, runStore: RoutineRunApis['runStore'] 
         return Promise.resolve({ type: 'loaded', routine: { ...routine, id } });
       },
     },
-    taskApi: { getTask, markStepDone },
+    taskApi: { getTask, markStepDone, interruptStep: vi.fn(), setStepReady: vi.fn() },
+    blockApis: toBlockApis(),
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue(newYorkHistory) },
     runLogApi,
     runStore,

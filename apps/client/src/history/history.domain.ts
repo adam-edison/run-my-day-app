@@ -1,3 +1,4 @@
+import CalendarClock from 'lucide-react-native/icons/calendar-clock';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
 import Folder from 'lucide-react-native/icons/folder';
 import Layers from 'lucide-react-native/icons/layers';
@@ -23,6 +24,7 @@ import type { useHistoryScreen } from './hooks/use-history-screen.hook';
 
 export const historyKindIcons = {
   routine: RefreshCw,
+  block: CalendarClock,
   task: SquareCheck,
   step: CircleCheck,
   group: Layers,

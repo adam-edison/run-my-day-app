@@ -17,6 +17,15 @@ export function toStepReady(
     return { type: 'refused', refusal: 'taskLocked' };
   }
 
+  if (step.status === 'interrupted') {
+    const steps = before.steps.map(saved =>
+      saved.id === stepId
+        ? { ...saved, status: 'ready' as const, elapsedSeconds: undefined }
+        : saved
+    );
+    return { type: 'progress', steps, status: before.status };
+  }
+
   if (step.status !== 'done') {
     return { type: 'unchanged' };
   }

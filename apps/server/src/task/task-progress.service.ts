@@ -12,14 +12,15 @@ import {
   type MarkStepDoneRequest,
   moveToNextDate,
   type NextDateRequest,
+  type InterruptStepRequest,
   type RestoreProgressRequest,
   type SetStepReadyRequest,
   type Task,
-  type TaskChangeRequest,
   toCompletedProgress,
   toCompletionRecord,
   toRestoredRecord,
   toStepDone,
+  toStepInterrupted,
   toStepReady,
 } from '@run-my-day/core/task';
 
@@ -27,12 +28,14 @@ import type { ActivityLogRepositoryInterface } from '../activity-log/activity-lo
 import type { AppliedChangeServiceInterface } from '../applied-change/applied-change.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type {
+  StepSave,
   TaskProgressServiceInput,
   TaskProgressServiceInterface,
   TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
 } from './task.domain';
-import { TaskLockedError, toNextDateError, toStepDoneError } from './task.error';
+import { TaskLockedError } from './task.error';
+import { toNextDateError, toStepDoneError } from './task-refusal.error';
 
 export class TaskProgressService implements TaskProgressServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -54,34 +57,23 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   async markStepDone(request: MarkStepDoneRequest): Promise<Task> {
     const before = await this.lockCurrentTask(request.id);
     const result = toStepDone(before, request);
-
-    if (result.type === 'refused') {
-      throw toStepDoneError(result.refusal);
-    }
-
-    if (result.type === 'unchanged') {
-      return before;
-    }
-
     const toEvents = request.run === undefined ? toStepsFinishedEvents : toStatusChangedEvents;
-    const change = { ...result, changeId: request.changeId, runId: request.run?.runId };
-    return this.saveProgress(before, change, toEvents);
+    const save = { result, changeId: request.changeId, runId: request.run?.runId };
+    return this.saveStepResult(before, save, toEvents);
   }
 
   async setStepReady(request: SetStepReadyRequest): Promise<Task> {
     const before = await this.lockCurrentTask(request.id);
-    const result = toStepReady(before, request);
+    const { changeId, runId } = request;
+    const save = { result: toStepReady(before, request), changeId, runId };
+    return this.saveStepResult(before, save, toStatusChangedEvents);
+  }
 
-    if (result.type === 'refused') {
-      throw toStepDoneError(result.refusal);
-    }
-
-    if (result.type === 'unchanged') {
-      return before;
-    }
-
-    const change = { ...result, changeId: request.changeId };
-    return this.saveProgress(before, change, toStatusChangedEvents);
+  async interruptStep(request: InterruptStepRequest): Promise<Task> {
+    const before = await this.lockCurrentTask(request.id);
+    const { changeId, runId } = request;
+    const save = { result: toStepInterrupted(before, request), changeId, runId };
+    return this.saveStepResult(before, save, toStatusChangedEvents);
   }
 
   async completeTask(request: CompleteTaskRequest): Promise<Task> {
@@ -161,6 +153,20 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     return this.taskRecurrenceService.toCurrentTask(saved);
   }
 
+  private async saveStepResult(
+    before: Task,
+    { result, changeId, runId }: StepSave,
+    toEvents: typeof toStatusChangedEvents
+  ): Promise<Task> {
+    if (result.type === 'refused') {
+      throw toStepDoneError(result.refusal);
+    }
+
+    return result.type === 'unchanged'
+      ? before
+      : this.saveProgress(before, { ...result, changeId, runId }, toEvents);
+  }
+
   private async saveProgress(
     before: Task,
     {
@@ -168,8 +174,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
       status,
       changeId,
       runId,
-    }: Pick<Task, 'steps' | 'status'> &
-      Pick<TaskChangeRequest, 'changeId'> & { runId?: string | undefined },
+    }: Pick<Task, 'steps' | 'status'> & Pick<StepSave, 'changeId' | 'runId'>,
     toEvents: typeof toStatusChangedEvents
   ): Promise<Task> {
     const { id, title, priority, notes, due, repeat } = before;

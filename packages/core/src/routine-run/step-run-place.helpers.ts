@@ -2,7 +2,7 @@ import type { StepRunPlace } from '../activity-log/run-event.domain';
 import type { BackgroundTask } from './background-task.domain';
 import type { RunWithSteps } from './routine-run.domain';
 import type { StepRunRecord } from './run-record.domain';
-import type { RunStep } from './saved-run.domain';
+import type { RunStep } from './run-step.domain';
 
 export function toPlaceInRun(run: RunWithSteps, step: RunStep, position: number): StepRunPlace {
   return withOwnEntry(run, { ...toStepPlace(step), position });

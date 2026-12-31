@@ -2,13 +2,10 @@ import { readFileSync } from 'node:fs';
 
 import { findWritingProblem } from './plain-language-check.ts';
 
-interface EndedTurn {
-  last_assistant_message?: string;
-}
+const READY = 'Send exactly this text now.';
+const CHECK_AGAIN = 'Correct the draft, and check it again before you send it.';
 
-const turn = JSON.parse(readFileSync(0, 'utf8')) as EndedTurn;
-const reason = await findWritingProblem('message', turn.last_assistant_message ?? '');
+const [, , path = ''] = process.argv;
+const reason = await findWritingProblem('message', readFileSync(path, 'utf8'));
 
-if (reason !== undefined) {
-  process.stdout.write(JSON.stringify({ decision: 'block', reason }));
-}
+process.stdout.write(reason === undefined ? `${READY}\n` : `${reason}\n\n${CHECK_AGAIN}\n`);

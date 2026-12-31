@@ -9,6 +9,7 @@ const kindLabels: Record<CaptureKind, string> = {
   group: 'Step group',
   task: 'Task',
   routine: 'Routine',
+  block: 'Block',
 };
 
 export function CaptureKindTabs({

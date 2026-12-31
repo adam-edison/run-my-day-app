@@ -4,6 +4,8 @@ import { signUpAgent } from '../_fixtures/authentication/authentication-app';
 import { toSavedRun } from '../_fixtures/running-device/saved-run';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+
 const phoneId = 'd1b2c3d4-0000-4000-8000-000000000001';
 const laptopId = 'd1b2c3d4-0000-4000-8000-000000000002';
 const morningRunId = '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a';
@@ -22,6 +24,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0700,
       runs: [morning],
       background: [],
+      eventMemory,
     };
     const laptop = {
       deviceId: laptopId,
@@ -29,6 +32,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0712,
       runs: [morning],
       background: [],
+      eventMemory,
     };
 
     await client.put('/api/running-device').send(phone);
@@ -68,6 +72,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0712,
       runs: [],
       background: [wash],
+      eventMemory,
     };
 
     await client.put('/api/running-device').send(phone);
@@ -87,6 +92,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0712,
       runs: [morning],
       background: [],
+      eventMemory,
     };
     const laptop = {
       deviceId: laptopId,
@@ -94,6 +100,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0712,
       runs: [errands],
       background: [],
+      eventMemory,
     };
 
     await Promise.all([
@@ -109,6 +116,44 @@ describe('the running device with PostgreSQL', () => {
     ]);
   });
 
+  it('reads back the events whose block started on the phone', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.215');
+    const progress = {
+      position: 1,
+      hasPassPlayed: true,
+      playCount: 1,
+      entryRun: null,
+      completedTaskIds: ['4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f'],
+      outTaskIds: [],
+      skippedLoops: [],
+      stoppedTasks: [],
+    };
+    const morning = {
+      eventId: 'morning-event',
+      blockId: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
+      blockName: 'Morning',
+      endsAt: at0712,
+      runId: morningRunId,
+      state: 'finished',
+      hasRun: true,
+      play: { plan: { isRepeating: false, entries: [] }, progress },
+    };
+    const phone = {
+      deviceId: phoneId,
+      takenAt: at0700,
+      savedAt: at0712,
+      runs: [],
+      background: [],
+      eventMemory: { blocks: [morning], toldEventIds: ['dentist-event'] },
+    };
+
+    await client.put('/api/running-device').send(phone);
+    const { body } = await client.get('/api/running-device');
+
+    expect(body).toEqual({ runningDevice: phone });
+  });
+
   it('does not show the runs of another user', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.212');
@@ -120,6 +165,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0700,
       runs: [morning],
       background: [],
+      eventMemory,
     };
 
     await client.put('/api/running-device').send(phone);

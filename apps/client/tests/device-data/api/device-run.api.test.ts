@@ -5,6 +5,8 @@ import { toDeviceStep } from '../../_fixtures/device-data/device-routine';
 import { openDeviceRun, toBackgroundTask } from '../../_fixtures/device-data/device-run';
 import { toSavedRun } from '../../_fixtures/routine-run/saved-run';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+
 const morningRunId = '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a';
 const eveningRunId = '1d2e3f4a-5b6c-4d7e-8f9a-0b1c2d3e4f5a';
 const routineId = '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d';
@@ -16,7 +18,12 @@ describe('device run on SQLite', () => {
 
     await runs.saveRun(run);
 
-    expect(await runs.readRuns()).toEqual({ runs: [run], background: [], elsewhere: null });
+    expect(await runs.readRuns()).toEqual({
+      runs: [run],
+      background: [],
+      eventMemory,
+      elsewhere: null,
+    });
   });
 
   it('saves a run only after the screen shows it', async () => {
@@ -85,7 +92,12 @@ describe('device run on SQLite', () => {
 
     await runs.removeRun(morningRunId);
 
-    expect(await runs.readRuns()).toEqual({ runs: [], background: [], elsewhere: null });
+    expect(await runs.readRuns()).toEqual({
+      runs: [],
+      background: [],
+      eventMemory,
+      elsewhere: null,
+    });
   });
 
   it('reads no background task before one is saved, and reads back the two it saved', async () => {
@@ -109,7 +121,12 @@ describe('device run on SQLite', () => {
 
     await runs.saveBackgroundTasks([roast]);
 
-    expect(await runs.readRuns()).toEqual({ runs: [run], background: [roast], elsewhere: null });
+    expect(await runs.readRuns()).toEqual({
+      runs: [run],
+      background: [roast],
+      eventMemory,
+      elsewhere: null,
+    });
   });
 
   it('queues the run start and the run end in the outbox, in that order', async () => {
@@ -180,6 +197,7 @@ describe('device run on SQLite', () => {
       routines: [morning, evening],
       taskViews: [],
       playlists: [],
+      blocks: [],
       playedTracks: [],
       labels: [],
       history: [],

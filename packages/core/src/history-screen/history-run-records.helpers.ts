@@ -32,13 +32,11 @@ export function toRunRecords(
 ): Map<string, HistoryRunRecord> {
   const ids = goingStepRuns.map(({ id }) => id);
   const goingIds = new Set(ids);
-  const eventsOfRuns = new Map<string, HistoryRunEvent[]>();
+  const eventsOfRuns = toEventsOfRuns(events);
   const changesOfRuns = new Map<string, HistoryTaskEvent[]>();
 
   for (const event of events) {
-    if (isRunEvent(event)) {
-      addToRun(eventsOfRuns, event.changes.runId, event);
-    } else if (event.itemType === 'task' && 'runId' in event && event.runId !== undefined) {
+    if (event.itemType === 'task' && 'runId' in event && event.runId !== undefined) {
       addToRun(changesOfRuns, event.runId, event);
     }
   }
@@ -48,7 +46,7 @@ export function toRunRecords(
   for (const [runId, runEvents] of eventsOfRuns) {
     const [first] = toEventsFromStart(runEvents);
 
-    if (first !== undefined && !isInnerRunEvent(first)) {
+    if (first !== undefined) {
       const taskChanges = changesOfRuns.get(runId) ?? [];
       const logged = runEvents.filter(({ id }) => !goingIds.has(id));
       const stepRuns = toPlayedOrder(runEvents);
@@ -92,8 +90,26 @@ export function toCompletions({
   return completions;
 }
 
+function toEventsOfRuns(events: ActivityEvent[]): Map<string, HistoryRunEvent[]> {
+  const outerRunIds = toOuterRunIds(events);
+  const eventsOfRuns = new Map<string, HistoryRunEvent[]>();
+
+  for (const event of events.filter(isRunEvent)) {
+    const { runId } = event.changes;
+    const outerRunId = outerRunIds.get(runId);
+
+    if (outerRunId === undefined || event.eventType === 'run') {
+      addToRun(eventsOfRuns, outerRunId ?? runId, event);
+    }
+  }
+
+  return eventsOfRuns;
+}
+
 function toEventsFromStart(runEvents: HistoryRunEvent[]): HistoryRunEvent[] {
-  const starts = runEvents.filter(({ eventType }) => eventType === 'runStarted');
+  const starts = runEvents.filter(
+    ({ eventType }) => eventType === 'runStarted' || eventType === 'runRestarted'
+  );
   return [...starts, ...runEvents];
 }
 
@@ -115,6 +131,10 @@ function findNewDue(
 
 function toRunState(first: HistoryRunEvent, logged: HistoryRunEvent[]): HistoryRunRecord['state'] {
   const end = logged.find(event => event.eventType === 'runEnded');
+
+  if (end?.itemType === 'block') {
+    return 'ended';
+  }
 
   if (end !== undefined) {
     return end.changes.outcome === 'complete' ? 'complete' : 'stopped';
@@ -139,8 +159,16 @@ function isLoggedAtEnd(event: HistoryRunEvent): boolean {
   return event.eventType === 'run' || event.eventType === 'runEnded';
 }
 
-function isInnerRunEvent({ changes }: HistoryRunEvent): boolean {
-  return 'outerRunId' in changes && changes.outerRunId !== undefined;
+function toOuterRunIds(events: ActivityEvent[]): Map<string, string> {
+  const outerRunIds = new Map<string, string>();
+
+  for (const { changes } of events) {
+    if ('outerRunId' in changes && changes.outerRunId !== undefined) {
+      outerRunIds.set(changes.runId, changes.outerRunId);
+    }
+  }
+
+  return outerRunIds;
 }
 
 function addToRun<Item>(itemsOfRuns: Map<string, Item[]>, runId: string, item: Item): void {

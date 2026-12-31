@@ -13,6 +13,9 @@ const emptyRunContents = {
   stoppedTaskIds: [],
   innerRuns: [],
   innerRunRecords: [],
+  isStepStarted: true,
+  block: null,
+  nextBlock: null,
 };
 
 export function toRunsInPauseOrder(runs: SavedRun[]): SavedRun[] {
@@ -31,68 +34,46 @@ export function isRunWaiting({
 }
 
 export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRun {
-  const {
-    runId,
-    source,
-    name,
-    announcesStart,
-    announcesEnd,
-    timeZone,
-    steps,
-    currentIndex,
-    currentStartedAt,
-    pausedAt,
-    pauseSeconds,
-    pausedMilliseconds,
-    extendedMilliseconds,
-    runStartedAt,
-    stepRuns,
-    pauseChanges,
-    downtimes,
-    extensions,
-    skippedIndexes,
-    awayTaskIds,
-    stoppedTaskIds,
-    innerRuns,
-    innerRunRecords,
-    saves,
-  } = context;
   return {
-    runId,
-    source,
-    name,
-    announcesStart,
-    announcesEnd,
-    timeZone,
-    steps,
-    currentIndex,
-    currentStartedAt,
-    pausedAt,
-    pauseSeconds,
-    pausedMilliseconds,
-    extendedMilliseconds,
-    runStartedAt,
-    stepRuns,
-    pauseChanges,
-    downtimes,
-    extensions,
-    skippedIndexes,
-    awayTaskIds,
-    stoppedTaskIds,
-    innerRuns,
-    innerRunRecords,
-    saves,
+    runId: context.runId,
+    source: context.source,
+    name: context.name,
+    announcesStart: context.announcesStart,
+    announcesEnd: context.announcesEnd,
+    timeZone: context.timeZone,
+    steps: context.steps,
+    currentIndex: context.currentIndex,
+    currentStartedAt: context.currentStartedAt,
+    isStepStarted: context.isStepStarted,
+    pausedAt: context.pausedAt,
+    pauseSeconds: context.pauseSeconds,
+    pausedMilliseconds: context.pausedMilliseconds,
+    extendedMilliseconds: context.extendedMilliseconds,
+    runStartedAt: context.runStartedAt,
+    block: context.block,
+    nextBlock: context.nextBlock,
+    stepRuns: context.stepRuns,
+    pauseChanges: context.pauseChanges,
+    downtimes: context.downtimes,
+    extensions: context.extensions,
+    skippedIndexes: context.skippedIndexes,
+    awayTaskIds: context.awayTaskIds,
+    stoppedTaskIds: context.stoppedTaskIds,
+    innerRuns: context.innerRuns,
+    innerRunRecords: context.innerRunRecords,
+    saves: context.saves,
     savedAt,
   };
 }
 
-export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, now: number) {
-  const kept = { ...emptyRunContents, ...savedRun, busyTaskIds: [] };
+export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, openedAt: number) {
+  const kept = { ...emptyRunContents, ...savedRun, busyTaskIds: [], blockLists: null };
+  const now = Math.min(openedAt, kept.block?.endsAt ?? openedAt);
   const run = toContextAfterPause(kept, now);
   const pauseEndsAt = toPauseEndsAt(kept);
   const startedAt = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);
-  const restored = withDowntime(run, { startedAt, endedAt: now });
-  return { ...restored, isRestored: true, notes: [] };
+  const restored = run.isStepStarted ? withDowntime(run, { startedAt, endedAt: now }) : run;
+  return { ...restored, isRestored: true, isContinued: kept.isStepStarted, notes: [] };
 }
 
 function withDowntime<

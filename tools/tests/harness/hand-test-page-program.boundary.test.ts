@@ -12,33 +12,29 @@ import { createHarness, runWithPageListed } from '../_fixtures/harness/harness';
 import { makeBuildOrder } from '../_fixtures/harness/project-items';
 import { createFakeProgram } from '../_fixtures/secret-values/secret-value-check';
 
-const ADDRESS = 'Hand tests: https://mini.example.ts.net:4142';
-
 describe('the hand test page program', () => {
   it('starts with the harness, and is shared with the phone', async () => {
     const harness = await createHarness(makeBuildOrder({}));
     const startsPath = join(dirname(harness.repositoryFolder), 'starts.log');
     const path = await createFakeProgram('page', `echo "$1" >> '${startsPath}'`);
 
-    const result = await startHarness({ ...harness, page: { ...harness.page, path } });
+    await startHarness({ ...harness, page: { ...harness.page, path } });
 
     await expect
       .poll(() => readFile(startsPath, 'utf8').catch(() => ''))
       .toBe(`${harness.page.scriptPath}\n`);
-    expect(result).toContain(ADDRESS);
     expect(await listContainerCalls(harness)).toContain('tailscale serve --bg --https=4142 0 ');
   });
 
-  it('does not start a second time while it runs, and the status shows its address', async () => {
+  it('does not start a second time while it runs', async () => {
     const harness = await runWithPageListed(await createHarness(makeBuildOrder({})));
 
     const log = await checkStreamsForLog(harness);
 
     expect(log).not.toContain('The hand test page was started again');
-    expect(await listStreams(harness)).toContain(ADDRESS);
   });
 
-  it('gives the reason instead of an address when Tailscale does not answer', async () => {
+  it('gives the reason in the status when Tailscale does not answer', async () => {
     const created = await createHarness(makeBuildOrder({}));
     const tailscalePath = await createFakeProgram('tailscale', 'echo "is stopped" >&2; exit 1');
     const containers = { ...created.containers, tailscalePath };

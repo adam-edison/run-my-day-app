@@ -12,12 +12,12 @@ import type {
   ChangeSenders,
   DeviceDataEvent,
   DeviceDataInterface,
-  DeviceServerApis,
   DeviceStoreInterface,
   RequestChange,
   ServerResult,
   SyncServerClientInput,
 } from '../device-data.domain';
+import type { DeviceServerApis } from '../device-server.domain';
 import type { DeviceRunStoreInterface } from '../device-run.domain';
 
 const SESSION_REJECTIONS = new Set(['unauthorized', 'forbidden']);
@@ -156,13 +156,14 @@ function sendChange(
   { id, change }: { id: string; change: RequestChange },
   signal: AbortSignal
 ): Promise<ServerResult> {
-  const { taskApi, routineApi, taskViewApi, labelApi } = serverApis;
+  const { taskApi, routineApi, taskViewApi, blockApi, labelApi } = serverApis;
   const { playlistApi, runLogApi, trackPlayApi } = serverApis;
   const senders: ChangeSenders = {
     createTask: request => taskApi.createTask(request, signal),
     updateTask: request => taskApi.saveTask(request, signal),
     markStepDone: request => taskApi.markStepDone(request, signal),
     setStepReady: request => taskApi.setStepReady(request, signal),
+    interruptStep: request => taskApi.interruptStep(request, signal),
     completeTask: request => taskApi.completeTask(request, signal),
     restoreProgress: request => taskApi.restoreProgress(request, signal),
     moveToNextDate: request => taskApi.moveToNextDate(request, signal),
@@ -181,6 +182,10 @@ function sendChange(
     updatePlaylist: request => playlistApi.savePlaylist(request, signal),
     archivePlaylist: request => playlistApi.archivePlaylist(request, signal),
     restorePlaylist: request => playlistApi.restorePlaylist(request, signal),
+    createBlock: request => blockApi.createBlock(request, signal),
+    updateBlock: request => blockApi.saveBlock(request, signal),
+    archiveBlock: request => blockApi.archiveBlock(request, signal),
+    restoreBlock: request => blockApi.restoreBlock(request, signal),
     createLabel: request => labelApi.createLabel(request, signal),
     updateLabel: request => labelApi.updateLabel(request, signal),
     moveLabel: request => labelApi.moveLabel(request, signal),

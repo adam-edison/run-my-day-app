@@ -1,8 +1,3 @@
-import {
-  endBeforeDueMessage,
-  type NextDateRefusal,
-  type StepDoneRefusal,
-} from '@run-my-day/core/task';
 import { taskTooLongMessage } from '@run-my-day/core/task';
 
 import type { TaskSaveIssue } from './task.domain';
@@ -71,20 +66,4 @@ export class TaskTooLongError extends Error {
     super(taskTooLongMessage);
     this.name = 'TaskTooLongError';
   }
-}
-
-export function toNextDateError(refusal: NextDateRefusal): Error {
-  if (refusal === 'taskLocked') {
-    return new TaskLockedError();
-  }
-
-  return new InvalidTaskSaveError([{ message: endBeforeDueMessage, path: ['due', 'date'] }]);
-}
-
-export function toStepDoneError(refusal: StepDoneRefusal): Error {
-  if (refusal === 'notFound') {
-    return new StepNotFoundError();
-  }
-
-  return refusal === 'taskLocked' ? new TaskLockedError() : new StepAlreadyDoneError();
 }

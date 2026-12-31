@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hand tests</title>
+<title>Hand test</title>
 <style>
 @font-face{font-family:Outfit;font-weight:400;src:url(../../../node_modules/@expo-google-fonts/outfit/400Regular/Outfit_400Regular.ttf)}
 @font-face{font-family:Outfit;font-weight:500;src:url(../../../node_modules/@expo-google-fonts/outfit/500Medium/Outfit_500Medium.ttf)}
 @font-face{font-family:Outfit;font-weight:600;src:url(../../../node_modules/@expo-google-fonts/outfit/600SemiBold/Outfit_600SemiBold.ttf)}
-:root{--page:#FBF7EF;--surface:#FFFDF8;--stripe:#F9F4E9;--now:#FBEEDB;--ink:#2A2116;--soft:#74674F;--line:#EADFC9;--edge:#B9A98C;--accent:#E2A33B;--on:#2A2116;--focus:#875100;--late:#A8321F;--lateback:#F3E1DB;--outside:#EFE9DC;color-scheme:light}
-:root[data-theme=dark]{--page:#3D3D3D;--surface:#333333;--stripe:#434343;--now:#48443B;--ink:#D8D8D6;--soft:#B0B0AE;--line:#535353;--edge:#6E6E6E;--accent:#CDAF6E;--on:#262420;--focus:#DCC591;--late:#EDB9AE;--lateback:#5E3F3A;--outside:#2B2B2B;color-scheme:dark}
+:root{--page:#FBF7EF;--surface:#FFFDF8;--now:#FBEEDB;--ink:#2A2116;--soft:#74674F;--line:#EADFC9;--edge:#B9A98C;--accent:#E2A33B;--on:#2A2116;--focus:#875100;--late:#A8321F;--lateback:#F3E1DB;--outside:#EFE9DC;color-scheme:light}
+:root[data-theme=dark]{--page:#3D3D3D;--surface:#333333;--now:#48443B;--ink:#D8D8D6;--soft:#B0B0AE;--line:#535353;--edge:#6E6E6E;--accent:#CDAF6E;--on:#262420;--focus:#DCC591;--late:#EDB9AE;--lateback:#5E3F3A;--outside:#2B2B2B;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--outside);color:var(--ink);font:400 15px/21px Outfit,system-ui,sans-serif}
 main{max-width:640px;min-height:100vh;margin:0 auto;background:var(--surface);display:flex;flex-direction:column}
@@ -19,16 +19,9 @@ a{color:inherit;text-decoration:none}
 :is(button,a,textarea):focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .soft{color:var(--soft)}
 .top{position:sticky;top:0;z-index:3;display:flex;align-items:center;min-height:52px;background:var(--page);border-bottom:1px solid var(--line)}
-.top h1{margin:0;padding:0 15px;font-size:19px;line-height:24px;font-weight:600}
-.back{width:44px;height:52px;display:inline-flex;align-items:center;justify-content:center;flex:none}
-.back+div{min-width:0;padding:7px 15px 7px 0}
+.top div{min-width:0;padding:7px 15px}
 .crumb{display:block;font-size:12.5px;line-height:15px;color:var(--soft)}
 .top b{display:block;font-size:16px;line-height:20px;font-weight:600;}
-.group{margin:0;padding:10px 15px 5px;font-size:13px;line-height:17px;font-weight:600;color:var(--soft);background:var(--page);border-bottom:1px solid var(--line)}
-.test{display:block;width:100%;padding:11px 15px 12px;border-bottom:1px solid var(--line)}
-.test:nth-of-type(even){background:var(--stripe)}
-.test b{display:block;font-weight:500;font-size:16px;line-height:21px}
-.test span{display:block;margin-top:2px;font-size:14px;line-height:19px;color:var(--soft)}
 .bad{color:var(--late)!important;font-weight:500}
 h2{margin:0;padding:14px 15px 0;font-size:20px;line-height:26px;font-weight:600}
 .before{padding:6px 15px 14px;border-bottom:1px solid var(--line)}
@@ -75,24 +68,8 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;display:
 </head>
 <body>
 
-<main id="list">
-  <header class="top"><h1>Hand tests</h1></header>
-  <section>
-    <h3 class="group">Waiting for you</h3>
-    <a class="test" href="#test"><b>#140 Choose a 12-hour or 24-hour clock and a date format</b><span>2 of 4 test cases to test</span><span>Steps revised today, 5:52 PM (10 minutes ago)</span></a>
-    <a class="test" href="#test"><b>#747 Redesign the step list in the task editor so each control is clear</b><span>6 test cases</span><span>Steps revised today, 3:10 PM (3 hours ago)</span></a>
-    <a class="test" href="#test"><b>#64 Sort a task view by a manual order</b><span>3 test cases</span><span>Its app is getting the newest changes from main</span></a>
-  </section>
-  <section>
-    <h3 class="group">Already submitted</h3>
-    <a class="test" href="#test"><b>#759 Show every task after a reload when the server has many new tasks</b><span>Submitted today, 2:31 PM · 3 passed, <i class="bad" style="font-style:normal">1 failed</i></span></a>
-    <a class="test" href="#test"><b>#195 Show the time picker's clock dial as a 12-hour clock when chosen</b><span>Submitted yesterday, 9:04 PM · 4 passed</span></a>
-  </section>
-</main>
-
-<main id="test" hidden>
+<main>
   <header class="top">
-    <a class="back" href="#list" aria-label="All hand tests"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
     <div><span class="crumb">Hand tests</span><b>#140 Choose a 12-hour or 24-hour clock and a date format</b></div>
   </header>
   <div class="before">
@@ -170,15 +147,6 @@ const prefersDark = matchMedia('(prefers-color-scheme: dark)');
 const setTheme = () => (document.documentElement.dataset.theme = theme ?? (prefersDark.matches ? 'dark' : 'light'));
 prefersDark.onchange = setTheme;
 setTheme();
-
-const showPage = () => {
-  const isTest = location.hash === '#test';
-  document.getElementById('list').hidden = isTest;
-  document.getElementById('test').hidden = !isTest;
-  scrollTo(0, 0);
-};
-onhashchange = showPage;
-showPage();
 
 const cases = [...document.querySelectorAll('[data-case]')];
 const passedBefore = document.querySelectorAll('button.casehead').length;

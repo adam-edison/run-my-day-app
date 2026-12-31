@@ -8,9 +8,20 @@ block "Morning"
 "Mornings"                         -> no match
 ```
 
+Each block name is used once, because the name connects an event to its block. Capital letters and leading or trailing spaces make no difference. A name must contain text. An archived block does not count, and restoring it is refused while another block has its name.
+
+```text
+You have the block "Morning".
+
+add the block " MORNING "        -> refused: You already have a block named Morning
+rename "Evening" to "morning"    -> refused, it stays "Evening"
+archive "Morning", add "Morning" -> saved
+restore the archived "Morning"   -> refused: You already have a block named Morning
+```
+
 An all-day event never starts a block. A block event of any length starts its block, such as a 10-minute "Stretch" event.
 
-An event on a blocks calendar that matches no block still reserves its time: nothing runs, and the time is not free time. When the event begins, Run My Day warns you once that it matches no block.
+An event on a blocks calendar that matches no block still reserves its time: nothing runs, and the time is not free time. When the event begins, Run My Day warns you once that it matches no block. The warning goes away when you close it, and at the latest when the event ends.
 
 ```text
 10:00-11:00 "Strech"  (no block has that title)
@@ -25,7 +36,7 @@ Run My Day has a built-in block called "Sleep". A "Sleep" event on the blocks ca
 07:00  Sleep ends -> Laundry returns
 ```
 
-A block has an ordered list of routines and task views. A block never has a task directly in its list. Routines and task views stay separate: a routine's entries are never task views, and a task view's filter matches only tasks.
+A block has an ordered list of routines and of task views that you made. It never offers All tasks or a built-in view. A block never has a task directly in its list. Routines and task views stay separate: a routine's entries are never task views, and a task view's filter matches only tasks.
 
 ```text
 Housework block 09:00-10:00
@@ -35,12 +46,20 @@ Housework block 09:00-10:00
 09:10  Home view: Wipe mirror, Water plants, ... for 30 min
 ```
 
-A block starts at its event's start time. No confirmation from you is needed for it to start. When a block starts with more work than time, Run My Day notifies you that it is overbooked and by how much, and the first step starts anyway. The overbooked check counts only the work that plays that day, against the block's length minus its buffer. Tasks not reached before the block ends stay due.
+A block starts at its event's start time. No confirmation from you is needed for it to start. When a block starts with more work than time, Run My Day notifies you that it is overbooked and by how much, and the first step starts anyway. The notification goes away when you close it, and at the latest when the first step ends or the block ends. A newer notification shows over an older one. The overbooked check counts only the work that plays that day, against the block's length minus its buffer. Tasks not reached before the block ends stay due.
 
 ```text
 Morning block 07:00-07:30 (30 min), 45 min of steps
 07:00  "Morning block is overbooked by 15 minutes" -> the first step starts
 07:30  block ends -> the unreached steps stay due
+```
+
+The time of a block counts from the start of its event, also when the app needs a few seconds to start it. When the app starts a block a minute or more after its event started, the first step gets its whole time from that moment.
+
+```text
+Morning block 07:00-07:30: Shower 20 min, Dress 10 min
+07:00:02  the app starts Morning -> Shower has 19 min 58 s left
+07:30:00  Dress is done, and Morning ends
 ```
 
 A block ends when its time is up or when its list has nothing left to run in the foreground, whichever comes first. A task with a running background step does not keep a block open.
@@ -50,7 +69,7 @@ Morning block 07:00-07:30
 07:18  the list has nothing left -> "Morning ended" -> free time starts
 ```
 
-A block that ended early starts again whenever its list has something to run before its event ends. A block can therefore run more than once in one event.
+A block that ended early starts again when its list gets new work before its event ends. A block can therefore run more than once in one event. Only work that was not there when the block ended counts as new. A task that you skipped does not start the block again, and neither does a late repeating task that you completed and that is still overdue.
 
 ```text
 Morning block event 07:00-07:30, Tidy view's filter matches tasks tagged "Home"
@@ -58,9 +77,17 @@ Morning block event 07:00-07:30, Tidy view's filter matches tasks tagged "Home"
 07:22  you capture "Wipe mirror" tagged Home -> "Morning" -> Wipe mirror runs
 ```
 
-A block runs its list in order. The list can have the same task view in more than one position. Each run of a view continues from the point where the view's previous run ended. A block can repeat its list until the block ends. A block that repeats its list ends when a full pass over its list runs nothing. A routine in a repeating list plays on every pass, so a block with a routine in its list runs until its time is up. Example: the Housework block, 09:00 to 11:00, repeats its list with the Tidy view. At 09:40 a pass runs nothing, so "Housework ended" plays and free time starts.
+```text
+Morning block event 07:00-08:00, its list: Morning routine
+07:15  you skip "Vitamins" in the routine; it stays due
+07:18  the list is finished -> "Morning ended"; Vitamins does not start Morning again
+```
 
-A task view can have a limit: a number of tasks, a number of steps, or a number of minutes. Each run of the view in a block ends when its limit is reached. A minutes limit ends the run when a step ends, at whichever comes first: the time is up, or the next step's estimate does not fit in the minutes remaining. A minutes limit does not interrupt a step. The first step of each run always starts, so a step longer than the limit still runs. A task that a limit stops partway resumes at its next step with the Ready or Interrupted status in the view's next run. A task that a limit stopped partway, and that you finish somewhere else before the view's next run, is passed over in that run. A task that a limit stopped in the view's last position in the block stays partly done and due.
+You cannot stop a block that a calendar event started. You can pause it, or change its event in the calendar, and the block follows the event.
+
+A block runs its list in order. The list can have the same task view in more than one position. Each run of a view continues from the point where the view's previous run ended. A block can repeat its list until the block ends. A block that repeats its list ends when a full pass over its list runs nothing. A routine in a repeating list plays on every pass, with the entries that play at that moment. Example: the Housework block, 09:00 to 11:00, repeats its list with the Tidy view. At 09:40 a pass runs nothing, so "Housework ended" plays and free time starts.
+
+A task view can have a limit: a number of tasks, a number of steps, or a number of minutes. The limit belongs to the view, and not to its place in a block. Each run of the view in a block ends when its limit is reached. A minutes limit ends the run when a step ends, at whichever comes first: the time is up, or the next step's estimate does not fit in the minutes remaining. A minutes limit does not interrupt a step. The first step of each run always starts, so a step longer than the limit still runs. A task that a limit stops partway resumes at its next step with the Ready or Interrupted status in the view's next run. A task that a limit stopped partway, and that you finish somewhere else before the view's next run, is passed over in that run. A task that a limit stopped in the view's last position in the block stays partly done and due.
 
 A step that runs past a minutes limit through overtime or an extension keeps running until the block ends. The run ends when that step ends.
 
@@ -78,6 +105,15 @@ A partly done task that a view continues counts toward that view's tasks limit, 
 Email view, limit 2 tasks: Invoice Joe (4 steps), Call bank, Book flight
 Mon  Invoice Joe steps 1-2 done, then the block ends
 Tue  Email view: Invoice Joe (steps 3-4), Call bank   -> 2 tasks, limit reached
+```
+
+A task that starts to match the filter during the view's run joins that run, in the place that the view's sort gives it. It does not interrupt the current step. The filter and the sort stay as they were when the block started.
+
+```text
+Morning block 07:00-08:00, Tidy view's filter matches tasks tagged "Home"
+07:05  Tidy view: Water plants runs
+07:10  you capture "Wipe mirror", tagged Home -> Water plants continues
+07:12  Water plants done                      -> Wipe mirror runs in this run of Tidy view
 ```
 
 The run of a view without a limit ends when the view's filter matches no more tasks that can run. A position is passed over when its view's filter matches no task that can run.
@@ -110,7 +146,7 @@ Errands view: limit 10 min
 7 min   next step C is 5 min, only 3 min left -> switch now, C runs in the view's next run
 ```
 
-When the filters of several views in a block match the same task, the task runs in whichever view run reaches it first. A completed task does not run again in any view in that block run. A skipped task stays out of every view for the rest of the block's calendar event, because a skip means "not now". This rule applies across restarts of the block within the same event.
+When the filters of several views in a block match the same task, the task runs in whichever view run reaches it first. A completed task does not run again in any view in that block run. A skipped task stays out of every view and every routine of the block for the rest of the block's calendar event, because a skip means "not now". This rule applies across restarts of the block within the same event. A skip belongs only to that run: when you pause the block and start something else, the other run can still play the task.
 
 ```text
 Work block event 09:00-10:00, repeating: Email view (limit 1), Urgent view (limit 1)
@@ -188,33 +224,42 @@ Housework block 09:00-11:00, Dentist 09:30-09:45
 
 Each block has a buffer, in minutes. The buffer is 0 until you set it.
 
-A step starts only when its estimate minus its elapsed time fits before the next known stop. The next known stop is the earliest of these: the running block's end minus its buffer, the start of the next calendar block, and the start of an appointment. An on-demand run has no block end, so only the other two apply. A step that does not fit does not start, and the run waits for the stop. The plan view and the overbooked check use the block's length minus its buffer.
+Every step starts, also when it needs more time than is left. The run screen then shows a line above the countdown. The line says when the block ends, or when the next block starts, and how much time the step needs. You keep every button: you can finish the step early, skip it, pause it, or give it more time.
+
+The line shows while the step's time left goes past the next known stop. The next known stop is the earliest of these: the running block's end minus its buffer, the start of the next calendar block, and the start of an appointment. A run that you start yourself has no block end, so only the other two apply. The line goes away when the step fits again, such as after you make the event longer. A step in overtime shows no line.
 
 ```text
-Morning block 07:00-07:30, buffer 5 min: room 25 min
-07:17  next step "Stretch", 10 min: 07:27 is after 07:25 -> Stretch does not start
-07:30  Morning ends; Stretch stays due
+Morning block 07:00-07:30, buffer 0
+07:17  the next step "Stretch" needs 15 min -> Stretch starts
+       the line says "Morning ends in 13 min, this needs 15 min"
+07:25  you press Done -> the next step starts
+
+Morning block 07:00-07:30, buffer 5 min
+07:17  the next step "Stretch" needs 10 min, and 07:27 is after 07:25 -> Stretch starts
+       the line says "Morning ends in 13 min, with a buffer of 5 min, this needs 10 min"
 
 Write report, step "Draft", 30 min, 12 min elapsed
 Work block 09:00-09:30, buffer 0, Draft is next at 09:10
-09:10  Draft needs 18 min; 09:28 is before 09:30 -> Draft resumes
+09:10  Draft needs 18 min, and 09:28 is before 09:30 -> Draft resumes without a line
 ```
 
-A step that is already running and goes long keeps going past the buffer until the block ends, another block starts, or an appointment starts.
+The buffer stops no step. A step that runs when the buffer starts keeps going until the block ends, and the next step starts in the buffer too.
 
 ```text
 Morning block 07:00-07:30, buffer 5 min
 07:15  Pack gym bag starts, 5 min, wait for done
 07:20  overtime
-07:28  you confirm done -> nothing else starts
+07:28  you confirm done -> Vitamins starts
 07:30  Morning ends
 ```
 
-A step that cannot avoid being cut off pauses and resumes later with its elapsed time, as with any interruption. This happens when the first step after a block starts does not fit before the next known stop, and it starts anyway. It also happens when a stop becomes known after a step started, such as an appointment you add during the step.
+The plan view and the overbooked check use the block's length minus its buffer.
+
+A step that runs when the block ends is interrupted, and it keeps its elapsed time. The next run of the step continues from there. The same happens when another block or an appointment starts: the run pauses, and the step keeps its elapsed time.
 
 ```text
 Errands block 10:00-10:20, first step "Grocery run", 40 min
-10:00  Grocery run starts anyway
+10:00  Grocery run starts
 10:20  Errands ends -> Grocery run is interrupted with 20 min elapsed
 
 Morning block 07:00-08:00, "Stretch" 10 min starts at 07:20
@@ -224,7 +269,7 @@ Morning block 07:00-08:00, "Stretch" 10 min starts at 07:20
 
 ## Runs you start yourself
 
-An on-demand run of a routine, task, session, or step has no end time. It runs until its list is done or you stop it. Only the next calendar block or an appointment stops it early, with the look-ahead. Pausing it never costs it time.
+An on-demand run of a routine, task, session, or step has no end time. It runs until its list is done or you stop it. Only the next calendar block or an appointment stops it early. Pausing it never costs it time.
 
 ```text
 14:00  you run the "Laundry" routine on demand, estimate 40 min
@@ -233,16 +278,16 @@ An on-demand run of a routine, task, session, or step has no end time. It runs u
 15:10  Laundry complete
 ```
 
-A calendar block that starts during your own run starts on time. Your run pauses, usually between steps, because the look-ahead does not start a step that would run into the block. The paused run waits for you when the block ends.
+A calendar block that starts during your own run starts on time. Your run pauses, and the current step keeps its elapsed time. The paused run waits for you when the block ends.
 
 ```text
 "Morning" block event 07:00-07:30
 06:50  you start the Laundry task yourself: Gather clothes 5 min, Load washer 8 min
 06:55  Gather clothes done; Load washer needs 8 min, and Morning starts in 5 min
-       -> Load washer does not start
-07:00  Morning starts on time -> the Laundry run pauses
+       -> Load washer starts; the line says "Morning starts in 5 min, this needs 8 min"
+07:00  Morning starts on time -> the Laundry run pauses; Load washer keeps 5 min elapsed
 07:30  Morning ends -> the Laundry run is waiting for you
-07:31  you resume -> Load washer starts
+07:31  you resume -> Load washer continues with 3 min left
 ```
 
 You can start a block by hand, with a length, without a calendar event. It keeps the length you choose: it ends at its start time plus that length. A block started by hand follows every block rule for its length: the overbooked announcement, the block-end warning, the block end, and unfinished tasks staying due.

@@ -5,8 +5,8 @@ This folder holds the approved phone design of every screen (#162). The desktop 
 ## Folder contents
 
 - `index.html` is a clickable mockup of the whole app. Open it in a browser and press anything.
-  - The buttons beside the phone show the dark theme, a running routine, a routine on
-    another device, music, and offline.
+  - The buttons beside the phone show the dark theme, a running routine, a step that needs more time
+    than its block has left, a routine on another device, music, and offline.
   - They also show how pages look while loading, after a failure, with nothing in them, and with
     problems.
 - `screenshots/` has one light and one dark picture of each screen, at 393 by 659 pixels.
@@ -32,8 +32,11 @@ mockup are samples.
 - Every header in notes and comments has an arrow on its left, and starts expanded. Notes and
   Comments each have an icon in their bar that collapses or expands all of their headers.
 - Home shows what runs now and what comes next. The whole day has its own page.
+- The run screen always shows the countdown and every button. "Open the step" opens the page of the
+  step that runs. When the step needs more time than is left, a line above the countdown says so.
 - While a routine runs on another device, a bar above the bottom bar shows its name and "Run here"
-  on every page. It shows no step and no time. Pressing "Run here" moves the run to this device.
+  on every page. It shows no step and no time. Pressing "Run here" moves the run to this device. The bar also
+  shows for a block whose event is on while the running device is off.
 - Each paused run has a bar of its own below it, the newest first. That bar says "paused on another
   device". "Run here" runs that routine on this device, and the other runs wait as paused. More than
   three bars scroll.
@@ -58,6 +61,8 @@ mockup are samples.
 - Music has Library and Playlists. Library shows tracks, artists, albums, or genres.
 - History shows each run as one row, with an arrow after its name. Pressing the row opens or closes it.
   - A run says "Complete", "Stopped", or "In progress". A skipped step or task says "Skipped".
+  - A block is one row too, with its routines and tasks inside. It says "Ended" or "In progress". A
+    block that starts again has a new row.
   - The run of a routine opens to its tasks. A task opens to its sets, rounds, and steps, all at once.
     A task with one step opens to that step, also when both have the same name.
   - Each level is 15 pixels further to the right, and has a thin vertical line like a step group. A row inside a run has no time of day.
@@ -89,8 +94,8 @@ mockup are samples.
   the music bar is above the bar of the running step.
   - The image is a music note until #915.
   - Pressing the image, the title, or the artist opens Track details of the track that plays.
-  - Only the pictures of Home and the Music pages show this music bar. The other pictures still show an
-    older bar of the running step, with a music icon.
+  - Only the pictures of Home, the Music pages, and the run screen show this music bar. The other
+    pictures still show an older bar of the running step, with a music icon.
 - A track in the Library has a + button on its left, which adds it to a playlist, and a play button on
   its right. While the track plays, the play button is a pause button.
 - Pressing a track in the Library opens Track details. Holding it or right-clicking it does the same.

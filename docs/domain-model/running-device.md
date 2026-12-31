@@ -33,6 +33,16 @@ Housework routine: Laundry (Load washer 5 min, Wash 45 min in the background, Lo
        -> the phone plays nothing
 ```
 
+A block starts only on the running device. When that device is off, or its browser data was cleared, the block does not start by itself on another device. While the event of the block is on, every other open device shows the bar of the block with "Run here". "Run here" makes that device the running device and starts the block there. A block with nothing to play shows no bar. The bar of a block goes away when its event ends, also when the running device is off.
+
+```text
+Phone is the running device, and its battery is empty; the laptop is open
+07:00  the event Morning starts -> the laptop shows a bar for Morning, and plays nothing
+07:10  you press "Run here" on the laptop
+       -> the laptop is the running device, and Morning starts there
+next day 07:00  Morning starts on the laptop
+```
+
 A run can start on a device that is offline. When two devices each start a run while offline, the later start wins, and the other run counts as paused from the moment of the later start. "Run here" counts as a start. Steps done on either device still count. A run that ends on two devices is recorded once.
 
 ```text

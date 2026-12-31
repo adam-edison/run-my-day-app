@@ -10,21 +10,19 @@ import { KeepScreenOnButton } from '../../screen-wake-lock/components/KeepScreen
 import { themedStyles } from '../../theme/themed-styles.hook';
 import type { CurrentRunProps } from '../routine-run.domain';
 import { BackgroundStepLine } from './BackgroundStepLine.component';
+import { CurrentRunPanel } from './CurrentRunPanel.component';
 import { MinimizeButton } from './MinimizeButton.component';
 import { RunMenu } from './RunMenu.component';
 import { RunNextStep } from './RunNextStep.component';
 import { RunNotice } from './RunNotice.component';
-import { RunStepPanel } from './RunStepPanel.component';
-import { RunWaitPanel } from './RunWaitPanel.component';
 import { WaitingRunLine } from './WaitingRunLine.component';
 
 export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
   const styles = useStyles();
   const { state, waitingRuns, now, screenOn, send } = run;
   const steps = toBackgroundSteps(state);
-  const [awaited, ...others] = steps;
-  const isWaiting = state.phase === 'waiting' && awaited !== undefined;
-  const [lineStep] = isWaiting ? others : steps;
+  const [awaited] = state.phase === 'waiting' ? steps : [];
+  const lineStep = steps.find(step => step !== awaited);
   const [nextStep] = listNextSteps(state);
   useScreenTitle(state.name);
   useScreenTitleNote({ text: `ends ${toRunEndText(state, now)}`, place: 'below' });
@@ -33,7 +31,7 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
     end: (
       <>
         <KeepScreenOnButton screenOn={screenOn} />
-        {!isWaiting && (
+        {awaited === undefined && (
           <RunMenu
             key={state.source.id}
             onPauseFor={lengthSeconds => send({ type: 'paused', lengthSeconds })}
@@ -65,18 +63,7 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
     <>
       <View style={styles.page}>
         <RunNotice notes={state.notes} onClose={() => send({ type: 'noteClosed' })} />
-        {isWaiting ? (
-          <RunWaitPanel
-            key={awaited.id}
-            step={awaited}
-            now={now}
-            onExtend={addedSeconds =>
-              send({ type: 'backgroundExtended', id: awaited.id, addedSeconds })
-            }
-          />
-        ) : (
-          <RunStepPanel state={state} now={now} send={send} />
-        )}
+        <CurrentRunPanel state={state} awaited={awaited} now={now} send={send} />
       </View>
       <VoiceRow />
     </>

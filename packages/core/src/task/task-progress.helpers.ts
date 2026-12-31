@@ -73,7 +73,12 @@ export function applyStepProgress(steps: Step[], progress: TaskProgress['steps']
     const restored = progress.find(stepProgress => stepProgress.id === step.id);
     return restored === undefined
       ? step
-      : { ...step, ...restored, ...toOuterProgress(restored.finishedOuterRounds ?? 0) };
+      : {
+          ...step,
+          elapsedSeconds: undefined,
+          ...restored,
+          ...toOuterProgress(restored.finishedOuterRounds ?? 0),
+        };
   });
 }
 

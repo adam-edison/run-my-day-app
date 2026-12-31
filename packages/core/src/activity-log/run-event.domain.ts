@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { blockNameSchema } from '../block/block.domain';
 import { routineNameSchema } from '../routine/routine.domain';
 import { maxTimeSpentSeconds, stepEstimateSecondsSchema } from '../task/step-limits.domain';
 
@@ -48,7 +49,7 @@ const runEventFieldsSchema = z.strictObject({
 
 const routineEventFieldsSchema = runEventFieldsSchema.extend({ itemType: z.literal('routine') });
 
-export const routineRunStartedEventSchema = routineEventFieldsSchema.extend({
+const routineRunStartedEventSchema = routineEventFieldsSchema.extend({
   eventType: z.literal('runStarted'),
   changes: z.strictObject({
     runId: z.uuid(),
@@ -57,7 +58,7 @@ export const routineRunStartedEventSchema = routineEventFieldsSchema.extend({
   }),
 });
 
-export const routineRunEndedEventSchema = routineEventFieldsSchema.extend({
+const routineRunEndedEventSchema = routineEventFieldsSchema.extend({
   eventType: z.literal('runEnded'),
   changes: z.strictObject({
     runId: z.uuid(),
@@ -70,12 +71,12 @@ export const routineRunEndedEventSchema = routineEventFieldsSchema.extend({
 
 const taskEventFieldsSchema = runEventFieldsSchema.extend({ itemType: z.literal('task') });
 
-export const taskRunStartedEventSchema = taskEventFieldsSchema.extend({
+const taskRunStartedEventSchema = taskEventFieldsSchema.extend({
   eventType: z.literal('runStarted'),
   changes: z.strictObject({ runId: z.uuid() }),
 });
 
-export const taskRunEndedEventSchema = taskEventFieldsSchema.extend({
+const taskRunEndedEventSchema = taskEventFieldsSchema.extend({
   eventType: z.literal('runEnded'),
   changes: z.strictObject({
     runId: z.uuid(),
@@ -84,36 +85,57 @@ export const taskRunEndedEventSchema = taskEventFieldsSchema.extend({
   }),
 });
 
+const blockEventFieldsSchema = runEventFieldsSchema.extend({ itemType: z.literal('block') });
+
+const blockRunChangesSchema = z.strictObject({ runId: z.uuid(), blockName: blockNameSchema });
+
+const blockRunStartedEventSchema = blockEventFieldsSchema.extend({
+  eventType: z.literal('runStarted'),
+  changes: blockRunChangesSchema,
+});
+
+const blockRunRestartedEventSchema = blockEventFieldsSchema.extend({
+  eventType: z.literal('runRestarted'),
+  changes: blockRunChangesSchema,
+});
+
+const blockRunEndedEventSchema = blockEventFieldsSchema.extend({
+  eventType: z.literal('runEnded'),
+  changes: blockRunChangesSchema,
+});
+
 const stepEventFieldsSchema = runEventFieldsSchema.extend({ itemType: z.literal('step') });
 
 const stepRunChangesSchema = z.strictObject({
   runId: z.uuid(),
   routineId: z.uuid().optional(),
   routineName: routineNameSchema.optional(),
+  blockId: z.uuid().optional(),
+  blockName: blockNameSchema.optional(),
   taskId: z.uuid(),
 });
 
-export const stepRunStartedEventSchema = stepEventFieldsSchema.extend({
+const stepRunStartedEventSchema = stepEventFieldsSchema.extend({
   eventType: z.literal('runStarted'),
   changes: z.strictObject({ runId: z.uuid(), taskId: z.uuid() }),
 });
 
-export const stepPausedEventSchema = stepEventFieldsSchema.extend({
+const stepPausedEventSchema = stepEventFieldsSchema.extend({
   eventType: z.literal('paused'),
   changes: stepRunChangesSchema.extend({ lengthSeconds: pauseLengthSecondsSchema.nullable() }),
 });
 
-export const stepResumedEventSchema = stepEventFieldsSchema.extend({
+const stepResumedEventSchema = stepEventFieldsSchema.extend({
   eventType: z.literal('resumed'),
   changes: stepRunChangesSchema,
 });
 
-export const stepExtendedEventSchema = stepEventFieldsSchema.extend({
+const stepExtendedEventSchema = stepEventFieldsSchema.extend({
   eventType: z.literal('extended'),
   changes: stepRunChangesSchema.extend({ addedSeconds: addedSecondsSchema }),
 });
 
-export const stepRunEventSchema = stepEventFieldsSchema.extend({
+const stepRunEventSchema = stepEventFieldsSchema.extend({
   eventType: z.literal('run'),
   changes: stepRunChangesSchema.extend(stepRunDetailsSchema.shape).refine(hasTimeUnlessSkipped),
 });
@@ -126,16 +148,37 @@ export function hasTimeUnlessSkipped({
   return isSkipped === (realSeconds === 0);
 }
 
-export type RunEvent =
-  | z.infer<typeof routineRunStartedEventSchema>
-  | z.infer<typeof routineRunEndedEventSchema>
-  | z.infer<typeof taskRunStartedEventSchema>
-  | z.infer<typeof taskRunEndedEventSchema>
-  | z.infer<typeof stepRunStartedEventSchema>
-  | z.infer<typeof stepPausedEventSchema>
-  | z.infer<typeof stepResumedEventSchema>
-  | z.infer<typeof stepExtendedEventSchema>
-  | z.infer<typeof stepRunEventSchema>;
+export const newRunEventSchemas = [
+  routineRunStartedEventSchema,
+  routineRunEndedEventSchema,
+  taskRunStartedEventSchema,
+  taskRunEndedEventSchema,
+  blockRunStartedEventSchema,
+  blockRunRestartedEventSchema,
+  blockRunEndedEventSchema,
+  stepRunStartedEventSchema,
+  stepPausedEventSchema,
+  stepResumedEventSchema,
+  stepExtendedEventSchema,
+  stepRunEventSchema,
+] as const;
+
+export const runEventSchemas = [
+  routineRunStartedEventSchema.extend({ id: z.uuid() }),
+  routineRunEndedEventSchema.extend({ id: z.uuid() }),
+  taskRunStartedEventSchema.extend({ id: z.uuid() }),
+  taskRunEndedEventSchema.extend({ id: z.uuid() }),
+  blockRunStartedEventSchema.extend({ id: z.uuid() }),
+  blockRunRestartedEventSchema.extend({ id: z.uuid() }),
+  blockRunEndedEventSchema.extend({ id: z.uuid() }),
+  stepRunStartedEventSchema.extend({ id: z.uuid() }),
+  stepPausedEventSchema.extend({ id: z.uuid() }),
+  stepResumedEventSchema.extend({ id: z.uuid() }),
+  stepExtendedEventSchema.extend({ id: z.uuid() }),
+  stepRunEventSchema.extend({ id: z.uuid() }),
+] as const;
+
+export type RunEvent = z.infer<(typeof newRunEventSchemas)[number]>;
 
 export type StepRunPlace = z.infer<typeof stepRunPlaceSchema>;
 

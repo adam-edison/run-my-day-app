@@ -5,6 +5,7 @@ import { categoryIdSchema, tagIdsSchema } from '../label/label.domain';
 import { optionalRepeatSchema } from './repeat.domain';
 import { createRequiredTextSchemas } from './required-text.domain';
 import {
+  elapsedSecondsSchema,
   finishedLoopsSchema,
   finishedOuterRoundsSchema,
   stepEstimateSecondsSchema,
@@ -105,6 +106,7 @@ export const stepSchema = z.strictObject({
   runsInBackground: z.boolean().optional(),
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
+  elapsedSeconds: elapsedSecondsSchema.optional(),
   finishedOuterRounds: finishedOuterRoundsSchema,
   finishedRounds: finishedLoopsSchema,
   finishedLoops: finishedLoopsSchema,

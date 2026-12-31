@@ -157,6 +157,19 @@ export interface ChoiceSearchFieldProps {
   onChangeText: (text: string) => void;
 }
 
+export interface NumberDialogProps {
+  title: string;
+  fieldLabel: string;
+  unit: string;
+  text: string;
+  errorMessage: string | null;
+  isOpen: boolean;
+  isSaving?: boolean;
+  onChange: (text: string) => void;
+  onClose: () => void;
+  onSave: () => void;
+}
+
 export interface TickBoxProps {
   isChecked: boolean;
 }

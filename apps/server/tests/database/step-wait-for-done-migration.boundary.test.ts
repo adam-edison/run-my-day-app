@@ -72,7 +72,7 @@ describe('step wait for done migration', () => {
         eventType: 'added',
         changes: taskAdded,
       });
-      await migrateBefore(settings, '0059_run_tree');
+      await migrateBefore(settings, '0060_run_tree');
 
       const saved = await tasks.findTasks(userId);
       const stepChanges = await migratedTasks.findEventChanges(stepId);

@@ -14,6 +14,7 @@ const runningDeviceColumns = {
   savedAt: runningDevice.savedAt,
   runs: runningDevice.runs,
   background: runningDevice.background,
+  eventMemory: runningDevice.eventMemory,
 };
 
 export class RunningDeviceRepository implements RunningDeviceRepositoryInterface {

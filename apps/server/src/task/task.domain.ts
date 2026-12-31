@@ -6,11 +6,13 @@ import type {
   Repeat,
   RestoreProgressRequest,
   SavedTask,
+  StepDoneResult,
   StepGroup,
   StepUpdate,
   Task,
   TaskEdit,
   CompleteTaskRequest,
+  InterruptStepRequest,
   SetStepReadyRequest,
   TaskIdRequest,
   TaskPriority,
@@ -124,9 +126,14 @@ export interface TaskRecurrenceServiceInput {
   clockClient: ClockClientInterface;
 }
 
+export interface StepSave extends Pick<SetStepReadyRequest, 'changeId' | 'runId'> {
+  result: StepDoneResult;
+}
+
 export interface TaskProgressServiceInterface {
   markStepDone(request: MarkStepDoneRequest): Promise<Task>;
   setStepReady(request: SetStepReadyRequest): Promise<Task>;
+  interruptStep(request: InterruptStepRequest): Promise<Task>;
   completeTask(request: CompleteTaskRequest): Promise<Task>;
   moveToNextDate(request: NextDateRequest): Promise<Task>;
   restoreProgress(request: RestoreProgressRequest): Promise<Task>;

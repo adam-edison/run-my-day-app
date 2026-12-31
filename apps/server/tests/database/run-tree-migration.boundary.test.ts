@@ -12,7 +12,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('run tree migration', () => {
   it('deletes the older History, and keeps the tasks', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0059_run_tree');
+    await migrateBefore(settings, '0060_run_tree');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });

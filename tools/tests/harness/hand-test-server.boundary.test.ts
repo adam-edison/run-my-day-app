@@ -35,13 +35,14 @@ describe('the hand test page server', () => {
   });
 
   describe('when a request names another address', () => {
-    it('refuses to show the hand tests', async () => {
+    it('refuses to show the hand test', async () => {
       const { harness } = await startWithTicketBranch();
+      await publishText(harness, TWO_CASES);
       const address = await openPage(harness);
 
       const status = await new Promise(resolve => {
         const headers = { host: 'example.com' };
-        const sent = request(`${address}/api/tests`, { headers }, answer => {
+        const sent = request(`${address}/api/tests/38`, { headers }, answer => {
           answer.resume();
           resolve(answer.statusCode);
         });

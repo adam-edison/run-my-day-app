@@ -113,7 +113,7 @@ describe('the texts that a run says next', () => {
 
     const texts = listNextTexts(
       {
-        runs: [{ runId: 'cleaning', isRestored: false, state: { ...state, steps } }],
+        runs: [{ runId: 'cleaning', isContinued: false, state: { ...state, steps } }],
         background: [],
         isElsewhere: false,
       },

@@ -1,3 +1,4 @@
+import { toRoutineOwner } from './inner-run.helpers';
 import type { RoutineRunContext } from './routine-run.domain';
 import { toCurrentEndsAt } from './run-time.helpers';
 
@@ -17,7 +18,10 @@ export function toExtendedContents(context: RoutineRunContext, now: number, adde
   return {
     ...context,
     extendedMilliseconds: context.extendedMilliseconds + overtime + added,
-    extensions: [...context.extensions, { taskId, stepId, occurredAt, addedSeconds }],
+    extensions: [
+      ...context.extensions,
+      { taskId, stepId, occurredAt, addedSeconds, ...toRoutineOwner(step) },
+    ],
   };
 }
 

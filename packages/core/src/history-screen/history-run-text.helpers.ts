@@ -45,13 +45,14 @@ export function toStepRunFields(
   { changes }: HistoryStepRunEvent,
   { relatedTitles, completion, today }: HistoryDetailsMoment
 ): HistoryField[] {
-  const { taskId, routineName, estimateSeconds, realSeconds, pausedSeconds, addedSeconds } =
-    changes;
+  const { taskId, routineName, blockName } = changes;
+  const { estimateSeconds, realSeconds, pausedSeconds, addedSeconds } = changes;
   const { loopNumber, loopCount } = changes.place;
   const length = formatEstimate(estimateSeconds);
   return [
     ...toKnownField('Task', relatedTitles.get(taskId) ?? ''),
     ...toKnownField('Routine', routineName ?? ''),
+    ...toKnownField('Block', blockName ?? ''),
     ...toKnownField('Loop', loopCount === 1 ? '' : `${loopNumber} of ${loopCount}`),
     toTextField('Length', length),
     ...toTimeField('Time spent', realSeconds),

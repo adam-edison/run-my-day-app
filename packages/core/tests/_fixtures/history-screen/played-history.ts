@@ -7,7 +7,12 @@ import {
   toHistoryDays,
   toHistoryListItems,
 } from '../../../src/history-screen/history-screen';
-import { toRunEndedEvents, toRunStartedEvent } from '../../../src/routine-run/routine-run';
+import {
+  type LoggedRunEnd,
+  type LoggedRunStart,
+  toRunEndedEvents,
+  toRunStartedEvent,
+} from '../../../src/routine-run/routine-run';
 import type { Task } from '../../../src/task/task';
 import type { toRunLogApi } from '../routine-run/routine-run';
 
@@ -28,9 +33,21 @@ export function toLoggedEvents({
   recordRunStart,
   recordRunEnd,
 }: ReturnType<typeof toRunLogApi>): ActivityEvent[] {
-  const starts = recordRunStart.mock.calls.map(([record]) => toRunStartedEvent(record));
-  const ends = recordRunEnd.mock.calls.flatMap(([record]) => toRunEndedEvents(record));
-  const events = [...starts, ...ends].map(event => ({ ...event, id: crypto.randomUUID() }));
+  const starts = recordRunStart.mock.calls.map(([record]) => record);
+  const ends = recordRunEnd.mock.calls.map(([record]) => record);
+  return toEventsOfRuns({ starts, ends });
+}
+
+export function toEventsOfRuns({
+  starts,
+  ends,
+}: {
+  starts: LoggedRunStart[];
+  ends: LoggedRunEnd[];
+}): ActivityEvent[] {
+  const events = [...starts.map(toRunStartedEvent), ...ends.flatMap(toRunEndedEvents)].map(
+    event => ({ ...event, id: crypto.randomUUID() })
+  );
   return events.sort((one, other) => one.occurredAt.localeCompare(other.occurredAt));
 }
 

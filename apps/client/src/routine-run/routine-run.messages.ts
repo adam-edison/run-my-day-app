@@ -1,6 +1,12 @@
-import type { RunMessage, RunSource, SaveNote } from '@run-my-day/core/routine-run';
+import {
+  type RunMessage,
+  type RunSource,
+  type SaveNote,
+  toSpokenDuration,
+} from '@run-my-day/core/routine-run';
 
 const LONGEST_NAME = 30;
+const SECONDS_PER_MINUTE = 60;
 
 export function toRunMessageText(message: RunMessage): string {
   if (message.type === 'runEnded') {
@@ -11,6 +17,15 @@ export function toRunMessageText(message: RunMessage): string {
   if (message.type === 'nothingPlays') {
     const name = toShortName(message.name);
     return toNothingPlaysText(message.sourceType, name);
+  }
+
+  if (message.type === 'overbooked') {
+    const lengthText = toSpokenDuration(message.overMinutes * SECONDS_PER_MINUTE);
+    return `${toShortName(message.name)} is overbooked by ${lengthText}.`;
+  }
+
+  if (message.type === 'unmatched') {
+    return `${toShortName(message.title)} matches no block.`;
   }
 
   return message.type === 'notFound'

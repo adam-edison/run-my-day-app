@@ -70,6 +70,23 @@ describe('a run of a group inside a group', () => {
     ]);
   });
 
+  it('gives the elapsed time of an interrupted step only to set 2, rep 4', () => {
+    const stopped = toPushUpWorkout({
+      down: { outer: 1, inner: 3 },
+      up: { outer: 1, inner: 3 },
+      rest: { inner: 1 },
+    });
+    const steps = stopped.steps.map(step =>
+      step.id === 'down' ? { ...step, status: 'interrupted' as const, elapsedSeconds: 2 } : step
+    );
+
+    const { steps: runSteps } = toPlan({ ...stopped, steps });
+
+    expect(toTexts(runSteps.slice(0, 1))).toEqual(['Down 2/3 4/10']);
+    expect(runSteps[0]?.elapsedSeconds).toBe(2);
+    expect(runSteps.slice(1).every(step => step.elapsedSeconds === 0)).toBe(true);
+  });
+
   it('plays all 86,400 loops of a step in 288 x 300 rounds', () => {
     const task = toPushUpWorkout({ setLoops: 288, repLoops: 300 });
     const onlyDown = { ...task, steps: task.steps.filter(step => step.id === 'down') };
@@ -200,14 +217,16 @@ describe('a background step in a group inside a group', () => {
       3_600_000
     );
 
-    expect(task.ends.map(({ save }) => save.request.run)).toEqual([
+    expect(task.ends.map(({ save }) => save.request)).toMatchObject([
       {
-        completionCount: 0,
-        outerRoundCount: 3,
-        roundCount: 10,
-        loopCount: 1,
-        isLastOfStep: true,
-        isLastOfTask: true,
+        run: {
+          completionCount: 0,
+          outerRoundCount: 3,
+          roundCount: 10,
+          loopCount: 1,
+          isLastOfStep: true,
+          isLastOfTask: true,
+        },
       },
     ]);
   });

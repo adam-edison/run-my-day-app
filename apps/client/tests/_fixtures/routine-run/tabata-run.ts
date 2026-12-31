@@ -48,7 +48,8 @@ export function readFinishedRounds(server: DeviceServerFake, title: string) {
 
 export function readStepRuns(server: DeviceServerFake) {
   const steps = server.taskApi.tasks.flatMap(task => task.steps);
-  return server.runLogApi.ends.map(({ outcome, stepRuns }) => ({
+  const routineEnds = server.runLogApi.ends.filter(end => 'routineId' in end);
+  return routineEnds.map(({ outcome, stepRuns }) => ({
     outcome,
     steps: stepRuns.map(stepRun => {
       const step = steps.find(({ id }) => id === stepRun.stepId);

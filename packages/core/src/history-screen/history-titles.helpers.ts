@@ -114,6 +114,9 @@ function addGroupTitle(
 }
 
 function toTitleAfter(event: ActivityEvent, laterTitle: string): string {
+  if (event.itemType === 'block') {
+    return event.changes.blockName;
+  }
   if (event.itemType === 'routine') {
     return toRoutineTitleAfter(event, laterTitle);
   }

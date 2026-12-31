@@ -57,13 +57,14 @@ describe('routines screen', () => {
     expect(await screen.findByText('No routines yet.')).toBeOnTheScreen();
   });
 
-  it('shows Routines before Tasks in the Plan tabs', async () => {
+  it('shows Routines, Blocks, and Tasks in this order in the Plan tabs', async () => {
     await openTasks(createAppClientsFake(), '/routines');
 
     await screen.findByText('No routines yet.');
     const tabs = screen.getByLabelText('Plan pages');
-    const [routinesTab, tasksTab, ...otherTabs] = within(tabs).getAllByRole('tab');
+    const [routinesTab, blocksTab, tasksTab, ...otherTabs] = within(tabs).getAllByRole('tab');
     expect(routinesTab).toHaveAccessibleName('Routines');
+    expect(blocksTab).toHaveAccessibleName('Blocks');
     expect(tasksTab).toHaveAccessibleName('Tasks');
     expect(otherTabs).toEqual([]);
   });

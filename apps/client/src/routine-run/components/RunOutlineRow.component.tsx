@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { cardPadding } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
-import type { RunOutlineRowProps } from '../routine-run.domain';
+import type { RunOutlineRowProps } from '../run-steps.domain';
 import { RunOutlineRowContents } from './RunOutlineRowContents.component';
 
 const DEPTH_WIDTH = 15;

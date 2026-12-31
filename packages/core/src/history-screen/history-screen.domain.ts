@@ -52,7 +52,8 @@ export interface HistoryScreenApis {
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
 }
 
-type HistoryItemKind = 'routine' | 'task' | 'step' | 'group' | 'comment' | 'category' | 'tag';
+type HistoryItemKind =
+  'routine' | 'block' | 'task' | 'step' | 'group' | 'comment' | 'category' | 'tag';
 
 export type HistoryRange = 'today' | 'last7Days' | 'last30Days' | 'allTime';
 
@@ -70,6 +71,7 @@ export const historyRangeChoices: { value: HistoryRange; label: string }[] = [
 
 export const historyKindLabels: Record<HistoryItemKind, string> = {
   routine: 'Routine',
+  block: 'Block',
   task: 'Task',
   step: 'Step',
   group: 'Step group',
@@ -121,7 +123,7 @@ export interface HistoryRun {
   id: string;
   time: string;
   title: string;
-  kind: 'routine' | 'task' | 'step';
+  kind: 'routine' | 'block' | 'task' | 'step';
   change: string;
   isOpen: boolean;
   parts: HistoryRunPart[];
@@ -129,7 +131,7 @@ export interface HistoryRun {
 
 export interface HistoryRunRecord {
   first: HistoryRunEvent;
-  state: 'complete' | 'stopped' | 'inProgress';
+  state: 'complete' | 'stopped' | 'ended' | 'inProgress';
   stepRuns: HistoryStepRunEvent[];
   taskChanges: HistoryTaskEvent[];
 }

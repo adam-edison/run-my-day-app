@@ -1,4 +1,5 @@
 import Calendar from 'lucide-react-native/icons/calendar';
+import CalendarClock from 'lucide-react-native/icons/calendar-clock';
 import ChartLine from 'lucide-react-native/icons/chart-line';
 import House from 'lucide-react-native/icons/house';
 import History from 'lucide-react-native/icons/history';
@@ -20,7 +21,7 @@ import type {
 
 interface NavigationPage {
   name: string;
-  path: '/' | '/routines' | '/tasks' | '/history' | '/library' | '/playlists';
+  path: '/' | '/routines' | '/blocks' | '/tasks' | '/history' | '/library' | '/playlists';
   icon: ComponentType<IconProps>;
 }
 
@@ -51,6 +52,7 @@ export const navigationAreas: NavigationArea[] = [
     landingPath: '/tasks',
     pages: [
       { name: 'Routines', path: '/routines', icon: RefreshCw },
+      { name: 'Blocks', path: '/blocks', icon: CalendarClock },
       { name: 'Tasks', path: '/tasks', icon: SquareCheck },
     ],
   },
@@ -136,7 +138,7 @@ export interface BlockedLeaveInput {
 }
 
 export interface RowLinkProps extends PropsWithChildren {
-  pathname: '/routines/[id]' | '/tasks/[id]' | '/playlists/[id]';
+  pathname: '/routines/[id]' | '/blocks/[id]' | '/tasks/[id]' | '/playlists/[id]';
   id: string;
   label: string;
   isDisabled: boolean;
@@ -149,10 +151,19 @@ export type ItemRowProps = PropsWithChildren<
     name: string;
     text: string;
     textStyle?: StyleProp<TextStyle>;
+    badge?: ReactNode;
+    isStriped?: boolean;
     isHighlighted?: boolean;
     style: StyleProp<ViewStyle>;
   }
 >;
+
+export interface ArchivedItemsLinkProps {
+  href: '/playlists/archived' | '/blocks/archived';
+  name: string;
+  count: number;
+  isStriped: boolean;
+}
 
 export interface SettingsLinkProps {
   index: number;
@@ -173,7 +184,7 @@ export interface BackButtonProps {
 
 export interface CrumbRoot {
   name: string;
-  path: '/routines' | '/tasks' | '/playlists';
+  path: '/routines' | '/blocks' | '/tasks' | '/playlists';
 }
 
 export interface Crumb {

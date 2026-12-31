@@ -1,3 +1,4 @@
+import type { Block } from '@run-my-day/core/block';
 import type { Playlist } from '@run-my-day/core/playlist';
 import { type RoutineRunStart, type SavedRoutine, withRunStart } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
@@ -5,7 +6,13 @@ import type { TaskView } from '@run-my-day/core/task-view';
 import { eq } from 'drizzle-orm';
 
 import type { DeviceTransaction } from './device-data.domain';
-import { devicePlaylist, deviceRoutine, deviceTask, deviceTaskView } from './device-data.schema';
+import {
+  deviceBlock,
+  devicePlaylist,
+  deviceRoutine,
+  deviceTask,
+  deviceTaskView,
+} from './device-data.schema';
 import { toNextPosition } from './device-store-rows.helpers';
 
 export function saveTaskRow(transaction: DeviceTransaction, task: Task): void {
@@ -37,6 +44,13 @@ export function saveTaskViewRow(transaction: DeviceTransaction, taskView: TaskVi
   const values = { id: taskView.id, position, taskView };
   const update = { set: { taskView }, target: deviceTaskView.id };
   transaction.insert(deviceTaskView).values(values).onConflictDoUpdate(update).run();
+}
+
+export function saveBlockRow(transaction: DeviceTransaction, block: Block): void {
+  const position = toNextPosition(transaction, deviceBlock);
+  const values = { id: block.id, position, block };
+  const update = { set: { block }, target: deviceBlock.id };
+  transaction.insert(deviceBlock).values(values).onConflictDoUpdate(update).run();
 }
 
 export function savePlaylistRow(transaction: DeviceTransaction, playlist: Playlist): void {

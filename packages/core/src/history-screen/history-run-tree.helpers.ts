@@ -9,7 +9,12 @@ import type {
 
 const SKIPPED_TEXT = 'Skipped';
 
-const stateTexts = { complete: 'Complete', stopped: 'Stopped', inProgress: 'In progress' };
+const stateTexts = {
+  complete: 'Complete',
+  stopped: 'Stopped',
+  ended: 'Ended',
+  inProgress: 'In progress',
+};
 
 export function toHistoryRun(
   runId: string,
