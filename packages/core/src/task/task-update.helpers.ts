@@ -30,6 +30,7 @@ export function toTaskUpdate(
     priority: priority ?? before.priority,
     notes: notes ?? before.notes,
     announcesResuming: request.announcesResuming ?? before.announcesResuming,
+    extraCompletions: request.extraCompletions ?? before.extraCompletions,
   };
   const savedRepeat = due === null ? null : keepCompletions(previousRepeat, repeat);
   const stepEdits = keepStepSettings(before.steps, steps);
@@ -68,7 +69,7 @@ export function toTaskUpdate(
     ...completion,
     ...removal,
   };
-  return { type: 'update', update, edit };
+  return { type: 'update', update, edit, postponeCount };
 }
 
 function findEditRefusals(before: Task, edit: TaskEdit): TaskEditRefusal[] {

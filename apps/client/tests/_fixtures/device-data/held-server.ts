@@ -32,7 +32,7 @@ export async function openHeldServer({
     async refresh(signal) {
       refreshes.push(signal);
       await answer.promise;
-      store.replaceWithServerCopy({ ...emptyCopy, tasks: onServer, loadedAt });
+      return store.replaceWithServerCopy({ ...emptyCopy, tasks: onServer, loadedAt });
     },
   };
   return { deviceData, syncServer, answer, refreshes };

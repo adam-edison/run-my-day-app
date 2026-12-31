@@ -61,6 +61,11 @@ export function toTaskSavedEvents({
     ...toFieldChange('tags', oldNames.tags, newNames.tags),
     ...toFieldChange('notes', before.notes, after.notes),
     ...toFieldChange('announcesResuming', announcedBefore, announcedAfter),
+    ...toFieldChange(
+      'extraCompletions',
+      before.extraCompletions ?? false,
+      after.extraCompletions ?? false
+    ),
     ...toFieldChange('stepOrder', oldOrder, newOrder),
     ...toFieldChange('stepGroups', oldGroups, newGroups),
     ...toFieldChange('due', before.due, after.due),
@@ -99,6 +104,7 @@ export function toEventsOfRun(
 
   return events.map(event =>
     event.eventType === 'statusChanged' ||
+    event.eventType === 'extraCompletion' ||
     (event.itemType === 'task' && event.eventType === 'edited')
       ? { ...event, runId }
       : event

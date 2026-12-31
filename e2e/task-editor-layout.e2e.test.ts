@@ -2,6 +2,7 @@ import { createAccount } from './_fixtures/account';
 import { isAbove, readBox } from './_fixtures/boxes';
 import { changeNextRequest, withRepeatedStep } from './_fixtures/changed-request';
 import { checkTaskMenu, checkTaskSettings, chooseInEditorMenu } from './_fixtures/editor-menu';
+import { checkExtraCompletions } from './_fixtures/extra-completions';
 import { addFullTask, expectTimeZoneRowInPlace } from './_fixtures/full-task';
 import { hasNoPlusOverATitle, isEachLineAbove, readSettledTops } from './_fixtures/insert-place';
 import { expectPageNotShifted } from './_fixtures/outline-flow';
@@ -39,6 +40,7 @@ test('nothing in the task editor, on the page of a step, in the choice of catego
 
   await createAccount(page, 'editor-layout@example.com');
   await checkPlainTask(page);
+  await checkExtraCompletions(page);
 
   const task = await addFullTask(page);
   await checkScreen(page, 'a task with every field at its longest', async () => {

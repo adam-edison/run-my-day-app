@@ -500,6 +500,7 @@ const lengthOf = (s) => [[Math.floor(s / 3600), 'h'], [Math.floor((s % 3600) / 6
 const history = [
   ['Today, Wed, Dec 23', [
     ['9:20', 'gauge', 'Water', 'Entry added, 16 fl oz', 'Metric', '', [['Amount', '16 fl oz'], ['Added', 'By hand']]],
+    ['9:15', 'check', 'Journal', 'Extra completion', 'Task', '', [['Due', 'Dec 24 2026']]],
     ['9:12', 'comment', 'They asked for two more photos.', 'Added', 'Comment', '', [['Task', 'Call the insurance company about the cracked windshield'], ['Comment', 'They asked for <b>two</b> more photos.']]],
     ['9:02', 'check', 'Renew passport', 'Edited, 2 changes', 'Task', '', [['Priority', 'No priority', 'P3 - Medium'], ['Due', 'No due date', 'Jan 14 2027']]],
     ['8:45', 'check', 'Tabata', 'Stopped', 'Task', '', [], tabataRun],
@@ -729,7 +730,14 @@ const selectionTools = () => {
 const insertTools = () => `<div class="r nav" style="padding:0 6px 0 15px"><span class="g" style="font-size:14px">Tap where to add.</span><button class="word" ${act('inserting')}>${icon('close', 17)}Cancel</button></div>`;
 const entryTools = () => { const routine = current(), isAll = state.selecting.length === routine.entries.length; return `<div class="nav tools" style="height:70px"><div class="m" role="status" style="padding:4px 12px 0">${state.selecting.length} selected</div><div class="r">${tool(isAll ? 'none' : 'all', isAll ? 'None' : 'All', isAll ? 'selectNone' : 'selectAll')}${tool('trash', 'Remove', 'removeEntries', undefined, !state.selecting.length)}${historyTools(routine)}${tool('close', 'Done', 'select')}</div></div>`; };
 const EDITOR_PAGES = {};
+const isNotDue = (task) => !task.due || dueHere(task.due).date > TODAY;
 function finish(task, keepsOpenSteps) {
+  if (pref('task/' + task.id + '/extra', false) && isNotDue(task)) {
+    task.last = namedDate(TODAY);
+    task.status = 'Ready';
+    allSteps(task).forEach((item) => { delete item.done; delete item.loopsDone; });
+    return toast(task.due ? `Completed. Still due ${namedDue(task)}.` : 'Completed. It is Ready again.', task);
+  }
   if (task.repeat) {
     const next = nextDate(task.repeat, task.due?.date ?? TODAY), counted = task.ends.type === 'count' ? (task.ends.done ?? 0) + 1 : 0;
     const isOver = !next || (task.ends.type === 'count' && counted >= task.ends.count) || (task.ends.type === 'date' && next > task.ends.date);
@@ -1379,7 +1387,7 @@ PAGES.Task = () => {
   const dueRow = task.due && !off ? `<div class="r detail" style="padding-right:0" ${act('openDue')}>${icon('calendar', 16, SOFT)}<span class="m" style="width:70px;font-size:14px">Due</span><span class="g e" style="font-size:14.5px">${dueValue}</span><button class="b" style="width:40px;height:40px" aria-label="Clear the due date" title="Clear the due date" ${act('clearDue')}>${icon('close', 15, SOFT)}</button></div>` : detail('calendar', 'Due', dueValue, 'right', ['openDue'], off);
   return editorHeader(task, off, 'task') + list(`<div class="titlerow r">${area('title', task.title, 'Title', 'title', `class="title g" ${off ? 'disabled' : ''}`)}${off ? '' : `<button class="startbtn" ${act('startTask')}>${icon('play', 15, ON)}Start</button>`}</div>`
     + detail(`<span style="display:inline-flex;width:16px;justify-content:center">${statusIcon(task.status, shareDone(task), 18)}</span>`, 'Status', task.status, 'down', ['pickStatus']) + detail(`<span style="display:inline-flex">${flagIcon(task.p, 16)}</span>`, 'Priority', task.p ? PRIORITY_NAMES[task.p] : '<span class="m">No priority</span>', 'down', ['pickPriority'], off)
-    + dueRow + (task.due?.zone ? detail('globe', 'Time zone', (task.due.zone === hereZone() ? '' : `${task.due.time}, `) + zoneCity(task.due.zone), 'right', ['openDue'], off) : '') + detail('repeat', 'Repeat', task.repeat ? repeatLong(task.repeat, start) : `<span class="m">Doesn't repeat</span>`, 'right', ['openDue', 'repeat'], off) + (task.due ? detail('missed', 'If missed', missedChosen(task).name, 'right', ['openDue', 'missed'], off) : '') + (task.repeat && task.ends.type !== 'never' ? detail('end', 'Ends', endLong(task.ends), 'right', ['openDue', 'ends'], off) : '') + (task.repeat && task.last ? detail('tick', 'Last done', `<span class="m">${task.last}</span>`, null) : '') + (task.postponed ? detail('postponed', 'Postponed', `<span class="m">${plural(task.postponed, 'time')}</span>`, null) : '')
+    + dueRow + (task.due?.zone ? detail('globe', 'Time zone', (task.due.zone === hereZone() ? '' : `${task.due.time}, `) + zoneCity(task.due.zone), 'right', ['openDue'], off) : '') + detail('repeat', 'Repeat', task.repeat ? repeatLong(task.repeat, start) : `<span class="m">Doesn't repeat</span>`, 'right', ['openDue', 'repeat'], off) + (task.due ? detail('missed', 'If missed', missedChosen(task).name, 'right', ['openDue', 'missed'], off) : '') + (task.repeat && task.ends.type !== 'never' ? detail('end', 'Ends', endLong(task.ends), 'right', ['openDue', 'ends'], off) : '') + (pref('task/' + task.id + '/extra', false) ? `<div class="r detail" ${off ? '' : act('taskSettings')}>${icon('plus', 16, SOFT)}<span class="m" style="font-size:14px">Extra completions</span><span class="g e" style="font-size:14.5px;padding-left:10px">On</span>${off ? '' : icon('right', 16, SOFT)}</div>` : '') + ((task.repeat || pref('task/' + task.id + '/extra', false)) && task.last ? detail('tick', 'Last done', `<span class="m">${task.last}</span>`, null) : '') + (task.postponed ? detail('postponed', 'Postponed', `<span class="m">${plural(task.postponed, 'time')}</span>`, null) : '')
     + labelRows(task, off)
     + detail('note', 'Notes', `<span class="r"><span class="g e">${esc(note) || '<span class="m">None</span>'}</span><span class="m" style="padding-left:10px">${plural(comments, 'comment')}</span></span>`, 'right', ['taskNotes', task.id])
     + sectionLine('Steps', stepText(task)) + stepRows(task, off));
@@ -1714,7 +1722,7 @@ PAGES.StepSettings = () => {
 };
 PAGES.TaskSettings = () => {
   const task = tasks.find((one) => one.id === top().id), key = 'task/' + task.id;
-  return subHeader(esc(task.title), 'Task settings') + list(`${flipRow(key + '/extra', 'Extra completions', 'Plays in every run, even when it is not due. The due date stays.')}${sayRow(key + '/resume', 'Say when it resumes', `Resuming ${task.title}`, true)}<h3>Show it only when</h3>${conditionsAt(key).length > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}${wideButton(`${icon('copy', 17)}Duplicate this task`, act('duplicate', task.id))}`);
+  return subHeader(esc(task.title), 'Task settings') + list(`${flipRow(key + '/extra', 'Extra completions', 'Do this task in every run. Extra completions do not move the due date.')}${sayRow(key + '/resume', 'Say when it resumes', `Resuming ${task.title}`, true)}<h3>Show it only when</h3>${conditionsAt(key).length > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}${wideButton(`${icon('copy', 17)}Duplicate this task`, act('duplicate', task.id))}`);
 };
 const TRACK_NAMES = () => tracks.map((track) => [track[0], [track[1], track[4]].filter(Boolean).join(', ')]);
 PAGES.MusicChoice = () => {

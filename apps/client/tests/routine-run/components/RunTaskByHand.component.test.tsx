@@ -7,7 +7,7 @@ import {
   openSignedInApp,
   toMorningRoutine,
 } from '../../_fixtures/routine-run/signed-in-run';
-import { getCurrentStep, passSeconds } from '../../_fixtures/routine-run/timed-run';
+import { getCurrentStep, passSeconds, skipStep } from '../../_fixtures/routine-run/timed-run';
 import { toKitchenTask } from '../../_fixtures/task/kitchen-task';
 
 const kitchenPath = '/tasks/2f6d8b1a-4c3e-4d5f-8a7b-9c0d1e2f3a4b';
@@ -111,8 +111,8 @@ describe('running a task by hand', () => {
     const address = `${kitchenPath}?trail=${morningId}`;
     await openSignedInApp(await openDeviceDatabase(), server, address);
     await user.press(await screen.findByRole('button', { name: 'Start' }));
-    await user.press(await screen.findByRole('button', { name: 'Skip' }));
-    await user.press(await screen.findByRole('button', { name: 'Skip' }));
+    await skipStep(user);
+    await skipStep(user);
 
     await user.press(await screen.findByRole('button', { name: 'Back to the task' }));
 

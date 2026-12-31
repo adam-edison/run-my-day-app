@@ -7,13 +7,13 @@ import {
   applyStepReady,
   applyTaskCompletion,
   applyTaskSave,
-  type DeviceMoment,
   type DeviceTaskChange,
   type DeviceTaskSave,
   toCreateTaskRequest,
   toNewDeviceTask,
   toNextDateRequest,
-  withPostponeChange,
+  withExtraMark,
+  withSaveMarks,
   withStepIds,
 } from '@run-my-day/core/sync';
 import {
@@ -48,12 +48,12 @@ import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 import type { ClockClientInterface } from '../../clock/clock.domain';
 import type { IdClientInterface } from '../../id/id.domain';
 import type {
-  AppliedTaskChange,
+  ApplyTaskChange,
   DeviceClientInput,
   DeviceLoaderInterface,
   TimedTaskChange,
 } from '../device-data.domain';
-import { readDeviceMoment, readTaskMoment } from '../device-moment.helpers';
+import { readProgressMoment, readTaskMoment, withRoutines } from '../device-moment.helpers';
 import { toCurrentDeviceTask } from '../device-store-rows.helpers';
 
 export class DeviceTaskClient
@@ -83,8 +83,7 @@ export class DeviceTaskClient
     }
 
     const { store } = await this.deviceLoader.whenOpen();
-    const createId = () => this.ids.createId();
-    const request = toCreateTaskRequest(parsed.data, createId);
+    const request = toCreateTaskRequest(parsed.data, () => this.ids.createId());
     const task = toNewDeviceTask({ request, createdAt: this.clock.now().toISOString() });
     const entry = { id: request.operationId, change: { type: 'createTask' as const, request } };
     store.saveTask(task, { entry, itemId: task.id });
@@ -93,6 +92,7 @@ export class DeviceTaskClient
   }
 
   async getTask({ id }: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult> {
+    await this.deviceLoader.whenSaved();
     const { store } = await this.deviceLoader.whenLoaded(signal);
     const task = store.readTask(id);
     if (task === null) return { type: 'rejected', rejection: 'notFound' };
@@ -102,10 +102,11 @@ export class DeviceTaskClient
 
   async saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult> {
     const withIds = withStepIds(request, () => this.ids.createId());
-    const result = await this.changeTask(request, signal, (before, moment) => {
-      const counted = withPostponeChange(before, withIds, moment);
-      const change = { type: 'updateTask' as const, request: counted };
-      return { change, result: applyTaskSave(before, counted, moment) };
+    const result = await this.changeTask(request, signal, (before, progressMoment, store) => {
+      const moment = withRoutines(progressMoment, store);
+      const marked = withSaveMarks(before, withIds, moment);
+      const change = { type: 'updateTask' as const, request: marked };
+      return { change, result: applyTaskSave(before, marked, moment) };
     });
     return result.type === 'changed'
       ? { type: 'saved', savedTask: { task: result.task, editEventId: request.editEventId } }
@@ -117,7 +118,7 @@ export class DeviceTaskClient
     signal: AbortSignal
   ): Promise<MarkStepDoneResult> {
     const result = await this.changeTask(request, signal, (before, moment) => ({
-      change: { type: 'markStepDone', request },
+      change: { type: 'markStepDone', request: withExtraMark(before, request, moment) },
       result: applyStepDone(before, request, moment),
     }));
     return result.type === 'changed' ? { type: 'markedDone', task: result.task } : result;
@@ -150,7 +151,7 @@ export class DeviceTaskClient
     signal: AbortSignal
   ): Promise<CompleteTaskResult> {
     const result = await this.changeTask(request, signal, (before, moment) => ({
-      change: { type: 'completeTask', request },
+      change: { type: 'completeTask', request: withExtraMark(before, request, moment) },
       result: applyTaskCompletion(before, request, moment),
     }));
     return result.type === 'changed' ? { type: 'completed', task: result.task } : result;
@@ -188,9 +189,8 @@ export class DeviceTaskClient
     { id, completionId, completion }: CompletionUndoInput,
     signal: AbortSignal
   ): Promise<RestoreProgressResult> {
-    const change = { type: 'undoCompletion' as const, request: { id, completionId } };
     const result = await this.changeTask({ id }, signal, before => ({
-      change,
+      change: { type: 'undoCompletion', request: { id, completionId } },
       result: applyCompletionUndo(before, completion),
     }));
     return result.type === 'changed' ? { type: 'restored', task: result.task } : result;
@@ -199,21 +199,22 @@ export class DeviceTaskClient
   private async changeTask<Result extends DeviceTaskSave>(
     { id, changeId, doneAt }: TimedTaskChange,
     signal: AbortSignal,
-    apply: (before: Task, moment: DeviceMoment) => AppliedTaskChange<Result>
+    apply: ApplyTaskChange<Result>
   ): Promise<Result | DeviceTaskChange> {
     await this.deviceLoader.whenPainted();
     const { store } = await this.deviceLoader.whenLoaded(signal);
     const before = store.readTask(id);
     if (before === null) return { type: 'rejected', rejection: 'notFound' };
 
-    const moment = readDeviceMoment(store, this.clock, doneAt);
+    const moment = readProgressMoment(store, this.clock, doneAt);
     const current = toCurrentDeviceTask(before, { versions: moment.history, now: moment.now });
-    const { change, result } = apply(current, moment);
+    const { change, result } = apply(current, moment, store);
 
     if (change !== null && result.type === 'changed') {
       const entry = { id: changeId ?? this.ids.createId(), change };
       store.saveTask(result.task, { entry, itemId: before.id });
-      this.deviceLoader.queueChange();
+      await this.deviceLoader.whenPainted();
+      this.deviceLoader.queueChange(before.id);
     }
 
     return result;

@@ -104,4 +104,81 @@ describe('a change of the items while a block runs', () => {
     expect(day.now).toBe('Morning: Wipe table, running');
     day.close();
   });
+
+  it('reads all tasks only once when you press Done on "Shower"', async () => {
+    const tasks = [toTask('Shower', 600), toTask('Dress', 600)];
+    const routine = toRoutine('Morning routine', tasks);
+    const day = new CalendarDay({
+      tasks,
+      routines: [routine],
+      blocks: [toTestBlock('Morning', { entries: toEntries([routine]) })],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '08:00'])]),
+    });
+    await day.openAt('07:00');
+
+    await day.send({ type: 'doneConfirmed' });
+
+    expect(day.now).toBe('Morning: Dress, running');
+    expect(day.readTask('Shower')?.status).toBe('done');
+    expect(day.taskListReads).toBe(1);
+    day.close();
+  });
+
+  it('plays the new title of a task that you changed before the block started', async () => {
+    const shower = toTask('Shower', 600);
+    const wash = toRoutine('Wash', [shower]);
+    const day = new CalendarDay({
+      tasks: [shower],
+      routines: [wash],
+      blocks: [toTestBlock('Morning', { entries: toEntries([wash]) })],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '08:00'])]),
+    });
+    await day.openAt('06:50');
+
+    await day.replaceTask({ ...shower, title: 'Take a bath' });
+    await day.playUntil('07:01');
+
+    expect(day.now).toBe('Morning: Take a bath, running');
+    expect(day.taskListReads).toBe(1);
+    day.close();
+  });
+
+  it('reads all tasks again when the changed task is gone', async () => {
+    const [shower, dress] = [toTask('Shower', 600), toTask('Dress', 600)];
+    const tidy = toViewOf('Tidy', ['Shower', 'Dress']);
+    const day = new CalendarDay({
+      tasks: [shower, dress],
+      taskViews: [tidy],
+      blocks: [toTestBlock('Morning', { entries: toEntries([tidy]) })],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '08:00'])]),
+    });
+    await day.openAt('07:00');
+    day.lists = { ...day.lists, tasks: [shower] };
+
+    await day.send({ type: 'itemsChanged', changedTaskId: dress.id });
+
+    expect(day.stepsAhead).toEqual(['Shower']);
+    expect(day.taskListReads).toBe(2);
+    day.close();
+  });
+
+  it('does not save a routine again when a task changes and the next block stays the same', async () => {
+    const [shower, dress] = [toTask('Shower', 600), toTask('Dress', 600)];
+    const routine = toRoutine('Morning routine', [shower, dress]);
+    const day = new CalendarDay({
+      tasks: [shower, dress],
+      routines: [routine],
+      blocks: [toTestBlock('Work', { entries: toEntries([routine]) })],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Work', ['09:00', '10:00'])]),
+    });
+    await day.openAt('07:00');
+    await day.startRoutine(routine.id);
+    const savesBefore = day.runStore.saveRun.mock.calls.length;
+
+    await day.replaceTask({ ...dress, title: 'Get dressed' });
+
+    expect(day.now).toBe('Morning routine: Shower, running');
+    expect(day.runStore.saveRun).toHaveBeenCalledTimes(savesBefore);
+    day.close();
+  });
 });

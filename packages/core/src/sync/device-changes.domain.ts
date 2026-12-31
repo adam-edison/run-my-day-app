@@ -10,9 +10,12 @@ import type { Task } from '../task/task.domain';
 import type { TaskView } from '../task-view/task-view.domain';
 import type { PlayedTrack } from '../track-play/track-play.domain';
 
-export interface DeviceMoment {
+export interface ProgressMoment {
   history: DayAndTimeVersion[];
   now: string;
+}
+
+export interface DeviceMoment extends ProgressMoment {
   routines: Routine[];
 }
 

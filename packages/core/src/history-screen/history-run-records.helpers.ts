@@ -73,17 +73,13 @@ export function toCompletions({
   const completions = new Map<string, HistoryCompletion>();
 
   for (const change of [...taskChanges].reverse()) {
-    if (change.eventType !== 'statusChanged' || change.changes.status.new !== 'done') {
-      continue;
-    }
-
+    const [completion] = listCompletions(taskChanges, change);
     const lastRun = doneRuns.find(
       ({ id, changes }) => changes.taskId === change.itemId && !completions.has(id)
     );
 
-    if (lastRun !== undefined) {
-      const due = findNewDue(taskChanges, change);
-      completions.set(lastRun.id, { status: change.changes.status.new, due });
+    if (completion !== undefined && lastRun !== undefined) {
+      completions.set(lastRun.id, completion);
     }
   }
 
@@ -115,6 +111,22 @@ function toEventsFromStart(runEvents: HistoryRunEvent[]): HistoryRunEvent[] {
 
 function toSkipRank({ changes }: HistoryStepRunEvent, skippedEntries: Set<string>): number {
   return skippedEntries.has(changes.place.entryKey) ? 1 : 0;
+}
+
+function listCompletions(
+  taskChanges: HistoryTaskEvent[],
+  change: HistoryTaskEvent
+): HistoryCompletion[] {
+  if (change.eventType === 'extraCompletion') {
+    return [{ status: 'extraCompletion', due: change.changes.due }];
+  }
+
+  if (change.eventType !== 'statusChanged' || change.changes.status.new !== 'done') {
+    return [];
+  }
+
+  const due = findNewDue(taskChanges, change);
+  return [{ status: change.changes.status.new, due }];
 }
 
 function findNewDue(

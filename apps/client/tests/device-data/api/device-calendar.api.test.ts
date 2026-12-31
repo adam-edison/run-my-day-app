@@ -70,7 +70,7 @@ describe('device calendar events on SQLite', () => {
 
     await calendar.readEvents();
 
-    expect(listener.mock.calls).toEqual([['calendarRead']]);
+    expect(listener.mock.calls).toEqual([['calendarRead', undefined]]);
     expect((await calendar.findEvents()).events).toEqual([work]);
   });
 
@@ -113,7 +113,7 @@ describe('device calendar events on SQLite', () => {
     await page.disconnectCalendar(AbortSignal.abort());
 
     expect(disconnect).toHaveBeenCalledWith(expect.objectContaining({ aborted: false }));
-    expect(listener.mock.calls).toEqual([['calendarDisconnected']]);
+    expect(listener.mock.calls).toEqual([['calendarDisconnected', undefined]]);
   });
 
   it('ignores a read of the earlier calendar that finishes after another calendar is chosen', async () => {

@@ -10,11 +10,19 @@ export const emptyLists: BlockScreenLists = {
   dayAndTimeHistory: [],
 };
 
-export function toBlockApis(readLists: () => BlockScreenLists = () => emptyLists): BlockScreenApis {
+export function toBlockApis(
+  readLists: () => BlockScreenLists = () => emptyLists,
+  countTaskRead: () => void = () => undefined
+): BlockScreenApis {
   return {
     blockApi: { listBlocks: () => Promise.resolve(readLists().blocks) },
     routineApi: { listRoutines: () => Promise.resolve(readLists().routines) },
-    taskApi: { listTasks: () => Promise.resolve(readLists().tasks) },
+    taskApi: {
+      listTasks: async () => {
+        countTaskRead();
+        return readLists().tasks;
+      },
+    },
     taskViewApi: { listTaskViews: () => Promise.resolve(readLists().taskViews) },
     labelApi: { listLabels: () => Promise.resolve(readLists().labels) },
     calendarApi: { findEvents: () => Promise.resolve(readLists().calendarRead) },

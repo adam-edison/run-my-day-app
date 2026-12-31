@@ -10,6 +10,10 @@ import {
 
 const forwardedToShownRun = { actions: 'forwardToShownRun' } as const;
 
+const endedStep = [
+  { guard: 'isPressedAgain' },
+  { actions: ['recordStepEnd', 'forwardToShownRun'] },
+] as const;
 const calendarFollowing = [...followedCalendar, 'holdWaitingRuns', ...placedTasks] as const;
 
 const resumedRun = ['takeRuns', 'resumeRun', 'holdWaitingRuns', ...placedTasks] as const;
@@ -157,9 +161,9 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
           noteClosed: { actions: 'closeOldestNote' },
           stepRefused: { actions: 'forwardRefusal' },
           retried: forwardedToShownRun,
-          doneConfirmed: forwardedToShownRun,
-          stepSkipped: forwardedToShownRun,
-          taskSkipped: forwardedToShownRun,
+          doneConfirmed: endedStep,
+          stepSkipped: endedStep,
+          taskSkipped: endedStep,
           paused: forwardedToShownRun,
           resumed: forwardedToShownRun,
           extended: forwardedToShownRun,

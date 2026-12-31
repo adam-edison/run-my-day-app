@@ -1,5 +1,5 @@
 import type { DeviceRuns } from '@run-my-day/core/running-device';
-import type { SyncServerInterface } from '@run-my-day/core/sync';
+import type { CopyReplacement, SyncServerInterface } from '@run-my-day/core/sync';
 
 import { whenAborted } from '../abort.helpers';
 import type {
@@ -13,7 +13,7 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
   private readonly deviceData: DeviceDataInterface;
   private readonly syncServer: SyncServerInterface;
   private readonly screenPaint: ScreenPaintInterface;
-  private sessionRefresh: { stores: DeviceStores; done: Promise<void> } | null = null;
+  private sessionRefresh: { stores: DeviceStores; done: Promise<CopyReplacement> } | null = null;
 
   constructor(
     deviceData: DeviceDataInterface,
@@ -29,11 +29,16 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
     return this.screenPaint.whenPainted();
   }
 
+  whenSaved(): Promise<void> {
+    return this.screenPaint.whenSaved();
+  }
+
   whenOpen(): Promise<DeviceStores> {
     return this.deviceData.whenOpen();
   }
 
   async whenCopied(signal?: AbortSignal): Promise<DeviceStores> {
+    await this.whenSaved();
     const stores = await this.deviceData.whenOpen();
 
     if (!stores.store.hasLoaded() || !stores.store.hasTasks()) {
@@ -60,8 +65,8 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
     return this.syncServer.refreshRuns(signal);
   }
 
-  queueChange(): void {
-    this.deviceData.notify('changeQueued');
+  queueChange(changedTaskId?: string): void {
+    this.deviceData.notify('changeQueued', changedTaskId);
   }
 
   queueRuns(): void {
@@ -72,7 +77,7 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
     this.deviceData.notify('runsChanged');
   }
 
-  private startRefresh(stores: DeviceStores): Promise<void> {
+  private startRefresh(stores: DeviceStores): Promise<CopyReplacement> {
     if (this.sessionRefresh?.stores !== stores) {
       const done = this.syncServer.refresh(new AbortController().signal);
       this.sessionRefresh = { stores, done };

@@ -24,9 +24,9 @@ import type { RunningDeviceServiceInterface } from '../running-device/running-de
 import type {
   CompletionUndoServiceInterface,
   TaskProgressServiceInterface,
-  TaskRecurrenceServiceInterface,
   TaskServiceInterface,
 } from '../task/task.domain';
+import type { TaskRecurrenceServiceInterface } from '../task/task-recurrence.domain';
 import type { TaskCommentServiceInterface } from '../task-comment/task-comment.domain';
 import type { TaskImageServiceInterface } from '../task-image/task-image.domain';
 import type { TaskViewServiceInterface } from '../task-view/task-view.domain';

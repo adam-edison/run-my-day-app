@@ -4,7 +4,7 @@ The activity log records each event with its time, the item it is about, and the
 
 - Steps: each add and delete, each edit of a step's title, estimate, loop count, wait for done setting, runs in the background setting, or step start announcement setting, each step run with its estimate at the time it ran, its real time, the time it was paused, the time added to it, its place in the run, and whether it ended Done, Skipped, or Interrupted, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
 - Step groups: each add and delete, and each edit of a group's name or loop count.
-- Tasks: every task status change, archives and restores included, each add, each extra completion, each missed step, each due date move, each edit of a task field such as its title, each move of its steps into a new order, and each unscheduling with its reason, such as Overbooked.
+- Tasks: every task status change, archives and restores included, each add, each extra completion with the due date that it left unchanged, each missed step, each due date move, each edit of a task field such as its title, each move of its steps into a new order, and each unscheduling with its reason, such as Overbooked.
 - Categories and tags: each add, each rename, and each delete. A delete is one event, not one for each task that had it.
 - Blocks and routines: each archive and restore of a routine, each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete. The run of a routine inside another routine or inside a block is recorded with its own start and end. Both name the outer run, which is the run of the block when a block plays the routine.
 - Runs that you start by hand: the start of the run of a task or a step, and the end of the run of a task as complete or incomplete. The run of a step ends with its step run. When you start a step of a task that is in the background, nothing plays, and no run is recorded.
@@ -121,6 +121,14 @@ A change to a task's category or tags is an edit of the task. The event holds th
 ```
 
 A comment is an item of its own too. Its events in one editing session merge the same way: a comment added and then edited in one session is one added event with its last text, and a comment added and then deleted in the same session leaves no event.
+
+An extra completion is one event on the task. It takes the place of the task's status changes to Done and back to Ready.
+
+```text
+"Meditate", due Dec 19, extra completions on
+Dec 18 19:20  you complete it              -> event: extra completion, due Dec 19
+Dec 18 21:00  its last step ends in a run  -> event: extra completion, due Dec 19, by that run
+```
 
 An undo removes the events it reverses, so the log keeps only what still stands. Undoing the completion of a recurring task removes its status changes and its due date move together. A redo records the change again as a new event.
 

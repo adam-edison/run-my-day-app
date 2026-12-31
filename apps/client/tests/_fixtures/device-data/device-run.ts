@@ -13,12 +13,13 @@ import {
   deviceMomentSource,
 } from './open-device-data';
 
-export async function openDeviceRun(painted?: Promise<void>) {
+export async function openDeviceRun(painted?: Promise<void>, saved = Promise.resolve()) {
   const database = await openDeviceDatabase();
   const deviceData = createOpenDeviceData(database);
   const stores = await deviceData.whenOpen();
   const queueChange = vi.fn();
-  const deviceLoader = createOpenDeviceLoader(deviceData, queueChange, painted);
+  const openLoader = createOpenDeviceLoader(deviceData, queueChange, painted);
+  const deviceLoader = { ...openLoader, whenSaved: () => saved };
   const { clock } = deviceMomentSource;
   const runs = new DeviceRunClient({ deviceLoader, ids: new IdClientFake(), clock });
   const tasks = new DeviceTaskClient({ deviceLoader, ids: new IdClientFake(), clock });

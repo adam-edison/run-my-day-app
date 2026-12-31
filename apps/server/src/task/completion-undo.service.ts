@@ -19,9 +19,9 @@ import type { ClockClientInterface } from '../clock/clock.domain';
 import type {
   CompletionUndoServiceInterface,
   CompletionUndoServiceInput,
-  TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
 } from './task.domain';
+import type { TaskRecurrenceServiceInterface } from './task-recurrence.domain';
 import { CompletionUndoOutdatedError, TaskLockedError } from './task.error';
 
 export class CompletionUndoService implements CompletionUndoServiceInterface {
