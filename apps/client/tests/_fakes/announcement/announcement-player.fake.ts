@@ -3,8 +3,9 @@ import type { AnnouncementVolumes } from '@run-my-day/core/announcement';
 import type {
   AnnouncementPlayerInterface,
   PlayerPlan,
+  TryableSound,
 } from '../../../src/announcement/announcement.domain';
-import type { ChosenSound, TryableSound } from '../../../src/announcement/default-sound.domain';
+import type { ChosenSound } from '../../../src/announcement/default-sound.domain';
 
 export class AnnouncementPlayerFake implements AnnouncementPlayerInterface {
   defaultSoundMilliseconds = 500;

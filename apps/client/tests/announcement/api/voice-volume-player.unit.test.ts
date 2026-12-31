@@ -1,9 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { TestSentence } from '../../../src/announcement/default-sound.domain';
+import { testSentence } from '../../../src/announcement/announcement-volume.config';
 import { openPlayer, toDefault, toSpeech } from '../../_fixtures/announcement/player';
-
-const testSentence: TestSentence = { type: 'testSentence', address: '/sounds/voice-volume.wav' };
 
 describe('the volume of the voice in the announcement player', () => {
   it('plays speech at 50%, and the default sound at its own 100%', async () => {

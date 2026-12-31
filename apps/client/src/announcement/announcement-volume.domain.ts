@@ -8,6 +8,11 @@ export interface AnnouncementVolumeApiInterface {
   saveVolumes(change: Partial<AnnouncementVolumes>): Promise<void>;
 }
 
+export interface TestSentence {
+  type: 'testSentence';
+  address: string;
+}
+
 export interface VolumeRowProps extends PropsWithChildren {
   label: string;
   sliderLabel: string;

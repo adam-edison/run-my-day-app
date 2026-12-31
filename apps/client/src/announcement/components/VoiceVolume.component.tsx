@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useAppClients } from '../../app.context';
 import { IconButton } from '../../form/components/IconButton.component';
-import { testSentence } from '../default-sound.helpers';
+import { testSentence } from '../announcement-volume.config';
 import { useAnnouncementVolumes } from '../hooks/use-announcement-volumes.hook';
 import { VolumeRow } from './VolumeRow.component';
 
@@ -18,7 +18,7 @@ export function VoiceVolume() {
   return (
     <VolumeRow
       label="Voice volume"
-      sliderLabel="Volume of the voice"
+      sliderLabel="Voice volume"
       volume={volumes.voice}
       onChange={voice => void announcementVolumeApi.saveVolumes({ voice })}
     >

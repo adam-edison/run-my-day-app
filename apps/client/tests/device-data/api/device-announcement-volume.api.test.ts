@@ -1,6 +1,8 @@
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 
+import { DeviceAnnouncementVolumeClient } from '../../../src/device-data/api/device-announcement-volume.client';
+import { PersonalDeviceDataFake } from '../../_fakes/device-data/personal-device-data.fake';
 import { openDeviceAnnouncementVolume } from '../../_fixtures/device-data/device-announcement-volume';
 import {
   createDeviceDatabase,
@@ -9,6 +11,10 @@ import {
 } from '../../_fixtures/device-data/device-database';
 import { openDeviceDefaultSound } from '../../_fixtures/device-data/device-default-sound';
 import { emptyCopy } from '../../_fixtures/device-data/empty-copy';
+import {
+  createOpenDeviceData,
+  createOpenDeviceLoader,
+} from '../../_fixtures/device-data/open-device-data';
 
 const migrationCountWithSharedVolume = 28;
 
@@ -45,13 +51,33 @@ describe('the volumes of the announcements on SQLite', () => {
     expect(await client.readVolumes()).toEqual({ voice: 0, defaultSound: 45 });
   });
 
+  it('are 60% and 30% on the phone, and stay 100% on the laptop', async () => {
+    const { client: phone } = await openDeviceAnnouncementVolume(await openDeviceDatabase());
+    const { client: laptop } = await openDeviceAnnouncementVolume(await openDeviceDatabase());
+
+    await phone.saveVolumes({ voice: 60 });
+    await phone.saveVolumes({ defaultSound: 30 });
+
+    expect(await phone.readVolumes()).toEqual({ voice: 60, defaultSound: 30 });
+    expect(await laptop.readVolumes()).toEqual({ voice: 100, defaultSound: 100 });
+  });
+
   it('are separate for each user of the device', async () => {
-    const { client: first } = await openDeviceAnnouncementVolume(await openDeviceDatabase());
-    const { client: second } = await openDeviceAnnouncementVolume(await openDeviceDatabase());
+    const deviceData = new PersonalDeviceDataFake({
+      ada: createOpenDeviceData(await openDeviceDatabase()),
+      grace: createOpenDeviceData(await openDeviceDatabase()),
+    });
+    const deviceLoader = createOpenDeviceLoader(deviceData, () => undefined);
+    const client = new DeviceAnnouncementVolumeClient({ deviceData, deviceLoader });
+    await deviceData.openFor('ada');
+    await client.saveVolumes({ voice: 20 });
 
-    await first.saveVolumes({ voice: 20 });
+    await deviceData.openFor('grace');
+    const volumesOfGrace = await client.readVolumes();
+    await deviceData.openFor('ada');
 
-    expect(await second.readVolumes()).toEqual({ voice: 100, defaultSound: 100 });
+    expect(volumesOfGrace).toEqual({ voice: 100, defaultSound: 100 });
+    expect(await client.readVolumes()).toEqual({ voice: 20, defaultSound: 100 });
   });
 
   it('shows 100% for a volume that the device cannot read, and keeps the other one', async () => {

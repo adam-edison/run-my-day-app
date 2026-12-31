@@ -20,13 +20,6 @@ interface DeviceSound {
 
 export type ChosenSound = AppSound | DeviceSound;
 
-export interface TestSentence {
-  type: 'testSentence';
-  address: string;
-}
-
-export type TryableSound = ChosenSound | TestSentence;
-
 export interface NewOwnSound extends SpeechFile {
   name: string;
 }

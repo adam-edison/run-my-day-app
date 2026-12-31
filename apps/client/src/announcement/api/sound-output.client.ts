@@ -3,18 +3,20 @@ import { type AnnouncementVolumes, LARGEST_VOLUME } from '@run-my-day/core/annou
 import type { ClockClientInterface } from '../../clock/clock.domain';
 import type {
   AudioMoment,
+  OpenedOutput,
   PlacedSound,
   ReadySound,
   SoundOutputInput,
 } from '../announcement.domain';
 import { MILLISECONDS_PER_SECOND } from './player-sound.helpers';
 
+const FADE_SECONDS = 0.01;
+
 export class SoundOutputClient {
   private readonly clock: ClockClientInterface;
   private readonly onRunning: () => void;
   private readonly onEnded: () => void;
-  private context: AudioContext | null = null;
-  private outputs: Record<keyof AnnouncementVolumes, GainNode> | null = null;
+  private opened: OpenedOutput | null = null;
   private volumes: AnnouncementVolumes = { voice: LARGEST_VOLUME, defaultSound: LARGEST_VOLUME };
 
   constructor({ clock, onRunning, onEnded }: SoundOutputInput) {
@@ -23,36 +25,36 @@ export class SoundOutputClient {
     this.onEnded = onEnded;
   }
 
-  open(): AudioContext {
-    this.context ??= this.createContext();
-    return this.context;
+  open(): OpenedOutput {
+    this.opened ??= this.createOutput();
+    return this.opened;
   }
 
   isRunning(): boolean {
-    return this.context?.state === 'running';
+    return this.opened?.context.state === 'running';
   }
 
   readMoment(): AudioMoment {
     const now = this.clock.now().getTime();
-    const currentTime = this.context?.currentTime ?? 0;
+    const currentTime = this.opened?.context.currentTime ?? 0;
     return { now, currentTime, clockOffset: now - currentTime * MILLISECONDS_PER_SECOND };
   }
 
   changeVolumes(volumes: AnnouncementVolumes): void {
     this.volumes = volumes;
 
-    if (this.outputs !== null) {
-      this.outputs.voice.gain.value = toGain(volumes.voice);
-      this.outputs.defaultSound.gain.value = toGain(volumes.defaultSound);
+    if (this.opened !== null) {
+      fadeTo(this.opened.voice, volumes.voice);
+      fadeTo(this.opened.defaultSound, volumes.defaultSound);
     }
   }
 
   place(placed: PlacedSound, { buffer, isSpeech }: ReadySound, startsAt: number): void {
-    const context = this.open();
-    const output = isSpeech ? this.outputs?.voice : this.outputs?.defaultSound;
+    const { context, voice, defaultSound } = this.open();
+    const output = isSpeech ? voice : defaultSound;
     const source = context.createBufferSource();
     source.buffer = buffer;
-    source.connect(output ?? context.destination);
+    source.connect(output);
     source.addEventListener('ended', this.onEnded);
     source.start(startsAt);
     placed.source = source;
@@ -61,35 +63,40 @@ export class SoundOutputClient {
   }
 
   wake(): void {
-    if (this.context !== null && !this.isRunning()) {
-      void this.context.resume().catch(() => undefined);
+    if (this.opened !== null && !this.isRunning()) {
+      void this.opened.context.resume().catch(() => undefined);
     }
   }
 
   rest(): void {
-    void this.context?.suspend();
+    void this.opened?.context.suspend();
   }
 
-  private createContext(): AudioContext {
+  private createOutput(): OpenedOutput {
     const context = new AudioContext();
-    this.outputs = {
-      voice: createOutput(context, this.volumes.voice),
-      defaultSound: createOutput(context, this.volumes.defaultSound),
-    };
     context.addEventListener('statechange', () => {
       if (context.state === 'running') {
         this.onRunning();
       }
     });
-    return context;
+    return {
+      context,
+      voice: createGain(context, this.volumes.voice),
+      defaultSound: createGain(context, this.volumes.defaultSound),
+    };
   }
 }
 
-function createOutput(context: AudioContext, volume: number): GainNode {
+function createGain(context: AudioContext, volume: number): GainNode {
   const output = context.createGain();
   output.gain.value = toGain(volume);
   output.connect(context.destination);
   return output;
+}
+
+function fadeTo({ gain, context }: GainNode, volume: number): void {
+  const target = toGain(volume);
+  gain.setTargetAtTime(target, context.currentTime, FADE_SECONDS);
 }
 
 function toGain(volume: number): number {

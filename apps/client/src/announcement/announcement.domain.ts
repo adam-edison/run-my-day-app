@@ -7,7 +7,10 @@ import type {
 import type { PropsWithChildren } from 'react';
 
 import type { ClockClientInterface } from '../clock/clock.domain';
-import type { ChosenSound, OwnSoundStoreInterface, TryableSound } from './default-sound.domain';
+import type { TestSentence } from './announcement-volume.domain';
+import type { ChosenSound, OwnSoundStoreInterface } from './default-sound.domain';
+
+export type TryableSound = ChosenSound | TestSentence;
 
 export interface AnnouncementProviderProps extends PropsWithChildren {
   isShown: boolean;
@@ -86,6 +89,12 @@ export interface SoundOutputInput {
   clock: ClockClientInterface;
   onRunning: () => void;
   onEnded: () => void;
+}
+
+export interface OpenedOutput {
+  context: AudioContext;
+  voice: GainNode;
+  defaultSound: GainNode;
 }
 
 export interface ReadySound {

@@ -173,7 +173,7 @@ The loudest moment of a sentence is at 120% of the highest level  -> the app low
 A sentence is silent                                              -> it stays silent
 ```
 
-In the settings, you can play a test sentence, "This is how loud the voice is.", at the volume of the voice. You can also play each default sound there. Both also work while a run is paused, and the run stays paused. A sound that you try out never plays at the same time as an announcement. It starts half a second after the announcement that plays.
+In the settings, you can play a test sentence, "This is how loud the voice is.", at the volume of the voice.
 
 You can also choose a sound file of your own as the default sound. The device keeps a copy of it, and only that device plays it. Your other devices keep the sound that you picked from the ten. Each device has at most one sound of your own, and a new file replaces it. When you pick one of the ten sounds again, your own sound stays in the list. When a device loses its copy of your own sound, it plays the sound that you picked from the ten.
 
@@ -192,7 +192,7 @@ You pick "Phone" on the phone          -> the phone and the laptop play "Phone"
 
 You can change the sound and the volumes during a run. You hear another sound the next time the default sound plays. You hear another volume right away, also in the middle of an announcement.
 
-You can try out each sound in the settings, also while a run is paused. The run then stays paused. A sound that you try out never overlaps an announcement: it starts half a second after the announcement ends, and an announcement that falls due waits until half a second after the sound ends. When you try out another sound, the first one stops.
+You can try out the test sentence and each default sound in the settings, also while a run is paused. The run then stays paused. A sound that you try out never overlaps an announcement: it starts half a second after the announcement ends, and an announcement that falls due waits until half a second after the sound ends. When you try out another sound, the first one stops.
 
 Every announcement's text is a template you can edit. A template is limited to 200 characters, so an announcement lasts under about 15 seconds of speech. Each announcement has its own variables:
 

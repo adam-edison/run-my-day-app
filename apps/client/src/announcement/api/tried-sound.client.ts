@@ -1,5 +1,4 @@
-import type { AudioMoment, TriedSound } from '../announcement.domain';
-import type { TryableSound } from '../default-sound.domain';
+import type { AudioMoment, TriedSound, TryableSound } from '../announcement.domain';
 import { LATEST_SOUND_MILLISECONDS } from './player-sound.helpers';
 
 export class TriedSoundClient {

@@ -10,8 +10,9 @@ import type {
   PlayerPlan,
   ReadySound,
   SoundSource,
+  TryableSound,
 } from '../announcement.domain';
-import type { ChosenSound, TryableSound } from '../default-sound.domain';
+import type { ChosenSound } from '../default-sound.domain';
 import { firstDefaultSound } from '../default-sound.helpers';
 import {
   LATEST_SOUND_MILLISECONDS,
@@ -106,7 +107,7 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     const planned = this.queue.listNext(currentTime, now + PLAN_AHEAD_MILLISECONDS);
     const speech = toSpeechSources(planned);
     const tried = this.tried.listSounds().map(({ sound }) => sound);
-    const context = this.output.open();
+    const { context } = this.output.open();
     this.buffers.keepOnly(context, [this.defaultSound, ...tried, ...speech, ...this.nextSpeech]);
   }
 

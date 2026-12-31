@@ -1,18 +1,8 @@
 import { findDefaultSound } from '@run-my-day/core/announcement';
 
-import type {
-  ChosenSound,
-  DefaultSoundChoice,
-  OwnSound,
-  TestSentence,
-} from './default-sound.domain';
+import type { ChosenSound, DefaultSoundChoice, OwnSound } from './default-sound.domain';
 
 export const firstDefaultSound = toAppSound('correct');
-
-export const testSentence: TestSentence = {
-  type: 'testSentence',
-  address: '/sounds/voice-volume.wav',
-};
 
 export function toAppSound(name: DefaultSoundChoice['sound']): ChosenSound {
   const { address, milliseconds } = findDefaultSound(name);
