@@ -4,7 +4,9 @@ import { openMorningRun } from '../../_fixtures/routine-run/run-screen';
 import {
   pressAt,
   pressInBrowserAt,
+  pressWithKeyboardAt,
   readCurrentStep,
+  touchAndHandleLate,
 } from '../../_fixtures/routine-run/press-times';
 import { openTimedRun, toRunTask } from '../../_fixtures/routine-run/timed-run';
 import { toRoutine, toTask } from '../../_fixtures/routine/routine-editor';
@@ -64,6 +66,26 @@ describe('fast presses during a run', () => {
 
     const panel = within(screen.getByLabelText('Current step'));
     expect(panel.getByRole('heading', { name: 'Counters' })).toBeOnTheScreen();
+  });
+
+  it('skips the whole task from the keyboard, where the event holds no touch', async () => {
+    const tasks = [toRunTask('Dishes'), toRunTask('Counters')];
+    await openTimedRun([toRoutine('morning', 'Morning routine', tasks)], tasks);
+
+    await pressAt('More', 4000);
+    await pressWithKeyboardAt('Skip the whole task', 5000);
+
+    const panel = within(screen.getByLabelText('Current step'));
+    expect(panel.getByRole('heading', { name: 'Counters' })).toBeOnTheScreen();
+  });
+
+  it('counts two touches 600 ms apart when the app handles both late, in the same moment', async () => {
+    await openMorningRun(toTask('shower', 'Shower', [5, 10, 15]));
+
+    await touchAndHandleLate('Done', { touchedAt: 5000, handledAt: 7000 });
+    await touchAndHandleLate('Done', { touchedAt: 5600, handledAt: 7001 });
+
+    expect(readCurrentStep()).toBe('Step 3');
   });
 
   it('takes the time of a press from the browser event, which has no touch time', async () => {

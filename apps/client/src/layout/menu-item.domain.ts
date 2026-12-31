@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import type { GestureResponderEvent } from 'react-native';
+
+import type { PressEvent } from '../form/button.domain';
 
 export interface MenuItemProps {
   label: string;
@@ -12,7 +13,8 @@ export interface MenuItemProps {
   isChosen?: boolean;
   isSwitchedOn?: boolean;
   isOption?: boolean;
-  onPress: (event: GestureResponderEvent) => void;
+  onPressStart?: (event: PressEvent) => void;
+  onPress: (event: PressEvent) => void;
 }
 
 export type MenuItemTextProps = Pick<MenuItemProps, 'label' | 'explanation' | 'isChosen'>;

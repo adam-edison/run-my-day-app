@@ -8,6 +8,7 @@ import { View } from 'react-native';
 import { Button } from '../../form/components/Button.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
+import { usePressTime } from '../hooks/use-press-time.hook';
 import type { RunControlsProps } from '../routine-run.domain';
 import { AddTimeButton } from './AddTimeButton.component';
 import { StopRunDialog } from './StopRunDialog.component';
@@ -24,6 +25,7 @@ export function RunControls({
 }: RunControlsProps) {
   const styles = useStyles();
   const [isStopOpen, setIsStopOpen] = useState(false);
+  const skipPress = usePressTime(onSkip);
 
   return (
     <>
@@ -48,7 +50,7 @@ export function RunControls({
               <Button title="Pause" icon={Pause} onPress={onPause} />
             </View>
             <View style={styles.action}>
-              <Button title="Skip" icon={SkipForward} onPress={onSkip} />
+              <Button title="Skip" icon={SkipForward} {...skipPress} />
             </View>
           </>
         )}

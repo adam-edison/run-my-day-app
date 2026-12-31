@@ -3,7 +3,7 @@ import Check from 'lucide-react-native/icons/check';
 import { View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
-import { toPressTime } from '../press-time.helpers';
+import { usePressTime } from '../hooks/use-press-time.hook';
 import type { RunStepPanelProps } from '../routine-run.domain';
 import { Countdown } from './Countdown.component';
 import { RunControls } from './RunControls.component';
@@ -14,6 +14,7 @@ const MILLISECONDS_PER_SECOND = 1000;
 export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
   const { name, steps, currentIndex, pausedAt } = state;
   const step = steps[currentIndex];
+  const donePress = usePressTime(pressedAt => send({ type: 'doneConfirmed', pressedAt }));
 
   if (step === undefined) {
     return null;
@@ -30,13 +31,7 @@ export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
         isOvertime={state.isOvertime}
         pauseText={isPaused ? toPauseText(state, now) : null}
       />
-      <Button
-        title="Done"
-        variant="primary"
-        icon={Check}
-        size="large"
-        onPress={event => send({ type: 'doneConfirmed', pressedAt: toPressTime(event) })}
-      />
+      <Button title="Done" variant="primary" icon={Check} size="large" {...donePress} />
       <RunControls
         name={name}
         currentIndex={currentIndex}
@@ -44,7 +39,7 @@ export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
         onExtend={addedSeconds => send({ type: 'extended', addedSeconds })}
         onPause={() => send({ type: 'paused' })}
         onResume={() => send({ type: 'resumed' })}
-        onSkip={event => send({ type: 'stepSkipped', pressedAt: toPressTime(event) })}
+        onSkip={pressedAt => send({ type: 'stepSkipped', pressedAt })}
         onStop={() => send({ type: 'stopConfirmed' })}
       />
     </View>

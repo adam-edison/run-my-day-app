@@ -1,4 +1,4 @@
-import { Platform, Pressable, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -11,6 +11,7 @@ import {
   type ThemeColors,
 } from '../../theme/theme.domain';
 import type { IconButtonProps } from '../button.domain';
+import { toPressStartProps } from '../press-start.helpers';
 
 export function IconButton({
   ref,
@@ -55,10 +56,6 @@ export function IconButton({
       {hasCaption && <Text style={styles.caption}>{caption}</Text>}
     </Pressable>
   );
-}
-
-function toPressStartProps(onPressStart: IconButtonProps['onPressStart']) {
-  return Platform.OS === 'web' ? { onPointerDown: onPressStart } : { onPressIn: onPressStart };
 }
 
 function toMenuProps(menuState: IconButtonProps['menuState']) {

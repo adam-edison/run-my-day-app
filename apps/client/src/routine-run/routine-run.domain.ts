@@ -11,7 +11,7 @@ import type {
 } from '@run-my-day/core/routine-run';
 import type { SaveStatus } from '@run-my-day/core/task-editor';
 import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
-import type { GestureResponderEvent, StyleProp, ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { DeviceDataInterface } from '../device-data/device-data.domain';
 import type { IconProps } from '../form/form.domain';
@@ -89,7 +89,7 @@ export interface RunStepPanelProps {
 
 export interface RunMenuProps {
   onPauseFor: (lengthSeconds: number) => void;
-  onSkipTask: (event: GestureResponderEvent) => void;
+  onSkipTask: (pressedAt: number) => void;
 }
 
 export interface StopRunDialogProps {
@@ -229,7 +229,7 @@ export interface RunControlsProps {
   onExtend: (addedSeconds: number) => void;
   onPause: () => void;
   onResume: () => void;
-  onSkip: (event: GestureResponderEvent) => void;
+  onSkip: (pressedAt: number) => void;
   onStop: () => void;
 }
 

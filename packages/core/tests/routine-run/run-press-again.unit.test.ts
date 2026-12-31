@@ -42,6 +42,27 @@ describe('two fast presses during a run', () => {
     actor.stop();
   });
 
+  it('measures from the last press that counted, so the third of three presses counts after 400 ms', async () => {
+    const actor = await startKitchen();
+
+    actor.send({ type: 'doneConfirmed', pressedAt: 5000 });
+    actor.send({ type: 'doneConfirmed', pressedAt: 5200 });
+    actor.send({ type: 'doneConfirmed', pressedAt: 5400 });
+
+    expect(readCurrentStep(actor)).toBe('Floor');
+    actor.stop();
+  });
+
+  it('counts a press with an earlier time than the last one, so a clock change blocks nothing', async () => {
+    const actor = await startKitchen();
+
+    actor.send({ type: 'doneConfirmed', pressedAt: 5000 });
+    actor.send({ type: 'doneConfirmed', pressedAt: 1000 });
+
+    expect(readCurrentStep(actor)).toBe('Floor');
+    actor.stop();
+  });
+
   it('counts two presses that the app handles in the same moment, when you made them 600 ms apart', async () => {
     const actor = await startKitchen();
     await vi.advanceTimersByTimeAsync(1000);

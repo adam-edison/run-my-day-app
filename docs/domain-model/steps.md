@@ -44,7 +44,7 @@ Pack gym bag, estimate 5 min, wait for done
            countdown 0    you confirm done -> overtime +2:15, real time 7:15
 ```
 
-You see the next step with its time immediately after you press "Done" or "Skip". When you press "Done", "Skip", or "Skip the whole task" less than 0.3 seconds after another press of one of them, the second press does nothing. So a double press never ends the next step by accident.
+You see the next step with its time immediately after you press "Done" or "Skip". A press of "Done", "Skip", or "Skip the whole task" does nothing when less than 0.3 seconds have passed since the last of these presses that counted. So a double press never ends the next step by accident.
 
 ```text
 Dishes, then Counters, then Floor

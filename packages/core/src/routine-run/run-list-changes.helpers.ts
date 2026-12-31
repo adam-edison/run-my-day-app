@@ -49,7 +49,8 @@ export function isPressedAgain({ context, event }: RunListPieceInput): boolean {
     return false;
   }
 
-  return event.pressedAt - context.lastPressedAt < SHORTEST_PRESS_PAUSE_MILLISECONDS;
+  const pause = event.pressedAt - context.lastPressedAt;
+  return pause >= 0 && pause < SHORTEST_PRESS_PAUSE_MILLISECONDS;
 }
 
 export function isReadBeforeMove({ context, event }: RunListPieceInput): boolean {
