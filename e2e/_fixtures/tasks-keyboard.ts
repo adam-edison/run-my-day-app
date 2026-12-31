@@ -155,6 +155,8 @@ async function insertStep(page: Page): Promise<void> {
   await page.keyboard.type('Log out');
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Step 2', { exact: true })).toHaveText('Log out');
+  await expect(page.getByRole('textbox', { name: 'Step name' })).toBeFocused();
+  await page.keyboard.press('Escape');
 
   await startInsertMode(page);
   await expect(insertBar).toBeVisible();

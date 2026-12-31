@@ -127,6 +127,30 @@ describe('adding with the + button on the page of a task', () => {
     expect(readRowTitles()).toEqual(['Work', 'Shake', 'Stretch', 'Drink', 'Rest', 'Set break']);
   });
 
+  it('adds two steps in a row with Enter at a place inside a step group', async () => {
+    const taskApi = new TaskApiFake([toTabataTask(true)]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await user.press(await screen.findByRole('button', { name: 'Expand Round' }));
+
+    await chooseInEditorMenu(user, 'Insert between steps');
+    await user.press(screen.getByRole('button', { name: 'Insert in the group Round before Rest' }));
+    const name = await screen.findByLabelText('Step name');
+    await user.type(name, 'Shake', { submitEditing: true });
+    await user.type(name, 'Drink', { submitEditing: true });
+
+    expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
+    const task = taskApi.tasks[0];
+    const round = task?.groups.find(group => group.name === 'Round');
+    expect(task?.steps.map(step => [step.title, step.groupId === round?.id])).toEqual([
+      ['Work', true],
+      ['Shake', true],
+      ['Drink', true],
+      ['Rest', true],
+      ['Set break', false],
+    ]);
+  });
+
   it('adds two step groups in a row with Enter at the end of the task', async () => {
     const taskApi = new TaskApiFake([toTabataTask(false)]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
