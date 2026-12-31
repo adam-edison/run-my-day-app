@@ -30,6 +30,7 @@ import { DeviceTaskViewClient } from './device-data/api/device-task-view.client'
 import { DeviceUserClient } from './device-data/api/device-user.client';
 import { createDeviceServerApis } from './device-data/device-server-apis';
 import { readAppVersion } from './device-data/app-version.config';
+import { PageReturnClient } from './device-data/api/page-return.client';
 import { SyncOutboxClient } from './device-data/api/sync-outbox.client';
 import { ChangeStreamClient } from './device-data/api/change-stream.client';
 import { SyncServerClient } from './device-data/api/sync-server.client';
@@ -123,6 +124,7 @@ export function createAppClients(): AppClients {
     deviceTimeZone,
     deviceData,
     tabLock: new TabLockClient(),
+    pageReturn: new PageReturnClient(),
     syncApis: { outbox: new SyncOutboxClient(deviceData), syncServer },
     changeStream: new ChangeStreamClient({ serverConnection }),
     clock,

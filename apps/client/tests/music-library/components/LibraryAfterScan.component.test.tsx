@@ -8,6 +8,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
 import { createOpenDeviceData } from '../../_fixtures/device-data/open-device-data';
 import { addFilter, openValues } from '../../_fixtures/music-library/library-filters';
+import { saveTracks } from '../../_fixtures/music-library/saved-tracks';
 import { toScannedTrack } from '../../_fixtures/music-library/scanned-track';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
@@ -41,17 +42,8 @@ describe('the Library after a scan and after a folder is removed', () => {
     const musicCatalog = new MusicCatalogClient({ deviceData });
     await musicCatalog.addFolder({ id: 'music', name: 'Music' });
     const zoeTrack = { ...toScannedTrack('music', 'b.mp3'), artist: 'Zoe' };
-    await musicCatalog.saveScan(
-      [
-        {
-          type: 'read',
-          folderId: 'music',
-          tracks: [{ ...toScannedTrack('music', 'a.mp3'), artist: 'Ada' }, zoeTrack],
-          unaddedFiles: [],
-        },
-      ],
-      '2026-12-01T08:00:00.000Z'
-    );
+    const adaTrack = { ...toScannedTrack('music', 'a.mp3'), artist: 'Ada' };
+    await saveTracks(musicCatalog, [adaTrack, zoeTrack], '2026-12-01T08:00:00.000Z');
     const heldRead = Promise.withResolvers<TagsRead>();
     const musicFolderAccess = new MusicFolderAccessFake([], {
       music: { 'b.mp3': heldRead.promise },
