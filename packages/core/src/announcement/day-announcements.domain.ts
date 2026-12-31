@@ -16,6 +16,8 @@ export interface DayMoment {
   announcesFreeTime: boolean;
 }
 
+export type DayTextPart = string[] | (() => string[]);
+
 export type DayTextSources = Pick<
   RunListContext,
   'blockLists' | 'dayOutlook' | 'eventMemory' | 'deviceTimeZone' | 'background'

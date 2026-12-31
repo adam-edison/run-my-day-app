@@ -15,7 +15,7 @@ export function readDayTexts(
   { announcesFreeTime }: { announcesFreeTime: boolean }
 ): string[] {
   const { context } = day.requireActor().getSnapshot();
-  const reads = listDayTexts(context, { now: Date.now(), announcesFreeTime });
-  const texts = reads.flatMap(readTexts => readTexts());
+  const parts = listDayTexts(context, { now: Date.now(), announcesFreeTime });
+  const texts = parts.flatMap(part => (Array.isArray(part) ? part : part()));
   return [...new Set(texts)];
 }

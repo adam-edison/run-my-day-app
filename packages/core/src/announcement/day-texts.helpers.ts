@@ -17,7 +17,7 @@ import { toCurrentEndsAt, toViewEndsAt } from '../routine-run/run-time.helpers';
 import type { RunStep } from '../routine-run/run-step.domain';
 import type { SavedRun } from '../routine-run/saved-run.domain';
 import { toBlockStartText, toFreeTimeText, toRestOfDayText } from './announcement-texts.helpers';
-import type { DayMoment, DayTextSources } from './day-announcements.domain';
+import type { DayMoment, DayTextPart, DayTextSources } from './day-announcements.domain';
 import { toFreeTimeEnd } from './free-time.helpers';
 import { toPlannedAnnouncements } from './run-announcements.helpers';
 
@@ -26,7 +26,7 @@ const MILLISECONDS_PER_SECOND = 1000;
 export function listDayTexts(
   { blockLists: lists, dayOutlook, eventMemory, deviceTimeZone, background }: DayTextSources,
   { now, announcesFreeTime }: DayMoment
-): (() => string[])[] {
+): DayTextPart[] {
   if (lists === null || dayOutlook === null) {
     return [];
   }
@@ -45,9 +45,9 @@ export function listDayTexts(
   const restOfDayTexts = announcesFreeTime ? [toRestOfDayText()] : [];
   return [
     ...awaited.map(event => () => toBlockTexts(event, moment)),
-    () => freeTimeTexts,
+    freeTimeTexts,
     ...eventsToday.map(event => () => toEventTexts(event, day, settings)),
-    () => restOfDayTexts,
+    restOfDayTexts,
     ...eventsAfterToday.map(event => () => toEventTexts(event, day, settings)),
   ];
 }

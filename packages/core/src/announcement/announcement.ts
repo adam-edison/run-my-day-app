@@ -40,7 +40,7 @@ export {
   followRun,
   openAnnouncementQueue,
 } from './announcement-queue.helpers';
-export type { AnnouncedDay } from './day-announcements.domain';
+export type { AnnouncedDay, DayTextPart } from './day-announcements.domain';
 export { openingDay, followDay } from './day-announcements.helpers';
 export {
   followRuns,

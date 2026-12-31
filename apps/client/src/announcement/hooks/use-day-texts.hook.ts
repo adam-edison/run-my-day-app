@@ -1,4 +1,4 @@
-import { listDayTexts } from '@run-my-day/core/announcement';
+import { type DayTextPart, listDayTexts } from '@run-my-day/core/announcement';
 import type { RunListActor } from '@run-my-day/core/routine-run';
 import { useSelector } from '@xstate/react';
 import { useEffect, useState } from 'react';
@@ -31,8 +31,8 @@ export function useDayTexts(actor: RunListActor): string[] | null {
     const controller = new AbortController();
     const sources = { blockLists, dayOutlook, eventMemory, background, deviceTimeZone };
     const now = clock.now().getTime();
-    const reads = listDayTexts(sources, { now, announcesFreeTime });
-    void readInTurns(reads, controller.signal).then(dayTexts => {
+    const parts = listDayTexts(sources, { now, announcesFreeTime });
+    void readInTurns(parts, controller.signal).then(dayTexts => {
       if (!controller.signal.aborted) {
         setTexts(dayTexts);
       }
@@ -44,17 +44,22 @@ export function useDayTexts(actor: RunListActor): string[] | null {
   return texts;
 }
 
-async function readInTurns(reads: (() => string[])[], signal: AbortSignal): Promise<string[]> {
+async function readInTurns(parts: DayTextPart[], signal: AbortSignal): Promise<string[]> {
   const texts = new Set<string>();
 
-  for (const readTexts of reads) {
+  for (const part of parts) {
+    if (Array.isArray(part)) {
+      part.forEach(text => texts.add(text));
+      continue;
+    }
+
     await new Promise(resolve => setTimeout(resolve, 0));
 
     if (signal.aborted) {
       return [];
     }
 
-    readTexts().forEach(text => texts.add(text));
+    part().forEach(text => texts.add(text));
   }
 
   return [...texts];
