@@ -8,6 +8,8 @@ export * from './task-change.domain';
 export * from './task-create.domain';
 export * from './task-edit.domain';
 export * from './step-limits.domain';
+export * from './start-sound.domain';
+export { isSpoken, toStartSounds, withoutOwnSounds } from './start-sound.helpers';
 export * from './step-request.domain';
 export type * from './step-changes.domain';
 export * from './task-priority.domain';

@@ -1,4 +1,8 @@
+import type { OwnSound } from '../own-sound/own-sound.domain';
+import type { StartSoundName } from '../own-sound/start-sound-name.domain';
+import { toStartSoundNames } from '../own-sound/start-sound-name.helpers';
 import { isAnnouncementOn } from '../task/announcement-setting.helpers';
+import { toStartSounds } from '../task/start-sound.helpers';
 import { defaultStepRunsInBackground } from '../task/step-limits.domain';
 import type { Task } from '../task/task.domain';
 import type { ActivityEvent, EditEventAction } from './activity-log.domain';
@@ -10,16 +14,19 @@ import type {
   StepChangeEvent,
   StepEditedChanges,
   StepEventFields,
+  StepSave,
   StepState,
 } from './step-events.domain';
 
-export function toStepChanges(before: Task, after: Task): StepChange[] {
+const onlyAnnouncement: StartSoundName[] = [{ type: 'announcement' }];
+
+export function toStepChanges({ before, after, ownSounds }: StepSave): StepChange[] {
   const stepIds = [...after.steps, ...before.steps].map(step => step.id);
   const uniqueIds = [...new Set(stepIds)];
   const changes = uniqueIds.map(stepId => ({
     stepId,
-    before: toStepState(before, stepId),
-    after: toStepState(after, stepId),
+    before: toStepState(before, stepId, ownSounds),
+    after: toStepState(after, stepId, ownSounds),
   }));
   return changes.filter(change => !isSameState(change.before, change.after));
 }
@@ -62,7 +69,7 @@ function toVisitStart(open: ActivityEvent, beforeSave: StepState): StepState {
 
   if (open.eventType === 'deleted') {
     const { title, estimateSeconds, loopCount, waitForDone } = open.changes;
-    const { runsInBackground, announcesStart } = open.changes;
+    const { runsInBackground, announcesStart, startSounds } = open.changes;
     return {
       type: 'present',
       title: title.old,
@@ -71,6 +78,7 @@ function toVisitStart(open: ActivityEvent, beforeSave: StepState): StepState {
       waitForDone: waitForDone.old,
       runsInBackground: runsInBackground?.old,
       announcesStart: isAnnouncementOn(announcesStart?.old),
+      startSounds: startSounds?.old,
     };
   }
 
@@ -90,6 +98,7 @@ function toEditStart(changes: StepEditedChanges, beforeSave: PresentStepState): 
     waitForDone: toOldValue(changes.waitForDone, beforeSave.waitForDone),
     runsInBackground: toOldValue(changes.runsInBackground, beforeSave.runsInBackground),
     announcesStart: toOldValue(changes.announcesStart, beforeSave.announcesStart),
+    startSounds: toOldValue(changes.startSounds, beforeSave.startSounds),
   };
 }
 
@@ -99,7 +108,7 @@ function toOldValue<Value>(change: { old: Value } | undefined, savedValue: Value
 
 function toAddedChanges(step: PresentStepState) {
   const { title, estimateSeconds, loopCount, waitForDone } = step;
-  const { runsInBackground, announcesStart } = step;
+  const { runsInBackground, announcesStart, startSounds } = step;
   return {
     eventType: 'added' as const,
     changes: {
@@ -109,13 +118,14 @@ function toAddedChanges(step: PresentStepState) {
       waitForDone: { old: null, new: waitForDone },
       ...(runsInBackground === true ? { runsInBackground: { old: null, new: true } } : {}),
       announcesStart: { old: null, new: announcesStart },
+      ...(startSounds === undefined ? {} : { startSounds: { old: null, new: startSounds } }),
     },
   };
 }
 
 function toDeletedChanges(step: PresentStepState) {
   const { title, estimateSeconds, loopCount, waitForDone } = step;
-  const { runsInBackground, announcesStart } = step;
+  const { runsInBackground, announcesStart, startSounds } = step;
   return {
     eventType: 'deleted' as const,
     changes: {
@@ -125,6 +135,7 @@ function toDeletedChanges(step: PresentStepState) {
       waitForDone: { old: waitForDone, new: null },
       ...(runsInBackground === true ? { runsInBackground: { old: true, new: null } } : {}),
       announcesStart: { old: announcesStart, new: null },
+      ...(startSounds === undefined ? {} : { startSounds: { old: startSounds, new: null } }),
     },
   };
 }
@@ -132,6 +143,8 @@ function toDeletedChanges(step: PresentStepState) {
 function toFieldChanges(before: PresentStepState, after: PresentStepState) {
   const { runsInBackground: ranBefore = defaultStepRunsInBackground } = before;
   const { runsInBackground: runsAfter = defaultStepRunsInBackground } = after;
+  const { startSounds: soundsBefore = onlyAnnouncement } = before;
+  const { startSounds: soundsAfter = onlyAnnouncement } = after;
   return {
     ...toFieldChange('title', before.title, after.title),
     ...toFieldChange('estimateSeconds', before.estimateSeconds, after.estimateSeconds),
@@ -139,10 +152,11 @@ function toFieldChanges(before: PresentStepState, after: PresentStepState) {
     ...toFieldChange('waitForDone', before.waitForDone, after.waitForDone),
     ...toFieldChange('runsInBackground', ranBefore, runsAfter),
     ...toFieldChange('announcesStart', before.announcesStart, after.announcesStart),
+    ...toFieldChange('startSounds', soundsBefore, soundsAfter),
   };
 }
 
-function toStepState(task: Task, stepId: string): StepState {
+function toStepState(task: Task, stepId: string, ownSounds: OwnSound[]): StepState {
   const step = task.steps.find(candidate => candidate.id === stepId);
 
   if (step === undefined) {
@@ -151,8 +165,12 @@ function toStepState(task: Task, stepId: string): StepState {
 
   const { title, estimateSeconds, loopCount, waitForDone } = step;
   const announcesStart = isAnnouncementOn(step.announcesStart);
+  const sounds = toStartSounds(step);
+  const names = toStartSoundNames(sounds, ownSounds);
+  const isOnlyAnnouncement = JSON.stringify(names) === JSON.stringify(onlyAnnouncement);
+  const startSounds = isOnlyAnnouncement ? undefined : names;
   const settings = { title, estimateSeconds, loopCount, waitForDone, announcesStart };
-  const state = { type: 'present' as const, ...settings };
+  const state = { type: 'present' as const, ...settings, startSounds };
   return step.runsInBackground === true ? { ...state, runsInBackground: true } : state;
 }
 

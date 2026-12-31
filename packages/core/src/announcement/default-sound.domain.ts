@@ -17,7 +17,7 @@ const defaultSoundNames = [
   'magic',
 ] as const;
 
-const defaultSoundNameSchema = z.enum(defaultSoundNames);
+export const defaultSoundNameSchema = z.enum(defaultSoundNames);
 
 const volumeSchema = z.int().min(0).max(LARGEST_VOLUME);
 

@@ -71,6 +71,6 @@ export function followAt(
 
 export function toLines(queues: RunQueues): string[] {
   return listPlannedSounds(queues).map(
-    ({ startsAt, sound, text }) => `${startsAt} ${sound === 'speech' ? text : 'default sound'}`
+    ({ startsAt, sound }) => `${startsAt} ${sound.type === 'speech' ? sound.text : 'default sound'}`
   );
 }

@@ -1,4 +1,4 @@
-import type { Identified } from '../change/item-changes.domain';
+import type { Identified, ItemEdit } from '../change/item-changes.domain';
 import {
   applyItemChanges,
   hasItemChanges,
@@ -10,7 +10,14 @@ import {
   toOrderedItems,
 } from '../change/item-changes.helpers';
 import { isAnnouncementOn } from './announcement-setting.helpers';
-import type { IdentifiedStepRequest, StepChanges, StepList } from './step-changes.domain';
+import { toStartSoundChanges, toStartSounds, withStartSoundChanges } from './start-sound.helpers';
+import type {
+  ChangedStep,
+  IdentifiedStepRequest,
+  StepChanges,
+  StepItemChanges,
+  StepList,
+} from './step-changes.domain';
 import type { StepTreeEntry, StepTreeItem } from './step-group.domain';
 import { defaultStepRunsInBackground } from './step-limits.domain';
 import { freshProgress } from './step-loops.helpers';
@@ -27,6 +34,7 @@ export function toStepList({ groups, steps }: Pick<Task, 'groups' | 'steps'>): S
     waitForDone: step.waitForDone,
     runsInBackground: step.runsInBackground,
     announcesStart: step.announcesStart,
+    startSounds: step.startSounds,
     groupId,
   }));
   return { groups, steps: stepRequests };
@@ -47,12 +55,25 @@ export function hasStepChanges({ groups, steps, order }: StepChanges): boolean {
 
 export function applyStepChanges(before: StepList, changes: StepChanges): StepList {
   const groups = applyItemChanges(before.groups, changes.groups);
-  const steps = applyItemChanges(before.steps, changes.steps);
+  const steps = applyStepItemChanges(before.steps, changes.steps);
   const outline = toOutline(before);
   const items: Identified[] = [...groups, ...steps];
   const ordered = toOrderedItems(outline, items, changes.order);
   const orderedIds = toIds(ordered);
   return toOrderedStepList({ groups, steps }, orderedIds);
+}
+
+function applyStepItemChanges(
+  steps: IdentifiedStepRequest[],
+  { added, changed, deletedIds }: StepItemChanges
+): IdentifiedStepRequest[] {
+  const fields = changed.map(({ startSoundChanges: _startSoundChanges, ...step }) => step);
+  const changedSteps = applyItemChanges(steps, { added, changed: fields, deletedIds });
+  const changedById = toItemsById(changed);
+  return changedSteps.map(step => {
+    const { startSoundChanges } = changedById.get(step.id) ?? {};
+    return startSoundChanges === undefined ? step : withStartSoundChanges(step, startSoundChanges);
+  });
 }
 
 function toGroupChanges(before: StepGroupRequest[], after: StepGroupRequest[]) {
@@ -72,13 +93,28 @@ function toStepItemChanges(before: StepList, after: StepList) {
   const afterById = toItemsById(after.steps);
   const addedSteps = added.map(step => ({ ...step, ...afterById.get(step.id) }));
   const movedIds = toMovedStepIds(before, after);
+  const beforeById = toItemsById(settingsBefore);
   const changedIds = toIds(changed);
   const onlyMoved = movedIds.filter(id => !changedIds.includes(id)).map(id => ({ id }));
-  const changedSteps = [...changed, ...onlyMoved].map(step => {
+  const changedSteps = [...changed, ...onlyMoved].map((edit): ChangedStep => {
+    const stepBefore = beforeById.get(edit.id);
+    const step = toChangedStep(edit, stepBefore);
     const progress = afterById.get(step.id)?.progress ?? freshProgress;
     return movedIds.includes(step.id) ? { ...step, progress } : step;
   });
   return { added: addedSteps, changed: changedSteps, deletedIds };
+}
+
+function toChangedStep(
+  { startSounds, ...step }: ItemEdit<IdentifiedStepRequest>,
+  before: IdentifiedStepRequest | undefined
+): ChangedStep {
+  if (startSounds === undefined) {
+    return step;
+  }
+
+  const soundsBefore = toStartSounds({ id: step.id, startSounds: before?.startSounds });
+  return { ...step, startSoundChanges: toStartSoundChanges(soundsBefore, startSounds) };
 }
 
 function toMovedStepIds(before: StepList, after: StepList): string[] {
@@ -141,5 +177,5 @@ function toUnplaced({ id, name, loopCount, parentGroupId = null }: StepGroupRequ
 function toSettings({ progress: _progress, ...settings }: IdentifiedStepRequest) {
   const { runsInBackground = defaultStepRunsInBackground } = settings;
   const announcesStart = isAnnouncementOn(settings.announcesStart);
-  return { ...settings, runsInBackground, announcesStart };
+  return { ...settings, runsInBackground, announcesStart, startSounds: toStartSounds(settings) };
 }

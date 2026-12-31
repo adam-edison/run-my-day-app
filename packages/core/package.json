@@ -27,6 +27,7 @@
     "./health": "./src/health/health.ts",
     "./label": "./src/label/label.ts",
     "./label-screen": "./src/label-screen/label-screen.ts",
+    "./own-sound": "./src/own-sound/own-sound.ts",
     "./playlist": "./src/playlist/playlist.ts",
     "./playlist-editor": "./src/playlist-editor/playlist-editor.ts",
     "./playlist-picker": "./src/playlist-picker/playlist-picker.ts",

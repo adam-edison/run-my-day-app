@@ -146,7 +146,7 @@ describe('task events in the activity log', () => {
     };
 
     expect(toTaskEditedEvents(before, after, '2026-12-10T10:05:00.000Z')).toEqual([]);
-    expect(toStepChanges(before, after)).toEqual([
+    expect(toStepChanges({ before, after, ownSounds: [] })).toEqual([
       {
         stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         before: {

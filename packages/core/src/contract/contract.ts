@@ -6,6 +6,7 @@ import { defaultSoundContract } from './default-sound.contract';
 import { deviceSyncContract } from './device-sync.contract';
 import { healthContract } from './health.contract';
 import { labelContract } from './label.contract';
+import { ownSoundContract } from './own-sound.contract';
 import { playlistContract } from './playlist.contract';
 import { routineContract } from './routine.contract';
 import { runningDeviceContract } from './running-device.contract';
@@ -36,6 +37,7 @@ export const contract = {
   runningDevice: runningDeviceContract,
   dayAndTime: dayAndTimeContract,
   defaultSound: defaultSoundContract,
+  ownSounds: ownSoundContract,
   deviceSync: deviceSyncContract,
   calendar: calendarContract,
 };

@@ -1,9 +1,11 @@
 export type {
   AnnouncedRun,
+  FollowedRuns,
   AnnouncementPlay,
   AnnouncementQueue,
   AnnouncementSounds,
   PlannedSound,
+  PlayableSound,
   RunQueues,
   DueAnnouncement,
   QueuedAnnouncement,
@@ -17,6 +19,7 @@ export type {
 } from './default-sound.domain';
 export { LARGEST_VOLUME } from './default-sound.domain';
 export { defaultSounds, findDefaultSound, toDefaultSoundSettings } from './default-sound.helpers';
+export { toSoundFileIds, VIBRATION_MILLISECONDS } from './announcement-play.helpers';
 export { toOwnSoundFile } from './own-sound.helpers';
 export {
   toResumingText,
@@ -32,6 +35,7 @@ export {
 export {
   followRuns,
   isSoundAhead,
+  listNextSounds,
   listNextTexts,
   listPlannedSounds,
   toFollowedRuns,
