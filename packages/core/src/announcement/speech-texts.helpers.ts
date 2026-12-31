@@ -4,7 +4,12 @@ import { toReturnedSteps } from '../routine-run/background-task.helpers';
 import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Task } from '../task/task.domain';
-import type { AnnouncedRun, RunnableItems, RunnableTextSources } from './announcement.domain';
+import type {
+  AnnouncedRun,
+  RunnableItems,
+  RunnableTextSources,
+  SpeechTextSources,
+} from './announcement.domain';
 import {
   toResumingText,
   toRoutineCompleteText,
@@ -13,10 +18,17 @@ import {
 } from './announcement-texts.helpers';
 import { toPlannedAnnouncements, toStepAnnouncements } from './run-announcements.helpers';
 
-export function toSpeechTexts(run: AnnouncedRun, runnableTexts: string[]): string[] {
+export function toSpeechTexts({
+  run,
+  pausedRuns,
+  blockTexts,
+  runnableTexts,
+}: SpeechTextSources): string[] {
   const texts = [
-    ...toPlannedAnnouncements(run).map(({ text }) => text),
+    ...toPlannedTexts(run),
     ...run.background.flatMap(toReturningTexts),
+    ...pausedRuns.flatMap(toPlannedTexts),
+    ...blockTexts,
     ...runnableTexts,
   ];
   return [...new Set(texts)];
@@ -42,6 +54,10 @@ export function toTaskTexts(task: Task): string[] {
     ...announcedSteps.map(step => toStepStartText(step.title)),
     ...(isAnnouncementOn(task.announcesResuming) ? [toResumingText(task.title)] : []),
   ];
+}
+
+function toPlannedTexts(run: AnnouncedRun): string[] {
+  return toPlannedAnnouncements(run).map(({ text }) => text);
 }
 
 function toReturningTexts(task: BackgroundTask): string[] {

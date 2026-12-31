@@ -1,9 +1,11 @@
 import Check from 'lucide-react-native/icons/check';
+import HardDrive from 'lucide-react-native/icons/hard-drive';
 import Volume2 from 'lucide-react-native/icons/volume-2';
 import { ScrollView, StyleSheet } from 'react-native';
 
 import { WordButton } from '../../form/components/WordButton.component';
 import { IconSettingRow } from '../../layout/components/IconSettingRow.component';
+import { PageNote } from '../../layout/components/PageNote.component';
 import { ProgressRow } from '../../layout/components/ProgressRow.component';
 import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -11,11 +13,14 @@ import {
   toDownloadText,
   toPreparedShareText,
   toPreparedText,
+  toUsedSpaceText,
   toVoiceProblem,
+  toVoiceReadyText,
 } from '../announcement.messages';
 import type { PreparedStateProps, VoiceStateProps } from '../announcement.domain';
 import { useSpeechPreparation } from '../hooks/use-speech-preparation.hook';
 import { DefaultSoundSettings } from './DefaultSoundSettings.component';
+import { SpaceLimitRow } from './SpaceLimitRow.component';
 
 export function AnnouncementsScreen() {
   const { state, tryAgain } = useSpeechPreparation();
@@ -25,6 +30,13 @@ export function AnnouncementsScreen() {
     <ScrollView style={styles.settings}>
       <VoiceState state={state} onTryAgain={tryAgain} />
       <PreparedState state={state} />
+      <IconSettingRow icon={HardDrive} label="Space used" value={toUsedSpaceText(state)} />
+      <SpaceLimitRow />
+      {state.isSpaceFull && (
+        <PageNote isLive>
+          The space is full. The app keeps the announcements that you need first.
+        </PageNote>
+      )}
       <DefaultSoundSettings />
     </ScrollView>
   );
@@ -56,14 +68,14 @@ function VoiceState({ state, onTryAgain }: VoiceStateProps) {
     );
   }
 
-  return <IconSettingRow icon={Volume2} label="Voice" value={voice === 'ready' ? 'Ready' : ''} />;
+  return <IconSettingRow icon={Volume2} label="Voice" value={toVoiceReadyText(state)} />;
 }
 
 function PreparedState({ state }: PreparedStateProps) {
   const { preparedCount, textCount, isPrepared } = state;
 
   if (isPrepared) {
-    return <IconSettingRow icon={Check} label="Prepared" value={toPreparedText(preparedCount)} />;
+    return <IconSettingRow icon={Check} label="Prepared" value={toPreparedText(state)} />;
   }
 
   return (

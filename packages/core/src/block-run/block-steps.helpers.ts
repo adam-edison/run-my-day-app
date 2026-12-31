@@ -41,20 +41,30 @@ export function toNextStep({ plan, progress }: BlockPlay, moment: BlockMoment): 
   return toNextStep({ plan, progress: toProgressAfterEntry(entry, opened) }, moment);
 }
 
-export function listStepsAhead(play: BlockPlay, moment: BlockMoment): RunStep[] {
-  return toPassAhead(play, moment).steps.map(({ step }) => step);
+export function listStepsAhead(
+  play: BlockPlay,
+  moment: BlockMoment,
+  availableSeconds?: number
+): RunStep[] {
+  return toPassAhead(play, moment, availableSeconds).steps.map(({ step }) => step);
 }
 
-export function toPassAhead({ plan, progress }: BlockPlay, moment: BlockMoment): PassAhead {
+export function toPassAhead(
+  { plan, progress }: BlockPlay,
+  moment: BlockMoment,
+  availableSeconds = Number.POSITIVE_INFINITY
+): PassAhead {
   const onePass = { ...plan, isRepeating: false };
   const steps: StepAhead[] = [];
+  let secondsLeft = availableSeconds;
   let ahead = moment;
   let next = toNextStep({ plan: onePass, progress }, ahead);
 
-  while (next.type === 'step') {
+  while (next.type === 'step' && secondsLeft > 0) {
     const { step, progress: opened } = next;
     const played = toExpectedPlay({ plan, progress: opened }, step, ahead);
     steps.push({ step, openSteps: opened.entryRun?.steps ?? [] });
+    secondsLeft -= played.seconds;
     ahead = played.moment;
     next = toNextStep({ plan: onePass, progress: played.progress }, ahead);
   }
@@ -124,6 +134,7 @@ function toExpectedPlay({ plan, progress }: BlockPlay, step: RunStep, moment: Bl
 
   if (entry !== undefined && isStoppedByView(step)) {
     return {
+      seconds: playedSeconds,
       progress: toProgressAfterViewStop(entry, progress, playedSeconds),
       moment: { ...moment, ...toListsAfterStop(moment, step, playedSeconds) },
     };
@@ -133,5 +144,5 @@ function toExpectedPlay({ plan, progress }: BlockPlay, step: RunStep, moment: Bl
   const lists = isTaskEnd(after, step)
     ? toListsAfterTask(moment, step.taskId)
     : toListsAfterLoop(moment, step);
-  return { progress: after, moment: { ...moment, ...lists } };
+  return { seconds: playedSeconds, progress: after, moment: { ...moment, ...lists } };
 }

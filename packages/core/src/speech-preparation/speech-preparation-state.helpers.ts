@@ -1,5 +1,6 @@
 import type { SpeechPreparationSnapshot } from './speech-preparation-actor.domain';
-import type { SpeechPreparationContext, SpeechPreparationState } from './speech-preparation.domain';
+import type { SpeechPreparationState } from './speech-preparation.domain';
+import { listMissingTexts, toSpeechBytes } from './speech-space.helpers';
 
 const voiceStates = {
   closed: 'checking',
@@ -10,6 +11,7 @@ const voiceStates = {
   resting: 'ready',
   opening: 'ready',
   speaking: 'ready',
+  saving: 'ready',
 } as const;
 
 export function toSpeechPreparationState({
@@ -18,30 +20,17 @@ export function toSpeechPreparationState({
 }: SpeechPreparationSnapshot): SpeechPreparationState {
   const { texts, lengths, download } = context;
   const wanted = texts ?? [];
+  const isPrepared = value === 'resting' && texts !== null;
+  const voiceBytes = download?.loadedBytes ?? context.voiceBytes;
   return {
     voice: voiceStates[value],
     download,
     preparedCount: wanted.filter(text => lengths.has(text)).length,
     textCount: wanted.length,
-    isPrepared: value === 'resting' && texts !== null,
+    isPrepared,
+    isSpaceFull: isPrepared && listMissingTexts(context).length > 0,
+    voiceBytes,
+    usedBytes: voiceBytes + toSpeechBytes(context),
     lengths,
   };
-}
-
-export function listMissingTexts({
-  texts,
-  lengths,
-  refusedTexts,
-}: SpeechPreparationContext): string[] {
-  const wanted = texts ?? [];
-  return wanted.filter(text => !lengths.has(text) && !refusedTexts.has(text));
-}
-
-export function listUnusedTexts({ texts, lengths }: SpeechPreparationContext): string[] {
-  if (texts === null) {
-    return [];
-  }
-
-  const wanted = new Set(texts);
-  return [...lengths.keys()].filter(text => !wanted.has(text));
 }
