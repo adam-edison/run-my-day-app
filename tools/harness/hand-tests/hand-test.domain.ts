@@ -126,6 +126,7 @@ export interface QuestionInList {
   workNotes: string[];
   replies: StreamReply[];
   question: StreamQuestion | undefined;
+  otherMessages: StreamReply[];
   pictures: QuestionPicture[];
   test: TestInList | undefined;
 }

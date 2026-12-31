@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { writeConflictMessage } from '../../harness/hand-tests/hand-test-message.domain';
 import { readLastMessage } from '../_fixtures/harness/github';
 import {
   markCase,
@@ -20,6 +21,7 @@ import {
   startWithAnswer,
   startWithQuestion,
   waitForDeveloper,
+  writeByDeveloper,
   writeByStream,
   writeCheckEnd,
   writeWorkNote,
@@ -85,7 +87,7 @@ describe('the replies of a stream on the hand test page', () => {
     const withLaterReply = await readQuestion(address);
 
     expect(status).toBe(200);
-    expect(before).toMatchObject({ replies: [{ id: 'reply' }, { id: 'report' }] });
+    expect(before).toMatchObject({ replies: [{ id: 'report' }], otherMessages: [{ id: 'reply' }] });
     expect(whenRead).toMatchObject({ question: { id: 'ask' }, replies: [] });
     expect(withLaterReply).toMatchObject({ question: { id: 'ask' }, replies: [{ id: 'later' }] });
   });
@@ -126,6 +128,51 @@ describe('the replies of a stream on the hand test page', () => {
       { answer: { text: '1. Scan a folder\n   Note: Why any day?' }, replies: [{ text: reply }] },
     ]);
     expect(questions[0]).not.toHaveProperty('question');
+  });
+
+  it('hold no progress of the stream, which stands apart from the question', async () => {
+    const { harness, address } = await startWithAnswer('Make it work like a view.');
+
+    await waitForDeveloper(harness, [
+      writeByStream('ask', 'It does now. Is two seconds too long?', '2126-01-02T08:00:00.000Z'),
+      writeByStream('wait', 'You can wait. A check runs.', '2126-01-02T08:01:00.000Z'),
+      writeByDeveloper(writeConflictMessage(38)),
+      writeByStream('solved', 'The conflict is solved.', '2126-01-02T08:02:00.000Z'),
+    ]);
+
+    expect(await readQuestion(address)).toMatchObject({
+      question: { id: 'ask' },
+      replies: [],
+      otherMessages: [{ id: 'wait' }, { id: 'solved' }],
+    });
+  });
+
+  it('show the first one after the text of the developer, also when it only says to wait', async () => {
+    const { harness, address } = await startWithAnswer('Where is the file?');
+
+    await waitForDeveloper(harness, [writeByStream('wait', 'You can wait. I look for it.')]);
+
+    expect(await readQuestion(address)).toMatchObject({
+      replies: [{ id: 'wait' }],
+      otherMessages: [],
+    });
+  });
+
+  it('hold only the newer one of two messages that say the same', async () => {
+    const { harness, address } = await startWithAnswer('The sounds overlap.');
+    const old = 'They wait now.\n\nIs the pause too long?';
+    const again = 'They wait now.\n\nEvery check passed.\n\nIs the pause too long?';
+
+    await waitForDeveloper(harness, [
+      writeByStream('old', old, '2126-01-02T08:00:00.000Z'),
+      writeByStream('new', again, '2126-01-02T08:01:00.000Z'),
+    ]);
+
+    expect(await readQuestion(address)).toMatchObject({
+      question: { id: 'new' },
+      replies: [],
+      otherMessages: [{ id: 'old' }],
+    });
   });
 
   it('leave out a message that only asks for the hand test, because the test has its own row', async () => {

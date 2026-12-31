@@ -1,8 +1,9 @@
 import type { QuestionInList, StreamReply } from '../hand-test.domain';
-import { makeAnswer, makeReplies, makeWorkNotes } from './answer-view';
+import { makeAnswer, makeOtherMessages, makeReplies, makeWorkNotes } from './answer-view';
 import { make, makeButton } from './elements';
 import type { MessagePictures } from './message-pictures';
 
+const REPLIED = 'The work stream replied';
 const NEWER = 'The work stream wrote a newer message.';
 
 export const CHANGED = 'The work stream wrote something new. Read it before you send.';
@@ -19,7 +20,7 @@ export function chooseTarget({ question, replies }: QuestionInList): StreamReply
 
 export function toSent(listed: QuestionInList, text: string): QuestionInList {
   const answer = { text, state: 'undelivered' } as const;
-  return { ...listed, answer, workNotes: [], replies: [], question: undefined };
+  return { ...listed, answer, workNotes: [], replies: [], question: undefined, otherMessages: [] };
 }
 
 export function hasNewerMessage(
@@ -40,21 +41,28 @@ export function makeNewerLine(onShow: () => void): (Node | string)[] {
 }
 
 export function makeQuestionBody(listed: QuestionInList, parts: BodyParts): HTMLElement[] {
-  const { answer, workNotes, question } = listed;
+  const { answer, workNotes, question, otherMessages } = listed;
   const { targetText, pictures } = parts;
   const answerPart = answer === undefined ? [] : makeAnswer(answer);
   const replyPart = makeReplyPart(listed, parts);
-  const isFirst = answerPart.length === 0 && replyPart.length === 0;
-  const heading = isFirst ? [] : [make('h3', {}, 'Open question')];
   const lastPart = question === undefined && replyPart.length > 0 ? [] : targetText;
   return [
     ...answerPart,
     ...makeWorkNotes(workNotes, pictures),
     ...replyPart,
-    ...(question === undefined ? [] : heading),
+    ...makeQuestionHeading(listed),
     ...lastPart,
     ...(chooseTarget(listed) === undefined ? [] : pictures.makeOthers()),
+    ...makeOtherMessages(otherMessages, pictures),
   ];
+}
+
+function makeQuestionHeading({ answer, question, replies }: QuestionInList): HTMLElement[] {
+  if (question === undefined || (answer === undefined && replies.length === 0)) {
+    return [];
+  }
+
+  return [make('h3', {}, replies.length === 0 ? REPLIED : 'Open question')];
 }
 
 function listMessageIds({ question, replies }: QuestionInList): string[] {
@@ -72,7 +80,7 @@ function makeReplyPart(
   const isNewestTarget = question === undefined;
   const earlier = isNewestTarget ? replies.slice(0, -1) : replies;
   return [
-    make('h3', {}, 'The work stream replied'),
+    make('h3', {}, REPLIED),
     ...makeReplies(earlier, pictures),
     ...(isNewestTarget ? targetText : []),
     makeButton({ class: 'main plain' }, ['Got it'], onRead),

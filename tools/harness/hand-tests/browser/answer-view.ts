@@ -35,3 +35,13 @@ export function makeReplies(replies: StreamReply[], pictures: MessagePictures): 
     make('div', { class: 'reply' }, ...formatMessage(text, pictures))
   );
 }
+
+export function makeOtherMessages(
+  messages: StreamReply[],
+  pictures: MessagePictures
+): HTMLElement[] {
+  const label = `Other messages (${messages.length})`;
+  return messages.length === 0
+    ? []
+    : [make('details', {}, make('summary', {}, label), ...makeReplies(messages, pictures))];
+}

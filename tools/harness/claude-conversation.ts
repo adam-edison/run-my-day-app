@@ -24,6 +24,7 @@ export interface ChatMessage {
   text: string;
   writtenAt: string;
   isChecked: boolean;
+  isAfterNotice: boolean;
 }
 
 export type WorkNote = Pick<ChatMessage, 'id' | 'text' | 'writtenAt'>;
@@ -156,9 +157,15 @@ function readMessageId(line: TranscriptLine | undefined): string {
 }
 
 function isPrompt(line: TranscriptLine): boolean {
-  const { type, origin } = line;
-  const isTyped = type === 'user' && isRecord(origin) && origin.kind === 'human';
-  return isTyped && !isHarnessNotice(readText(line));
+  return isTyped(line) && !isHarnessNotice(readText(line));
+}
+
+function isNotice(line: TranscriptLine): boolean {
+  return isTyped(line) && isHarnessNotice(readText(line));
+}
+
+function isTyped({ type, origin }: TranscriptLine): boolean {
+  return type === 'user' && isRecord(origin) && origin.kind === 'human';
 }
 
 function isFinalMessage({ type, message }: TranscriptLine): boolean {
@@ -170,6 +177,7 @@ function isFinalMessage({ type, message }: TranscriptLine): boolean {
 function joinMessages(lines: TranscriptLine[]): ChatMessage[] {
   const messages = new Map<string, ChatMessage>();
   const lastCheckEnd = lines.map(({ subtype }) => subtype).lastIndexOf(CHECK_END);
+  const firstNotice = lines.findIndex(isNotice);
 
   lines.forEach((line, index) => {
     if (!isFinalMessage(line)) {
@@ -179,7 +187,9 @@ function joinMessages(lines: TranscriptLine[]): ChatMessage[] {
     const id = readMessageId(line);
     const { text, writtenAt } = messages.get(id) ?? { text: '', writtenAt: String(line.timestamp) };
     const isChecked = index < lastCheckEnd;
-    messages.set(id, { id, text: `${text}\n\n${readText(line)}`.trim(), writtenAt, isChecked });
+    const isAfterNotice = firstNotice !== -1 && index > firstNotice;
+    const wholeText = `${text}\n\n${readText(line)}`.trim();
+    messages.set(id, { id, text: wholeText, writtenAt, isChecked, isAfterNotice });
   });
 
   return [...messages.values()].filter(({ text }) => text !== '');

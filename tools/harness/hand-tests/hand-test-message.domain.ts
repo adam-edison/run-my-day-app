@@ -17,6 +17,8 @@ const REPLY_RULES = [
   '- Send each picture with `SendUserFile`. Then put it directly under the sentence that it ' +
     'belongs to, as `![What you see](file-name.png)`. ' +
     'The page moves every other picture to the end.',
+  '- Start a message that only reports your progress with "You can wait." ' +
+    'The page folds it away below your replies.',
   '- A reply stays on the page until the developer has read it, so never repeat an earlier one.',
   `- ${KEEPS_QUESTIONS}`,
 ].join('\n');

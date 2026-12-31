@@ -2,7 +2,6 @@ import { basename } from 'node:path';
 
 import {
   readConversation,
-  type ChatMessage,
   type Conversation,
   type SentPicture,
   type WorkNote,
@@ -11,9 +10,9 @@ import type { PageHarness } from '../harness.domain';
 import { listHeldTickets, withProgressStore } from '../progress-store';
 import { listStreamSessions } from '../session-store';
 import type { ClaudeSession } from '../stream-session.domain';
-import type { AnswerState, QuestionInList, QuestionPicture, StreamReply } from './hand-test.domain';
+import type { AnswerState, QuestionInList, QuestionPicture } from './hand-test.domain';
 import { hasAnswer, readResultNotes } from './hand-test-message.domain';
-import { hasQuestion, isOnlyTestRequest, isTakingQuestionBack } from './question-text.domain';
+import { groupMessages } from './message-groups.domain';
 import { findReadUntil } from './read-replies';
 import { readStreamAnswer, type StreamAnswer } from './stream-answers';
 
@@ -22,12 +21,13 @@ const NOTHING: StreamWords = {
   workNotes: [],
   replies: [],
   question: undefined,
+  otherMessages: [],
   pictures: [],
 };
 
 type StreamWords = Pick<
   QuestionInList,
-  'answer' | 'workNotes' | 'replies' | 'question' | 'pictures'
+  'answer' | 'workNotes' | 'replies' | 'question' | 'otherMessages' | 'pictures'
 >;
 
 interface AskedTicket {
@@ -61,11 +61,13 @@ export async function readStreamWords(
   const sentText = readSentText(answer, newWords);
   const isWaiting = sentText !== undefined && messages.length === 0;
   const state = chooseReadState(session, isWaiting);
-  const areRepliesWanted = !isFinished || sentText !== undefined;
+  const hasSentText = sentText !== undefined;
+  const groups = groupMessages(messages, { readUntil, hasSentText });
+  const areRepliesWanted = !isFinished || hasSentText;
   return {
     answer: sentText === undefined ? undefined : { text: sentText, state },
     workNotes: isWaiting ? chooseWorkNotes(newWords.workNotes) : [],
-    ...splitMessages(messages, readUntil, areRepliesWanted),
+    ...(areRepliesWanted ? groups : { ...groups, replies: [], otherMessages: [] }),
     pictures: listPictures(ticketNumber, conversation),
   };
 }
@@ -130,36 +132,9 @@ function readSentText(
     : readResultNotes(prompt.text);
 }
 
-function splitMessages(
-  messages: ChatMessage[],
-  readUntil: string,
-  areRepliesWanted: boolean
-): Pick<QuestionInList, 'replies' | 'question'> {
-  const question = findOpenQuestion(messages);
-  const replies = messages.filter(
-    message =>
-      message !== question && message.writtenAt > readUntil && !isOnlyTestRequest(message.text)
-  );
-  return {
-    replies: areRepliesWanted ? replies.map(toReply) : [],
-    question: question && { ...toReply(question), isRead: question.writtenAt <= readUntil },
-  };
-}
-
-function findOpenQuestion(messages: ChatMessage[]): ChatMessage | undefined {
-  const newest = messages
-    .filter(({ text }) => hasQuestion(text) || isTakingQuestionBack(text))
-    .at(-1);
-  return newest !== undefined && hasQuestion(newest.text) ? newest : undefined;
-}
-
 function chooseWorkNotes(notes: WorkNote[]): string[] {
   const texts = notes.map(({ text }) => text);
   return texts.length <= 2 ? texts : [...texts.slice(0, 1), ...texts.slice(-1)];
-}
-
-function toReply({ id, text, writtenAt }: ChatMessage): StreamReply {
-  return { id, text, writtenAt };
 }
 
 function listPictures(ticketNumber: number, { pictures }: Conversation): QuestionPicture[] {
