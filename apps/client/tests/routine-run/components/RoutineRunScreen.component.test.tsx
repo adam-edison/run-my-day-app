@@ -3,7 +3,12 @@ import { screen, userEvent } from '@testing-library/react-native';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { FailingRoutineLoadApiFake } from '../../_fakes/routine/failing-routine-load-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
-import { getCurrentStep, openTimedRun, toRunTask } from '../../_fixtures/routine-run/timed-run';
+import {
+  finishSteps,
+  getCurrentStep,
+  openTimedRun,
+  toRunTask,
+} from '../../_fixtures/routine-run/timed-run';
 import { toRoutine } from '../../_fixtures/routine/routine-editor';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
@@ -62,7 +67,7 @@ describe('what a run plays', () => {
     for (const [index, title] of ['Make bed', 'Dishes', 'Wipe counter', 'Shower'].entries()) {
       expect(getCurrentStep().getByRole('heading', { name: title })).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: nextNames[index] })).toBeOnTheScreen();
-      await user.press(screen.getByRole('button', { name: 'Done' }));
+      await finishSteps(user, 1);
     }
 
     expect(await screen.findByText('Morning routine complete')).toBeOnTheScreen();

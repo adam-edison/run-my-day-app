@@ -29,7 +29,9 @@ describe('refreshes after a change on another device', () => {
 
   it('refreshes once more after a change that arrives during a refresh', async () => {
     const syncServer = createSyncServer(async () => ({ type: 'sent' }));
-    const answerAfterHalfASecond = new Promise<void>(resolve => setTimeout(resolve, 500));
+    const answerAfterHalfASecond = new Promise<'replaced'>(resolve =>
+      setTimeout(() => resolve('replaced'), 500)
+    );
     const refresh = vi.spyOn(syncServer, 'refresh').mockReturnValueOnce(answerAfterHalfASecond);
     const actor = startSync(new OutboxFake([]), syncServer);
     await vi.advanceTimersByTimeAsync(0);
@@ -87,6 +89,7 @@ describe('refreshes after a change on another device', () => {
     await vi.advanceTimersByTimeAsync(5000);
     vi.spyOn(syncServer, 'refresh').mockImplementation(async () => {
       order.push('refreshed');
+      return 'replaced';
     });
 
     outbox.queue(toTitleEntry('b1b2c3d4-0000-4000-8000-000000000001', 'Pay rent'));

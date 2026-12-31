@@ -6,17 +6,13 @@ import { useCallback, useMemo, useState } from 'react';
 import { useAppClients } from '../../app.context';
 import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
 import { readMinute } from '../../clock/minute.helpers';
-import type { DeviceDataEvent } from '../../device-data/device-data.domain';
+import type { DeviceDataEvent } from '../../device-data/device-data-event.domain';
 import { useRefreshOnCapture } from '../../navigation/hooks/use-refresh-on-capture.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
+import { useRefreshWhileShown } from '../../navigation/hooks/use-refresh-while-shown.hook';
 import { useBlocksOnNow } from '../../routine-run/hooks/use-routine-run.hook';
 
-const listEvents: DeviceDataEvent[] = [
-  'copyReplaced',
-  'changeQueued',
-  'calendarRead',
-  'calendarDisconnected',
-];
+const listEvents: DeviceDataEvent[] = ['copyReplaced', 'calendarRead', 'calendarDisconnected'];
 
 export function useBlockLists() {
   const clients = useAppClients();
@@ -25,6 +21,7 @@ export function useBlockLists() {
   const [snapshot, send] = useMachine(machine);
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh, listEvents);
+  useRefreshWhileShown(refresh);
   useRefreshOnCapture(refresh);
   useMinuteRender(clock);
   const { lists } = snapshot.context;

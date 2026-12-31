@@ -1,6 +1,7 @@
 import { useContext } from 'react';
 import { Pressable } from 'react-native';
 
+import { toPressStartProps } from '../../form/press-start.helpers';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { ChosenMenuItemContext } from '../chosen-menu-item.context';
 import type { MenuItemProps } from '../menu-item.domain';
@@ -18,6 +19,7 @@ export function MenuItem({
   isChosen,
   isSwitchedOn,
   isOption = false,
+  onPressStart,
   onPress,
 }: MenuItemProps) {
   const styles = useStyles();
@@ -37,6 +39,7 @@ export function MenuItem({
         isChosen && styles.chosenItem,
         isDisabled && styles.disabled,
       ]}
+      {...toPressStartProps(onPressStart)}
       onPress={onPress}
     >
       {leading}

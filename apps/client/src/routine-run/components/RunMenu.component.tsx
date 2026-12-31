@@ -5,11 +5,13 @@ import { useState } from 'react';
 import { MoreMenu } from '../../form/components/MoreMenu.component';
 import { MenuIcon } from '../../layout/components/MenuIcon.component';
 import { MenuItem } from '../../layout/components/MenuItem.component';
+import { usePressTime } from '../hooks/use-press-time.hook';
 import type { RunMenuProps } from '../routine-run.domain';
 import { RunLengthDialog } from './RunLengthDialog.component';
 
 export function RunMenu({ onPauseFor, onSkipTask }: RunMenuProps) {
   const [isPauseOpen, setIsPauseOpen] = useState(false);
+  const skipPress = usePressTime(onSkipTask);
 
   return (
     <>
@@ -29,9 +31,10 @@ export function RunMenu({ onPauseFor, onSkipTask }: RunMenuProps) {
             <MenuItem
               label="Skip the whole task"
               leading={<MenuIcon icon={SkipForward} />}
-              onPress={() => {
+              onPressStart={skipPress.onPressStart}
+              onPress={event => {
                 close();
-                onSkipTask();
+                skipPress.onPress(event);
               }}
             />
           </>

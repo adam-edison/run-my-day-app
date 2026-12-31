@@ -35,7 +35,8 @@ export async function openHeldCopies(onDevice: Task[] | null) {
       return read.promise;
     },
   };
-  const serverApis = { ...new DeviceServerFake({ tasks: onDevice ?? [] }).apis, deviceCopyApi };
+  const server = new DeviceServerFake({ tasks: onDevice ?? [] });
+  const serverApis = { ...server.apis, deviceCopyApi };
   const { clock } = deviceMomentSource;
   const syncServer = new SyncServerClient({ deviceData, serverApis, clock });
   const loader = new DeviceLoaderClient(deviceData, syncServer, new ScreenPaintClient());
@@ -45,6 +46,7 @@ export async function openHeldCopies(onDevice: Task[] | null) {
   return {
     ...stores,
     deviceData,
+    server,
     syncServer,
     loader,
     reads,

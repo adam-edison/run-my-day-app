@@ -60,6 +60,23 @@ describe('the Schedule page while things change', () => {
     expect(await screen.findByText('Pay rent')).toBeOnTheScreen();
   });
 
+  it('reads nothing after a step while Settings covers it, and reads again when you come back', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const { blockApi, deviceData } = await openSchedule({ blocks: [toBlock('Morning')] });
+    await screen.findByText('No blocks on this day.');
+    await user.press(screen.getByRole('button', { name: 'Account' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Settings' }));
+    await screen.findByRole('heading', { name: 'Settings' });
+    const listBlocks = jest.spyOn(blockApi, 'listBlocks');
+
+    await act(async () => deviceData.notify('changeQueued', 'a-finished-task'));
+    expect(listBlocks).not.toHaveBeenCalled();
+    await user.press(screen.getByRole('button', { name: /^Back/ }));
+
+    expect(await screen.findByText('No blocks on this day.')).toBeOnTheScreen();
+    expect(listBlocks).toHaveBeenCalled();
+  });
+
   it('shows the new day as today when the day starts while the page is open', async () => {
     const { clock } = await openSchedule({ now: '2026-12-29T03:59' });
     expect(await screen.findByRole('heading', { name: 'Monday, Dec 28' })).toBeOnTheScreen();

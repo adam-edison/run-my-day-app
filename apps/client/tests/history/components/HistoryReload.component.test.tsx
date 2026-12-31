@@ -56,6 +56,25 @@ describe('History when it loads again', () => {
     expect(screen.getByRole('button', { name: /Call the bank, Added/ })).toBeOnTheScreen();
   });
 
+  it('shows a finished step when the server has it, while the page stays open', async () => {
+    const historyApi = new HistoryApiFake([toTaskAdded('Pay rent', '2026-12-18T14:00:00.000Z')]);
+    const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
+    const clients = createAppClientsFake({
+      historyApi,
+      session: new SessionFake('signed-in'),
+      clock,
+    });
+    await openSignedInScreens(clients, '/history');
+    await screen.findByRole('button', { name: /Pay rent, Added/ });
+    jest
+      .spyOn(historyApi, 'listActivityLog')
+      .mockResolvedValue([toTaskAdded('Call the bank', '2026-12-18T14:45:00.000Z')]);
+
+    await act(async () => clients.deviceData.notify('changeSent'));
+
+    expect(await screen.findByRole('button', { name: /Call the bank, Added/ })).toBeOnTheScreen();
+  });
+
   it('loads by itself when the connection returns after a failed load', async () => {
     const historyApi = new HistoryApiFake([toTaskAdded('Pay rent', '2026-12-18T14:00:00.000Z')]);
     const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
@@ -64,9 +83,10 @@ describe('History when it loads again', () => {
     const session = new SessionFake('signed-in');
     const connectionEvents = new ConnectionEventsFake(false);
     const clients = createAppClientsFake({ historyApi, session, connectionEvents, clock });
-    jest
-      .spyOn(clients.syncApis.syncServer, 'refresh')
-      .mockImplementation(async () => clients.deviceData.notify('copyReplaced'));
+    jest.spyOn(clients.syncApis.syncServer, 'refresh').mockImplementation(async () => {
+      clients.deviceData.notify('copyReplaced');
+      return 'replaced';
+    });
     await openSignedInScreens(clients, '/history');
     await screen.findByText('Your history could not be loaded.');
     load.mockRestore();

@@ -13,6 +13,7 @@ import {
   toRunListState,
 } from '@run-my-day/core/routine-run';
 import { useSelector } from '@xstate/react';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
@@ -112,7 +113,14 @@ export function useGoingStepRuns() {
 
 export function useBlocksOnNow(now: string) {
   const actor = useRunListActor();
-  const snapshot = useSelector(actor, current => current);
+  const [snapshot, setSnapshot] = useState(() => actor.getSnapshot());
+  const followRuns = useCallback(() => {
+    const current = actor.getSnapshot();
+    setSnapshot(current);
+    const subscription = actor.subscribe(setSnapshot);
+    return () => subscription.unsubscribe();
+  }, [actor]);
+  useFocusEffect(followRuns);
   return useMemo(() => {
     const moment = Date.parse(now);
     return listBlocksOnNow(snapshot, moment);

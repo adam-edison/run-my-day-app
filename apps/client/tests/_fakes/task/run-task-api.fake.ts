@@ -25,7 +25,7 @@ export class RunTaskApiFake extends TaskApiFake {
 
     this.stepDoneRequests.push(request);
     const now = new Date().toISOString();
-    const result = applyStepDone(task, request, { history, now, routines: [] });
+    const result = applyStepDone(task, request, { history, now });
 
     if (result.type === 'rejected') {
       return result;

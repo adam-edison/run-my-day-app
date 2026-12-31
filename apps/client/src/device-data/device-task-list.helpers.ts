@@ -145,6 +145,16 @@ export function readTaskSpeechTexts(database: DeviceDatabase): Map<string, strin
   return new Map(pairs);
 }
 
+export function readSpeechTextsOfTask(database: DeviceDatabase, taskId: string): string[] {
+  const isTask = eq(deviceTaskValues.id, taskId);
+  const row = database
+    .select({ speechTexts: deviceTaskValues.speechTexts })
+    .from(deviceTaskValues)
+    .where(isTask)
+    .get();
+  return row?.speechTexts ?? [];
+}
+
 function toMatchCondition(query: TaskListQuery, moment: TaskQueryMoment): SQL | undefined {
   const { view, search, areDoneAndCanceledShown } = query;
   const isFound = toSearchCondition(search);

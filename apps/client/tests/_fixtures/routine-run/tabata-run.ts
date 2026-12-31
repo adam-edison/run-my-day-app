@@ -1,5 +1,7 @@
 import type { Repeat, Task, UpdateTaskRequest } from '@run-my-day/core/task';
 
+import { act } from '@testing-library/react-native';
+
 import { DeviceServerFake } from '../../_fakes/device-data/device-server.fake';
 import { openDeviceDatabase } from '../device-data/device-database';
 import { toTabataTask } from '../task/tabata-task';
@@ -36,6 +38,10 @@ export async function changeOnOtherDevice(
     const { status: _status, ...saved } = task;
     await server.taskApi.saveTask({ ...saved, ...toChanges(task), editEventId: null });
   }
+}
+
+export async function noticeChangeOnOtherDevice(server: DeviceServerFake): Promise<void> {
+  await act(async () => server.changeStream.sendSignal({ type: 'changed', area: 'copy' }));
 }
 
 export function readServerTask(server: DeviceServerFake, title: string): Task | undefined {
