@@ -144,6 +144,29 @@ Dishes starts at 07:00:00, and its speech is ready at 07:00:03
 07:00:03  nothing             <- the speech came too late
 ```
 
+You pick the default sound from ten sounds: Correct, Toast, Success, Phone, Wine glass, Game chime, Chime, Swift gesture, Emergence, and Magic. The default sound is Correct until you pick another one. You also set its volume, from 0% to 100%. The volume is 100% until you change it. It never changes how loud the speech and the music are.
+
+The picked sound and the volume are the same on all your devices. They are two separate settings: when one device changes the sound and another device changes the volume, both changes are kept.
+
+You can also choose a sound file of your own as the default sound. The device keeps a copy of it, and only that device plays it. Your other devices keep the sound that you picked from the ten. Each device has at most one sound of your own, and a new file replaces it. When you pick one of the ten sounds again, your own sound stays in the list. When a device loses its copy of your own sound, it plays the sound that you picked from the ten.
+
+A sound file of your own can have any length. When it is longer than 6 seconds, only its first 6 seconds play, and the sound fades out in the last of these seconds.
+
+```text
+You pick "Magic" on the phone          -> the phone and the laptop play "Magic"
+You choose "Doorbell.mp3" on the phone -> the phone plays "Doorbell.mp3", the laptop plays "Magic"
+You pick "Toast" on the laptop         -> the phone plays "Doorbell.mp3", the laptop plays "Toast"
+You pick "Phone" on the phone          -> the phone and the laptop play "Phone"
+
+"Doorbell.mp3" lasts 60 seconds
+0 s to 5 s  you hear it
+5 s to 6 s  it fades out
+```
+
+You can change the sound and the volume during a run. You hear the change the next time the default sound plays.
+
+You can try out each sound in the settings, also while a run is paused. The run then stays paused. A sound that you try out never overlaps an announcement: it starts half a second after the announcement ends, and an announcement that falls due waits until half a second after the sound ends. When you try out another sound, the first one stops.
+
 Every announcement's text is a template you can edit. A template is limited to 200 characters, so an announcement lasts under about 15 seconds of speech. Each announcement has its own variables:
 
 | Announcement      | Variables                                               | Default template                                                                                             |

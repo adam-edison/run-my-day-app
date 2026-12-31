@@ -80,6 +80,11 @@ function toChangesLeft(refused: OutboxChange, accepted: OutboxChange): OutboxCha
     return hasSavedFields(request) ? [{ ...refused, request } as ListSave] : [];
   }
 
+  if (refused.type === 'saveDefaultSound' && accepted.type === 'saveDefaultSound') {
+    const isSameField = 'sound' in refused.request === 'sound' in accepted.request;
+    return isSameField ? [] : [refused];
+  }
+
   return replacedWholeTypes.includes(refused.type) ? [] : [refused];
 }
 
