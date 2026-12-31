@@ -2,8 +2,12 @@ import { fireEvent, screen } from '@testing-library/react-native';
 
 import { getCurrentStep } from './timed-run';
 
-export async function pressAt(name: string, timestamp: number): Promise<void> {
-  const button = screen.getByRole('button', { name });
+export async function pressAt(
+  name: string,
+  timestamp: number,
+  role: 'button' | 'menuitem' = 'button'
+): Promise<void> {
+  const button = await screen.findByRole(role, { name });
   await fireEvent.press(button, { nativeEvent: { timestamp }, timeStamp: 0 });
 }
 

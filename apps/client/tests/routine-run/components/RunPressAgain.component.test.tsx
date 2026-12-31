@@ -54,6 +54,18 @@ describe('fast presses during a run', () => {
     expect(readCurrentStep()).toBe('Step 2');
   });
 
+  it('keeps the first step of the next task when you press Done 200 ms after Skip the whole task', async () => {
+    const tasks = [toRunTask('Dishes'), toRunTask('Counters'), toRunTask('Floor')];
+    await openTimedRun([toRoutine('morning', 'Morning routine', tasks)], tasks);
+
+    await pressAt('More', 4000);
+    await pressAt('Skip the whole task', 5000, 'menuitem');
+    await pressAt('Done', 5200);
+
+    const panel = within(screen.getByLabelText('Current step'));
+    expect(panel.getByRole('heading', { name: 'Counters' })).toBeOnTheScreen();
+  });
+
   it('takes the time of a press from the browser event, which has no touch time', async () => {
     await openMorningRun(toTask('shower', 'Shower', [5, 10, 15]));
 
