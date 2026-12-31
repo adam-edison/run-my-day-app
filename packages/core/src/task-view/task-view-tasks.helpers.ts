@@ -1,7 +1,7 @@
 import { toUserDate } from '../day-and-time/user-date.helpers';
 import { withNestedTags } from '../label/label-references.helpers';
-import { toQueriedItems } from '../list-query/list-items.helpers';
-import type { ListSort } from '../list-query/list-query.domain';
+import { toMatchingItems, toSortedItems } from '../list-query/list-items.helpers';
+import type { ListEngine, ListSort } from '../list-query/list-query.domain';
 import type { Task, TaskStatus } from '../task/task.domain';
 import { compareByCreation, isManualSort, toManuallyOrderedTasks } from './manual-order.helpers';
 import { taskViewProperties } from './task-view-properties.helpers';
@@ -13,28 +13,42 @@ import {
   type TaskViewContext,
   type TaskViewGroup,
   type TaskViewMoment,
+  type TaskViewProperty,
   type TaskViewSort,
 } from './task-view.domain';
 
 const hiddenStatuses: TaskStatus[] = ['archived'];
 
 export function toTaskViewTasks<ViewTask extends Task>(
-  { filter, sorts, manualOrder = [] }: OrderedTaskViewQuery,
+  query: OrderedTaskViewQuery,
   tasks: ViewTask[],
   context: TaskViewContext
 ): ViewTask[] {
-  const today = toUserDate(context.history, context.now);
-  const moment: TaskViewMoment = { ...context, today };
+  const matchingTasks = toMatchingTasks(query.filter, tasks, context);
+  return toSortedTasks(query, matchingTasks, context);
+}
+
+export function toMatchingTasks<ViewTask extends Task>(
+  filter: TaskViewGroup,
+  tasks: ViewTask[],
+  context: TaskViewContext
+): ViewTask[] {
   const hidden = toHiddenStatuses(filter);
   const shownTasks = tasks.filter(task => !hidden.includes(task.status));
+  const nestedFilter = withNestedTags(filter, context.labels);
+  const engine = toEngine(context);
+  return toMatchingItems(nestedFilter, shownTasks, engine);
+}
+
+export function toSortedTasks<ViewTask extends Task>(
+  { sorts, manualOrder = [] }: Omit<OrderedTaskViewQuery, 'filter'>,
+  tasks: ViewTask[],
+  context: TaskViewContext
+): ViewTask[] {
   const fieldSorts = sorts.filter(isFieldSort);
-  const query = { filter: withNestedTags(filter, context.labels), sorts: fieldSorts };
-  const viewTasks = toQueriedItems(query, shownTasks, {
-    fields: taskViewProperties,
-    moment,
-    compareTies: compareByCreation,
-  });
-  return isManualSort(sorts) ? toManuallyOrderedTasks(viewTasks, manualOrder) : viewTasks;
+  const engine = toEngine(context);
+  const sortedTasks = toSortedItems(fieldSorts, tasks, engine);
+  return isManualSort(sorts) ? toManuallyOrderedTasks(sortedTasks, manualOrder) : sortedTasks;
 }
 
 export function toHiddenStatuses(filter: TaskViewGroup): TaskStatus[] {
@@ -43,6 +57,15 @@ export function toHiddenStatuses(filter: TaskViewGroup): TaskStatus[] {
 
 export function toUnarchivedTasks<ViewTask extends Task>(tasks: ViewTask[]): ViewTask[] {
   return tasks.filter(task => task.status !== 'archived');
+}
+
+function toEngine(context: TaskViewContext): ListEngine<Task, TaskViewMoment, TaskViewProperty> {
+  const today = toUserDate(context.history, context.now);
+  return {
+    fields: taskViewProperties,
+    moment: { ...context, today },
+    compareTies: compareByCreation,
+  };
 }
 
 function isFieldSort(sort: TaskViewSort): sort is ListSort<SortableProperty> {

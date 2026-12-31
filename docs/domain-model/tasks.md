@@ -147,6 +147,64 @@ you reset the view                                -> Pay rent, Buy milk, Fix sin
 
 When a manual view is deleted on another device while it is open here, the list keeps its order, and you cannot drag. Saving it as a new view keeps the manual order.
 
+### Plan of a task view
+
+A task view that you made has a plan. The plan shows whether the tasks of the view work together as a schedule: days with nothing, days with too much, and tasks that come up on the same day. "All tasks", the built-in views, a category, and a tag have no plan. The plan of a task view is not the plan view in plan-view.md, which shows the blocks ahead.
+
+The plan has three spans. Week shows 7 days, starting today. Month shows 5 weeks, starting with the week of today. Year shows 12 months, starting with the month of today. You can move forward by one span at a time, and back as far as today.
+
+A task comes up on its due date, and on each later date of its repeat, until the repeat ends. The plan expects that you complete each task on the day it comes up. A repeat by completion date counts on from that day, and an end after a number of times counts one completion for each date. A due time before the start of your day belongs to the day before. A Done, Canceled, or Archived task never comes up.
+
+An overdue task comes up once, on today. After today, it comes up only on the later dates of its repeat. The plan shows it like every other task, and does not say that it is overdue.
+
+The filter of the view is checked for each day as if that day were today. The tasks of a day are in the order of the view's sort. A task without a due date can be done on any day, so the plan lists it once, apart from the days, and no total counts it.
+
+When you choose a day, you see its tasks, each with its time. When you choose a month in Year, you see each task of that month once. You see how many times it comes up, how long it takes each time, and how long it takes in the whole month. In both lists, the times add up to the total.
+
+The total time of a day is the sum of the estimates of its tasks. The total time of a month is the sum of its days, starting today.
+
+```text
+Today is Wednesday, December 23. The view "Cleaning" has these tasks:
+
+Vacuum the living room    20 min  every Monday and Friday     due December 25
+Dust the shelves          10 min  every Wednesday             due December 23
+Mop the kitchen floor     15 min  every 2 weeks on Tuesday    due December 22, overdue
+Clean the bathroom        25 min  every 2 weeks on Thursday   due December 31
+Wash the windows          45 min  every 3 weeks on Saturday   due December 26
+Clean the oven            40 min  every 4 weeks on Saturday   due January 16
+Change the water filter   15 min  every year on January 16    due January 16
+Sort the cleaning closet  45 min  no due date
+
+Wed, December 23  -> Dust the shelves, Mop the kitchen floor: 25 min
+Thu, December 24  -> no tasks
+Fri, December 25  -> Vacuum the living room: 20 min
+Tue, January 5    -> Mop the kitchen floor: 15 min
+Sat, January 16   -> Wash the windows, Clean the oven, Change the water filter: 1 h 40 min
+December          -> 2 h 25 min, starting today
+January           -> 6 h 40 min; Vacuum the living room comes up 9 times, 20 min each, and takes 3 h of it
+any day           -> Sort the cleaning closet
+```
+
+The plan opens the span that fits how most of the repeating tasks repeat. A task that comes up again within 7 days counts for Week, within 35 days for Month, and later for Year. The time from its due date to the next date of its repeat decides. The span with the most tasks opens. When two spans have equally many, the longer one opens, because a short span hides a longer cycle. Month opens when no task repeats.
+
+```text
+"Cleaning": 2 tasks for Week, 4 for Month, 1 for Year  -> Month opens
+1 weekly task and 1 yearly task                        -> Year opens
+3 daily tasks and 1 monthly task                       -> Week opens
+only tasks that do not repeat                          -> Month opens
+```
+
+```text
+Today is Friday, December 18.
+
+every Monday, Wednesday, and Friday, overdue since December 14  -> December 18, 21, 23, 25, ...
+every 3 days after completion, due December 18                  -> December 18, 21, 24, 27, ...
+every day, ends after 3 times, 1 done, due December 18          -> December 18, 19
+every day, ends on December 20, due December 18                 -> December 18, 19, 20
+once, due December 21                                           -> December 21
+a view with the filter "due is today"                           -> each day has the tasks that are due on it
+```
+
 ## Task
 
 A task title must contain text. The app trims leading and trailing whitespace using the ECMAScript whitespace and line terminator set. The database requires titles to be stored in that trimmed form.

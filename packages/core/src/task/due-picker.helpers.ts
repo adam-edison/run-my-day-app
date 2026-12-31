@@ -83,10 +83,17 @@ export function toWeekdayHeaders(firstDayOfWeek: DayOfTheWeek): WeekdayHeader[] 
 export function toCalendarWeeks(month: string, firstDayOfWeek: DayOfTheWeek): string[][] {
   const yearMonth = Temporal.PlainYearMonth.from(month);
   const first = yearMonth.toPlainDate({ day: 1 });
-  const weekStart = daysOfTheWeek.indexOf(firstDayOfWeek) + 1;
-  const offset = (first.dayOfWeek - weekStart + daysPerWeek) % daysPerWeek;
-  const start = first.subtract({ days: offset });
+  const start = toWeekStart(first, firstDayOfWeek);
   return Array.from({ length: calendarWeeks }, (_, week) => toWeekDates(start, week));
+}
+
+export function toWeekStart(
+  date: Temporal.PlainDate,
+  firstDayOfWeek: DayOfTheWeek
+): Temporal.PlainDate {
+  const weekStart = daysOfTheWeek.indexOf(firstDayOfWeek) + 1;
+  const offset = (date.dayOfWeek - weekStart + daysPerWeek) % daysPerWeek;
+  return date.subtract({ days: offset });
 }
 
 function toWeekDates(start: Temporal.PlainDate, week: number): string[] {

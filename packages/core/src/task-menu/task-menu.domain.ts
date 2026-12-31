@@ -77,6 +77,7 @@ export type TaskMenuEvent =
   | { type: 'undoPressed' }
   | { type: 'redoPressed' }
   | { type: 'noticeClosed' }
+  | { type: 'pageLeft' }
   | { type: 'changed'; before: Task; task: Task }
   | { type: 'undone' }
   | { type: 'refused'; rejection: TaskEditorRejection }
