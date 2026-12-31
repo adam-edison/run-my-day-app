@@ -97,6 +97,7 @@ describe('device categories and tags on SQLite', () => {
       },
       sorts: [],
       manualOrder: [],
+      limit: null,
     };
     const { client, store } = await openDeviceLabels({
       labels: [home, garden],

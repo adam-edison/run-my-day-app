@@ -22,6 +22,7 @@ describe('renaming a task view', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -61,6 +62,7 @@ describe('renaming a task view', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -85,6 +87,7 @@ describe('renaming a task view', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Books',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -108,6 +111,7 @@ describe('renaming a task view', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Books',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -138,6 +142,7 @@ describe('renaming a task view', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Books',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -164,6 +169,7 @@ describe('renaming a task view', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };

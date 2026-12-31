@@ -1,13 +1,13 @@
 import type { BlockEditorState, BlockEntryDraft } from '../block-editor/block-editor.domain';
 import { firstBlockProgress } from '../block-run/block-progress.helpers';
-import { toBlockPlan, toRoutineTaskIds } from '../block-run/block-plan.helpers';
+import { listRoutineMembers, toBlockPlan } from '../block-run/block-plan.helpers';
 import { toWorkSeconds } from '../block-run/block-room.helpers';
 import { listStepsAhead } from '../block-run/block-steps.helpers';
 import { toBlockMoment } from '../block-run/view-entry.helpers';
 import { toDayAndTimeHistory } from '../day-and-time/user-date.helpers';
 import { toRoutineEstimateSeconds } from '../routine/routine-estimate.helpers';
-import { toTaskViewTasks } from '../task-view/task-view-tasks.helpers';
-import type { OrderedTaskViewQuery } from '../task-view/task-view.domain';
+import type { MatchingView } from '../routine/routine-views.domain';
+import { listMatchingTasks } from '../routine/routine-views.helpers';
 import { formatEstimate, toCountText } from '../task/task-estimate.helpers';
 import type { TaskStatus } from '../task/task.domain';
 import type {
@@ -30,10 +30,10 @@ export function toBlockChoices(input: BlockScreenMoment): BlockChoices {
     text: toRoutineText(entries),
     content: { routineId: id },
   }));
-  const views = input.taskViews.map(({ id, name, ...query }) => ({
-    name,
-    text: toOpenTasksText(query, input),
-    content: { taskViewId: id },
+  const views = input.taskViews.map(view => ({
+    name: view.name,
+    text: toOpenTasksText(view, input),
+    content: { taskViewId: view.id },
   }));
   return { routines, views };
 }
@@ -70,11 +70,11 @@ function toRoutineText(entries: Parameters<typeof toRoutineEstimateSeconds>[0]):
   return formatEstimate(seconds);
 }
 
-function toOpenTasksText(query: OrderedTaskViewQuery, input: BlockScreenMoment): string {
+function toOpenTasksText(view: MatchingView, input: BlockScreenMoment): string {
   const { tasks, routines, labels, dayAndTimeHistory, deviceTimeZone, now } = input;
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
-  const routineTaskIds = toRoutineTaskIds(routines);
-  const viewTasks = toTaskViewTasks(query, tasks, { history, now, routineTaskIds, labels });
+  const members = listRoutineMembers(routines);
+  const viewTasks = listMatchingTasks(view, { tasks, members, history, now, labels });
   const open = viewTasks.filter(({ status }) => !closedStatuses.includes(status));
   return toCountText(open.length, 'task');
 }
@@ -84,7 +84,7 @@ function toViewWorkText({ key, ...content }: ViewDraft, input: BlockScreenMoment
   const block = { isRepeating: false, entries: [{ id: key, ...content }] };
   const plan = toBlockPlan(block, { routines, taskViews });
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
-  const lists = { tasks, routineTaskIds: toRoutineTaskIds(routines), labels, history, now };
+  const lists = { tasks, members: listRoutineMembers(routines), labels, history, now };
   const moment = toBlockMoment(plan, lists);
   const steps = listStepsAhead({ plan, progress: firstBlockProgress }, moment);
   const seconds = toWorkSeconds(steps);

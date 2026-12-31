@@ -21,6 +21,7 @@ describe('task view picker on a phone', () => {
           createdAt: '2026-12-01T15:00:00.000Z',
           name: 'Email',
           manualOrder: [],
+          limit: null,
           filter: emptyFilter,
           sorts: [],
         },

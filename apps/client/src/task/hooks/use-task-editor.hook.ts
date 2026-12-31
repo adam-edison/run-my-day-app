@@ -54,7 +54,7 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
   const { draft, savedDraft } = snapshot.context;
   const { titleError, notesError, stepsError, dueDateError, dueTimeError } = snapshot.context;
   const { rejection, unconfirmedChange, selectedKeys, dayAndTimeHistory } = snapshot.context;
-  const { completedDue, tooLongRoutineNames } = snapshot.context;
+  const { completedDue } = snapshot.context;
   const { lastCompletedAt, postponeCount = 0 } = snapshot.context.savedProgress;
   const timeZone = deviceTimeZone.readTimeZone();
   const moment = {
@@ -74,7 +74,7 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
       }
 
       if (isTaskEditorRejection(refusal)) {
-        send({ type: 'saveRefused', rejection: refusal, tooLongRoutineNames: [] });
+        send({ type: 'saveRefused', rejection: refusal });
       }
     },
     [send]
@@ -94,7 +94,6 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
     ...errors,
     ...status,
     rejection,
-    tooLongRoutineNames,
     unconfirmedChange,
     completedDue,
     selectedKeys,

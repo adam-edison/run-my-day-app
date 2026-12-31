@@ -10,6 +10,7 @@ describe('a task view being edited', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
       manualOrder: [],
+      limit: null,
       filter: {
         type: 'group' as const,
         match: 'all' as const,
@@ -37,6 +38,7 @@ describe('a task view being edited', () => {
     expect(edited).toEqual({
       filter: { ...replies.filter, match: 'any' },
       sorts: [{ property: 'due', direction: 'ascending' }],
+      limit: null,
     });
     expect(actor.getSnapshot().context.draft).toBeNull();
   });
@@ -49,6 +51,7 @@ describe('a task view being edited', () => {
     expect(actor.getSnapshot().context.draft).toEqual({
       filter: { type: 'group', match: 'all', conditions: [] },
       sorts: [{ property: 'priority', direction: 'ascending' }],
+      limit: null,
     });
   });
 

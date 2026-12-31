@@ -1,3 +1,5 @@
+import { toLimitText } from '@run-my-day/core/task-view';
+import Timer from 'lucide-react-native/icons/timer';
 import { StyleSheet } from 'react-native';
 
 import { TextButton } from '../../form/components/TextButton.component';
@@ -8,19 +10,27 @@ import { toSortText } from '../task-view.messages';
 
 export function TaskViewQueryLine({
   isManual,
+  viewLimitProps,
   saveViewProps,
   viewAutosaveProps,
   ...queryProps
 }: TaskViewQueryLineProps) {
   const { statusText, isResetShown, onReset } = viewAutosaveProps;
-  const hasQuery = queryProps.conditionCount > 0 || queryProps.sortCount > 0;
+  const { limit, onOpen } = viewLimitProps;
+  const hasQuery = queryProps.conditionCount + queryProps.sortCount > 0 || limit !== null;
 
   if (!hasQuery && !saveViewProps.isEdited && statusText === null) {
     return null;
   }
 
   return (
-    <QueryLine {...queryProps} sortText={toSortText(queryProps.sortCount, isManual)}>
+    <QueryLine
+      {...queryProps}
+      sortText={toSortText(queryProps.sortCount, isManual)}
+      otherButtons={
+        limit !== null && <TextButton title={toLimitText(limit)} icon={Timer} onPress={onOpen} />
+      }
+    >
       {statusText !== null && (
         <ThemedText variant="muted" role="status" style={styles.status}>
           {statusText}

@@ -12,6 +12,5 @@ export function toMoment(now: string): DeviceMoment {
       },
     ],
     now,
-    routines: [],
   };
 }

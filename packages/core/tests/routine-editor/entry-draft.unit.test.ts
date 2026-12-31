@@ -10,7 +10,7 @@ describe('matching tasks and routines for the add field', () => {
   it('lists the tasks whose titles contain the typed text, ignoring case', () => {
     const tasks = [toTask('Pack gym bag', 300), toTask('Shower', 600), toTask('Gym', 3600)];
 
-    const matches = toMatchingEntries({ tasks, routines: [], text: ' GYM ' });
+    const matches = toMatchingEntries({ tasks, routines: [], views: [], text: ' GYM ' });
 
     expect(toEntryNames(matches)).toEqual(['Pack gym bag', 'Gym']);
   });
@@ -25,7 +25,7 @@ describe('matching tasks and routines for the add field', () => {
       toRoutine('Gym warm-up', []),
     ];
 
-    const matches = toMatchingEntries({ tasks, routines, text: 'gym' });
+    const matches = toMatchingEntries({ tasks, routines, views: [], text: 'gym' });
 
     expect(toEntryNames(matches)).toEqual(['Pack gym bag', 'Gym warm-up']);
   });
@@ -38,7 +38,7 @@ describe('matching tasks and routines for the add field', () => {
     ];
     const routines = [toRoutine('Fresh start', [])];
 
-    const matches = toMatchingEntries({ tasks, routines, text: '   ' });
+    const matches = toMatchingEntries({ tasks, routines, views: [], text: '   ' });
 
     expect(toEntryNames(matches)).toEqual(['Shower', 'Pay rent', 'Fix bike', 'Fresh start']);
   });
@@ -47,7 +47,7 @@ describe('matching tasks and routines for the add field', () => {
     const tasks = ['Run 1', 'Run 2', 'Run 3', 'Run 4'].map(title => toTask(title, 600));
     const routines = [toRoutine('Run routine A', []), toRoutine('Run routine B', [])];
 
-    const matches = toMatchingEntries({ tasks, routines, text: 'run' });
+    const matches = toMatchingEntries({ tasks, routines, views: [], text: 'run' });
 
     expect(toEntryNames(matches)).toEqual([
       'Run 1',
@@ -65,7 +65,7 @@ describe('matching tasks and routines for the add field', () => {
     const evening = toRoutine('Evening routine', []);
     const routines = [cleaning, morning, evening];
 
-    const matches = toMatchingEntries({ tasks: [], routines, text: 'routine' });
+    const matches = toMatchingEntries({ tasks: [], routines, views: [], text: 'routine' });
 
     expect(toEntryNames(matches)).toEqual([
       'Cleaning routine',
@@ -83,10 +83,10 @@ describe('entries after a task is deleted', () => {
     const read = toTask('Read', 1200);
     const morning = [shower, packBag, vitamins].map(task => ({ key: task.title, task }));
     const evening = [shower, read].map(task => ({ key: task.title, task }));
-    const remainingTasks = [packBag, vitamins, read];
+    const remaining = { tasks: [packBag, vitamins, read], routines: [], views: [] };
 
-    const morningTitles = toEntryNames(refreshEntryDrafts(morning, remainingTasks, []));
-    const eveningTitles = toEntryNames(refreshEntryDrafts(evening, remainingTasks, []));
+    const morningTitles = toEntryNames(refreshEntryDrafts(morning, remaining));
+    const eveningTitles = toEntryNames(refreshEntryDrafts(evening, remaining));
 
     expect(morningTitles).toEqual(['Pack gym bag', 'Vitamins']);
     expect(eveningTitles).toEqual(['Read']);
@@ -105,7 +105,11 @@ describe('entries after a routine changes elsewhere', () => {
     ];
     const changedCleaning = { ...cleaning, name: 'Kitchen cleaning' };
 
-    const refreshed = refreshEntryDrafts(entries, [shower], [changedCleaning]);
+    const refreshed = refreshEntryDrafts(entries, {
+      tasks: [shower],
+      routines: [changedCleaning],
+      views: [],
+    });
 
     expect(toEntryNames(refreshed)).toEqual(['Shower', 'Kitchen cleaning']);
   });

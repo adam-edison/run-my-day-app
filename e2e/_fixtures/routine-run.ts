@@ -7,6 +7,7 @@ import type {
   ArchivableTask,
   CreatedTask,
   IncludedRoutine,
+  IncludedView,
   RoutineSetup,
   SavedTask,
   TaskSetup,
@@ -56,7 +57,7 @@ export async function saveTask(
 export async function addRoutine(
   page: Page,
   name: string,
-  contents: (CreatedTask | IncludedRoutine)[]
+  contents: (CreatedTask | IncludedRoutine | IncludedView)[]
 ): Promise<string> {
   const created = await page.request.post('/api/routines', {
     data: { name },
@@ -138,8 +139,8 @@ async function saveRoutine(page: Page, { id, name, contents }: RoutineSetup): Pr
   });
 }
 
-function toEntryRequest(content: CreatedTask | IncludedRoutine) {
-  return 'routineId' in content ? { routineId: content.routineId } : { taskId: content.id };
+function toEntryRequest(content: CreatedTask | IncludedRoutine | IncludedView) {
+  return 'id' in content ? { taskId: content.id } : content;
 }
 
 function findNextStep(page: Page): Locator {

@@ -5,6 +5,7 @@ import { TaskViewApiFake } from '../../_fakes/task-view/task-view-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { openTasks } from '../../_fixtures/task/task-routes';
+import { toSavedView } from '../../_fixtures/task-view/saved-view';
 import { closeSheet, openViews } from '../../_fixtures/task-view/view-tools';
 
 describe('task view picker', () => {
@@ -72,6 +73,7 @@ describe('task view picker', () => {
         createdAt: '2026-12-01T15:00:00.000Z',
         name: 'Started',
         manualOrder: [],
+        limit: null,
         filter: {
           type: 'group',
           match: 'all',
@@ -182,25 +184,10 @@ describe('task view picker', () => {
 
   it('finds views by name in the "Find a view" box', async () => {
     const user = userEvent.setup();
-    const emptyFilter = { type: 'group' as const, match: 'all' as const, conditions: [] };
     const taskApi = new TaskApiFake([toOneStepTask('a', 'Buy milk', 'ready')]);
     const taskViewApi = new TaskViewApiFake([
-      {
-        id: 'v1',
-        createdAt: '2026-12-01T15:00:00.000Z',
-        name: 'Email',
-        manualOrder: [],
-        filter: emptyFilter,
-        sorts: [],
-      },
-      {
-        id: 'v2',
-        createdAt: '2026-12-02T15:00:00.000Z',
-        name: 'Errands',
-        manualOrder: [],
-        filter: emptyFilter,
-        sorts: [],
-      },
+      toSavedView('v1', 'Email'),
+      toSavedView('v2', 'Errands'),
     ]);
 
     await openTasks(createAppClientsFake({ taskApi, taskViewApi }));

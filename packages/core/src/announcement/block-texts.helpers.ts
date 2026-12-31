@@ -56,6 +56,7 @@ function toBlockTexts(
     currentIndex: 0,
     currentStartedAt: startsAt,
     currentEndsAt: startsAt,
+    viewEndsAt: Number.POSITIVE_INFINITY,
     pausedAt: null,
     pauseSeconds: null,
     openTaskIds: [],

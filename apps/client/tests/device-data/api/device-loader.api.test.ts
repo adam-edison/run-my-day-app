@@ -101,6 +101,7 @@ describe('first read of the device copy', () => {
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
       manualOrder: [],
+      limit: null,
     };
     store.replaceWithServerCopy({
       tasks: [toDeviceTask('a', 'Pay rent')],

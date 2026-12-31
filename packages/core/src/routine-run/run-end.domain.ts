@@ -3,7 +3,7 @@ import type { RunStep } from './run-step.domain';
 
 export type RunEndState = Pick<
   RoutineRunState,
-  'runId' | 'steps' | 'currentIndex' | 'currentEndsAt' | 'pausedAt' | 'background'
+  'runId' | 'steps' | 'currentIndex' | 'currentEndsAt' | 'viewEndsAt' | 'pausedAt' | 'background'
 >;
 
 export interface ExpectedReturn {

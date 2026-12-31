@@ -1,10 +1,14 @@
 import { and } from 'xstate';
 
-import type { RoutineRunClock, RoutineRunPieceInput } from './routine-run.domain';
+import type {
+  RoutineRunClock,
+  RoutineRunContext,
+  RoutineRunPieceInput,
+} from './routine-run.domain';
 import type { PausedAhead } from './run-catch-up.domain';
 import { readNow } from './routine-run-steps.helpers';
 import { toContextAfterPause, toPausedContents } from './run-pause.helpers';
-import { toCurrentEndsAt } from './run-time.helpers';
+import { toCurrentEndsAt, toViewEndsAt } from './run-time.helpers';
 
 export const catchUpTransitions = [
   {
@@ -36,20 +40,20 @@ export function createCatchUpGuards(clock: RoutineRunClock) {
   return {
     isPausePlanned: ({ context }: RoutineRunPieceInput) => context.pausesAt !== null,
     isPauseDue: ({ context }: RoutineRunPieceInput) => {
-      const { block, pausesAt, steps, currentIndex } = context;
-      const isBeforeBlockEnd = block === null || pausesAt === null || pausesAt < block.endsAt;
-      const hasStep = currentIndex < steps.length;
-      return pausesAt !== null && hasStep && isBeforeBlockEnd && !isStepOverBy(context, pausesAt);
+      const { pausesAt, steps, currentIndex } = context;
+      const isPlanned = pausesAt !== null && pausesAt < toBlockEndsAt(context);
+      return isPlanned && currentIndex < steps.length && !isStepOverBy(context, pausesAt);
     },
     isBlockPast: ({ context }: RoutineRunPieceInput) => {
-      const { block, steps, currentIndex } = context;
-      const isPast = block !== null && block.endsAt <= readNow(clock);
-      return isPast && currentIndex < steps.length && !isStepOverBy(context, block.endsAt);
+      const { steps, currentIndex } = context;
+      const endsAt = toBlockEndsAt(context);
+      const isPast = endsAt <= readNow(clock);
+      return isPast && currentIndex < steps.length && !isStepOverBy(context, endsAt);
     },
     isStepOverdue: ({ context }: RoutineRunPieceInput) => {
-      const { block, isStepStarted, pausedAt, currentStartedAt } = context;
+      const { isStepStarted, pausedAt, currentStartedAt } = context;
       const isWaitingToStart = !isStepStarted && pausedAt === null;
-      return isWaitingToStart && block !== null && currentStartedAt < block.endsAt;
+      return isWaitingToStart && currentStartedAt < toBlockEndsAt(context);
     },
     isStepOverBeforeBlockEnd: ({ context, event }: RoutineRunPieceInput) =>
       event.type === 'blockEnded' && isStepOverBy(context, event.endedAt),
@@ -92,6 +96,10 @@ export function toContentsAtPlannedPause(context: PausedAhead): Partial<PausedAh
   return { ...paused, isStepStarted, pausesAt: null };
 }
 
+function toBlockEndsAt({ block }: Pick<RoutineRunContext, 'block'>): number {
+  return block?.endsAt ?? Number.POSITIVE_INFINITY;
+}
+
 function isStepOverBy(context: Omit<PausedAhead, 'pausesAt'>, moment: number): boolean {
   const played = toContextAfterPause(context, moment);
   const step = played.steps[played.currentIndex];
@@ -101,5 +109,6 @@ function isStepOverBy(context: Omit<PausedAhead, 'pausesAt'>, moment: number): b
   }
 
   const isLeaving = step.runsInBackground === true;
-  return isLeaving || (!step.waitForDone && toCurrentEndsAt(played) <= moment);
+  const isTimeUp = !step.waitForDone && toCurrentEndsAt(played) <= moment;
+  return isLeaving || isTimeUp || toViewEndsAt(played) <= moment;
 }

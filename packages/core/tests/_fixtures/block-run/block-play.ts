@@ -11,12 +11,18 @@ import {
   firstBlockProgress,
   toProgressAfterStep,
   toProgressAfterTaskSkip,
+  toProgressAfterViewStop,
 } from '../../../src/block-run/block-progress.helpers';
 import { listStepsAhead, toNextStep } from '../../../src/block-run/block-steps.helpers';
+import { toListsAfterStop } from '../../../src/block-run/block-task-lists.helpers';
 import { toBlockMoment } from '../../../src/block-run/view-entry.helpers';
 import type { Routine } from '../../../src/routine/routine';
 import type { RunStep } from '../../../src/routine-run/routine-run';
-import { toSecondsNeeded } from '../../../src/routine-run/run-time.helpers';
+import {
+  isStoppedByView,
+  toExpectedSeconds,
+  toSecondsNeeded,
+} from '../../../src/routine-run/run-time.helpers';
 import type { Task } from '../../../src/task/task';
 import { toTask } from '../routine-editor/ready-routine-editor';
 import { newYorkHistory } from '../routine-run/routine-run';
@@ -33,11 +39,11 @@ export function toTitledView(
     value,
   }));
   const filter = { type: 'group' as const, match: 'any' as const, conditions };
-  return { id: crypto.randomUUID(), viewKey, query: { filter, sorts: [] }, limit };
+  return { id: crypto.randomUUID(), viewKey, query: { filter, sorts: [] }, limit, routines: [] };
 }
 
 export function toRoutineEntry(routine: Routine): PlannedEntry {
-  return { id: crypto.randomUUID(), routine };
+  return { id: crypto.randomUUID(), routine, routines: [] };
 }
 
 export function toPlan(entries: PlannedEntry[], isRepeating = false): BlockPlan {
@@ -45,7 +51,8 @@ export function toPlan(entries: PlannedEntry[], isRepeating = false): BlockPlan 
 }
 
 export function toLists(tasks: Task[], now: string): BlockLists {
-  return { tasks, routineTaskIds: new Set(), labels: [], history: newYorkHistory, now };
+  const members = { taskIds: [], views: [] };
+  return { tasks, members, labels: [], history: newYorkHistory, now };
 }
 
 export function toSteppedTask(title: string, estimates: number[]): Task {
@@ -128,6 +135,15 @@ export class BlockPlayer {
     }
 
     const { step, progress } = next;
+    const entry = this.plan.entries[progress.position];
+
+    if (playedSeconds === undefined && entry !== undefined && isStoppedByView(step)) {
+      const viewSeconds = toExpectedSeconds(step);
+      this.progress = toProgressAfterViewStop(entry, progress, viewSeconds);
+      this.lists = { ...this.lists, ...toListsAfterStop(this.lists, step, viewSeconds) };
+      return;
+    }
+
     const seconds = playedSeconds ?? toSecondsNeeded(step);
     this.progress = toProgressAfterStep(progress, { outcome: 'done', playedSeconds: seconds });
     const tasks = this.lists.tasks.map(task =>
@@ -136,9 +152,9 @@ export class BlockPlayer {
     this.lists = { ...this.lists, tasks };
   }
 
-  skipStep() {
+  skipStep(playedSeconds = 0) {
     const { progress } = this.next;
-    this.progress = toProgressAfterStep(progress, { outcome: 'skipped', playedSeconds: 0 });
+    this.progress = toProgressAfterStep(progress, { outcome: 'skipped', playedSeconds });
   }
 
   skipTask() {

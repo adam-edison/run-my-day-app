@@ -5,7 +5,7 @@ import { Dialog } from '../../layout/components/Dialog.component';
 import { useMatchHighlight } from '../hooks/use-match-highlight.hook';
 import { useShownPick } from '../hooks/use-shown-pick.hook';
 import type { AddEntryPickerProps } from '../routine.domain';
-import { toAddOptionId, toAddPickerTitle } from '../routine.messages';
+import { toAddOptionId, toAddPickerTitle } from '../routine-add.messages';
 import { AddEntryField } from './AddEntryField.component';
 import { AddOptionList } from './AddOptionList.component';
 

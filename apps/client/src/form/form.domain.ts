@@ -23,6 +23,19 @@ export interface FormErrorMessageProps {
 
 export const inputPaddingHorizontal = 12;
 
+export interface SegmentedChoiceProps<Value extends string> {
+  label: string;
+  choices: readonly { value: Value; label: string }[];
+  chosenValue: Value;
+  onChoose: (value: Value) => void;
+}
+
+export interface ChoiceSegmentProps {
+  label: string;
+  isChosen: boolean;
+  onChoose: () => void;
+}
+
 export interface FormFieldProps extends TextInputProps {
   ref?: Ref<ComponentRef<typeof TextInput>>;
   label: string;
@@ -155,29 +168,6 @@ export interface ChoiceSearchFieldProps {
   hasMatches: boolean;
   hasIcon: boolean;
   onChangeText: (text: string) => void;
-}
-
-interface NumberStepButtons {
-  lessLabel: string;
-  moreLabel: string;
-  onLess: () => void;
-  onMore: () => void;
-}
-
-export interface NumberDialogProps {
-  title: string;
-  fieldLabel: string;
-  unit: string;
-  text: string;
-  errorMessage: string | null;
-  isOpen: boolean;
-  isSaving?: boolean;
-  hasDecimals?: boolean;
-  note?: string;
-  stepButtons?: NumberStepButtons;
-  onChange: (text: string) => void;
-  onClose: () => void;
-  onSave: () => void;
 }
 
 export interface TickBoxProps {

@@ -44,7 +44,7 @@ describe('routine editor autosave', () => {
     expect(routineApi.saveRoutine).not.toHaveBeenCalled();
   });
 
-  it('does not save a routine longer than 24 hours and shows why', async () => {
+  it('saves a routine longer than 24 hours', async () => {
     const workday = toTask('Workday', 86_000);
     const commute = toTask('Commute', 401);
     const routine = toRoutine('Long day', [workday]);
@@ -55,12 +55,8 @@ describe('routine editor autosave', () => {
 
     actor.send({ type: 'taskChosen', task: commute });
 
-    const state = toRoutineEditorState(actor.getSnapshot());
-    expect([state.saveStatus, state.entriesError]).toEqual([
-      'invalid',
-      'A routine can be at most 24 hours.',
-    ]);
-    expect(routineApi.saveRoutine).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(routineApi.saveRoutine).toHaveBeenCalledOnce());
+    expect(toRoutineEditorState(actor.getSnapshot()).entriesError).toBeNull();
   });
 
   it('leaves once the server refuses the save that leaving waited for', async () => {

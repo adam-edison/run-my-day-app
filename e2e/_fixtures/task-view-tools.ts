@@ -29,8 +29,18 @@ export async function openSorts(page: Page): Promise<Locator> {
   return sorts;
 }
 
+export async function openLimit(page: Page): Promise<Locator> {
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('menuitem', { name: /^Limit/ }).click();
+  const limits = page.getByRole('radiogroup', { name: 'Limit by' });
+  const focusedSheet = page.locator('[role="dialog"]:focus-within').filter({ has: limits });
+  await expect(limits).toBeVisible();
+  await expect(focusedSheet.first()).toBeVisible();
+  return limits;
+}
+
 export async function closeSheet(page: Page): Promise<void> {
-  const sheet = page.getByRole('dialog', { name: /^(Filter|Sort)$/ });
+  const sheet = page.getByRole('dialog', { name: /^(Filter|Sort|Limit)$/ });
   await sheet.getByRole('button', { name: 'Close' }).click();
   await expect(sheet).toBeHidden();
 }

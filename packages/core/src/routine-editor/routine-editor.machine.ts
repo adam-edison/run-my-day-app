@@ -40,6 +40,7 @@ export function createRoutineEditorMachine(
       heldRoutine: null,
       tasks: [],
       routines: [],
+      views: [],
       dayAndTimeHistory: [],
       nameError: null,
       entriesError: null,
@@ -83,6 +84,7 @@ export function createRoutineEditorMachine(
                     actions: ['settleUnconfirmedTask', ...addedEntry],
                   },
                   routineChosen: { guard: not('isArchived'), actions: addedEntry },
+                  viewChosen: { guard: not('isArchived'), actions: addedEntry },
                   newTaskRequested: [
                     { guard: 'isArchived' },
                     { guard: 'isNewTaskTitleInvalid', actions: 'recordInvalidTaskTitle' },

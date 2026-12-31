@@ -87,7 +87,7 @@ describe('adding tasks in the routine editor', () => {
     await user.press(screen.getByRole('button', { name: 'Undo' }));
     expect(readEntryNames()).toEqual(['Shower']);
     await user.press(screen.getByRole('button', { name: 'Undo' }));
-    expect(screen.getByText('No tasks or routines yet.')).toBeOnTheScreen();
+    expect(screen.getByText('Nothing in this routine yet.')).toBeOnTheScreen();
   });
 
   it('shows the refusal, and not that it was added, when Enter adds the open routine to itself', async () => {
@@ -103,7 +103,7 @@ describe('adding tasks in the routine editor', () => {
     await user.type(field, '', { submitEditing: true, skipBlur: true });
 
     expect(await screen.findByRole('alert')).toHaveTextContent('A routine cannot contain itself');
-    expect(screen.getByLabelText('Task or routine')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Task, routine, or view')).toBeOnTheScreen();
     expect(screen.queryByText(/^Added /)).toBeNull();
   });
 
@@ -166,7 +166,7 @@ describe('adding tasks in the routine editor', () => {
     expect(
       await screen.findByText('The server did not confirm the new task. Press Enter to try again.')
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText('Task or routine')).toHaveDisplayValue('Stretch');
+    expect(screen.getByLabelText('Task, routine, or view')).toHaveDisplayValue('Stretch');
     expect(screen.queryByText(/^Added /)).toBeNull();
 
     await user.press(screen.getByRole('button', { name: 'Close' }));
@@ -174,7 +174,7 @@ describe('adding tasks in the routine editor', () => {
     expect(
       screen.getByText(
         'The server did not confirm the new task. ' +
-          'Press "Add a task or routine", and then press Enter to try again.'
+          'Press "Add a task, routine, or view", and then press Enter to try again.'
       )
     ).toBeOnTheScreen();
   });

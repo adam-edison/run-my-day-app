@@ -7,7 +7,7 @@ import { Dialog } from '../../layout/components/Dialog.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, spacing } from '../../theme/theme.domain';
-import type { NumberDialogProps } from '../form.domain';
+import type { NumberDialogProps } from '../number-dialog.domain';
 import { useEnterKey } from '../hooks/use-enter-key.hook';
 import { FormField } from './FormField.component';
 import { IconButton } from './IconButton.component';

@@ -14,11 +14,7 @@ import type {
   DeviceStores,
   DeviceTaskListInput,
 } from '../device-data.domain';
-import {
-  readRoutineTaskIds,
-  readTasksById,
-  toCurrentDeviceTask,
-} from '../device-store-rows.helpers';
+import { readTasksById, toCurrentDeviceTask } from '../device-store-rows.helpers';
 import {
   readJoinRequest,
   readOpenTaskIds,
@@ -28,6 +24,7 @@ import {
   readTaskTitles,
 } from '../device-task-list.helpers';
 import { refreshTaskValues, toTaskValuesMoment } from '../device-task-values.helpers';
+import { createRoutineTaskRead, listLimitedViews } from '../device-view-tasks.helpers';
 
 export class DeviceTaskListClient implements TaskListApiInterface, OpenTaskApiInterface {
   private readonly deviceLoader: DeviceLoaderInterface;
@@ -45,11 +42,13 @@ export class DeviceTaskListClient implements TaskListApiInterface, OpenTaskApiIn
   ): Promise<TaskListPage> {
     const stores = await this.deviceLoader.whenCopied(signal);
     const { database, moment } = this.toCurrentValues(stores);
-    const placedTasks = readPlacedTaskRange(database, { query, moment, range });
+    const limitedViews = listLimitedViews(database, query, moment);
+    const read = { query, moment, limitedViews };
+    const placedTasks = readPlacedTaskRange(database, read, range);
     const ids = placedTasks.map(task => task.id);
     const tasks = readTasksById(database, ids);
     return {
-      ...readTaskListCounts(database, query, moment),
+      ...readTaskListCounts(database, read),
       tasks: tasks.map(task => toCurrentDeviceTask(task, moment)),
       dayAndTimeHistory: moment.versions,
       today: moment.today,
@@ -77,10 +76,10 @@ export class DeviceTaskListClient implements TaskListApiInterface, OpenTaskApiIn
     const { database, moment } = this.toCurrentValues(stores);
     const ids = readOpenTaskIds(database);
     const tasks = readTasksById(database, ids);
-    const { routineTaskIds, labels, versions: dayAndTimeHistory, today } = moment;
+    const { labels, versions: dayAndTimeHistory, today } = moment;
     return {
       tasks: tasks.map(task => toCurrentDeviceTask(task, moment)),
-      routineTaskIds,
+      routineTaskIds: moment.readRoutineTaskIds(null),
       labels,
       dayAndTimeHistory,
       today,
@@ -96,7 +95,8 @@ export class DeviceTaskListClient implements TaskListApiInterface, OpenTaskApiIn
     const versions = store.readHistory();
     const moment = toTaskValuesMoment(versions, this.momentSource);
     refreshTaskValues(database, moment);
-    const routineTaskIds = readRoutineTaskIds(database);
-    return { database, moment: { ...moment, routineTaskIds, labels: store.readLabels() } };
+    const labels = store.readLabels();
+    const readRoutineTaskIds = createRoutineTaskRead(database, { today: moment.today, labels });
+    return { database, moment: { ...moment, labels, readRoutineTaskIds } };
   }
 }

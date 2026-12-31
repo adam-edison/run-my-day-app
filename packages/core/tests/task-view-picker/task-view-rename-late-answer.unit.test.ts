@@ -18,6 +18,7 @@ describe('a rename answer that arrives late', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };

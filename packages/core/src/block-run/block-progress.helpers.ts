@@ -4,6 +4,7 @@ export const firstBlockProgress: BlockProgress = {
   position: 0,
   hasPassPlayed: false,
   playCount: 0,
+  passCount: 0,
   entryRun: null,
   completedTaskIds: [],
   outTaskIds: [],
@@ -110,6 +111,15 @@ export function toProgressAfterEntry(entry: PlannedEntry, progress: BlockProgres
     stopped => stopped.taskId !== taskId && stopped.viewKey !== viewKey
   );
   return { ...closed, stoppedTasks: [...others, { viewKey, taskId, entryKey }] };
+}
+
+export function toProgressAfterViewStop(
+  entry: PlannedEntry,
+  progress: BlockProgress,
+  playedSeconds: number
+): BlockProgress {
+  const interrupted = toProgressAfterInterruption(progress, playedSeconds);
+  return toProgressAfterEntry(entry, { ...interrupted, hasPassPlayed: true });
 }
 
 export function listUnfinishedStepIds({ entryRun, skippedLoops }: BlockProgress): string[] {

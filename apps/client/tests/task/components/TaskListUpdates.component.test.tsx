@@ -51,6 +51,7 @@ describe('task list updates', () => {
         },
         sorts: [],
         manualOrder: [],
+        limit: null,
       },
     ]);
     await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
@@ -94,6 +95,7 @@ describe('task list updates', () => {
         },
         sorts: [],
         manualOrder: [],
+        limit: null,
       },
     ]);
     const clock = new ClockClientFake(time);
@@ -122,6 +124,7 @@ describe('task list updates', () => {
         filter: { type: 'group', match: 'all', conditions: [] },
         sorts: [{ property: 'manual', direction: 'ascending' }],
         manualOrder: ['b', 'a'],
+        limit: null,
       },
     ]);
     const clients = createAppClientsFake({ taskApi, taskViewApi });
