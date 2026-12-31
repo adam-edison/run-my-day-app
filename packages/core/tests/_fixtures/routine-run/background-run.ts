@@ -105,7 +105,12 @@ export function endByHand(
   type: 'backgroundDone' | 'backgroundSkipped' | 'backgroundTaskSkipped'
 ): void {
   const [task] = actor.getSnapshot().context.background;
-  actor.send({ type, id: task?.id ?? '' });
+  const id = task?.id ?? '';
+  actor.send(
+    type === 'backgroundTaskSkipped'
+      ? { type, id }
+      : { type, id, stepIndex: task?.currentIndex ?? 0 }
+  );
 }
 
 function toMoment(time: string): number {

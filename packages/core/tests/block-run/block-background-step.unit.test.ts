@@ -34,7 +34,7 @@ describe('a step in the background that you end during the block "Housework"', (
     await day.playUntil('09:05');
     const [task] = day.state.background;
 
-    await day.send({ type, id: task?.id ?? '' });
+    await day.send({ type, id: task?.id ?? '', stepIndex: 0 });
     const played = [day.now];
     await day.playUntil('09:11');
     played.push(day.now);

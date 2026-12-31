@@ -17,7 +17,7 @@ const MILLISECONDS_PER_SECOND = 1000;
 
 export function RunWaitPanel({ step, now, send }: RunWaitPanelProps) {
   const styles = useStyles();
-  const { id, stepTitle, estimateSeconds } = step;
+  const { id, stepIndex, stepTitle, estimateSeconds } = step;
 
   return (
     <View role="region" aria-label="Waiting">
@@ -37,14 +37,14 @@ export function RunWaitPanel({ step, now, send }: RunWaitPanelProps) {
         variant="primary"
         icon={Check}
         size="large"
-        onPress={() => send({ type: 'backgroundDone', id })}
+        onPress={() => send({ type: 'backgroundDone', id, stepIndex })}
       />
       <View style={styles.controls}>
         <View style={styles.skip}>
           <Button
             title="Skip"
             icon={SkipForward}
-            onPress={() => send({ type: 'backgroundSkipped', id })}
+            onPress={() => send({ type: 'backgroundSkipped', id, stepIndex })}
           />
         </View>
         <View style={styles.addTime}>

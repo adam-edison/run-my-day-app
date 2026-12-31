@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { stepExtensionSchema, type StepRunRecord, stepRunRecordSchema } from './run-record.domain';
+import { stepExtensionSchema, stepRunRecordSchema } from './run-record.domain';
 import { type RunStep, runStepSchema, taskOriginSchema } from './run-step.domain';
 import { stepSaveSchema } from './run-save.domain';
 
@@ -34,10 +34,9 @@ export type BackgroundStepEnd = z.infer<typeof backgroundStepEndSchema>;
 
 export type BackgroundTask = z.infer<typeof backgroundTaskSchema>;
 
-export interface BackgroundStop {
-  type: 'backgroundDone' | 'backgroundSkipped' | 'backgroundTaskSkipped';
-  id: string;
-}
+export type BackgroundStop =
+  | { type: 'backgroundDone' | 'backgroundSkipped'; id: string; stepIndex: number }
+  | { type: 'backgroundTaskSkipped'; id: string };
 
 export interface BackgroundStepStop {
   outcome: 'done' | 'skipped';
@@ -46,7 +45,8 @@ export interface BackgroundStepStop {
 
 export interface TaskPlacement {
   ends: BackgroundStepEnd[];
-  skippedStepRuns: StepRunRecord[];
+  skippedSteps: RunStep[];
+  skippedLaterSteps: RunStep[];
   returning: RunStep[];
   awayTaskIds: string[];
   stoppedTaskIds: string[];
@@ -54,6 +54,7 @@ export interface TaskPlacement {
 
 export interface BackgroundStep extends Pick<RunStep, 'taskId' | 'stepId'> {
   id: string;
+  stepIndex: number;
   stepTitle: string;
   estimateSeconds: number;
   countsFrom: number;

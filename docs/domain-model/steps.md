@@ -559,7 +559,7 @@ A background step is a step with the "runs in the background" setting on, such a
 
 When a background step starts, its task goes to the background, and Run My Day runs the block's other work in the foreground. When the background step's time runs out, the task returns into whatever is running when its current step ends, even when the task's own run is paused. The returning task does not cut the current step short. The task's resuming announcement plays, and its next step becomes the current step. A background step that ends during a pause returns its task when you resume. A background step has no wait for done, because it needs nothing from you.
 
-You can mark a background step done before its time runs out. It ends at once, and its real time is the time that it ran, with any time that you added. When its time has already run out, marking it done or skipping it changes nothing.
+You can mark a background step done before its time runs out. It ends at once. Its real time is how long it ran, also when you added time to it. When its time has already run out, marking it done or skipping it changes nothing.
 
 You can also skip a background step. It ends at once and stays not done, as with any skipped step. When the background step loops, marking it done or skipping it ends only the current loop, and the next loop starts at once.
 

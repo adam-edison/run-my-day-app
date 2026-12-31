@@ -191,9 +191,9 @@ describe('a step in the background that you mark done', () => {
     await startRoutine(actor, 'Housework');
     await playUntil('09:10');
     const [laundry, towels] = actor.getSnapshot().context.background;
-    actor.send({ type: 'backgroundDone', id: towels?.id ?? '' });
+    actor.send({ type: 'backgroundDone', id: towels?.id ?? '', stepIndex: 0 });
     await playUntil('09:11');
-    actor.send({ type: 'backgroundDone', id: laundry?.id ?? '' });
+    actor.send({ type: 'backgroundDone', id: laundry?.id ?? '', stepIndex: 0 });
 
     await playUntil('09:35');
     const first = readCurrent(actor);

@@ -1,7 +1,7 @@
 import type { StepRunPlace } from '../activity-log/run-event.domain';
 import type { BackgroundTask } from './background-task.domain';
 import type { RunWithSteps } from './routine-run.domain';
-import type { StepRunRecord } from './run-record.domain';
+import type { PlacedStep, StepRunRecord } from './run-record.domain';
 import type { RunStep } from './run-step.domain';
 
 export function toPlaceInRun(run: RunWithSteps, step: RunStep, position: number): StepRunPlace {
@@ -19,11 +19,14 @@ export function toStepRunsOfRun(run: RunWithSteps, stepRuns: StepRunRecord[]): S
   });
 }
 
-export function listSentIndexes(run: RunWithSteps, stepRuns: StepRunRecord[]): number[] {
-  return stepRuns.map(stepRun => findSentStep(run, stepRun)).filter(index => index !== -1);
+export function listSentIndexes({ steps }: RunWithSteps, sent: RunStep[]): number[] {
+  const indexes = sent.map(({ entryKey, stepId, ...place }) =>
+    steps.findIndex(step => step.entryKey === entryKey && isStepRunOf(step, { stepId, place }))
+  );
+  return indexes.filter(index => index !== -1);
 }
 
-export function isStepRunOf(step: RunStep, { stepId, place }: StepRunRecord): boolean {
+export function isStepRunOf(step: RunStep, { stepId, place }: PlacedStep): boolean {
   return (
     step.stepId === stepId && step.loopNumber === place.loopNumber && hasSameRounds(step, place)
   );
@@ -57,11 +60,13 @@ function toBackgroundPosition(run: RunWithSteps, stepRun: StepRunRecord): number
 
 function findSentStep({ runId, steps }: RunWithSteps, stepRun: StepRunRecord): number {
   return steps.findIndex(
-    step => `${runId}:${step.entryKey}` === stepRun.place.entryKey && isStepRunOf(step, stepRun)
+    step =>
+      [step.entryKey, `${runId}:${step.entryKey}`].includes(stepRun.place.entryKey) &&
+      isStepRunOf(step, stepRun)
   );
 }
 
-function hasSameRounds({ groups }: RunStep, place: StepRunPlace): boolean {
+function hasSameRounds({ groups }: RunStep, place: PlacedStep['place']): boolean {
   return groups.every((group, level) => group.roundNumber === place.groups[level]?.roundNumber);
 }
 

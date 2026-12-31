@@ -52,7 +52,7 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
         waitingRuns={waitingRuns}
         onResume={runId => send({ type: 'runResumed', runId })}
       />
-      {lineStep !== undefined && (
+      {steps.length > 0 && (
         <BackgroundStepLine shownStep={lineStep} steps={steps} now={now} send={send} />
       )}
       <RunNextStep nextStep={nextStep} onPress={onOpenSteps} />

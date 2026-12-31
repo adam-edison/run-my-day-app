@@ -1,4 +1,9 @@
 import type { BackgroundTask, TaskPlacement } from './background-task.domain';
+import {
+  listSkippedLaterSteps,
+  listSkippedMarks,
+  listSkippedSteps,
+} from './background-skip.helpers';
 import { toBackgroundSteps } from './background-step.helpers';
 import {
   isTaskFinished,
@@ -8,7 +13,6 @@ import {
   toReturnedSteps,
 } from './background-task.helpers';
 import type { RoutineRunContext } from './routine-run.domain';
-import type { StepRunRecord } from './run-record.domain';
 import type { RunStep } from './run-step.domain';
 import type { SavedRun } from './saved-run.domain';
 import { toRunPhase } from './routine-run-state.helpers';
@@ -16,7 +20,6 @@ import { listPlacedKeys, listStartedKeys, toEndContents } from './run-background
 import type { ListedRun, RunListContext } from './run-list.domain';
 import { isGoing, listShownRun } from './run-list-state.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
-import { isStepRunOf } from './step-run-place.helpers';
 
 const LONGEST_TIMER_MILLISECONDS = 2_147_483_647;
 
@@ -80,16 +83,18 @@ export function listChangedPlacements({
     const recorded = background.filter(task => isRecordedIn(task, run, going));
     const ends = recorded.flatMap(task => task.ends);
     const hosted = background.filter(task => task.hostRunId === runId);
-    const skippedStepRuns = hosted.flatMap(listSkippedStepRuns);
+    const skippedSteps = hosted.flatMap(listSkippedSteps);
     const returningIds = ready.map(({ id }) => id);
     const placedKeys = listPlacedKeys(context);
     const isKept =
       ends.length === 0 &&
-      skippedStepRuns.length === 0 &&
+      skippedSteps.length === 0 &&
       isSameList(placedKeys, returningIds) &&
       isSameList(context.awayTaskIds, awayTaskIds);
     const returning = ready.flatMap(toReturnedSteps);
-    const placement = { ends, skippedStepRuns, returning, awayTaskIds, stoppedTaskIds };
+    const skippedLaterSteps = recorded.flatMap(listSkippedLaterSteps);
+    const skipped = { skippedSteps, skippedLaterSteps };
+    const placement = { ends, ...skipped, returning, awayTaskIds, stoppedTaskIds };
     return isKept ? [] : [{ actor: run.actor, ...placement }];
   });
 }
@@ -163,15 +168,6 @@ function listReturningTasks(
 function isRecordedIn({ origin }: BackgroundTask, run: ListedRun, going: ListedRun[]): boolean {
   const own = going.find(({ actor }) => actor.id === origin.runId);
   return run === (own ?? going.at(-1));
-}
-
-function listSkippedStepRuns({ ends }: BackgroundTask): StepRunRecord[] {
-  return ends.map(({ stepRun }) => stepRun).filter(({ outcome }) => outcome === 'skipped');
-}
-
-function listSkippedMarks(task: BackgroundTask): boolean[] {
-  const skipped = listSkippedStepRuns(task);
-  return task.steps.map(step => skipped.some(stepRun => isStepRunOf(step, stepRun)));
 }
 
 function withoutEnds(background: BackgroundTask[]): BackgroundTask[] {

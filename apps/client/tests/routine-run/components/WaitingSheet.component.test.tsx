@@ -98,4 +98,25 @@ describe('the Waiting sheet', () => {
     const left = getWaitingSheet().getAllByText(/ left$/);
     expect(left.map(text => text.props.children)).toEqual(['10 min left']);
   });
+
+  it('stays open while one step is left, also when the run waits for that step', async () => {
+    const user = userEvent.setup();
+    const laundry = toRunTask('Laundry', [
+      { title: 'Wash', estimateSeconds: 300, runsInBackground: true },
+    ]);
+    const dishes = toRunTask('Dishes', [
+      { title: 'Rinse', estimateSeconds: 600, runsInBackground: true },
+    ]);
+    const vacuum = toRunTask('Vacuum', [{ title: 'Vacuum', estimateSeconds: 10 }]);
+    const housework = toRoutine('housework', 'Housework', [laundry, dishes, vacuum]);
+    await openTimedRun([housework], [laundry, dishes, vacuum]);
+    await passSeconds(11);
+    await user.press(getBackgroundLine());
+
+    await user.press(screen.getByRole('button', { name: 'Mark Rinse done' }));
+
+    expect(screen.getByRole('button', { name: 'Mark Wash done' })).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Mark Wash done' }));
+    expect(screen.queryByLabelText('Waiting')).not.toBeOnTheScreen();
+  });
 });

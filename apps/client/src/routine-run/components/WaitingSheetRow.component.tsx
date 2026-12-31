@@ -13,7 +13,7 @@ import { AddTimeButton } from './AddTimeButton.component';
 
 export function WaitingSheetRow({ step, now, send }: WaitingSheetRowProps) {
   const styles = useStyles();
-  const { id, stepTitle } = step;
+  const { id, stepIndex, stepTitle } = step;
   const leftMilliseconds = toBackgroundTimeLeft(step, now);
 
   return (
@@ -32,7 +32,7 @@ export function WaitingSheetRow({ step, now, send }: WaitingSheetRowProps) {
             title="Done"
             icon={Check}
             aria-label={`Mark ${stepTitle} done`}
-            onPress={() => send({ type: 'backgroundDone', id })}
+            onPress={() => send({ type: 'backgroundDone', id, stepIndex })}
           />
         </View>
         <View style={styles.action}>
@@ -40,7 +40,7 @@ export function WaitingSheetRow({ step, now, send }: WaitingSheetRowProps) {
             title="Skip"
             icon={SkipForward}
             aria-label={`Skip ${stepTitle}`}
-            onPress={() => send({ type: 'backgroundSkipped', id })}
+            onPress={() => send({ type: 'backgroundSkipped', id, stepIndex })}
           />
         </View>
         <View style={styles.addTime}>

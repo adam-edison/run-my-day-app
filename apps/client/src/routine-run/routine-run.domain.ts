@@ -161,8 +161,14 @@ export interface WaitingSheetRowProps {
   send: RunPage['send'];
 }
 
+export interface BackgroundStepButtonProps {
+  step: BackgroundStep;
+  now: number;
+  onPress: () => void;
+}
+
 export interface BackgroundStepLineProps {
-  shownStep: BackgroundStep;
+  shownStep: BackgroundStep | undefined;
   steps: BackgroundStep[];
   now: number;
   send: RunPage['send'];

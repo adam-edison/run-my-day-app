@@ -10,6 +10,7 @@ import type {
   RoutineRunPieceInput,
 } from './routine-run.domain';
 import { readNow } from './routine-run-steps.helpers';
+import type { RunStep } from './run-step.domain';
 import { listSentIndexes, toStepRunsOfRun } from './step-run-place.helpers';
 
 export const backgroundStepLeft = {
@@ -85,17 +86,29 @@ function countStartedSteps({ currentIndex, isStepStarted }: StartedSteps): numbe
   return isStepStarted === false ? currentIndex : currentIndex + 1;
 }
 
-function toPlacedContents(context: RoutineRunContext, placement: TaskPlacement, now: number) {
+function withSkippedSteps(context: RoutineRunContext, added: RunStep[]): RoutineRunContext {
+  const { steps, currentIndex, skippedIndexes } = context;
+  return {
+    ...context,
+    steps: [...steps.slice(0, currentIndex), ...added, ...steps.slice(currentIndex)],
+    currentIndex: currentIndex + added.length,
+    skippedIndexes: [...skippedIndexes, ...added.map((_, index) => currentIndex + index)],
+  };
+}
+
+function toPlacedContents(before: RoutineRunContext, placement: TaskPlacement, now: number) {
+  const context = withSkippedSteps(before, placement.skippedLaterSteps);
   const { steps, currentIndex } = context;
-  const { ends, skippedStepRuns, returning, awayTaskIds, stoppedTaskIds } = placement;
+  const { ends, skippedSteps, returning, awayTaskIds, stoppedTaskIds } = placement;
   const placedKeys = listPlacedKeys(context);
   const startedCount = countStartedSteps(context);
   const started = steps.slice(0, startedCount);
   const left = steps.slice(startedCount).filter(step => !placedKeys.includes(step.entryKey));
   const { stepRuns, extensions, saves } = toEndContents(ends);
-  const skippedIndexes = listSentIndexes(context, skippedStepRuns);
+  const skippedIndexes = listSentIndexes(context, skippedSteps);
   const placed = {
     steps: [...started, ...returning, ...left],
+    currentIndex,
     skippedIndexes: [...context.skippedIndexes, ...skippedIndexes],
     awayTaskIds,
     stoppedTaskIds: [...context.stoppedTaskIds, ...stoppedTaskIds],

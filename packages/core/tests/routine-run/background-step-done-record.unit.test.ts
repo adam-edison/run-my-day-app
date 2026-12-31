@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { BackgroundListener } from '../_fixtures/announcement/background-listener';
 import {
   endByHand,
   openRunAt,
@@ -7,6 +8,7 @@ import {
   readBackground,
   readCurrent,
   startRoutine,
+  toSoakTask,
   toStepTask,
   toWashingTask,
 } from '../_fixtures/routine-run/background-run';
@@ -55,11 +57,44 @@ describe('what a run keeps of a step in the background that you mark done', () =
     await playUntil('09:51');
     const saveCount = markStepDone.mock.calls.length;
 
-    actor.send({ type: 'backgroundDone', id: task?.id ?? '' });
+    actor.send({ type: 'backgroundDone', id: task?.id ?? '', stepIndex: 0 });
     await playUntil('09:52');
 
     expect(markStepDone.mock.calls.length).toBe(saveCount);
     expect(readCurrent(actor)).toBe('Housework: Vacuum, running');
+    actor.stop();
+  });
+
+  it('ends only the first loop of Soak when you press "Done" twice', async () => {
+    const { actor } = await openRunAt('09:00', { Cooking: [toSoakTask()] });
+    await startRoutine(actor, 'Cooking');
+    await playUntil('09:04');
+    const [task] = actor.getSnapshot().context.background;
+    const pressed = { type: 'backgroundDone', id: task?.id ?? '', stepIndex: 0 } as const;
+
+    actor.send(pressed);
+    actor.send(pressed);
+    await playUntil('09:05');
+
+    expect(readBackground(actor)).toEqual(['Soak, 9 min']);
+    actor.stop();
+  });
+
+  it('says "Resuming Laundry" and "Load dryer" when Vacuum ends after Wash is done', async () => {
+    const { actor } = await openRunAt('09:00', {
+      Housework: [toWashingTask(), toStepTask('Vacuum', [['Vacuum', 40]])],
+    });
+    const listener = new BackgroundListener(actor);
+    await startRoutine(actor, 'Housework');
+    await playUntil('09:40');
+
+    endByHand(actor, 'backgroundDone');
+    await playUntil('09:46');
+
+    expect(listener.readHeard().slice(-2)).toEqual([
+      '09:45:00 Resuming Laundry',
+      '09:45:01 Load dryer',
+    ]);
     actor.stop();
   });
 

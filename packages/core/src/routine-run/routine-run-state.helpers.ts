@@ -57,8 +57,9 @@ export function toRunPhase(snapshot: RoutineRunSnapshot): RoutineRunPhase {
 export function toRunEnding({
   phase,
   source,
+  steps,
   skippedIndexes,
-}: Pick<RoutineRunState, 'phase' | 'source' | 'skippedIndexes'>): RunEnding {
+}: Pick<RoutineRunState, 'phase' | 'source' | 'steps' | 'skippedIndexes'>): RunEnding {
   if (source.type === 'block') {
     return 'ended';
   }
@@ -67,6 +68,10 @@ export function toRunEnding({
     return 'stopped';
   }
 
-  const hasOpenStep = source.type !== 'routine' && skippedIndexes.length > 0;
+  const isSkippedEarlier = steps.some(
+    ({ returned }) => returned?.origin.source.id === source.id && returned.skippedStepIds.length > 0
+  );
+  const isSkipped = skippedIndexes.length > 0 || isSkippedEarlier;
+  const hasOpenStep = source.type !== 'routine' && isSkipped;
   return hasOpenStep ? 'ended' : 'complete';
 }

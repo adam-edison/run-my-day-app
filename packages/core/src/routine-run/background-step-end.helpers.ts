@@ -5,6 +5,7 @@ import type {
   BackgroundTask,
 } from './background-task.domain';
 import { toBackgroundEndsAt } from './background-step.helpers';
+import { isTaskFinished } from './background-task.helpers';
 import { toRunLoop } from './run-loop.helpers';
 import { toLaterSteps } from './run-skip.helpers';
 import type { RunStep } from './run-step.domain';
@@ -24,15 +25,12 @@ export function toSettledTask(task: BackgroundTask, now: number): BackgroundTask
 
 export function toTasksEndedByHand(
   tasks: BackgroundTask[],
-  { id, type }: BackgroundStop,
+  stop: BackgroundStop,
   now: number
 ): BackgroundTask[] {
   return tasks.map(task => {
-    if (task.id !== id || task.endedAt !== null) {
-      return task;
-    }
-
-    return isTimeUp(task, now) ? toSettledTask(task, now) : toTaskEndedByHand(task, type, now);
+    const settled = toSettledTask(task, now);
+    return task.id === stop.id ? toTaskEndedByHand(settled, stop, now) : task;
   });
 }
 
@@ -42,14 +40,18 @@ function isTimeUp(task: BackgroundTask, now: number): boolean {
 
 function toTaskEndedByHand(
   task: BackgroundTask,
-  type: BackgroundStop['type'],
+  stop: BackgroundStop,
   now: number
 ): BackgroundTask {
-  if (type === 'backgroundTaskSkipped') {
-    return toSkippedTask(task, now);
+  if (stop.type === 'backgroundTaskSkipped') {
+    return isTaskFinished(task) ? task : toSkippedTask(task, now);
   }
 
-  const outcome = type === 'backgroundDone' ? 'done' : 'skipped';
+  if (task.endedAt !== null || task.currentIndex !== stop.stepIndex) {
+    return task;
+  }
+
+  const outcome = stop.type === 'backgroundDone' ? 'done' : 'skipped';
   return toTaskAfterStep(task, { outcome, endedAt: now });
 }
 
