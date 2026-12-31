@@ -92,8 +92,9 @@ mockup are samples.
   shows both, also when no announcement is prepared yet.
   - "Voice" and "Prepared" also show how much space each of them uses.
   - Below them, "Space used" shows how much space the voice and the announcements use together.
-    "Space limit" opens a menu with 400 MB, 500 MB, 600 MB, 1 GB, and 2 GB. The limit includes the
-    voice.
+  - "Space limit" opens a dialog with the limit in megabytes. The limit includes the voice. The minus
+    and plus buttons change it by 100 MB, and you can also type it. The lowest limit is 400 MB. The
+    highest limit is the space that the browser allows, and the dialog shows it.
   - When the space is full, "Prepared" shows a count such as "5,000 of 5,310, 250 MB", without a
     progress bar. A note below the rows says which announcements the app keeps.
   - Below these rows is the default sound, which plays when the voice is unavailable. Its slider sets the volume,
