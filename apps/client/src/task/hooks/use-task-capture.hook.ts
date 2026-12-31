@@ -1,4 +1,5 @@
 import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
+import type { AfterAdd } from '@run-my-day/core/name-capture';
 import { createTaskCaptureMachine } from '@run-my-day/core/task-capture';
 import { useMachine } from '@xstate/react';
 import { useEffect, useState } from 'react';
@@ -13,6 +14,7 @@ const CAPTURE_DRAFT_KEY = 'capture-draft';
 
 export function useTaskCapture({
   isOpen,
+  added,
   viewValues,
   onCaptured,
   onUnconfirmed,
@@ -22,7 +24,8 @@ export function useTaskCapture({
   const [machine] = useState(() =>
     createTaskCaptureMachine(taskApi, dayAndTimeApi, {
       finishCapture: task => {
-        newTask.discard();
+        newTask.discardAdded();
+        added.show(task.name);
         onCaptured(task);
       },
       refreshTasks: onUnconfirmed,
@@ -52,8 +55,10 @@ export function useTaskCapture({
       deviceTimeZone: deviceTimeZone.readTimeZone(),
       now: clock.now().toISOString(),
     }),
-    submitTask(isEditorWanted: boolean): void {
-      send({ type: 'submitted', draft, operationId: ids.createId(), isEditorWanted });
+    submitTask(afterAdd: AfterAdd): void {
+      added.hide();
+      newTask.markSubmitted();
+      send({ type: 'submitted', draft, operationId: ids.createId(), afterAdd });
     },
   };
 }

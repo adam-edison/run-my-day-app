@@ -6,10 +6,15 @@ export async function useTasksByTouch(page: Page): Promise<void> {
   const rows = page.getByRole('list', { name: 'Tasks', exact: true }).getByRole('link');
   const addWindow = page.getByRole('dialog', { name: 'Add a task' });
   const menu = page.getByRole('menu', { name: 'More' });
+  const title = addWindow.getByLabel('Task title');
   for (const opener of ['Add a task', 'Add']) {
     await page.getByRole('button', { name: opener, exact: true }).tap();
-    await addWindow.getByLabel('Task title').fill('Buy milk');
+    await title.fill('Buy milk');
     await addWindow.getByRole('button', { name: 'Add task' }).tap();
+    await expect(addWindow.getByText('Added "Buy milk".')).toBeVisible();
+    await expect(title).toHaveValue('');
+    await expect(title).toBeFocused();
+    await addWindow.getByRole('button', { name: 'Close' }).tap();
     await expect(addWindow).toBeHidden();
   }
   await expect(rows).toHaveText(['Buy milk', 'Buy milk']);

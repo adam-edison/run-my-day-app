@@ -9,7 +9,7 @@ import type {
 } from '@run-my-day/core/task-editor';
 
 import type { UndoControls } from '../form/editor.domain';
-import type { NewStep } from './step-adder.domain';
+import type { NewStep, StepAddResult } from './step-adder.domain';
 
 export interface CopiedStepsInterface {
   getItems(): StepItem[];
@@ -21,6 +21,7 @@ export interface StepListProps {
   steps: StepDraft[];
   groups: StepGroupDraft[];
   stepsError: string | null;
+  saveError: string | null;
   canEdit: boolean;
   isReadOnly: boolean;
   stepMode: StepMode | null;
@@ -44,7 +45,7 @@ export interface StepDoneCheckboxProps {
 
 interface StepActions {
   copiedItems: StepItem[];
-  addStep: (step: NewStep, place: StepPlace | null) => string;
+  addStep: (step: NewStep, place: StepPlace | null) => StepAddResult;
   renameStep: (key: string, title: string) => void;
   changeStepEstimate: (key: string, estimateSeconds: number) => void;
   changeStepLoopCount: (key: string, loopCount: number) => void;

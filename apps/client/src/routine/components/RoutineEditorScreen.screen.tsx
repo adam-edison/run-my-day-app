@@ -102,11 +102,12 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           routineName={state.name}
           title={editor.taskTitle}
           titleError={state.taskTitleError}
-          saveError={toTaskAddError(state.taskAddProblem)}
+          saveError={toTaskAddError(state.taskAddProblem, editor.isPickerOpen)}
           editorError={reasons.picker}
           matches={editor.matches}
           canAdd={canEdit}
           isAdding={state.isAddingTask}
+          addedName={editor.addedName}
           onChangeTitle={editor.changeTaskTitle}
           onChooseEntry={editor.chooseEntry}
           onSubmitTitle={editor.submitTaskTitle}

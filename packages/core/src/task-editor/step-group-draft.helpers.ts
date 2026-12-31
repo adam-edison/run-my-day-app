@@ -5,6 +5,7 @@ import {
   isPlaceAllowed,
   toInnerItems,
   toItemKey,
+  toItemPath,
   toItemPlaces,
   toPlacesOf,
   toStepItems,
@@ -22,7 +23,7 @@ export function addStepItem(
   place: StepPlace | null
 ): TaskDraft {
   const items = toStepItems(draft);
-  const { groupKey, index } = place ?? { groupKey: null, index: items.length };
+  const { groupKey, index } = toExistingPlace(items, place);
   const item = toAddedItem(added);
 
   if (!isPlaceAllowed(items, [item], groupKey)) {
@@ -32,6 +33,14 @@ export function addStepItem(
   const joined = toJoinedItems(items, [item], groupKey);
   const withAdded = withItemsAt(items, joined, { groupKey, index });
   return withStepItems(draft, withAdded);
+}
+
+export function toPlaceBelow(draft: Pick<TaskDraft, 'groups' | 'steps'>, key: string): StepPlace {
+  const items = toStepItems(draft);
+  const [place] = toPlacesOf(items, key);
+  return place === undefined
+    ? { groupKey: null, index: items.length }
+    : { ...place, index: place.index + 1 };
 }
 
 export function isGroupPlaceAllowed(
@@ -109,6 +118,12 @@ export function changeGroupLoopCountDraft(
   loopCount: number
 ): TaskDraft {
   return changeGroup(draft, groupKey, { loopCount });
+}
+
+function toExistingPlace(items: StepItem[], place: StepPlace | null): StepPlace {
+  const isGone =
+    place !== null && place.groupKey !== null && toItemPath(items, place.groupKey).length === 0;
+  return place === null || isGone ? { groupKey: null, index: items.length } : place;
 }
 
 function withoutGroup(items: StepItem[], ungrouped: StepItem): StepItem[] {
