@@ -90,6 +90,10 @@ mockup are samples.
 - Settings has the page "Announcements". It shows the download of the voice, and how many
   announcements are prepared, with the same progress bar as the scan of the music library. It always
   shows both, also when no announcement is prepared yet.
+  - Below them, "Space used" shows how much space the announcements use, and "Space limit" opens a
+    menu with 50 MB, 100 MB, 200 MB, 500 MB, and 1 GB.
+  - When the space is full, "Prepared" shows a count such as "4,000 of 5,310 announcements", without
+    a progress bar. A note below the rows says which announcements the app keeps.
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
   every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.
