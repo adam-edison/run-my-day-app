@@ -12,7 +12,7 @@ const backgroundStepEndSchema = z.strictObject({
   endedAt: momentSchema,
   stepRun: stepRunRecordSchema,
   extensions: z.array(stepExtensionSchema),
-  save: stepSaveSchema,
+  save: stepSaveSchema.optional(),
 });
 
 export const backgroundTaskSchema = z.strictObject({
@@ -34,8 +34,19 @@ export type BackgroundStepEnd = z.infer<typeof backgroundStepEndSchema>;
 
 export type BackgroundTask = z.infer<typeof backgroundTaskSchema>;
 
+export type BackgroundStop =
+  | { type: 'backgroundDone' | 'backgroundSkipped'; id: string; stepIndex: number }
+  | { type: 'backgroundTaskSkipped'; id: string };
+
+export interface BackgroundStepStop {
+  outcome: 'done' | 'skipped';
+  endedAt: number;
+}
+
 export interface TaskPlacement {
   ends: BackgroundStepEnd[];
+  skippedSteps: RunStep[];
+  skippedLaterSteps: RunStep[];
   returning: RunStep[];
   startsAt: number;
   awayTaskIds: string[];
@@ -44,6 +55,7 @@ export interface TaskPlacement {
 
 export interface BackgroundStep extends Pick<RunStep, 'taskId' | 'stepId'> {
   id: string;
+  stepIndex: number;
   stepTitle: string;
   estimateSeconds: number;
   countsFrom: number;

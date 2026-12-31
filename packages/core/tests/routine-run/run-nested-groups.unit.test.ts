@@ -217,7 +217,7 @@ describe('a background step in a group inside a group', () => {
       3_600_000
     );
 
-    expect(task.ends.map(({ save }) => save.request)).toMatchObject([
+    expect(task.ends.map(({ save }) => save?.request)).toMatchObject([
       {
         run: {
           completionCount: 0,

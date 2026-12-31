@@ -1,0 +1,1 @@
+ALTER TABLE `running_device` ADD `early_step_ends` text DEFAULT '[]' NOT NULL;

@@ -12,6 +12,10 @@ export const runningDevice = pgTable(
     savedAt: bigint('saved_at', { mode: 'number' }).notNull(),
     runs: jsonb('runs').$type<RunningDevice['runs']>().notNull(),
     background: jsonb('background').$type<RunningDevice['background']>().notNull(),
+    earlyStepEnds: jsonb('early_step_ends')
+      .$type<RunningDevice['earlyStepEnds']>()
+      .notNull()
+      .default([]),
     eventMemory: jsonb('event_memory')
       .$type<RunningDevice['eventMemory']>()
       .notNull()

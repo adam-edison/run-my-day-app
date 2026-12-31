@@ -1,7 +1,7 @@
 import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
 import type { BlockScreenLists } from '../block-screen/block-screen.domain';
-import type { BackgroundTask } from './background-task.domain';
+import type { BackgroundStop, BackgroundTask } from './background-task.domain';
 import type { EventMemory } from './event-memory.domain';
 import { emptyEventMemory } from './event-memory.helpers';
 import type {
@@ -148,6 +148,7 @@ export type RunListEvent =
   | { type: 'tasksLeft'; tasks: BackgroundTask[] }
   | { type: 'backgroundTimeUp' }
   | { type: 'backgroundExtended'; id: string; addedSeconds: number }
+  | BackgroundStop
   | { type: 'messageClosed' }
   | { type: `xstate.snapshot.${string}`; snapshot: RoutineRunSnapshot }
   | RunCommand;

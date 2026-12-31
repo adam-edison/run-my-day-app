@@ -1,12 +1,12 @@
 import type { BackgroundTask, EventMemory, SavedRun } from '@run-my-day/core/routine-run';
-import type { DeviceRuns, RunningDevice } from '@run-my-day/core/running-device';
+import type { DeviceRuns, JoinedDeviceRuns, RunningDevice } from '@run-my-day/core/running-device';
 
 export interface RunsSave {
   changeId: string;
   now: number;
 }
 
-export interface FollowedRuns extends DeviceRuns {
+export interface FollowedRuns extends JoinedDeviceRuns {
   isSaved: boolean;
 }
 
