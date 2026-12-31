@@ -39,6 +39,7 @@ const taskReturnSchema = z.strictObject({
 export const runStepSchema = z.strictObject({
   entryKey: z.string(),
   routines: z.array(runRoutineSchema),
+  viewName: z.string().optional(),
   taskId: z.string(),
   taskTitle: z.string(),
   completionCount: countSchema,

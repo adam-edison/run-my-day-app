@@ -1,36 +1,33 @@
 import { formatEstimate } from '../task/task-estimate.helpers';
-import type { RoutineRunState } from './routine-run.domain';
 import type { NextBlock } from './run-block.domain';
-import type { RunNoFit } from './run-bar.domain';
+import type { RunNoFit, WaitingRunState } from './run-bar.domain';
+import { toSecondsNeeded } from './run-time.helpers';
 
 const MILLISECONDS_PER_MINUTE = 60_000;
 const SECONDS_PER_MINUTE = 60;
 
-export function toRunNoFit(
-  {
-    name,
-    steps,
-    currentIndex,
-    blockEndsAt,
-    bufferMinutes,
-    nextBlock,
-  }: Pick<
-    RoutineRunState,
-    'name' | 'steps' | 'currentIndex' | 'blockEndsAt' | 'bufferMinutes' | 'nextBlock'
-  >,
-  now: number
-): RunNoFit {
-  const stepCount = steps.length - currentIndex;
-  const title =
-    stepCount === 1 ? 'Remaining step does not fit' : `Remaining ${stepCount} steps do not fit`;
+export function toRunNoFit(state: WaitingRunState, now: number): RunNoFit {
+  const step = state.steps[state.currentIndex];
+  const neededSeconds = step === undefined ? 0 : toSecondsNeeded(step);
+  return {
+    stepTitle: step?.stepTitle ?? '',
+    needText: `Does not fit: it needs ${formatEstimate(neededSeconds)}`,
+    ...toStopTexts(state, now),
+  };
+}
 
+function toStopTexts(
+  { name, blockEndsAt, bufferMinutes, nextBlock }: WaitingRunState,
+  now: number
+): Pick<RunNoFit, 'timeText' | 'stopText'> {
   if (blockEndsAt !== null && isEndFirst(blockEndsAt, bufferMinutes, nextBlock)) {
     const timeText = toWaitText(blockEndsAt - now);
-    return { title, timeText, stopText: `${name} ends in ${timeText}` };
+    const bufferText = bufferMinutes === 0 ? '' : `, with a buffer of ${bufferMinutes} min`;
+    return { timeText, stopText: `${name} ends in ${timeText}${bufferText}` };
   }
 
   const timeText = toWaitText((nextBlock?.startsAt ?? now) - now);
-  return { title, timeText, stopText: `${nextBlock?.name ?? name} starts in ${timeText}` };
+  return { timeText, stopText: `${nextBlock?.name ?? name} starts in ${timeText}` };
 }
 
 function isEndFirst(endsAt: number, bufferMinutes: number, nextBlock: NextBlock | null): boolean {
@@ -39,7 +36,6 @@ function isEndFirst(endsAt: number, bufferMinutes: number, nextBlock: NextBlock 
 }
 
 function toWaitText(milliseconds: number): string {
-  const wholeMinutes = Math.ceil(milliseconds / MILLISECONDS_PER_MINUTE);
-  const minutes = Math.max(1, wholeMinutes);
-  return formatEstimate(minutes * SECONDS_PER_MINUTE);
+  const wholeMinutes = Math.floor(milliseconds / MILLISECONDS_PER_MINUTE);
+  return wholeMinutes < 1 ? 'less than 1 min' : formatEstimate(wholeMinutes * SECONDS_PER_MINUTE);
 }

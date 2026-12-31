@@ -42,7 +42,7 @@ export function isViewLimitReached({ limit }: PlannedView, entryRun: EntryRun): 
 }
 
 export function toNextTaskSteps(
-  { viewKey }: PlannedView,
+  { viewKey, name }: PlannedView,
   progress: BlockProgress,
   { viewTasks }: BlockMoment
 ): RunStep[] {
@@ -58,7 +58,7 @@ export function toNextTaskSteps(
     const steps = toTaskSteps(task, progress);
 
     if (steps.length > 0) {
-      return steps;
+      return steps.map(step => ({ ...step, viewName: name }));
     }
   }
 

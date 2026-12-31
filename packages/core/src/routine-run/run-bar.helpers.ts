@@ -27,7 +27,8 @@ export function toRunBarStep(state: RoutineRunState, now: number): RunBarStep {
   const [awaited] = phase === 'waiting' ? toBackgroundSteps(state) : [];
 
   if (phase === 'notFitting') {
-    const { title, timeText, stopText } = toRunNoFit(state, now);
+    const { stepTitle, timeText, stopText } = toRunNoFit(state, now);
+    const title = `Does not fit: ${stepTitle}`;
     return { stepTitle: title, time: { text: timeText, label: stopText, fillPercent: 0 } };
   }
 

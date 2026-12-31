@@ -21,7 +21,7 @@ restore the archived "Morning"   -> refused: You already have a block named Morn
 
 An all-day event never starts a block. A block event of any length starts its block, such as a 10-minute "Stretch" event.
 
-An event on a blocks calendar that matches no block still reserves its time: nothing runs, and the time is not free time. When the event begins, Run My Day warns you once that it matches no block.
+An event on a blocks calendar that matches no block still reserves its time: nothing runs, and the time is not free time. When the event begins, Run My Day warns you once that it matches no block. The warning goes away when you close it, and at the latest when the event ends.
 
 ```text
 10:00-11:00 "Strech"  (no block has that title)
@@ -46,7 +46,7 @@ Housework block 09:00-10:00
 09:10  Home view: Wipe mirror, Water plants, ... for 30 min
 ```
 
-A block starts at its event's start time. No confirmation from you is needed for it to start. When a block starts with more work than time, Run My Day notifies you that it is overbooked and by how much, and the first step starts anyway. The overbooked check counts only the work that plays that day, against the block's length minus its buffer. Tasks not reached before the block ends stay due.
+A block starts at its event's start time. No confirmation from you is needed for it to start. When a block starts with more work than time, Run My Day notifies you that it is overbooked and by how much, and the first step starts anyway. The notification goes away when you close it, and at the latest when the first step ends or the block ends. A newer notification shows over an older one. The overbooked check counts only the work that plays that day, against the block's length minus its buffer. Tasks not reached before the block ends stay due.
 
 ```text
 Morning block 07:00-07:30 (30 min), 45 min of steps
@@ -216,7 +216,7 @@ Housework block 09:00-11:00, Dentist 09:30-09:45
 
 Each block has a buffer, in minutes. The buffer is 0 until you set it.
 
-A step starts only when its estimate minus its elapsed time fits before the next known stop. The next known stop is the earliest of these: the running block's end minus its buffer, the start of the next calendar block, and the start of an appointment. An on-demand run has no block end, so only the other two apply. A step that does not fit does not start, and the run waits for the stop. The run then shows how many steps do not fit, and when the block ends. You can skip the waiting step, and the next step starts when it fits. The plan view and the overbooked check use the block's length minus its buffer.
+A step starts only when its estimate minus its elapsed time fits before the next known stop. The next known stop is the earliest of these: the running block's end minus its buffer, the start of the next calendar block, and the start of an appointment. An on-demand run has no block end, so only the other two apply. A step that does not fit does not start, and the run waits for the stop. The run then names that step, says how much time it needs, and says when the block ends or the next block starts. You can open the step from there. The run also lists every step that is left, below the name of the routine or the task view that plays it. You can skip the waiting step, and the next step starts when it fits. The plan view and the overbooked check use the block's length minus its buffer.
 
 ```text
 Morning block 07:00-07:30, buffer 5 min: room 25 min

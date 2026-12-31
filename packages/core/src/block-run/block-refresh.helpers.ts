@@ -22,7 +22,7 @@ function toCurrentSteps(entry: PlannedEntry, steps: RunStep[], lists: BlockLists
   const taskEntries = lists.tasks.map(task => [task.id, task] as const);
   const tasksById = new Map(taskEntries);
   const firstSteps = steps.filter(({ entryKey }, index) => steps[index - 1]?.entryKey !== entryKey);
-  return firstSteps.flatMap(({ entryKey, routines, taskId, completionCount }) => {
+  return firstSteps.flatMap(({ entryKey, routines, viewName, taskId, completionCount }) => {
     const task = tasksById.get(taskId);
 
     if (task?.completionCount !== completionCount || !isPlayingIn(entry, task, lists)) {
@@ -31,7 +31,8 @@ function toCurrentSteps(entry: PlannedEntry, steps: RunStep[], lists: BlockLists
 
     const completed = toCompletedTask(task, history, now);
     tasksById.set(taskId, completed);
-    return toOpenRunSteps({ task, entryKey, routines });
+    const openSteps = toOpenRunSteps({ task, entryKey, routines });
+    return openSteps.map(step => ({ ...step, viewName }));
   });
 }
 

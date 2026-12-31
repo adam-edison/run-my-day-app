@@ -114,6 +114,7 @@ export async function checkBlockRun(
   await checkScreen(page, 'the run of a block with a step that does not fit', async () => {
     await resume.click();
     await done.click();
-    await expect(page.getByRole('heading', { name: 'Remaining step does not fit' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Deep work', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Open the step' })).toBeInViewport({ ratio: 1 });
   });
 }

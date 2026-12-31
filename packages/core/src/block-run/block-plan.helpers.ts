@@ -15,9 +15,10 @@ export function toBlockPlan(
 
     const { id, taskViewId } = entry;
     const found = taskViews.filter(view => view.id === taskViewId);
-    return found.map(({ filter, sorts, manualOrder }) => ({
+    return found.map(({ name, filter, sorts, manualOrder }) => ({
       id,
       viewKey: taskViewId,
+      name,
       query: { filter, sorts, manualOrder },
       limit: null,
     }));

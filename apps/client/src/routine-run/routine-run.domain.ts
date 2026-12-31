@@ -6,6 +6,8 @@ import type {
   RunSource,
   RunStep,
   SaveNote,
+  StepLeft,
+  StepsLeft,
   WaitingRun,
 } from '@run-my-day/core/routine-run';
 import type { SaveStatus } from '@run-my-day/core/task-editor';
@@ -103,6 +105,14 @@ export interface CurrentRunPanelProps extends RunStepPanelProps {
 export interface RunNoFitPanelProps {
   state: RoutineRunState;
   now: number;
+}
+
+export interface StepsLeftListProps {
+  sections: StepsLeft[];
+}
+
+export interface StepLeftRowProps {
+  step: StepLeft;
 }
 
 export interface StopRunDialogProps {

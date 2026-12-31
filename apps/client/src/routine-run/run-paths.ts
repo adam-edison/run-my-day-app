@@ -1,4 +1,4 @@
-import type { RunSource } from '@run-my-day/core/routine-run';
+import type { RunSource, StepLeft } from '@run-my-day/core/routine-run';
 import type { Href } from 'expo-router';
 
 export function toRunPath(source: RunSource): Href {
@@ -7,6 +7,10 @@ export function toRunPath(source: RunSource): Href {
 
 export function toRunStepsPath(source: RunSource): Href {
   return `${toSourcePath(source)}/run/steps`;
+}
+
+export function toStepPath({ taskId, stepId }: Pick<StepLeft, 'taskId' | 'stepId'>): Href {
+  return toSourcePath({ type: 'step', taskId, id: stepId });
 }
 
 export function toStartPath(source: RunSource): Href {

@@ -19,12 +19,12 @@ const step: RunStep = {
   group: null,
 };
 
-describe('the steps that do not fit', () => {
-  it('counts the 3 steps after the 1 that you did, and says when "Morning" ends', () => {
+describe('the step that does not fit', () => {
+  it('names the step after the 1 that you did, the 15 min that it needs, and the end of "Morning"', () => {
     const texts = toRunNoFit(
       {
         name: 'Morning',
-        steps: [step, step, step, step],
+        steps: [{ ...step, stepTitle: 'Make bed' }, step],
         currentIndex: 1,
         blockEndsAt: Date.parse('2026-12-28T08:00:00.000Z'),
         bufferMinutes: 0,
@@ -34,7 +34,8 @@ describe('the steps that do not fit', () => {
     );
 
     expect(texts).toEqual({
-      title: 'Remaining 3 steps do not fit',
+      stepTitle: 'Stretch',
+      needText: 'Does not fit: it needs 15 min',
       timeText: '6 min',
       stopText: 'Morning ends in 6 min',
     });
@@ -56,7 +57,7 @@ describe('the steps that do not fit', () => {
     expect(texts.stopText).toBe('Workout starts in 6 min');
   });
 
-  it('names the end of "Morning" when its buffer starts before "Workout"', () => {
+  it('names the end and the buffer of "Morning" when the buffer starts before "Workout"', () => {
     const texts = toRunNoFit(
       {
         name: 'Morning',
@@ -69,7 +70,7 @@ describe('the steps that do not fit', () => {
       now
     );
 
-    expect(texts.stopText).toBe('Morning ends in 10 min');
+    expect(texts.stopText).toBe('Morning ends in 10 min, with a buffer of 5 min');
   });
 
   it('says when the next block starts for the last step of your own run', () => {
@@ -86,9 +87,59 @@ describe('the steps that do not fit', () => {
     );
 
     expect(texts).toEqual({
-      title: 'Remaining step does not fit',
-      timeText: '4 min',
-      stopText: 'Workout starts in 4 min',
+      stepTitle: 'Stretch',
+      needText: 'Does not fit: it needs 15 min',
+      timeText: '3 min',
+      stopText: 'Workout starts in 3 min',
     });
+  });
+
+  it('counts only the 3 min that are left of an interrupted step of 15 min', () => {
+    const texts = toRunNoFit(
+      {
+        name: 'Morning',
+        steps: [{ ...step, elapsedSeconds: 720 }],
+        currentIndex: 0,
+        blockEndsAt: Date.parse('2026-12-28T07:56:00.000Z'),
+        bufferMinutes: 0,
+        nextBlock: null,
+      },
+      now
+    );
+
+    expect(texts.needText).toBe('Does not fit: it needs 3 min');
+  });
+
+  it('says 14 min when 14 min 50 s are left, so that a step of 15 min does not look as if it fits', () => {
+    const texts = toRunNoFit(
+      {
+        name: 'Morning',
+        steps: [step],
+        currentIndex: 0,
+        blockEndsAt: now + 890_000,
+        bufferMinutes: 0,
+        nextBlock: null,
+      },
+      now
+    );
+
+    expect(texts.needText).toBe('Does not fit: it needs 15 min');
+    expect(texts.stopText).toBe('Morning ends in 14 min');
+  });
+
+  it('says that less than 1 min is left when 50 s are left', () => {
+    const texts = toRunNoFit(
+      {
+        name: 'Morning',
+        steps: [step],
+        currentIndex: 0,
+        blockEndsAt: now + 50_000,
+        bufferMinutes: 0,
+        nextBlock: null,
+      },
+      now
+    );
+
+    expect(texts.stopText).toBe('Morning ends in less than 1 min');
   });
 });

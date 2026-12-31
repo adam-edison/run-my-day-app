@@ -24,7 +24,7 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
   const isHeld = state.phase === 'notFitting';
   const [awaited] = state.phase === 'waiting' ? steps : [];
   const lineStep = steps.find(step => step !== awaited);
-  const [nextStep] = isHeld ? state.steps.slice(state.currentIndex) : listNextSteps(state);
+  const [nextStep] = isHeld ? [] : listNextSteps(state);
   useScreenTitle(state.name);
   useScreenTitleNote({ text: `ends ${toRunEndText(state, now)}`, place: 'below' });
   useScreenHeaderActions({

@@ -25,6 +25,7 @@ const viewLimitSchema = z.strictObject({
 const plannedViewSchema = z.strictObject({
   id: z.string(),
   viewKey: z.string(),
+  name: z.string().optional(),
   query: taskViewSchema
     .pick({ filter: true, sorts: true, manualOrder: true })
     .partial({ manualOrder: true }),

@@ -68,7 +68,7 @@ describe('the run of a block', () => {
     expect(screen.getByRole('button', { name: 'Back to blocks' })).toBeOnTheScreen();
   });
 
-  it('says how many steps do not fit, and starts a shorter one after a skip', async () => {
+  it('names the step that does not fit and the time that it needs, and starts a shorter one after a skip', async () => {
     const user = userEvent.setup();
     const [makeBed, stretch, vitamins] = [
       toRunnableTask(1, 'Make bed'),
@@ -82,9 +82,10 @@ describe('the run of a block', () => {
     await user.press(screen.getByRole('link', { name: /^Open the run of Morning/ }));
     await passSeconds(300);
 
-    expect(screen.getByRole('heading', { name: 'Remaining 2 steps do not fit' })).toBeOnTheScreen();
-    expect(screen.getByText('Morning ends in 4 min')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Next Stretch' })).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'Stretch' })).toBeOnTheScreen();
+    expect(screen.getByText('Does not fit: it needs 5 min')).toBeOnTheScreen();
+    expect(screen.getByText('Morning ends in 3 min')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'All steps' })).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'More' }));
     await user.press(await screen.findByRole('menuitem', { name: 'Skip the step' }));
@@ -92,15 +93,15 @@ describe('the run of a block', () => {
     expect(getCurrentStep().getByRole('heading', { name: 'Vitamins' })).toBeOnTheScreen();
   });
 
-  it('shows the steps that do not fit in the run bar', async () => {
+  it('names the step that does not fit in the run bar', async () => {
     const event = timed('Morning', '2026-12-28T12:00', '2026-12-28T12:09');
     const tasks = [toRunnableTask(1, 'Make bed'), toRunnableTask(2, 'Stretch')];
     await openMorning('/tasks', tasks, event);
 
     await passSeconds(360);
 
-    const name = 'Open the run of Morning, Remaining step does not fit, Morning ends in 4 min';
-    expect(screen.getByRole('link', { name })).toHaveTextContent(/4 min$/);
+    const name = 'Open the run of Morning, Does not fit: Stretch, Morning ends in 3 min';
+    expect(screen.getByRole('link', { name })).toHaveTextContent(/3 min$/);
   });
 
   it('says that "Morning" is overbooked by 15 minutes, until you close the message', async () => {
