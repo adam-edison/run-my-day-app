@@ -2,25 +2,26 @@ import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Label, LabelledTask, LabelsAfterChange } from '@run-my-day/core/label';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
-import { findRefusedItemIds, toSendableEntries, toKeptCopy } from '@run-my-day/core/sync';
+import { type CopyReplacement, findRefusedItemIds, toKeptCopy } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
 import type { PlayedTrack, TrackPlay } from '@run-my-day/core/track-play';
 import type { TaskView } from '@run-my-day/core/task-view';
 import { eq } from 'drizzle-orm';
 
 import type {
-  CopyReplacement,
   DeviceChange,
   DeviceDatabase,
   DeviceMomentSource,
   DeviceStoreInterface,
   ServerCopy,
+  TaskReplacementResult,
 } from '../device-data.domain';
 import { deviceTask, deviceTaskView } from '../device-data.schema';
 import { readDeviceCopy, replaceDeviceCopy, toDeviceCopy } from '../device-copy-rows.helpers';
 import { readLabelledTasks, readLabels, saveLabelRows } from '../device-label-rows.helpers';
 import { addPlayRow, readPlayedTracks } from '../device-played-track-rows.helpers';
 import {
+  replaceTaskRow,
   savePlaylistRow,
   saveRoutineRow,
   saveRunStartRow,
@@ -44,7 +45,7 @@ import {
   writeTaskValues,
 } from '../device-task-values.helpers';
 import { DeviceLoadsClient } from './device-loads.client';
-import { queueChange, readStoredEntries } from './device-outbox.client';
+import { isChangedAgain, hasChanges, queueChange, readStoredEntries } from './device-outbox.client';
 
 export class DeviceStoreClient implements DeviceStoreInterface {
   private readonly database: DeviceDatabase;
@@ -191,15 +192,23 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     this.database.transaction(transaction => writeHistory(transaction, history));
   }
 
+  saveServerTask(task: Task, sentEntryId: string): TaskReplacementResult {
+    const history = this.readHistory();
+    const moment = toTaskValuesMoment(history, this.momentSource);
+    return this.database.transaction(transaction => {
+      const entries = readStoredEntries(transaction);
+      return isChangedAgain(entries, { sentEntryId, itemId: task.id })
+        ? 'keptForQueuedChanges'
+        : replaceTaskRow(transaction, task, moment);
+    });
+  }
+
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement {
     this.loads.forget();
     return this.database.transaction(transaction => {
       const entries = readStoredEntries(transaction);
-      const queuedEntries = toSendableEntries(entries).filter(
-        ({ change }) => change.type !== 'saveRunningDevice'
-      );
 
-      if (queuedEntries.length > 0) {
+      if (hasChanges(entries)) {
         return 'keptForQueuedChanges';
       }
 

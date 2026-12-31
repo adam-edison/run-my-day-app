@@ -4,15 +4,38 @@ import type { Task } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
 import { eq } from 'drizzle-orm';
 
-import type { DeviceTransaction } from './device-data.domain';
+import type {
+  DeviceTransaction,
+  TaskReplacementResult,
+  TaskValuesMoment,
+} from './device-data.domain';
 import { devicePlaylist, deviceRoutine, deviceTask, deviceTaskView } from './device-data.schema';
-import { toNextPosition } from './device-store-rows.helpers';
+import { readTasksById, toNextPosition, toTaskFields } from './device-store-rows.helpers';
+import { writeTaskValues } from './device-task-values.helpers';
 
 export function saveTaskRow(transaction: DeviceTransaction, task: Task): void {
   const position = toNextPosition(transaction, deviceTask);
   const values = { id: task.id, position, task };
   const update = { set: { task }, target: deviceTask.id };
   transaction.insert(deviceTask).values(values).onConflictDoUpdate(update).run();
+}
+
+export function replaceTaskRow(
+  transaction: DeviceTransaction,
+  task: Task,
+  moment: TaskValuesMoment
+): TaskReplacementResult {
+  const [saved] = readTasksById(transaction, [task.id]);
+  const replacement = toTaskFields(task);
+
+  if (JSON.stringify(saved) === JSON.stringify(replacement)) {
+    return 'unchanged';
+  }
+
+  writeTaskValues(transaction, task, moment);
+  saveTaskRow(transaction, task);
+  const retimed = { ...saved, lastCompletedAt: replacement.lastCompletedAt };
+  return JSON.stringify(retimed) === JSON.stringify(replacement) ? 'retimed' : 'replaced';
 }
 
 export function saveRoutineRow(transaction: DeviceTransaction, routine: SavedRoutine): void {

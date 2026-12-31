@@ -1,5 +1,5 @@
 import type { DeviceRuns } from '@run-my-day/core/running-device';
-import type { SyncServerInterface } from '@run-my-day/core/sync';
+import type { CopyReplacement, SyncServerInterface } from '@run-my-day/core/sync';
 
 import type {
   DeviceDataInterface,
@@ -12,7 +12,7 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
   private readonly deviceData: DeviceDataInterface;
   private readonly syncServer: SyncServerInterface;
   private readonly screenPaint: ScreenPaintInterface;
-  private sessionRefresh: { stores: DeviceStores; done: Promise<void> } | null = null;
+  private sessionRefresh: { stores: DeviceStores; done: Promise<CopyReplacement> } | null = null;
 
   constructor(
     deviceData: DeviceDataInterface,
@@ -59,15 +59,19 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
     return this.syncServer.refreshRuns(signal);
   }
 
-  queueChange(): void {
-    this.deviceData.notify('changeQueued');
+  queueChange(changedTaskId?: string): void {
+    this.deviceData.notify('changeQueued', changedTaskId);
+  }
+
+  queueRuns(): void {
+    this.deviceData.notify('runsQueued');
   }
 
   noticeTakenRuns(): void {
     this.deviceData.notify('runsChanged');
   }
 
-  private startRefresh(stores: DeviceStores): Promise<void> {
+  private startRefresh(stores: DeviceStores): Promise<CopyReplacement> {
     if (this.sessionRefresh?.stores !== stores) {
       const done = this.syncServer.refresh(new AbortController().signal);
       this.sessionRefresh = { stores, done };

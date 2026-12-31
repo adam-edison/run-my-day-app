@@ -9,7 +9,7 @@ import { useMachine } from '@xstate/react';
 import { useCallback, useContext, useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { DeviceDataEvent } from '../../device-data/device-data.domain';
+import type { DeviceDataEvent } from '../../device-data/device-data-event.domain';
 import { LastHistoryContext } from '../last-history.context';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 

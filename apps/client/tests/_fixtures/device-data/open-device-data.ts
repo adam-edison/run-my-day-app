@@ -37,6 +37,7 @@ export function createOpenDeviceLoader(
     whenLoaded: () => deviceData.whenOpen(),
     refreshRuns: async () => ({ runs: [], background: [], elsewhere: null }),
     queueChange,
+    queueRuns: queueChange,
     noticeTakenRuns: () => undefined,
   };
 }

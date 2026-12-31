@@ -46,28 +46,28 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
     const { runs } = await this.openAfterPaint();
     runs.takeRuns({ ...this.toRunsSave(), now: takenAt });
     this.deviceLoader.noticeTakenRuns();
-    this.deviceLoader.queueChange();
+    this.deviceLoader.queueRuns();
   }
 
   async saveRun(run: SavedRun): Promise<void> {
     const { runs } = await this.openAfterPaint();
     const save = this.toRunsSave();
     runs.saveRun(run, save);
-    this.deviceLoader.queueChange();
+    this.deviceLoader.queueRuns();
   }
 
   async removeRun(runId: string): Promise<void> {
     const { runs } = await this.openAfterPaint();
     const save = this.toRunsSave();
     runs.removeRun(runId, save);
-    this.deviceLoader.queueChange();
+    this.deviceLoader.queueRuns();
   }
 
   async saveBackgroundTasks(tasks: BackgroundTask[]): Promise<void> {
     const { runs } = await this.openAfterPaint();
     const save = this.toRunsSave();
     runs.saveBackgroundTasks(tasks, save);
-    this.deviceLoader.queueChange();
+    this.deviceLoader.queueRuns();
   }
 
   async recordRunStart(request: RunStartRecord): Promise<void> {

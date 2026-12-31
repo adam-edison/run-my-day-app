@@ -33,6 +33,7 @@ import type {
   DeviceTaskChange,
   DeviceTaskSave,
   NewDeviceTask,
+  ProgressMoment,
 } from './device-changes.domain';
 
 export function toNewDeviceTask({ request, createdAt }: NewDeviceTask): Task {
@@ -89,7 +90,7 @@ export function applyTaskSave(
 export function applyStepDone(
   before: Task,
   request: MarkStepDoneRequest,
-  moment: DeviceMoment
+  moment: ProgressMoment
 ): DeviceTaskChange {
   const result = toStepDone(before, request);
   return applyStepResult(before, result, moment);
@@ -98,7 +99,7 @@ export function applyStepDone(
 export function applyStepReady(
   before: Task,
   request: SetStepReadyRequest,
-  moment: DeviceMoment
+  moment: ProgressMoment
 ): DeviceTaskChange {
   const result = toStepReady(before, request);
   return applyStepResult(before, result, moment);
@@ -107,7 +108,7 @@ export function applyStepReady(
 export function applyTaskCompletion(
   before: Task,
   request: CompleteTaskRequest,
-  moment: DeviceMoment
+  moment: ProgressMoment
 ): DeviceTaskChange {
   const completed = toCompletedProgress(before, request);
   return applyProgress(before, completed, moment);
@@ -159,7 +160,7 @@ export function toCreateTaskRequest(request: CreateTaskRequest, createId: () => 
 function applyStepResult(
   before: Task,
   result: StepDoneResult,
-  moment: DeviceMoment
+  moment: ProgressMoment
 ): DeviceTaskChange {
   if (result.type === 'refused') {
     return { type: 'rejected', rejection: result.refusal };
@@ -173,14 +174,14 @@ function applyStepResult(
 function applyProgress(
   before: Task,
   { steps, status }: Pick<Task, 'steps' | 'status'>,
-  moment: DeviceMoment
+  moment: ProgressMoment
 ): DeviceTaskChange {
   const completion = toCompletionRecord(before, status, moment.now);
   const task = restartIfRecurring({ ...before, steps, status, ...completion }, moment);
   return { type: 'changed', task };
 }
 
-function restartIfRecurring(task: Task, { history, now }: DeviceMoment): Task {
+function restartIfRecurring(task: Task, { history, now }: ProgressMoment): Task {
   const [first, ...later] = history;
 
   if (first === undefined) {

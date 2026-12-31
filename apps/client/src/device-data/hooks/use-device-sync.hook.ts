@@ -54,7 +54,7 @@ export function useDeviceSync(isShown: boolean): void {
 }
 
 function sendQueuedChange(actor: SyncActor, event: string): void {
-  if (event === 'changeQueued') {
+  if (event === 'changeQueued' || event === 'runsQueued') {
     actor.send({ type: 'changeQueued' });
   }
 }

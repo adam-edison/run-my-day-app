@@ -11,6 +11,7 @@ import {
   toSendableEntries,
 } from '../../../src/sync/refused-entries.helpers';
 import type {
+  CopyReplacement,
   OutboxEntry,
   OutboxInterface,
   SendResult,
@@ -107,8 +108,9 @@ export function createSyncServer(
       server.runsRefreshCount += 1;
       return { runs: [], background: [], elsewhere: null };
     },
-    async refresh(): Promise<void> {
+    async refresh(): Promise<CopyReplacement> {
       server.refreshCount += 1;
+      return 'replaced';
     },
   };
   return server;
@@ -121,6 +123,14 @@ export function startSync(outbox: OutboxInterface, syncServer: SyncServerInterfa
     actor.stop();
   });
   return actor;
+}
+
+export async function openIdleSync(result: SendResult) {
+  const outbox = new OutboxFake([]);
+  const syncServer = createSyncServer(async () => result);
+  const actor = startSync(outbox, syncServer);
+  await vi.advanceTimersByTimeAsync(2000);
+  return { outbox, syncServer, actor };
 }
 
 export function failOnceThenSend(): (entry: OutboxEntry) => Promise<SendResult> {

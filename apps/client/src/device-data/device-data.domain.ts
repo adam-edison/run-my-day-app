@@ -7,7 +7,12 @@ import type { Playlist } from '@run-my-day/core/playlist';
 import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
-import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/core/sync';
+import type {
+  CopyReplacement,
+  OutboxChange,
+  OutboxEntry,
+  StoredOutboxEntry,
+} from '@run-my-day/core/sync';
 import type {
   NextDateRequest,
   Task,
@@ -32,6 +37,7 @@ import type { RunLogServerInterface } from '../routine-run/run-log.domain';
 import type { RunningDeviceServerInterface } from '../routine-run/running-device.domain';
 import type { TaskViewServerInterface } from '../task-view/task-view.domain';
 import type { DeviceRuns } from '@run-my-day/core/running-device';
+import type { DeviceDataEvent, DeviceDataListener } from './device-data-event.domain';
 import type { DeviceRunStoreInterface } from './device-run.domain';
 
 export type DeviceDatabase = ReturnType<typeof drizzle>;
@@ -53,10 +59,17 @@ export interface TaskValuesMoment {
   settings: string;
 }
 
+export interface DeviceSpeechTexts extends Pick<TaskValuesMoment, 'settings' | 'today'> {
+  database: DeviceDatabase;
+  textsByTask: ReadonlyMap<string, string[]>;
+}
+
 export interface TaskReplacement {
   before: Task[];
   after: Task[];
 }
+
+export type TaskReplacementResult = CopyReplacement | 'retimed' | 'unchanged';
 
 export type SqlOperand = string | number | string[] | ListNumberRange;
 
@@ -103,6 +116,7 @@ export interface DeviceStoreInterface {
   queueChange(change: DeviceChange): void;
   saveHistory(history: DayAndTimeVersion[]): void;
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement;
+  saveServerTask(task: Task, sentEntryId: string): TaskReplacementResult;
 }
 
 export interface DeviceOutboxInterface {
@@ -126,21 +140,9 @@ export interface DeviceDataInterface {
   readRememberedUser(): string | null;
   whenOpen(): Promise<DeviceStores>;
   openFor(userId: string): Promise<DeviceStores>;
-  subscribe(listener: (event: DeviceDataEvent) => void): () => void;
-  notify(event: DeviceDataEvent): void;
+  subscribe(listener: DeviceDataListener): () => void;
+  notify(event: DeviceDataEvent, changedTaskId?: string): void;
 }
-
-export type DeviceDataEvent =
-  | 'changeQueued'
-  | 'changeSent'
-  | 'changeNoticed'
-  | 'copyReplaced'
-  | 'runsChanged'
-  | 'refusalRecorded'
-  | 'calendarRead'
-  | 'calendarDisconnected'
-  | 'commentsChanged'
-  | 'missingFilesChanged';
 
 export interface DeviceUserInterface {
   read(): string | null;
@@ -186,7 +188,8 @@ export interface DeviceLoaderInterface {
   whenCopied(signal: AbortSignal): Promise<DeviceStores>;
   whenLoaded(signal: AbortSignal): Promise<DeviceStores>;
   refreshRuns(signal: AbortSignal): Promise<DeviceRuns>;
-  queueChange(): void;
+  queueChange(changedTaskId?: string): void;
+  queueRuns(): void;
   noticeTakenRuns(): void;
 }
 
@@ -221,5 +224,3 @@ export interface SyncServerClientInput {
 }
 
 export type DeviceTransaction = Parameters<Parameters<DeviceDatabase['transaction']>[0]>[0];
-
-export type CopyReplacement = 'replaced' | 'keptForQueuedChanges';

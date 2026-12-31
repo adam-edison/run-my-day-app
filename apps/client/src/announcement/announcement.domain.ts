@@ -30,7 +30,7 @@ export interface VoiceProblem {
 }
 
 export interface SpeechTextApiInterface {
-  listRunnableTexts(signal: AbortSignal): Promise<string[]>;
+  listRunnableTexts(signal: AbortSignal, changedTaskId?: string): Promise<string[]>;
 }
 
 export interface PlayerPlan {

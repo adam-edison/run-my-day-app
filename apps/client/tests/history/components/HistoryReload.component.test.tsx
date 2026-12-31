@@ -64,9 +64,10 @@ describe('History when it loads again', () => {
     const session = new SessionFake('signed-in');
     const connectionEvents = new ConnectionEventsFake(false);
     const clients = createAppClientsFake({ historyApi, session, connectionEvents, clock });
-    jest
-      .spyOn(clients.syncApis.syncServer, 'refresh')
-      .mockImplementation(async () => clients.deviceData.notify('copyReplaced'));
+    jest.spyOn(clients.syncApis.syncServer, 'refresh').mockImplementation(async () => {
+      clients.deviceData.notify('copyReplaced');
+      return 'replaced';
+    });
     await openSignedInScreens(clients, '/history');
     await screen.findByText('Your history could not be loaded.');
     load.mockRestore();

@@ -2,7 +2,7 @@ import { toSpeechTexts } from '@run-my-day/core/announcement';
 import { useEffect, useMemo, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { DeviceDataEvent } from '../../device-data/device-data.domain';
+import type { DeviceDataEvent } from '../../device-data/device-data-event.domain';
 import { useSignedInUserId } from '../../device-data/hooks/use-signed-in-user-id.hook';
 import { useCurrentRunState } from '../../routine-run/hooks/use-routine-run.hook';
 import type { SpeechTextApiInterface } from '../announcement.domain';
@@ -31,9 +31,9 @@ function useRunnableTexts(isShown: boolean): string[] | null {
 
     const controller = new AbortController();
     const readTexts = createTextReader(speechTextApi, controller.signal, setTexts);
-    const stopListening = deviceData.subscribe(event => {
+    const stopListening = deviceData.subscribe((event, changedTaskId) => {
       if (changeEvents.includes(event)) {
-        void readTexts();
+        void readTexts(changedTaskId);
       }
     });
     void readTexts();
@@ -52,15 +52,15 @@ function createTextReader(
   speechTextApi: SpeechTextApiInterface,
   signal: AbortSignal,
   setTexts: (texts: string[]) => void
-): () => Promise<void> {
+): (changedTaskId?: string) => Promise<void> {
   let latestRead = 0;
 
-  return async () => {
+  return async changedTaskId => {
     latestRead += 1;
     const read = latestRead;
 
     try {
-      const texts = await speechTextApi.listRunnableTexts(signal);
+      const texts = await speechTextApi.listRunnableTexts(signal, changedTaskId);
 
       if (!signal.aborted && read === latestRead) {
         setTexts(texts);

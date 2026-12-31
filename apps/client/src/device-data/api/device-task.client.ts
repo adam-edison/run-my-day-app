@@ -6,9 +6,9 @@ import {
   applyStepReady,
   applyTaskCompletion,
   applyTaskSave,
-  type DeviceMoment,
   type DeviceTaskChange,
   type DeviceTaskSave,
+  type ProgressMoment,
   toCreateTaskRequest,
   toNewDeviceTask,
   toNextDateRequest,
@@ -100,7 +100,10 @@ export class DeviceTaskClient
 
   async saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult> {
     const withIds = withStepIds(request, () => this.ids.createId());
-    const result = await this.changeTask(request, signal, (before, moment) => {
+    const result = await this.changeTask(request, signal, (before, progressMoment, store) => {
+      const savedEntries = store.readSavedEntries();
+      const routines = toRoutines(savedEntries);
+      const moment = { ...progressMoment, routines };
       const counted = withPostponeChange(before, withIds, moment);
       const change = { type: 'updateTask' as const, request: counted };
       return { change, result: applyTaskSave(before, counted, moment) };
@@ -187,7 +190,11 @@ export class DeviceTaskClient
   private async changeTask<Result extends DeviceTaskSave>(
     { id, changeId }: TaskChangeRequest,
     signal: AbortSignal,
-    apply: (before: Task, moment: DeviceMoment) => AppliedTaskChange<Result>
+    apply: (
+      before: Task,
+      moment: ProgressMoment,
+      store: DeviceStoreInterface
+    ) => AppliedTaskChange<Result>
   ): Promise<Result | DeviceTaskChange> {
     await this.deviceLoader.whenPainted();
     const { store } = await this.deviceLoader.whenLoaded(signal);
@@ -197,24 +204,17 @@ export class DeviceTaskClient
       return { type: 'rejected', rejection: 'notFound' };
     }
 
-    const moment = this.readMoment(store);
-    const current = toCurrentDeviceTask(before, { versions: moment.history, now: moment.now });
-    const { change, result } = apply(current, moment);
+    const { versions, now } = this.readTaskMoment(store);
+    const current = toCurrentDeviceTask(before, { versions, now });
+    const { change, result } = apply(current, { history: versions, now }, store);
 
     if (change !== null && result.type === 'changed') {
       const entry = { id: changeId ?? this.ids.createId(), change };
       store.saveTask(result.task, { entry, itemId: before.id });
-      this.deviceLoader.queueChange();
+      this.deviceLoader.queueChange(before.id);
     }
 
     return result;
-  }
-
-  private readMoment(store: DeviceStoreInterface): DeviceMoment {
-    const saved = store.readSavedEntries();
-    const routines = toRoutines(saved);
-    const { versions, now } = this.readTaskMoment(store);
-    return { history: versions, now, routines };
   }
 
   private readTaskMoment(store: DeviceStoreInterface): Pick<TaskValuesMoment, 'versions' | 'now'> {
