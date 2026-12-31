@@ -26,14 +26,14 @@ A view that you made can have a limit: a number of tasks or a number of minutes.
 
 The limit counts for one run of the view, and each run gets the whole limit again. Two blocks on the same day can use the same view, and each of them gets the whole limit.
 
-The limit works like a filter. It counts only the tasks that a run can play now, as the table in routines.md says. The view has these tasks in the order of its sort, until the next task does not fit in the limit. These tasks are within the limit. A task fits in a limit of minutes when its next step fits in the minutes that the tasks above it leave. A task that is longer than the minutes left is still within the limit when its next step fits, and it is then the last one. A Done, Canceled, or Archived task does not count, and neither does a task with a due date after today.
+The limit works like a filter. It counts only the tasks that a run can play now, as the table in routines.md says. The view has these tasks in the order of its sort, until the limit is used up. These tasks are within the limit. With a limit of minutes, a task is within the limit when the tasks above it leave at least some time. The last of these tasks can need more time than is left. A run then starts it, and stops it when the time of the view is up. A Done, Canceled, or Archived task does not count, and neither does a task with a due date after today.
 
 ```text
 Errands view, sorted by title: Buy milk 10 min, Call bank 5 min, Post letter 15 min, Return book 5 min
 
 limit 2 tasks      -> Buy milk, Call bank
-limit 20 minutes   -> Buy milk, Call bank; Post letter does not fit, so the view ends there
-limit 5 minutes    -> Call bank; Buy milk and Post letter are longer than the limit
+limit 20 minutes   -> Buy milk, Call bank, Post letter; a run stops Post letter after 5 min
+limit 5 minutes    -> Buy milk; a run stops it after 5 min
 no limit           -> all four
 
 complete Buy milk with the limit of 2 tasks -> Call bank, Post letter
@@ -43,8 +43,8 @@ complete Buy milk with the limit of 2 tasks -> Call bank, Post letter
 Chores view, limit 15 minutes, on a Monday with two blocks that use it
 Dust 10 min and Sweep 10 min, both due Monday; Vacuum 10 min, due Tuesday
 
-08:00 morning block   -> Dust; Sweep does not fit in the 5 min left
-19:00 evening block   -> Sweep, with the whole 15 min again
+08:00 morning block   -> Dust, then Sweep, which stops after 5 min
+19:00 evening block   -> Sweep continues with 5 min to go; the view has the whole 15 min again
 Tuesday               -> Vacuum
 ```
 
@@ -52,38 +52,37 @@ Tuesday               -> Vacuum
 Deep work view, limit 60 minutes: Write report (4 steps of 25 min), Plan week 10 min
 
 within the limit            -> Write report
-the first run of the view   -> steps 1-2, 50 min; step 3 does not fit
-the second run              -> steps 3-4, 50 min, then Plan week 10 min
+the first run of the view   -> steps 1-2, then step 3, which stops after 10 min
+the second run              -> step 3 continues for 15 min, step 4, then Plan week 10 min
 ```
 
-The page of the view shows every task that matches the filter. The tasks within the limit are under "Within the limit", with how much of the limit they use. The tasks that a run can play now, but that do not fit, are below them under "After the limit". That line shows the minutes left and the time of the next step, which does not fit. Done, Canceled, and Archived tasks that match the filter are also under "After the limit". The tasks with a due date after today are last, under "Not due yet". With a limit of minutes, each task shows its minutes and its due date. The count of the view, a routine, and a run use only the tasks within the limit.
+The page of the view shows every task that matches the filter. The tasks within the limit are under "Within the limit", with how much of the limit they use. The tasks that a run can play now, but does not reach, are below them under "After the limit". Done, Canceled, and Archived tasks that match the filter are also under "After the limit". The tasks with a due date after today are last, under "Not due yet". With a limit of minutes, each task shows its minutes and its due date. The count of the view, a routine, and a run use only the tasks within the limit.
 
 ```text
 Errands view, limit 20 minutes:
-  Within the limit   15 of 20 min                     -> Buy milk 10 min, Call bank 5 min
-  After the limit    5 min left, next needs 15 min    -> Post letter 15 min, Return book 5 min
-  the count of the view                               -> 2
+  Within the limit   20 of 20 min   -> Buy milk 10 min, Call bank 5 min, Post letter 15 min
+  After the limit                   -> Return book 5 min
+  the count of the view             -> 3
 
 Deep work view, limit 60 minutes:
-  Within the limit   50 of 60 min                     -> Write report 1 h 40 min
-  After the limit    10 min left, next needs 25 min   -> Plan week 10 min
+  Within the limit   60 of 60 min   -> Write report 1 h 40 min
+  After the limit                   -> Plan week 10 min
 
 Errands view, limit 2 tasks:
-  Within the limit   2 of 2 tasks                     -> Buy milk, Call bank
-  After the limit                                     -> Post letter, Return book
+  Within the limit   2 of 2 tasks   -> Buy milk, Call bank
+  After the limit                   -> Post letter, Return book
 
 Chores view, limit 15 minutes, on Monday before the morning block:
-  Within the limit   10 of 15 min                     -> Dust 10 min
-  After the limit    5 min left, next needs 10 min    -> Sweep 10 min
-  Not due yet                                         -> Vacuum 10 min
-  the count of the view                               -> 1
+  Within the limit   15 of 15 min   -> Dust 10 min, Sweep 10 min
+  Not due yet                       -> Vacuum 10 min
+  the count of the view             -> 2
 ```
 
 A search narrows each part. It changes neither the limit nor the time that the tasks within it use.
 
-A step that is longer than the whole limit is left out, and only that step. The other steps of its task still count and play. A task that has no other open step is in neither part. Its time does not count toward the limit or toward the time of the view. A step that runs in the background is never too long, because it does not use the minutes of the limit.
+A step can be longer than the whole limit. It still plays, and one run of the view cannot finish it. A step that an earlier run stopped needs only the time that it has left. A step that runs in the background is never too long, because it does not use the minutes of the limit.
 
-The page shows these steps above the tasks, under "Longer than the limit". Each one shows its title, its time, and the title of its task when that is different. It opens its step. A step is listed here on any day, because no run can ever play it. The page can raise the limit to the longest of them, in whole minutes. A Done, Canceled, or Archived task has no such step. When its time is longer than the whole limit, it is under "After the limit". A search also narrows these steps to the tasks that it finds.
+The page shows these steps above the tasks, under "Longer than the limit". Each one shows its title, its time, and the title of its task when that is different. It opens its step. A step is listed here on any day, so that you can change it before a run. Its task is also in one of the parts below. The page can raise the limit to the longest of them, in whole minutes. A Done, Canceled, or Archived task has no such step. A search also narrows these steps to the tasks that it finds.
 
 ```text
 Kitchen care view, limit 10 minutes:
@@ -92,9 +91,9 @@ Kitchen care view, limit 10 minutes:
   Mop 20 min
 
 longer than the limit          -> Run the cleaner 15 min, Mop 20 min
-within the limit               -> Clean dishwasher, 8 min
-after the limit                -> Water herbs, 5 min
-a run of the view              -> Empty filter, Wipe door; Water herbs does not fit in the 2 min left
+within the limit               -> Clean dishwasher, 23 min
+after the limit                -> Water herbs, 5 min; Mop, 20 min
+a run of the view              -> Empty filter, then Run the cleaner, which stops after 5 min
 raise the limit to 20 min      -> no step is longer than the limit
 ```
 

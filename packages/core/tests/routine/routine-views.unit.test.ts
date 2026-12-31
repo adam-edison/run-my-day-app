@@ -185,7 +185,7 @@ describe('a routine with a task view', () => {
     expect(toRoutineSummaryText(work.entries)).toBe('1 task, 4 steps, 1 h');
   });
 
-  it('takes 8 minutes for Clean dishwasher, without Run the cleaner, which is longer than the limit', () => {
+  it('takes the 10 minutes of the limit for Clean dishwasher, also with Run the cleaner of 15 minutes', () => {
     const dishwasher = toStepTask('Clean dishwasher', [
       ['Empty filter', 5],
       ['Run the cleaner', 15],
@@ -194,7 +194,7 @@ describe('a routine with a task view', () => {
     const care = toView('Kitchen care view', { limit: { unit: 'minutes', count: 10 } });
     const morning = toRoutineWithViews('Morning routine', [care], { tasks: [dishwasher], context });
 
-    expect(toRoutineSummaryText(morning.entries)).toBe('1 task, 2 steps, 8 min');
+    expect(toRoutineSummaryText(morning.entries)).toBe('1 task, 3 steps, 10 min');
   });
 
   it('shows the view in its outline with its tasks one level deeper', () => {

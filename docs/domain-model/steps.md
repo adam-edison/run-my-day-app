@@ -33,7 +33,7 @@ A pasted step joins the group of the step it is pasted next to. A step pasted at
 
 ## Running steps
 
-Exactly one step is current at a time. It stays current until you confirm it done, its time runs out without "wait for done", you skip it, you send its task to the background, a view limit ends at its boundary, or an interruption stops it.
+Exactly one step is current at a time. It stays current until you confirm it done, its time runs out without "wait for done", you skip it, you send its task to the background, the time of its view is up, or an interruption stops it.
 
 Each step has a "wait for done" setting, off for a new step. With it off, the next step starts when the step's time runs out. With it on, the step counts into overtime until you confirm it is done. Confirming sets the step's real end time. The last step of a task follows its own setting too. When the last step has wait for done off, the task completes when that step's time runs out.
 
@@ -667,7 +667,7 @@ you send the task to the background for 30 min  ->  [background step 30 min, tem
 
 ## Interruptions
 
-Each step has an elapsed time. A block end, an appointment, or a background step with "interrupt when done" can interrupt a running step. A view limit never does. An interrupted step resumes later with its elapsed time. To determine whether a step could be completed within the remaining time, Run My Day uses the step's estimate minus its elapsed time, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time.
+Each step has an elapsed time. A block end, a view's limit of minutes, an appointment, or a background step with "interrupt when done" can interrupt a running step. An interrupted step resumes later with its elapsed time. To determine whether a step could be completed within the remaining time, Run My Day uses the step's estimate minus its elapsed time, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time.
 
 ```text
 Write report, step "Draft" (estimate 30 min)

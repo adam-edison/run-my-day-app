@@ -2,9 +2,8 @@ import { formatEstimate, type Task } from '@run-my-day/core/task';
 import {
   type LimitUse,
   type TaskViewLimit,
-  toLimitedTaskSeconds,
-  toLimitSeconds,
   toLimitText,
+  toSecondsLeft,
   type TooLongStep,
 } from '@run-my-day/core/task-view';
 
@@ -30,21 +29,12 @@ export function toLimitUseText({ limit, used }: LimitUse): string {
   return `${usedText} of ${limitText}`;
 }
 
-export function toLimitEndText({ limit, used, nextSeconds }: LimitUse): string | null {
-  if (nextSeconds === null) {
-    return null;
-  }
-
-  const left = toLimitSeconds(limit) - used;
-  return `${formatEstimate(left)} left, next needs ${formatEstimate(nextSeconds)}`;
-}
-
 export function toTaskTimeText(task: Task, limit: TaskViewLimit | null): string | null {
   if (limit?.unit !== 'minutes') {
     return null;
   }
 
-  const seconds = toLimitedTaskSeconds(task, limit);
+  const seconds = toSecondsLeft(task);
   return formatEstimate(seconds);
 }
 

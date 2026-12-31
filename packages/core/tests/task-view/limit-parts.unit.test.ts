@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  toLimitedTaskSeconds,
-  toLimitParts,
-  toLimitUse,
-} from '../../src/task-view/limit-parts.helpers';
+import { toLimitParts, toLimitUse } from '../../src/task-view/limit-parts.helpers';
+import { toSecondsLeft } from '../../src/task-view/task-view-limit.helpers';
 import { toStepTask } from '../_fixtures/routine-run/background-run';
 import { toPushUpWorkout } from '../_fixtures/task/push-up-workout';
 import { toWeeklyTask } from '../_fixtures/routine-run/view-run';
@@ -39,22 +36,22 @@ const writeReport = toStepTask('Write report', [
 ]);
 
 describe('the tasks within and after the limit of a view', () => {
-  it('are Buy milk and Call bank, then Post letter and Return book, when 2 are within the limit', () => {
+  it('are Buy milk, Call bank, and Post letter, then Return book, when 3 are within the limit', () => {
     const limit = { unit: 'minutes' as const, count: 20 };
 
-    const { within, after } = toLimitParts({ tasks: errands, limit, withinCount: 2, moment });
+    const { within, after } = toLimitParts({ tasks: errands, limit, withinCount: 3, moment });
 
-    expect(toTitles(within)).toEqual(['Buy milk', 'Call bank']);
-    expect(toTitles(after)).toEqual(['Post letter', 'Return book']);
+    expect(toTitles(within)).toEqual(['Buy milk', 'Call bank', 'Post letter']);
+    expect(toTitles(after)).toEqual(['Return book']);
   });
 
-  it('are Clean dishwasher, then Water herbs, and never Mop, whose only step is too long', () => {
+  it('are Clean dishwasher, then Mop, whose only step is too long, and Water herbs', () => {
     const limit = { unit: 'minutes' as const, count: 10 };
 
     const { within, after } = toLimitParts({ tasks: kitchenCare, limit, withinCount: 1, moment });
 
     expect(toTitles(within)).toEqual(['Clean dishwasher']);
-    expect(toTitles(after)).toEqual(['Water herbs']);
+    expect(toTitles(after)).toEqual(['Mop', 'Water herbs']);
   });
 
   it('are Water herbs, then the Done task Mop, although Mop comes first in the sort', () => {
@@ -115,25 +112,15 @@ describe('the tasks within and after the limit of a view', () => {
 
 describe('how much of its limit a view uses', () => {
   it.each([
-    { name: 'Errands', tasks: errands, count: 20, used: 15, next: 15 },
-    { name: 'Errands', tasks: errands, count: 35, used: 35, next: null },
-    { name: 'Kitchen care', tasks: kitchenCare, count: 10, used: 8, next: 5 },
-    {
-      name: 'Deep work',
-      tasks: [writeReport, toTimedTask('Plan week', 10)],
-      count: 60,
-      used: 50,
-      next: 25,
-    },
-  ])(
-    'is $used of $count minutes in the $name view, and the next step needs $next',
-    ({ tasks, count, used, next }) => {
-      const use = toLimitUse(tasks, { unit: 'minutes', count });
+    { name: 'Errands', tasks: errands, count: 20, used: 20 },
+    { name: 'Errands', tasks: errands, count: 45, used: 35 },
+    { name: 'Kitchen care', tasks: kitchenCare, count: 10, used: 10 },
+    { name: 'Deep work', tasks: [writeReport], count: 60, used: 60 },
+  ])('is $used of $count minutes in the $name view', ({ tasks, count, used }) => {
+    const limit = { unit: 'minutes' as const, count };
 
-      expect(use.used).toBe(used * 60);
-      expect(use.nextSeconds).toBe(next === null ? null : next * 60);
-    }
-  );
+    expect(toLimitUse(tasks, limit)).toEqual({ limit, used: used * 60 });
+  });
 
   it.each([
     { count: 2, used: 2 },
@@ -141,37 +128,24 @@ describe('how much of its limit a view uses', () => {
   ])('is $used of $count tasks in the Errands view with 4 tasks', ({ count, used }) => {
     const limit = { unit: 'tasks' as const, count };
 
-    expect(toLimitUse(errands, limit)).toEqual({ limit, used, nextSeconds: null });
+    expect(toLimitUse(errands, limit)).toEqual({ limit, used });
   });
 
-  it('counts each rep of each set of the Push-up workout until the next step does not fit', () => {
+  it('counts each rep of each set of the Push-up workout', () => {
     const workout = toPushUpWorkout({ setLoops: 3, repLoops: 2 });
-    const steps = workout.steps.map(step =>
-      step.title === 'Rest' ? step : { ...step, estimateSeconds: 30 }
-    );
+    const steps = workout.steps.map(step => ({ ...step, estimateSeconds: 30 }));
 
-    const use = toLimitUse([{ ...workout, steps }], { unit: 'minutes', count: 5 });
+    const use = toLimitUse([{ ...workout, steps }], { unit: 'minutes', count: 60 });
 
-    expect(use.used).toBe(300);
-    expect(use.nextSeconds).toBe(60);
-  });
-
-  it('counts a Done task with its whole time', () => {
-    const milk = { ...toTimedTask('Buy milk', 10), status: 'done' as const };
-    const tasks = [milk, toTimedTask('Post letter', 15)];
-
-    const use = toLimitUse(tasks, { unit: 'minutes', count: 20 });
-
-    expect(use.used).toBe(600);
-    expect(use.nextSeconds).toBe(900);
+    expect(use.used).toBe(450);
   });
 });
 
-describe('the time of a task in a view with a limit of 10 minutes', () => {
+describe('the time that a task still needs', () => {
   it.each([
-    { title: 'Clean dishwasher', task: cleanDishwasher, minutes: 8 },
+    { title: 'Clean dishwasher', task: cleanDishwasher, minutes: 23 },
     { title: 'Write report', task: { ...writeReport, status: 'done' as const }, minutes: 100 },
   ])('is $minutes minutes for $title', ({ task, minutes }) => {
-    expect(toLimitedTaskSeconds(task, { unit: 'minutes', count: 10 })).toBe(minutes * 60);
+    expect(toSecondsLeft(task)).toBe(minutes * 60);
   });
 });

@@ -40,7 +40,6 @@ export interface PlacedRead {
 
 export interface LimitedView {
   withinIds: string[];
-  tooLongTaskIds: string[];
   tooLongSteps: TooLongStep[];
   limitUse: LimitUse;
 }

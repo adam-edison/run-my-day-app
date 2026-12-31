@@ -2,7 +2,6 @@ import { toRoutineMembers, toRoutineTaskIds } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskListQuery, TaskListRange } from '@run-my-day/core/task-screen';
 import {
-  isTooLongTask,
   listTooLongSteps,
   type TaskViewLimit,
   toLimitedTasks,
@@ -115,11 +114,9 @@ export function listLimitedViews(
     readViewTasks(database, { view, moment, range, extraCondition: isPlayed })
   );
   const longTasks = readLongTasks(database, { view, limit, search }, moment);
-  const tooLongTasks = longTasks.filter(task => isTooLongTask(task, limit));
   return [
     {
       withinIds: ids,
-      tooLongTaskIds: tooLongTasks.map(task => task.id),
       tooLongSteps: longTasks.flatMap(task => listTooLongSteps(task, limit)),
       limitUse: use,
     },

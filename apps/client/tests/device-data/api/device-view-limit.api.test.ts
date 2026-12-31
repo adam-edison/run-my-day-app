@@ -106,7 +106,7 @@ describe('the limit of a view on the device database', () => {
     expect(page).toMatchObject({ matchCount: 1, afterLimitCount: 0, notDueCount: 1 });
   });
 
-  it('leaves out only Mop of 20 minutes with a limit of 10 minutes, and names it as too long', async () => {
+  it('counts only Mop of 20 minutes with a limit of 10 minutes, and names it as too long', async () => {
     const mop = toOneStepTask('mop', 'Mop', 'ready');
     const longMop = { ...mop, steps: mop.steps.map(step => ({ ...step, estimateSeconds: 1200 })) };
     const { taskList } = await openDeviceTaskList({
@@ -118,26 +118,24 @@ describe('the limit of a view on the device database', () => {
     const page = await taskList.readTaskList(query, firstPage, signal);
     const found = await taskList.readTaskList({ ...query, search: 'water' }, firstPage, signal);
 
-    expect(page.tasks.map(task => task.title)).toEqual(['Water herbs']);
-    expect(page.matchCount).toBe(1);
+    expect(page.tasks.map(task => task.title)).toEqual(['Mop', 'Water herbs']);
+    expect(page).toMatchObject({ matchCount: 1, afterLimitCount: 1, limitUse: { used: 600 } });
     expect(page.tooLongSteps).toMatchObject([{ taskId: 'mop', estimateSeconds: 1200 }]);
     expect(found.tooLongSteps).toEqual([]);
   });
 
-  it('shows Water herbs after 100 tasks that are longer than the limit of 1 minute', async () => {
-    const long = Array.from({ length: 100 }, (_, index) =>
-      toOneStepTask(`long-${index}`, `Long ${index}`, 'ready')
-    );
-    const water = toOneStepTask('water', 'Water herbs', 'ready');
-    const short = { ...water, steps: water.steps.map(step => ({ ...step, estimateSeconds: 60 })) };
-    const { taskList } = await openDeviceTaskList({ tasks: [...long, short] });
-    const limit = { unit: 'minutes' as const, count: 1 };
+  it('counts 101 tasks of 1 minute with a limit of 101 minutes, and lists the last one after them', async () => {
+    const tasks = Array.from({ length: 102 }, (_, index) => {
+      const task = toOneStepTask(`task-${index}`, `Task ${index}`, 'ready');
+      return { ...task, steps: task.steps.map(step => ({ ...step, estimateSeconds: 60 })) };
+    });
+    const { taskList } = await openDeviceTaskList({ tasks });
+    const limit = { unit: 'minutes' as const, count: 101 };
     const view = toSavedView(choresId, 'Chores', { limit });
 
     const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);
 
-    expect(page.tasks.map(task => task.title)).toEqual(['Water herbs']);
-    expect(page.tooLongSteps).toHaveLength(100);
+    expect(page).toMatchObject({ matchCount: 101, afterLimitCount: 1, limitUse: { used: 6060 } });
   });
 
   it('puts the Done task Mop of 20 minutes after Water herbs with a limit of 10 minutes', async () => {

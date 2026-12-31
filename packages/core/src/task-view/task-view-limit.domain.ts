@@ -18,7 +18,6 @@ export interface LimitedTasks<ViewTask> {
 export interface LimitUse {
   limit: TaskViewLimit;
   used: number;
-  nextSeconds: number | null;
 }
 
 export interface LimitPartsInput<ViewTask> {

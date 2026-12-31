@@ -1,12 +1,7 @@
 export * from './task-view.domain';
 export type * from './task-view-limit.domain';
 export type * from './task-view-values.domain';
-export {
-  isTooLongTask,
-  toLimitedTaskSeconds,
-  toLimitParts,
-  toLimitUse,
-} from './limit-parts.helpers';
+export { toLimitParts, toLimitUse } from './limit-parts.helpers';
 export {
   isManualSort,
   toManuallyOrderedTasks,
@@ -20,6 +15,7 @@ export {
   toLimitSeconds,
   toLimitText,
   toLimitUnitText,
+  toSecondsLeft,
   toTasksWithinLimit,
 } from './task-view-limit.helpers';
 export { toHiddenStatuses, toTaskViewTasks, toUnarchivedTasks } from './task-view-tasks.helpers';

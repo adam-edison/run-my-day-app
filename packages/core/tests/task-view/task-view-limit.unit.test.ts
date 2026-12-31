@@ -41,8 +41,8 @@ const kitchenCare = [cleanDishwasher, toTimedTask('Mop', 20), toTimedTask('Water
 describe('the limit of a task view', () => {
   it.each([
     [{ unit: 'tasks' as const, count: 2 }, ['Buy milk', 'Call bank']],
-    [{ unit: 'minutes' as const, count: 20 }, ['Buy milk', 'Call bank']],
-    [{ unit: 'minutes' as const, count: 5 }, ['Call bank']],
+    [{ unit: 'minutes' as const, count: 20 }, ['Buy milk', 'Call bank', 'Post letter']],
+    [{ unit: 'minutes' as const, count: 5 }, ['Buy milk']],
     [null, ['Buy milk', 'Call bank', 'Post letter', 'Return book']],
   ])('shows the Errands view with the limit %j as %j', (limit, titles) => {
     const view = toView('Errands view', { limit });
@@ -59,13 +59,13 @@ describe('the limit of a task view', () => {
     expect(toTitles(toTaskViewTasks(view, [dust, vacuum], monday))).toEqual(['Vacuum']);
   });
 
-  it('gives the evening run Sweep and the whole 15 minutes again, once the morning run did Dust', () => {
+  it('has Dust and Sweep in the morning with 15 minutes, and only Sweep in the evening once Dust is done', () => {
     const dust = toTimedTask('Dust', 10);
     const sweep = toTimedTask('Sweep', 10);
     const view = toView('Chores view', { limit: { unit: 'minutes', count: 15 } });
     const evening = [{ ...dust, status: 'done' as const }, sweep];
 
-    expect(toTitles(toTaskViewTasks(view, [dust, sweep], context))).toEqual(['Dust']);
+    expect(toTitles(toTaskViewTasks(view, [dust, sweep], context))).toEqual(['Dust', 'Sweep']);
     expect(toTitles(toTaskViewTasks(view, evening, context))).toEqual(['Sweep']);
   });
 
@@ -103,7 +103,7 @@ describe('the limit of a task view', () => {
     expect(toTitles(toTaskViewTasks(shorter, tasks, context))).toEqual(['Wash dishes']);
   });
 
-  it('shows Write report with a limit of 60 minutes, because its next step fits, and ends there', () => {
+  it('shows only Write report of 100 minutes with a limit of 60 minutes, because it uses all of them', () => {
     const write = toStepTask('Write report', [
       ['Outline', 25],
       ['Draft', 25],
@@ -129,15 +129,15 @@ describe('the limit of a task view', () => {
 });
 
 describe('a step that is longer than the limit', () => {
-  it('leaves out only Mop in the Kitchen care view with a limit of 13 minutes', () => {
-    const view = toView('Kitchen care view', { limit: { unit: 'minutes', count: 13 } });
+  it('keeps Mop of 20 minutes in the Kitchen care view with a limit of 24 minutes', () => {
+    const view = toView('Kitchen care view', { limit: { unit: 'minutes', count: 24 } });
 
     const shown = toTaskViewTasks(view, kitchenCare, context);
 
-    expect(toTitles(shown)).toEqual(['Clean dishwasher', 'Water herbs']);
+    expect(toTitles(shown)).toEqual(['Clean dishwasher', 'Mop']);
   });
 
-  it('ends the list before Water herbs with a limit of 10 minutes, because 2 minutes are left', () => {
+  it('ends the list after Clean dishwasher of 23 minutes with a limit of 10 minutes', () => {
     const view = toView('Kitchen care view', { limit: { unit: 'minutes', count: 10 } });
 
     expect(toTitles(toTaskViewTasks(view, kitchenCare, context))).toEqual(['Clean dishwasher']);

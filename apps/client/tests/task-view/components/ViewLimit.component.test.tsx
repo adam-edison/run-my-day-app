@@ -57,7 +57,7 @@ describe('the limit of a task view', () => {
     expect(await taskViewApi.listTaskViews()).toMatchObject([{ limit: null }]);
   });
 
-  it('lists Dust of 5 minutes under "Longer than the limit" with a limit of 1 minute, and shows it after "Raise limit to 5 min"', async () => {
+  it('lists Dust of 5 minutes under "Longer than the limit" and within the limit of 1 minute, until "Raise limit to 5 min"', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const taskApi = new TaskApiFake([toOneStepTask('dust', 'Dust', 'ready')]);
     const limit = { unit: 'minutes' as const, count: 1 };
@@ -66,12 +66,13 @@ describe('the limit of a task view', () => {
 
     await chooseView(user, 'Chores');
 
-    expect(screen.queryByRole('link', { name: 'Dust' })).toBeNull();
     const tooLong = within(screen.getByLabelText('Longer than the limit'));
     expect(
       tooLong.getByRole('link', { name: 'Dust, 5 min, longer than the limit' })
     ).toBeOnTheScreen();
-    expect(readLimitHeadings()).toEqual(['Longer than the limit']);
+    expect(readLimitHeadings()).toEqual(['Longer than the limit', 'Within the limit']);
+    expect(screen.getByText('1 of 1 min')).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: 'Dust, 5 min' })).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Raise limit to 5 min' }));
     await act(() => jest.advanceTimersByTimeAsync(2000));
@@ -83,7 +84,7 @@ describe('the limit of a task view', () => {
     ]);
   });
 
-  it('shows the due date and the minutes of Mop, and why it is after the limit of 7 minutes', async () => {
+  it('shows the due date and the minutes of Mop, which is after the limit of 5 minutes', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const taskApi = new TaskApiFake([
       {
@@ -92,15 +93,14 @@ describe('the limit of a task view', () => {
       },
       toOneStepTask('dust', 'Dust', 'ready'),
     ]);
-    const limit = { unit: 'minutes' as const, count: 7 };
+    const limit = { unit: 'minutes' as const, count: 5 };
     const taskViewApi = new TaskViewApiFake([toSavedView('chores', 'Chores', { limit })]);
     await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
 
     await chooseView(user, 'Chores');
 
     expect(readLimitHeadings()).toEqual(['Within the limit', 'After the limit']);
-    expect(screen.getByText('5 of 7 min')).toBeOnTheScreen();
-    expect(screen.getByText('2 min left, next needs 5 min')).toBeOnTheScreen();
+    expect(screen.getByText('5 of 5 min')).toBeOnTheScreen();
     expect(screen.getByRole('link', { name: 'Dust, 5 min' })).toBeOnTheScreen();
     const mop = screen.getByRole('link', { name: 'Mop, Feb 5 2020, overdue, 5 min' });
     expect(within(mop).getByText('Feb 5 2020')).toBeOnTheScreen();

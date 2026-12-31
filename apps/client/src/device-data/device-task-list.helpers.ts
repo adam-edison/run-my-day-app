@@ -53,11 +53,8 @@ export function readPlacedTaskRange(
     return readPlacedRows(database, { view, moment: queryMoment, condition: isMatch, range });
   }
 
-  const isTooLong = toIdListCondition(limited.tooLongTaskIds);
-  const isShort = not(isTooLong);
-  const condition = and(isMatch, isShort);
   const parts = { firstIds: limited.withinIds, isLast: toNotDueCondition(moment.today) };
-  return readPlacedRows(database, { view, moment: queryMoment, condition, range, parts });
+  return readPlacedRows(database, { view, moment: queryMoment, condition: isMatch, range, parts });
 }
 
 export function readTaskListCounts(
@@ -129,16 +126,14 @@ function readLimitCounts(
     };
   }
 
-  const { withinIds, tooLongTaskIds, tooLongSteps, limitUse } = limited;
+  const { withinIds, tooLongSteps, limitUse } = limited;
   const isWithinLimit = toIdListCondition(withinIds);
   const isWithin = and(isMatch, isWithinLimit);
   const matchCount = countTasks(database, isWithin);
-  const isTooLong = toIdListCondition(tooLongTaskIds);
-  const isShort = not(isTooLong);
   const isLater = toNotDueCondition(moment.today);
-  const isFoundNotDue = and(isMatch, isShort, isLater);
+  const isFoundNotDue = and(isMatch, isLater);
   const notDueCount = countTasks(database, isFoundNotDue);
-  const afterLimitCount = foundCount - matchCount - tooLongTaskIds.length - notDueCount;
+  const afterLimitCount = foundCount - matchCount - notDueCount;
   return { matchCount, afterLimitCount, notDueCount, tooLongSteps, limitUse };
 }
 

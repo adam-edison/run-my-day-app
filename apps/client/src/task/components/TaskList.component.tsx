@@ -6,7 +6,6 @@ import type { TaskListEntry, TaskListProps } from '../task.domain';
 import {
   AFTER_LIMIT_TITLE,
   NOT_DUE_TITLE,
-  toLimitEndText,
   toLimitUseText,
   toTaskTimeText,
   WITHIN_LIMIT_TITLE,
@@ -47,8 +46,7 @@ export function TaskList({
     keyExtractor: toEntryKey,
     renderItem(entry: TaskListEntry) {
       if (entry.type === 'afterLimit') {
-        const text = limitUse === null ? null : toLimitEndText(limitUse);
-        return <LimitHeader title={AFTER_LIMIT_TITLE} text={text} />;
+        return <LimitHeader title={AFTER_LIMIT_TITLE} text={null} />;
       }
 
       if (entry.type === 'notDue') {
