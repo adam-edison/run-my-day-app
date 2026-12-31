@@ -1,6 +1,8 @@
+import { isDuringSleep } from '../block-run/sleep.helpers';
 import type { RunListSnapshot } from '../routine-run/run-list.domain';
 import { listRunStates } from '../routine-run/run-list-state.helpers';
 import type {
+  AnnouncedRun,
   AnnouncementMoment,
   AnnouncementPlay,
   AnnouncementQueue,
@@ -22,13 +24,17 @@ import { toPlannedAnnouncements } from './run-announcements.helpers';
 const NEXT_TEXTS_PER_RUN = 10;
 
 export function toFollowedRuns(snapshot: RunListSnapshot): FollowedRuns {
-  const { background, elsewhere } = snapshot.context;
-  return { runs: listRunStates(snapshot), background, isElsewhere: elsewhere !== null };
+  const { background, elsewhere, sleep } = snapshot.context;
+  const { times: sleeps } = sleep;
+  const runs = listRunStates(snapshot).map(run =>
+    isEndedInSleep(run.state, sleeps) ? { ...run, state: withoutEndSounds(run.state) } : run
+  );
+  return { runs, background, sleeps, isElsewhere: elsewhere !== null };
 }
 
 export function followRuns(
   queues: RunQueues,
-  { runs, background, isElsewhere }: FollowedRuns,
+  { runs, background, sleeps, isElsewhere }: FollowedRuns,
   { openedAt, now, sounds }: AnnouncementMoment & { openedAt: number }
 ): RunQueues {
   if (isElsewhere) {
@@ -55,7 +61,7 @@ export function followRuns(
     const next =
       'run' in source
         ? followRun(queue, source.run.state, moment)
-        : followBackgroundTask(queue, { task: source.task, runs }, moment);
+        : followBackgroundTask(queue, { task: source.task, runs, sleeps }, moment);
     followed.set(id, next);
   }
 
@@ -85,6 +91,18 @@ export function isSoundAhead({ runs, background }: FollowedRuns): boolean {
   const phases = runs.map(({ state }) => state.phase);
   const isPlaying = phases.includes('running') || phases.includes('waiting');
   return isPlaying || (background.length > 0 && listPausedRun(runs).length === 0);
+}
+
+function isEndedInSleep(
+  { phase, steps, currentStartedAt }: AnnouncedRun,
+  sleeps: FollowedRuns['sleeps']
+): boolean {
+  const isEndedInBackground = phase === 'complete' && steps.at(-1)?.runsInBackground === true;
+  return isEndedInBackground && isDuringSleep(currentStartedAt, sleeps);
+}
+
+function withoutEndSounds(state: AnnouncedRun): AnnouncedRun {
+  return { ...state, announcesEnd: false, completedInnerRuns: [] };
 }
 
 function toOthersFreeAt(

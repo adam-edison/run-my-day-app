@@ -4,6 +4,7 @@ import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 import { act } from '@testing-library/react-native';
 
+import type { AppClients } from '../../../src/app.domain';
 import { ClockClient } from '../../../src/clock/api/clock.client';
 import { DeviceCalendarClient } from '../../../src/device-data/api/device-calendar.client';
 import type { DeviceDatabase } from '../../../src/device-data/device-data.domain';
@@ -23,14 +24,20 @@ interface BlockDayItems {
   events: CalendarEvent[];
 }
 
+type MusicClients = Partial<Pick<AppClients, 'musicCatalog' | 'musicSound'>>;
+
 export const morningBlockId = '6e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a4b';
 
-export async function openBlockDay(address: string, items: BlockDayItems) {
+export async function openBlockDay(
+  address: string,
+  items: BlockDayItems,
+  music: MusicClients = {}
+) {
   const server = new DeviceServerFake(items);
   const calendar = new CalendarApiFake();
   calendar.events = items.events;
   const database = await openDeviceDatabase();
-  await openBlockApp(address, { server, calendar, database });
+  await openBlockApp(address, { server, calendar, database, music });
   return { server, calendar, database };
 }
 
@@ -52,12 +59,18 @@ export async function openBlockApp(
     server,
     calendar,
     database,
-  }: { server: DeviceServerFake; calendar: CalendarApiFake; database: DeviceDatabase }
+    music = {},
+  }: {
+    server: DeviceServerFake;
+    calendar: CalendarApiFake;
+    database: DeviceDatabase;
+    music?: MusicClients;
+  }
 ): Promise<void> {
   const clients = createDeviceAppClients(database, server, new ClockClient());
   const { deviceData } = clients;
   const calendarApi = new DeviceCalendarClient({ deviceData, serverApi: calendar });
-  await openSignedInScreens({ ...clients, calendarApi }, address);
+  await openSignedInScreens({ ...clients, ...music, calendarApi }, address);
   await passSeconds(2);
 }
 

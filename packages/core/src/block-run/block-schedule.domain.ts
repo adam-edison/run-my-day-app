@@ -1,3 +1,5 @@
+import type { Block } from '../block/block.domain';
+
 export interface BlockEvent {
   eventId: string;
   blockId: string;
@@ -12,10 +14,29 @@ interface UnmatchedEvent {
   startsAt: number;
 }
 
+export interface EventTime {
+  startsAt: number;
+  endsAt: number;
+}
+
+export interface TitledEvent extends EventTime {
+  eventId: string;
+  title: string;
+}
+
+export type StartedEvent = Pick<BlockEvent, 'eventId' | 'blockId'>;
+
+export interface KnownBlocks {
+  blocks: Block[];
+  startedEvents: StartedEvent[];
+}
+
 export interface BlockSchedule {
   events: BlockEvent[];
   eventsOnNow: BlockEvent[];
   unmatchedOnNow: UnmatchedEvent[];
+  sleeps: EventTime[];
+  overlapsWithNextSleep: TitledEvent[];
   nextStartsAt: number | null;
   nextChangeAt: number | null;
 }

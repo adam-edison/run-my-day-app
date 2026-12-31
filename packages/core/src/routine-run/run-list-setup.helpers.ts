@@ -10,12 +10,12 @@ import {
 } from './run-list.domain';
 import {
   isOccupied,
-  isPlainPaused,
   isPressedAgain,
   isRunChanged,
   isSettled,
   isStarting,
   listRequestedRun,
+  listRunsToPause,
   toChangedRuns,
   toStartedRuns,
 } from './run-list-changes.helpers';
@@ -28,12 +28,7 @@ import {
   createNewestRunsRead,
   createSavedRunsRead,
 } from './run-list-requests.helpers';
-import {
-  isGoing,
-  listCurrentMessages,
-  listShownRun,
-  toWaitingRuns,
-} from './run-list-state.helpers';
+import { isGoing, listCurrentMessages, listShownRun } from './run-list-state.helpers';
 
 const SNAPSHOT_EVENT = 'xstate.snapshot.';
 
@@ -127,8 +122,12 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
         enqueue.sendTo(resumed.actor, { type: 'resumed' });
       }),
       holdWaitingRuns: enqueueActions(({ context, enqueue }) => {
-        const unheld = toWaitingRuns(context.runs).filter(run => !isPlainPaused(run));
-        unheld.forEach(({ actor }) => enqueue.sendTo(actor, { type: 'paused' }));
+        const toPause = listRunsToPause(context);
+        const pausedIds = toPause.map(({ actor }) => actor.id);
+        toPause.forEach(({ actor }) => enqueue.sendTo(actor, { type: 'paused' }));
+        enqueue.assign({
+          runIdsToPause: context.runIdsToPause.filter(id => pausedIds.includes(id)),
+        });
       }),
       recordRunChange: assign(({ context, event }) => {
         assertEvent(event, 'xstate.snapshot.*');

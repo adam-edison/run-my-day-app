@@ -115,6 +115,7 @@ describe('the texts that a run says next', () => {
       {
         runs: [{ runId: 'cleaning', isContinued: false, state: { ...state, steps } }],
         background: [],
+        sleeps: [],
         isElsewhere: false,
       },
       { speechMilliseconds, defaultSoundMilliseconds: 500 }

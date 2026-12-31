@@ -8,6 +8,8 @@ const nameSchemas = createRequiredTextSchemas('name');
 
 export const maxBufferMinutes = 240;
 
+export const sleepBlock = { id: '5c1ee9b0-7a1d-4e0c-8f52-0d6b3a94c7e1', name: 'Sleep' };
+
 export const blockNameSchema = nameSchemas.request;
 
 export const bufferMinutesSchema = z.int().min(0).max(maxBufferMinutes);

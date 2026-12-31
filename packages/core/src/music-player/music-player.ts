@@ -25,4 +25,4 @@ export type {
 export { toFileKey } from '../music-queue/music-queue.helpers';
 export { createMusicPlayerMachine } from './music-player.machine';
 export { isSameMusic, toMusicPlayerState } from './music-player-state.helpers';
-export { toRunMusicEvents } from './run-music.helpers';
+export { toRunMusicEvents, toSleepMusicEvents } from './run-music.helpers';

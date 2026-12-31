@@ -1,11 +1,23 @@
-import { type MusicPlayerActor, toRunMusicEvents } from '@run-my-day/core/music-player';
+import {
+  type MusicPlayerActor,
+  toRunMusicEvents,
+  toSleepMusicEvents,
+} from '@run-my-day/core/music-player';
 import { useEffect, useRef } from 'react';
 
-import { useGoingRuns } from '../../routine-run/hooks/use-routine-run.hook';
+import { useGoingRuns, useSleepPhase } from '../../routine-run/hooks/use-routine-run.hook';
 
 export function useRunMusic(actor: MusicPlayerActor): void {
   const goingRuns = useGoingRuns();
+  const sleepPhase = useSleepPhase();
   const lastRuns = useRef(goingRuns);
+  const lastSleepPhase = useRef(sleepPhase);
+
+  useEffect(() => {
+    const events = toSleepMusicEvents(lastSleepPhase.current, sleepPhase);
+    lastSleepPhase.current = sleepPhase;
+    events.forEach(event => actor.send(event));
+  }, [sleepPhase, actor]);
 
   useEffect(() => {
     const events = toRunMusicEvents(lastRuns.current, goingRuns);

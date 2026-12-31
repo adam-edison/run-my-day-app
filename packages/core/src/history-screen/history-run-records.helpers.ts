@@ -50,7 +50,9 @@ export function toRunRecords(
       const taskChanges = changesOfRuns.get(runId) ?? [];
       const logged = runEvents.filter(({ id }) => !goingIds.has(id));
       const stepRuns = toPlayedOrder(runEvents);
-      records.set(runId, { first, state: toRunState(first, logged), stepRuns, taskChanges });
+      const state = toRunState(first, logged);
+      const endedAt = findRunEnd(logged)?.occurredAt ?? null;
+      records.set(runId, { first, state, endedAt, stepRuns, taskChanges });
     }
   }
 
@@ -141,8 +143,12 @@ function findNewDue(
   return moves.find(due => due !== undefined)?.new;
 }
 
+function findRunEnd(logged: HistoryRunEvent[]) {
+  return logged.find(event => event.eventType === 'runEnded');
+}
+
 function toRunState(first: HistoryRunEvent, logged: HistoryRunEvent[]): HistoryRunRecord['state'] {
-  const end = logged.find(event => event.eventType === 'runEnded');
+  const end = findRunEnd(logged);
 
   if (end?.itemType === 'block') {
     return 'ended';

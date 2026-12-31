@@ -1,3 +1,4 @@
+import type { EventTime } from '../block-run/block-schedule.domain';
 import type { SavedRoutine } from '../routine/routine.domain';
 import type { BackgroundTask } from '../routine-run/background-task.domain';
 import type { RoutineRunState } from '../routine-run/routine-run.domain';
@@ -33,6 +34,7 @@ export interface FollowedRuns {
   isElsewhere: boolean;
   runs: { runId: string; isContinued: boolean; state: AnnouncedRun }[];
   background: BackgroundTask[];
+  sleeps: EventTime[];
 }
 
 export interface DueAnnouncement {

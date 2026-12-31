@@ -54,6 +54,19 @@ describe('the run of a block in History', () => {
     day.close();
   });
 
+  it('shows "Sleep" with its start and its length', async () => {
+    const day = new CalendarDay({
+      calendarRead: toCalendarRead([toTimedEvent('sleep', 'Sleep', ['13:00', '14:30'])]),
+    });
+    await day.openAt('12:00');
+    await day.playUntil('14:31');
+
+    const rows = readHistory({ events: toEventsOfRuns(day), tasks: [], pressed: [] });
+
+    expect(rows).toEqual(['13:00 Sleep: Ended, 1 h 30 min']);
+    day.close();
+  });
+
   it('shows a step that the end of the block cut off as stopped', async () => {
     const mop = toTask('Mop floor', 1200);
     const getUp = toRoutine('Get up', [mop]);

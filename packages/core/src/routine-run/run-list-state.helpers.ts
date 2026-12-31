@@ -12,6 +12,7 @@ import type {
   RunListState,
 } from './run-list.domain';
 import { listStepRunEvents } from './run-record.helpers';
+import type { SleepPhase } from './sleep-following.domain';
 import { isRunWaiting, toRunsInPauseOrder } from './saved-run.helpers';
 
 const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
@@ -86,10 +87,14 @@ export function listCurrentMessages({
   eventMemory,
 }: Pick<RunListContext, 'blockMessages' | 'runs' | 'eventMemory'>): BlockMessage[] {
   return blockMessages.filter(message =>
-    message.type === 'unmatched'
-      ? eventMemory.toldEventIds.includes(message.eventId)
-      : runs.some(run => run.actor.id === message.runId && isInFirstStep(run))
+    message.type === 'overbooked'
+      ? runs.some(run => run.actor.id === message.runId && isInFirstStep(run))
+      : eventMemory.toldEventIds.includes(message.eventId)
   );
+}
+
+export function toSleepPhase({ context }: RunListSnapshot): SleepPhase {
+  return context.sleep.phase;
 }
 
 export function listGoingRuns({ context }: RunListSnapshot): GoingRun[] {

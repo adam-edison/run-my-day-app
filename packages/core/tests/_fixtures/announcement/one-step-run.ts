@@ -64,7 +64,7 @@ export function followAt(
   const listed = runs.map(run => ({ ...run, isContinued: false }));
   return followRuns(
     queues,
-    { runs: listed, background: [], isElsewhere: false },
+    { runs: listed, background: [], sleeps: [], isElsewhere: false },
     { openedAt: 0, now, sounds }
   );
 }

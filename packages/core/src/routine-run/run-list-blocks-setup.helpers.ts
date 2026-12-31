@@ -10,10 +10,12 @@ import { createBackgroundListSetup } from './run-list-background-setup.helpers';
 import {
   isBlockDue,
   listFollowedCalendars,
+  listRunIdsToPause,
   toBlocksElsewhere,
   toCalendarOutlooks,
   toItemsToRead,
 } from './run-list-blocks.helpers';
+import { toSleepNow } from './sleep-following.helpers';
 
 const BLOCK_LISTS_ID = 'blockLists';
 const BLOCK_TIMER_ID = 'blockTimer';
@@ -76,7 +78,14 @@ export function createBlockListSetup(apis: RoutineRunApis, clock: RoutineRunCloc
           })
         );
         const blockMessages = [...context.blockMessages, ...followed.messages];
-        enqueue.assign({ eventMemory: followed.memory, blockMessages });
+        const runIdsToPause = listRunIdsToPause(context, followed);
+        enqueue.assign({ eventMemory: followed.memory, blockMessages, runIdsToPause });
+        followed.sleep.ends.forEach(end =>
+          enqueue(() => writeRun(() => apis.runLogApi.recordRunEnd(end)))
+        );
+        followed.sleep.starts.forEach(start =>
+          enqueue(() => writeRun(() => apis.runLogApi.recordRunStart(start)))
+        );
 
         if (!isSameMemory(followed.memory, context.eventMemory)) {
           enqueue(() => writeRun(() => apis.runStore.saveEventMemory(followed.memory)));
@@ -114,7 +123,7 @@ export function createBlockListSetup(apis: RoutineRunApis, clock: RoutineRunCloc
         const schedule = toCalendarSchedule({ lists, deviceTimeZone, now }, eventMemory.blocks);
         const { nextChangeAt } = schedule;
         const [nextBlock = null] = listNextBlocks(schedule);
-        enqueue.assign({ nextBlock });
+        enqueue.assign({ nextBlock, sleep: toSleepNow(schedule, context.sleep, now) });
 
         if (nextChangeAt !== null) {
           const delay = Math.min(nextChangeAt - now, LONGEST_TIMER_MILLISECONDS);

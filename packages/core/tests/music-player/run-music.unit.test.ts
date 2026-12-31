@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toRunMusicEvents } from '../../src/music-player/music-player';
+import { toRunMusicEvents, toSleepMusicEvents } from '../../src/music-player/music-player';
 
 describe('what the runs tell the music', () => {
   it('names the run that is paused, resumed, or over', () => {
@@ -43,5 +43,17 @@ describe('what the runs tell the music', () => {
     expect(toRunMusicEvents([morning, evening], [morning])).toEqual([
       { type: 'runEnded', runId: 'evening' },
     ]);
+  });
+});
+
+describe('what Sleep tells the music', () => {
+  it('pauses the music when Sleep starts, and does not resume it when Sleep ends', () => {
+    expect(toSleepMusicEvents('off', 'on')).toEqual([{ type: 'pauseRequested' }]);
+    expect(toSleepMusicEvents('on', 'on')).toEqual([]);
+    expect(toSleepMusicEvents('on', 'off')).toEqual([]);
+  });
+
+  it('changes nothing when the app opens during Sleep', () => {
+    expect(toSleepMusicEvents('unknown', 'on')).toEqual([]);
   });
 });
