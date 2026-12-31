@@ -56,6 +56,10 @@ mockup are samples.
 - Plan has Routines, Blocks, Tasks, and Notes.
 - Progress has Progress, Reports, Trophies, History, and Metrics.
 - Music has Library and Playlists. Library shows tracks, artists, albums, or genres.
+- History shows each run as one row, with an arrow after its name. Pressing the row opens or closes it.
+  - The run of a routine opens to its tasks. A task opens to its sets, rounds, and steps, all at once.
+  - Each level is 15 pixels further to the right. A row inside a run has no time of day.
+  - Pressing a step opens its details, with its pauses.
 - The + button adds a task, a routine, or a block from any page. The app then opens that list and
   highlights the new item.
   - On the page of one task, it adds a step, a step group, or a task.
@@ -111,7 +115,6 @@ ticket.
 
 - Notes that are not tasks: #62
 - Categories and tags on routines: #581
-- Archiving a past run in History: #569
 - Saving track details in the music file: #761
 
 ## Not designed yet
@@ -124,3 +127,4 @@ draws it first, and shows the drawing to the developer with its plan.
 - The sound mode, and the return reminder after an appointment
 - Keeping the moment of a due time after a time zone change: #646
 - The start date of a task
+- Archiving a past run in History: #569
