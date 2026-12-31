@@ -1,7 +1,2 @@
-export type { DeviceRuns, RunningDevice, StoredRunningDevice } from './running-device.domain';
-export {
-  joinRunningDevices,
-  toCurrentRunningDevice,
-  toDeviceRuns,
-  toTakenAt,
-} from './running-device.helpers';
+export type { DeviceRuns, RunningDevice } from './running-device.domain';
+export { joinRunningDevices, toDeviceRuns, toTakenAt } from './running-device.helpers';

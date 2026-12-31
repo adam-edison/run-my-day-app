@@ -23,6 +23,7 @@ const eventColumns = {
   itemType: activityLog.itemType,
   itemId: activityLog.itemId,
   taskId: activityLog.taskId,
+  runId: activityLog.runId,
   eventType: activityLog.eventType,
   changes: activityLog.changes,
 };
@@ -147,10 +148,13 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
   private toEvent({
     occurredAt,
     taskId,
+    runId,
     ...row
   }: Pick<typeof activityLog.$inferSelect, keyof typeof eventColumns>): ActivityEvent {
     const task = taskId === null ? {} : { taskId };
-    return activityEventSchema.parse({ ...row, ...task, occurredAt: occurredAt.toISOString() });
+    const run = runId === null ? {} : { runId };
+    const time = occurredAt.toISOString();
+    return activityEventSchema.parse({ ...row, ...task, ...run, occurredAt: time });
   }
 }
 

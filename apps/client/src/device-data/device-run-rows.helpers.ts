@@ -1,11 +1,4 @@
-import {
-  type BackgroundTask,
-  type EventMemory,
-  type SavedRun,
-  type StoredRun,
-  toCurrentBackgroundTask,
-  toCurrentRun,
-} from '@run-my-day/core/routine-run';
+import type { BackgroundTask, EventMemory, SavedRun } from '@run-my-day/core/routine-run';
 import { eq, sql } from 'drizzle-orm';
 
 import type { DeviceTransaction } from './device-data.domain';
@@ -34,7 +27,7 @@ export function readDevice(transaction: DeviceTransaction) {
 
 export function readTasks(transaction: DeviceTransaction): BackgroundTask[] {
   const saved = transaction.select().from(deviceBackgroundTasks).get();
-  return (saved?.tasks ?? []).map(toCurrentBackgroundTask);
+  return saved?.tasks ?? [];
 }
 
 export function writeTasks(transaction: DeviceTransaction, tasks: BackgroundTask[]): void {
@@ -69,6 +62,5 @@ export function readRun(transaction: DeviceTransaction, id: string): SavedRun {
     return transaction.select({ text }).from(deviceRun).where(isRun).get()?.text ?? '';
   });
   const text = pieces.join('');
-  const run = JSON.parse(text) as StoredRun;
-  return toCurrentRun(run);
+  return JSON.parse(text) as SavedRun;
 }

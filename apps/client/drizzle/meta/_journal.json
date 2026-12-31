@@ -173,8 +173,15 @@
     {
       "idx": 24,
       "version": "6",
+      "when": 1798728246855,
+      "tag": "0024_drop_older_runs",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
       "when": 1798736522500,
-      "tag": "0024_run_music",
+      "tag": "0025_run_music",
       "breakpoints": true
     }
   ]

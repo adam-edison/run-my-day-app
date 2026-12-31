@@ -1,50 +1,33 @@
 import { historyKindLabels } from '@run-my-day/core/history-screen';
-import { Pressable, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, rowMinHeight } from '../../theme/theme.domain';
+import { rowMinHeight } from '../../theme/theme.domain';
 import type { HistoryRowProps } from '../history.domain';
+import { HistoryRowFrame } from './HistoryRowFrame.component';
+import { HistoryRowName } from './HistoryRowName.component';
 
-export function HistoryRow({ entry, isStriped, onOpen }: HistoryRowProps) {
-  const styles = useStyles();
-  const { id, time, title, change, kind } = entry;
+export function HistoryRow({ row, isOpen, isStriped, onPress }: HistoryRowProps) {
+  const { id, time, title, change, kind } = row;
 
   return (
-    <View role="listitem">
-      <Pressable
-        role="button"
-        aria-label={`${time}, ${title}, ${change}, ${historyKindLabels[kind]}`}
-        style={[styles.row, isStriped && styles.stripedRow]}
-        onPress={() => onOpen(id)}
-      >
-        <ThemedText variant="muted" numberOfLines={1} style={styles.time}>
-          {time}
-        </ThemedText>
-        <ThemedText numberOfLines={1} style={styles.title}>
-          {title}
-        </ThemedText>
-        <ThemedText variant="muted" numberOfLines={1} style={styles.change}>
-          {change}
-        </ThemedText>
-      </Pressable>
-    </View>
+    <HistoryRowFrame
+      label={`${time}, ${title}, ${change}, ${historyKindLabels[kind]}`}
+      change={change}
+      isOpen={isOpen}
+      isStriped={isStriped}
+      style={styles.row}
+      onPress={() => onPress(id)}
+    >
+      <ThemedText variant="muted" numberOfLines={1} style={styles.time}>
+        {time}
+      </ThemedText>
+      <HistoryRowName name={title} isStrong isOpen={isOpen} />
+    </HistoryRowFrame>
   );
 }
 
-const useStyles = themedStyles(colors => ({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    height: rowMinHeight,
-    paddingHorizontal: 15,
-    borderBottomWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
-  },
-  stripedRow: { backgroundColor: colors.stripe },
+const styles = StyleSheet.create({
+  row: { gap: 10, height: rowMinHeight, paddingLeft: 15 },
   time: { width: 36, fontSize: 13.5, fontVariant: ['tabular-nums'] },
-  title: { flex: 1, minWidth: 0, fontFamily: fontFamily.semibold, lineHeight: 20 },
-  change: { flexShrink: 0, paddingLeft: 10, fontSize: 13.5, lineHeight: 18 },
-}));
+});

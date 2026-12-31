@@ -1,11 +1,8 @@
-import type { BackgroundTask } from './background-task.domain';
 import type { RoutineRunContext } from './routine-run.domain';
-import type { RunStep } from './run-step.domain';
 import type { Downtime, RunPosition, SavedRun } from './saved-run.domain';
-import type { RunStepWithOneGroup, StoredBackgroundTask, StoredRun } from './stored-run.domain';
 import { toContextAfterPause, toPauseEndsAt } from './run-pause.helpers';
 
-const contentsOfOlderRun = {
+const emptyRunContents = {
   pauseSeconds: null,
   pauseChanges: [],
   downtimes: [],
@@ -70,24 +67,8 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
   };
 }
 
-export function toCurrentRun(run: StoredRun): SavedRun {
-  const steps = run.steps.map(toStepWithGroups);
-
-  if ('source' in run) {
-    return { ...run, steps };
-  }
-
-  const { routineId, routineName, ...contents } = run;
-  const source = { type: 'routine' as const, id: routineId };
-  return { ...contents, steps, source, name: routineName };
-}
-
-export function toCurrentBackgroundTask(task: StoredBackgroundTask): BackgroundTask {
-  return { ...task, steps: task.steps.map(toStepWithGroups) };
-}
-
 export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, openedAt: number) {
-  const kept = { ...contentsOfOlderRun, ...savedRun, busyTaskIds: [], blockLists: null };
+  const kept = { ...emptyRunContents, ...savedRun, busyTaskIds: [], blockLists: null };
   const now = Math.min(openedAt, kept.block?.endsAt ?? openedAt);
   const run = toContextAfterPause(kept, now);
   const pauseEndsAt = toPauseEndsAt(kept);
@@ -107,13 +88,4 @@ function withDowntime<
 
   const pausedMilliseconds = run.pausedMilliseconds + endedAt - startedAt;
   return { ...run, pausedMilliseconds, downtimes: [...run.downtimes, downtime] };
-}
-
-function toStepWithGroups(step: RunStep | RunStepWithOneGroup): RunStep {
-  if ('groups' in step) {
-    return step;
-  }
-
-  const { group, ...fields } = step;
-  return { ...fields, groups: group === null ? [] : [group] };
 }

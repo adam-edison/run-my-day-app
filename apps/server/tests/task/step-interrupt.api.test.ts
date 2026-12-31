@@ -27,6 +27,26 @@ describe('interrupting a step through the API', () => {
     expect(statusEvents).toEqual([[dishesId, { status: { old: 'ready', new: 'interrupted' } }]]);
   });
 
+  it('names the run that a block end or a stop cut off in both status changes', async () => {
+    const { client, id, dishesId } = await openCleanKitchen(floorId);
+    const runId = '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a';
+    const request = { id, stepId: dishesId, runId };
+
+    await client
+      .post('/rpc/tasks/interruptStep')
+      .send({ json: { ...request, elapsedSeconds: 60, completionCount: 0 } });
+    await client.post('/rpc/tasks/setStepReady').send({ json: request });
+    const log = await client.post('/rpc/activityLog/list').send({ json: {} });
+
+    const statusEvents = log.body.json.filter(
+      (event: { eventType: string }) => event.eventType === 'statusChanged'
+    );
+    expect(statusEvents).toMatchObject([
+      { runId, changes: { status: { old: 'ready', new: 'interrupted' } } },
+      { runId, changes: { status: { old: 'interrupted', new: 'ready' } } },
+    ]);
+  });
+
   it('keeps a step done when it was finished before the interruption arrived', async () => {
     const { client, id, dishesId } = await openCleanKitchen(floorId);
     await client

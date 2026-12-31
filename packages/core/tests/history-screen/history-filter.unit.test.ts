@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { toHistoryDays } from '../../src/history-screen/history-screen';
 
-describe('History search and filters', () => {
-  it('shows only events whose title matches the search, of the chosen kind, within the date range', () => {
+describe('History search and date range', () => {
+  it('shows only events whose title matches the search, within the date range', () => {
     const steps = [
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -47,6 +47,7 @@ describe('History search and filters', () => {
       events,
       routines: [],
       tasks: [],
+      goingStepRuns: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',
       now: '2026-12-12T15:00:00.000Z',
@@ -54,17 +55,13 @@ describe('History search and filters', () => {
 
     const searched = toHistoryDays({
       ...input,
-      filter: { search: 'PAY', kind: 'all', range: 'last7Days' },
+      filter: { search: 'PAY', range: 'last7Days' },
     });
     const allTime = toHistoryDays({
       ...input,
-      filter: { search: 'pay', kind: 'all', range: 'allTime' },
+      filter: { search: 'pay', range: 'allTime' },
     });
-    const today = toHistoryDays({ ...input, filter: { search: '', kind: 'all', range: 'today' } });
-    const routines = toHistoryDays({
-      ...input,
-      filter: { search: '', kind: 'routine', range: 'allTime' },
-    });
+    const today = toHistoryDays({ ...input, filter: { search: '', range: 'today' } });
 
     expect(searched.flatMap(day => day.entries.map(entry => entry.title))).toEqual([
       'Pay the phone bill',
@@ -74,7 +71,6 @@ describe('History search and filters', () => {
       'Pay rent',
     ]);
     expect(today.flatMap(day => day.entries.map(entry => entry.title))).toEqual(['Water plants']);
-    expect(routines).toEqual([]);
   });
 
   it('matches the search against what happened and the kind of each entry', () => {
@@ -130,6 +126,7 @@ describe('History search and filters', () => {
           ],
         },
       ],
+      goingStepRuns: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',
       now: '2026-12-12T15:00:00.000Z',
@@ -137,11 +134,11 @@ describe('History search and filters', () => {
 
     const statusSearch = toHistoryDays({
       ...input,
-      filter: { search: 'status changed', kind: 'all', range: 'allTime' },
+      filter: { search: 'status changed', range: 'allTime' },
     });
     const kindSearch = toHistoryDays({
       ...input,
-      filter: { search: 'step', kind: 'all', range: 'allTime' },
+      filter: { search: 'step', range: 'allTime' },
     });
 
     expect(statusSearch.flatMap(day => day.entries.map(entry => entry.title))).toEqual(['Errands']);

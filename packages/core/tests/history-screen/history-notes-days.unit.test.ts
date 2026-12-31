@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toHistoryDays } from '../../src/history-screen/history-days.helpers';
+import { listHistoryEntries, toHistoryDays } from '../../src/history-screen/history-screen';
 
 describe('notes changes on the History page', () => {
   it('shows a notes edit as Edited, and opens it to the whole old and new notes', () => {
@@ -47,16 +47,17 @@ describe('notes changes on the History page', () => {
           repeat: null,
         },
       ],
+      goingStepRuns: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',
       now: '2026-12-12T15:00:00.000Z',
-      filter: { search: '', kind: 'all', range: 'allTime' },
+      filter: { search: '', range: 'allTime' },
     });
 
     expect(days[0]?.entries.map(({ title, change }) => ({ title, change }))).toEqual([
       { title: 'Fix sink', change: 'Edited' },
     ]);
-    expect(days[0]?.entries[0]?.details.fields).toEqual([
+    expect(listHistoryEntries(days)[0]?.details.fields).toEqual([
       {
         label: 'Notes',
         type: 'change',

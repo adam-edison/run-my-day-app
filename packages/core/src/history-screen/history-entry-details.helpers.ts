@@ -2,6 +2,7 @@ import type { ActivityEvent } from '../activity-log/activity-log.domain';
 import {
   type HistoryCommentEvent,
   type HistoryDetailsMoment,
+  type HistoryEntryEvent,
   type HistoryEntryDetails,
   type HistoryField,
   type HistoryFieldMaker,
@@ -9,6 +10,7 @@ import {
   type HistoryGroupEvent,
   type HistoryLabelEvent,
   type HistoryStepEvent,
+  type HistoryStepRunEvent,
   type HistoryTaskEvent,
 } from './history-screen.domain';
 import {
@@ -19,7 +21,7 @@ import {
   toTextOr,
   toYesNo,
 } from './history-value.helpers';
-import { isStepOfRunEvent, toLoopFields, toRunFields } from './history-run-text.helpers';
+import { toLoopFields, toStepRunFields } from './history-run-text.helpers';
 import {
   toDueFormat,
   toLength,
@@ -35,7 +37,7 @@ import {
 } from './history-entry-format.helpers';
 
 export function toEntryDetails(
-  event: ActivityEvent,
+  event: HistoryEntryEvent | HistoryStepRunEvent,
   moment: HistoryDetailsMoment
 ): HistoryEntryDetails {
   const kind = historyKindLabels[event.itemType];
@@ -44,14 +46,12 @@ export function toEntryDetails(
   return { title: moment.title, heading, fields };
 }
 
-function toFields(event: ActivityEvent, moment: HistoryDetailsMoment): HistoryField[] {
-  if (
-    event.itemType === 'block' ||
-    event.eventType === 'runStarted' ||
-    event.eventType === 'runEnded' ||
-    isStepOfRunEvent(event)
-  ) {
-    return toRunFields(event, moment);
+function toFields(
+  event: HistoryEntryEvent | HistoryStepRunEvent,
+  moment: HistoryDetailsMoment
+): HistoryField[] {
+  if (event.eventType === 'run') {
+    return toStepRunFields(event, moment);
   }
 
   const toField = toFieldMaker(event);

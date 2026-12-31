@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { toStepChanges } from '../../src/activity-log/step-events.helpers';
-import { toHistoryDays } from '../../src/history-screen/history-screen';
+import { listHistoryEntries, toHistoryDays } from '../../src/history-screen/history-screen';
 import type { SavedRoutine } from '../../src/routine/routine';
 import { changeStepMusicDraft, pasteItems } from '../../src/task-editor/task-editor';
 import { isDoneStepChanged, keepStepSettings } from '../../src/task/task-progress.helpers';
@@ -126,15 +126,16 @@ describe('the music of a step', () => {
           changes: { music: { old: alreadyPlaying, new: { type: 'playlist', name: 'Kitchen' } } },
         },
       ],
+      goingStepRuns: [],
       routines: [],
       tasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',
       now: '2026-12-18T12:00:00.000Z',
-      filter: { search: '', kind: 'all', range: 'allTime' },
+      filter: { search: '', range: 'allTime' },
     });
 
-    expect(days[0]?.entries.flatMap(entry => entry.details.fields)).toEqual([
+    expect(listHistoryEntries(days).flatMap(entry => entry.details.fields)).toEqual([
       {
         label: 'Music',
         type: 'change',
