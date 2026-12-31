@@ -144,7 +144,7 @@ mockup are samples.
     1 h 50 min". An overbooked day also shows "over by 12 min" above that, and its time in Month is red.
   - A task that the block starts but does not finish shows both times, such as "3 min of 15 min".
   - A day without the block says "Not on this day". Today says "Ended" after the block has ended.
-  - Under the last day, a line says until when the calendar is read.
+  - Under the last day, a line says until when the calendar has been read.
 - Schedule shows the blocks ahead, with the work expected in each (#637). Its sample day has a block
   every half hour.
   - It has Day and Week, and opens on today in Day. Day lists the routines and tasks under each block.
@@ -154,7 +154,7 @@ mockup are samples.
   - A task that a block starts but does not finish shows both times, such as "3 min of 15 min". The rest
     is in the next block that plays it.
   - A block that has ended is not listed. The block that runs now has the color of what runs now.
-  - Under the last day, a line says until when the calendar is read.
+  - Under the last day, a line says until when the calendar has been read.
   - "Too full" lists only the overbooked blocks, under their days.
   - "Unscheduled" lists the tasks that no block reaches before their due date, under the reason.
   - "Too full", "Unscheduled", and the plan of one block each have their own ticket.

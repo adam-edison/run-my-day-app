@@ -1864,7 +1864,7 @@ PAGES.PlanView = () => {
     const rows = plan ? `<div class="r row plain">${head(plan)}</div>${plan.items.map(([name, time]) => `<div class="r row plain" style="min-height:44px"><span class="g t wrap">${esc(name)}</span><span class="m side">${time}</span></div>`).join('')}` : `<div class="r row plain m" style="min-height:44px">${none(page.chosen)}</div>`;
     return planMonth('planPick', all, Math.max(...all.map(timeOn), 1), (date) => ({ time: timeOn(date), isOff: date < TODAY || date > PLAN_END, isOn: page.chosen === date, isOver: plannedIn(index, date)?.over }), title, rows);
   };
-  const readEnd = end >= PLAN_END ? empty(`Your calendar is read until ${WEEKLONG[day(PLAN_END).getDay()]}, ${shortDay(PLAN_END)} at 8:00.`) : '';
+  const readEnd = end >= PLAN_END ? empty(`Your calendar has been read until ${WEEKLONG[day(PLAN_END).getDay()]}, ${shortDay(PLAN_END)} at 8:00.`) : '';
   return planTop(`Blocks › ${esc(block.name)}`, page.span, start, end, 'plan', ['Week', 'Month'], !move, end >= PLAN_END) + list((isWeek ? week() : month()) + readEnd);
 };
 const FULL_DAY = [
@@ -1894,7 +1894,7 @@ PAGES.Schedule = () => {
   };
   const name = isWeek ? `Week of ${shortDay(start)}` : span === 'Day' ? title(start) : span === 'Too full' ? 'Blocks with too much work' : 'Tasks that no block reaches';
   const arrows = isDated ? button('left', 'Back', 'scheduleMove', -1, move ? 'style="width:38px"' : 'disabled style="width:38px;opacity:.35"') + button('right', 'Forward', 'scheduleMove', 1, isLast ? 'disabled style="width:38px;opacity:.35"' : 'style="width:38px"') : '';
-  const readEnd = isDated && isLast ? empty(`Your calendar is read until ${title(PLAN_END)} at 8:00.`) : '';
+  const readEnd = isDated && isLast ? empty(`Your calendar has been read until ${title(PLAN_END)} at 8:00.`) : '';
   return tabBar() + `<div class="r view"><span class="r g vname"><b class="e">${name}</b></span>${arrows}</div><div class="r view" style="padding:0 12px"><span class="g">${segment(['Day', 'Week', 'Too full', 'Unscheduled'], span, 'scheduleSpan')}</span></div>` + list(bodies[span]() + readEnd);
 };
 const planDates = (task, last) => {
