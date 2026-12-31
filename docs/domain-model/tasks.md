@@ -432,7 +432,9 @@ Tuesday   -> due Tuesday 18:00, Started, 1 of 2 steps done
 Dec 19    -> Canceled, due Dec 18, still by specific dates Dec 16 and Dec 18
 ```
 
-A task has an "extra completions" setting, off by default. It is separate from the due date and the repeat. A task with extra completions on plays in every run that reaches it, whatever started the run, and whether or not the task is due. A completion while the task is not due is an extra completion. An extra completion is recorded in the activity log. It does not move the due date, change the postpone count, or count toward "ends after N times". After an extra completion, the task's steps go back to Ready. A Done or Canceled task does not play, even with extra completions on.
+A task has an "extra completions" setting, off by default. It is separate from the due date and the repeat. A task with extra completions on plays in every run that reaches it, whatever started the run, and whether or not the task is due. A completion while the task is not due is an extra completion. A completion on the due date or later is a normal completion. A task without a due date is never due, so each of its completions is an extra completion. An extra completion is recorded in the activity log. It does not move the due date, change the postpone count, or count toward "ends after N times". After an extra completion, the task and its steps go back to Ready. To finish such a task for good, turn the setting off first. A Done, Canceled, or Archived task does not play, even with extra completions on.
+
+The device decides whether a completion is an extra completion at the moment you complete the task. A completion made offline stays an extra completion, also when the device connects after the due date.
 
 ```text
 "Meditate", repeats daily, ends after 30 times, due Dec 18, extra completions on
@@ -446,6 +448,9 @@ Dec 18 19:20  you complete it -> extra completion, recorded in the activity log
 
 "Stretch", repeats daily, due Dec 19, extra completions off
 Dec 18 19:00  Evening routine -> Stretch does not play
+
+"Read a book", no due date, extra completions on
+Dec 18 21:00  you complete it -> extra completion; Read a book is Ready again
 ```
 
 A task has one status. There are five fixed statuses, in this order: Ready, Started, Done, Canceled, and Archived. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
