@@ -6,7 +6,6 @@ import type {
   Repeat,
   RestoreProgressRequest,
   SavedTask,
-  StepDoneResult,
   StepGroup,
   StepUpdate,
   Task,
@@ -113,15 +112,6 @@ export interface TaskServiceInterface {
   getTask(request: TaskIdRequest): Promise<Task>;
   updateTask(request: UpdateTaskRequest): Promise<SavedTask>;
 }
-
-type CompletionMarks = Pick<CompleteTaskRequest, 'changeId' | 'isExtra'> &
-  Pick<SetStepReadyRequest, 'runId'>;
-
-export interface StepSave extends CompletionMarks {
-  result: StepDoneResult;
-}
-
-export type ProgressSave = Pick<Task, 'steps' | 'status'> & CompletionMarks;
 
 export interface TaskProgressServiceInterface {
   markStepDone(request: MarkStepDoneRequest): Promise<Task>;

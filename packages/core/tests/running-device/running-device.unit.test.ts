@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 describe('the running device', () => {
-  it('is the phone at 07:00, and the laptop after "Run here" at 07:12, with the 5 min left of the last save', async () => {
+  it('is the phone at 07:00, and the laptop after "Run here" at 07:12, with 3 of 15 min left', async () => {
     const { phone, laptop } = openPhoneAndLaptop({
       Morning: [toTask('Shower', 15 * 60)],
       Stretch: [toTask('Hamstrings', 10 * 60)],
@@ -40,7 +40,7 @@ describe('the running device', () => {
       phase: 'running',
       elsewhere: null,
     });
-    expect(timeLeft).toBe(5 * MINUTE);
+    expect(timeLeft).toBe(3 * MINUTE);
   });
 
   it('stays the laptop the next day at 07:00, and becomes the phone when Stretch starts on it at 12:00', async () => {

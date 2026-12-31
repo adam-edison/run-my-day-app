@@ -1,12 +1,12 @@
 # Running device
 
-One device runs your day at a time. The running device plays every announcement and runs every step. Every other open device shows one bar for each run, with its name and "Run here". The run can be of a routine, a task, or a step. The bar of a paused run says that it is paused. The device plays nothing of these runs, and you can edit there. "Run here" on another device makes it the running device, and runs that run there, also when it was paused. Every other run moves too, and waits as paused. A task in the background moves with them, and returns on the device that you moved to. Starting a run on a device that is not the running device also makes it the running device, the same as "Run here". The running device stays the running device until you press "Run here" or start a run on another device. When the running device goes down, no other device takes over until you press "Run here" or start a run on it.
+One device runs your day at a time. The running device plays every announcement and runs every step. Every other open device shows one bar for each run, with its name and "Run here". The run can be of a routine, a task, or a step. The bar of a paused run says that it is paused. The device plays nothing of these runs, and you can edit there. "Run here" on another device makes it the running device, and runs that run there, also when it was paused. Every other run moves too, and waits as paused. A task in the background moves with them, and returns on the device that you moved to. Starting a run on a device that is not the running device also makes it the running device, the same as "Run here". The running device stays the running device until you press "Run here" or start a run on another device. When the running device goes down, no other device takes over until you press "Run here" or start a run on it. The run counts by the clock in the meantime, as app-downtime.md describes.
 
 ```text
 Phone is the running device; the laptop is open
 07:00  Morning starts on the phone; the laptop shows its name and "Run here"
-07:10  the phone's battery dies -> downtime
-07:12  you press "Run here" on the laptop -> the laptop runs Morning
+07:10  the phone's battery dies -> Morning keeps counting by the clock
+07:12  you press "Run here" on the laptop -> the laptop runs Morning, 12 min after its start
 next day 07:00  Morning starts on the laptop
 next day 12:00  you start the Stretch routine on the phone -> the phone is the running device
 ```

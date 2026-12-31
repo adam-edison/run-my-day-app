@@ -52,6 +52,7 @@ import type {
   AppliedTaskChange,
   DeviceClientInput,
   DeviceLoaderInterface,
+  TimedTaskChange,
 } from '../device-data.domain';
 import { readDeviceMoment, readTaskMoment } from '../device-moment.helpers';
 import { toCurrentDeviceTask } from '../device-store-rows.helpers';
@@ -196,19 +197,16 @@ export class DeviceTaskClient
   }
 
   private async changeTask<Result extends DeviceTaskSave>(
-    { id, changeId }: TaskChangeRequest,
+    { id, changeId, doneAt }: TimedTaskChange,
     signal: AbortSignal,
     apply: (before: Task, moment: DeviceMoment) => AppliedTaskChange<Result>
   ): Promise<Result | DeviceTaskChange> {
     await this.deviceLoader.whenPainted();
     const { store } = await this.deviceLoader.whenLoaded(signal);
     const before = store.readTask(id);
+    if (before === null) return { type: 'rejected', rejection: 'notFound' };
 
-    if (before === null) {
-      return { type: 'rejected', rejection: 'notFound' };
-    }
-
-    const moment = readDeviceMoment(store, this.clock);
+    const moment = readDeviceMoment(store, this.clock, doneAt);
     const current = toCurrentDeviceTask(before, { versions: moment.history, now: moment.now });
     const { change, result } = apply(current, moment);
 

@@ -1,6 +1,7 @@
 import type { DeviceRuns } from '@run-my-day/core/running-device';
 import type { SyncServerInterface } from '@run-my-day/core/sync';
 
+import { whenAborted } from '../abort.helpers';
 import type {
   DeviceDataInterface,
   DeviceLoaderInterface,
@@ -32,22 +33,22 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
     return this.deviceData.whenOpen();
   }
 
-  async whenCopied(): Promise<DeviceStores> {
+  async whenCopied(signal?: AbortSignal): Promise<DeviceStores> {
     const stores = await this.deviceData.whenOpen();
 
     if (!stores.store.hasLoaded() || !stores.store.hasTasks()) {
-      return this.whenLoaded();
+      return this.whenLoaded(signal);
     }
 
     void this.startRefresh(stores).catch(() => undefined);
     return stores;
   }
 
-  async whenLoaded(): Promise<DeviceStores> {
+  async whenLoaded(signal = new AbortController().signal): Promise<DeviceStores> {
     const stores = await this.deviceData.whenOpen();
 
     try {
-      await this.startRefresh(stores);
+      await Promise.race([this.startRefresh(stores), whenAborted(signal)]);
     } catch (error) {
       this.keepLastLoad(stores, error);
     }

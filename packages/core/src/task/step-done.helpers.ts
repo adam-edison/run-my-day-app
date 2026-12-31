@@ -5,6 +5,11 @@ import { isStepDone, markStepDone, toStatusAfterSteps } from './task-progress.he
 import type { Step, Task } from './task.domain';
 import type { MarkStepDoneRequest, RunLoop } from './task-request.domain';
 
+export function toDoneMoment({ doneAt }: Pick<MarkStepDoneRequest, 'doneAt'>, now: string): string {
+  const isEarlier = doneAt !== undefined && Date.parse(doneAt) < Date.parse(now);
+  return isEarlier ? doneAt : now;
+}
+
 export function toStepDone(before: Task, request: MarkStepDoneRequest): StepDoneResult {
   const { stepId, timeSpentSeconds, run } = request;
 

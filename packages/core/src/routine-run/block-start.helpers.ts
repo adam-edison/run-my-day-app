@@ -26,6 +26,10 @@ export function toPlayableLists(
   };
 }
 
+export function hasStepsToPlay(start: BlockStart, moment: CalendarMoment): boolean {
+  return !toBlockOpening(start, moment).isEmpty;
+}
+
 export function toStartedBlock(
   start: BlockStart,
   moment: CalendarMoment,
@@ -33,15 +37,10 @@ export function toStartedBlock(
 ): StartedBlock {
   const { event, play, hasRun } = start;
   const { plan } = play;
-  const now = new Date(moment.now).toISOString();
-  const lists = toPlayableLists(moment.lists, moment);
-  const blockMoment = toBlockMoment(plan, { ...lists, now });
-  const next = toNextStep(play, blockMoment);
+  const { now, history, blockMoment, next, saves, isEmpty } = toBlockOpening(start, moment);
   const runId = ids.createId();
 
-  const saves = listFirstSaves(play, blockMoment);
-
-  if (next.type === 'over' && saves.length === 0) {
+  if (isEmpty) {
     const progress = toEndedProgress({ plan, progress: next.progress }, blockMoment);
     return { start, runId, startedRuns: [], play: { plan, progress } };
   }
@@ -55,7 +54,7 @@ export function toStartedBlock(
     name: event.blockName,
     announcesStart: false,
     announcesEnd: false,
-    timeZone: toTimeZoneAt(lists.history, now),
+    timeZone: toTimeZoneAt(history, now),
     steps: withInnerRunIds(steps, ids),
     currentIndex: 0,
     currentStartedAt: startedAt,
@@ -91,6 +90,16 @@ export function listOverbookedMessages({
     const isTold = start.hasRun || overMinutes === 0;
     return isTold ? [] : [{ type: 'overbooked', runId, name, overMinutes }];
   });
+}
+
+function toBlockOpening({ play }: BlockStart, moment: CalendarMoment) {
+  const now = new Date(moment.now).toISOString();
+  const lists = toPlayableLists(moment.lists, moment);
+  const blockMoment = toBlockMoment(play.plan, { ...lists, now });
+  const next = toNextStep(play, blockMoment);
+  const saves = listFirstSaves(play, blockMoment);
+  const isEmpty = next.type === 'over' && saves.length === 0;
+  return { now, history: lists.history, blockMoment, next, saves, isEmpty };
 }
 
 function toRunStart({ event, hasRun }: BlockStart, now: number): number {

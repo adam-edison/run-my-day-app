@@ -36,9 +36,9 @@ Example: At 07:00, "Morning block" plays, then "Morning routine", then "Shower, 
 
 ### App downtime
 
-App downtime is time while no device runs your day, such as when the phone's battery dies. A lost network connection is not app downtime.
+App downtime is time while no device runs your day, such as when the phone's battery dies. A run counts by the clock during app downtime. A lost network connection is not app downtime.
 
-Example: The phone dies at 07:10 during "Stretch" and runs again at 07:40. Stretch resumes with the elapsed time it had at 07:10.
+Example: "Stretch" is 45 minutes long and starts at 07:05. The phone dies at 07:10 and runs again at 07:40. Stretch has 10 minutes left.
 
 ### Appointment
 

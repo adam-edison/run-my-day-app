@@ -12,7 +12,7 @@ import type {
   RunningDeviceRead,
   RunProgress,
 } from './running-device.domain';
-import { toLastCountedAt, toRunPausedFrom } from './run-paused-from.helpers';
+import { toRunPausedFrom } from './run-paused-from.helpers';
 
 export function joinRunningDevices({
   stored,
@@ -51,10 +51,6 @@ export function toDeviceRuns({ device, server }: RunningDeviceRead): DeviceRuns 
   return isLater(server, device)
     ? { runs: [], background: [], eventMemory: emptyEventMemory, elsewhere: server }
     : { runs, background, eventMemory, elsewhere: null };
-}
-
-export function toMovedRun(run: SavedRun, now: number): SavedRun {
-  return { ...run, savedAt: toLastCountedAt(run, now) };
 }
 
 export function isFurtherAlong(run: RunProgress, other: RunProgress): boolean {

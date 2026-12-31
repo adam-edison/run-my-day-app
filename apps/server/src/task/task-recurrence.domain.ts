@@ -16,8 +16,8 @@ export interface RecordedProgress extends Pick<CompletedTask, 'isExtra'> {
 
 export interface TaskRecurrenceServiceInterface {
   recordProgress(progress: RecordedProgress, occurredAt: string): Promise<Task>;
-  toCurrentTasks(tasks: Task[]): Promise<Task[]>;
-  toCurrentTask(task: Task): Promise<Task>;
+  toCurrentTasks(tasks: Task[], now?: string): Promise<Task[]>;
+  toCurrentTask(task: Task, now?: string): Promise<Task>;
 }
 
 export interface TaskRecurrenceServiceInput {

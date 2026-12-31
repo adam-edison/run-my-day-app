@@ -15,6 +15,8 @@ import {
 } from './run-list-changes.helpers';
 import { listBusyTaskIds } from './run-list-background.helpers';
 import { toRestoredRuns } from './run-list-moves.helpers';
+import { toRunsAsScheduled } from './run-restore.helpers';
+import { readNow } from './routine-run-steps.helpers';
 import {
   createBlockListsRead,
   createNewestRunsRead,
@@ -33,7 +35,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
   return setup({
     types: {} as RunListMachineTypes,
     actors: {
-      readSavedRuns: createSavedRunsRead(apis.runStore),
+      readSavedRuns: createSavedRunsRead(apis),
       readBlockLists: createBlockListsRead(apis.blockApis),
       readNewestRuns: createNewestRunsRead(apis.runStore),
       routineRun: createRoutineRunMachine(apis, clock),
@@ -65,10 +67,11 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
       }),
       listSavedRuns: assign(({ context, event, spawn }) => {
         assertEvent(event, 'runsRead');
-        const runs = toRestoredRuns(event.runs, context, input =>
+        const read = toRunsAsScheduled(event, { ...context, now: readNow(clock) });
+        const runs = toRestoredRuns(read.runs, context, input =>
           spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
         );
-        const { background, eventMemory, elsewhere } = event;
+        const { background, eventMemory, elsewhere } = read;
         return { runs, background, eventMemory, elsewhere };
       }),
       dropEndedRuns: enqueueActions(({ context, enqueue }) => {
@@ -148,10 +151,6 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
           enqueue.sendTo(shown.actor, event);
         }
       }),
-      forwardToEveryRun: enqueueActions(({ context, event, enqueue }) => {
-        assertEvent(event, 'pageHidden');
-        context.runs.forEach(({ actor }) => enqueue.sendTo(actor, event));
-      }),
       forwardRefusal: enqueueActions(({ context, event, enqueue }) => {
         assertEvent(event, 'stepRefused');
         const withStep = context.runs.filter(({ snapshot }) =>
@@ -174,10 +173,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
       closeRuns: enqueueActions(({ context, enqueue }) => {
         const { runs, startingRun } = context;
         const open = startingRun === null ? runs : [...runs, startingRun];
-        open.forEach(({ actor }) => {
-          enqueue.sendTo(actor, { type: 'pageHidden' });
-          enqueue.stopChild(actor);
-        });
+        open.forEach(({ actor }) => enqueue.stopChild(actor));
         enqueue.assign(emptyRunList);
       }),
     },

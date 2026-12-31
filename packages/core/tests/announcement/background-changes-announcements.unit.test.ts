@@ -121,4 +121,22 @@ describe('what a run says when a background step meets loops, a pause, or a stop
     ]);
     actor.stop();
   });
+
+  it('says "Resuming Laundry" after a stop when the timer for the end of "Wash" is 2 ms late', async () => {
+    const { actor } = await openRunAt('09:00', { Housework: [toWashingTask()] });
+    const listener = new BackgroundListener(actor);
+    await startRoutine(actor, 'Housework');
+    await playUntil('09:10');
+    actor.send({ type: 'stopConfirmed' });
+    await playUntil('09:11');
+    vi.setSystemTime(Date.now() + 2);
+
+    await playUntil('09:56');
+
+    expect(listener.readHeard().slice(3)).toEqual([
+      '09:50:00 Resuming Laundry',
+      '09:50:01 Load dryer',
+    ]);
+    actor.stop();
+  });
 });
