@@ -1,4 +1,4 @@
-import type { Step } from '../task/task.domain';
+import type { DayMoment, Step } from '../task/task.domain';
 import type { TaskViewLimit } from './task-view.domain';
 
 export interface TooLongStep {
@@ -25,7 +25,7 @@ export interface LimitPartsInput<ViewTask> {
   tasks: ViewTask[];
   limit: TaskViewLimit | null;
   withinCount: number;
-  today: string;
+  moment: DayMoment;
 }
 
 export interface LimitParts<ViewTask> {

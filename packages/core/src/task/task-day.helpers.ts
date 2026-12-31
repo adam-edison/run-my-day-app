@@ -1,16 +1,16 @@
-import { Temporal } from 'temporal-polyfill';
-
+import { isAfter } from './next-occurrence.helpers';
+import { toDueHere } from './due-zone.helpers';
 import { isLockedStatus } from './task-lock.helpers';
-import type { Task } from './task.domain';
+import type { DayMoment, Task } from './task.domain';
 
-export function isPlayedOn(task: Task, today: string): boolean {
-  return !isLockedStatus(task.status) && !isDueAfter(task, today);
+export function isPlayedOn(task: Task, moment: DayMoment): boolean {
+  return !isLockedStatus(task.status) && !isDueAfterToday(task, moment);
 }
 
-export function isNotDueYet(task: Task, today: string): boolean {
-  return !isLockedStatus(task.status) && isDueAfter(task, today);
+export function isNotDueYet(task: Task, moment: DayMoment): boolean {
+  return !isLockedStatus(task.status) && isDueAfterToday(task, moment);
 }
 
-function isDueAfter({ due }: Task, today: string): boolean {
-  return due !== null && Temporal.PlainDate.compare(due.date, today) > 0;
+function isDueAfterToday({ due }: Task, moment: DayMoment): boolean {
+  return due !== null && isAfter(toDueHere(due, moment).date, moment.today);
 }

@@ -9,8 +9,12 @@ import { toStepTask } from '../_fixtures/routine-run/background-run';
 import { toPushUpWorkout } from '../_fixtures/task/push-up-workout';
 import { toWeeklyTask } from '../_fixtures/routine-run/view-run';
 import { toTimedTask, toTitles } from '../_fixtures/task-view/view-tasks';
+import { toZoneMoment } from '../_fixtures/task/zone-moment';
 
-const today = '2026-12-14';
+const moment = {
+  ...toZoneMoment('America/New_York', '2026-12-14T14:00:00.000Z'),
+  today: '2026-12-14',
+};
 
 const errands = [
   toTimedTask('Buy milk', 10),
@@ -38,7 +42,7 @@ describe('the tasks within and after the limit of a view', () => {
   it('are Buy milk and Call bank, then Post letter and Return book, when 2 are within the limit', () => {
     const limit = { unit: 'minutes' as const, count: 20 };
 
-    const { within, after } = toLimitParts({ tasks: errands, limit, withinCount: 2, today });
+    const { within, after } = toLimitParts({ tasks: errands, limit, withinCount: 2, moment });
 
     expect(toTitles(within)).toEqual(['Buy milk', 'Call bank']);
     expect(toTitles(after)).toEqual(['Post letter', 'Return book']);
@@ -47,7 +51,7 @@ describe('the tasks within and after the limit of a view', () => {
   it('are Clean dishwasher, then Water herbs, and never Mop, whose only step is too long', () => {
     const limit = { unit: 'minutes' as const, count: 10 };
 
-    const { within, after } = toLimitParts({ tasks: kitchenCare, limit, withinCount: 1, today });
+    const { within, after } = toLimitParts({ tasks: kitchenCare, limit, withinCount: 1, moment });
 
     expect(toTitles(within)).toEqual(['Clean dishwasher']);
     expect(toTitles(after)).toEqual(['Water herbs']);
@@ -58,7 +62,7 @@ describe('the tasks within and after the limit of a view', () => {
     const tasks = [mop, toTimedTask('Water herbs', 5)];
     const limit = { unit: 'minutes' as const, count: 10 };
 
-    const { within, after } = toLimitParts({ tasks, limit, withinCount: 1, today });
+    const { within, after } = toLimitParts({ tasks, limit, withinCount: 1, moment });
 
     expect(toTitles(within)).toEqual(['Water herbs']);
     expect(toTitles(after)).toEqual(['Mop']);
@@ -71,18 +75,37 @@ describe('the tasks within and after the limit of a view', () => {
     const tasks = [vacuum, dust, sweep];
     const limit = { unit: 'tasks' as const, count: 1 };
 
-    const { within, after, notDue } = toLimitParts({ tasks, limit, withinCount: 1, today });
+    const { within, after, notDue } = toLimitParts({ tasks, limit, withinCount: 1, moment });
 
     expect(toTitles(within)).toEqual(['Dust']);
     expect(toTitles(after)).toEqual(['Sweep']);
     expect(toTitles(notDue)).toEqual(['Vacuum']);
   });
 
+  it('are Call Tokyo office on Monday in New York, when it is already Tuesday in Tokyo', () => {
+    const callOffice = {
+      ...toTimedTask('Call Tokyo office', 5),
+      due: { date: '2026-12-15', time: '01:00', timeZone: 'Asia/Tokyo', isOptional: false },
+    };
+    const callBank = {
+      ...toTimedTask('Call bank', 5),
+      due: { date: '2026-12-15', time: '01:00', isOptional: false },
+    };
+    const tasks = [callOffice, callBank];
+    const limit = { unit: 'tasks' as const, count: 1 };
+
+    const { within, after, notDue } = toLimitParts({ tasks, limit, withinCount: 1, moment });
+
+    expect(toTitles(within)).toEqual(['Call Tokyo office']);
+    expect(toTitles(after)).toEqual([]);
+    expect(toTitles(notDue)).toEqual(['Call bank']);
+  });
+
   it('are every task and none without a limit, also with Vacuum of the next day', () => {
     const vacuum = toWeeklyTask('Vacuum', 'tuesday', '2026-12-15');
     const tasks = [...errands, vacuum];
 
-    const parts = toLimitParts({ tasks, limit: null, withinCount: 5, today });
+    const parts = toLimitParts({ tasks, limit: null, withinCount: 5, moment });
 
     expect(parts.within).toHaveLength(5);
     expect(parts.after).toEqual([]);

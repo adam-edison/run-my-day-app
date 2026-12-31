@@ -41,7 +41,7 @@ export function toTaskViewTasks<ViewTask extends Task>(
     return ordered;
   }
 
-  const playedTasks = listPlayedTasks(ordered, today);
+  const playedTasks = listPlayedTasks(ordered, moment);
   return toTasksWithinLimit(playedTasks, limit);
 }
 

@@ -37,7 +37,7 @@ export function toDraftContents({ context, event }: DueDialogPieceInput) {
 
 export function toOpenContents({ event }: DueDialogPieceInput) {
   assertEvent(event, 'opened');
-  const { date, time, isOptional } = event.due;
+  const { date, time, timeZone = null, isOptional } = event.due;
   const todayMonth = toCalendarMonth(event.today);
   return {
     ...initialDueDialogContents,
@@ -45,6 +45,7 @@ export function toOpenContents({ event }: DueDialogPieceInput) {
     openedDate: date,
     draft: date,
     timeDraft: time,
+    timeZone,
     isOptional,
     clockStartTime: time,
     month: toDraftMonth(date, todayMonth),

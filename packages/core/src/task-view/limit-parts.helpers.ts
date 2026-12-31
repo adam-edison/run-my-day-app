@@ -18,13 +18,13 @@ export function toLimitParts<ViewTask extends Task>({
   tasks,
   limit,
   withinCount,
-  today,
+  moment,
 }: LimitPartsInput<ViewTask>): LimitParts<ViewTask> {
   if (limit === null) {
     return { within: tasks, after: [], notDue: [] };
   }
 
-  const played = listPlayedTasks(tasks, today);
+  const played = listPlayedTasks(tasks, moment);
   const fitting = played.filter(task => listFittingTasks(task, limit).length > 0);
   const within = fitting.slice(0, withinCount);
   const ids = within.map(task => task.id);
@@ -32,8 +32,8 @@ export function toLimitParts<ViewTask extends Task>({
   const others = tasks.filter(task => !withinIds.has(task.id) && !isTooLongTask(task, limit));
   return {
     within,
-    after: others.filter(task => !isNotDueYet(task, today)),
-    notDue: others.filter(task => isNotDueYet(task, today)),
+    after: others.filter(task => !isNotDueYet(task, moment)),
+    notDue: others.filter(task => isNotDueYet(task, moment)),
   };
 }
 

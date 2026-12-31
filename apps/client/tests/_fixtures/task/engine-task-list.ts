@@ -49,10 +49,10 @@ export function toListedTasks(engineTasks: EngineTasks, query: TaskListQuery) {
   const viewTasks = toPickedTasks({ ...input, view: unlimited, search: '' });
   const foundTasks = toPickedTasks({ ...input, view: unlimited });
   const foundIds = new Set(foundTasks.map(task => task.id));
-  const today = toEngineDate(engineTasks);
-  const playedTasks = listPlayedTasks(viewTasks, today);
+  const moment = toEngineMoment(engineTasks);
+  const playedTasks = listPlayedTasks(viewTasks, moment);
   const withinCount = toTasksWithinLimit(playedTasks, limit).length;
-  const parts = toLimitParts({ tasks: viewTasks, limit, withinCount, today });
+  const parts = toLimitParts({ tasks: viewTasks, limit, withinCount, moment });
   const { within, after, notDue } = parts;
   return {
     within: within.filter(task => foundIds.has(task.id)),
@@ -90,10 +90,11 @@ export function toEngineTaskList(
     limitUse,
     tasks: [...within, ...after, ...notDue].slice(start, end),
     dayAndTimeHistory: engineTasks.dayAndTimeHistory,
-    today: toEngineDate(engineTasks),
+    today: toEngineMoment(engineTasks).today,
   };
 }
 
-function toEngineDate({ dayAndTimeHistory, deviceTimeZone, now }: EngineTasks): string {
-  return toUserDate(toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone), now);
+function toEngineMoment({ dayAndTimeHistory, deviceTimeZone, now }: EngineTasks) {
+  const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
+  return { history, now, today: toUserDate(history, now) };
 }

@@ -52,11 +52,12 @@ export function useTaskScreen(viewQuery: Omit<TaskListQuery, 'areDoneAndCanceled
   const isManual = view !== null && isManualSort(view.sorts);
   const listed = isManual ? toManuallyOrderedTasks(items, view.manualOrder ?? []) : items;
   const limit = limitUse?.limit ?? null;
+  const moment = { history, now, today };
 
   return {
     state,
     query,
-    parts: toLimitParts({ tasks: listed, limit, withinCount: matchCount, today }),
+    parts: toLimitParts({ tasks: listed, limit, withinCount: matchCount, moment }),
     limitUse,
     areDoneAndCanceledShown,
     refreshTasks,

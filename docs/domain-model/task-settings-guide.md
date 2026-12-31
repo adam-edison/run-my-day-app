@@ -99,7 +99,7 @@ A repeat by completion date in months ends on the last day of a month that is to
 
 ### Due time
 
-A move to the next due date keeps the due time. "Vitamins", daily, due Monday 08:00, completed Monday, is next due Tuesday 08:00.
+A move to the next due date keeps the due time and its time zone. "Vitamins", daily, due Monday 08:00, completed Monday, is next due Tuesday 08:00.
 
 ### Clearing the due date
 

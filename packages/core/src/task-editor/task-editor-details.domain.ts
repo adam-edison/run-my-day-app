@@ -13,6 +13,7 @@ export interface TaskEditorDetailsInput {
 
 export interface TaskEditorDetails {
   dueText: string;
+  timeZoneText: string;
   isOverdue: boolean;
   repeatText: string;
   repeatEndText: string;

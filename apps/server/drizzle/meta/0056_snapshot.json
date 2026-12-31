@@ -1,5 +1,5 @@
 {
-  "id": "03063032-e770-4baf-bec3-56db6326dfbd",
+  "id": "db1d8cb1-c5c0-4f53-b7bb-6fe81598a886",
   "prevId": "22233f65-32e8-44bd-9607-e3c08e65539e",
   "version": "7",
   "dialect": "postgresql",
@@ -2083,12 +2083,6 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
-        },
-        "task_view_id": {
-          "name": "task_view_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -2112,21 +2106,6 @@
           "columns": [
             {
               "expression": "inner_routine_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "routine_entry_task_view_id_index": {
-          "name": "routine_entry_task_view_id_index",
-          "columns": [
-            {
-              "expression": "task_view_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2205,19 +2184,6 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
-        },
-        "routine_entry_task_view_id_task_view_id_fk": {
-          "name": "routine_entry_task_view_id_task_view_id_fk",
-          "tableFrom": "routine_entry",
-          "tableTo": "task_view",
-          "columnsFrom": [
-            "task_view_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2244,9 +2210,9 @@
         }
       },
       "checkConstraints": {
-        "routine_entry_is_task_routine_or_view": {
-          "name": "routine_entry_is_task_routine_or_view",
-          "value": "num_nonnulls(\"routine_entry\".\"task_id\", \"routine_entry\".\"inner_routine_id\", \"routine_entry\".\"task_view_id\") = 1"
+        "routine_entry_is_task_or_routine": {
+          "name": "routine_entry_is_task_or_routine",
+          "value": "num_nonnulls(\"routine_entry\".\"task_id\", \"routine_entry\".\"inner_routine_id\") = 1"
         }
       },
       "isRLSEnabled": true
@@ -2864,12 +2830,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'[]'::jsonb"
-        },
-        "limit": {
-          "name": "limit",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -3575,6 +3535,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "due_time_zone": {
+          "name": "due_time_zone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "is_due_optional": {
           "name": "is_due_optional",
           "type": "boolean",
@@ -3761,6 +3727,10 @@
         "task_due_time_has_a_due_date": {
           "name": "task_due_time_has_a_due_date",
           "value": "\"task\".\"due_time\" is null or \"task\".\"due_date\" is not null"
+        },
+        "task_due_time_zone_has_a_due_time": {
+          "name": "task_due_time_zone_has_a_due_time",
+          "value": "\"task\".\"due_time_zone\" is null or \"task\".\"due_time\" is not null"
         },
         "task_optional_due_has_a_due_date": {
           "name": "task_optional_due_has_a_due_date",

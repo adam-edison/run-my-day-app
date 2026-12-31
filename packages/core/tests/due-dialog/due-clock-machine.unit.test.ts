@@ -96,8 +96,6 @@ describe('due dialog clock', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-13',
-      firstDayOfWeek: 'monday',
     });
 
     expect(actor.getSnapshot().value).toBe('closed');

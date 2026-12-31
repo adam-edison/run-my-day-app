@@ -18,7 +18,7 @@ describe('the custom repeat page left without Set repeat', () => {
     page?.send({ type: 'intervalChanged', interval: '5' });
     actor.send({ type: 'customLeft' });
     const isOnDuePage = actor.getSnapshot().matches({ open: 'date' });
-    actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat: null });
 
     expect(isOnDuePage).toBe(true);
     expect(effects.setDue).toHaveBeenCalledWith(

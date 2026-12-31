@@ -66,6 +66,7 @@ export type { NextDateRefusal, NextDateResult } from './next-date.domain';
 export { moveToNextDate, toNextDate } from './next-date.helpers';
 export { isEndCountBelowCompletions, keepCompletions } from './repeat-completions.helpers';
 export { toRemovedRepeatChange, toRepeatBeforeEdit } from './repeat-removal.helpers';
+export { toDueHere } from './due-zone.helpers';
 export { toCurrentTask } from './optional-due.helpers';
 export { toPresetChoices } from './repeat-preset.helpers';
 export { toRepeatText } from './repeat-text.helpers';

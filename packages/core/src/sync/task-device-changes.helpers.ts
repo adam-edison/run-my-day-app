@@ -61,6 +61,7 @@ export function applyTaskSave(
 
   const result = toTaskUpdate(before, parsed.data, {
     previousRepeat: before.repeat,
+    history: moment.history,
     now: moment.now,
   });
 

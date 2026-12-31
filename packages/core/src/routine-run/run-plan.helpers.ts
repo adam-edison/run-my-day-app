@@ -188,5 +188,5 @@ function toCompletedTask(task: Task, history: DayAndTimeHistory, now: string): T
 
 function isTaskPlaying(task: Task, history: DayAndTimeHistory, now: string): boolean {
   const today = toUserDate(history, now);
-  return isPlayedOn(task, today);
+  return isPlayedOn(task, { history, now, today });
 }

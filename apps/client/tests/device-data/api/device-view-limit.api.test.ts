@@ -83,6 +83,29 @@ describe('the limit of a view on the device database', () => {
     expect(page).toMatchObject({ matchCount: 1, afterLimitCount: 0, notDueCount: 1 });
   });
 
+  it('lists Call Tokyo office within the limit on Monday in New York, when it is Tuesday in Tokyo', async () => {
+    const { taskList } = await openDeviceTaskList({
+      now: '2026-12-14T14:00:00.000Z',
+      tasks: [
+        {
+          ...toDeviceTask('bank', 'Call bank'),
+          due: { date: '2026-12-15', time: '01:00', isOptional: false },
+        },
+        {
+          ...toDeviceTask('office', 'Call Tokyo office'),
+          due: { date: '2026-12-15', time: '01:00', timeZone: 'Asia/Tokyo', isOptional: false },
+        },
+      ],
+    });
+    const limit = { unit: 'tasks' as const, count: 2 };
+    const view = toSavedView(choresId, 'Calls', { limit });
+
+    const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);
+
+    expect(page.tasks.map(task => task.title)).toEqual(['Call Tokyo office', 'Call bank']);
+    expect(page).toMatchObject({ matchCount: 1, afterLimitCount: 0, notDueCount: 1 });
+  });
+
   it('leaves out only Mop of 20 minutes with a limit of 10 minutes, and names it as too long', async () => {
     const mop = toOneStepTask('mop', 'Mop', 'ready');
     const longMop = { ...mop, steps: mop.steps.map(step => ({ ...step, estimateSeconds: 1200 })) };

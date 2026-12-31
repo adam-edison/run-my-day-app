@@ -216,4 +216,17 @@ describe('which routine entries play', () => {
       'Shower',
     ]);
   });
+
+  it('plays "Call Tokyo office" on Tuesday in New York, when it is already Wednesday in Tokyo', () => {
+    const callOffice = {
+      ...toTask('Call Tokyo office', 300),
+      due: { date: '2026-12-23', time: '01:00', timeZone: 'Asia/Tokyo', isOptional: false },
+    };
+
+    const onMonday = toPlayingTitles([callOffice], '2026-12-21T14:00:00.000Z');
+    const onTuesday = toPlayingTitles([callOffice], '2026-12-22T14:00:00.000Z');
+
+    expect(onMonday).toEqual([]);
+    expect(onTuesday).toEqual(['Call Tokyo office']);
+  });
 });

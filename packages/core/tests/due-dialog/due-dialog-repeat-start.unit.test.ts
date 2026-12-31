@@ -15,7 +15,7 @@ describe('choosing a repeat for a task with no due date', () => {
     });
     actor.send({ type: 'presetChosen', preset: 'weekly' });
     const { context } = actor.getSnapshot();
-    actor.send({ type: 'setPressed', repeat: null, today: '2026-12-17', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat: null });
 
     expect([context.draft, context.month]).toEqual(['2026-12-17', '2026-12']);
     expect(effects.setDue).toHaveBeenCalledWith(
@@ -55,7 +55,7 @@ describe('choosing a repeat for a task with no due date', () => {
     });
     actor.send({ type: 'presetChosen', preset: 'weekly' });
     actor.send({ type: 'dateCleared' });
-    actor.send({ type: 'setPressed', repeat: null, today: '2026-12-17', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat: null });
 
     expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '', isOptional: false }, null);
   });
@@ -70,7 +70,7 @@ describe('choosing a repeat for a task with no due date', () => {
       today: '2026-12-17',
     });
     actor.send({ type: 'presetChosen', preset: 'monthly' });
-    actor.send({ type: 'setPressed', repeat: null, today: '2026-12-17', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat: null });
 
     expect(effects.setDue).toHaveBeenCalledWith(
       { date: '2026-12-24', time: '', isOptional: false },
@@ -123,11 +123,11 @@ describe('choosing a repeat for a task with no due date', () => {
       today: '2026-12-17',
     });
     actor.send({ type: 'timeChanged', time: '09:30' });
-    actor.send({ type: 'setPressed', repeat: null, today: '2026-12-17', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat: null });
     const errorBefore = actor.getSnapshot().context.timeError;
     actor.send({ type: 'presetChosen', preset: 'daily' });
     const errorAfter = actor.getSnapshot().context.timeError;
-    actor.send({ type: 'setPressed', repeat: null, today: '2026-12-17', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat: null });
 
     expect([errorBefore, errorAfter]).toEqual(['Set the due date first.', null]);
     expect(effects.setDue).toHaveBeenCalledWith(

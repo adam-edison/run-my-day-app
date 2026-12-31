@@ -18,6 +18,7 @@ export function toRoutineViews<View extends MatchingView>(
 ): (View & Pick<RoutineView, 'tasks' | 'playedTasks'>)[] {
   const members = toRoutineMembers(source.routines, source.views);
   const today = toUserDate(source.history, source.now);
+  const moment = { history: source.history, now: source.now, today };
   const listMatches = createMatchList(source);
   return views.map(view => {
     const routineTaskIds = isRoutineUsed(view)
@@ -25,7 +26,7 @@ export function toRoutineViews<View extends MatchingView>(
       : new Set<string>();
     const matches = toMatchingTasks(view, source, routineTaskIds);
     const tasks = matches.filter(task => !isLockedStatus(task.status));
-    return { ...view, tasks, playedTasks: listPlayedTasks(tasks, today) };
+    return { ...view, tasks, playedTasks: listPlayedTasks(tasks, moment) };
   });
 }
 

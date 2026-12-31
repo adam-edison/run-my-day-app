@@ -9,7 +9,7 @@ export function toDueStatus(input: DueStatusInput): DueStatus {
 }
 
 export function toDueMoment({ due, history, now }: DueStatusInput, time: string): Temporal.Instant {
-  const timeZone = toTimeZoneAt(history, now);
+  const timeZone = due.timeZone ?? toTimeZoneAt(history, now);
   const date = Temporal.PlainDate.from(due.date);
   const plainTime = Temporal.PlainTime.from(time);
   const moment = date.toZonedDateTime({ timeZone, plainTime });

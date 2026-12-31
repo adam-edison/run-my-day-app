@@ -3,7 +3,7 @@ import { toLoopsLeft, toRoundCounts } from '../task/step-loops.helpers';
 import { toTaskEstimateSeconds } from '../task/task-estimate.helpers';
 import { isPlayedOn } from '../task/task-day.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
-import type { Step, Task } from '../task/task.domain';
+import type { DayMoment, Step, Task } from '../task/task.domain';
 import type { LimitedStep, LimitedTasks, TooLongStep } from './task-view-limit.domain';
 import type { TaskViewLimit } from './task-view.domain';
 
@@ -23,9 +23,9 @@ export function toTasksWithinLimit<ViewTask extends Task>(
 
 export function listPlayedTasks<ViewTask extends Task>(
   tasks: ViewTask[],
-  today: string
+  moment: DayMoment
 ): ViewTask[] {
-  return tasks.filter(task => isPlayedOn(task, today));
+  return tasks.filter(task => isPlayedOn(task, moment));
 }
 
 export function toLimitedTasks<ViewTask extends Task>(

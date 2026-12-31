@@ -20,7 +20,7 @@ describe('clearing the date in the due date dialog', () => {
       today: '2026-12-16',
     });
     actor.send({ type: 'dateCleared' });
-    actor.send({ type: 'setPressed', repeat, today: '2026-12-16', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat });
 
     expect(actor.getSnapshot().value).toBe('closed');
     expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '', isOptional: false }, null);
@@ -67,7 +67,7 @@ describe('clearing the date in the due date dialog', () => {
     actor.send({ type: 'dateCleared' });
     actor.send({ type: 'draftChanged', draft: '2026-12-17' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
-    actor.send({ type: 'setPressed', repeat, today: '2026-12-16', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat });
 
     expect(effects.setDue).toHaveBeenCalledWith(
       { date: '2026-12-17', time: '', isOptional: false },
@@ -96,7 +96,7 @@ describe('clearing the date in the due date dialog', () => {
       today: '2026-12-16',
     });
     actor.send({ type: 'draftChanged', draft: '' });
-    actor.send({ type: 'setPressed', repeat, today: '2026-12-16', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat });
     const snapshot = actor.getSnapshot();
 
     expect(snapshot.matches('open')).toBe(true);
@@ -123,10 +123,10 @@ describe('clearing the date in the due date dialog', () => {
       today: '2026-12-16',
     });
     actor.send({ type: 'draftChanged', draft: '' });
-    actor.send({ type: 'setPressed', repeat, today: '2026-12-16', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat });
     actor.send({ type: 'presetChosen', preset: 'none' });
     const error = actor.getSnapshot().context.error;
-    actor.send({ type: 'setPressed', repeat, today: '2026-12-16', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat });
 
     expect(error).toBeNull();
     expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '', isOptional: false }, null);
@@ -148,7 +148,7 @@ describe('clearing the date in the due date dialog', () => {
       today: '2026-12-16',
     });
     actor.send({ type: 'draftChanged', draft: '' });
-    actor.send({ type: 'setPressed', repeat: null, today: '2026-12-16', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat: null });
 
     expect(actor.getSnapshot().value).toBe('closed');
     expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '', isOptional: false }, null);

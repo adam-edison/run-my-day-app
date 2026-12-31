@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toMoment } from '../_fixtures/task/device-moment';
 import { toCleanKitchen } from '../_fixtures/task/task-completion';
+import { toZoneMoment } from '../_fixtures/task/zone-moment';
 import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
 import { createSavingTask } from '../_fixtures/task-editor/saving-task';
 
@@ -95,5 +96,31 @@ describe('postpone count in the task editor machine', () => {
 
     expect(actor.getSnapshot().context.savedDraft.due.date).toBe('2026-12-20');
     expect(actor.getSnapshot().context.savedProgress.postponeCount).toBe(1);
+  });
+
+  it('goes back down only when the time zone change that postponed the task is undone', async () => {
+    const task = toCleanKitchen({
+      due: { date: '2026-12-23', time: '01:00', timeZone: 'Asia/Tokyo', isOptional: false },
+    });
+    const inNewYork = toZoneMoment('America/New_York', '2026-12-22T14:00:00.000Z');
+    const saveTask = createSavingTask(task, inNewYork);
+    const { actor } = await startReadyEditor({ task, saveTask });
+    const counts: (number | undefined)[] = [];
+
+    for (const time of ['01:00', '02:00']) {
+      const { draft } = actor.getSnapshot().context;
+      const due = { date: '2026-12-23', time, isOptional: false };
+      actor.send({ type: 'dueChanged', draft: { ...draft, due }, timing: 'tapped' });
+      await vi.advanceTimersByTimeAsync(1000);
+      counts.push(actor.getSnapshot().context.savedProgress.postponeCount);
+    }
+    for (let undo = 1; undo <= 2; undo += 1) {
+      actor.send({ type: 'undoRequested' });
+      await vi.advanceTimersByTimeAsync(1000);
+      counts.push(actor.getSnapshot().context.savedProgress.postponeCount);
+    }
+
+    expect(counts).toEqual([1, 1, 1, 0]);
+    expect(actor.getSnapshot().context.savedDraft.due.timeZone).toBe('Asia/Tokyo');
   });
 });

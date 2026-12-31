@@ -38,6 +38,7 @@ export const task = pgTable(
     status: text('status').$type<TaskStatus>().notNull(),
     dueDate: date('due_date', { mode: 'string' }),
     dueTime: time('due_time', { precision: 0 }),
+    dueTimeZone: text('due_time_zone'),
     isDueOptional: boolean('is_due_optional').notNull().default(false),
     repeat: jsonb('repeat').$type<Repeat>(),
     removedRepeat: jsonb('removed_repeat').$type<Repeat>(),
@@ -62,6 +63,10 @@ export const task = pgTable(
     check(
       'task_due_time_has_a_due_date',
       sql`${table.dueTime} is null or ${table.dueDate} is not null`
+    ),
+    check(
+      'task_due_time_zone_has_a_due_time',
+      sql`${table.dueTimeZone} is null or ${table.dueTime} is not null`
     ),
     check(
       'task_optional_due_has_a_due_date',
