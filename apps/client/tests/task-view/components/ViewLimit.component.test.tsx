@@ -83,10 +83,13 @@ describe('the limit of a task view', () => {
     ]);
   });
 
-  it('shows the minutes of each task, and why Mop is after the limit of 7 minutes', async () => {
+  it('shows the due date and the minutes of Mop, and why it is after the limit of 7 minutes', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const taskApi = new TaskApiFake([
-      toOneStepTask('mop', 'Mop', 'ready'),
+      {
+        ...toOneStepTask('mop', 'Mop', 'ready'),
+        due: { date: '2020-02-05', time: null, isOptional: false },
+      },
       toOneStepTask('dust', 'Dust', 'ready'),
     ]);
     const limit = { unit: 'minutes' as const, count: 7 };
@@ -99,7 +102,9 @@ describe('the limit of a task view', () => {
     expect(screen.getByText('5 of 7 min')).toBeOnTheScreen();
     expect(screen.getByText('2 min left, next needs 5 min')).toBeOnTheScreen();
     expect(screen.getByRole('link', { name: 'Dust, 5 min' })).toBeOnTheScreen();
-    expect(screen.getByRole('link', { name: 'Mop, 5 min' })).toBeOnTheScreen();
+    const mop = screen.getByRole('link', { name: 'Mop, Feb 5 2020, overdue, 5 min' });
+    expect(within(mop).getByText('Feb 5 2020')).toBeOnTheScreen();
+    expect(within(mop).getByText('5 min')).toBeOnTheScreen();
   });
 
   it('shows 3 of 5 steps that do not fit, and the other 2 after "2 more"', async () => {

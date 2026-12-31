@@ -47,7 +47,7 @@ the first run of the view   -> steps 1-2, 50 min; step 3 does not fit
 the second run              -> steps 3-4, 50 min, then Plan week 10 min
 ```
 
-The page of the view shows every task that matches the filter. The tasks within the limit are under "Within the limit", with how much of the limit they use. The other tasks are below them under "After the limit". That line shows the minutes left and the time of the next step, which does not fit. With a limit of minutes, each task shows its minutes in the place of its due date. The count of the view, a routine, and a run use only the tasks within the limit.
+The page of the view shows every task that matches the filter. The tasks within the limit are under "Within the limit", with how much of the limit they use. The other tasks are below them under "After the limit". That line shows the minutes left and the time of the next step, which does not fit. With a limit of minutes, each task shows its minutes and its due date. The count of the view, a routine, and a run use only the tasks within the limit.
 
 ```text
 Errands view, limit 20 minutes:

@@ -36,12 +36,8 @@ export function toTaskRowLabel(
   { title, dueText, dueStatus }: Pick<TaskListItem, 'title' | 'dueText' | 'dueStatus'>,
   timeText: string | null
 ): string {
-  if (timeText !== null) {
-    return `${title}, ${timeText}`;
-  }
-
   const overdue = dueStatus === 'overdue' ? 'overdue' : null;
-  return [title, dueText, overdue].filter(part => part !== null).join(', ');
+  return [title, dueText, overdue, timeText].filter(part => part !== null).join(', ');
 }
 
 export const PRIORITY_MENU_LABELS: Record<TaskPriority, string> = {

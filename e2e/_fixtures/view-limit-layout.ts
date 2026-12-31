@@ -1,7 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 
-import { checkScreen } from './screen-fit';
+import { dayFromToday, toIsoDate } from './dates';
 import { addRoutine, addTask } from './routine-run';
+import { checkScreen } from './screen-fit';
 import { chooseView, closeSheet, openLimit, openViews } from './task-view-tools';
 
 export async function checkLimitOfOpenView(page: Page, viewName: string): Promise<void> {
@@ -36,9 +37,10 @@ export async function checkLimitOfOpenView(page: Page, viewName: string): Promis
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 
-  await checkScreen(page, 'the longest text beside "After the limit"', async () => {
+  await checkScreen(page, 'the longest texts beside "After the limit" and in a task', async () => {
     const steps = [{ title: 'Paint the walls', estimateSeconds: 86_399 }];
-    await addTask(page, { title: 'Paint the walls', status: 'ready', steps });
+    const due = { date: toIsoDate(dayFromToday(-400)), time: '23:45', isOptional: false };
+    await addTask(page, { title: 'Paint the walls', status: 'ready', steps, due });
     await page.reload();
     await chooseView(page, viewName);
     await openLimit(page);
@@ -46,6 +48,9 @@ export async function checkLimitOfOpenView(page: Page, viewName: string): Promis
     await page.getByRole('textbox', { name: 'Limit', exact: true }).fill('1500');
     await closeSheet(page);
     await afterLimit.scrollIntoViewIfNeeded();
+    const longestTask = page.getByRole('link', { name: /^Paint the walls, .*, overdue, 23 h/ });
+    await longestTask.scrollIntoViewIfNeeded();
+    await expect(longestTask).toBeInViewport();
     await expect(page.getByText(/ left, next needs 23 h 59 min 59 s$/)).toBeInViewport();
     await expect(page.getByText('All changes saved')).toBeVisible();
   });

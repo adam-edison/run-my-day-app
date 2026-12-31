@@ -198,6 +198,10 @@ export interface TaskListProps {
   onHoldTask: (task: TaskListItem) => void;
 }
 
+export interface TaskRowSideProps extends Pick<TaskListItem, 'dueText' | 'dueStatus' | 'status'> {
+  timeText: string | null;
+}
+
 export interface TaskListRowProps {
   task: TaskListItem;
   timeText: string | null;

@@ -86,7 +86,8 @@ mockup are samples.
   - The page shows every task. "Within the limit" has the tasks that fit, with the part of the limit
     that they use, such as "10 of 15 min". "After the limit" has the others, in the same colors. Its
     line gives the reason, such as "5 min left, next needs 10 min".
-  - With a limit of minutes, each task shows its minutes in the place of its date.
+  - With a limit of minutes, each task shows its minutes below its due date. A task without a due date
+    shows only its minutes.
   - The list starts with "Longer than the limit". Each such step is a row with its time in red, and pressing the
     row opens the step. One button raises the limit to the longest of them, such as "Raise limit to
     15 min". After three steps, a row says how many more there are.

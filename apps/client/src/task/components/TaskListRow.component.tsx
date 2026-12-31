@@ -8,14 +8,13 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, rowMinHeight } from '../../theme/theme.domain';
 import type { TaskListRowProps } from '../task.domain';
 import { toTaskRowLabel } from '../task.messages';
-import { OverduePill } from './OverduePill.component';
+import { TaskRowSide } from './TaskRowSide.component';
 import { TaskStatusIcon } from './TaskStatusIcon.component';
 
 export function TaskListRow({ task, timeText, isStriped, onMove, onHold }: TaskListRowProps) {
   const styles = useStyles();
   const { id, title, status, steps, dueText, dueStatus } = task;
   const isLocked = isLockedStatus(status);
-  const sideText = timeText ?? dueText;
   const stripe = isStriped && styles.stripedRow;
   const rowStyle = StyleSheet.flatten([styles.row, stripe, onMove !== null && styles.movableRow]);
 
@@ -46,21 +45,7 @@ export function TaskListRow({ task, timeText, isStriped, onMove, onHold }: TaskL
         <ThemedText numberOfLines={2} style={[styles.title, isLocked && styles.lockedTitle]}>
           {title}
         </ThemedText>
-        {sideText !== null && (
-          <View style={styles.due}>
-            {dueStatus === 'overdue' && timeText === null ? (
-              <OverduePill text={sideText} />
-            ) : (
-              <ThemedText
-                variant="muted"
-                numberOfLines={1}
-                style={[styles.dueText, status === 'done' && styles.doneDueText]}
-              >
-                {sideText}
-              </ThemedText>
-            )}
-          </View>
-        )}
+        <TaskRowSide dueText={dueText} dueStatus={dueStatus} status={status} timeText={timeText} />
       </RowLink>
     </View>
   );
@@ -96,7 +81,4 @@ const useStyles = themedStyles(colors => ({
     lineHeight: 20,
   },
   lockedTitle: { color: colors.mutedForeground },
-  due: { flexShrink: 0, paddingLeft: 10 },
-  dueText: { fontSize: 13.5, lineHeight: 18 },
-  doneDueText: { textDecorationLine: 'line-through' },
 }));
