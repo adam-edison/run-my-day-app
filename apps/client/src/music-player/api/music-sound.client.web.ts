@@ -6,6 +6,7 @@ import type {
   LoweredSoundInterface,
   MusicFilesInterface,
   MusicSoundClientInput,
+  OpenedMusicFile,
   SoundOutput,
 } from '../music-player.domain';
 
@@ -22,8 +23,9 @@ export class MusicSoundClient implements LoweredSoundInterface {
 
   start({ file, ...place }: SoundRequest, report: (event: SoundReport) => void): StartedSound {
     this.output ??= this.createOutput();
-    const sound = new FileSound(this.output, place, report);
-    void this.open(file, sound);
+    const { output } = this;
+    const sound = new FileSound(output, place, report);
+    void this.open(file, { output, sound });
     return sound;
   }
 
@@ -36,15 +38,23 @@ export class MusicSoundClient implements LoweredSoundInterface {
     const element = this.createElement();
     const volume = new FadingVolume(element);
     volume.setLowered(this.isLowered);
-    return { element, volume };
+    return { element, volume, freed: Promise.resolve() };
   }
 
-  private async open(file: SoundRequest['file'], sound: FileSound): Promise<void> {
+  private async open(
+    file: SoundRequest['file'],
+    { output, sound }: { output: SoundOutput; sound: FileSound }
+  ): Promise<void> {
+    const opened = await this.openFile(file);
+    await output.freed;
+    sound.receive(opened);
+  }
+
+  private async openFile(file: SoundRequest['file']): Promise<OpenedMusicFile> {
     try {
-      const opened = await this.musicFiles.openFile(file);
-      sound.receive(opened);
+      return await this.musicFiles.openFile(file);
     } catch {
-      sound.receive({ type: 'notFound' });
+      return { type: 'notFound' };
     }
   }
 }

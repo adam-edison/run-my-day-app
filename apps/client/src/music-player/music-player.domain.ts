@@ -30,6 +30,7 @@ export interface LoweredSoundInterface extends MusicSoundInterface {
 export interface SoundOutput {
   element: HTMLAudioElement;
   volume: FadingVolume;
+  freed: Promise<void>;
 }
 
 export interface MusicSoundClientInput {

@@ -15,6 +15,7 @@ const unopenedReports = {
 } as const;
 
 export class FileSound implements StartedSound {
+  private readonly output: SoundOutput;
   private readonly element: HTMLAudioElement;
   private readonly listening = new AbortController();
   private readonly report: (event: SoundReport) => void;
@@ -25,13 +26,14 @@ export class FileSound implements StartedSound {
   private isWanted = true;
 
   constructor(
-    { element, volume: fadingVolume }: SoundOutput,
+    output: SoundOutput,
     { seconds, volume }: Pick<SoundRequest, 'seconds' | 'volume'>,
     report: (event: SoundReport) => void
   ) {
-    this.element = element;
+    this.output = output;
+    this.element = output.element;
     this.startSeconds = seconds;
-    this.volume = fadingVolume;
+    this.volume = output.volume;
     this.fullVolume = volume;
     this.report = event => {
       if (!this.listening.signal.aborted) {
@@ -84,11 +86,19 @@ export class FileSound implements StartedSound {
     this.listening.abort();
 
     if (this.address !== null) {
-      this.element.pause();
-      this.element.removeAttribute('src');
-      this.element.load();
-      URL.revokeObjectURL(this.address);
+      this.output.freed = this.close(this.address);
     }
+  }
+
+  private async close(address: string): Promise<void> {
+    if (!this.element.paused) {
+      await this.volume.fadeOut();
+      this.element.pause();
+    }
+
+    this.element.removeAttribute('src');
+    this.element.load();
+    URL.revokeObjectURL(address);
   }
 
   private resume(): void {

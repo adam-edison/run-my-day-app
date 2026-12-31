@@ -203,7 +203,7 @@ Each step and each routine always has a music setting:
 
 A new step and a new routine are set to "What is already playing". The step that runs now decides what you hear.
 
-- **A step with its own music:** the app says the name of the step, and then its music plays from the beginning. It goes on through the next steps of the task that are set to "What is already playing", until the task ends. A later step with other music, or with "No music", replaces it.
+- **A step with its own music:** its music plays from the beginning when the step starts. It goes on through the next steps of the task that are set to "What is already playing", until the task ends. A later step with other music, or with "No music", replaces it.
 - **Loops and rounds:** each loop starts the step again, and so does each round of its group. A step with its own music plays it from the beginning each time. A step that is set to "What is already playing" keeps the music on without a gap.
 - **The end of a task or an inner routine:** the music from before the task or the inner routine goes on from where it stopped.
 - **A background step:** its own music goes on while you do the next steps that are set to "What is already playing". A step with its own music plays its own. When the next step of the task also runs in the background and has its own music, you hear that music from then on.
@@ -245,12 +245,15 @@ the routine ends   -> your own music goes on from where it stopped
 
 While an announcement plays, the background music ducks or pauses, by a setting on each routine, duck by default. Ducking fades the music down to a set level, 40% of its volume by default, and fades it back up when the announcement ends. Pausing fades the music out, and when the announcement ends, the music rewinds 2 seconds and fades back in.
 
-The music of a routine or a step never starts during an announcement. When the music changes, the music from before stops at once, and the new music starts when the announcement ends. Your own music ducks too while a routine runs. When it goes on after the routine, it starts at the lower level. The music fades down in 0.1 seconds, and fades back up in half a second.
+When the music changes while the app speaks, the music from before fades out to silence. The new music then starts under the announcement and fades in to the lower level. When the announcement ends, it fades up to its volume. The music that comes back after a task or an inner routine does the same. Your own music ducks too while a routine runs. Only the opening announcement of a routine plays before the music of that routine starts, as "Start" below describes.
+
+The music fades down, or out, in 0.1 seconds. It fades up, or in, in half a second. A song that follows the end of another song in the same playlist starts at its volume, without a fade-in.
 
 ```text
-Step "Brush teeth", music "Calm", then step "Shower", music "Green Hour"
-"Shower" starts -> Calm stops, and the app says "Shower"
-the app is done -> Green Hour starts from the beginning
+Step "Stretch", music "Rock", 60%, then step "Brush teeth", music "What is already playing", in a routine with "Calm", 60%
+0.0 s  the app starts to say "Brush teeth" -> Rock fades out
+0.1 s  Rock is silent                      -> Calm goes on from where it stopped, and fades in to 24%
+0.9 s  the app is done                     -> Calm fades up to 60%
 ```
 
 ```text

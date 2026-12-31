@@ -55,7 +55,7 @@ describe('the music of a routine during its run', () => {
     expect(musicSound.commands).toEqual([]);
   });
 
-  it('starts the track of the next step only after the app said the name of the step', async () => {
+  it('starts the track of the next step while the app says the name of the step', async () => {
     const track = { type: 'track' as const, track: toTestTrack('Green Hour') };
     const getReady = toRunTask('Get ready', [
       { title: 'Brush teeth', estimateSeconds: 300 },
@@ -72,14 +72,10 @@ describe('the music of a routine during its run', () => {
     await waitFor(() => expect(musicSound.isLowered).toBe(false), { timeout: 2000 });
 
     await user.press(screen.getByRole('button', { name: 'Done' }));
-    await waitFor(() => expect(musicSound.isLowered).toBe(true));
-    const startedWhileSpeaking = [...musicSound.startedPaths];
-    await waitFor(() => expect(musicSound.startedPaths).toEqual(['green-hour.mp3']), {
-      timeout: 3000,
-    });
+    await waitFor(() => expect(musicSound.startedPaths).toEqual(['green-hour.mp3']));
 
-    expect(startedWhileSpeaking).toEqual([]);
-    expect(musicSound.isLowered).toBe(false);
+    expect(musicSound.isLowered).toBe(true);
+    await waitFor(() => expect(musicSound.isLowered).toBe(false), { timeout: 2000 });
   });
 
   it('plays nothing from the library during the run, and says why', async () => {

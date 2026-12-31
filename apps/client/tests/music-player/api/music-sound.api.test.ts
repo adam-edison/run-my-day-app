@@ -128,7 +128,7 @@ describe('the sound of a music file in the browser', () => {
     sound.stop();
     audio.playTo(5);
 
-    expect(revoke).toHaveBeenCalledWith(address);
+    await vi.waitFor(() => expect(revoke).toHaveBeenCalledWith(address));
     expect(audio.src).toBe('');
     expect(reports).toEqual([{ type: 'soundPlaying' }]);
   });

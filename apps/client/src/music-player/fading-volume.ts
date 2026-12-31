@@ -8,6 +8,8 @@ export class FadingVolume {
   private fullVolume = 1;
   private share = 1;
   private isLowered = false;
+  private isEnding = false;
+  private isNextFadedIn = false;
   private timer: ReturnType<typeof setInterval> | null = null;
 
   constructor(element: HTMLAudioElement) {
@@ -17,21 +19,41 @@ export class FadingVolume {
   start(fullVolume: number): void {
     this.endFade();
     this.fullVolume = fullVolume;
+    this.isEnding = false;
     const share = this.toShare();
-    this.show(share);
+
+    if (this.isNextFadedIn || this.isLowered) {
+      this.show(0);
+      this.fade(share, RAISE_MILLISECONDS);
+    } else {
+      this.show(share);
+    }
+
+    this.isNextFadedIn = false;
+  }
+
+  fadeOut(): Promise<void> {
+    this.isEnding = true;
+    this.isNextFadedIn = true;
+    return new Promise(resolve => this.fade(0, LOWER_MILLISECONDS, resolve));
   }
 
   setLowered(isLowered: boolean): void {
-    if (this.isLowered !== isLowered) {
-      this.isLowered = isLowered;
-      this.fade(isLowered ? LOWER_MILLISECONDS : RAISE_MILLISECONDS);
+    if (this.isLowered === isLowered) {
+      return;
+    }
+
+    this.isLowered = isLowered;
+
+    if (!this.isEnding) {
+      const share = this.toShare();
+      this.fade(share, isLowered ? LOWER_MILLISECONDS : RAISE_MILLISECONDS);
     }
   }
 
-  private fade(milliseconds: number): void {
+  private fade(to: number, milliseconds: number, onEnd?: () => void): void {
     this.endFade();
     const from = this.share;
-    const to = this.toShare();
     const startedAt = performance.now();
     this.timer = setInterval(() => {
       const part = Math.min(1, (performance.now() - startedAt) / milliseconds);
@@ -39,6 +61,7 @@ export class FadingVolume {
 
       if (part === 1) {
         this.endFade();
+        onEnd?.();
       }
     }, STEP_MILLISECONDS);
   }
