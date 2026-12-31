@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { toStepGroupsFormat } from '../../src/history-screen/history-entry-format.helpers';
 import { toEventTitles } from '../../src/history-screen/history-titles.helpers';
 import { toTask } from '../_fixtures/activity-log/group-task';
 
@@ -19,5 +20,20 @@ describe('the title of a group event', () => {
     const { titles } = toEventTitles([event], [task], []);
 
     expect(titles.get(event.id)).toBe('Round');
+  });
+
+  it('names both groups of a step in a group inside a group, with the outer one first', () => {
+    const [stepId, roundId, setId] = ['work-id', 'round-id', 'set-id'];
+    const titles = new Map([
+      [stepId, 'Work'],
+      [roundId, 'Round'],
+      [setId, 'Set'],
+    ]);
+
+    const toStepGroups = toStepGroupsFormat(titles);
+
+    expect(toStepGroups([{ stepId, groupId: roundId, outerGroupId: setId }])).toEqual(
+      toStepGroupsFormat(new Map([[stepId, 'Work (Set › Round)']]))([{ stepId, groupId: null }])
+    );
   });
 });

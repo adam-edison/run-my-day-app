@@ -1,15 +1,23 @@
 import type { Task } from '@run-my-day/core/task';
+import { type StepItem, toStepItems } from '@run-my-day/core/task-editor';
 
 export function toStepOutline(task: Task | undefined): string[] {
   const { groups = [], steps = [] } = task ?? {};
-  const positions = [...steps.keys(), steps.length];
-  return positions.flatMap(position => {
-    const here = groups.filter(group => group.position === position);
-    const groupLines = here.map(({ id, name, loopCount }) => {
-      const inside = steps.filter(step => step.groupId === id);
-      return `${name} x ${loopCount}: ${inside.map(step => step.title).join(', ')}`;
-    });
-    const plain = steps.slice(position, position + 1).filter(step => step.groupId === null);
-    return [...groupLines, ...plain.map(step => step.title)];
+  const items = toStepItems({
+    groups: groups.map(({ id, ...group }) => ({ key: id, ...group })),
+    steps: steps.map(({ id, ...step }) => ({ key: id, ...step })),
   });
+  return items.map(toItemText);
+}
+
+function toItemText(item: StepItem): string {
+  if (item.type === 'step') {
+    return item.step.title;
+  }
+
+  const { name, loopCount } = item.group;
+  const inside = item.items.map(inner =>
+    inner.type === 'group' ? `(${toItemText(inner)})` : toItemText(inner)
+  );
+  return `${name} x ${loopCount}: ${inside.join(', ')}`;
 }

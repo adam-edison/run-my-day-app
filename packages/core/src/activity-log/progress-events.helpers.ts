@@ -1,5 +1,5 @@
 import { isSameValue } from '../change/item-changes.helpers';
-import { toFinishedLoopTotal, toRoundCount } from '../task/step-loops.helpers';
+import { toFinishedLoopTotal, toRoundCounts } from '../task/step-loops.helpers';
 import type { Step, Task } from '../task/task.domain';
 import type { ActivityEvent, UndoneCompletion } from './activity-log.domain';
 
@@ -80,9 +80,9 @@ function isEventBefore(
     return 'status' in event.changes && event.changes.status?.old === step?.status;
   }
 
-  const roundCount = toRoundCount(step?.groupId, groups);
+  const counts = toRoundCounts(step?.groupId, groups);
   return (
-    step !== undefined && toFinishedLoopTotal(step, roundCount) === event.changes.finishedLoops.old
+    step !== undefined && toFinishedLoopTotal(step, counts) === event.changes.finishedLoops.old
   );
 }
 

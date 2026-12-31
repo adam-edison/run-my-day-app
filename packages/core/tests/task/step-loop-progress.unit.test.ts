@@ -38,8 +38,8 @@ describe('loops of a step checked off by hand', () => {
       ['ready', 300],
       ['done', 420],
     ]);
-    expect(first.map(step => toFinishedLoopTotal(step, 1))).toEqual([1]);
-    expect(second.map(step => toFinishedLoopTotal(step, 1))).toEqual([2]);
+    expect(first.map(step => toFinishedLoopTotal(step, { roundCount: 1 }))).toEqual([1]);
+    expect(second.map(step => toFinishedLoopTotal(step, { roundCount: 1 }))).toEqual([2]);
   });
 
   it('counts one check of "Work" in "Round" x 8 as 1 of 8 loops', () => {
@@ -48,9 +48,9 @@ describe('loops of a step checked off by hand', () => {
 
     const checked = markStepDone(steps, [round], { stepId: 'work', timeSpentSeconds: 20 });
 
-    expect(checked.map(step => [step.status, toFinishedLoopTotal(step, 8)])).toEqual([
-      ['ready', 1],
-    ]);
+    expect(
+      checked.map(step => [step.status, toFinishedLoopTotal(step, { roundCount: 8 })])
+    ).toEqual([['ready', 1]]);
   });
 
   it('keeps no time when every loop is checked off with no time', () => {
@@ -95,14 +95,14 @@ describe('changing the loops of a started group', () => {
   it('leaves 3, 1, and 0 loops of "Rest", stopped in round 3, when "Round" changes to 5, 3, and 2', () => {
     const stopped = { ...rest, finishedRounds: 2 };
 
-    expect([5, 3, 2].map(loopCount => toLoopsLeft(stopped, loopCount))).toEqual([3, 1, 0]);
+    expect([5, 3, 2].map(roundCount => toLoopsLeft(stopped, { roundCount }))).toEqual([3, 1, 0]);
   });
 
   it('keeps the task open when no loops are left', () => {
     const stopped = { ...rest, finishedRounds: 2 };
     const saved = { status: 'ready' as const, steps: [stopped] };
 
-    const steps = keepStepProgress(saved, [rest], 'ready');
+    const steps = keepStepProgress(saved, [rest], { status: 'ready' });
 
     expect(steps).toEqual([stopped]);
     expect(toStatusAfterSteps(steps, 'ready')).toBe('ready');
@@ -111,8 +111,8 @@ describe('changing the loops of a started group', () => {
   it('brings every finished loop back when a lowered loop count is raised again', () => {
     const stopped = { ...pushUps, finishedLoops: 2 };
 
-    expect(toLoopsLeft({ ...stopped, loopCount: 1 }, 1)).toBe(0);
-    expect(toLoopsLeft({ ...stopped, loopCount: 5 }, 1)).toBe(3);
+    expect(toLoopsLeft({ ...stopped, loopCount: 1 }, { roundCount: 1 })).toBe(0);
+    expect(toLoopsLeft({ ...stopped, loopCount: 5 }, { roundCount: 1 })).toBe(3);
   });
 });
 
@@ -123,14 +123,16 @@ describe('saving a step that joins, leaves, or comes back', () => {
       steps: [{ ...work, groupId: 'round', finishedRounds: 2, timeSpentSeconds: 40 }],
     };
 
-    expect(keepStepProgress(saved, [{ ...work, progress: undefined }], 'ready')).toEqual([work]);
+    expect(
+      keepStepProgress(saved, [{ ...work, progress: undefined }], { status: 'ready' })
+    ).toEqual([work]);
   });
 
   it('keeps a done step done when it leaves its group', () => {
     const done = { ...work, status: 'done' as const, timeSpentSeconds: 40, finishedRounds: 2 };
     const saved = { status: 'ready' as const, steps: [{ ...done, groupId: 'round' }] };
 
-    expect(keepStepProgress(saved, [work], 'ready')).toEqual([done]);
+    expect(keepStepProgress(saved, [work], { status: 'ready' })).toEqual([done]);
   });
 
   it('brings a deleted done step back as Done with its time spent', () => {
@@ -142,7 +144,7 @@ describe('saving a step that joins, leaves, or comes back', () => {
     };
     const saved = { status: 'ready' as const, steps: [pushUps] };
 
-    const [restored] = keepStepProgress(saved, [{ ...work, progress }], 'ready');
+    const [restored] = keepStepProgress(saved, [{ ...work, progress }], { status: 'ready' });
 
     expect(restored).toEqual({ ...work, ...progress });
   });
@@ -156,6 +158,6 @@ describe('saving a step that joins, leaves, or comes back', () => {
     };
     const saved = { status: 'ready' as const, steps: [work] };
 
-    expect(keepStepProgress(saved, [{ ...work, progress }], 'ready')).toEqual([work]);
+    expect(keepStepProgress(saved, [{ ...work, progress }], { status: 'ready' })).toEqual([work]);
   });
 });

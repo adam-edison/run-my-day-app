@@ -38,7 +38,10 @@ const stepGroupValueSchema = z.uuid().nullable();
 const stepGroupAssignmentSchema = z.strictObject({
   stepId: stepIdValueSchema,
   groupId: stepGroupValueSchema,
+  outerGroupId: z.uuid().optional(),
 });
+
+export type StepGroupAssignment = z.infer<typeof stepGroupAssignmentSchema>;
 
 const stepGroupsValueSchema = z.array(stepGroupAssignmentSchema);
 

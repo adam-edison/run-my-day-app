@@ -1,15 +1,16 @@
 import { toFinishedLoopTotal, toLoopTotal } from '../task/step-loops.helpers';
+import type { RoundCounts } from '../task/step-loops.domain';
 import type { Step } from '../task/task.domain';
 import type { NewActivityEvent } from './activity-log.domain';
 
 export function toLoopEndedEvents(
   before: Step,
   after: Step,
-  { roundCount, occurredAt }: { roundCount: number; occurredAt: string }
+  { counts, occurredAt }: { counts: RoundCounts; occurredAt: string }
 ): NewActivityEvent[] {
-  const loopTotal = toLoopTotal(before, roundCount);
-  const finishedBefore = toFinishedLoopTotal(before, roundCount);
-  const endedCount = toFinishedLoopTotal(after, roundCount) - finishedBefore;
+  const loopTotal = toLoopTotal(before, counts);
+  const finishedBefore = toFinishedLoopTotal(before, counts);
+  const endedCount = toFinishedLoopTotal(after, counts) - finishedBefore;
 
   const addedSeconds = (after.timeSpentSeconds ?? 0) - (before.timeSpentSeconds ?? 0);
   const addedTime = addedSeconds > 0 ? addedSeconds : null;

@@ -14,5 +14,5 @@ export function StepListRowView({ row, list, isDragging = false }: StepListRowVi
 
   const editingHeight = isDragging ? groupEndHeights.dragging : groupEndHeights.idle;
   const height = list.mode === 'inserting' ? groupEndHeights.inserting : editingHeight;
-  return <StepGroupEnd row={row} height={height} />;
+  return <StepGroupEnd row={row} mode={list.mode} height={height} />;
 }

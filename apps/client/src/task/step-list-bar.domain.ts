@@ -1,12 +1,10 @@
-import type { StepDraft, StepItem, StepPastePosition } from '@run-my-day/core/task-editor';
+import type { StepItem, StepPastePosition } from '@run-my-day/core/task-editor';
 
 import type { UndoControls } from '../form/editor.domain';
 import type { StepListProps } from './step.domain';
 
 interface StepSelection {
-  steps: StepDraft[];
   items: StepItem[];
-  groupCount: number;
   isAllSelected: boolean;
   isGroupingAllowed: boolean;
   isPasteAllowed: (position: StepPastePosition) => boolean;
@@ -42,7 +40,7 @@ export interface PasteMenuProps {
 export interface StepGroupButtonProps {
   canEdit: boolean;
   canGroup: boolean;
-  selectedGroupCount: number;
+  canUngroup: boolean;
   onGroup: () => void;
   onUngroup: () => void;
 }

@@ -1,4 +1,5 @@
 import { formatGroupEstimate, toGroupEstimateSeconds } from '@run-my-day/core/task';
+import { toEstimatedGroups } from '@run-my-day/core/task-editor';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { Pressable, Text } from 'react-native';
@@ -18,11 +19,12 @@ export function StepGroupRow({ row, list }: StepGroupRowProps) {
   const { key, loopCount } = group;
   const name = group.name.trim() === '' ? 'group' : group.name.trim();
   const rowName = list.mode === 'selecting' ? `group ${name}` : name;
-  const estimateSeconds = toGroupEstimateSeconds(list.steps, { id: key, loopCount });
+  const groups = toEstimatedGroups(list.groups);
+  const estimateSeconds = toGroupEstimateSeconds(list.steps, groups, { id: key, loopCount });
   const Arrow = isOpen ? ChevronDown : ChevronRight;
 
   return (
-    <StepRowFrame row={row} list={list} name={rowName} isDone={false} isInGroup={false}>
+    <StepRowFrame row={row} list={list} name={rowName} isDone={false}>
       <Pressable
         role="button"
         aria-label={isOpen ? `Collapse ${name}` : `Expand ${name}`}
