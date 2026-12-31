@@ -1,3 +1,4 @@
+import type { RunningDevice } from '../running-device/running-device.domain';
 import type { BackgroundTask, TaskPlacement } from './background-task.domain';
 import { toBackgroundSteps } from './background-step.helpers';
 import {
@@ -35,7 +36,9 @@ export function listBusyTaskIds({
   runs,
   background,
   elsewhere,
-}: Pick<RunListContext, 'runs' | 'background' | 'elsewhere'>): string[] {
+}: Pick<RunListContext, 'runs' | 'background'> & {
+  elsewhere: Pick<RunningDevice, 'runs' | 'background'> | null;
+}): string[] {
   const tasks = [...background, ...(elsewhere?.background ?? [])];
   const inBackground = tasks.flatMap(task => task.steps.slice(task.currentIndex));
   const goingHere = runs.filter(isGoing).map(({ actor }) => actor.getSnapshot().context);
@@ -48,9 +51,10 @@ export function toUnstartedTasks({
   runs,
   background,
 }: Pick<RunListContext, 'runs' | 'background'>): BackgroundTask[] {
-  const startedKeys = runs.filter(isGoing).flatMap(({ actor }) => {
+  const startedKeys = runs.flatMap(({ actor }) => {
     const { context } = actor.getSnapshot();
-    return listStartedKeys(context);
+    const isInterrupted = context.stepRuns.at(-1)?.outcome === 'interrupted';
+    return listStartedKeys({ ...context, isStepStarted: context.isStepStarted || isInterrupted });
   });
   return background.filter(({ id }) => !startedKeys.includes(id));
 }
@@ -137,6 +141,7 @@ export function toReturnedRuns(
     steps: [...playedSteps, ...returning],
     currentIndex: playedSteps.length,
     currentStartedAt: startedAt,
+    isStepStarted: false,
     pausedAt: null,
     pausedMilliseconds: 0,
     runStartedAt: new Date(startedAt).toISOString(),

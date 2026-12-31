@@ -15,8 +15,8 @@ export function createSavedRunsRead({
   return fromCallback<RunListEvent>(({ sendBack }) => {
     const controller = new AbortController();
     void attemptRunsRead(() => readRunsToRestore(runStore)).then(async read => {
-      const hasBlock = read.runs.some(run => run.block);
-      const listsRead = hasBlock ? await attemptListsRead(blockApis, controller.signal) : [];
+      const isAnythingLeft = read.runs.length > 0 || read.background.length > 0;
+      const listsRead = isAnythingLeft ? await attemptListsRead(blockApis, controller.signal) : [];
       listsRead.forEach(sendBack);
       sendBack({ type: 'runsRead', ...read });
     });

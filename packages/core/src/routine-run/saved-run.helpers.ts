@@ -4,8 +4,7 @@ import type { RunStep } from './run-step.domain';
 import type { RunPosition, SavedRun } from './saved-run.domain';
 import type { RunStepWithOneGroup, StoredBackgroundTask, StoredRun } from './stored-run.domain';
 import { toContentsAtPlannedPause, withPlannedPause } from './run-catch-up.helpers';
-import type { PausedStep } from './run-pause.domain';
-import { toContextAfterPause, toPausedContents } from './run-pause.helpers';
+import { toContextAfterPause } from './run-pause.helpers';
 
 const contentsOfNewRun = {
   pauseSeconds: null,
@@ -22,7 +21,7 @@ const contentsOfNewRun = {
   nextBlock: null,
 };
 
-export function toRunsInPauseOrder(runs: SavedRun[]): SavedRun[] {
+export function toRunsInPauseOrder<Run extends SavedRun>(runs: Run[]): Run[] {
   return [...runs].sort((one, other) => toPauseOrder(one) - toPauseOrder(other));
 }
 
@@ -86,30 +85,19 @@ export function toCurrentBackgroundTask(task: StoredBackgroundTask): BackgroundT
   return { ...task, steps: task.steps.map(toStepWithGroups) };
 }
 
-export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, openedAt: number) {
+export function toRestoredContents(
+  { savedAt: _savedAt, ...savedRun }: SavedRun,
+  { openedAt, heldFrom }: { openedAt: number; heldFrom: number | null }
+) {
   const kept = { ...contentsOfNewRun, ...savedRun, busyTaskIds: [], blockLists: null };
   const now = Math.min(openedAt, kept.block?.endsAt ?? openedAt);
-  const heldRun = toRunHeldByBlock(kept, { savedAt, now });
-  const resumed = toContextAfterPause(heldRun, now);
-  const run = withPlannedPause(resumed);
+  const heldAt = heldFrom !== null && heldFrom < now ? heldFrom : null;
+  const played = toContextAfterPause(kept, heldAt ?? now);
+  const run = withPlannedPause(played);
+  const isHeld = run.pausedAt !== null && run.pauseSeconds === null;
+  const pausesAt = run.pausesAt ?? (isHeld ? null : heldAt);
   const isContinued = kept.isStepStarted || isRunWaiting(kept);
-  return { ...run, isRestored: true, isContinued, notes: [] };
-}
-
-function toRunHeldByBlock<Run extends PausedStep & Pick<RoutineRunContext, 'nextBlock'>>(
-  run: Run,
-  { savedAt, now }: { savedAt: number; now: number }
-): Run {
-  const startsAt = run.nextBlock?.startsAt ?? now;
-  const isStartedSince = startsAt > savedAt && startsAt < now;
-  const current = toContextAfterPause(run, startsAt);
-  const isHeld = current.pausedAt !== null && current.pauseSeconds === null;
-
-  if (!isStartedSince || isHeld || isRunWaiting(run)) {
-    return run;
-  }
-
-  return { ...current, ...toPausedContents(current, startsAt, null) };
+  return { ...run, pausesAt, isRestored: true, isContinued, notes: [] };
 }
 
 function toStepWithGroups(step: RunStep | RunStepWithOneGroup): RunStep {

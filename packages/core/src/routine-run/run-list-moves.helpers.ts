@@ -4,27 +4,28 @@ import { isFurtherAlong } from '../running-device/running-device.helpers';
 import { toRunPhase } from './routine-run-state.helpers';
 import type { ListedRun, RunActorStart, RunListContext } from './run-list.domain';
 import { isGoing, toWaitingRuns } from './run-list-state.helpers';
-import type { SavedRun } from './saved-run.domain';
+import type { RunToRestore } from './run-restore.domain';
 import { toPauseOrder, toRunsInPauseOrder } from './saved-run.helpers';
 
 export function toRestoredRuns(
-  savedRuns: SavedRun[],
+  savedRuns: RunToRestore[],
   { deviceTimeZone }: Pick<RunListContext, 'deviceTimeZone'>,
   startActor: RunActorStart
 ): ListedRun[] {
-  return toRunsInPauseOrder(savedRuns).map(savedRun => {
+  return toRunsInPauseOrder(savedRuns).map(({ heldFrom = null, ...savedRun }) => {
     const { runId, source } = savedRun;
-    const input = { deviceTimeZone, runId, source, savedRun };
+    const input = { deviceTimeZone, runId, source, savedRun, heldFrom };
     const actor = startActor(input);
     return { actor, snapshot: actor.getSnapshot() };
   });
 }
 
 export function toRunsJoinedHere(
-  context: Pick<RunListContext, 'deviceTimeZone' | 'elsewhere' | 'runs'>,
+  context: Pick<RunListContext, 'deviceTimeZone' | 'runs'>,
+  moved: RunToRestore[],
   startActor: RunActorStart
 ): ListedRun[] {
-  const joined = toRestoredRuns(context.elsewhere?.runs ?? [], context, startActor);
+  const joined = toRestoredRuns(moved, context, startActor);
   return withJoinedRuns(context.runs, joined);
 }
 
@@ -69,7 +70,10 @@ export function hasRunsElsewhere({ elsewhere }: Pick<DeviceRuns, 'elsewhere'>): 
   return elsewhere !== null && elsewhere.runs.length > 0;
 }
 
-export function toUnlistedRuns(listed: ListedRun[], { runs }: DeviceRuns): SavedRun[] {
+export function toUnlistedRuns(
+  listed: ListedRun[],
+  { runs }: { runs: RunToRestore[] }
+): RunToRestore[] {
   const listedIds = listed.map(run => run.snapshot.context.runId);
   return runs.filter(run => !listedIds.includes(run.runId));
 }

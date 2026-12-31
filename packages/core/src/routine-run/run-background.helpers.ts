@@ -19,9 +19,8 @@ export const backgroundStepLeft = {
 } as const;
 
 export const waitingState = {
-  entry: 'dropPausePlan',
   on: {
-    tasksPlaced: { target: 'advancing', actions: ['placeTasks', 'saveRun'] },
+    tasksPlaced: { target: 'advancing', actions: ['placeTasks', 'keepPausePlan', 'saveRun'] },
     resumed: { actions: ['followResume', 'saveRun'] },
   },
 } as const;

@@ -65,7 +65,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       followBlockEnd: assign(contents.blockEndFollowed),
       endBlock: assign(contents.blockEnded),
       pauseAsPlanned: assign(contents.pausedAsPlanned),
-      dropPausePlan: assign(contents.pausePlanDropped),
+      keepPausePlan: assign(contents.pausePlanKept),
       raiseResumed: raise({ type: 'resumed' }),
       followResume: assign(contents.waitingResumed),
       followInnerRuns: assign(contents.innerRunsFollowed),

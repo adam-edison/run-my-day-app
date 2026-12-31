@@ -54,7 +54,13 @@ export const overtimeState = {
 } as const;
 
 export function toFirstContents(
-  { savedRun, isStartRecorded = true, nextBlock = null, ...input }: RoutineRunInput,
+  {
+    savedRun,
+    isStartRecorded = true,
+    nextBlock = null,
+    heldFrom = null,
+    ...input
+  }: RoutineRunInput,
   clock: RoutineRunClock
 ): RoutineRunContext {
   if (savedRun === null) {
@@ -63,7 +69,7 @@ export function toFirstContents(
 
   const now = readNow(clock);
   const { deviceTimeZone } = input;
-  const restored = toRestoredContents(savedRun, now);
+  const restored = toRestoredContents(savedRun, { openedAt: now, heldFrom });
   const expected = nextBlock ?? restored.nextBlock;
   const contents = { deviceTimeZone, isStartRecorded, completedInnerRuns: [], ...restored };
   return { ...contents, nextBlock: expected };

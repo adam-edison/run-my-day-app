@@ -67,6 +67,7 @@ export interface RoutineRunInput {
   isStartRecorded?: boolean;
   busyTaskIds?: string[];
   nextBlock?: NextBlock | null;
+  heldFrom?: number | null;
 }
 
 export interface RoutineRunContext
