@@ -41,7 +41,8 @@ export function toPlaylistQueue({
   const startPlace = isShuffled || !isStartChosen ? 0 : startIndex;
   const before = ordered.slice(0, startPlace).flatMap(place => toQueuedPlace(place, files));
   const after = ordered.slice(startPlace).flatMap(place => toQueuedPlace(place, files));
-  const source = { type: 'playlist', playlistId: id } as const;
+  const playlist = { type: 'playlist', playlistId: id } as const;
+  const source = isShuffled ? { ...playlist, isShuffled } : playlist;
   return { source, tracks: [...before, ...after], index: before.length };
 }
 
@@ -63,6 +64,12 @@ export function hasNextTrack({ tracks, index }: MusicQueue): boolean {
   return index + 1 < tracks.length;
 }
 
+export function toRepeatedQueue(queue: MusicQueue, random: () => number): MusicQueue {
+  const isShuffled = queue.source.type === 'playlist' && queue.source.isShuffled === true;
+  const tracks = isShuffled ? toShuffled(queue.tracks, random) : queue.tracks;
+  return { ...queue, tracks, index: 0 };
+}
+
 export function toPreviousIndex({ index }: MusicQueue, seconds: number): number {
   return seconds > RESTART_AFTER_SECONDS ? index : Math.max(0, index - 1);
 }
@@ -71,7 +78,7 @@ export function withoutCurrentTrack(queue: MusicQueue): MusicQueue {
   return { ...queue, tracks: queue.tracks.filter((_, index) => index !== queue.index) };
 }
 
-function toShuffled(places: PlaylistPlace[], random: () => number): PlaylistPlace[] {
+function toShuffled<Place extends PlaylistPlace>(places: Place[], random: () => number): Place[] {
   const ranked = places.map(place => ({ place, rank: random() }));
   ranked.sort((first, second) => first.rank - second.rank);
   return ranked.map(({ place }) => place);

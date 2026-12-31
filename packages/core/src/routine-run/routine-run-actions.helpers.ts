@@ -19,7 +19,7 @@ import { emptyRunContents } from './empty-run.helpers';
 import type { RunIdsInterface } from './inner-run.domain';
 import { withInnerRunIds } from './inner-run.helpers';
 import { skipTransitions } from './run-skip.helpers';
-import { toPlanWithoutTasks, toRunAnnouncements, toRunName, toRunPlan } from './run-plan.helpers';
+import { toPlanWithoutTasks, toRunSettings, toRunName, toRunPlan } from './run-plan.helpers';
 import { toContextAfterPause, toPausedContents, toResumedContents } from './run-pause.helpers';
 import { toExtendedContents } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
@@ -164,7 +164,7 @@ function toStartedContents({ context, event }: RoutineRunPieceInput, now: Date) 
     runId: context.runId,
     source: context.source,
     name: toRunName(event.content),
-    ...toRunAnnouncements(event.content),
+    ...toRunSettings(event.content),
     timeZone: toTimeZoneAt(history, moment),
     ...toPlanWithoutTasks(plan, context.busyTaskIds),
     currentStartedAt: now.getTime(),

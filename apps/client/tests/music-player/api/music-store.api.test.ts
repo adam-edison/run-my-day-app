@@ -25,8 +25,14 @@ describe('the kept music on SQLite', () => {
     const source = { type: 'playlist' as const, playlistId: 'kitchen' };
     const tracks = [toQueuedTrack('Sunday Socks'), toQueuedTrack('Second Cup')];
 
-    await store.saveTracks({ source, tracks });
-    const place = { index: 1, seconds: 63.5, heldByRun: 'morning-run' };
+    await store.saveTracks({ layerKey: null, source, tracks });
+    const place = {
+      layerKey: null,
+      index: 1,
+      seconds: 63.5,
+      heldByRun: 'morning-run',
+      isWanted: true,
+    };
     await store.savePlace({ ...place, heardSeconds: 28.5, isPlayRecorded: true });
 
     const reopened = new MusicStoreClient({ deviceData });
@@ -40,11 +46,17 @@ describe('the kept music on SQLite', () => {
     const store = new MusicStoreClient({ deviceData });
     const source = { type: 'library' as const };
     const tracks = Array.from({ length: 1201 }, (_, index) => toQueuedTrack(`Track ${index}`));
-    await store.saveTracks({ source, tracks: [toQueuedTrack('Sunday Socks')] });
+    await store.saveTracks({ layerKey: null, source, tracks: [toQueuedTrack('Sunday Socks')] });
     const heardPart = { seconds: 90, heardSeconds: 90, isPlayRecorded: true };
-    await store.savePlace({ index: 0, ...heardPart, heldByRun: null });
+    await store.savePlace({
+      layerKey: null,
+      index: 0,
+      ...heardPart,
+      heldByRun: null,
+      isWanted: false,
+    });
 
-    await store.saveTracks({ source, tracks });
+    await store.saveTracks({ layerKey: null, source, tracks });
 
     await expect(store.readMusic()).resolves.toEqual([
       {
@@ -54,7 +66,9 @@ describe('the kept music on SQLite', () => {
         seconds: 0,
         heardSeconds: 0,
         isPlayRecorded: false,
+        layerKey: null,
         heldByRun: null,
+        isWanted: false,
       },
     ]);
   });
@@ -63,12 +77,46 @@ describe('the kept music on SQLite', () => {
     const deviceData = createOpenDeviceData(await openDeviceDatabase());
     const store = new MusicStoreClient({ deviceData });
     const tracks = [toQueuedTrack('Sunday Socks')];
-    await store.saveTracks({ source: { type: 'library' }, tracks });
+    await store.saveTracks({ layerKey: null, source: { type: 'library' }, tracks });
 
-    await store.removeMusic();
+    await store.removeMusic(null);
     const heardPart = { seconds: 12, heardSeconds: 12, isPlayRecorded: false };
-    await store.savePlace({ index: 0, ...heardPart, heldByRun: null });
+    await store.savePlace({
+      layerKey: null,
+      index: 0,
+      ...heardPart,
+      heldByRun: null,
+      isWanted: false,
+    });
 
+    await expect(store.readMusic()).resolves.toEqual([]);
+  });
+
+  it('keeps the music of a routine beside your own music, and removes only the one that ended', async () => {
+    const deviceData = createOpenDeviceData(await openDeviceDatabase());
+    const store = new MusicStoreClient({ deviceData });
+    const source = { type: 'library' as const };
+    const own = [toQueuedTrack('Sunday Socks'), toQueuedTrack('Second Cup')];
+    const routine = [toQueuedTrack('Green Hour')];
+    const heardPart = { seconds: 40, heardSeconds: 40, isPlayRecorded: false };
+    const ownPlace = { index: 1, ...heardPart, heldByRun: null, isWanted: true };
+
+    await store.saveTracks({ layerKey: null, source, tracks: own });
+    await store.saveTracks({ layerKey: 'morning-run', source, tracks: routine });
+    await store.savePlace({ layerKey: null, ...ownPlace });
+    const both = await store.readMusic();
+    await store.removeMusic('morning-run');
+    const left = await store.readMusic();
+    await store.clearMusic();
+
+    expect(both).toHaveLength(2);
+    expect(both).toEqual(
+      expect.arrayContaining([
+        { layerKey: null, source, tracks: own, ...ownPlace },
+        expect.objectContaining({ layerKey: 'morning-run', tracks: routine, seconds: 0 }),
+      ])
+    );
+    expect(left).toEqual([{ layerKey: null, source, tracks: own, ...ownPlace }]);
     await expect(store.readMusic()).resolves.toEqual([]);
   });
 
@@ -120,7 +168,9 @@ describe('the kept music on SQLite', () => {
         seconds: 63,
         heardSeconds: 0,
         isPlayRecorded: false,
+        layerKey: null,
         heldByRun: null,
+        isWanted: false,
       },
     ]);
     expect(store.readPlaylists()).toEqual([kitchen]);

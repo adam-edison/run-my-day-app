@@ -13,6 +13,7 @@ import type { api } from '../api/api.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
+import type { MusicSettingServiceInterface } from '../music-setting/music-setting.domain';
 import type { TaskRecurrenceServiceInterface, TaskRepositoryInterface } from '../task/task.domain';
 
 export interface NewRoutine extends CreateRoutineRequest {
@@ -56,6 +57,7 @@ export interface RoutineServiceInput {
   taskRepository: TaskRepositoryInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
+  musicSettingService: MusicSettingServiceInterface;
   clockClient: ClockClientInterface;
 }
 

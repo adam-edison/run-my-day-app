@@ -6,6 +6,8 @@ const MUSIC_MESSAGES: Record<FixedMusicMessage, string> = {
   noFiles: 'None of the tracks of this playlist are on this device.',
   noFilesFromHere: 'This track and the tracks after it are not on this device.',
   catalogUnread: 'The app could not open your library. Try again.',
+  playlistUnread: 'The app could not open the playlist of this routine or step.',
+  runPlaying: "You can't play music from the library while a routine is running.",
   nothingPlays: 'None of these tracks can be played.',
   noAccess: 'Run My Day needs access to your music folder. Press play again, and allow it.',
 };

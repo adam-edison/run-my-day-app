@@ -1,5 +1,7 @@
-import type { PlannedSound } from '@run-my-day/core/announcement';
+import type { PlannedSound, RunQueues } from '@run-my-day/core/announcement';
+import type { RunListActor, RunListSnapshot } from '@run-my-day/core/routine-run';
 import type {
+  SpeechPreparationActor,
   SpeechPreparationState,
   SpeechStoreInterface,
   SpokenAudio,
@@ -31,6 +33,18 @@ export interface VoiceProblem {
 
 export interface SpeechTextApiInterface {
   listRunnableTexts(signal: AbortSignal): Promise<string[]>;
+}
+
+export interface FollowedSounds {
+  snapshot: RunListSnapshot;
+  queues: RunQueues;
+}
+
+export interface RunFollowerInput {
+  announcementPlayer: AnnouncementPlayerInterface;
+  clock: ClockClientInterface;
+  runList: RunListActor;
+  speech: SpeechPreparationActor;
 }
 
 export interface PlayerPlan {

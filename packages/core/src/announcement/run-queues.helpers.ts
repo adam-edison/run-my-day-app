@@ -17,7 +17,7 @@ import {
   toFreeAt,
 } from './announcement-queue.helpers';
 import { listPausedRun, followBackgroundTask } from './background-queue.helpers';
-import { toPlannedAnnouncements } from './run-announcements.helpers';
+import { START_KEY, toPlannedAnnouncements } from './run-announcements.helpers';
 
 const NEXT_TEXTS_PER_RUN = 10;
 
@@ -68,6 +68,15 @@ export function listPlannedSounds(queues: RunQueues): PlannedSound[] {
       play === null ? [] : [{ key: `${runId}:${key}`, text, ...play }]
     )
   );
+}
+
+export function toStartsEndAt(queues: RunQueues, now: number): number {
+  const announcements = [...queues.values()].flatMap(queue => queue.announcements);
+  const spoken = announcements.filter(
+    ({ key, dueAt }) => key.startsWith(START_KEY) && dueAt <= now
+  );
+  const ends = spoken.flatMap(({ play }) => (play === null ? [] : [play.endsAt]));
+  return Math.max(now, ...ends);
 }
 
 export function listNextTexts(

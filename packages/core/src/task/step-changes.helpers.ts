@@ -9,6 +9,7 @@ import {
   toItemsById,
   toOrderedItems,
 } from '../change/item-changes.helpers';
+import { toMusicSetting } from '../run-music/music-setting.helpers';
 import { isAnnouncementOn } from './announcement-setting.helpers';
 import type { IdentifiedStepRequest, StepChanges, StepList } from './step-changes.domain';
 import type { StepTreeEntry, StepTreeItem } from './step-group.domain';
@@ -27,6 +28,7 @@ export function toStepList({ groups, steps }: Pick<Task, 'groups' | 'steps'>): S
     waitForDone: step.waitForDone,
     runsInBackground: step.runsInBackground,
     announcesStart: step.announcesStart,
+    music: step.music,
     groupId,
   }));
   return { groups, steps: stepRequests };
@@ -141,5 +143,6 @@ function toUnplaced({ id, name, loopCount, parentGroupId = null }: StepGroupRequ
 function toSettings({ progress: _progress, ...settings }: IdentifiedStepRequest) {
   const { runsInBackground = defaultStepRunsInBackground } = settings;
   const announcesStart = isAnnouncementOn(settings.announcesStart);
-  return { ...settings, runsInBackground, announcesStart };
+  const music = toMusicSetting(settings.music);
+  return { ...settings, runsInBackground, announcesStart, music };
 }

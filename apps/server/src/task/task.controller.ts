@@ -2,6 +2,7 @@ import { ORPCError } from '@orpc/server';
 import type { SavedTask, Task, TaskChangeRequest, UpdateTaskRequest } from '@run-my-day/core/task';
 
 import { resolveApiResult } from '../api/api.domain';
+import { UnknownPlaylistError } from '../music-setting/music-setting.error';
 import { RoutinesWithTaskTooLongError } from '../routine/routine.error';
 import type { TaskChangeServices, TaskControllerInput, TaskServiceInterface } from './task.domain';
 import {
@@ -110,6 +111,10 @@ function toTaskApiError(error: unknown): unknown {
 
   if (error instanceof InvalidTaskSaveError) {
     return new ORPCError('BAD_REQUEST', { message: error.message, data: { issues: error.issues } });
+  }
+
+  if (error instanceof UnknownPlaylistError) {
+    return new ORPCError('BAD_REQUEST', { message: error.message });
   }
 
   if (isTaskConflict(error)) {

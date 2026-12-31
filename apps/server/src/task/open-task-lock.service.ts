@@ -3,8 +3,8 @@ import { isLockedStatus } from '@run-my-day/core/task';
 import type {
   OpenTaskLockServiceInput,
   OpenTaskLockServiceInterface,
-  TaskRepositoryInterface,
-} from './task.domain';
+} from './open-task-lock.domain';
+import type { TaskRepositoryInterface } from './task.domain';
 import { TaskLockedError } from './task.error';
 
 export class OpenTaskLockService implements OpenTaskLockServiceInterface {

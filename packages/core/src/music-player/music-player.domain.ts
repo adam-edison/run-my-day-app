@@ -8,12 +8,11 @@ import type {
   PlaylistRequest,
   QueuedTrack,
 } from '../music-queue/music-queue.domain';
-import type { GoingRun } from '../routine-run/run-list.domain';
+import type { PlaylistApiInterface } from '../playlist/playlist.domain';
+import type { MusicLayer, RunMusic } from '../run-music/run-music.domain';
 import type { LibraryFilesInterface } from '../track-file/track-file.domain';
 import type { TrackPlayRecorderInterface } from '../track-play/track-play.domain';
 import type { createMusicPlayerMachine } from './music-player.machine';
-
-export type MusicRun = Pick<GoingRun, 'runId' | 'phase'>;
 
 export interface HeardPart {
   seconds: number;
@@ -22,9 +21,13 @@ export interface HeardPart {
 }
 
 export interface MusicPlace extends HeardPart {
+  layerKey: string | null;
   index: number;
   heldByRun: string | null;
+  isWanted: boolean;
 }
+
+export type QueuedMusic = Pick<SavedMusic, 'layerKey' | 'source' | 'tracks'>;
 
 export interface SavedMusic extends MusicPlace {
   source: MusicSource;
@@ -33,14 +36,16 @@ export interface SavedMusic extends MusicPlace {
 
 export interface MusicStoreInterface {
   readMusic(): Promise<SavedMusic[]>;
-  saveTracks(music: Pick<SavedMusic, 'source' | 'tracks'>): Promise<void>;
+  saveTracks(music: QueuedMusic): Promise<void>;
   savePlace(place: MusicPlace): Promise<void>;
-  removeMusic(): Promise<void>;
+  removeMusic(layerKey: string | null): Promise<void>;
+  clearMusic(): Promise<void>;
 }
 
 export interface SoundRequest {
   file: MusicFile;
   seconds: number;
+  volume: number;
 }
 
 export type SoundReport =
@@ -73,6 +78,7 @@ export interface PlayableLibraryInterface extends LibraryFilesInterface {
 export interface MusicPlayerPorts {
   catalog: PlayableLibraryInterface;
   trackPlays: TrackPlayRecorderInterface;
+  playlists: Pick<PlaylistApiInterface, 'getPlaylist'>;
   sound: MusicSoundInterface;
   store: MusicStoreInterface;
   random: () => number;
@@ -84,19 +90,51 @@ export type FixedMusicMessage =
   | 'noFiles'
   | 'noFilesFromHere'
   | 'catalogUnread'
+  | 'playlistUnread'
+  | 'runPlaying'
   | 'nothingPlays'
   | 'noAccess';
 
 export type MusicMessage = FixedMusicMessage | { type: 'fileMissing'; title: string };
 
-export interface MusicPlayerContext extends HeardPart {
+export interface PlayedMusic extends HeardPart {
   queue: MusicQueue;
   hasPlayed: boolean;
   isRestored: boolean;
+  isWanted: boolean;
   heldByRun: string | null;
   savedTracks: QueuedTrack[] | null;
-  request: PlaylistRequest | null;
+}
+
+export interface ParkedMusic extends PlayedMusic {
+  layerKey: string | null;
+}
+
+export type MusicRequest =
+  { type: 'own'; playlist: PlaylistRequest } | { type: 'layer'; layer: MusicLayer };
+
+export interface LayerPlace {
+  key: string | null;
+  topKey: string | null;
+  isAudible: boolean;
+}
+
+export interface MusicPlayerContext extends ParkedMusic {
+  parked: ParkedMusic[];
+  run: RunMusic | null;
+  nextRun: RunMusic | null;
+  topKey: string | null;
+  isAudible: boolean;
+  isPausedByUser: boolean;
+  wasPlaying: boolean;
+  request: MusicRequest | null;
   message: MusicMessage | null;
+}
+
+export interface RunMusicChange {
+  context: MusicPlayerContext;
+  isSwitched: boolean;
+  isStopped: boolean;
 }
 
 export type MusicPlayerEvent =
@@ -112,9 +150,7 @@ export type MusicPlayerEvent =
   | { type: 'nextRequested' }
   | { type: 'previousRequested' }
   | { type: 'seekRequested'; seconds: number }
-  | { type: 'runPaused'; runId: string }
-  | { type: 'runResumed'; runId: string }
-  | { type: 'runEnded'; runId: string }
+  | { type: 'runMusicChanged'; run: RunMusic }
   | { type: 'pageHidden' }
   | { type: 'messageClosed' }
   | SoundReport;
@@ -123,6 +159,12 @@ export interface MusicPlayerMachineTypes {
   context: MusicPlayerContext;
   events: MusicPlayerEvent;
 }
+
+export type MusicContextInput = Pick<MusicPlayerMachineTypes, 'context'>;
+
+export type RunMusicPieceInput = MusicContextInput & {
+  event: MusicPlayerEvent;
+};
 
 export interface MusicPlayerState {
   current: QueuedTrack | null;

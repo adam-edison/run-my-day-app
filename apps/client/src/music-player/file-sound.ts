@@ -1,4 +1,9 @@
-import type { SoundCommand, SoundReport, StartedSound } from '@run-my-day/core/music-player';
+import type {
+  SoundCommand,
+  SoundReport,
+  SoundRequest,
+  StartedSound,
+} from '@run-my-day/core/music-player';
 
 import type { OpenedMusicFile } from './music-player.domain';
 
@@ -12,17 +17,19 @@ export class FileSound implements StartedSound {
   private readonly element: HTMLAudioElement;
   private readonly listening = new AbortController();
   private readonly report: (event: SoundReport) => void;
+  private readonly volume: number;
   private startSeconds: number;
   private address: string | null = null;
   private isWanted = true;
 
   constructor(
     element: HTMLAudioElement,
-    startSeconds: number,
+    { seconds, volume }: Pick<SoundRequest, 'seconds' | 'volume'>,
     report: (event: SoundReport) => void
   ) {
     this.element = element;
-    this.startSeconds = startSeconds;
+    this.startSeconds = seconds;
+    this.volume = volume;
     this.report = event => {
       if (!this.listening.signal.aborted) {
         report(event);
@@ -44,6 +51,7 @@ export class FileSound implements StartedSound {
     this.address = URL.createObjectURL(opened.file);
     this.element.src = this.address;
     this.element.currentTime = this.startSeconds;
+    this.element.volume = this.volume;
 
     if (this.isWanted) {
       void this.play();

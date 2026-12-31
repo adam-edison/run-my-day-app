@@ -17,6 +17,7 @@ export type {
   ListedRunState,
   RunElsewhere,
   RunListActor,
+  RunListSnapshot,
   RunListEvent,
   RunMessage,
   WaitingRun,

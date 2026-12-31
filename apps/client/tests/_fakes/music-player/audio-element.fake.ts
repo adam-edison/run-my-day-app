@@ -1,6 +1,7 @@
 export class AudioElementFake extends EventTarget {
   src = '';
   currentTime = 0;
+  volume = 1;
   paused = true;
   ended = false;
   seeking = false;

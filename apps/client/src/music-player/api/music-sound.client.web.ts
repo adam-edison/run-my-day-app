@@ -18,9 +18,9 @@ export class MusicSoundClient implements MusicSoundInterface {
     this.createElement = createElement;
   }
 
-  start({ file, seconds }: SoundRequest, report: (event: SoundReport) => void): StartedSound {
+  start({ file, ...place }: SoundRequest, report: (event: SoundReport) => void): StartedSound {
     this.element ??= this.createElement();
-    const sound = new FileSound(this.element, seconds, report);
+    const sound = new FileSound(this.element, place, report);
     void this.open(file, sound);
     return sound;
   }

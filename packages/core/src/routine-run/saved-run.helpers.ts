@@ -43,6 +43,7 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     name: context.name,
     announcesStart: context.announcesStart,
     announcesEnd: context.announcesEnd,
+    music: context.music,
     timeZone: context.timeZone,
     steps: context.steps,
     currentIndex: context.currentIndex,

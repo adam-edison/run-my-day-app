@@ -4,6 +4,7 @@ import type {
   PlaylistIdRequest,
   PlaylistUpdate,
 } from '@run-my-day/core/playlist';
+import type { NamedPlaylist } from '@run-my-day/core/run-music';
 import { and, eq, inArray } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
@@ -83,6 +84,14 @@ export class PlaylistRepository implements PlaylistRepositoryInterface {
     }
 
     return found;
+  }
+
+  findPlaylistNames(ids: string[], userId: string): Promise<NamedPlaylist[]> {
+    const matchesIds = inArray(playlist.id, ids);
+    const ownedByUser = eq(playlist.userId, userId);
+    const matchesPlaylists = and(matchesIds, ownedByUser);
+    const columns = { id: playlist.id, name: playlist.name };
+    return this.transaction.select(columns).from(playlist).where(matchesPlaylists);
   }
 
   async lockPlaylist({ id }: PlaylistIdRequest, userId: string): Promise<void> {

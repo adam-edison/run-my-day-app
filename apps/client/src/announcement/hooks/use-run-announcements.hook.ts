@@ -6,20 +6,20 @@ import {
   type RunQueues,
   toFollowedRuns,
 } from '@run-my-day/core/announcement';
-import type { RunListActor } from '@run-my-day/core/routine-run';
 import type { SpeechPreparationActor } from '@run-my-day/core/speech-preparation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { AppClients } from '../../app.domain';
+import type { FollowedSounds, RunFollowerInput } from '../announcement.domain';
 import { useRunListActor } from '../../routine-run/hooks/use-routine-run.hook';
 
-export function useRunAnnouncements(speech: SpeechPreparationActor): void {
+export function useRunAnnouncements(speech: SpeechPreparationActor): FollowedSounds | null {
   const { announcementPlayer, clock } = useAppClients();
   const runList = useRunListActor();
+  const [followed, setFollowed] = useState<FollowedSounds | null>(null);
 
   useEffect(() => {
-    const follow = createRunFollower({ announcementPlayer, clock }, runList, speech);
+    const follow = createRunFollower({ announcementPlayer, clock, runList, speech }, setFollowed);
     const runs = runList.subscribe(follow);
     const speeches = speech.subscribe(follow);
 
@@ -29,12 +29,13 @@ export function useRunAnnouncements(speech: SpeechPreparationActor): void {
       announcementPlayer.follow({ sounds: [], nextTexts: [], isRunGoing: false });
     };
   }, [runList, speech, announcementPlayer, clock]);
+
+  return followed;
 }
 
 function createRunFollower(
-  { announcementPlayer, clock }: Pick<AppClients, 'announcementPlayer' | 'clock'>,
-  runList: RunListActor,
-  speech: SpeechPreparationActor
+  { announcementPlayer, clock, runList, speech }: RunFollowerInput,
+  onFollowed: (followed: FollowedSounds) => void
 ): () => void {
   const { defaultSoundMilliseconds } = announcementPlayer;
   const openedAt = clock.now().getTime();
@@ -52,5 +53,6 @@ function createRunFollower(
       nextTexts: listNextTexts(followed, sounds),
       isRunGoing: isSoundAhead(followed),
     });
+    onFollowed({ snapshot, queues });
   };
 }

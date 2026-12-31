@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { routineMusicSchema, stepMusicSchema } from '../run-music/music-setting.domain';
 import { runSourceSchema } from './run-source.domain';
 
 const countSchema = z.int().nonnegative();
@@ -16,9 +17,10 @@ const runGroupSchema = z.strictObject({
   estimateSeconds: secondsSchema,
 });
 
-export const announcementFields = {
+export const routineSettingFields = {
   announcesStart: z.boolean().optional(),
   announcesEnd: z.boolean().optional(),
+  music: routineMusicSchema.optional(),
 };
 
 const runRoutineSchema = z.strictObject({
@@ -27,7 +29,7 @@ const runRoutineSchema = z.strictObject({
   routineId: z.string().optional(),
   runId: z.string().optional(),
   isInBlock: z.boolean().optional(),
-  ...announcementFields,
+  ...routineSettingFields,
 });
 
 export const taskOriginSchema = z.strictObject({
@@ -60,6 +62,7 @@ export const runStepSchema = z.strictObject({
   groups: z.array(runGroupSchema),
   announcesStart: z.boolean().optional(),
   announcesResuming: z.boolean().optional(),
+  music: stepMusicSchema.optional(),
   isResumed: z.boolean().optional(),
   returned: taskReturnSchema.optional(),
 });

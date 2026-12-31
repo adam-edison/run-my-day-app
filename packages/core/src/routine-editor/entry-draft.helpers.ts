@@ -9,8 +9,8 @@ import {
 } from './routine-editor.domain';
 
 export function toRoutineDraft(routine: Routine): RoutineDraft {
-  const { name, announcesStart, announcesEnd, entries } = routine;
-  return { name, announcesStart, announcesEnd, entries: toEntryDrafts(entries) };
+  const { name, announcesStart, announcesEnd, music, entries } = routine;
+  return { name, announcesStart, announcesEnd, music, entries: toEntryDrafts(entries) };
 }
 
 export function addEntryDraft(

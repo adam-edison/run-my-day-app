@@ -9,6 +9,9 @@ import {
 import { and, eq, isNotNull, type SQL } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
+import { toMusicColumns } from '../music-setting/music-setting.schema';
+import type { TrackRepositoryInterface } from '../playlist/playlist.domain';
+import { track, trackColumns } from '../playlist/track.schema';
 import type {
   NewTask,
   SavedStepGroup,
@@ -30,12 +33,15 @@ export class TaskRepository implements TaskRepositoryInterface {
   private readonly transaction: DatabaseTransaction;
   private readonly stepGroups: StepGroupRepositoryInterface;
   private readonly taskTags: TaskTagRepositoryInterface;
+  private readonly trackRepository: TrackRepositoryInterface;
 
   constructor({
     databaseTransaction,
     stepGroupRepository,
     taskTagRepository,
+    trackRepository,
   }: TaskRepositoryInput) {
+    this.trackRepository = trackRepository;
     this.transaction = databaseTransaction;
     this.stepGroups = stepGroupRepository;
     this.taskTags = taskTagRepository;
@@ -159,7 +165,18 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   private async insertSteps(taskId: string, steps: StepUpdate[], userId: string): Promise<Step[]> {
-    const rows = steps.map((stepUpdate, position) => ({ ...stepUpdate, taskId, position, userId }));
+    const tracks = steps.map(({ music }) => (music?.type === 'track' ? music.track : null));
+    const savedTracks = tracks.filter(values => values !== null);
+
+    if (savedTracks.length > 0) {
+      await this.trackRepository.saveTracks(savedTracks, userId);
+    }
+
+    const rows = steps.map(({ music, ...stepUpdate }, position) => {
+      const values = tracks[position] ?? null;
+      const musicTrackId = values && this.trackRepository.toTrackId(values, userId);
+      return { ...stepUpdate, ...toMusicColumns(music), musicTrackId, taskId, position, userId };
+    });
     const keptRows = await this.insertFreeSteps(rows);
     const keptPositions = keptRows.map(row => row.position);
     const takenRows = rows.filter(row => !keptPositions.includes(row.position));
@@ -167,7 +184,7 @@ export class TaskRepository implements TaskRepositoryInterface {
     const newRows = takenRows.length === 0 ? [] : await this.insertFreeSteps(rowsWithNewIds);
     const savedRows = [...keptRows, ...newRows];
     const orderedRows = savedRows.sort((first, second) => first.position - second.position);
-    return orderedRows.map(toStep);
+    return orderedRows.map(row => toStep(row, tracks[row.position] ?? null));
   }
 
   private insertFreeSteps(rows: (typeof step.$inferInsert)[]) {
@@ -177,20 +194,22 @@ export class TaskRepository implements TaskRepositoryInterface {
 
   private async findTasksWithSteps(matchesTasks: SQL | undefined, userId: string): Promise<Task[]> {
     const stepOfTask = ownedStepsOf(task.id, userId);
+    const trackOfStep = eq(track.id, step.musicTrackId);
     const rows = await this.transaction
-      .select({ task: taskColumns, step: stepColumns })
+      .select({ task: taskColumns, step: stepColumns, track: trackColumns })
       .from(task)
       .leftJoin(step, stepOfTask)
+      .leftJoin(track, trackOfStep)
       .where(matchesTasks)
       .orderBy(task.createdAt, task.sequence, step.position);
     const found = new Map<string, { row: (typeof rows)[number]['task']; steps: Step[] }>();
 
-    for (const { task: taskRow, step: stepRow } of rows) {
+    for (const { task: taskRow, step: stepRow, track: trackRow } of rows) {
       const entry = found.get(taskRow.id) ?? { row: taskRow, steps: [] };
       found.set(taskRow.id, entry);
 
       if (stepRow !== null) {
-        const savedStep = toStep(stepRow);
+        const savedStep = toStep(stepRow, trackRow);
         entry.steps.push(savedStep);
       }
     }
