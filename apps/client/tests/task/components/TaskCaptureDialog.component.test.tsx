@@ -10,19 +10,25 @@ import { openTasks } from '../../_fixtures/task/task-routes';
 import { goBackFromAddWindow, openAddWindow } from '../../_fixtures/task/add-window';
 
 describe('task capture dialog', () => {
-  it('adds a task from History with the Capture button and closes the dialog', async () => {
+  it('adds a task from History with the Add button, and keeps the window open for the next task', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }), '/history');
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('button', { name: 'Add' }));
-    await user.type(screen.getByLabelText('Task title'), '  Call the dentist  ', {
-      submitEditing: true,
-    });
+    await user.type(screen.getByLabelText('Task title'), '  Call the dentist  ');
+    await user.press(screen.getByRole('button', { name: 'Add task' }));
 
-    expect(await screen.findByRole('tab', { name: 'History' })).toBeSelected();
-    await waitFor(() => expect(screen.queryByLabelText('Add a task')).toBeNull());
-    expect(taskApi.tasks.map(task => task.title)).toEqual(['Call the dentist']);
+    expect(await screen.findByText('Added "Call the dentist".')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Task title')).toHaveDisplayValue('');
+    await user.type(screen.getByLabelText('Task title'), 'Pay rent');
+    await user.press(screen.getByRole('button', { name: 'Add task' }));
+    expect(await screen.findByText('Added "Pay rent".')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+
+    expect(screen.queryByLabelText('Add a task')).toBeNull();
+    expect(screen.getByRole('tab', { name: 'History' })).toBeSelected();
+    expect(taskApi.tasks.map(task => task.title)).toEqual(['Call the dentist', 'Pay rent']);
   });
 
   it('adds a task from History with the + button on a phone', async () => {
@@ -32,12 +38,11 @@ describe('task capture dialog', () => {
       const user = userEvent.setup();
 
       await user.press(await screen.findByRole('button', { name: 'Add' }));
-      await user.type(screen.getByLabelText('Task title'), 'Water plants', {
-        submitEditing: true,
-      });
+      await user.type(screen.getByLabelText('Task title'), 'Water plants');
+      await user.press(screen.getByRole('button', { name: 'Add task' }));
 
-      expect(await screen.findByRole('tab', { name: 'Progress' })).toBeSelected();
-      await waitFor(() => expect(screen.queryByLabelText('Add a task')).toBeNull());
+      expect(await screen.findByText('Added "Water plants".')).toBeOnTheScreen();
+      expect(screen.getByRole('tab', { name: 'Progress' })).toBeSelected();
       expect(taskApi.tasks.map(task => task.title)).toEqual(['Water plants']);
     });
   });
@@ -60,12 +65,11 @@ describe('task capture dialog', () => {
 
     await user.press(screen.getByRole('button', { name: 'Add' }));
     const dialog = await screen.findByLabelText('Add a task');
-    await user.type(within(dialog).getByLabelText('Task title'), 'Book car service', {
-      submitEditing: true,
-    });
+    await user.type(within(dialog).getByLabelText('Task title'), 'Book car service');
+    await user.press(within(dialog).getByRole('button', { name: 'Add task' }));
 
     expect(await screen.findByRole('link', { name: 'Book car service' })).toBeOnTheScreen();
-    expect(screen.queryByLabelText('Add a task')).toBeNull();
+    expect(screen.getByLabelText('Add a task')).toBeOnTheScreen();
   });
 
   it('keeps the dialog open with a message when the title contains only spaces', async () => {
@@ -93,7 +97,7 @@ describe('task capture dialog', () => {
       await screen.findByText('Your session expired, so this task was not added. Add it again.')
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Task title')).toHaveDisplayValue('Pay rent');
-    expect(screen.getByLabelText('Task title')).toBeEnabled();
+    expect(screen.queryByText(/^Added /)).toBeNull();
   });
 
   it('keeps the title and adds one task when the user adds it again after an unconfirmed add', async () => {
@@ -113,20 +117,23 @@ describe('task capture dialog', () => {
     expect(taskApi.tasks.map(task => task.title)).toEqual(['Pay rent']);
   });
 
-  it('stays open while the task is being added, then closes', async () => {
+  it('cannot close while the task is being added, and stays open after that', async () => {
     const taskApi = new PendingTaskSaveApiFake();
     await openTasks(createAppClientsFake({ taskApi }), '/history');
     const user = userEvent.setup();
 
-    await user.type(await openAddWindow(user), 'Pay rent', { submitEditing: true });
+    await user.type(await openAddWindow(user), 'Pay rent');
+    await user.press(screen.getByRole('button', { name: 'Add task' }));
     expect(await screen.findByText('Adding task…')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
     await goBackFromAddWindow();
 
     expect(screen.getByLabelText('Add a task')).toBeOnTheScreen();
 
     await act(() => taskApi.finishSave());
 
-    await waitFor(() => expect(screen.queryByLabelText('Add a task')).toBeNull());
+    expect(await screen.findByText('Added "Pay rent".')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Task title')).toHaveDisplayValue('');
     expect(taskApi.tasks.map(task => task.title)).toEqual(['Pay rent']);
   });
 

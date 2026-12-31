@@ -54,6 +54,7 @@ export interface FieldDescriptionInput extends FieldMessageInput {
 }
 
 export interface SearchFieldProps {
+  ref?: Ref<ComponentRef<typeof TextInput>>;
   label: string;
   value: string;
   isIconShown?: boolean;

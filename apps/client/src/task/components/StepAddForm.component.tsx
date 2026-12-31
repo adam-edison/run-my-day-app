@@ -4,6 +4,7 @@ import Timer from 'lucide-react-native/icons/timer';
 import { useState } from 'react';
 
 import { AddFormFrame } from '../../form/components/AddFormFrame.component';
+import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { iconStrokeWidth } from '../../theme/theme.domain';
 import type { StepAddFormProps } from '../step-adder.domain';
@@ -11,7 +12,16 @@ import type { StepDigitEntry } from '../step-dialog.domain';
 import { QuickAddChip } from './QuickAddChip.component';
 import { StepDigitDialogs } from './StepDigitDialogs.component';
 
-export function StepAddForm({ kind, isShown, draft, onChange, onClear, onAdd }: StepAddFormProps) {
+export function StepAddForm({
+  kind,
+  isShown,
+  draft,
+  addError,
+  addedName,
+  onChange,
+  onClose,
+  onAdd,
+}: StepAddFormProps) {
   const colors = useThemeColors();
   const [openEntry, setOpenEntry] = useState<StepDigitEntry | null>(null);
   const { title, estimateSeconds, loopCount } = draft;
@@ -30,14 +40,16 @@ export function StepAddForm({ kind, isShown, draft, onChange, onClear, onAdd }: 
       addLabel={isGroup ? 'Add step group' : 'Add step'}
       isShown={isShown}
       title={title}
+      addedName={addError === null ? addedName : null}
+      footer={<FormErrorMessage message={addError} />}
       onChangeTitle={value => onChange({ title: value })}
-      onClear={onClear}
+      onClose={onClose}
       onAdd={() => {
         if (title.trim() !== '') {
-          onAdd(false);
+          onAdd('stay');
         }
       }}
-      onAddAndOpen={() => onAdd(true)}
+      onAddAndOpen={() => onAdd('open')}
     >
       {!isGroup && (
         <QuickAddChip

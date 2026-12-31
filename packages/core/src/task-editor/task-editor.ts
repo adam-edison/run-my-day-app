@@ -63,6 +63,7 @@ export {
   deleteSelectedDrafts,
   groupStepDrafts,
   renameGroupDraft,
+  toPlaceBelow,
   ungroupDrafts,
 } from './step-group-draft.helpers';
 export { toGroupDeleteMessage } from './step-group-delete-message.helpers';
@@ -91,6 +92,6 @@ export {
   toMovePlaces,
 } from './step-moves.helpers';
 export { isPasteAllowed, pasteItems, toCopiedItems } from './step-paste.helpers';
-export { toDueDraft } from './task-changes.helpers';
+export { toDueDraft, toStepAddErrors } from './task-changes.helpers';
 export { deleteLastDigit } from './digit-entry.helpers';
 export { appendLoopCountDigit, toLoopCount } from './loop-count-entry.helpers';

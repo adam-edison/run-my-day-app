@@ -39,5 +39,7 @@ async function fillNewStep(
   const form = page.getByRole('dialog', { name: isGroup ? 'Add a step group' : 'Add a step' });
   await form.getByRole('textbox', { name: isGroup ? 'Group name' : 'Step name' }).fill(name);
   await form.getByRole('button', { name: isGroup ? 'Add step group' : 'Add step' }).click();
+  await expect(form.getByText(`Added "${name}".`)).toBeVisible();
+  await form.getByRole('button', { name: 'Close' }).click();
   await expect(form).toBeHidden();
 }

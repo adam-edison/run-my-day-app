@@ -1,5 +1,6 @@
 import { copyTaskAsNumberedTasks } from '../apps/server/tests/_fixtures/task/many-tasks';
 import { createAccount } from './_fixtures/account';
+import { addInARow } from './_fixtures/add-in-a-row-keyboard';
 import { readBox } from './_fixtures/boxes';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
@@ -83,6 +84,10 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
     await expect(dialog.getByText('Enter a name.')).toBeVisible();
   });
 
+  await checkScreen(page, 'the same window after three routines were added in a row', () =>
+    addInARow(page, page.getByLabel('Routine name'), ['Laundry', 'Shopping', 'Cleaning'])
+  );
+
   await checkScreen(page, 'a routine with a long name and the longest length', async () => {
     await page.goto(`/routines/${sundayId}`);
     await expectNameOnTwoLines(page, { name: wholeDay, length: '23 h 59 min' });
@@ -140,6 +145,13 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
 
   await test.step('it colors a match under a moving pointer, and no match while typing', () =>
     expectColorOnlyUnderMovingPointer(page, 'Kitchen'));
+
+  const longBag = 'Pack the bag for the gym '.repeat(8).trim();
+  for (const titles of [['Shower', 'Vitamins'], [longBag]]) {
+    await checkScreen(page, `the same page after "${titles.join()}" was added with Enter`, () =>
+      addInARow(page, page.getByRole('combobox', { name: 'Task or routine' }), titles)
+    );
+  }
   await page.keyboard.press('Escape');
 
   await checkScreen(page, 'the refusal of a routine inside a routine', async () => {

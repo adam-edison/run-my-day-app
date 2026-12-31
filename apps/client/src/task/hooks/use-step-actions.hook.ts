@@ -15,11 +15,12 @@ import {
   type TaskEditorActor,
   toAllKeys,
   toCopiedItems,
+  toStepAddErrors,
 } from '@run-my-day/core/task-editor';
 import { useSyncExternalStore } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { NewStep } from '../step-adder.domain';
+import type { NewStep, StepAddResult } from '../step-adder.domain';
 import { changeDraft, readDraft } from '../task-draft.helpers';
 import { useGroupActions } from './use-group-actions.hook';
 
@@ -31,7 +32,7 @@ export function useStepActions(actor: TaskEditorActor, onDropRefused: () => void
   return {
     ...groupActions,
     copiedItems,
-    addStep({ kind, title, ...values }: NewStep, place: StepPlace | null): string {
+    addStep({ kind, title, ...values }: NewStep, place: StepPlace | null): StepAddResult {
       const draft = readDraft(actor);
       const key = ids.createId();
       const name = title.trim();
@@ -40,8 +41,14 @@ export function useStepActions(actor: TaskEditorActor, onDropRefused: () => void
           ? { type: kind, key, name, loopCount: values.loopCount }
           : { type: kind, key, title: name, ...values };
       const added = addStepItem(draft, item, place);
+      const [message] = toStepAddErrors(added);
+
+      if (message !== undefined) {
+        return { type: 'refused', message };
+      }
+
       changeDraft(actor, added, 'tapped');
-      return key;
+      return { type: 'added', key };
     },
     renameStep(key: string, value: string): void {
       const steps = readSteps(actor);

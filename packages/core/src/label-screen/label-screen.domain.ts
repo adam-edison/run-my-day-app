@@ -1,6 +1,7 @@
 import type {
   Label,
   LabelApiInterface,
+  LabelColor,
   LabelKind,
   LabelledTask,
   LabelRejection,
@@ -43,6 +44,7 @@ export interface LabelManageContext {
   draftProblem: LabelProblem | null;
   deletedLabel: Label | null;
   deleteProblem: LabelProblem | null;
+  nextColor: LabelColor | null;
   change: LabelChange | null;
 }
 
@@ -50,7 +52,7 @@ export type LabelManageEvent =
   | { type: 'draftOpened'; draft: LabelDraft }
   | { type: 'draftChanged'; changes: Partial<Pick<LabelDraft, 'name' | 'color'>> }
   | { type: 'draftClosed' }
-  | { type: 'saveRequested' }
+  | { type: 'saveRequested'; nextColor: LabelColor | null }
   | { type: 'createRequested'; draft: LabelDraft }
   | { type: 'moveRequested'; kind: LabelKind; request: MoveLabelRequest }
   | { type: 'deleteOpened'; label: Label }

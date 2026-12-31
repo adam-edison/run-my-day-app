@@ -7,6 +7,7 @@ import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../th
 import type { SearchFieldProps } from '../form.domain';
 
 export function SearchField({
+  ref,
   label,
   value,
   isIconShown = true,
@@ -29,6 +30,7 @@ export function SearchField({
         />
       )}
       <TextInput
+        ref={ref}
         aria-label={label}
         placeholder={label}
         placeholderTextColor={colors.mutedForeground}
