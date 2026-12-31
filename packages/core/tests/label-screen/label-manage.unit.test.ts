@@ -52,6 +52,24 @@ describe('changes to the list of tags', () => {
     actor.stop();
   });
 
+  it('ignores letters typed while a new name of a tag is saved', async () => {
+    const house = toTag(gardenId, 'House', { color: 'teal' });
+    const api = createLabelChangeApi({ updateLabel: { type: 'saved', label: house } });
+    const actor = startManage(api);
+
+    actor.send({
+      type: 'draftOpened',
+      draft: { id: gardenId, kind: 'tag', name: 'House', color: 'teal' },
+    });
+    actor.send({ type: 'saveRequested', nextColor: null });
+    actor.send({ type: 'draftChanged', changes: { name: 'Houses' } });
+
+    expect(actor.getSnapshot().context.draft?.name).toBe('House');
+    await waitFor(actor, snapshot => snapshot.value === 'ready');
+    expect(actor.getSnapshot().context.draft).toBeNull();
+    actor.stop();
+  });
+
   it('keeps the form open with the problem when the name is taken, and drops the problem at the next letter', async () => {
     const api = createLabelChangeApi({ updateLabel: { type: 'rejected', rejection: 'nameTaken' } });
     const actor = startManage(api);

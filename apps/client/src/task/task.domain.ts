@@ -103,7 +103,7 @@ export interface TaskNotesScreenProps {
 
 export interface TaskEditorFormProps
   extends
-    StepListProps,
+    Omit<StepListProps, 'saveError'>,
     Omit<StatusMenuProps, 'canEdit' | 'isRepeating'>,
     PriorityMenuProps,
     TaskLabelValues,

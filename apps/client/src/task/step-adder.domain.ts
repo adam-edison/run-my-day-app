@@ -1,6 +1,8 @@
 import type { AfterAdd } from '@run-my-day/core/name-capture';
 import type { StepPlace } from '@run-my-day/core/task-editor';
 
+import type { AddedName } from '../form/quick-add.domain';
+
 export type StepKind = 'step' | 'group';
 
 export interface NewStepDraft {
@@ -16,20 +18,33 @@ export interface NewStep extends NewStepDraft {
 export interface StepAdder {
   place: StepPlace | null;
   canAddGroup: boolean;
-  onAdd: (step: NewStep, afterAdd: AfterAdd) => void;
+  saveError: string | null;
+  onAdd: (step: NewStep, afterAdd: AfterAdd) => string | null;
   onClose: () => void;
 }
 
+export type StepAddResult = { type: 'added'; key: string } | { type: 'refused'; message: string };
+
 export interface StepAdderInput {
   isActive: boolean;
+  saveError: string | null;
   isGroupAllowedAt: (place: StepPlace) => boolean;
-  onAdd: (step: NewStep, place: StepPlace | null, afterAdd: AfterAdd) => void;
+  toPlaceBelow: (key: string) => StepPlace;
+  onAdd: (step: NewStep, place: StepPlace | null, afterAdd: AfterAdd) => StepAddResult;
+}
+
+export interface NewStepInput {
+  isOpen: boolean;
+  added: AddedName;
+  stepAdder: StepAdder | null;
+  onClose: () => void;
 }
 
 export interface StepAddFormProps {
   kind: StepKind;
   isShown: boolean;
   draft: NewStepDraft;
+  addError: string | null;
   addedName: string | null;
   onChange: (changes: Partial<NewStepDraft>) => void;
   onClear: () => void;

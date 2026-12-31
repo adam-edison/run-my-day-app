@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 export async function addThreeTasks(page: Page): Promise<void> {
   const window = page.getByRole('dialog', { name: 'Add a task' });
@@ -7,21 +7,25 @@ export async function addThreeTasks(page: Page): Promise<void> {
   await add.focus();
   await page.keyboard.press('Enter');
   await expect(field).toBeFocused();
-
-  for (const title of ['Water plants', 'Sweep floor', 'Pay gas']) {
-    await page.keyboard.type(title);
-    await page.keyboard.press('Enter');
-    await expect(window.getByText(`Added "${title}".`)).toBeVisible();
-    await expect(field).toHaveValue('');
-    await expect(field).toBeFocused();
-  }
-
+  await addInARow(page, field, ['Water plants', 'Sweep floor', 'Pay gas']);
   await page.keyboard.press('Escape');
   await expect(window).toBeHidden();
   await expect(add).toBeFocused();
   await expect(page.getByRole('link', { name: 'Water plants', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Sweep floor', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Pay gas', exact: true })).toBeVisible();
+}
+
+export async function addInARow(page: Page, field: Locator, names: string[]): Promise<void> {
+  await field.fill('');
+
+  for (const name of names) {
+    await page.keyboard.type(name);
+    await page.keyboard.press('Enter');
+    await expect(page.getByText(`Added "${name}".`)).toBeVisible();
+    await expect(field).toHaveValue('');
+    await expect(field).toBeFocused();
+  }
 }
 
 export async function createTagByKeyboard(page: Page): Promise<void> {

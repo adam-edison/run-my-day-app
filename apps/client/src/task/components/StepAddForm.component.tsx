@@ -4,6 +4,7 @@ import Timer from 'lucide-react-native/icons/timer';
 import { useState } from 'react';
 
 import { AddFormFrame } from '../../form/components/AddFormFrame.component';
+import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { iconStrokeWidth } from '../../theme/theme.domain';
 import type { StepAddFormProps } from '../step-adder.domain';
@@ -15,6 +16,7 @@ export function StepAddForm({
   kind,
   isShown,
   draft,
+  addError,
   addedName,
   onChange,
   onClear,
@@ -38,7 +40,8 @@ export function StepAddForm({
       addLabel={isGroup ? 'Add step group' : 'Add step'}
       isShown={isShown}
       title={title}
-      addedName={addedName}
+      addedName={addError === null ? addedName : null}
+      footer={<FormErrorMessage message={addError} />}
       onChangeTitle={value => onChange({ title: value })}
       onClear={onClear}
       onAdd={() => onAdd('close')}

@@ -41,7 +41,7 @@ export function CaptureDialog({
     onCaptured: item => onCaptured('routine', item),
     onUnconfirmed,
   });
-  const newStep = useNewStepDraft();
+  const newStep = useNewStepDraft({ isOpen, added, stepAdder, onClose });
   const kinds = toCaptureKinds(stepAdder);
   const kind = kinds.find(candidate => candidate === chosenKind) ?? kinds[0] ?? 'task';
   const isSaving = task.isSaving || routine.isSaving;
@@ -115,20 +115,11 @@ export function CaptureDialog({
           kind={kind}
           isShown={isOpen}
           draft={newStep.draft}
+          addError={newStep.addError}
           addedName={added.name}
           onChange={newStep.change}
           onClear={newStep.discard}
-          onAdd={afterAdd => {
-            const addedTitle = newStep.draft.title.trim();
-            stepAdder?.onAdd({ kind, ...newStep.draft }, afterAdd);
-            newStep.discard();
-
-            if (afterAdd === 'stay') {
-              added.show(addedTitle);
-            } else {
-              onClose();
-            }
-          }}
+          onAdd={afterAdd => newStep.add(kind, afterAdd)}
         />
       )}
     </Dialog>

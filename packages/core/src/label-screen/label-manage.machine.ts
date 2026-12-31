@@ -28,6 +28,7 @@ export function createLabelManageMachine(
     guards: {
       isDraftOpen: ({ context }) => context.draft !== null,
       isDeleteOpen: ({ context }) => context.deletedLabel !== null,
+      isNextWanted: ({ context }) => context.nextColor !== null,
     },
     actions: {
       openDraft: assign(toOpenedDraft),
@@ -93,7 +94,7 @@ export function createLabelManageMachine(
         invoke: { src: 'changeLabels', input: ({ context }) => context.change },
         on: {
           labelSaved: { target: 'ready', actions: ['openNextDraft', 'finishSave'] },
-          draftChanged: { actions: 'changeDraft' },
+          draftChanged: { guard: 'isNextWanted', actions: 'changeDraft' },
           changeRefused: { target: 'ready', actions: 'recordDraftProblem' },
         },
       },
