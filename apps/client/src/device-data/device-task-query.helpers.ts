@@ -127,7 +127,7 @@ export function toLongStepCondition(longestSeconds: number): SQL {
 }
 
 function isDueAfter(today: string): SQL {
-  return sql`(${deviceTaskValues.due} > ${today})`;
+  return sql`(substr(${deviceTaskValues.dueOrder}, 1, 10) > ${today})`;
 }
 
 function toGroupCondition({ match, conditions }: TaskViewGroup, moment: TaskQueryMoment): SQL {
