@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 import { useAppClients } from '../../app.context';
 import { useBuildSupportStatus } from '../../app-update/hooks/use-build-support-status.hook';
 import { CalendarReadContext } from '../../calendar/calendar.context';
-import { useCalendarReadOnOpen } from '../../calendar/hooks/use-calendar-read-on-open.hook';
+import { useCalendarReads } from '../../calendar/hooks/use-calendar-reads.hook';
 import { ConnectionContext } from '../../connection/connection.context';
 import { useConnection } from '../../connection/hooks/use-connection.hook';
 import { useAutomaticTimeZone } from '../../day-and-time/hooks/use-automatic-time-zone.hook';
@@ -25,7 +25,7 @@ export function ProtectedStack() {
   const isSupportedBuild = useBuildSupportStatus() === 'supported';
   const isAppShown = isSignedIn && isSupportedBuild;
   useAutomaticTimeZone(isAppShown);
-  const calendarRead = useCalendarReadOnOpen(isAppShown);
+  const calendarRead = useCalendarReads(isAppShown);
   useDeviceSync(isAppShown);
   const connection = useConnection(isAppShown);
   const colors = useThemeColors();

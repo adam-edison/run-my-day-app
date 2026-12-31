@@ -1,14 +1,16 @@
+import type { WatchEnd } from '@run-my-day/core/sync';
 import { act, userEvent } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { SessionFake } from '../../_fakes/authentication/session.fake';
 import { CalendarApiFake } from '../../_fakes/calendar/calendar-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { watchAppState } from '../../_fixtures/app-state';
 import { openProtectedApp, openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { openDeviceCalendar } from '../../_fixtures/device-data/device-calendar';
-import { withWebPlatform } from '../../_fixtures/web-platform';
+import { withWebDocument, withWebPlatform } from '../../_fixtures/web-platform';
 
-describe('calendar read when the app opens', () => {
+describe('calendar reads of the open app', () => {
   it('asks the server for the calendar once when a signed-in user opens the app', async () => {
     const { calendar, server } = await openDeviceCalendar();
     server.holdRead();
@@ -18,6 +20,47 @@ describe('calendar read when the app opens', () => {
 
     expect(await screen.findByText('Home screen')).toBeOnTheScreen();
     expect(server.readCount).toBe(1);
+  });
+
+  it('reads the calendar again on the return to the app, on a page other than Home', async () => {
+    const sendAppState = watchAppState();
+    const calendarApi = new CalendarApiFake();
+    const session = new SessionFake('signed-in');
+    const changeStream = { watch: () => new Promise<WatchEnd>(() => undefined) };
+    const clients = createAppClientsFake({ calendarApi, session, changeStream });
+    await openSignedInScreens(clients, '/routines');
+    const readsBefore = calendarApi.readCount;
+
+    await sendAppState('active');
+
+    expect(calendarApi.readCount).toBe(readsBefore + 1);
+  });
+
+  it('reads the calendar again when you select the browser window of the app', async () => {
+    await withWebDocument(async () => {
+      const browserWindow = new EventTarget();
+      Object.assign(globalThis.document, { defaultView: browserWindow });
+      const calendarApi = new CalendarApiFake();
+      const session = new SessionFake('signed-in');
+      await openSignedInScreens(createAppClientsFake({ calendarApi, session }), '/routines');
+      const readsBefore = calendarApi.readCount;
+
+      await act(async () => browserWindow.dispatchEvent(new Event('focus')));
+
+      expect(calendarApi.readCount).toBe(readsBefore + 1);
+    });
+  });
+
+  it('reads the calendar again when another page opens', async () => {
+    const calendarApi = new CalendarApiFake();
+    const session = new SessionFake('signed-in');
+    await openSignedInScreens(createAppClientsFake({ calendarApi, session }), '/routines');
+    const user = userEvent.setup();
+    const readsBefore = calendarApi.readCount;
+
+    await user.press(await screen.findByRole('tab', { name: 'Tasks' }));
+
+    expect(calendarApi.readCount).toBe(readsBefore + 1);
   });
 
   it('reads nothing while the user is signed out', async () => {
@@ -77,7 +120,7 @@ describe('calendar read when the app opens', () => {
     });
   });
 
-  it('shows the newest last read time without another read when the Calendar page opens again', async () => {
+  it('shows the newest last read time when the Calendar page opens again', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
       daysAhead: 2,
@@ -90,7 +133,6 @@ describe('calendar read when the app opens', () => {
     await openSignedInScreens(createAppClientsFake({ calendarApi, session }), '/settings/calendar');
     const user = userEvent.setup();
     expect(await screen.findByText('today at 10:42')).toBeOnTheScreen();
-    const readsBefore = calendarApi.readCount;
     await user.press(screen.getByRole('tab', { name: 'Plan' }));
     calendarApi.status = {
       state: 'connected',
@@ -104,6 +146,5 @@ describe('calendar read when the app opens', () => {
     await user.press(await screen.findByRole('link', { name: /^Calendar/ }));
 
     expect(await screen.findByText('today at 10:50')).toBeOnTheScreen();
-    expect(calendarApi.readCount).toBe(readsBefore);
   });
 });

@@ -84,19 +84,6 @@ describe('Home', () => {
     expect(screen.getByText('11:00')).toBeOnTheScreen();
   });
 
-  it('reads the calendar again on the return to Home', async () => {
-    const user = userEvent.setup();
-    const { calendarApi } = await openDayPage('/', '2026-12-23T08:00', []);
-    await screen.findByText('Nothing is planned today.');
-    const readsBefore = calendarApi.readCount;
-
-    await user.press(screen.getByRole('tab', { name: 'Plan' }));
-    await user.press(screen.getByRole('tab', { name: 'Home' }));
-    await screen.findByText('Nothing is planned today.');
-
-    expect(calendarApi.readCount).toBe(readsBefore + 1);
-  });
-
   it('changes Now when an event starts', async () => {
     jest.useFakeTimers({ now: new Date('2026-12-23T09:59:30.000Z') });
     const calendarApi = new CalendarApiFake();
