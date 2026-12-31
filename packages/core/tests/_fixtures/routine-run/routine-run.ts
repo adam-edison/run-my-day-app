@@ -181,8 +181,10 @@ export function startKeptRunOf(routine: Routine, runStore: RunStoreInterface) {
 
 export function reopenKeptRun(runStore: RunStoreInterface) {
   const runLogApi = toRunLogApi();
-  const apis = toApis({ getRoutine: vi.fn(), markStepDone: vi.fn(), runLogApi });
-  return { actor: openRunActor({ ...apis, runStore }), runLogApi };
+  const task = toTask('Shower', 60);
+  const markStepDone = toMarkedDone(task);
+  const apis = toApis({ getRoutine: vi.fn(), markStepDone, runLogApi });
+  return { actor: openRunActor({ ...apis, runStore }), runLogApi, markStepDone };
 }
 
 export function readEndText(actor: ReturnType<typeof startRun>): string {
@@ -198,11 +200,8 @@ export function openRunActor(apis: RoutineRunApis) {
   return actor;
 }
 
-export function toApis({
-  getRoutine,
-  markStepDone,
-  runLogApi = toRunLogApi(),
-}: RunFakes): RoutineRunApis {
+export function toApis({ runLogApi = toRunLogApi(), ...requests }: RunFakes): RoutineRunApis {
+  const { getRoutine, markStepDone } = requests;
   return {
     routineApi: { getRoutine },
     taskApi: { getTask: vi.fn(), markStepDone, interruptStep: vi.fn(), setStepReady: vi.fn() },

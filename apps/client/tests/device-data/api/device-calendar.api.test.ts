@@ -50,6 +50,17 @@ describe('device calendar events on SQLite', () => {
     expect((await calendar.findEvents()).events).toEqual([morning]);
   });
 
+  it('fails without saved events when the wait ends before the server answers', async () => {
+    const { calendar, server } = await openDeviceCalendar([morning]);
+    server.holdRead();
+    const wait = new AbortController();
+
+    const read = calendar.findEvents(wait.signal);
+    wait.abort();
+
+    await expect(read).rejects.toThrow('The wait for the server ended');
+  });
+
   it('replaces the saved events with the next read, and tells the pages', async () => {
     const { calendar, server, deviceData } = await openDeviceCalendar([morning]);
     await calendar.readEvents();

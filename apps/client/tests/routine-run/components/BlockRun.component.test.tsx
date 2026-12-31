@@ -97,7 +97,7 @@ describe('the run of a block', () => {
     expect(screen.queryByText(/matches no block/)).toBeNull();
   });
 
-  it('goes on with the block after the app was closed, with its end unchanged', async () => {
+  it('goes on to Shower while the app is closed, with the end of the block unchanged', async () => {
     const sendAppState = watchAppState();
     const event = timed('Morning', '2026-12-28T12:00', '2026-12-28T13:00');
     const tasks = [toRunnableTask(1, 'Make bed'), toRunnableTask(2, 'Shower')];
@@ -105,11 +105,11 @@ describe('the run of a block', () => {
     await passSeconds(120);
     await sendAppState('background');
     await screen.unmount();
-    await passSeconds(600);
+    await passSeconds(360);
 
     await openBlockApp(`/blocks/${morningBlockId}/run`, day);
 
-    expect(getCurrentStep().getByRole('heading', { name: 'Make bed' })).toBeOnTheScreen();
+    expect(getCurrentStep().getByRole('heading', { name: 'Shower' })).toBeOnTheScreen();
     expect(screen.getByText('ends 08:00')).toBeOnTheScreen();
   });
 

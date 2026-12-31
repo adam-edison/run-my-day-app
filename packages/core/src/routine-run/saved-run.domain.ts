@@ -22,8 +22,6 @@ const idSchema = z.string();
 
 const idsSchema = z.array(idSchema);
 
-const downtimeSchema = z.strictObject({ startedAt: momentSchema, endedAt: momentSchema });
-
 const routineOwnerShape = { routineRunId: z.string().optional() };
 
 const [pausedSchema, resumedSchema] = pauseChangeSchema.options;
@@ -56,7 +54,6 @@ export const savedRunSchema = z.strictObject({
   nextBlock: nextBlockSchema.nullable().optional(),
   stepRuns: z.array(ownedStepRunSchema),
   pauseChanges: z.array(ownedPauseChangeSchema).optional(),
-  downtimes: z.array(downtimeSchema).optional(),
   extensions: z.array(ownedExtensionSchema).optional(),
   skippedIndexes: z.array(countSchema).optional(),
   awayTaskIds: idsSchema.optional(),
@@ -66,8 +63,6 @@ export const savedRunSchema = z.strictObject({
   saves: z.array(stepSaveSchema),
   savedAt: momentSchema,
 });
-
-export type Downtime = z.infer<typeof downtimeSchema>;
 
 export type SavedRun = z.infer<typeof savedRunSchema>;
 

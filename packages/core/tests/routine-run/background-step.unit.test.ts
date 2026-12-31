@@ -131,6 +131,7 @@ describe('a background step in a run', () => {
         id: dishwasher.id,
         stepId: dishwasher.steps[1]?.id,
         timeSpentSeconds: 90 * 60,
+        doneAt: '2026-12-16T20:40:00.000Z',
         run: {
           runId: expect.any(String),
           completionCount: 0,
