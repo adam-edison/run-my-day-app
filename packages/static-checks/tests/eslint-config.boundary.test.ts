@@ -1,15 +1,13 @@
 import { join } from 'node:path';
 
 import dedent from 'dedent';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import {
   getRepositoryEslint,
   listRepositoryRuleIds,
   repositoryRoot,
 } from './_fixtures/repository-lint';
-
-vi.setConfig({ testTimeout: 20_000 });
 
 const eslint = getRepositoryEslint();
 
