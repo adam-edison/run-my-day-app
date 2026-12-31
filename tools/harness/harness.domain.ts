@@ -96,13 +96,14 @@ export function pickNextTicket<Ticket extends BuildOrderTicket>(
   const unfinished = buildOrder.filter(
     ticket => heldNumbers.has(ticket.number) || isStartedAndBlocked(ticket)
   );
+  const held = buildOrder.filter(ticket => heldNumbers.has(ticket.number));
   const unfinishedAreas = new Set(unfinished.flatMap(listAreaLabels));
   const startable = buildOrder.filter(
     ticket =>
       !heldNumbers.has(ticket.number) &&
       !isBlocked(ticket) &&
       isWaitingForStream(ticket) &&
-      hasRoomInAreas(ticket, unfinished)
+      hasRoomInAreas(ticket, held)
   );
   const byOverlap = startable.sort(
     (first, second) =>
@@ -157,11 +158,11 @@ function findFreeStream(heldTickets: HeldTicket[], streams: number[]): number | 
   return streams.find(stream => !busyStreams.has(stream));
 }
 
-function hasRoomInAreas(ticket: BuildOrderTicket, unfinished: BuildOrderTicket[]): boolean {
+function hasRoomInAreas(ticket: BuildOrderTicket, held: BuildOrderTicket[]): boolean {
   const ownAreas = listAreaLabels(ticket);
-  const areas = ownAreas.length === 0 ? unfinished.flatMap(listAreaLabels) : ownAreas;
+  const areas = ownAreas.length === 0 ? held.flatMap(listAreaLabels) : ownAreas;
   return areas.every(area => {
-    const inArea = unfinished.filter(other => hasSharedArea([area], listAreaLabels(other)));
+    const inArea = held.filter(other => hasSharedArea([area], listAreaLabels(other)));
     return inArea.length < MOST_TICKETS_IN_AN_AREA;
   });
 }

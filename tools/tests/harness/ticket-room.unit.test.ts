@@ -65,4 +65,17 @@ describe('picking a ticket when two streams hold tickets in the same area', () =
 
     expect(pick).toEqual({ kind: 'picked', stream: 3, ticket: buildOrder[3] });
   });
+
+  it('takes the ticket that two started tickets in its area wait for', () => {
+    const run = { milestone: '3. Alpha 0', labels: ['area: run'] };
+    const buildOrder = [
+      { ...run, number: 41, title: 'Play music', status: 'In Progress', openBlockers: 1 },
+      { ...run, number: 43, title: 'Pause the music', status: 'In Progress', openBlockers: 1 },
+      { ...run, number: 44, title: 'Find the music', status: 'Todo' },
+    ];
+
+    const pick = pickNextTicket(buildOrder, [], [1, 2]);
+
+    expect(pick).toEqual({ kind: 'picked', stream: 1, ticket: buildOrder[2] });
+  });
 });
