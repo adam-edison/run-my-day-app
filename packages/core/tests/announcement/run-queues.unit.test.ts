@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
-import { type AnnouncedRun, listNextTexts } from '../../src/announcement/announcement';
+import {
+  type AnnouncedRun,
+  listNextTexts,
+  toStartsEndAt,
+} from '../../src/announcement/announcement';
 import { followAt, toLines, toOneStepRun } from '../_fixtures/announcement/one-step-run';
+
+describe('the time when the names of the started routines are said', () => {
+  it('is the end of the name while the app says it, and now after that', () => {
+    const state = toOneStepRun({ routineName: 'Cleaning', stepTitle: 'Dishes', startedAt: 0 });
+    const queues = followAt(new Map(), [{ runId: 'cleaning', state }], 0);
+
+    expect(toStartsEndAt(queues, 400)).toBe(1000);
+    expect(toStartsEndAt(queues, 1200)).toBe(1200);
+    expect(toStartsEndAt(new Map(), 400)).toBe(400);
+  });
+});
 
 describe('the announcements of several runs', () => {
   it('says the cut-off sentence of a waiting run after the end of the run that interrupted it', () => {

@@ -54,6 +54,20 @@ describe('the music of a routine that runs', () => {
     actor.stop();
   });
 
+  it('keeps Calm when you choose Jazz for the routine after its start', async () => {
+    const makeBed = toMusicTask('Make bed', [['Make bed', 10]]);
+    const shower = toMusicTask('Shower', [['Shower', 10]]);
+    const routines = [toMusicRoutine('Morning', 'Calm', [makeBed, shower])];
+    const actor = await openMusicRun(routines);
+
+    await startRoutine(actor, 'Morning');
+    routines[0] = toMusicRoutine('Morning', 'Jazz', [makeBed, shower]);
+    await vi.advanceTimersByTimeAsync(10 * MINUTE);
+
+    expect(readMusicNames(actor)).toEqual(['Calm']);
+    actor.stop();
+  });
+
   it('plays Rock in the inner Workout, and Calm again after it', async () => {
     const lunges = toMusicTask('Lunges', [['Lunges', 10]]);
     const rest = toMusicTask('Rest', [['Rest', 10, 'No music']]);

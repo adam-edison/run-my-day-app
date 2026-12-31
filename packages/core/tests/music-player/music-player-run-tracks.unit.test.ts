@@ -22,6 +22,32 @@ describe('the tracks of the music of a routine', () => {
     expect(readMusic(actor)).toMatchObject({ title: 'Slow Kettle', isPlaying: true });
   });
 
+  it('plays every track again after the last one of a shuffled playlist', async () => {
+    const shuffled = { ...calm, order: 'shuffle' as const };
+    const { actor, report } = await startMusicPlayer({ catalog, playlists: [shuffled] });
+    actor.send(toRun('running', ['morning'], { layers: [calmLayer] }));
+    await vi.waitFor(() => expect(readMusic(actor).title).not.toBeNull());
+
+    report({ type: 'soundEnded' });
+    report({ type: 'soundEnded' });
+    const first = readMusic(actor).title;
+    report({ type: 'soundEnded' });
+    const second = readMusic(actor).title;
+
+    expect([first, second].sort()).toEqual(['Green Hour', 'Slow Kettle']);
+  });
+
+  it('plays an archived playlist', async () => {
+    const archived = { ...calm, isArchived: true };
+    const { actor } = await startMusicPlayer({ catalog, playlists: [archived] });
+
+    actor.send(toRun('running', ['morning'], { layers: [calmLayer] }));
+
+    await vi.waitFor(() =>
+      expect(readMusic(actor)).toMatchObject({ title: 'Slow Kettle', isPlaying: true })
+    );
+  });
+
   it('repeats the one track of a step', async () => {
     const track = toTestTrack('Second Cup');
     const { actor, report, started } = await startMusicPlayer({ catalog });

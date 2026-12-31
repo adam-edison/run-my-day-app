@@ -1,4 +1,5 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
+import { testRouter } from 'expo-router/testing-library';
 
 import { PlaylistApiFake } from '../../_fakes/playlist/playlist-api.fake';
 import { toTestPlaylist, toTestTrack } from '../../_fixtures/playlist/device-playlist';
@@ -36,6 +37,23 @@ describe('the music of a routine', () => {
     await waitFor(() =>
       expect(routineApi.savedRequests.at(-1)).toMatchObject({ music: { type: 'alreadyPlaying' } })
     );
+  });
+
+  it('still shows the name of an archived playlist, and does not offer it to other routines', async () => {
+    const shower = toTask('shower', 'Shower', [10]);
+    const kitchen = { ...toTestPlaylist('Kitchen', []), isArchived: true };
+    const music = { type: 'playlist' as const, playlistId: kitchen.id };
+    const morning = { ...toRoutine('morning', 'Morning routine', [shower]), music };
+    const evening = toRoutine('evening', 'Evening routine', [shower]);
+    const playlistApi = new PlaylistApiFake([kitchen]);
+    const { clients } = createRoutineClients([morning, evening], [shower], { playlistApi });
+
+    await openTasks(clients, '/routines/morning');
+    expect(await screen.findByRole('button', { name: 'Music, Kitchen' })).toBeOnTheScreen();
+    await testRouter.push('/routines/evening/music-choice');
+
+    expect(await screen.findByRole('button', { name: 'No music' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Kitchen, 0 tracks' })).toBeNull();
   });
 
   it('shows the music of an archived routine, and does not let you change it', async () => {
