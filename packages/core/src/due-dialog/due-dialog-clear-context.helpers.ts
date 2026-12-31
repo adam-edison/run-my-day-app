@@ -9,6 +9,7 @@ export function toDateClearedContents() {
     draft: '',
     error: null,
     timeDraft: '',
+    timeZone: null,
     timeError: null,
     preset: 'none' as const,
     custom: null,

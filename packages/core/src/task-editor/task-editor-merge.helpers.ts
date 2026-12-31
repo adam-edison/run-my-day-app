@@ -4,7 +4,7 @@ import { hasTagChanges } from '../label/label-references.helpers';
 import { rebaseDrafts, settleSentDraft } from '../editor/draft-rebase.helpers';
 import { toTaskProgress } from '../task/task-progress.helpers';
 import type { UpdateTaskRequest } from '../task/task-request.domain';
-import type { Task } from '../task/task.domain';
+import { type Due, dueDraftSchema, type Task } from '../task/task.domain';
 import { parseTaskChanges, toTaskChangeErrors, toTaskChanges } from './task-changes.helpers';
 import type { TaskDraftChange } from './task-draft-changes.domain';
 import {
@@ -110,8 +110,9 @@ function toPostponeUndo(
   { savedDraft, postponements }: TaskEditorContext,
   sent: TaskDraft
 ): Pick<UpdateTaskRequest, 'postponeChange'> {
-  const undone = { from: sent.due.date, to: savedDraft.due.date };
-  return { postponeChange: findPostponementIndex(postponements, undone) === -1 ? 0 : -1 };
+  const from = toDraftPostponedDay(sent);
+  const to = toDraftPostponedDay(savedDraft);
+  return { postponeChange: findPostponementIndex(postponements, { from, to }) === -1 ? 0 : -1 };
 }
 
 function toPostponements(
@@ -119,16 +120,30 @@ function toPostponements(
   task: Task
 ): Postponement[] {
   const change = (task.postponeCount ?? 0) - (savedProgress.postponeCount ?? 0);
-  const dateBefore = savedDraft.due.date;
-  const dateAfter = task.due?.date ?? '';
+  const dayBefore = toDraftPostponedDay(savedDraft);
+  const dayAfter = toPostponedDay(task.due);
 
   if (change > 0) {
-    return [...postponements, { from: dateBefore, to: dateAfter }];
+    return [...postponements, { from: dayBefore, to: dayAfter }];
   }
 
-  const undone = { from: dateAfter, to: dateBefore };
+  const undone = { from: dayAfter, to: dayBefore };
   const undoneIndex = change < 0 ? findPostponementIndex(postponements, undone) : -1;
   return postponements.filter((_, index) => index !== undoneIndex);
+}
+
+function toDraftPostponedDay(draft: TaskDraft): string {
+  const due = dueDraftSchema.parse(draft.due);
+  return toPostponedDay(due);
+}
+
+function toPostponedDay(due: Due | null): string {
+  if (due === null) {
+    return '';
+  }
+
+  const { date, time, timeZone } = due;
+  return timeZone === undefined ? date : `${date} ${time} ${timeZone}`;
 }
 
 function findPostponementIndex(postponements: Postponement[], { from, to }: Postponement): number {

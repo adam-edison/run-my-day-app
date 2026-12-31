@@ -32,8 +32,6 @@ describe('due dialog clock choices, errors, and closed clock', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-13',
-      firstDayOfWeek: 'monday',
     });
     actor.send({ type: 'clockOpened' });
     actor.send({ type: 'hourChosen', hour: 6 });
@@ -54,8 +52,6 @@ describe('due dialog clock choices, errors, and closed clock', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-13',
-      firstDayOfWeek: 'monday',
     });
     actor.send({ type: 'clockOpened' });
     actor.send({ type: 'hourChosen', hour: 6 });

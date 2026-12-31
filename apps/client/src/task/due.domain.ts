@@ -1,11 +1,6 @@
 import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
-import type {
-  ClockMode,
-  ClockView,
-  DialPoint,
-  DialRadii,
-  DueCalendarSettings,
-} from '@run-my-day/core/due-dialog';
+import type { TimeZoneOption } from '@run-my-day/core/day-and-time-screen';
+import type { ClockMode, DueCalendarSettings } from '@run-my-day/core/due-dialog';
 import type { DateShortcut, DueDraft, Repeat } from '@run-my-day/core/task';
 import type { SaveTiming, TaskEditorDetails } from '@run-my-day/core/task-editor';
 import type { ComponentRef, ComponentType, RefObject } from 'react';
@@ -54,13 +49,18 @@ export interface RepeatRowsProps extends Pick<
   endsProps: OpenRowProps;
 }
 
+export interface DueTimeZoneDetailProps {
+  openProps: OpenRowProps;
+  timeZoneText: string;
+}
+
 export interface DetailIconProps {
   icon: ComponentType<IconProps>;
 }
 
 export type DueFieldRef = RefObject<ComponentRef<typeof View> | null>;
 
-export type DueDialogPart = 'date' | 'repeat' | 'missed' | 'ends';
+export type DueDialogPart = 'date' | 'timeZone' | 'repeat' | 'missed' | 'ends';
 
 export interface DueDialogOpener {
   focusedPart: DueDialogPart;
@@ -90,6 +90,18 @@ export interface DueTimeControls {
   onCloseClock: () => void;
 }
 
+export interface DueTimeZoneControls {
+  valueText: string;
+  selectedValue: string;
+  readOptions: () => TimeZoneOption[];
+  onChoose: (value: string) => void;
+}
+
+export interface DueTimeZoneRowProps extends DueTimeZoneControls {
+  buttonRef: DueFieldRef;
+  canEdit: boolean;
+}
+
 export interface DueTimeFieldProps extends DueTimeControls {
   canEdit: boolean;
   onSet: () => void;
@@ -104,6 +116,8 @@ export interface DueDialogProps {
   missed: MissedControls | null;
   calendar: DueCalendarControls;
   time: DueTimeControls;
+  timeZone: DueTimeZoneControls | null;
+  hereText: string;
   repeat: RepeatControls;
   repeatEnds: RepeatEndsControls | null;
   custom: CustomRepeatControls | null;
@@ -127,7 +141,7 @@ export interface DueCalendarControls {
 
 export interface DueDateFieldsProps extends Pick<
   DueDialogProps,
-  'draft' | 'error' | 'time' | 'canEdit' | 'onChangeDraft' | 'onClearDraft' | 'onSet'
+  'draft' | 'error' | 'time' | 'hereText' | 'canEdit' | 'onChangeDraft' | 'onClearDraft' | 'onSet'
 > {
   dateRef: RefObject<ComponentRef<typeof TextInput> | null>;
 }
@@ -137,6 +151,7 @@ export interface DueFormProps extends Omit<
   'custom' | 'setPresses' | 'focusedPart' | 'onDismiss'
 > {
   dateRef: DueDateFieldsProps['dateRef'];
+  timeZoneRef: DueFieldRef;
   repeatRef: DueFieldRef;
   missedRef: DueFieldRef;
   endsRef: DueFieldRef;
@@ -179,39 +194,6 @@ export interface DueShortcutChoice {
   label: string;
   icon: ComponentType<IconProps>;
   isDateShown: boolean;
-}
-
-export const dialRadius: DialRadii = { outer: 92, inner: 60 };
-
-export interface DueClockProps {
-  time: string;
-  mode: ClockMode;
-  canEdit: boolean;
-  onChooseHour: (hour: number) => void;
-  onChooseMinute: (minute: number) => void;
-  onChooseMode: (mode: ClockMode) => void;
-}
-
-interface DialChoice {
-  value: number;
-  label: string;
-  point: DialPoint;
-}
-
-export interface DueClockFaceProps {
-  label: string;
-  choices: DialChoice[];
-  chosenValue: number | null;
-  handPoint: DialPoint | null;
-  canEdit: boolean;
-  onPressValue: (value: number) => void;
-  onDragMinute?: (minute: number) => void;
-}
-
-export interface DueClockHeaderProps {
-  view: ClockView;
-  mode: ClockMode;
-  onChangeMode: (mode: ClockMode) => void;
 }
 
 export interface OverduePillProps {

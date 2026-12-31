@@ -32,6 +32,7 @@ import type {
   AppliedChangeServiceInterface,
   AppliedTaskChange,
 } from '../applied-change/applied-change.domain';
+import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { LabelServiceInterface } from '../label/label.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type {
@@ -59,6 +60,7 @@ export class TaskService implements TaskServiceInterface {
   private readonly clockClient: ClockClientInterface;
   private readonly taskEditRefusalService: TaskEditRefusalServiceInterface;
   private readonly labelService: LabelServiceInterface;
+  private readonly dayAndTimeRepository: DayAndTimeRepositoryInterface;
   private readonly userId: string;
 
   constructor({
@@ -73,6 +75,7 @@ export class TaskService implements TaskServiceInterface {
     clockClient,
     taskEditRefusalService,
     labelService,
+    dayAndTimeRepository,
   }: TaskServiceInput) {
     this.userId = signedInUser.id;
     this.taskRepository = taskRepository;
@@ -85,6 +88,7 @@ export class TaskService implements TaskServiceInterface {
     this.clockClient = clockClient;
     this.taskEditRefusalService = taskEditRefusalService;
     this.labelService = labelService;
+    this.dayAndTimeRepository = dayAndTimeRepository;
   }
 
   async createTask(request: CreateTaskRequest): Promise<Task> {
@@ -143,8 +147,10 @@ export class TaskService implements TaskServiceInterface {
       ? await this.taskRepository.findRemovedRepeats({ id: request.id }, this.userId)
       : [];
     const previousRepeat = toRepeatBeforeEdit(before.repeat, removedRepeats);
+    const history = await this.dayAndTimeRepository.findHistory(this.userId);
     const occurredAt = this.readTime();
-    const result = toTaskUpdate(before, parsed.data, { previousRepeat, now: occurredAt });
+    const moment = { previousRepeat, history, now: occurredAt };
+    const result = toTaskUpdate(before, parsed.data, moment);
 
     if (result.type === 'refused') {
       throw toEditRefusalError(result.refusal);

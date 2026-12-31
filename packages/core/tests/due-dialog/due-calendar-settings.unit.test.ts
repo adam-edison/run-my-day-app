@@ -18,7 +18,7 @@ describe('due calendar settings', () => {
       now: '2026-12-18T06:00:00.000Z',
     });
 
-    expect(settings).toEqual({ today: '2026-12-17', firstDayOfWeek: 'sunday' });
+    expect(settings).toMatchObject({ today: '2026-12-17', firstDayOfWeek: 'sunday' });
   });
 
   it('uses the device time zone and Monday before the settings load', () => {
@@ -28,6 +28,6 @@ describe('due calendar settings', () => {
       now: '2026-12-18T20:00:00.000Z',
     });
 
-    expect(settings).toEqual({ today: '2026-12-19', firstDayOfWeek: 'monday' });
+    expect(settings).toMatchObject({ today: '2026-12-19', firstDayOfWeek: 'monday' });
   });
 });

@@ -48,6 +48,7 @@ import {
   toMinuteContents,
   toRestoredTimeContents,
   toTimeContents,
+  toTimeZoneContents,
 } from './due-dialog-time-context.helpers';
 
 export function createDueDialogMachine(effects: DueDialogEffects) {
@@ -71,6 +72,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
       recordRepeatDateError: assign(toRepeatDateErrorContents),
       forgetRepeatDateError: assign(toRepeatDateErrorForgotten),
       recordTime: assign(toTimeContents),
+      recordTimeZone: assign(toTimeZoneContents),
       recordMissed: assign(toMissedContents),
       openClock: assign(toClockOpenContents),
       restoreTime: assign(toRestoredTimeContents),
@@ -184,6 +186,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
           draftChanged: { actions: 'recordDraft' },
           dateCleared: { actions: 'clearDate' },
           timeChanged: { actions: 'recordTime' },
+          timeZoneChosen: { actions: 'recordTimeZone' },
           missedChosen: { actions: 'recordMissed' },
           setPressed: [
             { guard: 'isDraftInvalid', actions: 'recordDraftError' },

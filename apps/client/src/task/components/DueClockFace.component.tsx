@@ -8,7 +8,7 @@ import type { ViewElement } from '../../layout/layout.domain';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius } from '../../theme/theme.domain';
-import type { DueClockFaceProps } from '../due.domain';
+import type { DueClockFaceProps } from '../due-clock.domain';
 
 const choiceSize = 34;
 

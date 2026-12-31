@@ -1,5 +1,6 @@
 import { toUserDate } from '../day-and-time/user-date.helpers';
 import { toDueMoment } from '../task/due-status.helpers';
+import { toDueHere } from '../task/due-zone.helpers';
 import { taskPrioritySchema } from '../task/task-priority.domain';
 import { toTaskEstimateSeconds } from '../task/task-estimate.helpers';
 import { type Due, taskStatusSchema } from '../task/task.domain';
@@ -26,7 +27,7 @@ export const taskViewProperties: Record<TaskViewProperty, TaskViewPropertyDefini
   tags: valuesField(({ tagIds }) => tagIds ?? []),
   due: dateField(
     (task, moment) => (task.due === null ? null : toDueDay(task.due, moment)),
-    task => (task.due === null ? null : `${task.due.date}T${task.due.time ?? '24:00'}`)
+    (task, moment) => (task.due === null ? null : toDueOrder(task.due, moment))
   ),
   repeat: checkboxField(task => task.repeat !== null),
   estimate: numberField(task => toTaskEstimateSeconds(task.steps, task.groups)),
@@ -47,4 +48,9 @@ function toDueDay(due: Due, { history, now }: TaskViewMoment): string {
   const dueMoment = toDueMoment({ due, history, now }, due.time);
   const dueMomentText = dueMoment.toString();
   return toUserDate(history, dueMomentText);
+}
+
+function toDueOrder(due: Due, moment: TaskViewMoment): string {
+  const { date, time } = toDueHere(due, moment);
+  return `${date}T${time ?? '24:00'}`;
 }

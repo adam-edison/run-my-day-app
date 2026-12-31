@@ -30,3 +30,8 @@ export function toMinuteContents({ context, event }: DueDialogPieceInput) {
   const { hour } = toClockView(context.timeDraft);
   return { timeDraft: toPartsTime({ hour, minute: event.minute }), timeError: null };
 }
+
+export function toTimeZoneContents({ event }: DueDialogPieceInput) {
+  assertEvent(event, 'timeZoneChosen');
+  return { timeZone: event.timeZone };
+}

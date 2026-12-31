@@ -17,6 +17,7 @@ export function DueDialog({
   ...form
 }: DueDialogProps) {
   const dateRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const timeZoneRef = useRef<ComponentRef<typeof View>>(null);
   const repeatRef = useRef<ComponentRef<typeof View>>(null);
   const missedRef = useRef<ComponentRef<typeof View>>(null);
   const endsRef = useRef<ComponentRef<typeof View>>(null);
@@ -35,12 +36,15 @@ export function DueDialog({
   }, [isCustomOpen]);
 
   useEffect(() => {
-    if (focusedPart === 'repeat') {
-      repeatRef.current?.focus();
-    } else if (focusedPart === 'missed') {
-      missedRef.current?.focus();
-    } else if (focusedPart === 'ends') {
-      endsRef.current?.focus();
+    const rowRefs = {
+      timeZone: timeZoneRef,
+      repeat: repeatRef,
+      missed: missedRef,
+      ends: endsRef,
+    };
+
+    if (focusedPart !== 'date') {
+      rowRefs[focusedPart].current?.focus();
     } else if (!isPhone) {
       dateRef.current?.focus();
     }
@@ -72,6 +76,7 @@ export function DueDialog({
           {...form}
           canEdit={canEdit}
           dateRef={dateRef}
+          timeZoneRef={timeZoneRef}
           repeatRef={repeatRef}
           missedRef={missedRef}
           endsRef={endsRef}

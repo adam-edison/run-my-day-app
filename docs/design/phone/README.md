@@ -128,6 +128,5 @@ draws it first, and shows the drawing to the developer with its plan.
 - Undoing the last done or skip during a run
 - Sending a task to the background, and "Start a timer"
 - The sound mode, and the return reminder after an appointment
-- Keeping the moment of a due time after a time zone change: #646
 - The start date of a task
 - Archiving a past run in History: #569
