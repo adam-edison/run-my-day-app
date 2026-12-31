@@ -42,9 +42,9 @@ mockup are samples.
   three bars scroll.
 - The window "Waiting" lists each step in the background. The name and the time left are on one line.
   "Done", "Skip", and the button that adds time are below them.
-- When a run waits for a step in the background, its page looks like the page of every other step. It
-  has the same buttons and the same menu, and says "Nothing else to do until this ends" below the
-  name.
+- When a run waits for a step in the background, its page looks like the page of every other step,
+  and says "Running in the background" below the name. You cannot pause a step in the background, so
+  the page has no "Pause", and its menu has no "Pause for a set time".
 
 ### Look
 
