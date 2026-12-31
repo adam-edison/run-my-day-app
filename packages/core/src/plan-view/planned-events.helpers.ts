@@ -1,13 +1,13 @@
 import type { Block } from '../block/block.domain';
 import { findBlocksOfTitle } from '../block/block-name.helpers';
 import type { BlockLists, BlockMoment, BlockPlay } from '../block-run/block-plan.domain';
-import { toBlockPlan, toRoutineTaskIds } from '../block-run/block-plan.helpers';
+import { listRoutineMembers, toBlockPlan } from '../block-run/block-plan.helpers';
 import { firstBlockProgress } from '../block-run/block-progress.helpers';
 import { toOverbookedMinutes, toWorkSeconds } from '../block-run/block-room.helpers';
 import { toBlockMoment } from '../block-run/view-entry.helpers';
 import type { TimelineEvent, TimelineMoment } from '../day-timeline/day-timeline.domain';
 import { isReached, toTimelineMoment } from '../day-timeline/timeline-moment.helpers';
-import type { Routine } from '../routine/routine.domain';
+import type { SentRoutine } from '../routine/routine.domain';
 import { isTaskRunnable } from '../routine-run/run-task.helpers';
 import type { Task } from '../task/task.domain';
 import type {
@@ -73,7 +73,7 @@ function planEvent(
   const play = toEventPlay(event, block, input);
   const moment = toEventMoment(play, {
     tasks,
-    routineTaskIds: toRoutineTaskIds(routines),
+    members: listRoutineMembers(routines),
     labels,
     history,
     now: new Date(startsAt).toISOString(),
@@ -86,7 +86,7 @@ function planEvent(
     lengthSeconds: Math.max(0, lengthSeconds),
     plannedSeconds: toPlannedSeconds(steps),
     workSeconds: toWorkSeconds(passSteps),
-    overMinutes: play.progress.isLaterPass ? 0 : toOverbookedMinutes(passSteps, length),
+    overMinutes: play.progress.passCount > 0 ? 0 : toOverbookedMinutes(passSteps, length),
     rows: toPlannedRows(steps),
   };
   return { plannedEvent, tasksAfter: toTasksAfterWork(tasks, steps, { history, startsAt }) };
@@ -106,13 +106,18 @@ function listEventsAhead(
 function toEventMoment({ plan }: BlockPlay, lists: BlockLists): BlockMoment {
   const routines = plan.entries.flatMap(entry => ('routine' in entry ? [entry.routine] : []));
   const routineTaskIds = routines.flatMap(listTaskIds);
-  const taskIds = new Set(routineTaskIds);
-  const tasks = lists.tasks.filter(({ id }) => taskIds.has(id));
-  return { ...toBlockMoment(plan, lists), tasks };
+  const moment = toBlockMoment(plan, lists);
+  const viewTasks = [...moment.viewTasks.values()].flat();
+  const viewTaskIds = viewTasks.map(({ id }) => id);
+  const taskIds = new Set([...routineTaskIds, ...viewTaskIds]);
+  return { ...moment, tasks: lists.tasks.filter(({ id }) => taskIds.has(id)) };
 }
 
-function listTaskIds({ entries }: Routine): string[] {
-  return entries.flatMap(entry => ('task' in entry ? [entry.task.id] : listTaskIds(entry.routine)));
+function listTaskIds({ entries }: SentRoutine): string[] {
+  return entries.flatMap(entry => {
+    const inner = 'routine' in entry ? listTaskIds(entry.routine) : [];
+    return 'task' in entry ? [entry.task.id] : inner;
+  });
 }
 
 function toEventPlay(

@@ -6,22 +6,19 @@ import {
   createRunContents,
   createRunDelays,
   createRunGuards,
-  endedAtTimeUp,
-  endedCountdown,
-  extendedStep,
-  overtimeState,
   toFirstContents,
 } from './routine-run-actions.helpers';
 import { isRunGoing } from './run-going.helpers';
 import { innerRunStates, startingRecord } from './run-log-states.helpers';
-import { pauseStates } from './run-pause.helpers';
-import { createSkipContents, skipTransitions } from './run-skip.helpers';
+import { createSkipContents } from './run-skip.helpers';
 import { calendarGuards, createCalendarContents } from './run-calendar.helpers';
-import { catchUpContents, createCatchUpGuards, resumedLater } from './run-catch-up.helpers';
+import { catchUpContents, createCatchUpGuards } from './run-catch-up.helpers';
 import { advancingState, runTransitions } from './run-transitions.helpers';
 import { toRunEndRecord, toRunStartRecord } from './run-record.helpers';
 import { innerRunContents } from './inner-run.helpers';
 import { readFirstSave } from './routine-run-steps.helpers';
+import { createViewStopContents, createViewStopGuards } from './run-view-stop.helpers';
+import { overtimeState, pausedState, runningState } from './run-step-states.helpers';
 import { createRunWrites } from './run-writes.helpers';
 import {
   createRoutineRunRequests,
@@ -35,6 +32,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
     ...createSkipContents(clock),
     ...createBackgroundContents(clock),
     ...createCalendarContents(clock, apis.ids),
+    ...createViewStopContents(clock),
     ...catchUpContents,
     ...innerRunContents,
   };
@@ -44,6 +42,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
     delays: createRunDelays(clock),
     guards: {
       ...createRunGuards(clock),
+      ...createViewStopGuards(clock),
       ...backgroundGuards,
       ...calendarGuards,
       ...createCatchUpGuards(clock),
@@ -59,6 +58,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       resumeStep: assign(contents.resumed),
       extendStep: assign(contents.extended),
       stopStep: assign(contents.stopped),
+      stopStepOfView: assign(contents.viewStopped),
       followCalendar: assign(contents.calendarFollowed),
       planSteps: assign(contents.stepsPlanned),
       startStep: assign(contents.stepStarted),
@@ -75,6 +75,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       handOverTask: sendParent(contents.taskHandedOver),
       leaveTask: assign(contents.taskLeft),
       placeTasks: assign(contents.tasksPlaced),
+      endWaiting: assign(contents.waitingEnded),
       dropSentSave: assign(contents.saveSent),
       recordSaveRefusal: assign(toSaveRefusalContents),
       recordStepRefusal: assign(toStepRefusalContents),
@@ -112,32 +113,10 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
             on: runTransitions,
             states: {
               advancing: advancingState,
-              running: {
-                after: { stepTimeLeft: endedCountdown },
-                on: {
-                  doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
-                  ...skipTransitions,
-                  paused: [endedAtTimeUp, { target: 'paused', actions: ['pauseStep', 'saveRun'] }],
-                  resumed: resumedLater,
-                  extended: extendedStep,
-                },
-              },
+              running: runningState,
               overtime: overtimeState,
               waiting: waitingState,
-              paused: {
-                initial: 'starting',
-                states: pauseStates,
-                on: {
-                  paused: [
-                    endedAtTimeUp,
-                    { target: 'paused', reenter: true, actions: ['pauseStep', 'saveRun'] },
-                  ],
-                  doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
-                  ...skipTransitions,
-                  resumed: { target: 'advancing', actions: ['resumeStep', 'saveRun'] },
-                  extended: extendedStep,
-                },
-              },
+              paused: pausedState,
               stopped: {},
               complete: {},
             },

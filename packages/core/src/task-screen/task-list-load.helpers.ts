@@ -1,6 +1,7 @@
 import { assertEvent, fromCallback, type SnapshotFrom } from 'xstate';
 
 import {
+  emptyTaskListPage,
   type TaskListApiInterface,
   type TaskListLoad,
   taskListPageSize,
@@ -9,6 +10,7 @@ import {
   type TaskScreenEvent,
   type TaskScreenPieceInput,
   type TaskScreenState,
+  type TaskListCounts,
 } from './task-screen.domain';
 import type { createTaskScreenMachine } from './task-screen.machine';
 
@@ -29,7 +31,12 @@ export function toLongerRowCount({ context }: TaskScreenPieceInput) {
 }
 
 export function hasMoreTasks({ context }: TaskScreenPieceInput): boolean {
-  return toLoadedCount(context) < (context.page?.matchCount ?? 0);
+  return toLoadedCount(context) < toListedCount(context.page ?? emptyTaskListPage);
+}
+
+export function toListedCount(counts: TaskListCounts): number {
+  const { tooLongCount, withinCount, afterLimitCount, notDueCount } = counts;
+  return tooLongCount + withinCount + afterLimitCount + notDueCount;
 }
 
 export function toListLoad({ context }: { context: TaskScreenContext }): TaskListLoad {
@@ -83,5 +90,5 @@ function toLoadedCount({ page }: TaskScreenContext): number {
 }
 
 function toListText({ view, search, areDoneAndCanceledShown }: TaskListQuery): string {
-  return JSON.stringify([view?.filter, view?.sorts, search, areDoneAndCanceledShown]);
+  return JSON.stringify([view?.filter, view?.sorts, view?.limit, search, areDoneAndCanceledShown]);
 }

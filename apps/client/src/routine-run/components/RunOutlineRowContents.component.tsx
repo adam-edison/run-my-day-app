@@ -29,6 +29,7 @@ const useStyles = themedStyles(colors => ({
   text: { fontSize: fontSize.button },
   done: { color: colors.mutedForeground },
   skipped: { color: colors.mutedForeground },
+  stopped: { color: colors.mutedForeground },
   current: { color: colors.focus },
   background: { color: colors.foreground },
   left: { color: colors.foreground },

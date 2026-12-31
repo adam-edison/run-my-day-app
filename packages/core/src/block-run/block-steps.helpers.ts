@@ -1,6 +1,5 @@
 import type { RunStep } from '../routine-run/run-step.domain';
-import { toCompletedTask } from '../routine-run/run-task.helpers';
-import { toSecondsNeeded } from '../routine-run/run-time.helpers';
+import { isStoppedByView, toExpectedSeconds } from '../routine-run/run-time.helpers';
 import type {
   BlockMoment,
   BlockPlay,
@@ -15,9 +14,11 @@ import {
   firstBlockProgress,
   toProgressAfterEntry,
   toProgressAfterStep,
+  toProgressAfterViewStop,
 } from './block-progress.helpers';
+import { toListsAfterLoop, toListsAfterStop, toListsAfterTask } from './block-task-lists.helpers';
 import { toRoutineEntrySteps } from './routine-entry.helpers';
-import { isViewLimitReached, toNextTaskSteps } from './view-entry.helpers';
+import { isViewLimitReached, toNextTaskSteps, withViewTime } from './view-entry.helpers';
 
 const emptyEntryRun: EntryRun = { steps: [], taskIds: [], stepCount: 0, playedSeconds: 0 };
 
@@ -34,7 +35,7 @@ export function toNextStep({ plan, progress }: BlockPlay, moment: BlockMoment): 
   const [step] = opened.entryRun?.steps ?? [];
 
   if (step !== undefined && !isLimitReached(entry, opened)) {
-    return { type: 'step', step, progress: opened };
+    return { type: 'step', step: withViewTime(step, entry, opened), progress: opened };
   }
 
   return toNextStep({ plan, progress: toProgressAfterEntry(entry, opened) }, moment);
@@ -51,12 +52,11 @@ export function toPassAhead({ plan, progress }: BlockPlay, moment: BlockMoment):
   let next = toNextStep({ plan: onePass, progress }, ahead);
 
   while (next.type === 'step') {
-    const { step } = next;
-    const playedSeconds = toSecondsNeeded(step);
-    const after = toProgressAfterStep(next.progress, { outcome: 'done', playedSeconds });
-    steps.push({ step, openSteps: next.progress.entryRun?.steps ?? [] });
-    ahead = isTaskEnd(after, step) ? withCompletedTask(ahead, step.taskId) : ahead;
-    next = toNextStep({ plan: onePass, progress: after }, ahead);
+    const { step, progress: opened } = next;
+    const played = toExpectedPlay({ plan, progress: opened }, step, ahead);
+    steps.push({ step, openSteps: opened.entryRun?.steps ?? [] });
+    ahead = played.moment;
+    next = toNextStep({ plan: onePass, progress: played.progress }, ahead);
   }
 
   return { steps, progress: toNextPass(next.progress), moment: ahead };
@@ -79,7 +79,8 @@ export function hasNewWork(play: BlockPlay, moment: BlockMoment): boolean {
 }
 
 function toNextPass(progress: BlockProgress): BlockProgress {
-  return { ...progress, position: 0, hasPassPlayed: false, isLaterPass: true };
+  const { passCount } = progress;
+  return { ...progress, position: 0, passCount: passCount + 1, hasPassPlayed: false };
 }
 
 function toOpenedProgress(
@@ -117,10 +118,20 @@ function isTaskEnd({ entryRun, completedTaskIds }: BlockProgress, step: RunStep)
   return nextStep?.entryKey !== step.entryKey && completedTaskIds.includes(step.taskId);
 }
 
-function withCompletedTask(moment: BlockMoment, taskId: string): BlockMoment {
-  const { history, now } = moment;
-  const tasks = moment.tasks.map(task =>
-    task.id === taskId ? toCompletedTask(task, history, now) : task
-  );
-  return { ...moment, tasks };
+function toExpectedPlay({ plan, progress }: BlockPlay, step: RunStep, moment: BlockMoment) {
+  const entry = plan.entries[progress.position];
+  const playedSeconds = step.runsInBackground === true ? 0 : toExpectedSeconds(step);
+
+  if (entry !== undefined && isStoppedByView(step)) {
+    return {
+      progress: toProgressAfterViewStop(entry, progress, playedSeconds),
+      moment: { ...moment, ...toListsAfterStop(moment, step, playedSeconds) },
+    };
+  }
+
+  const after = toProgressAfterStep(progress, { outcome: 'done', playedSeconds });
+  const lists = isTaskEnd(after, step)
+    ? toListsAfterTask(moment, step.taskId)
+    : toListsAfterLoop(moment, step);
+  return { progress: after, moment: { ...moment, ...lists } };
 }

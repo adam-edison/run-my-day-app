@@ -21,7 +21,7 @@ export interface PlanViewMoment extends BlockScreenMoment {
 
 export interface PlannedStep {
   step: RunStep;
-  openSteps: RunStep[];
+  itemSeconds: number;
   plannedSeconds: number;
   isFinished: boolean;
 }

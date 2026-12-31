@@ -2,7 +2,7 @@ import { Temporal } from 'temporal-polyfill';
 
 import type { Block } from '../block/block.domain';
 import { findBlocksOfTitle } from '../block/block-name.helpers';
-import { toBlockPlan, toRoutineTaskIds } from '../block-run/block-plan.helpers';
+import { listRoutineMembers, toBlockPlan } from '../block-run/block-plan.helpers';
 import { firstBlockProgress } from '../block-run/block-progress.helpers';
 import { toWorkSeconds } from '../block-run/block-room.helpers';
 import { listStepsAhead } from '../block-run/block-steps.helpers';
@@ -91,10 +91,9 @@ function toOutlookWithoutEvent(block: PlannedBlock, input: PlanViewMoment): Bloc
   const { lastReadAt, daysAhead } = calendarRead;
   const { history, now } = toPlanTimeline(input);
   const plan = toBlockPlan(block, { routines, taskViews });
-  const routineTaskIds = toRoutineTaskIds(routines);
   const moment = toBlockMoment(plan, {
     tasks,
-    routineTaskIds,
+    members: listRoutineMembers(routines),
     labels,
     history,
     now: now.toString(),

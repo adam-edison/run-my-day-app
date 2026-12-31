@@ -24,6 +24,7 @@ describe('sorting a task view by Manual', () => {
         filter: { type: 'group', match: 'all', conditions: [] },
         sorts: [{ property: 'title', direction: 'ascending' }],
         manualOrder: [],
+        limit: null,
       },
     ]);
     await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
@@ -79,6 +80,7 @@ describe('sorting a task view by Manual', () => {
         filter: { type: 'group', match: 'all', conditions: [] },
         sorts: [{ property: 'title', direction: 'ascending' }],
         manualOrder: ['a', 'b'],
+        limit: null,
       },
     ]);
     await openTasks(createAppClientsFake({ taskApi, taskViewApi }));

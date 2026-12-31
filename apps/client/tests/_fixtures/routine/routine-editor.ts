@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { screen, type userEvent, within } from '@testing-library/react-native';
-import type { Routine } from '@run-my-day/core/routine';
+import type { Routine, RoutineView } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 
 import { RoutineApiFake } from '../../_fakes/routine/routine-api.fake';
@@ -38,12 +38,20 @@ export function toTask(id: string, title: string, stepMinutes: number[]): Task {
   };
 }
 
-export function toRoutine(id: string, name: string, contents: (Task | Routine)[]): Routine {
-  const entries = contents.map(content =>
-    'title' in content
-      ? { id: randomUUID(), task: content }
-      : { id: randomUUID(), routine: content }
-  );
+export function toRoutine(
+  id: string,
+  name: string,
+  contents: (Task | Routine | RoutineView)[]
+): Routine {
+  const entries = contents.map(content => {
+    const entryId = randomUUID();
+
+    if ('title' in content) {
+      return { id: entryId, task: content };
+    }
+
+    return 'filter' in content ? { id: entryId, view: content } : { id: entryId, routine: content };
+  });
   return {
     id,
     createdAt: '2026-12-10T10:00:00.000Z',
@@ -57,10 +65,13 @@ export function toRoutine(id: string, name: string, contents: (Task | Routine)[]
 export function createRoutineClients(
   routines: Routine[],
   tasks: Task[],
-  fakes: Parameters<typeof createAppClientsFake>[0] = {}
+  {
+    views = [],
+    ...fakes
+  }: Parameters<typeof createAppClientsFake>[0] & { views?: RoutineView[] } = {}
 ) {
   const taskApi = new TaskApiFake(tasks);
-  const routineApi = new RoutineApiFake(routines, taskApi);
+  const routineApi = new RoutineApiFake(routines, taskApi, views);
   const clients = createAppClientsFake({ ...fakes, taskApi, routineApi });
   return { clients, taskApi, routineApi };
 }
@@ -68,20 +79,26 @@ export function createRoutineClients(
 export function toSavedEntryIds(routineApi: RoutineApiFake): string[] | undefined {
   const savedId = routineApi.savedRequests.at(-1)?.id;
   const routine = routineApi.savedRoutines.find(({ id }) => id === savedId);
-  return routine?.entries.map(entry => ('task' in entry ? entry.task.id : entry.routine.id));
+  return routine?.entries.map(entry => {
+    if ('task' in entry) {
+      return entry.task.id;
+    }
+
+    return 'view' in entry ? entry.view.id : entry.routine.id;
+  });
 }
 
 export async function openAddPicker(user: ReturnType<typeof userEvent.setup>) {
-  await user.press(await screen.findByRole('button', { name: /^Add a task or routine/ }));
-  return screen.getByLabelText('Task or routine');
+  await user.press(await screen.findByRole('button', { name: /^Add a task, routine, or view/ }));
+  return screen.getByLabelText('Task, routine, or view');
 }
 
 export function getAddOpener() {
-  return screen.getByRole('button', { name: /^Add a task or routine/ });
+  return screen.getByRole('button', { name: /^Add a task, routine, or view/ });
 }
 
 export function readEntryNames(): string[] {
-  const entries = within(screen.getByLabelText('Tasks and routines in this routine'));
+  const entries = within(screen.getByLabelText('In this routine'));
   return entries.getAllByLabelText(/^Move /).map(handle => handle.props['aria-label'].slice(5));
 }
 

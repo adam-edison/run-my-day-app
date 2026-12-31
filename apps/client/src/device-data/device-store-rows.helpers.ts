@@ -171,14 +171,10 @@ export function readRoutineRows(database: DeviceDatabase | DeviceTransaction) {
   return rows.map(row => ({ ...row, routine: toRoutineFields(row.routine) }));
 }
 
-export function readRoutineTaskIds(database: DeviceDatabase): string[] {
-  const entries = readRoutineRows(database).flatMap(row => row.routine.entries);
-  return entries.flatMap(entry => ('taskId' in entry ? [entry.taskId] : []));
-}
-
 export function readTaskViewRows(database: DeviceDatabase | DeviceTransaction) {
   const byPosition = asc(deviceTaskView.position);
-  return database.select().from(deviceTaskView).orderBy(byPosition).all();
+  const rows = database.select().from(deviceTaskView).orderBy(byPosition).all();
+  return rows.map(row => ({ ...row, taskView: toTaskViewFields(row.taskView) }));
 }
 
 export function readPlaylistRows(database: DeviceDatabase | DeviceTransaction) {
@@ -197,6 +193,10 @@ export function readPlaylistRows(database: DeviceDatabase | DeviceTransaction) {
 
 function toPlaylistFields(playlist: Playlist): Playlist {
   return { ...playlist, order: playlist.order ?? 'inOrder' };
+}
+
+function toTaskViewFields(taskView: TaskView): TaskView {
+  return { ...taskView, limit: taskView.limit ?? null };
 }
 
 function toRoutineFields(routine: SavedRoutine): SavedRoutine {

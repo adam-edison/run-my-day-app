@@ -3,7 +3,13 @@ import { z } from 'zod';
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import type { Label } from '../label/label.domain';
 import { routineSchema } from '../routine/routine.domain';
-import { type RunStep, runStepSchema } from '../routine-run/run-step.domain';
+import type { RoutineMembers } from '../routine/routine-views.domain';
+import {
+  type RunRoutine,
+  runRoutineSchema,
+  type RunStep,
+  runStepSchema,
+} from '../routine-run/run-step.domain';
 import { taskViewSchema } from '../task-view/task-view.domain';
 import type { Task } from '../task/task.domain';
 
@@ -15,11 +21,12 @@ const taskIdSchema = z.string();
 
 const taskIdsSchema = z.array(taskIdSchema);
 
-const plannedRoutineSchema = z.strictObject({ id: z.string(), routine: routineSchema });
+const runRoutinesSchema = z.array(runRoutineSchema).default([]);
 
-const viewLimitSchema = z.strictObject({
-  unit: z.enum(['tasks', 'steps', 'minutes']),
-  count: countSchema,
+const plannedRoutineSchema = z.strictObject({
+  id: z.string(),
+  routine: routineSchema,
+  routines: runRoutinesSchema,
 });
 
 const plannedViewSchema = z.strictObject({
@@ -29,7 +36,8 @@ const plannedViewSchema = z.strictObject({
   query: taskViewSchema
     .pick({ filter: true, sorts: true, manualOrder: true })
     .partial({ manualOrder: true }),
-  limit: viewLimitSchema.nullable(),
+  limit: taskViewSchema.shape.limit,
+  routines: runRoutinesSchema,
 });
 
 const plannedEntrySchema = z.union([plannedRoutineSchema, plannedViewSchema]);
@@ -57,8 +65,8 @@ const stoppedTaskSchema = z.strictObject({
 export const blockProgressSchema = z.strictObject({
   position: countSchema,
   hasPassPlayed: z.boolean(),
-  isLaterPass: z.boolean().optional(),
   playCount: countSchema,
+  passCount: countSchema.default(0),
   entryRun: entryRunSchema.nullable(),
   completedTaskIds: taskIdsSchema,
   outTaskIds: taskIdsSchema,
@@ -89,11 +97,18 @@ export type BlockPlay = z.infer<typeof blockPlaySchema>;
 
 export interface BlockLists {
   tasks: Task[];
-  routineTaskIds: ReadonlySet<string>;
+  members: RoutineMembers;
   labels: Label[];
   history: DayAndTimeHistory;
   now: string;
 }
+
+export interface PlanPlace {
+  id: string;
+  routines: RunRoutine[];
+}
+
+export type TaskLists = Pick<BlockLists, 'tasks'>;
 
 export type RoutineLists = Pick<BlockLists, 'tasks' | 'history' | 'now'>;
 

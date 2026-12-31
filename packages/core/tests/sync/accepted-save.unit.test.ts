@@ -146,7 +146,7 @@ describe('refused saves after a newer save of the same item is accepted', () => 
     };
     const refused: StoredOutboxEntry = {
       id: older,
-      refusal: 'routineTooLong',
+      refusal: 'containsItself',
       change: {
         type: 'updateRoutine',
         request: {

@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  findSaveProblems,
-  findTooLongContainers,
-  toContainerTooLongMessage,
-} from '../../src/routine/routine-nesting.helpers';
+import { findSaveProblems } from '../../src/routine/routine-nesting.helpers';
 
 const wipeCounter = {
   task: { groups: [], steps: [{ estimateSeconds: 300, loopCount: 1, groupId: null }] },
@@ -49,45 +45,15 @@ describe('a routine that would contain itself', () => {
   });
 });
 
-describe('routines that would pass 24 hours through a routine inside them', () => {
-  it('names the routine that holds the changed routine and would be too long', () => {
-    const longTask = {
-      task: { groups: [], steps: [{ estimateSeconds: 23 * 3600, loopCount: 1, groupId: null }] },
+describe('a routine longer than 24 hours', () => {
+  it('saves a day-long routine that holds a 30-hour routine', () => {
+    const sleep = {
+      task: { groups: [], steps: [{ estimateSeconds: 15 * 3600, loopCount: 1, groupId: null }] },
     };
-    const halfHour = {
-      task: { groups: [], steps: [{ estimateSeconds: 1800, loopCount: 1, groupId: null }] },
-    };
-    const hour = {
-      task: { groups: [], steps: [{ estimateSeconds: 3600, loopCount: 1, groupId: null }] },
-    };
-    const short = { id: 'short', name: 'Short routine', entries: [halfHour] };
-    const long = { id: 'long', name: 'Long routine', entries: [longTask, { routine: short }] };
-    const other = { id: 'other', name: 'Other routine', entries: [{ routine: short }] };
-    const draft = { ...short, entries: [halfHour, hour] };
+    const retreat = { id: 'retreat', name: 'Retreat routine', entries: [sleep, sleep] };
+    const draft = { id: 'trip', name: 'Trip routine', entries: [sleep, { routine: retreat }] };
 
-    const names = findTooLongContainers(draft, [short, long, other]);
-
-    expect(toContainerTooLongMessage(names)).toBe('Long routine would be longer than 24 hours.');
-  });
-
-  it('accepts a change that keeps every routine holding it within 24 hours', () => {
-    const longTask = {
-      task: { groups: [], steps: [{ estimateSeconds: 23 * 3600, loopCount: 1, groupId: null }] },
-    };
-    const halfHour = {
-      task: { groups: [], steps: [{ estimateSeconds: 1800, loopCount: 1, groupId: null }] },
-    };
-    const short = { id: 'short', name: 'Short routine', entries: [halfHour] };
-    const long = { id: 'long', name: 'Long routine', entries: [longTask, { routine: short }] };
-    const draft = { ...short, entries: [halfHour, halfHour] };
-
-    expect(findTooLongContainers(draft, [short, long])).toEqual([]);
-  });
-
-  it('joins the names of several routines that would be too long', () => {
-    expect(toContainerTooLongMessage(['Long routine', 'Day routine'])).toBe(
-      'Long routine and Day routine would be longer than 24 hours.'
-    );
+    expect(findSaveProblems(draft, [retreat])).toEqual([]);
   });
 });
 

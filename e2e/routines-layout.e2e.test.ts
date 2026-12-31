@@ -8,6 +8,7 @@ import { chooseInEditorMenu } from './_fixtures/editor-menu';
 import { keptRunControls } from './_fixtures/kept-run';
 import { bottomEdge } from './_fixtures/layout';
 import { waitForRequestsLeft } from './_fixtures/request-limit';
+import { checkTooLongStepInRoutine, checkViewsInRoutine } from './_fixtures/routine-view-layout';
 import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
 import {
   expectColorOnlyUnderMovingPointer,
@@ -24,14 +25,14 @@ test('nothing on the Routines and Blocks pages, in their editors, or around the 
   page,
   testPostgres,
 }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const longEnd = 'on gym days with a long meeting and the early train to the city '.repeat(4);
   const longTitle = `Get dressed ${longEnd}`.slice(0, 200).trim();
   const kitchen = `Kitchen routine ${longEnd}`.slice(0, 200).trim();
   const cleaning = `Cleaning routine ${longEnd}`.slice(0, 200).trim();
   const morning = `Morning routine ${longEnd}`.slice(0, 200).trim();
   const wholeDay = `Whole day ${longEnd}`.slice(0, 200).trim();
-  const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
+  const entries = page.getByRole('list', { name: 'In this routine' });
   const refusal = page.getByText('An included routine cannot include another routine', {
     exact: true,
   });
@@ -120,7 +121,7 @@ test('nothing on the Routines and Blocks pages, in their editors, or around the 
   await checkScreen(page, 'the tools for selected tasks and routines', async () => {
     await chooseInEditorMenu(page, 'Select');
     await page.getByRole('checkbox', { name: `Select ${longTitle}` }).click();
-    const tools = page.getByRole('toolbar', { name: 'Selected tasks and routines' });
+    const tools = page.getByRole('toolbar', { name: 'Selected items' });
     await expect.poll(() => bottomEdge(tools)).toBe(page.viewportSize()?.height);
   });
   await page.getByRole('button', { name: 'Done', exact: true }).click();
@@ -151,14 +152,14 @@ test('nothing on the Routines and Blocks pages, in their editors, or around the 
   const longBag = 'Pack the bag for the gym '.repeat(8).trim();
   for (const titles of [['Shower', 'Vitamins'], [longBag]]) {
     await checkScreen(page, `the same page after "${titles.join()}" was added with Enter`, () =>
-      addInARow(page, page.getByRole('combobox', { name: 'Task or routine' }), titles)
+      addInARow(page, page.getByRole('combobox', { name: 'Task, routine, or view' }), titles)
     );
   }
   await page.keyboard.press('Escape');
 
   await checkScreen(page, 'the refusal of a routine inside a routine', async () => {
     await openAddPicker(page);
-    await page.getByRole('combobox', { name: 'Task or routine' }).fill('Kitchen');
+    await page.getByRole('combobox', { name: 'Task, routine, or view' }).fill('Kitchen');
     await page.getByRole('option', { name: `Add ${kitchen}` }).click();
     await expect(refusal).toBeVisible();
   });
@@ -177,6 +178,11 @@ test('nothing on the Routines and Blocks pages, in their editors, or around the 
     await expect(page.getByRole('button', { name: 'Leave without them' })).toBeVisible();
   });
 
+  await page.getByRole('button', { name: 'Leave without them' }).click();
+  await checkViewsInRoutine(page, `Home ${longEnd}`.slice(0, 200).trim());
+  await waitForRequestsLeft(page, 110);
+  await checkTooLongStepInRoutine(page, `Long ${longEnd}`.slice(0, 200).trim());
+  await waitForRequestsLeft(page, 110);
   await checkBlockPages(page, { longName: morning, routineId: morningId });
   await waitForRequestsLeft(page, 110);
 

@@ -1,4 +1,4 @@
-import type { Routine, SavedRoutine } from '@run-my-day/core/routine';
+import type { SavedRoutine, SavedRoutineEntry, SentRoutine } from '@run-my-day/core/routine';
 import { type DeviceCopy, toKeptCopy } from '@run-my-day/core/sync';
 
 import type { CopyArrival, DeviceTransaction, ServerCopy } from './device-data.domain';
@@ -19,6 +19,10 @@ import {
   writeTaskViews,
 } from './device-store-rows.helpers';
 import { replaceTaskValues } from './device-task-values.helpers';
+
+export function toSavedRoutine({ entries, ...routine }: SentRoutine): SavedRoutine {
+  return { ...routine, entries: entries.map(toSavedEntry) };
+}
 
 export function replaceDeviceCopy(
   transaction: DeviceTransaction,
@@ -92,11 +96,12 @@ function isSameContent(before: unknown[], after: unknown[]): boolean {
   return JSON.stringify(before) === JSON.stringify(after);
 }
 
-function toSavedRoutine({ entries, ...routine }: Routine): SavedRoutine {
-  const savedEntries = entries.map(entry =>
-    'task' in entry
-      ? { id: entry.id, taskId: entry.task.id }
-      : { id: entry.id, routineId: entry.routine.id }
-  );
-  return { ...routine, entries: savedEntries };
+function toSavedEntry(entry: SentRoutine['entries'][number]): SavedRoutineEntry {
+  if ('task' in entry) {
+    return { id: entry.id, taskId: entry.task.id };
+  }
+
+  return 'view' in entry
+    ? { id: entry.id, taskViewId: entry.view.id }
+    : { id: entry.id, routineId: entry.routine.id };
 }

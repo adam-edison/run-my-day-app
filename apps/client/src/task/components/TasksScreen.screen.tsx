@@ -1,5 +1,5 @@
 import { isManualSort } from '@run-my-day/core/task-view';
-import type { TaskScreenState } from '@run-my-day/core/task-screen';
+import { type TaskScreenState, toListedCount } from '@run-my-day/core/task-screen';
 import { useState } from 'react';
 
 import { useLabelChange } from '../../label/hooks/use-label-change.hook';
@@ -10,6 +10,7 @@ import { useScreenToast } from '../../layout/hooks/use-screen-toast.hook';
 import { useShareViewValues } from '../../navigation/hooks/use-share-view-values.hook';
 import { OrderQuestion } from '../../task-view/components/OrderQuestion.component';
 import { TaskViewDialogs } from '../../task-view/components/TaskViewDialogs.component';
+import { TaskViewLimitSheet } from '../../task-view/components/TaskViewLimitSheet.component';
 import { TaskViewLine } from '../../task-view/components/TaskViewLine.component';
 import { TaskViewQueryLine } from '../../task-view/components/TaskViewQueryLine.component';
 import { useOpenPlan } from '../../task-view/hooks/use-open-plan.hook';
@@ -17,16 +18,16 @@ import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.ho
 import { useTaskViews } from '../../task-view/hooks/use-task-views.hook';
 import { useTaskMenu } from '../hooks/use-task-menu.hook';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
-import type { TaskListView } from '../task.domain';
+import type { TaskListView, TasksScreenProps } from '../task.domain';
 import { DueDialog } from './DueDialog.component';
 import { TaskListMessage } from './TaskListMessage.component';
 import { TaskList } from './TaskList.component';
 import { TaskMenu } from './TaskMenu.component';
 
-export function TasksScreen() {
-  const taskViews = useTaskViews();
+export function TasksScreen({ openedViewId }: TasksScreenProps) {
+  const taskViews = useTaskViews(openedViewId);
   const list = useTaskScreen(taskViews.listQuery);
-  const { state, items, areDoneAndCanceledShown, refreshTasks, showDoneAndCanceled } = list;
+  const { state, areDoneAndCanceledShown, refreshTasks, showDoneAndCanceled } = list;
   useLabelChange(taskViews.labelList, refreshTasks);
   const picker = useTaskViewPicker(taskViews, { page: state.page, query: list.query });
   const menu = useTaskMenu(state.page, refreshTasks);
@@ -34,7 +35,7 @@ export function TasksScreen() {
   const openPlan = useOpenPlan(taskViews, menu.forgetChanges);
   const [openSheet, setOpenSheet] = useState<QuerySheet | null>(null);
   useShareViewValues(picker.newTaskValues);
-  const { matchCount, conditionCount, sortListProps } = picker;
+  const { matchCount, conditionCount, sortListProps, viewLimitProps } = picker;
   const view = toTaskListView(state, picker.isNarrowed);
 
   if (view === 'loading' || view === 'loadFailed' || view === 'empty') {
@@ -52,6 +53,7 @@ export function TasksScreen() {
         onSearch={picker.searchTasks}
         conditionCount={conditionCount}
         sortCount={sortListProps.sorts.length}
+        viewLimitProps={viewLimitProps}
         areDoneAndCanceledShown={picker.isQueried ? null : areDoneAndCanceledShown}
         onShowDoneAndCanceled={showDoneAndCanceled}
         onOpenPlan={openPlan}
@@ -60,6 +62,7 @@ export function TasksScreen() {
       <TaskViewQueryLine
         conditionCount={conditionCount}
         sortCount={sortListProps.sorts.length}
+        viewLimitProps={viewLimitProps}
         isManual={isManualSort(sortListProps.sorts)}
         saveViewProps={picker.saveViewProps}
         viewAutosaveProps={picker.viewAutosaveProps}
@@ -67,7 +70,10 @@ export function TasksScreen() {
       />
       {view === 'tasks' ? (
         <TaskList
-          tasks={items}
+          parts={list.parts}
+          limitUse={list.limitUse}
+          fittingLimit={state.page?.fittingLimit ?? null}
+          onRaiseLimit={viewLimitProps.onChange}
           moveTask={picker.moveTask}
           onEndReached={list.loadMoreTasks}
           onHoldTask={menu.open}
@@ -84,6 +90,7 @@ export function TasksScreen() {
         sortDialog={<OrderQuestion {...picker.orderQuestionProps} />}
         onClose={() => setOpenSheet(null)}
       />
+      <TaskViewLimitSheet {...viewLimitProps} />
       <TaskViewDialogs
         saveViewProps={picker.saveViewProps}
         renameViewProps={picker.renameViewProps}
@@ -103,7 +110,7 @@ function toTaskListView({ phase, page }: TaskScreenState, isNarrowed: boolean): 
     return phase === 'loading' ? 'loading' : 'empty';
   }
 
-  if (page.matchCount > 0) {
+  if (toListedCount(page) > 0) {
     return 'tasks';
   }
 

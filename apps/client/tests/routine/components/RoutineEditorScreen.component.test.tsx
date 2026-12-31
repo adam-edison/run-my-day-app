@@ -24,7 +24,7 @@ describe('routine editor', () => {
     expect(await screen.findByDisplayValue('Morning routine')).toBeOnTheScreen();
     expect(screen.getByLabelText('Last run, Not run yet')).toBeOnTheScreen();
     expect(screen.getByText('16 min')).toBeOnTheScreen();
-    const list = screen.getByLabelText('Tasks and routines in this routine');
+    const list = screen.getByLabelText('In this routine');
     const texts = within(list)
       .getAllByText(/./)
       .map(text => text.props.children);
@@ -59,7 +59,7 @@ describe('routine editor', () => {
     await screen.findByText('Archived, read-only');
     await user.press(screen.getByRole('button', { name: 'Back to Morning routine' }));
 
-    const list = await screen.findByLabelText('Tasks and routines in this routine');
+    const list = await screen.findByLabelText('In this routine');
     expect(within(list).getByText('Shower')).toBeOnTheScreen();
     expect(
       await within(list).findByRole('link', { name: 'Vitamins, Archived, 1 min' })
@@ -104,7 +104,7 @@ describe('routine editor', () => {
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Back to Morning routine' }));
 
-    const list = await screen.findByLabelText('Tasks and routines in this routine');
+    const list = await screen.findByLabelText('In this routine');
     const texts = within(list)
       .getAllByText(/./)
       .map(text => text.props.children);
@@ -121,17 +121,17 @@ describe('routine editor', () => {
     const user = userEvent.setup();
 
     await user.type(await openAddPicker(user), 'gym');
-    const matches = screen.getByLabelText('Matching tasks and routines');
+    const matches = screen.getByLabelText('Matching tasks, routines, and views');
     expect(within(matches).getByText('2 steps, 5 min')).toBeOnTheScreen();
     await user.press(within(matches).getByRole('option', { name: 'Add Pack gym bag' }));
 
     expect(screen.getByRole('option', { name: 'Add Pack gym bag' })).toBeSelected();
-    await waitFor(() => expect(screen.queryByLabelText('Task or routine')).toBeNull());
-    const list = screen.getByLabelText('Tasks and routines in this routine');
+    await waitFor(() => expect(screen.queryByLabelText('Task, routine, or view')).toBeNull());
+    const list = screen.getByLabelText('In this routine');
     expect(within(list).getByText('Pack gym bag')).toBeOnTheScreen();
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     expect(toSavedEntryIds(routineApi)).toEqual(['shower', 'pack-bag']);
-    expect(screen.getByRole('button', { name: 'Add a task or routine' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Add a task, routine, or view' })).toBeOnTheScreen();
   });
 
   it('creates a new task from the typed title when Enter is pressed and adds it', async () => {
@@ -139,11 +139,11 @@ describe('routine editor', () => {
     const { clients, routineApi, taskApi } = createRoutineClients([routine], []);
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
-    expect(await screen.findByText('No tasks or routines yet.')).toBeOnTheScreen();
+    expect(await screen.findByText('Nothing in this routine yet.')).toBeOnTheScreen();
 
     await user.type(await openAddPicker(user), 'Stretch', { submitEditing: true });
 
-    const list = await screen.findByLabelText('Tasks and routines in this routine');
+    const list = await screen.findByLabelText('In this routine');
     expect(within(list).getByText('Stretch')).toBeOnTheScreen();
     const created = taskApi.tasks.map(task => task.title);
     expect(created).toEqual(['Stretch']);
@@ -159,9 +159,9 @@ describe('routine editor', () => {
     const user = userEvent.setup();
 
     await user.type(await openAddPicker(user), 'Stretch');
-    const options = within(screen.getByLabelText('Matching tasks and routines')).getAllByRole(
-      'option'
-    );
+    const options = within(
+      screen.getByLabelText('Matching tasks, routines, and views')
+    ).getAllByRole('option');
 
     expect(options.map(option => option.props.accessibilityLabel)).toEqual([
       'Create "Stretch"',
@@ -169,7 +169,7 @@ describe('routine editor', () => {
     ]);
     expect(options.map(option => option.props.accessibilityState?.selected)).toEqual([true, false]);
 
-    await user.type(screen.getByLabelText('Task or routine'), '', { submitEditing: true });
+    await user.type(screen.getByLabelText('Task, routine, or view'), '', { submitEditing: true });
 
     await waitFor(() =>
       expect(taskApi.tasks.map(task => task.title)).toEqual(['Stretch', 'Stretch'])
@@ -218,6 +218,6 @@ describe('routine editor', () => {
     await user.press(screen.getByRole('button', { name: 'Done' }));
 
     expect(toSavedEntryIds(routineApi)).toEqual(['shower', 'vitamins']);
-    expect(screen.getByRole('button', { name: 'Add a task or routine' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Add a task, routine, or view' })).toBeOnTheScreen();
   });
 });

@@ -129,7 +129,7 @@ describe('an open routine while another device makes changes', () => {
     await act(async () => server.changeStream.sendSignal({ type: 'changed', area: 'copy' }));
     await act(() => jest.advanceTimersByTimeAsync(2000));
 
-    expect(screen.queryByLabelText('Task or routine')).toBeNull();
+    expect(screen.queryByLabelText('Task, routine, or view')).toBeNull();
     expect(screen.getByRole('button', { name: 'Restore' })).toBeOnTheScreen();
   });
 

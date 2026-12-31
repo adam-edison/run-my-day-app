@@ -29,6 +29,24 @@ describe('task views with PostgreSQL', () => {
     expect(list.body).toEqual([{ ...email.body, filter, sorts }, errands.body]);
   });
 
+  it('saves a limit of 3 tasks in PostgreSQL, keeps it without a new one, and removes it', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.137');
+    const email = await client.post('/api/task-views').send({ name: 'Email' });
+    const path = '/api/task-views/' + email.body.id;
+    const filter = { type: 'group', match: 'all', conditions: [] };
+
+    const limited = await client
+      .patch(path)
+      .send({ filter, sorts: [], limit: { unit: 'tasks', count: 3 } });
+    const unnamed = await client.patch(path).send({ filter, sorts: [] });
+    const removed = await client.patch(path).send({ filter, sorts: [], limit: null });
+
+    expect(limited.body.limit).toEqual({ unit: 'tasks', count: 3 });
+    expect(unnamed.body.limit).toEqual({ unit: 'tasks', count: 3 });
+    expect(removed.body.limit).toBeNull();
+  });
+
   it('refuses to read or change another user’s task view and leaves it unchanged', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const owner = await signUpAgent(app, '203.0.113.131');
@@ -95,6 +113,7 @@ describe('task views with PostgreSQL', () => {
             filter: { type: 'group', match: 'all', conditions: [] },
             sorts: [],
             manualOrder: [],
+            limit: null,
           }),
       })
     ).rejects.toMatchObject({ cause: { code: '42501' } });

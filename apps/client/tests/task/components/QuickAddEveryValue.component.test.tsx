@@ -54,6 +54,7 @@ describe('the choices of the add window', () => {
         createdAt: '2026-12-01T15:00:00.000Z',
         name: 'Due soon',
         manualOrder: [],
+        limit: null,
         filter: {
           type: 'group',
           match: 'all',
@@ -103,6 +104,7 @@ describe('the choices of the add window', () => {
           ],
         },
         sorts: [],
+        limit: null,
       },
     ]);
     const taskApi = new TaskApiFake([toOneStepTask('a', 'Prep slides', 'ready')]);

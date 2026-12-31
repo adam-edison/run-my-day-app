@@ -17,7 +17,7 @@ describe('undo and redo in the routine editor', () => {
     const { clients, taskApi } = createRoutineClients([routine], [shower]);
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
-    const list = await screen.findByLabelText('Tasks and routines in this routine');
+    const list = await screen.findByLabelText('In this routine');
 
     expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
 
@@ -50,7 +50,7 @@ describe('undo and redo in the routine editor', () => {
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
     await chooseInEditorMenu(user, 'Select');
-    const bar = within(screen.getByLabelText('Selected tasks and routines'));
+    const bar = within(screen.getByLabelText('Selected items'));
 
     await user.press(screen.getByRole('checkbox', { name: 'Select Shower' }));
     await user.press(screen.getByRole('checkbox', { name: 'Select Vitamins' }));
@@ -78,7 +78,7 @@ describe('undo and redo in the routine editor', () => {
 
     await openAddPicker(user);
     await user.press(screen.getByRole('option', { name: 'Add Floss' }));
-    await waitFor(() => expect(screen.queryByLabelText('Task or routine')).toBeNull());
+    await waitFor(() => expect(screen.queryByLabelText('Task, routine, or view')).toBeNull());
     await openAddPicker(user);
     await user.press(screen.getByRole('option', { name: 'Add Evening routine' }));
     await waitFor(() => expect(readEntryNames()).toEqual(['Make bed', 'Floss', 'Evening routine']));

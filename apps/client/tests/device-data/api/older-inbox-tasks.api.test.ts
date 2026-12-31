@@ -109,6 +109,7 @@ describe('device data of an older version of the app that has the Inbox status',
       filter,
       sorts: [],
       manualOrder: [],
+      limit: null,
     };
     const openFilter = {
       type: 'group',

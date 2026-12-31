@@ -42,12 +42,8 @@ export async function sendMenuChange(
   const request = { id, ...change.fields, editEventId: null, changeId };
   const result = await taskApi.saveTask(request, signal);
 
-  if (result.type === 'saved') {
-    return { type: 'changed', before, task: result.savedTask.task };
-  }
-
-  return result.type === 'routinesTooLong'
-    ? { type: 'refused', rejection: 'routineTooLong' }
+  return result.type === 'saved'
+    ? { type: 'changed', before, task: result.savedTask.task }
     : toRefusal(result);
 }
 

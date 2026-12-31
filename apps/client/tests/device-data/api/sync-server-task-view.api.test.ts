@@ -20,6 +20,7 @@ describe('sync server RPC adapter for task views', () => {
       filter: { type: 'group', match: 'all', conditions: [] },
       sorts: [],
       manualOrder: [taskId],
+      limit: null,
     };
     const syncServer = await startSyncServer(async (url, body) => {
       receive(url, body);

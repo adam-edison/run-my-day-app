@@ -46,6 +46,17 @@ Evening 19:00-20:00  60 min
   Return the book     12 min
 ```
 
+A view with a limit works in the plan as it does in a run. When its minutes are up, the plan goes on to the next item of the block. The rest of the task is in the next place that has the view.
+
+```text
+Monday
+Work 09:00-10:00: Errands view (limit 10 min), Email view, Errands view
+  20 min planned
+  Buy milk            10 min of 15 min
+  Reply to Sam        5 min
+  Buy milk            5 min
+```
+
 Two blocks that overlap each show work for their whole length. A block that goes on into the next day is shown on both days. A calendar event without a block is not shown.
 
 A block that is running shows only the work that is still ahead in it, from what you have done and skipped in it on this device. The work that fits is counted against the time that is left. The length stays the length of the whole block.

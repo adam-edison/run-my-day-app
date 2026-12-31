@@ -6,7 +6,9 @@ import type {
   OrderedTaskViewQuery,
   PlacedTask,
   TaskView,
+  TaskViewLimit,
 } from '../task-view/task-view.domain';
+import type { LimitUse } from '../task-view/task-view-limit.domain';
 
 export const taskListPageSize = 100;
 
@@ -25,10 +27,11 @@ export interface TaskListApiInterface {
   listTaskTitles(signal: AbortSignal): Promise<TaskTitle[]>;
 }
 
-export type CountedTaskView = Pick<TaskView, 'id' | 'filter'>;
+export type CountedTaskView = Pick<TaskView, 'id' | 'filter'> &
+  Partial<Pick<TaskView, 'sorts' | 'manualOrder' | 'limit'>>;
 
 export interface TaskListQuery {
-  view: OrderedTaskViewQuery | null;
+  view: (OrderedTaskViewQuery & { id?: string | null }) | null;
   search: string;
   areDoneAndCanceledShown: boolean;
   countedViews: CountedTaskView[];
@@ -44,7 +47,13 @@ export interface TaskListCounts {
   allTasksCount: number;
   queriedCount: number;
   matchCount: number;
+  tooLongCount: number;
+  withinCount: number;
+  afterLimitCount: number;
+  notDueCount: number;
   viewCounts: Record<string, number>;
+  fittingLimit: TaskViewLimit | null;
+  limitUse: LimitUse | null;
 }
 
 export interface TaskListPage extends TaskListCounts {
@@ -58,7 +67,13 @@ export const emptyTaskListPage: TaskListPage = {
   allTasksCount: 0,
   queriedCount: 0,
   matchCount: 0,
+  tooLongCount: 0,
+  withinCount: 0,
+  afterLimitCount: 0,
+  notDueCount: 0,
   viewCounts: {},
+  fittingLimit: null,
+  limitUse: null,
   tasks: [],
   dayAndTimeHistory: [],
   today: '',

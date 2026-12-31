@@ -8,6 +8,7 @@ import type {
   TaskEditorState,
 } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
+import type { LimitParts, LimitUse, TaskViewLimit, TooLongStep } from '@run-my-day/core/task-view';
 import type { NewTaskValueField, NewTaskValues } from '@run-my-day/core/task-view-picker';
 import type { PropsWithChildren, ReactNode } from 'react';
 
@@ -29,6 +30,10 @@ export interface TaskApiClientInput {
 export interface KeptNewTaskDraft {
   draft: NewTaskDraft;
   chosenFields: NewTaskValueField[];
+}
+
+export interface TasksScreenProps {
+  openedViewId: string | null;
 }
 
 export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'noMatch' | 'tasks';
@@ -171,15 +176,45 @@ export interface TaskListMessageProps {
   onRetry: () => void;
 }
 
+export interface TooLongHeaderProps {
+  fittingLimit: TaskViewLimit;
+  onRaiseLimit: (limit: TaskViewLimit) => void;
+}
+
+export interface TooLongRowProps {
+  step: TooLongStep;
+}
+
+export interface LimitHeaderProps {
+  title: string;
+  text: string | null;
+}
+
+export type TaskListEntry =
+  | { type: 'task'; task: TaskListItem; isStriped: boolean }
+  | { type: 'tooLongStep'; step: TooLongStep }
+  | { type: 'tooLong' }
+  | { type: 'within' }
+  | { type: 'afterLimit' }
+  | { type: 'notDue' };
+
 export interface TaskListProps {
-  tasks: TaskListItem[];
+  parts: LimitParts<TaskListItem>;
+  limitUse: LimitUse | null;
+  fittingLimit: TaskViewLimit | null;
+  onRaiseLimit: (limit: TaskViewLimit) => void;
   moveTask: TaskMoveHandler | null;
   onEndReached: () => void;
   onHoldTask: (task: TaskListItem) => void;
 }
 
+export interface TaskRowSideProps extends Pick<TaskListItem, 'dueText' | 'dueStatus' | 'status'> {
+  timeText: string | null;
+}
+
 export interface TaskListRowProps {
   task: TaskListItem;
+  timeText: string | null;
   isStriped: boolean;
   onMove: ((offset: number) => void) | null;
   onHold: () => void;

@@ -40,6 +40,10 @@ export class CalendarDay {
 
   async openAt(time: string): Promise<void> {
     vi.setSystemTime(toMoment(time));
+    await this.open();
+  }
+
+  async open(): Promise<void> {
     this.actor = openRunActor({
       routineApi: { getRoutine: ({ id }) => this.loadRoutine(id) },
       taskApi: this.toTaskApi(),
@@ -120,8 +124,7 @@ export class CalendarDay {
   }
 
   get waitingNames(): string[] {
-    const { waitingRuns } = toRunListState(this.requireActor().getSnapshot());
-    return waitingRuns.map(({ name }) => name);
+    return toRunListState(this.requireActor().getSnapshot()).waitingRuns.map(run => run.name);
   }
 
   get stepsAhead(): string[] {
@@ -137,7 +140,7 @@ export class CalendarDay {
     return this.readTask(title)?.steps[0];
   }
 
-  private requireActor(): RunListActor {
+  requireActor(): RunListActor {
     if (this.actor === null) {
       throw new Error('The app is closed');
     }
@@ -188,7 +191,7 @@ export class CalendarDay {
   }
 
   private readMoment() {
-    return { history: [], now: new Date().toISOString(), routines: this.lists.routines };
+    return { history: [], now: new Date().toISOString() };
   }
 
   private changeTask(id: string, apply: (task: Task) => { type: string; task?: Task }): Task {

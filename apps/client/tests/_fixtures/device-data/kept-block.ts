@@ -5,6 +5,7 @@ export function toKeptMemory(eventId: string): EventMemory {
     position: 0,
     hasPassPlayed: true,
     playCount: 1,
+    passCount: 0,
     entryRun: null,
     completedTaskIds: [],
     outTaskIds: [],

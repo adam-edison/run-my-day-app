@@ -1,4 +1,5 @@
 import type { BlockProgress } from '../block-run/block-plan.domain';
+import { toProgressAfterInterruption } from '../block-run/block-progress.helpers';
 import type { BlockOnNow } from '../plan-view/plan-view.domain';
 import type { KeptBlock } from './event-memory.domain';
 import type { RoutineRunContext } from './routine-run.domain';
@@ -46,10 +47,7 @@ function toPlayedProgress(
   const wholeSeconds = Math.floor(playedMilliseconds / MILLISECONDS_PER_SECOND);
   const playedSeconds = Math.max(0, wholeSeconds);
   const extendedSeconds = extendedMilliseconds / MILLISECONDS_PER_SECOND;
-  const played = {
-    ...step,
-    estimateSeconds: step.estimateSeconds + extendedSeconds,
-    elapsedSeconds: (step.elapsedSeconds ?? 0) + playedSeconds,
-  };
-  return { ...progress, entryRun: { ...entryRun, steps: [played, ...laterSteps] } };
+  const extended = { ...step, estimateSeconds: step.estimateSeconds + extendedSeconds };
+  const opened = { ...progress, entryRun: { ...entryRun, steps: [extended, ...laterSteps] } };
+  return toProgressAfterInterruption(opened, playedSeconds);
 }

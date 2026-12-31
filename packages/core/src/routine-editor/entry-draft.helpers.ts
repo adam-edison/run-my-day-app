@@ -1,9 +1,9 @@
 import type { Routine } from '../routine/routine.domain';
-import type { Task } from '../task/task.domain';
 import { toUnarchivedTasks } from '../task-view/task-view-tasks.helpers';
 import {
   type EntryContent,
   type EntryDraft,
+  type EntrySources,
   type MatchingEntriesInput,
   type RoutineDraft,
 } from './routine-editor.domain';
@@ -23,8 +23,7 @@ export function addEntryDraft(
 
 export function refreshEntryDrafts(
   entries: EntryDraft[],
-  tasks: Task[],
-  routines: Routine[]
+  { tasks, routines, views }: EntrySources
 ): EntryDraft[] {
   return entries.flatMap((entry): EntryDraft[] => {
     if ('task' in entry) {
@@ -32,12 +31,17 @@ export function refreshEntryDrafts(
       return task === undefined ? [] : [{ key: entry.key, task }];
     }
 
+    if ('view' in entry) {
+      const view = views.find(({ id }) => id === entry.view.id);
+      return view === undefined ? [] : [{ key: entry.key, view }];
+    }
+
     const routine = routines.find(({ id }) => id === entry.routine.id);
     return routine === undefined ? [] : [{ key: entry.key, routine }];
   });
 }
 
-export function toMatchingEntries({ tasks, routines, text }: MatchingEntriesInput) {
+export function toMatchingEntries({ tasks, routines, views, text }: MatchingEntriesInput) {
   const searched = text.trim().toLocaleLowerCase();
   const taskMatches = toUnarchivedTasks(tasks)
     .filter(task => isMatch(task.title, searched))
@@ -45,16 +49,13 @@ export function toMatchingEntries({ tasks, routines, text }: MatchingEntriesInpu
   const routineMatches = routines
     .filter(routine => !routine.isArchived && isMatch(routine.name, searched))
     .map(routine => ({ routine }));
-  const matches: EntryContent[] = [...taskMatches, ...routineMatches];
+  const viewMatches = views.filter(view => isMatch(view.name, searched)).map(view => ({ view }));
+  const matches: EntryContent[] = [...taskMatches, ...routineMatches, ...viewMatches];
   return matches;
 }
 
 function toEntryDrafts(entries: Routine['entries']): EntryDraft[] {
-  return entries.map(entry =>
-    'task' in entry
-      ? { key: entry.id, task: entry.task }
-      : { key: entry.id, routine: entry.routine }
-  );
+  return entries.map(({ id: key, ...content }) => ({ key, ...content }));
 }
 
 function isMatch(name: string, searched: string): boolean {

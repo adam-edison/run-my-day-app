@@ -5,7 +5,7 @@ import type {
   RunEnding,
 } from './routine-run.domain';
 import { toCurrentCountsFrom } from './run-extension.helpers';
-import { toCurrentEndsAt } from './run-time.helpers';
+import { toCurrentEndsAt, toViewEndsAt } from './run-time.helpers';
 
 export function toRunState(snapshot: RoutineRunSnapshot): Omit<RoutineRunState, 'background'> {
   const { runId, source, name, timeZone, steps, currentIndex, notes } = snapshot.context;
@@ -27,6 +27,7 @@ export function toRunState(snapshot: RoutineRunSnapshot): Omit<RoutineRunState, 
     currentStartedAt,
     currentCountsFrom: toCurrentCountsFrom(snapshot.context),
     currentEndsAt,
+    viewEndsAt: toViewEndsAt(snapshot.context),
     pausedAt,
     pauseSeconds,
     isOvertime: isPausedInOvertime || snapshot.matches({ active: { run: 'overtime' } }),

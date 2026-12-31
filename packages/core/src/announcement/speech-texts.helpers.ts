@@ -65,6 +65,10 @@ function toRoutineTexts(
       return textsByTask.get(entry.taskId) ?? [];
     }
 
+    if ('taskViewId' in entry) {
+      return [];
+    }
+
     const inner = routinesById.get(entry.routineId);
     return inner === undefined ? [] : toRoutineTexts(inner, { routinesById, textsByTask });
   });
