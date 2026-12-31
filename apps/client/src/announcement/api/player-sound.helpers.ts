@@ -17,7 +17,7 @@ export function toBufferKey(source: SoundSource): string {
     return `speech:${source.text}`;
   }
 
-  if (source.type === 'app' || source.type === 'builtInSound') {
+  if (source.type === 'app' || source.type === 'testSentence' || source.type === 'builtInSound') {
     return `app:${toAppAddress(source)}`;
   }
 
@@ -30,9 +30,9 @@ export function toBufferKey(source: SoundSource): string {
 }
 
 export function toAppAddress(
-  source: Extract<SoundSource, { type: 'app' | 'builtInSound' }>
+  source: Extract<SoundSource, { type: 'app' | 'testSentence' | 'builtInSound' }>
 ): string {
-  return source.type === 'app' ? source.address : findDefaultSound(source.name).address;
+  return source.type === 'builtInSound' ? findDefaultSound(source.name).address : source.address;
 }
 
 export function toSources(planned: PlannedSound[]): SoundSource[] {

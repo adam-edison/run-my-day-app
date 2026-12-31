@@ -7,10 +7,10 @@ import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { IdClientFake } from '../../_fakes/id/id-client.fake';
 import { toOneStepTask } from '../task/one-step-task';
 import { emptyCopy } from './empty-copy';
-import { openDeviceWithEvents } from './device-with-events';
+import { openWatchedDevice } from './open-device-data';
 
 export async function openDeviceOwnSounds(database: DeviceDatabase) {
-  const { deviceData, deviceLoader, store, outbox, events } = await openDeviceWithEvents(database);
+  const { deviceData, deviceLoader, store, outbox, events } = await openWatchedDevice(database);
   const clock = new ClockClientFake(new Date('2026-12-31T08:00:00.000Z'));
   const ids = new IdClientFake();
   const client = new DeviceOwnSoundClient({ deviceData, deviceLoader, ids, clock });

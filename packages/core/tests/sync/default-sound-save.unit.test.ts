@@ -21,20 +21,4 @@ describe('a refused save of the default sound after a newer one is accepted', ()
 
     expect(acceptance).toEqual({ removedIds: [newer, older], shortened: [], requeuedIds: [] });
   });
-
-  it('sends the refused sound again when only a newer volume is accepted', () => {
-    const refused: StoredOutboxEntry = {
-      id: older,
-      refusal: 'invalidSound',
-      change: { type: 'saveDefaultSound', request: { sound: 'magic' } },
-    };
-    const accepted: OutboxEntry = {
-      id: newer,
-      change: { type: 'saveDefaultSound', request: { volume: 40 } },
-    };
-
-    const acceptance = toAcceptance([refused, { ...accepted, refusal: null }], accepted);
-
-    expect(acceptance).toEqual({ removedIds: [newer], shortened: [], requeuedIds: [older] });
-  });
 });

@@ -8,7 +8,7 @@ export const defaultSoundContract = {
     .route({
       method: 'PUT',
       path: '/settings/default-sound',
-      summary: 'Save the default sound or its volume',
+      summary: 'Save the default sound',
     })
     .input(saveDefaultSoundRequestSchema)
     .output(z.strictObject({})),

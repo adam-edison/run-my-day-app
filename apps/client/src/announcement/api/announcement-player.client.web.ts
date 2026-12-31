@@ -1,10 +1,12 @@
+import type { AnnouncementVolumes } from '@run-my-day/core/announcement';
+
 import type {
   AnnouncementPlayerInterface,
   PlacedSound,
   PlayerClients,
   PlayerPlan,
   SoundSource,
-  TriedSound,
+  TryableSound,
 } from '../announcement.domain';
 import type { ChosenSound } from '../default-sound.domain';
 import {
@@ -70,9 +72,8 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     this.wakeOrRest();
   }
 
-  changeDefaultSound(sound: ChosenSound, volume: number): void {
+  changeDefaultSound(sound: ChosenSound): void {
     const change = this.sounds.changeDefaultSound(sound);
-    this.output.changeVolume(volume);
 
     if (change === 'changed') {
       this.takeBackNext();
@@ -80,7 +81,11 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     }
   }
 
-  tryOut(sound: TriedSound['sound']): void {
+  changeVolumes(volumes: AnnouncementVolumes): void {
+    this.output.changeVolumes(volumes);
+  }
+
+  tryOut(sound: TryableSound): void {
     const moment = this.output.readMoment();
     this.tried.press(sound, moment);
     this.lineUp();
@@ -102,17 +107,10 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
 
   private loadNextSounds(): void {
     const { now, currentTime } = this.output.readMoment();
-    const next = this.queue
-      .listSounds()
-      .filter(
-        ({ planned, source, startsAt }) =>
-          planned.startsAt <= now + PLAN_AHEAD_MILLISECONDS &&
-          (source === null || startsAt > currentTime)
-      );
-    const planned = next.map(({ planned }) => planned);
+    const planned = this.queue.listNext(currentTime, now + PLAN_AHEAD_MILLISECONDS);
     const sources = toSources(planned);
     const tried = this.tried.listSounds().map(({ sound }) => sound);
-    const context = this.output.open();
+    const { context } = this.output.open();
     this.sounds.keepOnly(context, [...tried, ...sources, ...this.nextSounds]);
   }
 

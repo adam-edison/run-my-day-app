@@ -36,9 +36,11 @@ import type { FilePlaysInterface, TrackPlayRecorderInterface } from '@run-my-day
 
 import type {
   AnnouncementPlayerInterface,
+  SpaceLimitClientInterface,
   SpeechLibraryInterface,
   SpeechTextApiInterface,
 } from './announcement/announcement.domain';
+import type { AnnouncementVolumeApiInterface } from './announcement/announcement-volume.domain';
 import type {
   DefaultSoundApiInterface,
   SoundPickerInterface,
@@ -118,11 +120,13 @@ export interface AppClients {
   appUpdate: AppUpdateInterface;
   passwordStrength: PasswordStrengthInterface;
   themeChoice: ThemeChoiceInterface;
+  spaceLimit: SpaceLimitClientInterface;
   voice: VoiceInterface;
   speechLibrary: SpeechLibraryInterface;
   speechTextApi: SpeechTextApiInterface;
   announcementPlayer: AnnouncementPlayerInterface;
   defaultSoundApi: DefaultSoundApiInterface;
+  announcementVolumeApi: AnnouncementVolumeApiInterface;
   ownSoundApi: OwnSoundApiInterface;
   stepTracks: StepTrackFilesInterface;
   soundPicker: SoundPickerInterface;

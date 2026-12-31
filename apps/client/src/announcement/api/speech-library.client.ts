@@ -1,7 +1,9 @@
+import type { SavedSpeech } from '@run-my-day/core/speech-preparation';
+
 import type { SpeechLibraryInterface } from '../announcement.domain';
 
 export class SpeechLibraryClient implements SpeechLibraryInterface {
-  async readLengths(): Promise<Map<string, number>> {
+  async readSavedSpeech(): Promise<Map<string, SavedSpeech>> {
     return new Map();
   }
 

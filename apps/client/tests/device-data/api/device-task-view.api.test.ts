@@ -125,7 +125,7 @@ describe('device task views on SQLite', () => {
       labels: [],
       ownSounds: [],
       history: [],
-      defaultSound: { sound: 'correct', volume: 100 },
+      defaultSound: { sound: 'correct' },
       loadedAt: '2026-12-17T08:00:00.000Z',
     });
 

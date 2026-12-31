@@ -89,9 +89,25 @@ calendarTest(
       expect((await readBox(again)).height).toBeGreaterThanOrEqual(44);
       const volume = page.getByRole('slider', { name: 'Volume of the default sound' });
       expect((await readBox(volume)).height).toBeGreaterThanOrEqual(44);
+      const voice = page.getByRole('slider', { name: 'Voice volume' });
+      await expect(voice).toBeInViewport({ ratio: 1 });
+      expect((await readBox(voice)).height).toBeGreaterThanOrEqual(44);
+      const playVoice = page.getByRole('button', { name: 'Play the voice' });
+      expect((await readBox(playVoice)).height).toBeGreaterThanOrEqual(44);
       const play = page.getByRole('button', { name: 'Play Magic' });
       expect((await readBox(play)).height).toBeGreaterThanOrEqual(44);
     });
+
+    await checkScreen(page, 'the space limit with an error', async () => {
+      await page.getByRole('button', { name: 'Space limit, 600 MB' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Space limit' });
+      await dialog.getByRole('textbox', { name: 'Space limit' }).fill('99999');
+      await dialog.getByRole('button', { name: 'Save' }).click();
+      await expect(dialog.getByText(/^Use steps of 100 MB, from 400 MB/)).toBeVisible();
+      const more = dialog.getByRole('button', { name: '100 MB more' });
+      expect((await readBox(more)).height).toBeGreaterThanOrEqual(44);
+    });
+    await page.keyboard.press('Escape');
 
     await checkLabelPages(page);
 

@@ -18,6 +18,7 @@ import { listRunTracks } from '../../own-sound/start-sound-files.helpers';
 import { useRunListActor } from '../../routine-run/hooks/use-routine-run.hook';
 import type { RunSoundFiles } from '../announcement.domain';
 import { toChosenSound } from '../default-sound.helpers';
+import { useAnnouncementVolumes } from './use-announcement-volumes.hook';
 import { useDefaultSound } from './use-default-sound.hook';
 import { useRunSoundFiles } from './use-run-sound-files.hook';
 
@@ -25,6 +26,7 @@ export function useRunAnnouncements(speech: SpeechPreparationActor, notice: Noti
   const { announcementPlayer, clock } = useAppClients();
   const runList = useRunListActor();
   const defaultSound = useDefaultSound();
+  const volumes = useAnnouncementVolumes();
   const files = useRunSoundFiles(runList, notice);
   const filesRef = useRef(files);
   const followRef = useRef<(() => void) | null>(null);
@@ -49,10 +51,16 @@ export function useRunAnnouncements(speech: SpeechPreparationActor, notice: Noti
   useEffect(() => {
     if (defaultSound !== null) {
       const sound = toChosenSound(defaultSound);
-      announcementPlayer.changeDefaultSound(sound, defaultSound.volume);
+      announcementPlayer.changeDefaultSound(sound);
       followRef.current?.();
     }
   }, [defaultSound, announcementPlayer]);
+
+  useEffect(() => {
+    if (volumes !== null) {
+      announcementPlayer.changeVolumes(volumes);
+    }
+  }, [volumes, announcementPlayer]);
 
   useEffect(() => {
     filesRef.current = files;

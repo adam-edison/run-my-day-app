@@ -10,6 +10,7 @@ import type {
   PlannedAnnouncement,
   RunnableItems,
   RunnableTextSources,
+  SpeechTextSources,
 } from './announcement.domain';
 import {
   toResumingText,
@@ -19,11 +20,17 @@ import {
 } from './announcement-texts.helpers';
 import { toPlannedAnnouncements, toStepAnnouncements } from './run-announcements.helpers';
 
-export function toSpeechTexts(run: AnnouncedRun, runnableTexts: string[]): string[] {
-  const planned = toPlannedAnnouncements(run);
+export function toSpeechTexts({
+  run,
+  pausedRuns,
+  blockTexts,
+  runnableTexts,
+}: SpeechTextSources): string[] {
   const texts = [
-    ...toSpokenTexts(planned),
+    ...toPlannedTexts(run),
     ...run.background.flatMap(toReturningTexts),
+    ...pausedRuns.flatMap(toPlannedTexts),
+    ...blockTexts,
     ...runnableTexts,
   ];
   return [...new Set(texts)];
@@ -51,6 +58,11 @@ export function toTaskTexts(task: Task): string[] {
     ...announcedSteps.map(step => toStepStartText(step.title)),
     ...(isAnnouncementOn(task.announcesResuming) ? [toResumingText(task.title)] : []),
   ];
+}
+
+function toPlannedTexts(run: AnnouncedRun): string[] {
+  const planned = toPlannedAnnouncements(run);
+  return toSpokenTexts(planned);
 }
 
 function toReturningTexts(task: BackgroundTask): string[] {

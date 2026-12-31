@@ -1,59 +1,82 @@
-import { assertEvent, assign, setup } from 'xstate';
+import { assign, enqueueActions, setup } from 'xstate';
 
-import { listMissingTexts, listUnusedTexts } from './speech-preparation-state.helpers';
+import {
+  hasRoom,
+  toCheckContents,
+  toDownloadContents,
+  toEmptyContents,
+  toKeptLengths,
+  toMadeContents,
+  toRefusalContents,
+  toSavedContents,
+  toSizeContents,
+  toSpaceLimitContents,
+  toTextContents,
+  toVoiceContents,
+} from './speech-contents.helpers';
 import type {
+  SaveRequestInput,
   SpeechPorts,
-  SpeechPreparationContext,
   SpeechPreparationMachineTypes,
   SpeechPreparationPieceInput,
 } from './speech-preparation.domain';
 import {
   createCheckRequest,
+  createSaveRequest,
   createSpeechRequest,
   createVoiceRequest,
 } from './speech-requests.helpers';
+import { listNextTextToPrepare, listTextsToRemove } from './speech-space.helpers';
 
 const VOICE_REST_MILLISECONDS = 60_000;
 
-const nothingPrepared: SpeechPreparationContext = {
-  texts: null,
-  lengths: new Map(),
-  refusedTexts: new Set(),
-  download: null,
-};
-
 export function createSpeechPreparationMachine(ports: SpeechPorts) {
+  const { voice, speechStore } = ports;
+
   return setup({
     types: {} as SpeechPreparationMachineTypes,
     actors: {
       check: createCheckRequest(ports),
       openVoice: createVoiceRequest(ports),
       prepareText: createSpeechRequest(ports),
+      saveSpeech: createSaveRequest(ports),
     },
     delays: { voiceRest: VOICE_REST_MILLISECONDS },
     guards: {
       isVoiceOnDevice: ({ event }) => event.type === 'checked' && event.isVoiceOnDevice,
-      isEverythingPrepared: ({ context }) => listMissingTexts(context).length === 0,
-      isTextMissing: ({ context }) => listMissingTexts(context).length > 0,
+      isNothingToPrepare: ({ context }) => listNextTextToPrepare(context).length === 0,
+      isTextToPrepare: ({ context }) => listNextTextToPrepare(context).length > 0,
+      hasRoom,
     },
     actions: {
-      forgetAll: assign(nothingPrepared),
-      closeVoice: () => ports.voice.close(),
+      forgetAll: assign(({ context }) => toEmptyContents(context)),
+      closeVoice: () => voice.close(),
       recordTexts: assign(toTextContents),
+      recordSpaceLimit: assign(toSpaceLimitContents),
       recordCheck: assign(toCheckContents),
       recordDownload: assign(toDownloadContents),
       clearDownload: assign({ download: null }),
-      recordSpeech: assign(toSpeechContents),
+      recordVoice: assign(toVoiceContents),
+      recordMade: assign(toMadeContents),
+      recordSize: assign(toSizeContents),
+      recordSaved: assign(toSavedContents),
       recordRefusal: assign(toRefusalContents),
-      removeUnused: ({ context }) => removeUnused(ports, context),
-      forgetUnused: assign(toUsedContents),
+      removeSurplus: enqueueActions(({ context, enqueue }) => {
+        const surplus = listTextsToRemove(context);
+
+        if (surplus.length > 0) {
+          enqueue.assign({ lengths: toKeptLengths(context.lengths, surplus) });
+          enqueue(() => void speechStore.remove(surplus).catch(() => undefined));
+        }
+      }),
     },
   }).createMachine({
-    context: nothingPrepared,
+    context: ({ input }) => toEmptyContents({ ...input, fullVoiceBytes: voice.fullBytes }),
     initial: 'closed',
     on: {
       closed: { target: '.closed', actions: ['closeVoice', 'forgetAll'] },
-      textsChanged: { actions: 'recordTexts' },
+      textsChanged: { actions: ['recordTexts', 'removeSurplus'] },
+      spaceLimitChanged: { actions: ['recordSpaceLimit', 'removeSurplus'] },
     },
     states: {
       closed: { on: { opened: 'checking' } },
@@ -61,8 +84,12 @@ export function createSpeechPreparationMachine(ports: SpeechPorts) {
         invoke: { src: 'check' },
         on: {
           checked: [
-            { guard: 'isVoiceOnDevice', target: 'resting', actions: 'recordCheck' },
-            { target: 'downloading', actions: 'recordCheck' },
+            {
+              guard: 'isVoiceOnDevice',
+              target: 'resting',
+              actions: ['recordCheck', 'removeSurplus'],
+            },
+            { target: 'downloading', actions: ['recordCheck', 'removeSurplus'] },
           ],
         },
       },
@@ -72,28 +99,39 @@ export function createSpeechPreparationMachine(ports: SpeechPorts) {
         invoke: { src: 'openVoice' },
         on: {
           downloaded: { actions: 'recordDownload' },
-          voiceOpened: 'speaking',
-          voiceFailed: 'failed',
+          voiceOpened: { target: 'speaking', actions: 'recordVoice' },
+          voiceFailed: { target: 'failed', actions: 'recordVoice' },
         },
       },
       failed: { on: { retried: 'downloading' } },
       startFailed: { on: { retried: 'opening' } },
       resting: {
-        entry: ['removeUnused', 'forgetUnused'],
-        always: { guard: 'isTextMissing', target: 'opening' },
+        always: { guard: 'isTextToPrepare', target: 'opening' },
         after: { voiceRest: { actions: 'closeVoice' } },
-        on: { textsChanged: { target: 'resting', reenter: true, actions: 'recordTexts' } },
       },
       opening: {
         invoke: { src: 'openVoice' },
-        on: { voiceOpened: 'speaking', voiceFailed: 'startFailed' },
+        on: {
+          voiceOpened: { target: 'speaking', actions: 'recordVoice' },
+          voiceFailed: { target: 'startFailed', actions: 'recordVoice' },
+        },
       },
       speaking: {
-        always: { guard: 'isEverythingPrepared', target: 'resting' },
+        always: { guard: 'isNothingToPrepare', target: 'resting' },
         invoke: { src: 'prepareText', input: toNextText },
         on: {
-          spoken: { target: 'speaking', reenter: true, actions: 'recordSpeech' },
+          spoken: [
+            { guard: 'hasRoom', target: 'saving', actions: 'recordMade' },
+            { target: 'speaking', reenter: true, actions: 'recordSize' },
+          ],
           speechRefused: { target: 'speaking', reenter: true, actions: 'recordRefusal' },
+        },
+      },
+      saving: {
+        invoke: { src: 'saveSpeech', input: toSaveInput },
+        on: {
+          saved: { target: 'speaking', actions: ['recordSaved', 'removeSurplus'] },
+          speechRefused: { target: 'speaking', actions: 'recordRefusal' },
         },
       },
     },
@@ -101,46 +139,14 @@ export function createSpeechPreparationMachine(ports: SpeechPorts) {
 }
 
 function toNextText({ context }: SpeechPreparationPieceInput): string {
-  const [text = ''] = listMissingTexts(context);
+  const [text = ''] = listNextTextToPrepare(context);
   return text;
 }
 
-function toTextContents({ event }: SpeechPreparationPieceInput) {
-  assertEvent(event, 'textsChanged');
-  return { texts: event.texts };
-}
-
-function toCheckContents({ event }: SpeechPreparationPieceInput) {
-  assertEvent(event, 'checked');
-  return { lengths: event.lengths };
-}
-
-function toDownloadContents({ event }: SpeechPreparationPieceInput) {
-  assertEvent(event, 'downloaded');
-  return { download: event.download };
-}
-
-function toSpeechContents({ context, event }: SpeechPreparationPieceInput) {
-  assertEvent(event, 'spoken');
-  return { lengths: new Map(context.lengths).set(event.text, event.milliseconds) };
-}
-
-function toRefusalContents({ context, event }: SpeechPreparationPieceInput) {
-  assertEvent(event, 'speechRefused');
-  return { refusedTexts: new Set(context.refusedTexts).add(event.text) };
-}
-
-function toUsedContents({ context }: SpeechPreparationPieceInput) {
-  const unused = listUnusedTexts(context);
-  const unusedTexts = new Set(unused);
-  const used = [...context.lengths].filter(([text]) => !unusedTexts.has(text));
-  return { lengths: new Map(used) };
-}
-
-function removeUnused({ speechStore }: SpeechPorts, context: SpeechPreparationContext): void {
-  const unused = listUnusedTexts(context);
-
-  if (unused.length > 0) {
-    void speechStore.remove(unused).catch(() => undefined);
+function toSaveInput({ context }: SpeechPreparationPieceInput): SaveRequestInput {
+  if (context.made === null) {
+    throw new Error('There is no speech to save');
   }
+
+  return context.made;
 }

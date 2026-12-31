@@ -1,4 +1,4 @@
-import type { PlannedSound } from '@run-my-day/core/announcement';
+import type { AnnouncementVolumes, PlannedSound } from '@run-my-day/core/announcement';
 import type {
   SpeechPreparationState,
   SpeechStoreInterface,
@@ -10,7 +10,10 @@ import type { PropsWithChildren } from 'react';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { SoundFileStoreInterface } from '../own-sound/own-sound.domain';
 import type { TrackSoundStoreInterface } from '../own-sound/step-track.domain';
+import type { TestSentence } from './announcement-volume.domain';
 import type { ChosenSound, OwnSoundStoreInterface } from './default-sound.domain';
+
+export type TryableSound = ChosenSound | TestSentence | AddedSound;
 
 export interface AnnouncementProviderProps extends PropsWithChildren {
   isShown: boolean;
@@ -18,6 +21,18 @@ export interface AnnouncementProviderProps extends PropsWithChildren {
 
 export interface SpeechLibraryInterface extends SpeechStoreInterface {
   read(text: string): Promise<ArrayBuffer | null>;
+}
+
+export interface SpaceLimitClientInterface {
+  read(): number;
+  save(megabytes: number): void;
+  readAllowedBytes(): Promise<number | null>;
+}
+
+export interface SpaceLimitState {
+  spaceLimit: number;
+  highestSpaceLimit: number;
+  chooseSpaceLimit: (megabytes: number) => void;
 }
 
 export interface PreparedStateProps {
@@ -53,8 +68,9 @@ export interface AnnouncementPlayerInterface {
   readonly defaultSoundMilliseconds: number;
   readonly canVibrate: boolean;
   follow(plan: PlayerPlan): void;
-  changeDefaultSound(sound: ChosenSound, volume: number): void;
-  tryOut(sound: ChosenSound | AddedSound): void;
+  changeDefaultSound(sound: ChosenSound): void;
+  changeVolumes(volumes: AnnouncementVolumes): void;
+  tryOut(sound: TryableSound): void;
   reloadFiles(): void;
 }
 
@@ -68,7 +84,7 @@ export interface PlayerClients {
 
 export type SoundFiles = Omit<PlayerClients, 'clock'>;
 
-export type SoundSource = { type: 'speech'; text: string } | ChosenSound | AddedSound;
+export type SoundSource = { type: 'speech'; text: string } | TryableSound;
 
 export interface PlacedSound {
   source: Pick<AudioBufferSourceNode, 'stop'> | null;
@@ -84,7 +100,7 @@ export interface QueuedSound extends PlacedSound {
 }
 
 export interface TriedSound extends PlacedSound {
-  sound: ChosenSound | AddedSound;
+  sound: TryableSound;
   pressedAt: number;
   busySince: number;
   busyUntil: number;
@@ -102,9 +118,17 @@ export interface SoundOutputInput {
   onEnded: () => void;
 }
 
+export interface OpenedOutput {
+  context: AudioContext;
+  voice: GainNode;
+  defaultSound: GainNode;
+}
+
+export type SoundLoudness = 'voice' | 'defaultSound' | 'full';
+
 export interface ReadySound {
   buffer: AudioBuffer;
-  isAtVolume: boolean;
+  loudness: SoundLoudness;
   isVibration: boolean;
 }
 

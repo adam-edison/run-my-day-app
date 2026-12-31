@@ -115,6 +115,13 @@ export interface PlannedSound extends TimedSound {
   listKey: string;
 }
 
+export interface SpeechTextSources {
+  run: AnnouncedRun;
+  pausedRuns: AnnouncedRun[];
+  blockTexts: string[];
+  runnableTexts: string[];
+}
+
 export interface RunnableItems {
   routines: SavedRoutine[];
   textsByTask: ReadonlyMap<string, string[]>;

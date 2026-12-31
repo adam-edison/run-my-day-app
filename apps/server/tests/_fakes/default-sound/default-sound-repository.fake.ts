@@ -6,7 +6,7 @@ export class DefaultSoundRepositoryFake implements DefaultSoundRepositoryInterfa
   private readonly savedByUser = new Map<string, DefaultSoundSettings>();
 
   async findDefaultSound(userId: string): Promise<DefaultSoundSettings> {
-    return this.savedByUser.get(userId) ?? { sound: 'correct', volume: 100 };
+    return this.savedByUser.get(userId) ?? { sound: 'correct' };
   }
 
   async saveDefaultSound(request: SaveDefaultSoundRequest, userId: string): Promise<void> {

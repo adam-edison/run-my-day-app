@@ -121,15 +121,15 @@ describe('the list of a step in the browser', () => {
     expect(vibrate).not.toHaveBeenCalled();
   });
 
-  it('plays the sounds of a list at full loudness while the default sound is quieter', async () => {
-    const { player, readPlayed } = openPlayer({});
-    const toast = { type: 'app' as const, address: '/sounds/toast.wav', milliseconds: 1000 };
-    player.changeDefaultSound(toast, 40);
+  it('plays the sounds of a list at full loudness while the voice and the default sound are quieter', async () => {
+    const { player, readPlayed } = openPlayer({ Stretch: 1 });
+    player.changeVolumes({ voice: 50, defaultSound: 40 });
 
     player.follow({
       sounds: toList([
         [chime, 0, 1],
         [speech, 1, 2],
+        [{ type: 'speech', text: 'No file' }, 2, 2.5],
       ]),
       nextTexts: [],
       isRunGoing: true,
@@ -138,7 +138,8 @@ describe('the list of a step in the browser', () => {
 
     expect(readPlayed()).toEqual([
       '07:00:00.000 /sounds/chime.wav',
-      '07:00:01.000 /sounds/toast.wav at 40%',
+      '07:00:01.000 Stretch at 50%',
+      '07:00:02.000 /sounds/correct.wav at 40%',
     ]);
   });
 

@@ -8,8 +8,9 @@ import {
   toSpeechPreparationState,
 } from '../../../src/speech-preparation/speech-preparation';
 
-export function startPreparation(ports: SpeechPorts, texts: string[]) {
-  const actor = createActor(createSpeechPreparationMachine(ports));
+export function startPreparation(ports: SpeechPorts, texts: string[], spaceLimit = 600) {
+  const machine = createSpeechPreparationMachine(ports);
+  const actor = createActor(machine, { input: { spaceLimit } });
   actor.start();
   onTestFinished(() => {
     actor.stop();

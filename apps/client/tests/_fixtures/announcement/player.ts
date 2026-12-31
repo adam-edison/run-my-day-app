@@ -1,4 +1,5 @@
 import type { PlannedSound, PlayableSound } from '@run-my-day/core/announcement';
+import type { SavedSpeech } from '@run-my-day/core/speech-preparation';
 import { onTestFinished, vi } from 'vitest';
 
 import { AnnouncementPlayerClient } from '../../../src/announcement/api/announcement-player.client.web';
@@ -11,6 +12,7 @@ const fileSeconds: Record<string, number> = {
   '/sounds/toast.wav': 1,
   '/sounds/magic.wav': 4,
   '/sounds/chime.wav': 1,
+  '/sounds/voice-volume.wav': 2,
 };
 
 export function openPlayer(
@@ -32,7 +34,7 @@ export function openPlayer(
     vi.unstubAllGlobals();
   });
   const speechLibrary = {
-    readLengths: async () => new Map<string, number>(),
+    readSavedSpeech: async () => new Map<string, SavedSpeech>(),
     read: async (text: string) => {
       if (readMilliseconds > 0) {
         await new Promise(resolve => setTimeout(resolve, readMilliseconds));

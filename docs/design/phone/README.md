@@ -87,11 +87,21 @@ mockup are samples.
 - The run page has a "Voice" row at the bottom until the voice is on the device. It shows how much is
   downloaded, or a "Try again" button after a failed download.
   - The row then changes to "Announcements", and shows how many are prepared. It goes away when all
-    announcements are prepared.
+    announcements are prepared, or when their space is full.
 - Settings has the page "Announcements". It shows the download of the voice, and how many
   announcements are prepared, with the same progress bar as the scan of the music library. It always
   shows both, also when no announcement is prepared yet.
-  - Below them is the default sound, which plays when the voice is unavailable. Its slider sets the volume,
+  - Between "Voice" and "Prepared" is "Voice volume". Its slider goes from 0% to 100%. The play
+    button next to it says a short sentence at that volume, also before the voice is downloaded.
+  - "Voice" and "Prepared" also show how much space each of them uses.
+  - Below them, "Space used" shows how much space the voice and the announcements use together.
+  - "Space limit" opens a dialog with the limit. The limit includes the voice. The minus and plus
+    buttons change it by 100 MB, and you can also type it. The lowest limit is 400 MB. The
+    highest limit is the space that the browser allows, and the dialog shows it.
+  - From 1,000 MB, every size on the page is in GB, such as "1.2 GB".
+  - When the space is full, "Prepared" shows a count such as "5,000 of 5,310, 250 MB", without a
+    progress bar. A note below the rows says which announcements the app keeps.
+  - Below these rows is the default sound, which plays when the voice is unavailable. Its slider sets the volume,
     from 0% to 100%.
   - Then come the "Built-in sounds". Pressing a name picks that sound, and a check mark shows it.
     The play button only plays the sound.

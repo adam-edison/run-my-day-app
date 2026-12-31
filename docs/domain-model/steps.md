@@ -153,9 +153,51 @@ Dishes starts at 07:00:00, and its speech is ready at 07:00:03
 07:00:03  nothing             <- the speech came too late
 ```
 
-You pick the default sound from ten sounds: Correct, Toast, Success, Phone, Wine glass, Game chime, Chime, Swift gesture, Emergence, and Magic. The default sound is Correct until you pick another one. You also set its volume, from 0% to 100%. The volume is 100% until you change it. It never changes how loud the speech and the music are.
+Each device makes the speech of announcements ahead of time and saves it. It also saves the voice that makes the speech, which takes 350 MB. You set a limit for the space that both take together. Each device has its own limit. You set it in steps of 100 MB. It is 600 MB until you change it. The lowest limit is 400 MB, and the highest limit is the space that the browser allows. The saved speech and the voice never take more space than the limit. Sizes of 1,000 MB or more show in GB, such as "1.2 GB".
 
-The picked sound and the volume are the same on all your devices. They are two separate settings: when one device changes the sound and another device changes the volume, both changes are kept.
+The app first makes the speech that you need first, in this order:
+
+1. the current run and the tasks in the background
+2. the paused runs
+3. the blocks on your calendar, the earliest block first, with the steps that fit in each block
+4. the other routines
+5. the other tasks
+
+During a run, you see the row "Announcements" while the app prepares speech. When the space is full, you no longer see this row.
+
+When the space is full, the app keeps the speech that you need first. It removes the speech that you need last, and makes it again before you need it. When a text no longer exists, such as after you archive its task, the app removes its speech right away. When you lower the limit, the app removes speech right away, until the rest fits. When you raise the limit, the app makes the missing speech.
+
+```text
+The space is full. "Water the plants" belongs to a weekly routine.
+
+Monday    no block with the routine is on the calendar that the app read
+          -> the app removes the speech of "Water the plants"
+Thursday  the app reads a block with the routine, on Saturday
+          -> the app makes the speech of "Water the plants" again
+Saturday  the block starts, and you hear "Water the plants"
+```
+
+You pick the default sound from ten sounds: Correct, Toast, Success, Phone, Wine glass, Game chime, Chime, Swift gesture, Emergence, and Magic. The default sound is Correct until you pick another one. The picked sound is the same on all your devices.
+
+You set two volumes, from 0% to 100%: the volume of the voice, and the volume of the default sound. Each one is 100% until you change it. The volume of the voice changes only the speech, and the volume of the default sound changes only the default sound. Neither one changes how loud the music is.
+
+Each device has its own two volumes. When you change a volume on one device, your other devices keep theirs.
+
+```text
+You set the voice to 60% on the phone          -> the phone speaks at 60%, the laptop at 100%
+You set the default sound to 30% on the phone  -> the phone plays it at 30%, the laptop at 100%
+You pick "Toast" on the phone                  -> the phone and the laptop play "Toast"
+```
+
+When the app creates speech, it makes each sentence as loud as possible without crackling. At 100%, you hear the speech as loud as the app created it.
+
+```text
+The loudest moment of a sentence is at 45% of the highest level   -> the app raises it to 95%
+The loudest moment of a sentence is at 120% of the highest level  -> the app lowers it to 95%
+A sentence is silent                                              -> it stays silent
+```
+
+In the settings, you can play a test sentence, "This is how loud the voice is.", at the volume of the voice.
 
 You can also choose a sound file of your own as the default sound. The device keeps a copy of it, and only that device plays it. Your other devices keep the sound that you picked from the ten. Each device has at most one sound of your own, and a new file replaces it. When you pick one of the ten sounds again, your own sound stays in the list. When a device loses its copy of your own sound, it plays the sound that you picked from the ten.
 
@@ -172,9 +214,9 @@ You pick "Phone" on the phone          -> the phone and the laptop play "Phone"
 5 s to 6 s  it fades out
 ```
 
-You can change the sound and the volume during a run. You hear the change the next time the default sound plays.
+You can change the sound and the volumes during a run. You hear another sound the next time the default sound plays. You hear another volume right away, also in the middle of an announcement.
 
-You can try out each sound in the settings, also while a run is paused. The run then stays paused. A sound that you try out never overlaps an announcement: it starts half a second after the announcement ends, and an announcement that falls due waits until half a second after the sound ends. When you try out another sound, the first one stops.
+You can try out the test sentence and each default sound in the settings, also while a run is paused. The run then stays paused. A sound that you try out never overlaps an announcement: it starts half a second after the announcement ends, and an announcement that falls due waits until half a second after the sound ends. When you try out another sound, the first one stops.
 
 Every announcement's text is a template you can edit. A template is limited to 200 characters, so an announcement lasts under about 15 seconds of speech. Each announcement has its own variables:
 
@@ -243,7 +285,7 @@ A sound in the list is one of these:
 - a sound of your own, from the tab "Sounds" in Music, as the music library describes
 - a music track from your library
 
-A sound of your own and a music track stop after 6 seconds, in the same way as your own default sound. A device skips a sound when it has no file for it, and the next item plays at once. The volume of the default sound does not change how loud the sounds in the list are.
+A sound of your own and a music track stop after 6 seconds, in the same way as your own default sound. A device skips a sound when it has no file for it, and the next item plays at once. The volume of the voice changes how loud the announcement in the list is. The sounds in the list always play at full loudness.
 
 A vibration is one short buzz of half a second. You feel it on an Android phone while the app is on the screen. Another device skips it, and the next item plays at once.
 

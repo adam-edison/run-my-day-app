@@ -3,6 +3,7 @@ import { readServerOrigin } from './server-connection/server-origin.config';
 import type { AppClients } from './app.domain';
 import { AnnouncementPlayerClient } from './announcement/api/announcement-player.client';
 import { SoundPickerClient } from './announcement/api/sound-picker.client';
+import { SpaceLimitClient } from './announcement/api/space-limit.client';
 import { SpeechLibraryClient } from './announcement/api/speech-library.client';
 import { VoiceClient } from './announcement/api/voice.client';
 import { AppUpdateClient } from './app-update/api/app-update.client';
@@ -23,6 +24,7 @@ import { ConnectionEventsClient } from './connection/api/connection-events.clien
 import { DeviceCalendarClient } from './device-data/api/device-calendar.client';
 import { DeviceDataClient } from './device-data/api/device-data.client';
 import { DeviceDayAndTimeClient } from './device-data/api/device-day-and-time.client';
+import { DeviceAnnouncementVolumeClient } from './device-data/api/device-announcement-volume.client';
 import { DeviceDefaultSoundClient } from './device-data/api/device-default-sound.client';
 import { DeviceLabelClient } from './device-data/api/device-label.client';
 import { DeviceLoaderClient } from './device-data/api/device-loader.client';
@@ -160,6 +162,7 @@ export function createAppClients(): AppClients {
     passwordStrength: new PasswordStrengthClient(),
     themeChoice: new ThemeChoiceClient(),
     tracksPerPage: new TracksPerPageClient(),
+    spaceLimit: new SpaceLimitClient(),
     voice: new VoiceClient(),
     speechLibrary,
     announcementPlayer: new AnnouncementPlayerClient({
@@ -170,6 +173,7 @@ export function createAppClients(): AppClients {
       clock,
     }),
     defaultSoundApi,
+    announcementVolumeApi: new DeviceAnnouncementVolumeClient({ deviceData, deviceLoader }),
     ownSoundApi,
     stepTracks,
     soundPicker: new SoundPickerClient(),

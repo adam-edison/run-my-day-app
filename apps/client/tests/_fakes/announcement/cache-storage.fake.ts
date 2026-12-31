@@ -11,8 +11,15 @@ export class CacheStorageFake {
     return [...this.files.keys()].map(address => new Request(address));
   }
 
-  async match(request: string | Request): Promise<Response | undefined> {
-    return this.files.get(toAddress(request))?.clone();
+  async match(
+    request: string | Request,
+    { ignoreSearch = false }: CacheQueryOptions = {}
+  ): Promise<Response | undefined> {
+    const address = toAddress(request);
+    const found = [...this.files].find(([saved]) =>
+      ignoreSearch ? withoutSearch(saved) === withoutSearch(address) : saved === address
+    );
+    return found?.[1].clone();
   }
 
   async put(address: string, response: Response): Promise<void> {
@@ -22,6 +29,10 @@ export class CacheStorageFake {
   async delete(request: string | Request): Promise<boolean> {
     return this.files.delete(toAddress(request));
   }
+}
+
+function withoutSearch(address: string): string {
+  return address.split('?')[0] ?? address;
 }
 
 function toAddress(request: string | Request): string {

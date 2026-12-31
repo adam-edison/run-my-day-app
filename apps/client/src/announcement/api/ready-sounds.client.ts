@@ -1,6 +1,13 @@
 import type { PlayableSound } from '@run-my-day/core/announcement';
 
-import type { SoundFiles, SoundReadiness, SoundSource, TriedSound } from '../announcement.domain';
+import type {
+  SoundFiles,
+  SoundLoudness,
+  SoundReadiness,
+  SoundSource,
+  TriedSound,
+  TryableSound,
+} from '../announcement.domain';
 import type { ChosenSound } from '../default-sound.domain';
 import { firstDefaultSound } from '../default-sound.helpers';
 import { toBufferKey } from './player-sound.helpers';
@@ -34,10 +41,10 @@ export class ReadySoundsClient {
 
   readTried({ sound }: TriedSound): SoundReadiness {
     const buffer = this.buffers.read(sound);
-    const isAtVolume = sound.type === 'app' || sound.type === 'own';
+    const loudness = toTriedLoudness(sound);
     return buffer === null
       ? { type: 'waiting' }
-      : { type: 'ready', ready: { buffer, isAtVolume, isVibration: false } };
+      : { type: 'ready', ready: { buffer, loudness, isVibration: false } };
   }
 
   readPlanned(sound: PlayableSound, isLate: boolean): SoundReadiness {
@@ -49,7 +56,8 @@ export class ReadySoundsClient {
 
     if (buffer !== null) {
       const isVibration = sound.type === 'vibration';
-      return { type: 'ready', ready: { buffer, isAtVolume: false, isVibration } };
+      const loudness = sound.type === 'speech' ? 'voice' : 'full';
+      return { type: 'ready', ready: { buffer, loudness, isVibration } };
     }
 
     if (!isLate && !this.buffers.isMissing(sound)) {
@@ -63,6 +71,14 @@ export class ReadySoundsClient {
     const buffer = this.buffers.read(this.defaultSound);
     return buffer === null
       ? { type: 'waiting' }
-      : { type: 'ready', ready: { buffer, isAtVolume: true, isVibration: false } };
+      : { type: 'ready', ready: { buffer, loudness: 'defaultSound', isVibration: false } };
   }
+}
+
+function toTriedLoudness({ type }: TryableSound): SoundLoudness {
+  if (type === 'testSentence') {
+    return 'voice';
+  }
+
+  return type === 'app' || type === 'own' ? 'defaultSound' : 'full';
 }

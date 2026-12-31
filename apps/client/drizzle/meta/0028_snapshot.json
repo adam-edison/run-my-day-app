@@ -1,9 +1,42 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "d5c462d7-2cfa-4e5b-a85f-3cbde8a20e6f",
+  "id": "ef5a33cc-7bf5-4749-bbc1-3d5db8dc4a4a",
   "prevId": "93f018b5-857b-4aa9-8f86-41ac3b70d0a6",
   "tables": {
+    "announcement_volume": {
+      "name": "announcement_volume",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "voice": {
+          "name": "voice",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 100
+        },
+        "default_sound": {
+          "name": "default_sound",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 100
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "app_version": {
       "name": "app_version",
       "columns": {
@@ -253,14 +286,6 @@
         },
         "has_labels": {
           "name": "has_labels",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        },
-        "has_own_sounds": {
-          "name": "has_own_sounds",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -557,100 +582,6 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "sound": {
-      "name": "sound",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "position": {
-          "name": "position",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "sound": {
-          "name": "sound",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "sound_file": {
-      "name": "sound_file",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "milliseconds": {
-          "name": "milliseconds",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "sound_file_part": {
-      "name": "sound_file_part",
-      "columns": {
-        "sound_id": {
-          "name": "sound_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "position": {
-          "name": "position",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "bytes": {
-          "name": "bytes",
-          "type": "blob",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "sound_file_part_sound_id_position_pk": {
-          "columns": [
-            "sound_id",
-            "position"
-          ],
-          "name": "sound_file_part_sound_id_position_pk"
-        }
-      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     },

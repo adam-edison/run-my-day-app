@@ -4,10 +4,10 @@ import { DeviceDefaultSoundClient } from '../../../src/device-data/api/device-de
 import type { DeviceDatabase } from '../../../src/device-data/device-data.domain';
 import { IdClientFake } from '../../_fakes/id/id-client.fake';
 import { emptyCopy } from './empty-copy';
-import { openDeviceWithEvents } from './device-with-events';
+import { openWatchedDevice } from './open-device-data';
 
 export async function openDeviceDefaultSound(database: DeviceDatabase) {
-  const { deviceData, deviceLoader, store, outbox, events } = await openDeviceWithEvents(database);
+  const { deviceData, deviceLoader, store, outbox, events } = await openWatchedDevice(database);
   const client = new DeviceDefaultSoundClient({
     deviceData,
     deviceLoader,

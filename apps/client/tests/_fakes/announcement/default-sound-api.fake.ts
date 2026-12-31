@@ -5,14 +5,10 @@ import type {
 
 export class DefaultSoundApiFake implements DefaultSoundApiInterface {
   async readChoice(): Promise<DefaultSoundChoice> {
-    return { sound: 'correct', volume: 100, ownSound: null };
+    return { sound: 'correct', ownSound: null };
   }
 
   async pickSound(): Promise<void> {
-    return undefined;
-  }
-
-  async saveVolume(): Promise<void> {
     return undefined;
   }
 

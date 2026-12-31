@@ -27,7 +27,9 @@ describe('the default sound on the announcements page', () => {
     ]);
     expect(screen.getByRole('radio', { name: 'Correct' })).toBeChecked();
     expect(screen.getByText('plays when the voice is unavailable')).toBeOnTheScreen();
-    expect(screen.getByText('100%')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Volume of the default sound')).toHaveAccessibilityValue({
+      now: 100,
+    });
   });
 
   it('picks a sound when you press its name, and plays nothing', async () => {
@@ -61,7 +63,7 @@ describe('the default sound on the announcements page', () => {
     );
 
     expect(await screen.findByText('95%')).toBeOnTheScreen();
-    await waitFor(() => expect(player.volume).toBe(95));
+    await waitFor(() => expect(player.volumes).toEqual({ voice: 100, defaultSound: 95 }));
   });
 
   it('picks a sound file of your own, and lists it under "Your own sound"', async () => {
