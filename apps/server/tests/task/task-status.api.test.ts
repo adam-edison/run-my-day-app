@@ -127,7 +127,7 @@ describe('task status API', () => {
           title: 'Buy stamps',
           estimateSeconds: 300,
           loopCount: 1,
-          waitForDone: false,
+          waitForDone: true,
           runsInBackground: false,
           groupId: null,
           status: 'done',

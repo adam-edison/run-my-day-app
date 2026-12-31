@@ -37,6 +37,7 @@ export type BackgroundTask = z.infer<typeof backgroundTaskSchema>;
 export interface TaskPlacement {
   ends: BackgroundStepEnd[];
   returning: RunStep[];
+  startsAt: number;
   awayTaskIds: string[];
   stoppedTaskIds: string[];
 }

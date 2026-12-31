@@ -8,7 +8,7 @@ import { toKeyMaker, toPlainItems, toTaskDraft } from '../_fixtures/task-editor/
 import { isDoneStepChanged, keepStepSettings } from '../../src/task/task-progress.helpers';
 
 describe('wait for done on a step', () => {
-  it('gives a new step in the task editor wait for done off', () => {
+  it('gives a new step in the task editor wait for done on', () => {
     const steps = addStepItem(
       toTaskDraft([]),
       { type: 'step', key: 'new-step', title: 'Step 1', estimateSeconds: 300, loopCount: 1 },
@@ -21,7 +21,7 @@ describe('wait for done on a step', () => {
         title: 'Step 1',
         estimateSeconds: 300,
         loopCount: 1,
-        waitForDone: false,
+        waitForDone: true,
         groupId: null,
       },
     ]);
@@ -50,7 +50,7 @@ describe('wait for done on a step', () => {
     expect(pasted.at(-1)).toEqual({ ...pack, key: 'pasted-0', status: 'ready' });
   });
 
-  it('keeps the saved setting of a step saved without one, and gives a new step wait for done off', () => {
+  it('keeps the saved setting of a step saved without one, and gives a new step wait for done on', () => {
     const packId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const savedSteps = [
       {
@@ -58,7 +58,7 @@ describe('wait for done on a step', () => {
         title: 'Pack gym bag',
         estimateSeconds: 300,
         loopCount: 1,
-        waitForDone: true,
+        waitForDone: false,
         groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
@@ -78,13 +78,13 @@ describe('wait for done on a step', () => {
         title: 'Pack gym bag',
         estimateSeconds: 300,
         loopCount: 1,
-        waitForDone: true,
+        waitForDone: false,
       },
       {
         title: 'Put on shoes',
         estimateSeconds: 60,
         loopCount: 1,
-        waitForDone: false,
+        waitForDone: true,
         runsInBackground: false,
       },
       {
