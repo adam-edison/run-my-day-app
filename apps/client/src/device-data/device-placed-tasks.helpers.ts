@@ -12,7 +12,7 @@ import {
   toTaskOrder,
 } from './device-task-query.helpers';
 
-const isSameTask = eq(deviceTask.id, deviceTaskValues.id);
+export const isSameTask = eq(deviceTask.id, deviceTaskValues.id);
 
 export function readPlacedRows(
   database: DeviceDatabase,

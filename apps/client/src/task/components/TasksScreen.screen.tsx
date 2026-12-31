@@ -13,6 +13,7 @@ import { TaskViewDialogs } from '../../task-view/components/TaskViewDialogs.comp
 import { TaskViewLimitSheet } from '../../task-view/components/TaskViewLimitSheet.component';
 import { TaskViewLine } from '../../task-view/components/TaskViewLine.component';
 import { TaskViewQueryLine } from '../../task-view/components/TaskViewQueryLine.component';
+import { useOpenPlan } from '../../task-view/hooks/use-open-plan.hook';
 import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.hook';
 import { useTaskViews } from '../../task-view/hooks/use-task-views.hook';
 import { useTaskMenu } from '../hooks/use-task-menu.hook';
@@ -32,6 +33,7 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
   const picker = useTaskViewPicker(taskViews, { page: state.page, query: list.query });
   const menu = useTaskMenu(state.page, refreshTasks);
   useScreenToast(<ClosableToast {...menu.toastProps} />);
+  const openPlan = useOpenPlan(taskViews, menu.forgetChanges);
   const [openSheet, setOpenSheet] = useState<QuerySheet | null>(null);
   useShareViewValues(picker.newTaskValues);
   const { matchCount, conditionCount, sortListProps, viewLimitProps } = picker;
@@ -57,6 +59,7 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
         viewLimitProps={viewLimitProps}
         areDoneAndCanceledShown={picker.isQueried ? null : areDoneAndCanceledShown}
         onShowDoneAndCanceled={showDoneAndCanceled}
+        onOpenPlan={openPlan}
         onOpenSheet={setOpenSheet}
       />
       <TaskViewQueryLine

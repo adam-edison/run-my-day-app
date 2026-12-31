@@ -6,6 +6,7 @@ import type {
   TaskTitle,
 } from '@run-my-day/core/task-screen';
 import type { ManualOrderRequest, PlacedTask, TaskView } from '@run-my-day/core/task-view';
+import type { OpenTaskApiInterface, OpenTasks } from '@run-my-day/core/task-view-plan';
 
 import type {
   DeviceLoaderInterface,
@@ -16,6 +17,7 @@ import type {
 import { readTasksById, toCurrentDeviceTask } from '../device-store-rows.helpers';
 import {
   readJoinRequest,
+  readOpenTaskIds,
   readPlacedTaskRange,
   readPlacedTasks,
   readTaskListCounts,
@@ -24,7 +26,7 @@ import {
 import { refreshTaskValues, toTaskValuesMoment } from '../device-task-values.helpers';
 import { createRoutineTaskRead, listLimitedViews } from '../device-view-tasks.helpers';
 
-export class DeviceTaskListClient implements TaskListApiInterface {
+export class DeviceTaskListClient implements TaskListApiInterface, OpenTaskApiInterface {
   private readonly deviceLoader: DeviceLoaderInterface;
   private readonly momentSource: DeviceMomentSource;
 
@@ -67,6 +69,21 @@ export class DeviceTaskListClient implements TaskListApiInterface {
     const { database, moment } = this.toCurrentValues(stores);
     const requests = manualViews.map(view => readJoinRequest(database, view, moment));
     return requests.filter(request => request.taskIds.length > 0);
+  }
+
+  async readOpenTasks(signal: AbortSignal): Promise<OpenTasks> {
+    const stores = await this.deviceLoader.whenCopied(signal);
+    const { database, moment } = this.toCurrentValues(stores);
+    const ids = readOpenTaskIds(database);
+    const tasks = readTasksById(database, ids);
+    const { labels, versions: dayAndTimeHistory, today } = moment;
+    return {
+      tasks: tasks.map(task => toCurrentDeviceTask(task, moment)),
+      routineTaskIds: moment.readRoutineTaskIds(null),
+      labels,
+      dayAndTimeHistory,
+      today,
+    };
   }
 
   async listTaskTitles(signal: AbortSignal): Promise<TaskTitle[]> {

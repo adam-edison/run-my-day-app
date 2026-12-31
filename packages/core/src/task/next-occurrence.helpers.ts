@@ -44,6 +44,25 @@ export function isAfter(date: string, other: string): boolean {
   return Temporal.PlainDate.compare(date, other) > 0;
 }
 
+export function toRuleCalendar(
+  rule: CalendarRule,
+  dueDate: string,
+  firstDayOfWeek: DayOfTheWeek
+): RRuleTemporal {
+  const wkst = weekdayCodes[firstDayOfWeek];
+  const dtstart = toRuleMoment(dueDate);
+  const parts = toRuleParts(rule);
+  return new RRuleTemporal({ ...parts, wkst, tzid: 'UTC', dtstart });
+}
+
+export function isWeekend(date: string): boolean {
+  return Temporal.PlainDate.from(date).dayOfWeek >= saturday;
+}
+
+export function toRuleMoment(date: string): Temporal.ZonedDateTime {
+  return Temporal.PlainDate.from(date).toZonedDateTime('UTC');
+}
+
 export function toDateAfterCompletion(
   { unit, interval }: Pick<CompletionRepeat, 'unit' | 'interval'>,
   completedOn: string
@@ -81,10 +100,7 @@ function toNextDate({ repeat, dueDate, today, firstDayOfWeek }: RuleOccurrenceIn
   }
 
   const { rule } = repeat;
-  const wkst = weekdayCodes[firstDayOfWeek];
-  const dtstart = toRuleMoment(dueDate);
-  const parts = toRuleParts(rule);
-  const calendar = new RRuleTemporal({ ...parts, wkst, tzid: 'UTC', dtstart });
+  const calendar = toRuleCalendar(rule, dueDate, firstDayOfWeek);
   const isStayingOverdue = repeat.ifMissed === 'stayOverdue' && isAfter(today, dueDate);
   let next = toFollowingDate(calendar, isStayingOverdue ? today : dueDate);
 
@@ -134,12 +150,4 @@ function toMonthlyPattern(on: MonthlyOn): Omit<RuleParts, 'freq' | 'interval'> {
   }
 
   return { byDay: [`${on.position}${weekdayCodes[on.day]}`] };
-}
-
-function isWeekend(date: string): boolean {
-  return Temporal.PlainDate.from(date).dayOfWeek >= saturday;
-}
-
-function toRuleMoment(date: string): Temporal.ZonedDateTime {
-  return Temporal.PlainDate.from(date).toZonedDateTime('UTC');
 }

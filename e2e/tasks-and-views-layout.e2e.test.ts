@@ -21,6 +21,7 @@ import { createEmptyTaskView } from './_fixtures/task-views';
 import { completeTaskThroughApi, openAddWindow, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { checkViewDeletion, checkLimitOfOpenView } from './_fixtures/view-limit-layout';
+import { checkViewPlan } from './_fixtures/view-plan';
 
 test('nothing on the Tasks page, in its views, or in their dialogs is cut off, overlaps, or lies under a bar', async ({
   page,
@@ -31,6 +32,7 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     .trim();
   const longView = `Errands ${'on the way home from the office '.repeat(7)}`.slice(0, 200).trim();
   const late = { date: toIsoDate(dayFromToday(-400)), time: '13:55', isOptional: false };
+  const taskList = page.getByRole('list', { name: 'Tasks', exact: true });
   const viewDialog = page.getByRole('dialog', { name: 'Choose a view' });
   const viewMenu = viewDialog.getByRole('button', { name: `More for ${longView}` });
 
@@ -61,15 +63,14 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await createManualView(page, longView, [first.id, last.id]);
     await page.reload();
     await showDoneAndCanceled(page);
-    await expect(page.getByRole('list', { name: 'Tasks', exact: true })).toBeVisible();
+    await expect(taskList).toBeVisible();
     await expect(page.getByRole('button', { name: /^View, / })).toHaveAccessibleName(
       'View, All tasks, 14 tasks'
     );
   });
 
   await checkScreen(page, 'the menu of a held task', async () => {
-    const list = page.getByRole('list', { name: 'Tasks', exact: true });
-    await list.getByRole('link', { name: longTitle }).click({ button: 'right' });
+    await taskList.getByRole('link', { name: longTitle }).click({ button: 'right' });
     await expect(page.getByRole('menuitem', { name: 'Archive' })).toBeVisible();
     await expectTallRows(page);
   });
@@ -89,7 +90,6 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
   await page.getByRole('button', { name: 'Close search' }).click();
 
   await checkScreen(page, 'Recently Added, with a task captured on the Plan page', async () => {
-    const list = page.getByRole('list', { name: 'Tasks', exact: true });
     await openPlan(page);
     const dialog = await openAddWindow(page);
     await dialog.getByLabel('Task title').fill('Call the dentist');
@@ -97,14 +97,13 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await expect(dialog.getByText('Added "Call the dentist".')).toBeVisible();
     await page.goto('/tasks');
     await chooseView(page, 'Recently Added');
-    await expect(list.getByRole('link').first()).toHaveAccessibleName('Call the dentist');
-    await expect(list.getByRole('link').first().getByLabel('Ready')).toBeVisible();
+    await expect(taskList.getByRole('link').first()).toHaveAccessibleName('Call the dentist');
+    await expect(taskList.getByRole('link').first().getByLabel('Ready')).toBeVisible();
   });
   await chooseView(page, 'All tasks');
 
   await checkScreen(page, 'the window to capture a task', async () => {
-    const dialog = await openAddWindow(page);
-    await dialog.getByLabel('Task title').fill(longTitle);
+    await (await openAddWindow(page)).getByLabel('Task title').fill(longTitle);
   });
 
   await checkScreen(page, 'the status menu of the capture window', async () => {
@@ -182,6 +181,8 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await chooseView(page, longView);
     await expect(page.getByLabel(`Move ${longTitle}`, { exact: true })).toBeAttached();
   });
+
+  await checkViewPlan(page, longView, { taskOfToday: 'Task 1', taskOfTomorrow: longTitle });
 
   await checkScreen(page, 'the Filter sheet with a filter', async () => {
     const filters = await openFilters(page);

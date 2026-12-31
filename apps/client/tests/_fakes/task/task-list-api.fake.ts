@@ -6,7 +6,10 @@ import type {
   TaskListRange,
   TaskTitle,
 } from '@run-my-day/core/task-screen';
+import { toDayAndTimeHistory, toUserDate } from '@run-my-day/core/day-and-time';
+import { isLockedStatus } from '@run-my-day/core/task';
 import type { ManualOrderRequest, PlacedTask, TaskView } from '@run-my-day/core/task-view';
+import type { OpenTaskApiInterface, OpenTasks } from '@run-my-day/core/task-view-plan';
 import { toJoinRequests } from '@run-my-day/core/task-view-picker';
 
 import type { AppClients } from '../../../src/app.domain';
@@ -24,7 +27,7 @@ const everyTask: TaskListQuery = {
   countedViews: [],
 };
 
-export class TaskListApiFake implements TaskListApiInterface {
+export class TaskListApiFake implements TaskListApiInterface, OpenTaskApiInterface {
   readonly readRanges: TaskListRange[] = [];
   private readonly clients: Pick<
     AppClients,
@@ -59,6 +62,13 @@ export class TaskListApiFake implements TaskListApiInterface {
   ): Promise<ManualOrderRequest[]> {
     const engineTasks = await this.readEngineTasks(signal);
     return toJoinRequests(manualViews, toPickedInput(engineTasks, everyTask));
+  }
+
+  async readOpenTasks(signal: AbortSignal): Promise<OpenTasks> {
+    const { deviceTimeZone, now, ...read } = await this.readEngineTasks(signal);
+    const history = toDayAndTimeHistory(read.dayAndTimeHistory, deviceTimeZone);
+    const tasks = read.tasks.filter(task => !isLockedStatus(task.status));
+    return { ...read, tasks, today: toUserDate(history, now) };
   }
 
   async listTaskTitles(signal: AbortSignal): Promise<TaskTitle[]> {

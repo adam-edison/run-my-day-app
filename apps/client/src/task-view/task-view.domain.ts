@@ -203,6 +203,7 @@ export interface TaskListMenuProps extends QueryCounts {
   viewLimitProps: ViewLimitProps;
   areDoneAndCanceledShown: boolean | null;
   onShowDoneAndCanceled: (areShown: boolean) => void;
+  onOpenPlan: (() => void) | null;
 }
 
 export interface TaskViewLineProps extends TaskListMenuProps {

@@ -1,4 +1,5 @@
 import { toLimitText } from '@run-my-day/core/task-view';
+import Calendar from 'lucide-react-native/icons/calendar';
 import Check from 'lucide-react-native/icons/check';
 import Timer from 'lucide-react-native/icons/timer';
 
@@ -13,6 +14,7 @@ export function TaskListMenu({
   viewLimitProps,
   areDoneAndCanceledShown,
   onShowDoneAndCanceled,
+  onOpenPlan,
   ...queryProps
 }: TaskListMenuProps) {
   const { limit, isOffered, onOpen } = viewLimitProps;
@@ -32,6 +34,16 @@ export function TaskListMenu({
               onPress={() => {
                 close();
                 onOpen();
+              }}
+            />
+          )}
+          {onOpenPlan !== null && (
+            <MenuItem
+              label="Plan"
+              leading={<MenuIcon icon={Calendar} />}
+              onPress={() => {
+                close();
+                onOpenPlan();
               }}
             />
           )}

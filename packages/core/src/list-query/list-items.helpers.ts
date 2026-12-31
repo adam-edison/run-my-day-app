@@ -20,8 +20,24 @@ export function toQueriedItems<Item, Moment extends ListMoment, Property extends
   items: Item[],
   engine: ListEngine<Item, Moment, Property>
 ): Item[] {
-  const matchingItems = items.filter(item => isFilterItemMatch(filter, item, engine));
-  const sortedItems: ListSortedItem<Item>[] = matchingItems.map(item => ({
+  const matchingItems = toMatchingItems(filter, items, engine);
+  return toSortedItems(sorts, matchingItems, engine);
+}
+
+export function toMatchingItems<Item, Moment extends ListMoment, Property extends string>(
+  filter: ListGroup<Property>,
+  items: Item[],
+  engine: ListEngine<Item, Moment, Property>
+): Item[] {
+  return items.filter(item => isFilterItemMatch(filter, item, engine));
+}
+
+export function toSortedItems<Item, Moment extends ListMoment, Property extends string>(
+  sorts: ListSort<Property>[],
+  items: Item[],
+  engine: ListEngine<Item, Moment, Property>
+): Item[] {
+  const sortedItems: ListSortedItem<Item>[] = items.map(item => ({
     item,
     values: sorts.map(({ property }) => engine.fields[property].sortValue(item, engine.moment)),
   }));
