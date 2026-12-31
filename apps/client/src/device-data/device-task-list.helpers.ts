@@ -5,7 +5,7 @@ import type {
   TaskTitle,
 } from '@run-my-day/core/task-screen';
 import type { ManualOrderRequest, PlacedTask, TaskView } from '@run-my-day/core/task-view';
-import { and, asc, count, eq, not, type SQL, sql } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, not, type SQL, sql } from 'drizzle-orm';
 
 import type { DeviceDatabase, TaskQueryMoment } from './device-data.domain';
 import { deviceTask, deviceTaskValues } from './device-data.schema';
@@ -100,6 +100,19 @@ export function readJoinRequest(
       .all()
   );
   return { id, taskIds: rows.map(row => row.id) };
+}
+
+export function readOpenTaskIds(database: DeviceDatabase): string[] {
+  const isOpen = inArray(deviceTaskValues.status, ['ready', 'started']);
+  const byPosition = asc(deviceTask.position);
+  const rows = database
+    .select({ id: deviceTaskValues.id })
+    .from(deviceTaskValues)
+    .innerJoin(deviceTask, isSameTask)
+    .where(isOpen)
+    .orderBy(byPosition)
+    .all();
+  return rows.map(row => row.id);
 }
 
 export function readTaskTitles(database: DeviceDatabase): TaskTitle[] {

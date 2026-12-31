@@ -114,6 +114,20 @@ mockup are samples.
   - Its nested tags are hidden during the drag, and move with it.
 - A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
   no handles.
+- The three-dot menu of a view that you made has Plan, which opens the plan of that view (#961). The
+  other views do not have it.
+  - The plan shows whether the tasks of the view work together as a schedule. It has Week, Month, and
+    Year, and opens the one that fits how most of the tasks repeat.
+  - Month is a calendar of 5 weeks, and Year has 12 months. Each day or month shows its total time,
+    and one with more work is darker. Pressing it shows its tasks below. These times use the short
+    units "h" and "m", such as "1 h 40 m".
+  - Both dates at the top always show their year.
+  - Week has each day on the left, with its total time, and its tasks beside it. Today has the color
+    of what runs now.
+  - In Year, each task of a month is listed once, with the time that it takes in that month. Below its
+    name is how that time adds up, such as "4 times, 20 min each".
+  - An overdue task is on today, and looks like every other task. Tasks without a due date are at
+    the end, under "Any day". Pressing a task opens it.
 
 ## Parts that wait for a rule
 

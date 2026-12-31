@@ -53,6 +53,7 @@ export function ProtectedStack() {
                         <Stack.Screen name="routines/[id]/run" />
                         <Stack.Screen name="tasks/index" />
                         <Stack.Screen name="tasks/[id]" />
+                        <Stack.Screen name="tasks/views/[id]/plan" />
                         <Stack.Screen name="history/index" />
                         <Stack.Screen name="library/index" />
                         <Stack.Screen name="library/artist" />
