@@ -97,6 +97,7 @@ const taskFields = fc.record({
   notes: fc.constant(''),
   title: titles,
   due: fc.option(dues),
+  extraCompletions: fc.boolean(),
   repeat: repeats,
   groups: fc.constant<Task['groups']>([]),
   steps: fc.array(steps, { minLength: 1, maxLength: 3 }),

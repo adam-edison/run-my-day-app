@@ -12,7 +12,8 @@ import type { api } from '../api/api.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
-import type { TaskRecurrenceServiceInterface, TaskRepositoryInterface } from '../task/task.domain';
+import type { TaskRepositoryInterface } from '../task/task.domain';
+import type { TaskRecurrenceServiceInterface } from '../task/task-recurrence.domain';
 import type { TaskViewRepositoryInterface } from '../task-view/task-view.domain';
 
 export interface NewRoutine extends CreateRoutineRequest {

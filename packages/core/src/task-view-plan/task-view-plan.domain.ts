@@ -61,7 +61,7 @@ export interface PlannedTask {
 
 export interface DayTasks {
   dayTasks: Task[];
-  undated: Task[];
+  everyDay: Task[];
 }
 
 export type DueDayReader = (due: Due) => string;

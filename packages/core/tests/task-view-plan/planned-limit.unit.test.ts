@@ -55,6 +55,22 @@ describe('the plan of a view with a limit', () => {
     expect(readRows(openPlan(input).anyDay)).toEqual(['Clean closet | 10 min']);
   });
 
+  it('counts Clean closet with extra completions on Thursday too, and lists it only on Friday, when it is due', () => {
+    const closet = {
+      ...toPlanTask(['Clean closet', 10, '2026-12-25']),
+      extraCompletions: true,
+    };
+    const dust = toPlanTask(['Dust', 10, '2026-12-24']);
+    const limit = { unit: 'tasks' as const, count: 1 };
+    const view = { ...planView, sorts: [byTitle], limit };
+    const input = toPlanInput([dust, closet], { view });
+
+    expect(readWeek(input).slice(1, 3)).toEqual([
+      'Thu 24 |  | no time',
+      'Fri 25 | Clean closet | 10 min',
+    ]);
+  });
+
   it('shows Paint of 45 minutes on its day with a limit of 15 minutes', () => {
     const limit = { unit: 'minutes' as const, count: 15 };
     const view = { ...planView, limit };

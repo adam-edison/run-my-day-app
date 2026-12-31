@@ -24,6 +24,7 @@ export interface TaskSetup {
   status?: string;
   priority?: string;
   notes?: string;
+  extraCompletions?: boolean;
 }
 
 interface CreatedStep {

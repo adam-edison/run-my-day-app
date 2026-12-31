@@ -6,7 +6,7 @@ import {
   isEndCountBelowCompletions,
   keepStepProgress,
   keepStepSettings,
-  restartRecurringTask,
+  restartCompletedTask,
   type Task,
   toCompletionRecord,
   toPlacedGroups,
@@ -31,6 +31,7 @@ export function applySave(
   }
 
   const requestedStatus = request.status ?? task.status;
+  const before = { ...task };
   const stepEdits = keepStepSettings(task.steps, save.steps);
   const steps = keepStepProgress(task, stepEdits, {
     status: requestedStatus,
@@ -39,7 +40,7 @@ export function applySave(
   task.title = save.title;
   task.priority = save.priority ?? task.priority;
   task.notes = save.notes ?? task.notes;
-  task.announcesResuming = save.announcesResuming ?? task.announcesResuming;
+  Object.assign(task, toSavedSettings(task, save));
   task.categoryId = save.categoryId === undefined ? task.categoryId : save.categoryId;
   task.tagIds = save.tagIds ?? task.tagIds;
   task.due = save.due;
@@ -53,6 +54,13 @@ export function applySave(
   Object.assign(task, toCompletionRecord(task, savedStatus, moment.now));
   task.status = savedStatus;
   task.repeat = repeat;
-  Object.assign(task, restartRecurringTask(task, moment));
+  Object.assign(task, restartCompletedTask({ before, completed: task }, moment));
   return 'saved';
+}
+
+function toSavedSettings(task: Task, save: ReturnType<typeof toWholeTaskRequest>) {
+  return {
+    announcesResuming: save.announcesResuming ?? task.announcesResuming,
+    extraCompletions: save.extraCompletions ?? task.extraCompletions,
+  };
 }

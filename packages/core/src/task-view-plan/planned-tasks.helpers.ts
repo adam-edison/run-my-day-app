@@ -31,11 +31,11 @@ export function toPlannedTasks(
     .flatMap(task => toOccurrences(task, { ...moment, lastDate }, readDueDay))
     .filter(({ day }) => day >= firstDay && day <= lastDay);
   const tasksByDay = toTasksByKey(planned, ({ day }) => day);
-  const undated = listUndatedTasks(tasks);
+  const everyDay = tasks.filter(task => isPlayedEveryDay(task));
   return [...tasksByDay.keys()].sort().flatMap(day => {
     const context = toContextOnDay(moment, day);
     const dayTasks = tasksByDay.get(day) ?? [];
-    const reached = toReachedTasks(view, { dayTasks, undated }, context);
+    const reached = toReachedTasks(view, { dayTasks, everyDay }, context);
     return reached.map(task => ({ day, task }));
   });
 }
@@ -78,9 +78,13 @@ function listUndatedTasks(tasks: Task[]): Task[] {
   return tasks.filter(task => task.due === null && !isLockedStatus(task.status));
 }
 
+function isPlayedEveryDay({ due, status, extraCompletions }: Task): boolean {
+  return !isLockedStatus(status) && (due === null || extraCompletions === true);
+}
+
 function toReachedTasks(
   view: TaskView,
-  { dayTasks, undated }: DayTasks,
+  { dayTasks, everyDay }: DayTasks,
   context: TaskViewContext
 ): Task[] {
   const matching = toMatchingTasks(view.filter, dayTasks, context);
@@ -89,10 +93,13 @@ function toReachedTasks(
     return matching;
   }
 
-  const undatedMatching = toMatchingTasks(view.filter, undated, context);
-  const sorted = toSortedTasks(view, [...matching, ...undatedMatching], context);
+  const dayTaskIds = dayTasks.map(task => task.id);
+  const dueIds = new Set(dayTaskIds);
+  const others = everyDay.filter(task => !dueIds.has(task.id));
+  const otherMatching = toMatchingTasks(view.filter, others, context);
+  const sorted = toSortedTasks(view, [...matching, ...otherMatching], context);
   const within = toTasksWithinLimit(sorted, view.limit);
-  return within.filter(task => task.due !== null);
+  return within.filter(task => dueIds.has(task.id));
 }
 
 function toOccurrences(

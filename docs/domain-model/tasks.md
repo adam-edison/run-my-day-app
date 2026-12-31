@@ -29,7 +29,7 @@ A view that you made can have a limit: a number of tasks or a number of minutes.
 
 The limit counts for one run of the view, and each run gets the whole limit again. Two blocks on the same day can use the same view, and each of them gets the whole limit.
 
-The limit works like a filter for a run. It counts only the tasks that a run can play now, as the table in routines.md says. A run starts these tasks in the order of the view's sort, until the limit is used up. With a limit of minutes, a run starts a task when the tasks before it leave at least some time. The last of these tasks can need more time than is left. The run stops it when the time of the view is up. A Done, Canceled, or Archived task does not count, and neither does a task with a due date after today.
+The limit works like a filter for a run. It counts only the tasks that a run can play now, as the table in routines.md says. A run starts these tasks in the order of the view's sort, until the limit is used up. With a limit of minutes, a run starts a task when the tasks before it leave at least some time. The last of these tasks can need more time than is left. The run stops it when the time of the view is up. A Done, Canceled, or Archived task does not count. A task with a due date after today counts only when its extra completions are on.
 
 ```text
 Errands view, sorted by title: Buy milk 10 min, Call bank 5 min, Post letter 15 min, Return book 5 min
@@ -63,7 +63,7 @@ The page of the view shows every task that matches the filter. Each task is in o
 - **Longer than the limit:** each task that needs more time than the whole limit of minutes, on any date, so that you can change it before a run.
 - **Within the limit:** the tasks that a run can play now and that fit in the limit. The page takes them in the order of the sort, and stops at the first one that would go over the limit. The heading shows how much of the limit they use.
 - **After the limit:** every other task that a run can play now. Done, Canceled, and Archived tasks are also here, however long they are.
-- **Not due yet:** every other task with a due date after today.
+- **Not due yet:** every other task with a due date after today. A task with extra completions on is never here, because each run can play it.
 
 A task never counts as within the limit when it needs more time than the limit has left. A run can still start such a task, and the view then stops it. With a limit of minutes, each task shows its minutes and its due date. The count of the view, a routine, and a run use the tasks that a run starts.
 
@@ -276,7 +276,7 @@ When you choose a day, you see its tasks, each with its time. When you choose a 
 
 The total time of a day is the sum of the estimates of its tasks. The total time of a month is the sum of its days, starting today.
 
-A limit of the view counts for each day on its own. A day shows the tasks that one run of the view starts on that day. A task without a due date also counts toward the limit of each day, in the order of the view's sort. A task that needs more time than the limit still shows, with its whole time.
+A limit of the view counts for each day on its own. A day shows the tasks that one run of the view starts on that day. A task without a due date also counts toward the limit of each day, in the order of the view's sort. So does a task with extra completions on, also on the days before its due date. A task that needs more time than the limit still shows, with its whole time.
 
 ```text
 The view "Chores", sorted by title, has Dust 10 min every day, Mop 10 min every Friday, and Vacuum 10 min every Friday.
@@ -555,7 +555,9 @@ Tuesday   -> due Tuesday 18:00, Started, 1 of 2 steps done
 Dec 19    -> Canceled, due Dec 18, still by specific dates Dec 16 and Dec 18
 ```
 
-A task has an "extra completions" setting, off by default. It is separate from the due date and the repeat. A task with extra completions on plays in every run that reaches it, whatever started the run, and whether or not the task is due. A completion while the task is not due is an extra completion. An extra completion is recorded in the activity log. It does not move the due date, change the postpone count, or count toward "ends after N times". After an extra completion, the task's steps go back to Ready. A Done or Canceled task does not play, even with extra completions on.
+A task has an "extra completions" setting, off by default. It is separate from the due date and the repeat. A task with extra completions on plays in every run that reaches it, whatever started the run, and whether or not the task is due. A completion while the task is not due is an extra completion. A completion on the due date or later is a normal completion. A task without a due date is never due, so each of its completions is an extra completion. An extra completion is recorded in the activity log. It does not move the due date, change the postpone count, or count toward "ends after N times". After an extra completion, the task and its steps go back to Ready. To finish such a task for good, turn the setting off first. A Done, Canceled, or Archived task does not play, even with extra completions on.
+
+Complete a task early while the device is offline, with extra completions on. The completion stays an extra completion, also when the device connects after the due date.
 
 ```text
 "Meditate", repeats daily, ends after 30 times, due Dec 18, extra completions on
@@ -569,6 +571,9 @@ Dec 18 19:20  you complete it -> extra completion, recorded in the activity log
 
 "Stretch", repeats daily, due Dec 19, extra completions off
 Dec 18 19:00  Evening routine -> Stretch does not play
+
+"Read a book", no due date, extra completions on
+Dec 18 21:00  you complete it -> extra completion; Read a book is Ready again
 ```
 
 A task has one status. There are five fixed statuses, in this order: Ready, Started, Done, Canceled, and Archived. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.

@@ -2,6 +2,7 @@ import ArrowRightToLine from 'lucide-react-native/icons/arrow-right-to-line';
 import CalendarClock from 'lucide-react-native/icons/calendar-clock';
 import CalendarX from 'lucide-react-native/icons/calendar-x';
 import Check from 'lucide-react-native/icons/check';
+import Plus from 'lucide-react-native/icons/plus';
 import Repeat from 'lucide-react-native/icons/repeat';
 
 import { DetailRow } from '../../layout/components/DetailRow.component';
@@ -12,6 +13,8 @@ export function RepeatRows({
   repeatProps,
   missedProps,
   endsProps,
+  extraProps,
+  hasExtraCompletions,
   repeatText,
   missedText,
   repeatEndText,
@@ -43,6 +46,15 @@ export function RepeatRows({
           label="Ends"
           value={repeatEndText}
           icon={<DetailIcon icon={ArrowRightToLine} />}
+        />
+      )}
+      {hasExtraCompletions && (
+        <DetailRow
+          {...extraProps}
+          label="Extra completions"
+          isLabelWide
+          value="On"
+          icon={<DetailIcon icon={Plus} />}
         />
       )}
       {lastDoneText !== '' && (

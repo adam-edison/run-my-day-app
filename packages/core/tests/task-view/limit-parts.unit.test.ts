@@ -66,6 +66,18 @@ describe('the tasks within and after the limit of a view', () => {
     expect(toTitles(parts.after)).toEqual(['Plan week']);
   });
 
+  it('are Meditate with extra completions, which is due the next day, and not Vacuum', () => {
+    const due = { date: '2026-12-15', time: null, isOptional: false };
+    const meditate = { ...toTimedTask('Meditate', 10), due, extraCompletions: true };
+    const vacuum = { ...toTimedTask('Vacuum', 10), due };
+    const limit = { unit: 'minutes' as const, count: 15 };
+
+    const parts = toLimitParts({ tasks: [vacuum, meditate], limit, withinCount: 1, moment });
+
+    expect(toTitles(parts.within)).toEqual(['Meditate']);
+    expect(toTitles(parts.notDue)).toEqual(['Vacuum']);
+  });
+
   it('are neither for Vacuum of 35 minutes, which is due the next day', () => {
     const vacuum = {
       ...toTimedTask('Vacuum', 35),

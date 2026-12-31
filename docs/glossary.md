@@ -192,7 +192,7 @@ Example: Pack gym bag has an estimate of 5 minutes. At 2 minutes of overtime you
 
 ### Extra completion
 
-An extra completion is a completion of a task with extra completions on while the task is not due. It does not move the due date, change the postpone count, or count toward "ends after N times".
+An extra completion is a completion of a task with extra completions on while the task is not due. A task without a due date is never due. The task is then Ready again. An extra completion does not move the due date, change the postpone count, or count toward "ends after N times".
 
 Example: "Meditate" is due tomorrow, and you complete it in an evening session tonight. It stays due tomorrow.
 

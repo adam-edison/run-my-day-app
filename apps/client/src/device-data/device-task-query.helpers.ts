@@ -66,6 +66,12 @@ export function toViewCondition(filter: TaskViewGroup, moment: TaskQueryMoment):
 
 const isOpen = notInArray(deviceTaskValues.status, ['done', 'canceled', 'archived']);
 
+const hasExtraCompletions = sql`exists (
+  select 1 from ${deviceTask}
+  where ${deviceTask.id} = ${deviceTaskValues.id}
+    and json_extract(${deviceTask.task}, '$.extraCompletions') = 1
+)`;
+
 export const isUnarchived = notInArray(deviceTaskValues.status, ['archived']);
 
 export function toAllTasksCondition(areDoneAndCanceledShown: boolean): SQL {
@@ -111,12 +117,12 @@ export function toIdListCondition(ids: string[]): SQL {
 
 export function toPlayedOnCondition(today: string): SQL {
   const isLater = isDueAfter(today);
-  return sql`(${isOpen} and ${isLater} is not 1)`;
+  return sql`(${isOpen} and (${isLater} is not 1 or ${hasExtraCompletions}))`;
 }
 
 export function toNotDueCondition(today: string): SQL {
   const isLater = isDueAfter(today);
-  return sql`(${isOpen} and ${isLater} is 1)`;
+  return sql`(${isOpen} and ${isLater} is 1 and not ${hasExtraCompletions})`;
 }
 
 export function toLongTaskCondition(limitSeconds: number): SQL {

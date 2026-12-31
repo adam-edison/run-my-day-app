@@ -20,6 +20,7 @@ export interface TaskDraft {
   tagIds: string[];
   notes: string;
   announcesResuming?: boolean | undefined;
+  extraCompletions?: boolean | undefined;
   groups: StepGroupDraft[];
   steps: StepDraft[];
   due: DueDraft;
@@ -57,7 +58,7 @@ interface TaskEditorContents extends TaskEditorFieldErrors {
   completedDue: Due | null;
 }
 
-export type CompletionPhase = 'hidden' | 'moving' | 'moved';
+export type CompletionPhase = 'hidden' | 'moving' | 'moved' | 'stayed';
 
 export interface TaskEditorStatus {
   phase: TaskEditorPhase;
@@ -120,6 +121,7 @@ export type TaskEditorEvent =
   | { type: 'labelsChanged'; draft: TaskDraft }
   | { type: 'notesChanged'; draft: TaskDraft }
   | { type: 'announcesResumingChanged'; draft: TaskDraft }
+  | { type: 'extraCompletionsChanged'; draft: TaskDraft }
   | { type: 'dueChanged'; draft: TaskDraft; timing: SaveTiming }
   | { type: 'stepsChanged'; draft: TaskDraft; timing: SaveTiming }
   | ({ type: 'draftRestored' } & KeptTaskDraft)

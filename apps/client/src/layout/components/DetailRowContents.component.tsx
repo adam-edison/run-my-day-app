@@ -19,6 +19,7 @@ const arrows = { menu: ChevronDown, dialog: ChevronRight };
 
 export function DetailRowContents({
   label,
+  isLabelWide = false,
   icon,
   arrow,
   canPress = false,
@@ -32,7 +33,7 @@ export function DetailRowContents({
   return (
     <View style={[styles.row, hasTrailing && styles.trailingRoom]}>
       <View style={styles.icon}>{icon}</View>
-      <ThemedText variant="muted" style={styles.label}>
+      <ThemedText variant="muted" style={[styles.label, !isLabelWide && styles.narrow]}>
         {label}
       </ThemedText>
       <DetailRowValue {...valueProps} />
@@ -66,5 +67,6 @@ const useStyles = themedStyles(() => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: { width: 70, fontSize: 14, lineHeight: detailRowLineHeight },
+  label: { fontSize: 14, lineHeight: detailRowLineHeight },
+  narrow: { width: 70 },
 }));
