@@ -15,11 +15,7 @@ export type {
   DefaultSoundSettings,
   SaveDefaultSoundRequest,
 } from './default-sound.domain';
-export {
-  defaultSoundNames,
-  LARGEST_VOLUME,
-  saveDefaultSoundRequestSchema,
-} from './default-sound.domain';
+export { LARGEST_VOLUME } from './default-sound.domain';
 export { defaultSounds, findDefaultSound, toDefaultSoundSettings } from './default-sound.helpers';
 export { toOwnSoundFile } from './own-sound.helpers';
 export {

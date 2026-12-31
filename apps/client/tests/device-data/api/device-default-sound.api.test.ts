@@ -73,6 +73,16 @@ describe('the default sound on SQLite', () => {
     expect(await client.readOwnSound(before?.id ?? '')).toBeNull();
   });
 
+  it('plays the sound picked from the ten when the device lost its copy of your own sound', async () => {
+    const { client: before } = await openDeviceDefaultSound(await openDeviceDatabase());
+    await before.saveOwnSound(doorbell);
+    const { client, receiveCopy } = await openDeviceDefaultSound(await openDeviceDatabase());
+
+    receiveCopy({ sound: 'magic', volume: 60 });
+
+    expect(await client.readChoice()).toEqual({ sound: 'magic', volume: 60, ownSound: null });
+  });
+
   it('keeps your own sound in the list when you pick one of the ten, so that you can pick it again', async () => {
     const { client } = await openDeviceDefaultSound(await openDeviceDatabase());
     await client.saveOwnSound(doorbell);

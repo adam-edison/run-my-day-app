@@ -129,6 +129,31 @@ describe('the default sound of the announcement player', () => {
     expect(readPlayed().at(-1)).toBe('07:00:11.500 Dishes');
   });
 
+  it('leaves out an announcement whose moment passed while a call interrupted the sound that you try out', async () => {
+    const { player, readPlayed, readContext } = openPlayer({ Dishes: 1 });
+    player.follow({ sounds: [toSpeech('Dishes', 60, 61)], nextTexts: [], isRunGoing: true });
+    player.tryOut(magic);
+    await vi.advanceTimersByTimeAsync(1000);
+
+    readContext()!.stalledSeconds = 600;
+    vi.setSystemTime(new Date('2026-12-16T07:10:01.000Z'));
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    expect(readPlayed().at(-1)).toBe('stop Dishes');
+  });
+
+  it('still says a waiting announcement when you pick another sound right after a sound of 6 seconds', async () => {
+    const { player, readPlayed } = openPlayer({ Dishes: 1 });
+    player.follow({ sounds: [toSpeech('Dishes', 0.2, 1.2)], nextTexts: [], isRunGoing: true });
+    player.tryOut(doorbell);
+    await vi.advanceTimersByTimeAsync(6200);
+
+    player.changeDefaultSound(toast, 100);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(readPlayed().at(-1)).toBe('07:00:06.500 Dishes');
+  });
+
   it('lets the audio rest after a tried sound ends on a hidden page', async () => {
     const { player, readContext, showPage } = openPlayer({});
     player.tryOut(toast);

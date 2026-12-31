@@ -131,6 +131,8 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
         this.takeBackNext();
         const startsAt = this.toStart(moment.currentTime);
         this.output.place(tried, { buffer, isSpeech: false }, startsAt);
+        tried.busyUntil =
+          moment.clockOffset + (tried.endsAt + GAP_SECONDS) * MILLISECONDS_PER_SECOND;
       }
     }
   }

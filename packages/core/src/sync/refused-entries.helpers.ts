@@ -11,8 +11,6 @@ const creationTypes = [
 
 const DEFAULT_SOUND_ITEM_ID = 'default-sound';
 
-const typesWithoutChangeId: OutboxChange['type'][] = ['recordPlay', 'saveDefaultSound'];
-
 export function toItemId({ id, change }: OutboxEntry): string {
   if (isCreation(change)) {
     return id;
@@ -30,8 +28,7 @@ export function toItemId({ id, change }: OutboxEntry): string {
 }
 
 export function isSentWithoutChangeId(change: OutboxChange): boolean {
-  const isRepeatable = typesWithoutChangeId.includes(change.type);
-  return isCreation(change) || isRunRecord(change) || isRepeatable;
+  return isCreation(change) || isRunRecord(change) || change.type === 'recordPlay';
 }
 
 export function toSendableEntries(entries: StoredOutboxEntry[]): OutboxEntry[] {

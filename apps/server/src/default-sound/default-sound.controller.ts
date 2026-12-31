@@ -7,7 +7,13 @@ export class DefaultSoundController {
     const { defaultSound } = userTransactionMiddleware.signedInApi;
     this.routes = {
       save: defaultSound.save.handler(async ({ context, input }) => {
-        await context.scope.cradle.defaultSoundService.saveDefaultSound(input);
+        const { appliedChangeService, defaultSoundService } = context.scope.cradle;
+        const { changeId, ...change } = input;
+        await appliedChangeService.applyOnce({
+          changeId,
+          apply: () => defaultSoundService.saveDefaultSound(change),
+          readApplied: () => Promise.resolve(),
+        });
         return {};
       }),
     };

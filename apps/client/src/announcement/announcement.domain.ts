@@ -72,6 +72,7 @@ export interface TriedSound extends PlacedSound {
   sound: ChosenSound;
   pressedAt: number;
   busySince: number;
+  busyUntil: number;
 }
 
 export interface AudioMoment {

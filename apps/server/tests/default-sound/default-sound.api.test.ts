@@ -26,6 +26,20 @@ describe('default sound API', () => {
     expect(copy.body.json.defaultSound).toEqual({ sound: 'toast', volume: 50 });
   });
 
+  it('keeps the newer pick of the laptop when the phone sends its older pick again', async () => {
+    const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
+    const olderPick = { sound: 'magic', changeId: 'c1b2c3d4-0000-4000-8000-000000000021' };
+    const newerPick = { sound: 'toast', changeId: 'c1b2c3d4-0000-4000-8000-000000000022' };
+    await client.post('/rpc/defaultSound/save').send({ json: olderPick });
+    await client.post('/rpc/defaultSound/save').send({ json: newerPick });
+
+    const again = await client.post('/rpc/defaultSound/save').send({ json: olderPick });
+
+    const copy = await client.post('/rpc/deviceSync/readCopy').send({ json: {} });
+    expect(again.status).toBe(200);
+    expect(copy.body.json.defaultSound).toEqual({ sound: 'toast', volume: 100 });
+  });
+
   it.each([
     { refused: 'a sound that the app does not have', request: { sound: 'whistle' } },
     { refused: 'a volume of 101%', request: { volume: 101 } },

@@ -9,11 +9,13 @@ export class TriedSoundClient {
     const busySince = this.readBusySince(moment);
     this.tried?.source?.stop();
     const pressedAt = moment.now;
-    this.tried = { sound, pressedAt, busySince, source: null, startsAt: 0, endsAt: 0 };
+    const busyUntil = pressedAt + LATEST_SOUND_MILLISECONDS;
+    const place = { source: null, startsAt: 0, endsAt: 0 };
+    this.tried = { sound, pressedAt, busySince, busyUntil, ...place };
   }
 
-  readBusySince(moment: AudioMoment): number {
-    return this.tried !== null && this.isAhead(moment) ? this.tried.busySince : moment.now;
+  readBusySince({ now }: AudioMoment): number {
+    return this.tried !== null && now <= this.tried.busyUntil ? this.tried.busySince : now;
   }
 
   isAhead({ now, currentTime }: AudioMoment): boolean {
