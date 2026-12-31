@@ -7,28 +7,42 @@ import {
   toFollowedRuns,
 } from '@run-my-day/core/announcement';
 import type { SpeechPreparationActor } from '@run-my-day/core/speech-preparation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import type { FollowedSounds, RunFollowerInput } from '../announcement.domain';
 import { useRunListActor } from '../../routine-run/hooks/use-routine-run.hook';
+import { toChosenSound } from '../default-sound.helpers';
+import { useDefaultSound } from './use-default-sound.hook';
 
 export function useRunAnnouncements(speech: SpeechPreparationActor): FollowedSounds | null {
   const { announcementPlayer, clock } = useAppClients();
   const runList = useRunListActor();
   const [followed, setFollowed] = useState<FollowedSounds | null>(null);
+  const defaultSound = useDefaultSound();
+  const followRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const follow = createRunFollower({ announcementPlayer, clock, runList, speech }, setFollowed);
     const runs = runList.subscribe(follow);
     const speeches = speech.subscribe(follow);
+    followRef.current = follow;
 
     return () => {
       runs.unsubscribe();
       speeches.unsubscribe();
+      followRef.current = null;
       announcementPlayer.follow({ sounds: [], nextTexts: [], isRunGoing: false });
     };
   }, [runList, speech, announcementPlayer, clock]);
+
+  useEffect(() => {
+    if (defaultSound !== null) {
+      const sound = toChosenSound(defaultSound);
+      announcementPlayer.changeDefaultSound(sound, defaultSound.volume);
+      followRef.current?.();
+    }
+  }, [defaultSound, announcementPlayer]);
 
   return followed;
 }
@@ -37,7 +51,6 @@ function createRunFollower(
   { announcementPlayer, clock, runList, speech }: RunFollowerInput,
   onFollowed: (followed: FollowedSounds) => void
 ): () => void {
-  const { defaultSoundMilliseconds } = announcementPlayer;
   const openedAt = clock.now().getTime();
   let queues: RunQueues = new Map();
 
@@ -46,6 +59,7 @@ function createRunFollower(
     const snapshot = runList.getSnapshot();
     const followed = toFollowedRuns(snapshot);
     const { lengths: speechMilliseconds } = speech.getSnapshot().context;
+    const { defaultSoundMilliseconds } = announcementPlayer;
     const sounds = { speechMilliseconds, defaultSoundMilliseconds };
     queues = followRuns(queues, followed, { openedAt, now, sounds });
     announcementPlayer.follow({

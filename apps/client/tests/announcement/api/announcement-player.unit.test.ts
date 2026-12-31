@@ -106,7 +106,7 @@ describe('announcement player in the browser', () => {
     player.follow({ sounds: [toSpeech('Cleaning', 0, 1)], nextTexts: [], isRunGoing: true });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(readPlayed()).toEqual(['07:00:00.000 default sound']);
+    expect(readPlayed()).toEqual(['07:00:00.000 /sounds/correct.wav']);
   });
 
   it('puts the sentences on the audio clock again after the phone interrupted the audio', async () => {
@@ -164,7 +164,7 @@ describe('announcement player in the browser', () => {
     });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(readPlayed()).toEqual(['07:00:00.000 default sound']);
+    expect(readPlayed()).toEqual(['07:00:00.000 /sounds/correct.wav']);
     expect(fetchAgain).not.toHaveBeenCalled();
   });
 
@@ -191,7 +191,7 @@ describe('announcement player in the browser', () => {
     player.follow({ sounds: [toSpeech('Cleaning', 0, 1)], nextTexts: [], isRunGoing: true });
     await vi.advanceTimersByTimeAsync(4000);
 
-    expect(readPlayed()).toEqual(['07:00:02.000 default sound']);
+    expect(readPlayed()).toEqual(['07:00:02.000 /sounds/correct.wav']);
   });
 
   it('plays a sentence at once when it was one of the next texts, although reading it is slow', async () => {

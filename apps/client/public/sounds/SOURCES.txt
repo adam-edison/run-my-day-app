@@ -1,0 +1,30 @@
+Sources of the default sounds
+
+Each sound was converted to a mono WAV file, made as loud as the others,
+and cut where it can no longer be heard.
+
+CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+correct.wav        "Correct.wav" by bwg2020
+                   https://freesound.org/people/bwg2020/sounds/456161/
+toast.wav          "UI Toast Notification" by Qvantor
+                   https://freesound.org/people/Qvantor/sounds/878254/
+success.wav        "GASP_Chimes_Success_4.wav" by Rob_Marion
+                   https://freesound.org/people/Rob_Marion/sounds/541985/
+phone.wav          "Phone.ogg" by egomassive
+                   https://freesound.org/people/egomassive/sounds/536748/
+wine-glass.wav     "ANI - Wine Glass - Hard" by ani_music
+                   https://freesound.org/people/ani_music/sounds/198401/
+game-chime.wav     "Game Sound - Chime" by gh0stfounder
+                   https://freesound.org/people/gh0stfounder/sounds/853090/
+chime.wav          "Chime.wav" by Psykoosiossi
+                   https://freesound.org/people/Psykoosiossi/sounds/398661/
+
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+swift-gesture.wav  "Swift gesture" by Notification Sounds
+                   https://notificationsounds.com/notification-sounds/notification-tone-swift-gesture
+emergence.wav      "Emergence" by Notification Sounds
+                   https://notificationsounds.com/free-jingles-and-logos/emergence-ringtone
+magic.wav          "Magic" by Notification Sounds
+                   https://notificationsounds.com/free-jingles-and-logos/message-ringtone-magic
