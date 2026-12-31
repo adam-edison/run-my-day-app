@@ -55,6 +55,16 @@ describe('signed-in screens', () => {
       expect(screen.queryByText('Task editor screen')).toBeNull();
     });
 
+    it('shows sign-in when the user opens the URL of the plan of a view', async () => {
+      const session = new SessionFake('signed-out');
+      const clients = createAppClientsFake({ session });
+
+      await openProtectedApp(clients, '/tasks/views/a/plan');
+
+      expect(screen.getByText('Sign-in screen')).toBeOnTheScreen();
+      expect(screen.queryByText('Plan screen')).toBeNull();
+    });
+
     it('shows the sign-in screen and forgets the sign-in', async () => {
       const session = new SessionFake('signed-out');
       const rememberedSignIn = new RememberedSignInFake(true);

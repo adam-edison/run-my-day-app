@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "c516cb36-5c20-4900-b4a4-ee682a17bfe2",
+  "id": "578ec0c4-e77a-4819-aa5c-a07ae06cf5f6",
   "prevId": "0a4e374c-63cd-4e95-87ee-2455ac1c6035",
   "tables": {
     "app_version": {
@@ -373,7 +373,15 @@
           "autoincrement": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "task_position": {
+          "name": "task_position",
+          "columns": [
+            "position"
+          ],
+          "isUnique": false
+        }
+      },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
@@ -528,6 +536,14 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "speech_texts": {
+          "name": "speech_texts",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
         }
       },
       "indexes": {

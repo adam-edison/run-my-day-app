@@ -159,8 +159,15 @@
     {
       "idx": 22,
       "version": "6",
-      "when": 1798713933945,
-      "tag": "0022_drop_older_runs",
+      "when": 1798721212028,
+      "tag": "0022_task_speech_texts",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1798721213028,
+      "tag": "0023_drop_older_runs",
       "breakpoints": true
     }
   ]

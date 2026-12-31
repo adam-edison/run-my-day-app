@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-import { Toast } from '../../layout/components/Toast.component';
-import { useScreenToast } from '../../layout/hooks/use-screen-toast.hook';
+import { Toast } from '../components/Toast.component';
+import { useScreenToast } from './use-screen-toast.hook';
 
 export function useSaveProblemToast(problem: string | null, isSaving: boolean): void {
   const [lastProblem, setLastProblem] = useState<string | null>(null);

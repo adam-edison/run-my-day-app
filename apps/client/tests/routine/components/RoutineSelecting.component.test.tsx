@@ -44,6 +44,6 @@ describe('selecting in the routine editor', () => {
     await user.press(await screen.findByRole('button', { name: 'More' }));
 
     const items = screen.getAllByRole('menuitem').map(item => item.props.accessibilityLabel);
-    expect(items).toEqual(['Outline', 'Archive routine']);
+    expect(items).toEqual(['Outline', 'Archive routine', 'Routine settings']);
   });
 });

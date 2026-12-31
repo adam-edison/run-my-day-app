@@ -46,9 +46,9 @@
     "test:api": "vitest run --project api",
     "test:boundary": "vitest run --project boundary",
     "test:boundary:changed": "files=$(git diff --name-only --diff-filter=d ${BASE_REF:-origin/main}...HEAD -- '*.boundary.test.ts') && echo \"$files\" | xargs -r npm run test:boundary --",
-    "build:web": "npm run build:web --workspace @run-my-day/client",
+    "build:web": "npm run speech:download --workspace @run-my-day/client && npm run build:web --workspace @run-my-day/client",
     "test:component": "npm run test:component --workspace @run-my-day/client --",
-    "test:e2e": "npm run build:web && playwright test",
+    "test:e2e": "npm run build:web --workspace @run-my-day/client && playwright test",
     "test:self-hosting": "vitest run --project self-hosting",
     "test:e2e:install": "playwright install chromium"
   },

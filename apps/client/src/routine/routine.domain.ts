@@ -2,7 +2,7 @@ import type { Routine } from '@run-my-day/core/routine';
 import type { CapturedRoutine } from '@run-my-day/core/routine-capture';
 import type { EntryContent, EntryDraft, EntryMode } from '@run-my-day/core/routine-editor';
 import type { SaveStatus } from '@run-my-day/core/task-editor';
-import type { Ref } from 'react';
+import type { PropsWithChildren, Ref } from 'react';
 import type { TextInputKeyPressEvent } from 'react-native';
 
 import type { AddedName } from '../form/quick-add.domain';
@@ -58,9 +58,19 @@ export interface RoutineListRowProps {
   onOpenRun: (id: string) => void;
 }
 
+export interface RoutineEditorProviderProps extends PropsWithChildren {
+  id: string;
+  onDone: () => void;
+}
+
 export interface RoutineEditorScreenProps {
   id: string;
   onDone: () => void;
+  onOpenSettings: () => void;
+}
+
+export interface RoutineSettingsScreenProps {
+  onBack: () => void;
 }
 
 export interface RoutineTitleActionProps {

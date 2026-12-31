@@ -4,13 +4,14 @@ import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
 } from '../day-and-time/day-and-time.domain';
+import type { RoutineAnnouncements } from '../routine/routine.domain';
 import type { RoutineEditorApiInterface } from '../routine-editor/routine-editor.domain';
 import type {
   TaskEditorApiInterface,
   TaskEditorRejection,
 } from '../task-editor/task-editor-api.domain';
 import type { BackgroundTask, TaskPlacement } from './background-task.domain';
-import type { InnerRun, RunIdsInterface } from './inner-run.domain';
+import type { CompletedInnerRun, InnerRun, RunIdsInterface } from './inner-run.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type {
   InnerRunRecord,
@@ -80,17 +81,13 @@ export interface RoutineRunContext extends Omit<SavedRun, 'savedAt'> {
   busyTaskIds: string[];
   innerRuns: InnerRun[];
   innerRunRecords: InnerRunRecord[];
+  completedInnerRuns: CompletedInnerRun[];
   isRestored: boolean;
   isStartRecorded: boolean;
   notes: SaveNote[];
 }
 
 export type RunWithSteps = Pick<RoutineRunContext, 'runId' | 'steps' | 'currentIndex'>;
-
-export type PausedStep = Pick<
-  RoutineRunContext,
-  'steps' | 'currentIndex' | 'pausedAt' | 'pauseSeconds' | 'pausedMilliseconds' | 'pauseChanges'
->;
 
 export type RunCommand =
   | { type: 'pageHidden' }
@@ -136,7 +133,7 @@ export type RoutineRunPhase =
   | 'stopped'
   | 'complete';
 
-export interface RoutineRunState {
+export interface RoutineRunState extends RoutineAnnouncements {
   phase: RoutineRunPhase;
   runId: string;
   source: RunSource;
@@ -144,6 +141,7 @@ export interface RoutineRunState {
   steps: RunStep[];
   currentIndex: number;
   skippedIndexes: number[];
+  currentStartedAt: number;
   currentCountsFrom: number;
   currentEndsAt: number;
   pausedAt: number | null;
@@ -151,6 +149,8 @@ export interface RoutineRunState {
   isOvertime: boolean;
   timeZone: string;
   notes: SaveNote[];
+  openTaskIds: string[];
+  completedInnerRuns: CompletedInnerRun[];
   background: BackgroundTask[];
 }
 

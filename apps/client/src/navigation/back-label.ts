@@ -1,10 +1,13 @@
 import type { BackLabelInput, NavigationScreens, PreviousScreen } from './navigation.domain';
 
+export const ROUTINE_PAGE = 'routines/[id]/(editor)';
+
 const placeNames: Partial<Record<string, string>> = {
   'routines/index': 'routines',
   'routines/[id]/run': 'the run',
   'tasks/index': 'tasks',
   'tasks/[id]': 'the task',
+  'tasks/views/[id]/plan': 'the plan',
   'history/index': 'history',
   'library/index': 'the library',
   'playlists/index': 'playlists',
@@ -41,6 +44,6 @@ export function toBackLabel(
   }
 
   const routineName = screen.id === null ? undefined : names.get(screen.id);
-  const place = screen.name === 'routines/[id]' ? routineName : placeNames[screen.name];
+  const place = screen.name === ROUTINE_PAGE ? routineName : placeNames[screen.name];
   return place === undefined ? 'Back' : `Back to ${place}`;
 }

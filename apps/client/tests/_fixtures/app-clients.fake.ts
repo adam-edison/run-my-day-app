@@ -23,6 +23,10 @@ import type { ClockClientInterface } from '../../src/clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../../src/day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../../src/id/id.domain';
 import { createAuthenticationClientsFake } from './authentication/authentication-clients.fake';
+import {
+  type AnnouncementClients,
+  createAnnouncementClientsFake,
+} from '../_fakes/announcement/announcement-clients.fake';
 import { AuthorizationPageFake } from '../_fakes/calendar/authorization-page.fake';
 import { CalendarApiFake } from '../_fakes/calendar/calendar-api.fake';
 import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
@@ -56,14 +60,9 @@ import { TaskImageApiFake } from '../_fakes/task-image/task-image-api.fake';
 import type { ImagePickerInterface } from '../../src/task-image/task-image.domain';
 import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
 import { ThemeChoiceFake } from '../_fakes/theme/theme-choice.fake';
-import type { ThemeChoiceInterface } from '../../src/theme/theme.domain';
 import { ContractVersionCheckClient } from '../../src/app-update/api/contract-version-check.client';
-import type {
-  AppUpdateInterface,
-  ContractVersionCheckInterface,
-} from '../../src/app-update/app-update.domain';
 
-interface AppClientFakes {
+interface AppClientFakes extends Partial<AnnouncementClients> {
   taskApi?: AppClients['taskApi'];
   taskListApi?: AppClients['taskListApi'];
   taskViewApi?: TaskViewApiInterface;
@@ -95,10 +94,10 @@ interface AppClientFakes {
   session?: SessionStateInterface;
   rememberedSignIn?: RememberedSignInInterface;
   signInReload?: SignInReloadInterface;
-  contractVersionCheck?: ContractVersionCheckInterface;
-  appUpdate?: AppUpdateInterface;
+  contractVersionCheck?: AppClients['contractVersionCheck'];
+  appUpdate?: AppClients['appUpdate'];
   passwordStrength?: PasswordStrengthInterface;
-  themeChoice?: ThemeChoiceInterface;
+  themeChoice?: AppClients['themeChoice'];
   changeStream?: AppClients['changeStream'];
 }
 
@@ -122,6 +121,7 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
     ...calendarClients,
     connectionEvents: fakes.connectionEvents ?? new ConnectionEventsFake(),
     ...musicClients,
+    ...createAnnouncementClientsFake(fakes),
   };
 }
 

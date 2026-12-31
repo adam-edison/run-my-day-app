@@ -5,7 +5,7 @@ import type {
   TaskTitle,
 } from '@run-my-day/core/task-screen';
 import type { ManualOrderRequest, PlacedTask, TaskView } from '@run-my-day/core/task-view';
-import { and, asc, count, eq, not, type SQL, sql } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, not, type SQL, sql } from 'drizzle-orm';
 
 import type { DeviceDatabase, TaskQueryMoment } from './device-data.domain';
 import { deviceTask, deviceTaskValues } from './device-data.schema';
@@ -22,6 +22,7 @@ import {
 
 const PLACE_PAGE_SIZE = 1000;
 const TITLE_PAGE_SIZE = 100;
+const SPEECH_PAGE_SIZE = 200;
 
 const isSameTask = eq(deviceTask.id, deviceTaskValues.id);
 
@@ -102,6 +103,19 @@ export function readJoinRequest(
   return { id, taskIds: rows.map(row => row.id) };
 }
 
+export function readOpenTaskIds(database: DeviceDatabase): string[] {
+  const isOpen = inArray(deviceTaskValues.status, ['ready', 'started']);
+  const byPosition = asc(deviceTask.position);
+  const rows = database
+    .select({ id: deviceTaskValues.id })
+    .from(deviceTaskValues)
+    .innerJoin(deviceTask, isSameTask)
+    .where(isOpen)
+    .orderBy(byPosition)
+    .all();
+  return rows.map(row => row.id);
+}
+
 export function readTaskTitles(database: DeviceDatabase): TaskTitle[] {
   const title = sql<string>`json_extract(${deviceTask.task}, '$.title')`;
   const byPosition = asc(deviceTask.position);
@@ -114,6 +128,21 @@ export function readTaskTitles(database: DeviceDatabase): TaskTitle[] {
       .offset(start)
       .all()
   );
+}
+
+export function readTaskSpeechTexts(database: DeviceDatabase): Map<string, string[]> {
+  const byId = asc(deviceTaskValues.id);
+  const rows = readAllRows(SPEECH_PAGE_SIZE, ({ start, end }) =>
+    database
+      .select({ id: deviceTaskValues.id, speechTexts: deviceTaskValues.speechTexts })
+      .from(deviceTaskValues)
+      .orderBy(byId)
+      .limit(end - start)
+      .offset(start)
+      .all()
+  );
+  const pairs = rows.map(({ id, speechTexts }) => [id, speechTexts] as const);
+  return new Map(pairs);
 }
 
 function toMatchCondition(query: TaskListQuery, moment: TaskQueryMoment): SQL | undefined {

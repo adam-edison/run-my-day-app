@@ -21,16 +21,23 @@ import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor'
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { RunLogApiInterface, RunStoreInterface } from '@run-my-day/core/routine-run';
 import type { SignInEffects } from '@run-my-day/core/authentication';
+import type { VoiceInterface } from '@run-my-day/core/speech-preparation';
 import type { SignOutEffects } from '@run-my-day/core/sign-out';
 import type { TaskCommentApiInterface } from '@run-my-day/core/task-comment-list';
 import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskImageApiInterface } from '@run-my-day/core/task-image';
 import type { TaskMenuApiInterface } from '@run-my-day/core/task-menu';
 import type { TaskApiInterface, TaskListApiInterface } from '@run-my-day/core/task-screen';
+import type { OpenTaskApiInterface } from '@run-my-day/core/task-view-plan';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
 import type { ChangeStreamInterface, SyncApis } from '@run-my-day/core/sync';
 import type { FilePlaysInterface, TrackPlayRecorderInterface } from '@run-my-day/core/track-play';
 
+import type {
+  AnnouncementPlayerInterface,
+  SpeechLibraryInterface,
+  SpeechTextApiInterface,
+} from './announcement/announcement.domain';
 import type {
   KeptInputInterface,
   PasswordStrengthInterface,
@@ -58,7 +65,7 @@ import type { ThemeChoiceInterface } from './theme/theme.domain';
 
 export interface AppClients {
   taskApi: TaskApiInterface & TaskEditorApiInterface & TaskMenuApiInterface;
-  taskListApi: TaskListApiInterface;
+  taskListApi: TaskListApiInterface & OpenTaskApiInterface;
   copiedSteps: CopiedStepsInterface;
   taskViewApi: TaskViewApiInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
@@ -103,4 +110,8 @@ export interface AppClients {
   appUpdate: AppUpdateInterface;
   passwordStrength: PasswordStrengthInterface;
   themeChoice: ThemeChoiceInterface;
+  voice: VoiceInterface;
+  speechLibrary: SpeechLibraryInterface;
+  speechTextApi: SpeechTextApiInterface;
+  announcementPlayer: AnnouncementPlayerInterface;
 }

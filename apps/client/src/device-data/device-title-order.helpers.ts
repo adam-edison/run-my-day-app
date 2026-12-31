@@ -22,7 +22,15 @@ export function toTitleOrders(tasks: Pick<Task, 'id' | 'title'>[]): Map<string, 
   return orders;
 }
 
-export function toTitleOrder(transaction: DeviceTransaction, title: string): number | null {
+export function toTitleOrder(
+  transaction: DeviceTransaction,
+  { id, title }: Pick<Task, 'id' | 'title'>
+): number | null {
+  const saved = readTitleOfTask(transaction, id);
+  return saved?.title === title ? saved.order : findTitleOrder(transaction, title);
+}
+
+function findTitleOrder(transaction: DeviceTransaction, title: string): number | null {
   const index = findTitleIndex(transaction, title);
   const before = index === 0 ? undefined : readPlacedTitle(transaction, index - 1);
   const after = readPlacedTitle(transaction, index);
@@ -55,19 +63,24 @@ function countTitles(transaction: DeviceTransaction): number {
 }
 
 function readPlacedTitle(transaction: DeviceTransaction, index: number) {
-  const isSameTask = eq(deviceTask.id, deviceTaskValues.id);
   const byOrder = asc(deviceTaskValues.titleOrder);
+  return selectTitles(transaction).orderBy(byOrder).limit(1).offset(index).get();
+}
+
+function readTitleOfTask(transaction: DeviceTransaction, id: string) {
+  const isTask = eq(deviceTaskValues.id, id);
+  return selectTitles(transaction).where(isTask).get();
+}
+
+function selectTitles(transaction: DeviceTransaction) {
+  const isSameTask = eq(deviceTask.id, deviceTaskValues.id);
   return transaction
     .select({
       title: sql<string>`json_extract(${deviceTask.task}, '$.title')`,
       order: sql<number>`${deviceTaskValues.titleOrder}`,
     })
     .from(deviceTaskValues)
-    .innerJoin(deviceTask, isSameTask)
-    .orderBy(byOrder)
-    .limit(1)
-    .offset(index)
-    .get();
+    .innerJoin(deviceTask, isSameTask);
 }
 
 function toOrderBetween(before: number | undefined, after: number | undefined): number | null {

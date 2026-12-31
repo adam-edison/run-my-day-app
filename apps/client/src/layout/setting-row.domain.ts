@@ -13,6 +13,15 @@ export type IconSettingRowProps = PropsWithChildren<{
   value?: string;
 }>;
 
+export interface ProgressRowProps {
+  icon?: ComponentType<IconProps>;
+  label?: string;
+  progressLabel: string;
+  value: number;
+  total: number;
+  text: string;
+}
+
 export interface SettingActionRowProps {
   title: string;
   isStrong?: boolean;

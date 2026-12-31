@@ -1,4 +1,5 @@
 import { isSameValue } from '../change/item-changes.helpers';
+import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import type { TaskDraft } from './task-editor.domain';
 
 export function toChangedField(previous: TaskDraft, draft: TaskDraft): string {
@@ -25,6 +26,7 @@ function toComparedFields({ due, ...draft }: TaskDraft): { name: string; value: 
     { name: 'notes', value: draft.notes },
     { name: 'status', value: draft.status },
     { name: 'priority', value: draft.priority },
+    { name: 'announcesResuming', value: isAnnouncementOn(draft.announcesResuming) },
     { name: 'category', value: draft.categoryId },
     { name: 'tags', value: draft.tagIds },
     { name: 'dueDate', value: due.date },

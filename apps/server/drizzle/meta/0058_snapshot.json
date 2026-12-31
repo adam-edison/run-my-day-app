@@ -1,5 +1,5 @@
 {
-  "id": "7d062786-fee5-41bf-bdb4-5cc89948a6a1",
+  "id": "964f0e17-c758-455c-b0e3-aaa836aea470",
   "prevId": "058160af-e6f5-45e3-bdc3-e014eba05e0a",
   "version": "7",
   "dialect": "postgresql",
@@ -72,12 +72,6 @@
         },
         "task_id": {
           "name": "task_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "run_id": {
-          "name": "run_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -2283,6 +2277,20 @@
             "cache": "1",
             "cycle": false
           }
+        },
+        "announces_start": {
+          "name": "announces_start",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "announces_end": {
+          "name": "announces_end",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
         }
       },
       "indexes": {
@@ -3214,6 +3222,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
+        },
+        "announces_start": {
+          "name": "announces_start",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
         }
       },
       "indexes": {
@@ -3616,6 +3631,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
+        },
+        "announces_resuming": {
+          "name": "announces_resuming",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
         }
       },
       "indexes": {

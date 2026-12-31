@@ -60,6 +60,7 @@ export function createTaskMenuMachine(taskApi: TaskMenuApiInterface, effects: Ta
       recordRefused: assign(toRefusedContents),
       recordFailed: assign({ notice: { type: 'failed' } }),
       clearNotice: assign({ notice: null }),
+      forgetChanges: assign({ undoEntries: [], redoEntries: [] }),
       refreshTasks: () => effects.refreshTasks(),
     },
   }).createMachine({
@@ -77,7 +78,10 @@ export function createTaskMenuMachine(taskApi: TaskMenuApiInterface, effects: Ta
       },
       change: {
         initial: 'idle',
-        on: { changeChosen: { target: '.sending', actions: 'recordRequest' } },
+        on: {
+          changeChosen: { target: '.sending', actions: 'recordRequest' },
+          pageLeft: { target: '.idle', actions: 'forgetChanges' },
+        },
         states: {
           idle: { entry: 'clearNotice', on: historyPresses },
           sending: {

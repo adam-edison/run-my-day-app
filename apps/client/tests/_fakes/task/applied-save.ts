@@ -39,6 +39,7 @@ export function applySave(
   task.title = save.title;
   task.priority = save.priority ?? task.priority;
   task.notes = save.notes ?? task.notes;
+  task.announcesResuming = save.announcesResuming ?? task.announcesResuming;
   task.categoryId = save.categoryId === undefined ? task.categoryId : save.categoryId;
   task.tagIds = save.tagIds ?? task.tagIds;
   task.due = save.due;

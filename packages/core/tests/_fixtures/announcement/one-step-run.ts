@@ -1,0 +1,73 @@
+import {
+  type AnnouncedRun,
+  followRuns,
+  listPlannedSounds,
+  type RunQueues,
+} from '../../../src/announcement/announcement';
+
+const sounds = {
+  speechMilliseconds: new Map([
+    ['Cleaning', 1000],
+    ['Dishes', 1000],
+    ['Stretching', 1000],
+    ['Squats', 1000],
+    ['Stretching complete', 2000],
+  ]),
+  defaultSoundMilliseconds: 500,
+};
+
+interface OneStepRun {
+  routineName: string;
+  stepTitle: string;
+  startedAt: number;
+}
+
+export function toOneStepRun({ routineName, stepTitle, startedAt }: OneStepRun): AnnouncedRun {
+  const step = {
+    entryKey: 'entry',
+    completionCount: 0,
+    taskId: 'task',
+    taskTitle: 'Task',
+    stepId: 'step',
+    stepTitle,
+    estimateSeconds: 60,
+    waitForDone: false,
+    loopNumber: 1,
+    loopCount: 1,
+    groups: [],
+    routines: [],
+  };
+  return {
+    phase: 'running',
+    runId: routineName,
+    openTaskIds: [],
+    completedInnerRuns: [],
+    background: [],
+    name: routineName,
+    steps: [step],
+    currentIndex: 0,
+    currentStartedAt: startedAt,
+    currentEndsAt: startedAt + 60_000,
+    pausedAt: null,
+    pauseSeconds: null,
+  };
+}
+
+export function followAt(
+  queues: RunQueues,
+  runs: { runId: string; state: AnnouncedRun }[],
+  now: number
+) {
+  const listed = runs.map(run => ({ ...run, isRestored: false }));
+  return followRuns(
+    queues,
+    { runs: listed, background: [], isElsewhere: false },
+    { openedAt: 0, now, sounds }
+  );
+}
+
+export function toLines(queues: RunQueues): string[] {
+  return listPlannedSounds(queues).map(
+    ({ startsAt, sound, text }) => `${startsAt} ${sound === 'speech' ? text : 'default sound'}`
+  );
+}
