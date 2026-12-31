@@ -43,7 +43,8 @@ mockup are samples.
 - The window "Waiting" lists each step in the background. The name and the time left are on one line.
   "Done", "Skip", and the button that adds time are below them.
 - When a run waits for a step in the background, its page looks like the page of every other step. It
-  has the same buttons and the same menu, and says "In the background" below the name.
+  has the same buttons and the same menu, and says "Nothing else to do until this ends" below the
+  name.
 
 ### Look
 
