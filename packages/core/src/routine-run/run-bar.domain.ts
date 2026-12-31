@@ -1,5 +1,5 @@
 import type { RoutineRunState } from './routine-run.domain';
-import type { RunStep } from './saved-run.domain';
+import type { RunStep } from './run-step.domain';
 
 export interface RunBarState extends Pick<
   RoutineRunState,

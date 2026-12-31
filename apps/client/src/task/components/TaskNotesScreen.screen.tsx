@@ -5,11 +5,11 @@ import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import { useEffect } from 'react';
 
 import { IconButton } from '../../form/components/IconButton.component';
+import { useSaveProblemToast } from '../../layout/hooks/use-save-problem-toast.hook';
 import { useScreenHeaderActions } from '../../layout/hooks/use-screen-header-actions.hook';
 import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
 import { TaskComments } from '../../task-comment/components/TaskComments.component';
 import { COMMENT_SAVE_ERRORS } from '../../task-comment/task-comment.messages';
-import { useSaveProblemToast } from '../hooks/use-save-problem-toast.hook';
 import { useOpenTask } from '../task-editor.context';
 import type { TaskNotesScreenProps } from '../task.domain';
 import { toTaskSaveProblem } from '../task.messages';

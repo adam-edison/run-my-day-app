@@ -12,6 +12,7 @@ describe('loop count step events in one editing session', () => {
         estimateSeconds: 60,
         loopCount: 1,
         waitForDone: false,
+        announcesStart: true,
       },
       after: {
         type: 'present' as const,
@@ -19,6 +20,7 @@ describe('loop count step events in one editing session', () => {
         estimateSeconds: 60,
         loopCount: 3,
         waitForDone: false,
+        announcesStart: true,
       },
     };
 
@@ -51,6 +53,7 @@ describe('loop count step events in one editing session', () => {
         estimateSeconds: 60,
         loopCount: 3,
         waitForDone: false,
+        announcesStart: true,
       },
       after: {
         type: 'present' as const,
@@ -58,6 +61,7 @@ describe('loop count step events in one editing session', () => {
         estimateSeconds: 60,
         loopCount: 5,
         waitForDone: false,
+        announcesStart: true,
       },
     };
 

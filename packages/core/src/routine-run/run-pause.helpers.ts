@@ -1,4 +1,6 @@
-import type { PausedStep, RoutineRunState } from './routine-run.domain';
+import { toRoutineOwner } from './inner-run.helpers';
+import type { OwnedByRoutine, RoutineRunState } from './routine-run.domain';
+import type { PausedStep } from './run-pause.domain';
 import type { PauseChange } from './run-record.domain';
 import { toCountdownText } from './run-time.helpers';
 
@@ -9,7 +11,7 @@ export const pauseStates = {
   timed: {
     after: {
       pauseTimeLeft: {
-        target: '#routineRun.active.run.running',
+        target: '#routineRun.active.run.advancing',
         actions: ['resumeStep', 'saveRun'],
       },
     },
@@ -48,6 +50,7 @@ export function toPausedContents(context: PausedStep, now: number, pauseSeconds:
   return {
     pausedAt: now,
     pauseSeconds,
+    currentStartedAt: toStepStart(context, now),
     pausedMilliseconds: toPausedMilliseconds(context, now),
     pauseChanges: toPauseChanges(context, now, { type: 'paused', lengthSeconds: pauseSeconds }),
   };
@@ -61,27 +64,39 @@ export function toResumedContents(context: PausedStep, now: number) {
   return {
     pausedAt: null,
     pauseSeconds: null,
+    currentStartedAt: toStepStart(context, now),
     pausedMilliseconds: toPausedMilliseconds(context, now),
     pauseChanges,
   };
 }
 
-function toPausedMilliseconds({ pausedAt, pausedMilliseconds }: PausedStep, now: number): number {
+function toStepStart({ currentStartedAt, isStepStarted }: PausedStep, now: number): number {
+  return isStepStarted ? currentStartedAt : now;
+}
+
+function toPausedMilliseconds(
+  { pausedAt, pausedMilliseconds, isStepStarted }: PausedStep,
+  now: number
+): number {
+  if (!isStepStarted) {
+    return 0;
+  }
+
   return pausedAt === null ? pausedMilliseconds : pausedMilliseconds + now - pausedAt;
 }
 
 function toPauseChanges(
-  { steps, currentIndex, pauseChanges }: PausedStep,
+  { steps, currentIndex, pauseChanges, isStepStarted }: PausedStep,
   now: number,
   change: { type: 'paused'; lengthSeconds: number | null } | { type: 'resumed' }
-): PauseChange[] {
+): OwnedByRoutine<PauseChange>[] {
   const step = steps[currentIndex];
 
-  if (step === undefined) {
+  if (step === undefined || !isStepStarted) {
     return pauseChanges;
   }
 
   const { taskId, stepId } = step;
   const occurredAt = new Date(now).toISOString();
-  return [...pauseChanges, { ...change, taskId, stepId, occurredAt }];
+  return [...pauseChanges, { ...change, taskId, stepId, occurredAt, ...toRoutineOwner(step) }];
 }

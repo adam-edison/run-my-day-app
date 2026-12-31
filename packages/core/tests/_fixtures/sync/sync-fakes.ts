@@ -21,6 +21,8 @@ import { createSyncMachine } from '../../../src/sync/sync.machine';
 import type { DeviceRuns } from '../../../src/running-device/running-device.domain';
 import type { StepChanges } from '../../../src/task/step-changes.domain';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+
 export class OutboxFake implements OutboxInterface {
   private entries: StoredOutboxEntry[];
 
@@ -105,7 +107,7 @@ export function createSyncServer(
     },
     async refreshRuns(): Promise<DeviceRuns> {
       server.runsRefreshCount += 1;
-      return { runs: [], background: [], elsewhere: null };
+      return { runs: [], background: [], eventMemory, elsewhere: null };
     },
     async refresh(): Promise<void> {
       server.refreshCount += 1;

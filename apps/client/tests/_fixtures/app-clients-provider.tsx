@@ -1,6 +1,7 @@
 import type { PropsWithChildren, ReactElement } from 'react';
 
 import type { AppClients } from '../../src/app.domain';
+import { AnnouncementProvider } from '../../src/announcement/components/AnnouncementProvider.component';
 import { AppClientsContext } from '../../src/app.context';
 import { MusicLibraryProvider } from '../../src/music-library/components/MusicLibraryProvider.component';
 import { MusicPlayerProvider } from '../../src/music-player/components/MusicPlayerProvider.component';
@@ -20,7 +21,9 @@ function FakeAppLayout(clients: AppClients, { children }: PropsWithChildren): Re
     children: (
       <MusicLibraryProvider isShown>
         <RoutineRunProvider isShown>
-          <MusicPlayerProvider isShown>{children}</MusicPlayerProvider>
+          <AnnouncementProvider isShown>
+            <MusicPlayerProvider isShown>{children}</MusicPlayerProvider>
+          </AnnouncementProvider>
         </RoutineRunProvider>
       </MusicLibraryProvider>
     ),

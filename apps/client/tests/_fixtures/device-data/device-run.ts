@@ -2,6 +2,7 @@ import type { BackgroundTask } from '@run-my-day/core/routine-run';
 import { vi } from 'vitest';
 
 import { DeviceRunClient } from '../../../src/device-data/api/device-run.client';
+import { DeviceTaskClient } from '../../../src/device-data/api/device-task.client';
 import type { DeviceOutboxInterface } from '../../../src/device-data/device-data.domain';
 import { IdClientFake } from '../../_fakes/id/id-client.fake';
 import { toSavedRun } from '../routine-run/saved-run';
@@ -12,15 +13,23 @@ import {
   deviceMomentSource,
 } from './open-device-data';
 
-export async function openDeviceRun() {
+export async function openDeviceRun(painted?: Promise<void>) {
   const database = await openDeviceDatabase();
   const deviceData = createOpenDeviceData(database);
   const stores = await deviceData.whenOpen();
   const queueChange = vi.fn();
-  const deviceLoader = createOpenDeviceLoader(deviceData, queueChange);
+  const deviceLoader = createOpenDeviceLoader(deviceData, queueChange, painted);
   const { clock } = deviceMomentSource;
   const runs = new DeviceRunClient({ deviceLoader, ids: new IdClientFake(), clock });
-  return { runs, store: stores.store, outbox: stores.outbox, queueChange, runStore: stores.runs };
+  const tasks = new DeviceTaskClient({ deviceLoader, ids: new IdClientFake(), clock });
+  return {
+    runs,
+    tasks,
+    store: stores.store,
+    outbox: stores.outbox,
+    queueChange,
+    runStore: stores.runs,
+  };
 }
 
 export function countWaitingRunSaves(outbox: DeviceOutboxInterface): number {

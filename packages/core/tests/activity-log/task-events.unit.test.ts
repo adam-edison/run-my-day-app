@@ -155,6 +155,7 @@ describe('task events in the activity log', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          announcesStart: true,
         },
         after: {
           type: 'present',
@@ -162,6 +163,7 @@ describe('task events in the activity log', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          announcesStart: true,
         },
       },
     ]);

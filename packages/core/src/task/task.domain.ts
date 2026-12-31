@@ -5,6 +5,7 @@ import { categoryIdSchema, tagIdsSchema } from '../label/label.domain';
 import { optionalRepeatSchema } from './repeat.domain';
 import { createRequiredTextSchemas } from './required-text.domain';
 import {
+  elapsedSecondsSchema,
   finishedLoopsSchema,
   finishedOuterRoundsSchema,
   stepEstimateSecondsSchema,
@@ -101,9 +102,11 @@ export const stepSchema = z.strictObject({
   estimateSeconds: stepEstimateSecondsSchema,
   loopCount: stepLoopCountSchema,
   waitForDone: z.boolean(),
+  announcesStart: z.boolean().optional(),
   runsInBackground: z.boolean().optional(),
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
+  elapsedSeconds: elapsedSecondsSchema.optional(),
   finishedOuterRounds: finishedOuterRoundsSchema,
   finishedRounds: finishedLoopsSchema,
   finishedLoops: finishedLoopsSchema,
@@ -123,6 +126,7 @@ export const taskSchema = z.strictObject({
   categoryId: categoryIdSchema.optional(),
   tagIds: tagIdsSchema.optional(),
   notes: taskNotesSchema,
+  announcesResuming: z.boolean().optional(),
   groups: z.array(stepGroupSchema).default([]),
   steps: z.array(stepSchema).min(1),
   due: optionalDueSchema,

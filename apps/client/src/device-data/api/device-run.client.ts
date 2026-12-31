@@ -1,8 +1,9 @@
 import type {
   BackgroundTask,
-  RunEndRecord,
+  EventMemory,
+  LoggedRunEnd,
   RunLogApiInterface,
-  RunStartRecord,
+  LoggedRunStart,
   RunStoreInterface,
   SavedRun,
 } from '@run-my-day/core/routine-run';
@@ -11,7 +12,12 @@ import type { OutboxChange } from '@run-my-day/core/sync';
 
 import type { ClockClientInterface } from '../../clock/clock.domain';
 import type { IdClientInterface } from '../../id/id.domain';
-import type { DeviceChange, DeviceClientInput, DeviceLoaderInterface } from '../device-data.domain';
+import type {
+  DeviceChange,
+  DeviceLoaderInterface,
+  DeviceStores,
+  DeviceClientInput,
+} from '../device-data.domain';
 import type { RunsSave } from '../device-run.domain';
 
 const LONGEST_NEWEST_READ_MILLISECONDS = 2000;
@@ -38,35 +44,42 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
   }
 
   async takeRuns(takenAt: number): Promise<void> {
-    const { runs } = await this.deviceLoader.whenOpen();
+    const { runs } = await this.openAfterPaint();
     runs.takeRuns({ ...this.toRunsSave(), now: takenAt });
     this.deviceLoader.noticeTakenRuns();
-    this.deviceLoader.queueChange();
+    this.deviceLoader.queueRuns();
   }
 
   async saveRun(run: SavedRun): Promise<void> {
-    const { runs } = await this.deviceLoader.whenOpen();
+    const { runs } = await this.openAfterPaint();
     const save = this.toRunsSave();
     runs.saveRun(run, save);
-    this.deviceLoader.queueChange();
+    this.deviceLoader.queueRuns();
   }
 
   async removeRun(runId: string): Promise<void> {
-    const { runs } = await this.deviceLoader.whenOpen();
+    const { runs } = await this.openAfterPaint();
     const save = this.toRunsSave();
     runs.removeRun(runId, save);
-    this.deviceLoader.queueChange();
+    this.deviceLoader.queueRuns();
   }
 
   async saveBackgroundTasks(tasks: BackgroundTask[]): Promise<void> {
-    const { runs } = await this.deviceLoader.whenOpen();
+    const { runs } = await this.openAfterPaint();
     const save = this.toRunsSave();
     runs.saveBackgroundTasks(tasks, save);
-    this.deviceLoader.queueChange();
+    this.deviceLoader.queueRuns();
   }
 
-  async recordRunStart(request: RunStartRecord): Promise<void> {
-    const { store } = await this.deviceLoader.whenOpen();
+  async saveEventMemory(memory: EventMemory): Promise<void> {
+    const { runs } = await this.openAfterPaint();
+    const save = this.toRunsSave();
+    runs.saveEventMemory(memory, save);
+    this.deviceLoader.queueRuns();
+  }
+
+  async recordRunStart(request: LoggedRunStart): Promise<void> {
+    const { store } = await this.openAfterPaint();
     const change = this.toDeviceChange({ type: 'recordRunStart', request });
 
     if ('routineId' in request) {
@@ -78,11 +91,16 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
     this.deviceLoader.queueChange();
   }
 
-  async recordRunEnd(request: RunEndRecord): Promise<void> {
-    const { store } = await this.deviceLoader.whenOpen();
+  async recordRunEnd(request: LoggedRunEnd): Promise<void> {
+    const { store } = await this.openAfterPaint();
     const change = this.toDeviceChange({ type: 'recordRunEnd', request });
     store.queueChange(change);
     this.deviceLoader.queueChange();
+  }
+
+  private async openAfterPaint(): Promise<DeviceStores> {
+    await this.deviceLoader.whenPainted();
+    return this.deviceLoader.whenOpen();
   }
 
   private toRunsSave(): RunsSave {

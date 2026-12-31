@@ -9,7 +9,7 @@ import { formatEstimate } from '@run-my-day/core/task';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
-import type { RunStepRowsProps } from '../routine-run.domain';
+import type { RunStepRowsProps } from '../run-steps.domain';
 import { RunOutlineRow } from './RunOutlineRow.component';
 
 export function RunStepRows({ state, now, onCurrentRowLayout }: RunStepRowsProps) {

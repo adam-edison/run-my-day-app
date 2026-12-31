@@ -11,6 +11,7 @@ import {
   RENAME_FAILED_MESSAGE,
   VIEW_DELETED_ELSEWHERE_MESSAGE,
 } from '../task-view.messages';
+import { useViewBlocksText } from './use-view-blocks-text.hook';
 
 export function useTaskViewManage(
   snapshot: TaskViewPickerSnapshot,
@@ -19,6 +20,8 @@ export function useTaskViewManage(
   const { context } = snapshot;
   const managedViewId = useRef<string | null>(null);
   const [focusReturnViewId, setFocusReturnViewId] = useState<string | null>(null);
+
+  const blocksText = useViewBlocksText(context.deletingViewId);
 
   const renameViewProps: RenameViewProps = {
     isOpen: context.renamingViewId !== null,
@@ -34,7 +37,8 @@ export function useTaskViewManage(
   };
 
   const deleteViewProps: DeleteViewProps = {
-    isOpen: context.deletingViewId !== null,
+    isOpen: context.deletingViewId !== null && blocksText !== null,
+    detail: blocksText ?? '',
     isDeleting: snapshot.matches({ ready: { delete: 'deleting' } }),
     problem: context.hasDeleteFailed ? DELETE_FAILED_MESSAGE : null,
     onConfirm: () => send({ type: 'deleteConfirmed' }),

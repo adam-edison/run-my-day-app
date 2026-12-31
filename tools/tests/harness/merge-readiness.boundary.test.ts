@@ -2,11 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import { updateMergeReadiness } from '../../harness/hand-tests/merge-readiness-updates';
 import { checkStreams } from '../../harness/stream-check';
-import { makePullReadinessAnswer, readLastMessage } from '../_fixtures/harness/github';
 import {
+  makeGitHubPull,
+  makeMergedGitHubPull,
+  makePullReadinessAnswer,
+  readLastMessage,
+} from '../_fixtures/harness/github';
+import {
+  listReadiness,
   markCase,
   publishText,
-  readPageList,
   requireHandTest,
   startWithOpenPullRequest,
   submitTest,
@@ -29,16 +34,30 @@ describe('whether an open pull request can merge', { timeout: 15_000 }, () => {
   ] as const)(
     'is $readiness when GitHub says $mergeable and its checks are $checks',
     async ({ mergeable, checks, readiness }) => {
-      const { harness, address } = await startWithOpenPullRequest(PULL_URL);
+      const { harness } = await startWithOpenPullRequest(PULL_URL);
       answerGitHub(harness, { 'POST graphql': makePullReadinessAnswer(mergeable, checks, 'def') });
       await changeFakeSession(harness, SESSION, { state: 'working' });
 
       await updateMergeReadiness(harness);
-      await changeFakeSession(harness, SESSION, { state: 'done' });
 
-      expect((await readPageList(address)).pullRequests).toMatchObject([{ readiness }]);
+      expect(listReadiness(harness)).toEqual([readiness]);
     }
   );
+
+  it('is no longer checked after it merges, or after it closes without a merge', async () => {
+    const merged = await startWithOpenPullRequest(PULL_URL);
+    const closed = await startWithOpenPullRequest(PULL_URL);
+    const closedAt = '2026-01-02T00:00:00Z';
+    const closedPull = makeGitHubPull(PULL_URL, { state: 'closed', closed_at: closedAt });
+    answerGitHub(merged.harness, { pulls: [makeMergedGitHubPull(PULL_URL)] });
+    answerGitHub(closed.harness, { pulls: [closedPull] });
+
+    await checkStreams(merged.harness);
+    await checkStreams(closed.harness);
+
+    expect(listReadiness(merged.harness)).toEqual([]);
+    expect(listReadiness(closed.harness)).toEqual([]);
+  });
 
   it('asks the idle stream once for each commit to fix a failed check', async () => {
     const { harness } = await startWithOpenPullRequest(PULL_URL);
@@ -90,6 +109,6 @@ describe('whether an open pull request can merge', { timeout: 15_000 }, () => {
     await updateMergeReadiness(harness);
 
     expect(await checkStreams(harness)).toEqual([]);
-    expect((await readPageList(address)).pullRequests).toMatchObject([{ readiness: 'conflict' }]);
+    expect(listReadiness(harness)).toEqual(['conflict']);
   });
 });

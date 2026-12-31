@@ -31,7 +31,7 @@ export type DoneState = Pick<Task, 'status' | 'statusBeforeDone'> & {
 
 export type TaskEdit = Pick<
   Task,
-  'title' | 'priority' | 'categoryId' | 'tagIds' | 'notes' | 'due' | 'repeat'
+  'title' | 'priority' | 'categoryId' | 'tagIds' | 'notes' | 'announcesResuming' | 'due' | 'repeat'
 > & {
   groups: StepGroupRequest[];
   steps: StepEdit[];
@@ -39,7 +39,16 @@ export type TaskEdit = Pick<
 
 export type TaskUpdate = Pick<
   Task,
-  'id' | 'title' | 'status' | 'priority' | 'categoryId' | 'tagIds' | 'notes' | 'due' | 'repeat'
+  | 'id'
+  | 'title'
+  | 'status'
+  | 'priority'
+  | 'categoryId'
+  | 'tagIds'
+  | 'notes'
+  | 'announcesResuming'
+  | 'due'
+  | 'repeat'
 > &
   CompletionRecord & {
     groups: StepGroupRequest[];

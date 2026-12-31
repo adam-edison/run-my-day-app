@@ -18,7 +18,8 @@ export function RoutineListRow({ routine, runPhase, isStriped, onOpenRun }: Rout
       name={name}
       text={text}
       textStyle={runPhase === 'running' && styles.running}
-      style={[styles.row, isStriped && styles.stripedRow]}
+      isStriped={isStriped}
+      style={styles.row}
     >
       <RoutineRunButton name={name} runPhase={runPhase} onPress={() => onOpenRun(id)} />
     </ItemRow>
@@ -27,6 +28,5 @@ export function RoutineListRow({ routine, runPhase, isStriped, onOpenRun }: Rout
 
 const useStyles = themedStyles(colors => ({
   row: { paddingRight: 4 },
-  stripedRow: { backgroundColor: colors.stripe },
   running: { color: colors.focus, fontFamily: fontFamily.semibold },
 }));

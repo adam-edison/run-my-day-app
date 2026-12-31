@@ -1,14 +1,13 @@
 import Play from 'lucide-react-native/icons/play';
+import { StyleSheet } from 'react-native';
 
 import { IconButton } from '../../form/components/IconButton.component';
 import { usePlaylistPlayer } from '../../music-player/hooks/use-playlist-player.hook';
 import { ItemRow } from '../../navigation/components/ItemRow.component';
-import { themedStyles } from '../../theme/themed-styles.hook';
 import type { PlaylistRowProps } from '../playlist.domain';
 import { toTrackCountText } from '../playlist.messages';
 
 export function PlaylistRow({ playlist, isStriped, isHighlighted }: PlaylistRowProps) {
-  const styles = useStyles();
   const { id, name, order, entries } = playlist;
   const places = entries.map(({ id: key, track }) => ({ key, track }));
   const player = usePlaylistPlayer({ id, order, places });
@@ -22,14 +21,14 @@ export function PlaylistRow({ playlist, isStriped, isHighlighted }: PlaylistRowP
       name={name}
       text={text}
       isHighlighted={isHighlighted}
-      style={[styles.row, isStriped && styles.stripedRow]}
+      isStriped={isStriped}
+      style={styles.row}
     >
       <IconButton label={`Play ${name}`} icon={Play} isInBar onPress={player.playAll} />
     </ItemRow>
   );
 }
 
-const useStyles = themedStyles(colors => ({
+const styles = StyleSheet.create({
   row: { paddingRight: 2 },
-  stripedRow: { backgroundColor: colors.stripe },
-}));
+});

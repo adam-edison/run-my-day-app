@@ -1,4 +1,4 @@
-export const CONTRACT_VERSION = '9.0.0';
+export const CONTRACT_VERSION = '11.0.0';
 
 export const LOWEST_SUPPORTED_CONTRACT_VERSION_HEADER = 'X-Lowest-Supported-Contract-Version';
 

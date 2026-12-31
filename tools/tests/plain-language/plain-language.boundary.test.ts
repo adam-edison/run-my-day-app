@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   checkCommitMessage,
-  endTurn,
+  checkDraft,
   startAgentSession,
 } from '../_fixtures/plain-language/plain-language-scripts';
 
@@ -13,50 +13,46 @@ const PROBLEM = {
 };
 
 describe('the plain language check of what an agent writes', () => {
-  it('sends an unclear message back with a clearer sentence', async () => {
+  it('gives a clearer sentence for an unclear draft of a message', async () => {
     const session = await startAgentSession([PROBLEM]);
 
-    const { stdout } = await endTurn(session, 'The run of a routine opens to its tasks.');
+    const { stdout } = await checkDraft(session, 'The run of a routine opens to its tasks.');
 
-    const answer = JSON.parse(stdout) as { decision: string; reason: string };
-    expect(answer.decision).toBe('block');
-    expect(answer.reason).toContain(
+    expect(stdout).toContain(
       '- "The run of a routine opens to its tasks."\n' +
         '  Clearer: "When you open a routine, you see its tasks."'
     );
+    expect(stdout).toContain('Correct the draft, and check it again before you send it.');
   });
 
-  it('lets a clear message through', async () => {
+  it('tells the agent to send a clear draft', async () => {
     const session = await startAgentSession([]);
 
-    const { stdout, status } = await endTurn(
-      session,
-      'When you open a routine, you see its tasks.'
-    );
+    const { stdout } = await checkDraft(session, 'When you open a routine, you see its tasks.');
 
-    expect(stdout).toBe('');
-    expect(status).toBe(0);
+    expect(stdout).toBe('Send exactly this text now.\n');
   });
 
-  it('lets the fourth try through, so that an agent never rewrites forever', async () => {
+  it('accepts the fourth draft, so that an agent never rewrites forever', async () => {
     const session = await startAgentSession([PROBLEM]);
 
-    const first = await endTurn(session, 'One');
-    const second = await endTurn(session, 'Two');
-    const third = await endTurn(session, 'Three');
-    const fourth = await endTurn(session, 'Four');
-    const nextMessage = await endTurn(session, 'Five');
+    const first = await checkDraft(session, 'One');
+    const second = await checkDraft(session, 'Two');
+    const third = await checkDraft(session, 'Three');
+    const fourth = await checkDraft(session, 'Four');
+    const nextMessage = await checkDraft(session, 'Five');
 
-    const tries = [first, second, third, fourth, nextMessage];
-    expect(tries.map(({ stdout }) => stdout !== '')).toEqual([true, true, true, false, true]);
+    const drafts = [first, second, third, fourth, nextMessage];
+    const isAccepted = drafts.map(({ stdout }) => stdout === 'Send exactly this text now.\n');
+    expect(isAccepted).toEqual([false, false, false, true, false]);
   });
 
-  it('lets a message through when the check cannot run, and says so', async () => {
+  it('accepts a draft when the check cannot run, and says so', async () => {
     const session = await startAgentSession('no answer');
 
-    const { stdout, stderr } = await endTurn(session, 'Anything');
+    const { stdout, stderr } = await checkDraft(session, 'Anything');
 
-    expect(stdout).toBe('');
+    expect(stdout).toBe('Send exactly this text now.\n');
     expect(stderr).toBe('The plain language check did not run: claude ended with 1\n');
   });
 

@@ -7,7 +7,7 @@ describe('back label', () => {
     const state = {
       index: 1,
       routes: [
-        { name: 'routines/[id]', params: { id: 'cleaning' } },
+        { name: 'routines/[id]/(editor)', params: { id: 'cleaning' } },
         { name: 'tasks/[id]', params: { id: 'wipe' } },
       ],
     };
@@ -15,7 +15,7 @@ describe('back label', () => {
 
     const screen = toPreviousScreen(state);
 
-    expect(screen).toEqual({ name: 'routines/[id]', id: 'cleaning' });
+    expect(screen).toEqual({ name: 'routines/[id]/(editor)', id: 'cleaning' });
     expect(toBackLabel(screen, { fallback: 'tasks', names })).toBe('Back to Cleaning routine');
   });
 
@@ -36,7 +36,7 @@ describe('back label', () => {
   });
 
   it('names the fallback list when no screen is under the open one', () => {
-    const screen = toPreviousScreen({ index: 0, routes: [{ name: 'routines/[id]' }] });
+    const screen = toPreviousScreen({ index: 0, routes: [{ name: 'routines/[id]/(editor)' }] });
 
     expect(screen).toBeNull();
     expect(toBackLabel(screen, { fallback: 'routines', names: new Map() })).toBe(
@@ -45,7 +45,7 @@ describe('back label', () => {
   });
 
   it('says only "Back" until the name of the routine is known', () => {
-    const screen = { name: 'routines/[id]', id: 'cleaning' };
+    const screen = { name: 'routines/[id]/(editor)', id: 'cleaning' };
 
     expect(toBackLabel(screen, { fallback: 'routines', names: new Map() })).toBe('Back');
   });

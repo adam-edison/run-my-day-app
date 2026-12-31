@@ -1,5 +1,4 @@
 import { isOrderChanged, toIds, toItemOrder, toOrderedItems } from '../change/item-changes.helpers';
-import { rebaseDrafts } from './draft-rebase.helpers';
 import type { EditorDrafts, KeyedDraft } from './editor.domain';
 import type { ListDraft, ListDraftChange, ListSaveRequest } from './list-draft.domain';
 
@@ -54,14 +53,6 @@ export function mergeListDrafts<Entry extends KeyedDraft>(
 ): ListDraft<Entry> {
   const ownChange = toListDraftChange(base, own);
   return applyListDraftChange(latest, ownChange);
-}
-
-export function rebaseListDrafts<Entry extends KeyedDraft>(
-  drafts: EditorDrafts<ListDraft<Entry>>,
-  saved: ListDraft<Entry>
-): EditorDrafts<ListDraft<Entry>> {
-  const latest = withTypedName(saved, drafts.savedDraft);
-  return rebaseDrafts(drafts, latest, mergeListDrafts);
 }
 
 export function toListSaveRequest<Entry extends KeyedDraft, EntryRequest>(

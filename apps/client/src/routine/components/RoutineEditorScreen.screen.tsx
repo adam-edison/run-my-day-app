@@ -1,29 +1,28 @@
 import type { RoutineEditorState } from '@run-my-day/core/routine-editor';
 import { View } from 'react-native';
 
-import { EditorConfirmations } from '../../form/components/EditorConfirmations.component';
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
 import { EditorHeading } from '../../form/components/EditorHeading.component';
-import { PageMessage } from '../../layout/components/PageMessage.component';
 import { useScreenSaveStatus } from '../../layout/hooks/use-screen-save-status.hook';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { useScrollToTop } from '../../layout/hooks/use-scroll-to-top.hook';
 import { useBackLabel } from '../../navigation/hooks/use-back-label.hook';
 import { EditorOutline } from '../../outline/components/EditorOutline.component';
 import { useOutlineMenu } from '../../outline/hooks/use-outline-menu.hook';
-import { useRoutineEditor } from '../hooks/use-routine-editor.hook';
+import { useOpenRoutine } from '../routine-editor.context';
 import type { RoutineEditorScreenProps } from '../routine.domain';
 import { toRoutineMenuItems } from '../routine-menu.helpers';
 import { toCreatedTaskError, toRoutineEditorError, toTaskAddError } from '../routine.messages';
 import { AddEntryForm } from './AddEntryForm.component';
 import { EntryList } from './EntryList.component';
 import { RoutineLastRun } from './RoutineLastRun.component';
+import { RoutineLoadMessage } from './RoutineLoadMessage.component';
 import { RoutineTitleAction } from './RoutineTitleAction.component';
 
-export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
-  const editor = useRoutineEditor(id, onDone);
+export function RoutineEditorScreen({ id, onDone, onOpenSettings }: RoutineEditorScreenProps) {
+  const editor = useOpenRoutine();
   const { state } = editor;
-  const { phase, saveStatus, rejection } = state;
+  const { phase, saveStatus } = state;
   useScreenTitle(state.name);
   const showReason = useScrollToTop();
   useScreenSaveStatus(saveStatus, state.isArchived ? 'Archived, read-only' : null, showReason);
@@ -35,30 +34,17 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
       phase={phase}
       backLabel={backLabel}
       undoControls={editor.undoControls}
-      menuItems={toRoutineMenuItems(editor, outline.menuItem)}
+      menuItems={toRoutineMenuItems(editor, outline.menuItem, onOpenSettings)}
       onLeave={editor.requestLeave}
       onClose={onDone}
     />
   );
 
-  if (phase === 'loading') {
+  if (phase === 'loading' || phase === 'loadFailed') {
     return (
       <>
         {header}
-        <PageMessage kind="loading" message="Loading your routine…" />
-      </>
-    );
-  }
-
-  if (phase === 'loadFailed') {
-    return (
-      <>
-        {header}
-        <PageMessage
-          kind="failed"
-          message={toRoutineEditorError(rejection, null) ?? 'Your routine could not be loaded.'}
-          onRetry={rejection === null ? editor.retryLoad : undefined}
-        />
+        <RoutineLoadMessage />
       </>
     );
   }
@@ -120,14 +106,6 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
         isOpen={outline.isOpen}
         isSaving={saveStatus === 'saving'}
         onClose={outline.close}
-      />
-      <EditorConfirmations
-        archiveTitle="Archive this routine?"
-        phase={phase}
-        onConfirmArchive={editor.confirmArchive}
-        onCancelArchive={editor.cancelArchive}
-        onLeave={editor.leaveWithoutChange}
-        onCancelLeave={editor.cancelLeave}
       />
     </View>
   );

@@ -20,7 +20,7 @@ A routine entry never loops. Steps and groups loop.
 
 You can also run any routine, task, or session on demand, without the calendar. Only one run goes at a time, and whatever starts pauses everything else.
 
-A run always follows what was defined when it started. This is true for every kind of run and everything in it. Any change you make applies from the next run. A paused run is still the same run. A run that you stop and start again is a new run.
+A run always follows what was defined when it started. This is true for every kind of run and everything in it. Any change you make applies from the next run. A paused run is still the same run. A run that you stop and start again is a new run. In a block, the block's list and each view's filter, sort, and limit stay as they were at the start. Which tasks match a view can change during the run, as blocks.md describes.
 
 ```text
 07:00  Morning routine run starts: Shower, Pack gym bag, Vitamins

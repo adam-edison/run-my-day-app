@@ -66,6 +66,7 @@ test('nothing on the screens of a running routine, step, or task or in their dia
   await checkScreen(page, 'a step with a short title', async () => {
     await page.getByRole('button', { name: 'Skip', exact: true }).click();
     await expect(current.getByRole('heading', { name: 'Vitamins' })).toBeVisible();
+    await expect(page.getByText('Could not download')).toBeVisible();
   });
 
   await checkScreen(page, 'the longest step in overtime, offline, and with a notice', async () => {

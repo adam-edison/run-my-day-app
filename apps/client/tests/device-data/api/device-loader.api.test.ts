@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DeviceLoaderClient } from '../../../src/device-data/api/device-loader.client';
+import { ScreenPaintClient } from '../../../src/device-data/api/screen-paint.client';
 import { DeviceTaskViewClient } from '../../../src/device-data/api/device-task-view.client';
 import { IdClientFake } from '../../_fakes/id/id-client.fake';
 import { toDeviceTask } from '../../_fixtures/device-data/device-entries';
@@ -12,7 +13,7 @@ describe('first read of the device copy', () => {
       onDevice: [toDeviceTask('a', 'Pay rent'), toDeviceTask('b', 'Buy milk')],
       onServer: [toDeviceTask('a', 'Pay rent'), toDeviceTask('b', 'Buy oat milk')],
     });
-    const loader = new DeviceLoaderClient(deviceData, syncServer);
+    const loader = new DeviceLoaderClient(deviceData, syncServer, new ScreenPaintClient());
 
     const { store } = await loader.whenCopied();
     const beforeAnswer = store.readTasks().map(task => task.title);
@@ -29,7 +30,7 @@ describe('first read of the device copy', () => {
       onDevice: [toDeviceTask('a', 'Pay rent')],
       onServer: [],
     });
-    const loader = new DeviceLoaderClient(deviceData, syncServer);
+    const loader = new DeviceLoaderClient(deviceData, syncServer, new ScreenPaintClient());
 
     await loader.whenCopied();
     answer.reject(new Error('Server error'));
@@ -43,7 +44,7 @@ describe('first read of the device copy', () => {
       onDevice: null,
       onServer: [],
     });
-    const loader = new DeviceLoaderClient(deviceData, syncServer);
+    const loader = new DeviceLoaderClient(deviceData, syncServer, new ScreenPaintClient());
     let hasSettled = false;
 
     const firstRead = loader.whenCopied().finally(() => {
@@ -63,7 +64,7 @@ describe('first read of the device copy', () => {
       onDevice: [],
       onServer: [toDeviceTask('a', 'Pay rent')],
     });
-    const loader = new DeviceLoaderClient(deviceData, syncServer);
+    const loader = new DeviceLoaderClient(deviceData, syncServer, new ScreenPaintClient());
 
     const firstRead = loader.whenCopied();
     answer.resolve();
@@ -91,13 +92,14 @@ describe('first read of the device copy', () => {
       routines: [],
       taskViews: [view],
       playlists: [],
+      blocks: [],
       playedTracks: [],
       labels: [],
       history: [],
       loadedAt: '2026-12-17T08:00:00.000Z',
     });
     const taskViews = new DeviceTaskViewClient({
-      deviceLoader: new DeviceLoaderClient(deviceData, syncServer),
+      deviceLoader: new DeviceLoaderClient(deviceData, syncServer, new ScreenPaintClient()),
       ids: new IdClientFake(),
       clock: { now: () => new Date('2026-12-17T08:00:00.000Z') },
     });
@@ -114,7 +116,7 @@ describe('first read of the device copy', () => {
       onDevice: [toDeviceTask('a', 'Pay rent')],
       onServer: [toDeviceTask('a', 'Pay rent')],
     });
-    const loader = new DeviceLoaderClient(deviceData, syncServer);
+    const loader = new DeviceLoaderClient(deviceData, syncServer, new ScreenPaintClient());
 
     await loader.whenCopied();
     await loader.whenCopied();

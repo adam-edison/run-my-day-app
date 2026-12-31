@@ -1,7 +1,7 @@
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize } from '../../theme/theme.domain';
-import type { RunOutlineRowContentsProps } from '../routine-run.domain';
+import type { RunOutlineRowContentsProps } from '../run-steps.domain';
 import { RunOutlineIcon } from './RunOutlineIcon.component';
 
 export function RunOutlineRowContents({ line, timeText }: RunOutlineRowContentsProps) {

@@ -1,4 +1,4 @@
-import { readConversation } from './claude-conversation';
+import { findLastMessageTime } from './claude-conversation';
 import type { Harness } from './harness.domain';
 import { stopTaggedPrograms } from './stop-streams';
 import type { ClaudeSession } from './stream-session.domain';
@@ -16,11 +16,8 @@ export async function isSessionBusy(
     return isWorking;
   }
 
-  const { messages } = await readConversation(harness, sessionId);
-  const newest = messages.at(-1);
-  return (
-    newest === undefined || Date.now() - Date.parse(newest.writtenAt) < LONGEST_WAIT_MILLISECONDS
-  );
+  const newest = await findLastMessageTime(harness, sessionId);
+  return newest === undefined || Date.now() - Date.parse(newest) < LONGEST_WAIT_MILLISECONDS;
 }
 
 export async function endBackgroundWork(

@@ -1,3 +1,4 @@
+import { BlockApiClient } from '../block/api/block-api.client';
 import { DayAndTimeApiClient } from '../day-and-time/api/day-and-time-api.client';
 import { LabelApiClient } from '../label/api/label-api.client';
 import { TrackPlayApiClient } from '../music-library/api/track-play-api.client';
@@ -9,7 +10,7 @@ import type { ServerConnectionInterface } from '../server-connection/server-conn
 import { TaskApiClient } from '../task/api/task-api.client';
 import { TaskViewApiClient } from '../task-view/api/task-view-api.client';
 import { DeviceCopyApiClient } from './api/device-copy-api.client';
-import type { DeviceServerApis } from './device-data.domain';
+import type { DeviceServerApis } from './device-server.domain';
 
 export function createDeviceServerApis(
   serverConnection: ServerConnectionInterface
@@ -21,6 +22,7 @@ export function createDeviceServerApis(
     taskViewApi: new TaskViewApiClient({ serverConnection }),
     labelApi: new LabelApiClient({ serverConnection }),
     playlistApi: new PlaylistApiClient({ serverConnection }),
+    blockApi: new BlockApiClient({ serverConnection }),
     trackPlayApi: new TrackPlayApiClient({ serverConnection }),
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
     runLogApi: new RunLogApiClient({ serverConnection }),

@@ -18,7 +18,7 @@ describe('what Home shows', () => {
       isEmpty: false,
       readState: 'ready',
       now: { title: 'Free time', detail: '1 h 12 min left' },
-      next: { title: 'Housework', time: '10:00' },
+      next: { title: 'Housework', time: '10:00', blockId: null },
     });
   });
 
@@ -32,7 +32,7 @@ describe('what Home shows', () => {
     });
 
     expect(now).toEqual({ title: 'Morning', detail: '40 min left' });
-    expect(next).toEqual({ title: 'Work', time: '9:00' });
+    expect(next).toEqual({ title: 'Work', time: '9:00', blockId: null });
   });
 
   it('shows the later of two events that overlap, and the first again when the later one ends', () => {

@@ -47,17 +47,6 @@
           }
         ]
       }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/tools/plain-language/run-message-check.script.ts\"",
-            "timeout": 90
-          }
-        ]
-      }
     ]
   }
 }

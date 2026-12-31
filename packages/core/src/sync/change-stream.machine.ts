@@ -24,6 +24,7 @@ export function createChangeStreamMachine(
       noticeEveryArea: () => {
         effects.noticeChange('copy');
         effects.noticeChange('comments');
+        effects.noticeChange('calendar');
       },
       noticeChange: ({ event }) => {
         if (event.type === 'signalReceived' && event.signal.type === 'changed') {

@@ -29,11 +29,11 @@ export class RoutineRepositoryFake implements RoutineRepositoryInterface {
   async lockRoutines(): Promise<void> {}
 
   async updateRoutine(
-    { id, name, entries }: RoutineUpdate,
+    { id, entries, ...fields }: RoutineUpdate,
     userId: string
   ): Promise<StoredRoutine> {
     const routine = this.requireRoutine(id, userId);
-    routine.name = name;
+    Object.assign(routine, fields);
     routine.entries = entries.map(entry => ({ ...entry, id: entry.id ?? randomUUID() }));
     return structuredClone(routine);
   }

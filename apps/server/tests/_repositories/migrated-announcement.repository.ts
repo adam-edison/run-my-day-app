@@ -1,0 +1,46 @@
+import { sql } from 'drizzle-orm';
+
+import type {
+  Database,
+  RepositoryDatabaseClientInterface,
+} from '../../src/database/database.domain';
+import type { MigratedAnnouncementSettings } from './migrated-announcement.domain';
+
+export class MigratedAnnouncementRepository {
+  private readonly database: Database;
+
+  constructor({ databaseClient }: { databaseClient: RepositoryDatabaseClientInterface }) {
+    this.database = databaseClient.database;
+  }
+
+  async insertRoutine(userId: string, name: string): Promise<void> {
+    await this.database.execute(
+      sql`insert into "routine" ("user_id", "name") values (${userId}, ${name})`
+    );
+  }
+
+  async insertTaskWithStep(userId: string, title: string): Promise<void> {
+    await this.database.execute(
+      sql`with "saved" as (
+          insert into "task" ("user_id", "title", "status", "priority")
+          values (${userId}, ${title}, 'ready', 'none') returning "id"
+        )
+        insert into "step" ("user_id", "task_id", "position", "title", "estimate_seconds", "loop_count", "wait_for_done", "status")
+        select ${userId}, "id", 0, ${title}, 300, 1, false, 'ready' from "saved"`
+    );
+  }
+
+  async findSettings(userId: string): Promise<MigratedAnnouncementSettings[]> {
+    const result = await this.database.execute<MigratedAnnouncementSettings>(
+      sql`select "step"."announces_start" as "stepStart",
+          "task"."announces_resuming" as "resuming",
+          "routine"."announces_start" as "routineStart",
+          "routine"."announces_end" as "routineEnd"
+        from "task"
+        join "step" on "step"."task_id" = "task"."id"
+        join "routine" on "routine"."user_id" = "task"."user_id"
+        where "task"."user_id" = ${userId}`
+    );
+    return result.rows;
+  }
+}

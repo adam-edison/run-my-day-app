@@ -64,12 +64,6 @@ export async function readScreenshot(
   return { type: kind.type, content };
 }
 
-export async function readPicture(path: string): Promise<Picture | undefined> {
-  const content = await readFile(path).catch(() => Buffer.alloc(0));
-  const kind = PICTURE_KINDS.find(listed => listed.isKind(content));
-  return kind === undefined ? undefined : { type: kind.type, content };
-}
-
 export function deleteScreenshot(harness: PageHarness, fileName: string): void {
   withProgressStore(harness.databasePath, database =>
     inTransaction(database, () => removeScreenshot(database, fileName))

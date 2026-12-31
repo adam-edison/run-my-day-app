@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { type BackgroundTask, backgroundTaskSchema } from '../routine-run/background-task.domain';
+import { type EventMemory, eventMemorySchema } from '../routine-run/event-memory.domain';
 import { type SavedRun, savedRunSchema } from '../routine-run/saved-run.domain';
 import type { StoredBackgroundTask, StoredRun } from '../routine-run/stored-run.domain';
 
@@ -10,6 +11,7 @@ export const runningDeviceSchema = z.strictObject({
   savedAt: z.int().nonnegative(),
   runs: z.array(savedRunSchema),
   background: z.array(backgroundTaskSchema),
+  eventMemory: eventMemorySchema,
 });
 
 export type RunningDevice = z.infer<typeof runningDeviceSchema>;
@@ -22,6 +24,7 @@ export interface StoredRunningDevice extends Omit<RunningDevice, 'runs' | 'backg
 export interface DeviceRuns {
   runs: SavedRun[];
   background: BackgroundTask[];
+  eventMemory: EventMemory;
   elsewhere: RunningDevice | null;
 }
 
@@ -31,14 +34,16 @@ export interface RunningDeviceJoin {
   endedRunIds: string[];
 }
 
-export interface FollowingDevice extends Omit<RunningDevice, 'runs' | 'background'>, DeviceRuns {}
+export type DeviceMoment = Pick<RunningDevice, 'deviceId' | 'takenAt' | 'savedAt'>;
+
+export interface FollowingDevice extends DeviceMoment, DeviceRuns {}
 
 export interface RunningDeviceRead {
   device: FollowingDevice;
   server: RunningDevice | null;
 }
 
-type DeviceTasks = Omit<RunningDevice, 'takenAt'>;
+type DeviceTasks = Omit<RunningDevice, 'takenAt' | 'eventMemory'>;
 
 export interface TasksJoin {
   winner: DeviceTasks;

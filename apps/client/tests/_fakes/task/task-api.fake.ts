@@ -11,24 +11,29 @@ import {
   type MarkStepDoneRequest,
   applyStepProgress,
   type RestoreProgressRequest,
+  type InterruptStepRequest,
   type SetStepReadyRequest,
+  type StepDoneResult,
   type Task,
   type TaskChangeRequest,
   type TaskIdRequest,
   toCompletedProgress,
   toCompletionUndo,
   toStatusAfterSteps,
+  toStepInterrupted,
   toStepReady,
   toTaskProgress,
+  type UndoCompletionRequest,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
 import type {
   CompleteTaskResult,
-  CompletionUndoInput,
   LoadTaskResult,
   MarkStepDoneResult,
   RestoreProgressResult,
   SaveTaskResult,
+  InterruptStepResult,
+  RunStepApiInterface,
   SetStepReadyResult,
   TaskEditorApiInterface,
 } from '@run-my-day/core/task-editor';
@@ -42,7 +47,9 @@ import { history, toSavedProgress } from './saved-progress';
 
 const notFound = { type: 'rejected', rejection: 'notFound' } as const;
 
-export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface, TaskMenuApiInterface {
+export class TaskApiFake
+  implements TaskApiInterface, TaskEditorApiInterface, RunStepApiInterface, TaskMenuApiInterface
+{
   readonly listSignals: AbortSignal[] = [];
   readonly createSignals: AbortSignal[] = [];
   readonly loadSignals: AbortSignal[] = [];
@@ -130,17 +137,13 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface, Ta
 
   async setStepReady(request: SetStepReadyRequest): Promise<SetStepReadyResult> {
     this.stepReadyRequests.push(request);
-    const saved = this.savedTasks.find(savedTask => savedTask.id === request.id);
-    const result = saved === undefined ? null : toStepReady(saved, request);
+    const result = this.changeStep(request, before => toStepReady(before, request));
+    return result.type === 'rejected' ? result : { type: 'setReady', task: result.task };
+  }
 
-    if (result?.type === 'refused') {
-      return { type: 'rejected', rejection: result.refusal };
-    }
-
-    const task = this.changeProgress(request, before =>
-      result?.type === 'progress' ? result : before
-    );
-    return task === null ? notFound : { type: 'setReady', task };
+  async interruptStep(request: InterruptStepRequest): Promise<InterruptStepResult> {
+    const result = this.changeStep(request, before => toStepInterrupted(before, request));
+    return result.type === 'rejected' ? result : { type: 'interrupted', task: result.task };
   }
 
   async completeTask(request: CompleteTaskRequest): Promise<CompleteTaskResult> {
@@ -177,19 +180,14 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface, Ta
       return notFound;
     }
 
-    task.steps = applyStepProgress(task.steps, request.steps);
-    task.status = request.status;
-    task.due = request.due;
-    task.repeat = request.repeat;
-    task.lastCompletedAt = request.lastCompletedAt;
-    task.statusBeforeDone = request.statusBeforeDone;
+    const { status, due, repeat, lastCompletedAt, statusBeforeDone } = request;
+    const steps = applyStepProgress(task.steps, request.steps);
+    Object.assign(task, { status, due, repeat, lastCompletedAt, statusBeforeDone, steps });
     return { type: 'restored', task: { ...task } };
   }
 
-  async undoCompletion({
-    id,
-    completionId,
-  }: Omit<CompletionUndoInput, 'completion'>): Promise<RestoreProgressResult> {
+  async undoCompletion(request: UndoCompletionRequest): Promise<RestoreProgressResult> {
+    const { id, completionId } = request;
     const task = this.savedTasks.find(savedTask => savedTask.id === id);
     const completion = this.completions.get(completionId);
     if (task === undefined || completion === undefined) {
@@ -203,6 +201,20 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface, Ta
 
     Object.assign(task, result.task);
     return { type: 'restored', task: { ...task } };
+  }
+
+  private changeStep(request: TaskChangeRequest, apply: (before: Task) => StepDoneResult) {
+    const saved = this.savedTasks.find(savedTask => savedTask.id === request.id);
+    const result = saved === undefined ? null : apply(saved);
+
+    if (result?.type === 'refused') {
+      return { type: 'rejected' as const, rejection: result.refusal };
+    }
+
+    const task = this.changeProgress(request, before =>
+      result?.type === 'progress' ? result : before
+    );
+    return task === null ? notFound : { type: 'changed' as const, task };
   }
 
   private changeProgress(

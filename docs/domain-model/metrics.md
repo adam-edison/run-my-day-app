@@ -111,7 +111,7 @@ Step "Push-ups", metric "push-ups", mode Prompt
 07:02  you confirm done
 07:02  "How many push-ups?"
 07:02  you answer 12  -> records 12
-07:02  "Squats, 2 minutes"  -> the next step starts only now
+07:02  "Squats"  -> the next step starts only now
 ```
 
 With nagging on, an unanswered prompt repeats:

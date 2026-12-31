@@ -23,6 +23,10 @@ import type { ClockClientInterface } from '../../src/clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../../src/day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../../src/id/id.domain';
 import { createAuthenticationClientsFake } from './authentication/authentication-clients.fake';
+import {
+  type AnnouncementClients,
+  createAnnouncementClientsFake,
+} from '../_fakes/announcement/announcement-clients.fake';
 import { AuthorizationPageFake } from '../_fakes/calendar/authorization-page.fake';
 import { CalendarApiFake } from '../_fakes/calendar/calendar-api.fake';
 import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
@@ -44,6 +48,7 @@ import { MusicStoreFake } from '../_fakes/music-player/music-store.fake';
 import { TracksPerPageFake } from '../_fakes/music-library/tracks-per-page.fake';
 import { ClipboardFake } from '../_fakes/clipboard/clipboard.fake';
 import { ScreenWakeLockFake } from '../_fakes/screen-wake-lock/screen-wake-lock.fake';
+import { BlockApiFake } from '../_fakes/block/block-api.fake';
 import { LabelApiFake } from '../_fakes/label/label-api.fake';
 import { PlaylistApiFake } from '../_fakes/playlist/playlist-api.fake';
 import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
@@ -56,19 +61,15 @@ import { TaskImageApiFake } from '../_fakes/task-image/task-image-api.fake';
 import type { ImagePickerInterface } from '../../src/task-image/task-image.domain';
 import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
 import { ThemeChoiceFake } from '../_fakes/theme/theme-choice.fake';
-import type { ThemeChoiceInterface } from '../../src/theme/theme.domain';
 import { ContractVersionCheckClient } from '../../src/app-update/api/contract-version-check.client';
-import type {
-  AppUpdateInterface,
-  ContractVersionCheckInterface,
-} from '../../src/app-update/app-update.domain';
 
-interface AppClientFakes {
+interface AppClientFakes extends Partial<AnnouncementClients> {
   taskApi?: AppClients['taskApi'];
   taskListApi?: AppClients['taskListApi'];
   taskViewApi?: TaskViewApiInterface;
   routineApi?: AppClients['routineApi'];
   playlistApi?: AppClients['playlistApi'];
+  blockApi?: AppClients['blockApi'];
   labelApi?: AppClients['labelApi'];
   taskCommentApi?: TaskCommentApiInterface;
   taskImageApi?: TaskImageApiInterface;
@@ -95,10 +96,10 @@ interface AppClientFakes {
   session?: SessionStateInterface;
   rememberedSignIn?: RememberedSignInInterface;
   signInReload?: SignInReloadInterface;
-  contractVersionCheck?: ContractVersionCheckInterface;
-  appUpdate?: AppUpdateInterface;
+  contractVersionCheck?: AppClients['contractVersionCheck'];
+  appUpdate?: AppClients['appUpdate'];
   passwordStrength?: PasswordStrengthInterface;
-  themeChoice?: ThemeChoiceInterface;
+  themeChoice?: AppClients['themeChoice'];
   changeStream?: AppClients['changeStream'];
 }
 
@@ -110,18 +111,17 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
   const musicClients = createMusicClientsFake(fakes);
   const { musicStore } = musicClients;
   const authenticationClients = createAuthenticationClientsFake({ ...fakes, musicStore });
-  const appUpdateClients = createAppUpdateClientsFake(fakes);
-  const calendarClients = createCalendarClientsFake(fakes);
   return {
     ...dataClients,
     taskListApi,
     ...deviceClients,
     ...createRunClientsFake(fakes),
     ...authenticationClients,
-    ...appUpdateClients,
-    ...calendarClients,
+    ...createAppUpdateClientsFake(fakes),
+    ...createCalendarClientsFake(fakes),
     connectionEvents: fakes.connectionEvents ?? new ConnectionEventsFake(),
     ...musicClients,
+    ...createAnnouncementClientsFake(fakes),
   };
 }
 
@@ -170,11 +170,13 @@ function createItemClientsFake({
   taskViewApi = new TaskViewApiFake(),
   routineApi = new RoutineApiFake(),
   playlistApi = new PlaylistApiFake(),
+  blockApi = new BlockApiFake(),
   labelApi = new LabelApiFake(),
   taskCommentApi = new TaskCommentApiFake(),
   historyApi = new HistoryApiFake(),
 }: AppClientFakes) {
-  return { taskApi, taskViewApi, routineApi, playlistApi, labelApi, taskCommentApi, historyApi };
+  const listApis = { taskApi, taskViewApi, routineApi, playlistApi, blockApi, labelApi };
+  return { ...listApis, taskCommentApi, historyApi };
 }
 
 function createSettingClientsFake({
