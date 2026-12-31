@@ -10,6 +10,7 @@ import { startSyncedDevice } from '../../_fixtures/device-data/synced-device';
 
 const userId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 const taskId = '6e9d7c1f-9e4b-4b54-9e3f-1b2a5a8b0d22';
+const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e01';
 const { signal } = new AbortController();
 
 describe('extra completions on the device', () => {
@@ -25,6 +26,23 @@ describe('extra completions on the device', () => {
       { type: 'completeTask', request: { id: taskId, isExtra: true } },
       { type: 'markStepDone', request: { id: taskId, isExtra: true } },
     ]);
+  });
+
+  it('marks a save that deletes a step before the due date as extra for the server', async () => {
+    const due = { date: '2026-12-20', time: null, isOptional: false };
+    const { tasks, outbox } = await openDeviceWithExtraTask(taskId, due);
+    const added = [{ id: stepId, title: 'Bow', estimateSeconds: 60 }];
+    const stepChanges = {
+      groups: { added: [], changed: [], deletedIds: [] },
+      steps: { added, changed: [], deletedIds: ['Sit'] },
+    };
+
+    await tasks.saveTask({ id: taskId, editEventId: null, stepChanges }, signal);
+
+    expect(outbox.readQueuedEntries().at(-1)?.change).toMatchObject({
+      type: 'updateTask',
+      request: { id: taskId, isExtra: true },
+    });
   });
 
   it('sends a completion on the due date without the extra mark', async () => {

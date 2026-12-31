@@ -83,10 +83,13 @@ const chosenTaskStatusSchema = taskStatusSchema.exclude(['done']);
 
 const postponeShape = { postponeChange: z.literal([1, 0, -1]).optional() };
 
+const extraShape = { isExtra: z.literal(true).optional() };
+
 const saveShape = {
   status: chosenTaskStatusSchema.optional(),
   editEventId: z.uuid().nullable().default(null),
   undoRepeatRemoval: z.literal(true).optional(),
+  ...extraShape,
   ...postponeShape,
   ...changeIdShape,
 };
@@ -157,7 +160,7 @@ export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   stepId: z.uuid(),
   timeSpentSeconds: timeSpentSecondsSchema,
   run: runLoopSchema.optional(),
-  isExtra: z.literal(true).optional(),
+  ...extraShape,
   ...changeIdShape,
 });
 

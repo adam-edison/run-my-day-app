@@ -170,7 +170,8 @@ export class TaskService implements TaskServiceInterface {
     const groupEdit = { before, after: task, editEventId: visitId, occurredAt };
     await this.groupEditLogService.recordGroupEdits(groupEdit);
     const events = toStatusChangedEvents(before, task, occurredAt);
-    const progress = { before, after: task, events };
+    const counted = { ...before, postponeCount: result.postponeCount };
+    const progress = { before: counted, after: task, events, isExtra: request.isExtra };
     const restarted = await this.taskRecurrenceService.recordProgress(progress, occurredAt);
     await this.recordQuickChange(request, { before, after: restarted, occurredAt });
     return { task: restarted, editEventId: taskEditEventId };

@@ -31,6 +31,36 @@ describe('extra completions in the task editor', () => {
     expect(actor.getSnapshot().context.draft.extraCompletions).toBe(true);
   });
 
+  it('shows the move to the next due date when the setting is off and the next date is the same date', async () => {
+    const task = {
+      ...toTwoDeviceTask('Water plants', [toTwoDeviceStep(sitId, 'Fill the can')]),
+      due: { date: '2026-12-19', time: null, isOptional: false },
+      repeat: {
+        type: 'completionDate' as const,
+        interval: 1,
+        unit: 'days' as const,
+        ends: { type: 'never' as const },
+      },
+    };
+    const completion = applyTaskCompletion(
+      task,
+      { id: task.id },
+      toMoment('2026-12-18T19:20:00.000Z')
+    );
+    const completedTask = completion.type === 'changed' ? completion.task : task;
+    const completeTask = vi
+      .fn<TaskEditorApiInterface['completeTask']>()
+      .mockResolvedValue({ type: 'completed', task: completedTask });
+    const { actor } = await startReadyEditor({ task, completeTask });
+
+    actor.send({ type: 'taskCompleteConfirmed' });
+
+    await vi.waitFor(() =>
+      expect(toTaskEditorStatus(actor.getSnapshot()).completionPhase).toBe('moving')
+    );
+    expect(completedTask.due).toEqual(task.due);
+  });
+
   it('shows at once that the due date stayed, with no completed due date, and can undo the completion', async () => {
     const task = {
       ...toTwoDeviceTask('Meditate', [toTwoDeviceStep(sitId, 'Sit')]),

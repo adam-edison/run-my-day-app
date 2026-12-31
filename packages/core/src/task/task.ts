@@ -46,7 +46,7 @@ export { toPlacedGroups } from './step-tree.helpers';
 export type { StepProgress } from './step-loops.domain';
 export { toCompletionRecord, toRestoredRecord } from './completion-record.helpers';
 export type { CompletedTask } from './extra-completion.domain';
-export { isExtraCompletion, restartCompletedTask } from './extra-completion.helpers';
+export { isCompleted, isExtraCompletion, restartCompletedTask } from './extra-completion.helpers';
 export {
   applyStepProgress,
   completeAllSteps,

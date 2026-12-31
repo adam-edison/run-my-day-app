@@ -19,7 +19,7 @@ export {
   toNewDeviceTask,
   withStepIds,
 } from './task-device-changes.helpers';
-export { withExtraMark } from './extra-mark.helpers';
+export { withExtraMark, withSaveMarks } from './extra-mark.helpers';
 export { toNextDateRequest, withPostponeChange } from './task-postpone.helpers';
 export { applyBlockSave } from './block-device-changes.helpers';
 export { applyPlaylistSave } from './playlist-device-changes.helpers';

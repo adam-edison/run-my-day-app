@@ -12,10 +12,11 @@ export function isRecurringCompletion({ context, event }: TaskEditorPieceInput):
 
 export function isDueKeptCompletion({ context, event }: TaskEditorPieceInput): boolean {
   assertEvent(event, ['stepMarkedDone', 'taskCompleted']);
-  const { status, completionCount, due } = event.task;
+  const { status, completionCount, due, extraCompletions } = event.task;
   const { savedProgress } = context;
   const isCompletion = completionCount !== savedProgress.completionCount;
-  return isCompletion && status !== 'done' && isSameValue(due, savedProgress.due);
+  const isReadyAgain = isCompletion && status !== 'done';
+  return extraCompletions === true && isReadyAgain && isSameValue(due, savedProgress.due);
 }
 
 export function toCompletionContents({ context }: TaskEditorPieceInput) {

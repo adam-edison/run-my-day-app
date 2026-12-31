@@ -30,7 +30,14 @@ const replacedWholeTypes: OutboxChange['type'][] = [
 
 const listSaveTypes: ListSave['type'][] = ['updateRoutine', 'updatePlaylist', 'updateBlock'];
 
-const saveDetails = ['id', 'editEventId', 'changeId', 'undoRepeatRemoval', 'postponeChange'];
+const saveDetails = [
+  'id',
+  'editEventId',
+  'changeId',
+  'undoRepeatRemoval',
+  'postponeChange',
+  'isExtra',
+];
 
 const dueFields = ['due', 'postponeChange'];
 

@@ -15,7 +15,6 @@ import type {
 import type { StepUpdate } from '../task/task-edit.domain';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import { toCompletionRecord, toRestoredRecord } from '../task/completion-record.helpers';
-import type { CompletedTask } from '../task/extra-completion.domain';
 import { restartCompletedTask } from '../task/extra-completion.helpers';
 import { applyStepProgress, toCompletedProgress } from '../task/task-progress.helpers';
 import { toTaskUpdate } from '../task/task-update.helpers';
@@ -86,8 +85,9 @@ export function applyTaskSave(
   const { removedRepeat: _removedRepeat, ...update } = result.update;
   const task = { ...before, ...update, steps: toSteps(update.steps) };
   const isOpen = before.status !== 'done';
-  const completion = { before, completed: task };
-  return { type: 'changed', task: isOpen ? restartIfCompleted(completion, moment) : task };
+  const counted = { ...before, postponeCount: result.postponeCount };
+  const completion = { before: counted, completed: task };
+  return { type: 'changed', task: isOpen ? restartCompletedTask(completion, moment) : task };
 }
 
 export function applyStepDone(
@@ -190,18 +190,8 @@ function applyProgress(
 ): DeviceTaskChange {
   const completion = toCompletionRecord(before, status, moment.now);
   const completed = { ...before, steps, status, ...completion };
-  const task = restartIfCompleted({ before, completed }, moment);
+  const task = restartCompletedTask({ before, completed }, moment);
   return { type: 'changed', task };
-}
-
-function restartIfCompleted(completion: CompletedTask, { history, now }: DeviceMoment): Task {
-  const [first, ...later] = history;
-
-  if (first === undefined) {
-    return completion.completed;
-  }
-
-  return restartCompletedTask(completion, { history: [first, ...later], now });
 }
 
 function toSteps(updates: StepUpdate[]): Step[] {

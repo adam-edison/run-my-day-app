@@ -14,7 +14,7 @@ import {
   toNewDeviceTask,
   toNextDateRequest,
   withExtraMark,
-  withPostponeChange,
+  withSaveMarks,
   withStepIds,
 } from '@run-my-day/core/sync';
 import {
@@ -103,9 +103,9 @@ export class DeviceTaskClient
   async saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult> {
     const withIds = withStepIds(request, () => this.ids.createId());
     const result = await this.changeTask(request, signal, (before, moment) => {
-      const counted = withPostponeChange(before, withIds, moment);
-      const change = { type: 'updateTask' as const, request: counted };
-      return { change, result: applyTaskSave(before, counted, moment) };
+      const marked = withSaveMarks(before, withIds, moment);
+      const change = { type: 'updateTask' as const, request: marked };
+      return { change, result: applyTaskSave(before, marked, moment) };
     });
     return result.type === 'changed'
       ? { type: 'saved', savedTask: { task: result.task, editEventId: request.editEventId } }

@@ -78,6 +78,28 @@ describe('extra completions of a task', () => {
     expect(screen.queryByRole('button', { name: 'Extra completions, On' })).toBeNull();
   });
 
+  it('keeps the due date when the task is completed twice on the same day', async () => {
+    const task = { ...toGymTask('ready'), due: dueTomorrow, extraCompletions: true };
+    const taskApi = new TaskApiFake([task], now);
+    const clock = new ClockClientFake(new Date(now));
+    const user = userEvent.setup();
+    await openTasks(createAppClientsFake({ taskApi, clock }), '/tasks/a');
+
+    await user.press(await screen.findByRole('button', { name: 'Status, Ready' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Done' }));
+    await user.press(screen.getByRole('button', { name: 'Complete all steps' }));
+    await screen.findByText('Completed. Still due Tomorrow (Thu 24th).');
+    await user.press(screen.getByRole('button', { name: 'Status, Ready' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Done' }));
+    await user.press(screen.getByRole('button', { name: 'Complete all steps' }));
+
+    await waitFor(() => expect(taskApi.tasks[0]).toMatchObject({ completionCount: 2 }));
+    expect(taskApi.tasks[0]).toMatchObject({ status: 'ready', due: dueTomorrow });
+    expect(
+      await screen.findByRole('button', { name: 'Due, Tomorrow (Thu 24th)' })
+    ).toBeOnTheScreen();
+  });
+
   it('says that a task without a due date is Ready again', async () => {
     const taskApi = new TaskApiFake([{ ...toGymTask('ready'), extraCompletions: true }], now);
     const clock = new ClockClientFake(new Date(now));

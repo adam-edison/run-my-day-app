@@ -39,6 +39,23 @@ describe('which tasks play with extra completions', () => {
     expect(afterEvening).toMatchObject({ status: 'ready', due: { date: '2026-12-19' } });
   });
 
+  it('plays "Meditate" on Tuesday evening though it is due Wednesday, and keeps it due Wednesday', () => {
+    const meditate = {
+      ...toTask('Meditate', 600),
+      due: { date: '2026-12-15', time: null, isOptional: false },
+      repeat: daily,
+      extraCompletions: true,
+    };
+
+    const afterMorning = completeAt(meditate, '2026-12-15T12:00:00.000Z');
+    const eveningRun = toPlayingTitles([afterMorning], '2026-12-16T00:00:00.000Z');
+    const afterEvening = completeAt(afterMorning, '2026-12-16T00:20:00.000Z');
+
+    expect(afterMorning).toMatchObject({ status: 'ready', due: { date: '2026-12-16' } });
+    expect(eveningRun).toEqual(['Meditate']);
+    expect(afterEvening).toMatchObject({ status: 'ready', due: { date: '2026-12-16' } });
+  });
+
   it('plays a task both times that a routine has it, though its first play moves the due date', () => {
     const meditate = {
       ...toTask('Meditate', 600),

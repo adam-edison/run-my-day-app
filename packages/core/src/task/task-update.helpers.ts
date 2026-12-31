@@ -69,7 +69,7 @@ export function toTaskUpdate(
     ...completion,
     ...removal,
   };
-  return { type: 'update', update, edit };
+  return { type: 'update', update, edit, postponeCount };
 }
 
 function findEditRefusals(before: Task, edit: TaskEdit): TaskEditRefusal[] {

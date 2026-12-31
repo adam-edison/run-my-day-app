@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyTaskCompletion, applyTaskSave } from '../../src/sync/task-device-changes.helpers';
+import { applyTaskCompletion } from '../../src/sync/task-device-changes.helpers';
 import { toMoment } from '../_fixtures/task/device-moment';
 import { checkOff, complete, toCleanKitchen, undoOf } from '../_fixtures/task/task-completion';
 
@@ -161,37 +161,6 @@ describe('extra completions', () => {
       postponeCount: 1,
       completionCount: 1,
       steps: [{ status: 'ready' }, { status: 'ready', timeSpentSeconds: null }],
-    });
-  });
-
-  it('completes a task early when its last open step is deleted, and keeps its due date', () => {
-    const task = toCleanKitchen({
-      due: { date: '2026-12-20', time: null, isOptional: false },
-      extraCompletions: true,
-    });
-    const { task: halfDone } = checkOff(task, dishesId);
-
-    const saved = applyTaskSave(
-      halfDone,
-      {
-        id: task.id,
-        editEventId: null,
-        stepChanges: {
-          groups: { added: [], changed: [], deletedIds: [] },
-          steps: { added: [], changed: [], deletedIds: [floorId] },
-        },
-      },
-      toMoment('2026-12-17T08:00:00.000Z')
-    );
-
-    expect(saved).toMatchObject({
-      type: 'changed',
-      task: {
-        status: 'ready',
-        due: { date: '2026-12-20' },
-        completionCount: 1,
-        steps: [{ id: dishesId, status: 'ready' }],
-      },
     });
   });
 
