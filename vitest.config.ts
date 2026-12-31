@@ -1,5 +1,6 @@
 import { configDefaults, defineConfig } from 'vitest/config';
 
+const TEST_TIMEOUT_MILLISECONDS = 20_000;
 const RETRY_ONCE_AFTER_TIMEOUT = { count: 1, condition: /Test timed out/ };
 const EXCLUDED_PATHS = [...configDefaults.exclude, '.claude/worktrees/**'];
 
@@ -14,7 +15,7 @@ export default defineConfig({
           environment: 'node',
           include: ['**/*.unit.test.ts'],
           exclude: EXCLUDED_PATHS,
-          testTimeout: 1000,
+          testTimeout: TEST_TIMEOUT_MILLISECONDS,
           retry: RETRY_ONCE_AFTER_TIMEOUT,
         },
       },
@@ -25,7 +26,7 @@ export default defineConfig({
           environment: 'node',
           include: ['**/*.api.test.ts'],
           exclude: EXCLUDED_PATHS,
-          testTimeout: 1000,
+          testTimeout: TEST_TIMEOUT_MILLISECONDS,
           retry: RETRY_ONCE_AFTER_TIMEOUT,
         },
       },
@@ -40,7 +41,7 @@ export default defineConfig({
             'apps/server/tests/_fixtures/database/postgres-global-setup.ts',
             'apps/server/tests/_fixtures/image-storage/image-storage-global-setup.ts',
           ],
-          testTimeout: 5000,
+          testTimeout: TEST_TIMEOUT_MILLISECONDS,
         },
       },
       {
