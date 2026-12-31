@@ -133,6 +133,16 @@ mockup are samples.
   - Its nested tags are hidden during the drag, and move with it.
 - A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
   no handles.
+- The plan view shows the blocks ahead, with the work expected in each (#637). It opens from the calendar
+  button on the Blocks page, and from the three-dot menu of a block.
+  - It has Day and Week, and opens on today. Day lists the routines and tasks under each block. Week
+    shows only the blocks. Pressing a block opens its page.
+  - A block shows the time that its work takes and the time that it has, such as "35 min of 40 min".
+    An overbooked block also shows "over by 12 min" above that.
+  - A task that a block starts but does not finish shows both times, such as "3 min of 15 min". The rest
+    is in the next block that plays it.
+  - A block that has ended is not listed. The block that runs now has the color of what runs now.
+  - Under the last day, a line says until when the calendar is read.
 - The three-dot menu of a view that you made has Plan, which opens the plan of that view (#961). The
   other views do not have it.
   - The plan shows whether the tasks of the view work together as a schedule. It has Week, Month, and
