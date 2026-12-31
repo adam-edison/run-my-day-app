@@ -6,7 +6,6 @@ import type {
   Repeat,
   RestoreProgressRequest,
   SavedTask,
-  StepDoneResult,
   StepGroup,
   StepUpdate,
   Task,
@@ -114,8 +113,8 @@ export interface TaskServiceInterface {
 
 export interface TaskRecurrenceServiceInterface {
   restartIfRecurring(completed: Task, occurredAt: string, runId?: string): Promise<Task>;
-  toCurrentTasks(tasks: Task[]): Promise<Task[]>;
-  toCurrentTask(task: Task): Promise<Task>;
+  toCurrentTasks(tasks: Task[], now?: string): Promise<Task[]>;
+  toCurrentTask(task: Task, now?: string): Promise<Task>;
 }
 
 export interface TaskRecurrenceServiceInput {
@@ -124,10 +123,6 @@ export interface TaskRecurrenceServiceInput {
   activityLogRepository: ActivityLogRepositoryInterface;
   dayAndTimeRepository: DayAndTimeRepositoryInterface;
   clockClient: ClockClientInterface;
-}
-
-export interface StepSave extends Pick<SetStepReadyRequest, 'changeId' | 'runId'> {
-  result: StepDoneResult;
 }
 
 export interface TaskProgressServiceInterface {

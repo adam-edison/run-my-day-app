@@ -4,12 +4,36 @@ import { loadBlockLists, withChangedTasks } from '../block-screen/block-lists.he
 import type { BlockScreenLists } from '../block-screen/block-screen.domain';
 import type { DeviceRuns } from '../running-device/running-device.domain';
 import { emptyEventMemory } from './event-memory.helpers';
-import type { RoutineRunClock, RunStoreInterface } from './routine-run.domain';
+import type { RoutineRunApis, RoutineRunClock, RunStoreInterface } from './routine-run.domain';
 import { writeRun } from './routine-run-requests.helpers';
 import type { ItemsReadInput, ListsReadApis, RunListEvent } from './run-list.domain';
 
-export function createSavedRunsRead(runStore: RunStoreInterface) {
-  return createRunsRead(() => readRunsToRestore(runStore));
+const LONGEST_LISTS_READ_MILLISECONDS = 2000;
+
+const everyItem: ItemsReadInput = { itemsToRead: 'all', lists: null };
+
+export function createSavedRunsRead(apis: ListsReadApis & Pick<RoutineRunApis, 'runStore'>) {
+  const { runStore } = apis;
+  return fromCallback<RunListEvent>(({ sendBack }) => {
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), LONGEST_LISTS_READ_MILLISECONDS);
+    void attemptRunsRead(() => runStore.readRuns()).then(async saved => {
+      const isAnythingLeft = saved.runs.length > 0 || saved.background.length > 0;
+      const [read, listsRead] = isAnythingLeft
+        ? await Promise.all([
+            attemptRunsRead(() => runStore.readNewestRuns()),
+            attemptListsRead(apis, everyItem, controller.signal),
+          ])
+        : [saved, []];
+      clearTimeout(deadline);
+      listsRead.forEach(sendBack);
+      sendBack({ type: 'runsRead', ...read });
+    });
+    return () => {
+      clearTimeout(deadline);
+      controller.abort();
+    };
+  });
 }
 
 export function createNewestRunsRead(runStore: RunStoreInterface) {
@@ -73,12 +97,6 @@ function createRunsRead(readRuns: () => Promise<DeviceRuns>) {
     const answer = attemptRunsRead(readRuns);
     void answer.then(read => sendBack({ type: 'runsRead', ...read }));
   });
-}
-
-async function readRunsToRestore(runStore: RunStoreInterface): Promise<DeviceRuns> {
-  const saved = await runStore.readRuns();
-  const isAnythingLeft = saved.runs.length > 0 || saved.background.length > 0;
-  return isAnythingLeft ? runStore.readNewestRuns() : saved;
 }
 
 async function attemptRunsRead(read: () => Promise<DeviceRuns>): Promise<DeviceRuns> {

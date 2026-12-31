@@ -44,7 +44,7 @@ describe('loop counts on save', () => {
         title: 'Rest',
         estimateSeconds: 30,
         loopCount: 1,
-        waitForDone: false,
+        waitForDone: true,
         runsInBackground: false,
         groupId: null,
       },

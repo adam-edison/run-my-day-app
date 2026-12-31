@@ -25,7 +25,6 @@ import { toExtendedContents } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
 import { toRestoredContents } from './saved-run.helpers';
 
-const RUN_SAVE_MILLISECONDS = 30_000;
 const LONGEST_TIMER_MILLISECONDS = 2_147_483_647;
 
 export const endedAtTimeUp = {
@@ -55,7 +54,13 @@ export const overtimeState = {
 } as const;
 
 export function toFirstContents(
-  { savedRun, isStartRecorded = true, nextBlock = null, ...input }: RoutineRunInput,
+  {
+    savedRun,
+    isStartRecorded = true,
+    nextBlock = null,
+    heldFrom = null,
+    ...input
+  }: RoutineRunInput,
   clock: RoutineRunClock
 ): RoutineRunContext {
   if (savedRun === null) {
@@ -64,7 +69,7 @@ export function toFirstContents(
 
   const now = readNow(clock);
   const { deviceTimeZone } = input;
-  const restored = toRestoredContents(savedRun, now);
+  const restored = toRestoredContents(savedRun, { openedAt: now, heldFrom });
   const expected = nextBlock ?? restored.nextBlock;
   const contents = { deviceTimeZone, isStartRecorded, completedInnerRuns: [], ...restored };
   return { ...contents, nextBlock: expected };
@@ -77,7 +82,6 @@ export function createRunDelays(clock: RoutineRunClock) {
       return Math.min(timeLeft, LONGEST_TIMER_MILLISECONDS);
     },
     pauseTimeLeft: ({ context }: RoutineRunPieceInput) => toPauseTimeLeft(context, clock),
-    runSaveInterval: RUN_SAVE_MILLISECONDS,
   };
 }
 

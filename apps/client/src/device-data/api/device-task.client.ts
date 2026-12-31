@@ -50,8 +50,9 @@ import type {
   ApplyTaskChange,
   DeviceClientInput,
   DeviceLoaderInterface,
+  TimedTaskChange,
 } from '../device-data.domain';
-import { readTaskMoment, withRoutines } from '../device-moment.helpers';
+import { readProgressMoment, readTaskMoment, withRoutines } from '../device-moment.helpers';
 import { toCurrentDeviceTask } from '../device-store-rows.helpers';
 
 export class DeviceTaskClient
@@ -195,21 +196,18 @@ export class DeviceTaskClient
   }
 
   private async changeTask<Result extends DeviceTaskSave>(
-    { id, changeId }: TaskChangeRequest,
+    { id, changeId, doneAt }: TimedTaskChange,
     signal: AbortSignal,
     apply: ApplyTaskChange<Result>
   ): Promise<Result | DeviceTaskChange> {
     await this.deviceLoader.whenPainted();
     const { store } = await this.deviceLoader.whenLoaded(signal);
     const before = store.readTask(id);
+    if (before === null) return { type: 'rejected', rejection: 'notFound' };
 
-    if (before === null) {
-      return { type: 'rejected', rejection: 'notFound' };
-    }
-
-    const { versions, now } = readTaskMoment(store, this.clock);
-    const current = toCurrentDeviceTask(before, { versions, now });
-    const { change, result } = apply(current, { history: versions, now }, store);
+    const moment = readProgressMoment(store, this.clock, doneAt);
+    const current = toCurrentDeviceTask(before, { versions: moment.history, now: moment.now });
+    const { change, result } = apply(current, moment, store);
 
     if (change !== null && result.type === 'changed') {
       const entry = { id: changeId ?? this.ids.createId(), change };

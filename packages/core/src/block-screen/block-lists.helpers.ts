@@ -48,7 +48,7 @@ async function loadListsBesideBlocks(
     apis.taskApi.listTasks(signal),
     apis.taskViewApi.listTaskViews(signal),
     apis.labelApi.listLabels(signal),
-    apis.calendarApi.findEvents(),
+    apis.calendarApi.findEvents(signal),
     apis.dayAndTimeApi.listDayAndTimeHistory(signal),
   ] as const);
   return { routines, tasks, taskViews, labels, calendarRead, dayAndTimeHistory };

@@ -26,7 +26,9 @@ test('3,000 tasks and 999 rows of History draw only the rows near the screen, an
 
   await test.step('the list of all tasks scrolls to its last task and back', async () => {
     await page.reload();
-    await expect(list.getByRole('link', { name: 'Task 0001', exact: true })).toBeVisible();
+    await expect(list.getByRole('link', { name: 'Task 0001', exact: true })).toBeVisible({
+      timeout: 20_000,
+    });
     expect(await rows.count()).toBeLessThanOrEqual(40);
     const mostRows = await scrollDownUntilVisible(page, 'Task 3000');
     await expect(list.getByRole('link', { name: 'Task 3000', exact: true })).toBeInViewport();

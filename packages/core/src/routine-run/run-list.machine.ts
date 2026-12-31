@@ -5,6 +5,7 @@ import {
   createBlockListSetup,
   endedBlocks,
   followedCalendar,
+  toldRuns,
 } from './run-list-blocks-setup.helpers';
 
 const forwardedToShownRun = { actions: 'forwardToShownRun' } as const;
@@ -76,10 +77,12 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
           closed: 'closed',
           runRequested: { actions: 'keepRequest' },
           runOpened: { actions: 'keepRequest' },
+          itemsRead: { actions: 'recordItems' },
           runsRead: {
             target: 'open',
             actions: [
               'listSavedRuns',
+              ...toldRuns,
               ...endedBlocks,
               'holdWaitingRuns',
               'endBackgroundSteps',
@@ -118,7 +121,14 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
             { actions: ['dropEndedRuns', ...placedTasks] },
           ],
           runResumed: { actions: resumedRun },
-          tasksLeft: { actions: ['addBackgroundTasks', ...changedBackground, ...placedTasks] },
+          tasksLeft: {
+            actions: [
+              'addBackgroundTasks',
+              'endBackgroundSteps',
+              ...changedBackground,
+              ...placedTasks,
+            ],
+          },
           backgroundTimeUp: {
             actions: ['endBackgroundSteps', ...changedBackground, ...placedTasks],
           },
@@ -147,7 +157,6 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
           messageClosed: { actions: 'closeMessage' },
           noteClosed: { actions: 'closeOldestNote' },
           stepRefused: { actions: 'forwardRefusal' },
-          pageHidden: { actions: 'forwardToEveryRun' },
           retried: forwardedToShownRun,
           doneConfirmed: endedStep,
           stepSkipped: endedStep,

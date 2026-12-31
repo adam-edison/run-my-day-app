@@ -69,6 +69,18 @@ test('nothing on the screens of a running routine, step, or task or in their dia
     await expect(page.getByText('Could not download')).toBeVisible();
   });
 
+  await checkScreen(page, 'a step that went over time while the app was closed', async () => {
+    const runAddress = page.url();
+    await page.goto('about:blank');
+    await page.clock.fastForward('06:00');
+    await page.goto(runAddress);
+    await expect(current.getByRole('heading', { name: 'Vitamins' })).toBeVisible();
+    await expect(overtime).toHaveText(/^\+[1-9]:\d\d$/);
+    for (const button of [done, pause]) {
+      await expect(button).toBeInViewport({ ratio: 1 });
+    }
+  });
+
   await checkScreen(page, 'the longest step in overtime, offline, and with a notice', async () => {
     await archiveTask(page, vitamins);
     await done.click();

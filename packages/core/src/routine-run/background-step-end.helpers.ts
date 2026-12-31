@@ -39,10 +39,12 @@ function toStepEnds(task: BackgroundTask): BackgroundStepEnd[] {
   const unfinishedIds = [...left.map(({ stepId }) => stepId), ...skippedStepIds];
   return steps.slice(currentIndex, currentIndex + 1).map(step => {
     const { taskId, stepId, stepTitle, estimateSeconds } = step;
-    const realSeconds = toRealSeconds(toBackgroundEndsAt(task) - startedAt);
+    const endedAt = toBackgroundEndsAt(task);
+    const realSeconds = toRealSeconds(endedAt - startedAt);
     const run = toRunLoop(step, origin.source, unfinishedIds);
+    const doneAt = new Date(endedAt).toISOString();
     return {
-      endedAt: toBackgroundEndsAt(task),
+      endedAt,
       stepRun: {
         taskId,
         stepId,
@@ -55,7 +57,10 @@ function toStepEnds(task: BackgroundTask): BackgroundStepEnd[] {
         place: toPlaceInBackground(task, step),
       },
       extensions,
-      save: { request: { id: taskId, stepId, timeSpentSeconds: realSeconds, run }, stepTitle },
+      save: {
+        request: { id: taskId, stepId, timeSpentSeconds: realSeconds, doneAt, run },
+        stepTitle,
+      },
     };
   });
 }

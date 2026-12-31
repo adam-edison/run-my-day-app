@@ -72,6 +72,28 @@ describe('a run that the app keeps while it is closed', () => {
     expect(screen.getByLabelText('Paused Morning routine')).toBeOnTheScreen();
   });
 
+  it('shows Make bed after 3 seconds when the server does not answer', async () => {
+    const sendAppState = watchAppState();
+    const makeBed = toRunnableTask(1, 'Make bed');
+    const server = new DeviceServerFake({
+      tasks: [makeBed],
+      routines: [toMorningRoutine([makeBed])],
+    });
+    const database = await openDeviceDatabase();
+    await openSignedInRun(database, server);
+    await passSeconds(50);
+    await sendAppState('background');
+    await screen.unmount();
+    jest.spyOn(server.apis.deviceCopyApi, 'readCopy').mockReturnValue(new Promise(() => undefined));
+
+    await openSignedInApp(database, server, '/tasks');
+    await passSeconds(3);
+
+    expect(screen.getByRole('link', { name: /^Open the run of / })).toHaveTextContent(
+      /Make bed.*4:0\d/
+    );
+  });
+
   it('stays paused with its time left while the app is closed for 20 minutes, and then goes on to Shower', async () => {
     const user = userEvent.setup();
     const sendAppState = watchAppState();
@@ -98,7 +120,7 @@ describe('a run that the app keeps while it is closed', () => {
     expect(getCurrentStep().getByRole('heading', { name: 'Shower' })).toBeOnTheScreen();
   });
 
-  it('keeps Shower through a closed app, a task added to the routine on another device, and an expired session', async () => {
+  it('goes on with Shower through a closed app, a task added to the routine on another device, and an expired session', async () => {
     const user = userEvent.setup();
     const sendAppState = watchAppState();
     const makeBed = toRunnableTask(1, 'Make bed');
@@ -118,7 +140,7 @@ describe('a run that the app keeps while it is closed', () => {
 
     await sendAppState('background');
     await screen.unmount();
-    await passSeconds(600);
+    await passSeconds(60);
     await server.routineApi.saveRoutine(
       {
         id: morning.id,
@@ -131,7 +153,7 @@ describe('a run that the app keeps while it is closed', () => {
     await passSeconds(1);
 
     expect(getCurrentStep().getByRole('heading', { name: 'Shower' })).toBeOnTheScreen();
-    expect(getTimeLeft()).toHaveTextContent(/^4:5\d$/);
+    expect(getTimeLeft()).toHaveTextContent(/^3:5\d$/);
 
     await act(async () => server.session.publish('signed-out'));
 
@@ -142,14 +164,14 @@ describe('a run that the app keeps while it is closed', () => {
     await screen.findByLabelText('Current step');
 
     expect(getCurrentStep().getByRole('heading', { name: 'Shower' })).toBeOnTheScreen();
-    expect(getTimeLeft()).toHaveTextContent(/^4:5\d$/);
+    expect(getTimeLeft()).toHaveTextContent(/^2:5\d$/);
 
     await openRunRows(user, 'Next Get dressed');
 
     expect(screen.getByRole('heading', { name: 'Step 2 of 3' })).toBeOnTheScreen();
   });
 
-  it('keeps the overtime of Get dressed while the app is closed, shows it in the run bar, and removes the bar when the run completes', async () => {
+  it('goes on counting the overtime of Get dressed while the app is closed, shows it in the run bar, and removes the bar when the run completes', async () => {
     const user = userEvent.setup();
     const sendAppState = watchAppState();
     const task = toRunnableTask(1, 'Get dressed');
@@ -171,12 +193,12 @@ describe('a run that the app keeps while it is closed', () => {
     const bar = await screen.findByRole('link', { name: /^Open the run of Morning routine, / });
     await passSeconds(1);
 
-    expect(bar).toHaveTextContent(/Get dressed.*\+(1:0[01]|0:59)/);
+    expect(bar).toHaveTextContent(/Get dressed.*\+(11:0[0-2]|10:59)/);
 
     await user.press(bar);
 
     expect(screen.getByRole('timer', { name: /overtime$/ })).toHaveTextContent(
-      /^\+(1:0[01]|0:59)$/
+      /^\+(11:0[0-2]|10:59)$/
     );
 
     await finishSteps(user, 1);
