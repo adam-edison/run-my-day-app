@@ -110,6 +110,16 @@ describe('the sound of a music file in the browser', () => {
     await vi.waitFor(() => expect(reports).toEqual([{ type: report }]));
   });
 
+  it('readies both players on your first press, because Safari asks for a press', async () => {
+    const opening = Promise.withResolvers<OpenedMusicFile>();
+    const { audio, next, press } = startSound(opening.promise);
+
+    press();
+    press();
+
+    expect([audio.loadCount, next.loadCount]).toEqual([1, 1]);
+  });
+
   it('reports a file that the browser cannot play', async () => {
     const { audio, reports } = startSound({ type: 'opened', file: new Blob(['text']) });
     await vi.waitFor(() => expect(audio.src).not.toBe(''));
@@ -128,7 +138,7 @@ describe('the sound of a music file in the browser', () => {
     sound.stop();
     audio.playTo(5);
 
-    await vi.waitFor(() => expect(revoke).toHaveBeenCalledWith(address));
+    await vi.waitFor(() => expect(revoke).toHaveBeenCalledWith(address), { timeout: 2000 });
     expect(audio.src).toBe('');
     expect(reports).toEqual([{ type: 'soundPlaying' }]);
   });

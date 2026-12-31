@@ -10,6 +10,7 @@ import type { PropsWithChildren } from 'react';
 
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { LeveledSoundInterface } from '../music-player/music-player.domain';
+import type { SoundStreamInterface } from '../sound-stream/sound-stream.domain';
 import type { ChosenSound, OwnSoundStoreInterface } from './default-sound.domain';
 
 export interface AnnouncementProviderProps extends PropsWithChildren {
@@ -67,6 +68,8 @@ export interface PlayerClients {
   speechLibrary: SpeechLibraryInterface;
   ownSounds: OwnSoundStoreInterface;
   clock: ClockClientInterface;
+  soundStream: SoundStreamInterface;
+  musicSound: Pick<LeveledSoundInterface, 'isSounding' | 'followSounding'>;
 }
 
 export type SoundFiles = Pick<PlayerClients, 'speechLibrary' | 'ownSounds'>;
@@ -99,6 +102,7 @@ export interface AudioMoment {
 
 export interface SoundOutputInput {
   clock: ClockClientInterface;
+  soundStream: SoundStreamInterface;
   onRunning: () => void;
   onEnded: () => void;
 }

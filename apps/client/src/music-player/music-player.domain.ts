@@ -11,7 +11,7 @@ import type { MusicLevel } from '@run-my-day/core/run-music';
 import type { PropsWithChildren } from 'react';
 
 import type { DeviceDataInterface } from '../device-data/device-data.domain';
-import type { FadingVolume } from './fading-volume';
+import type { SoundStreamInterface } from '../sound-stream/sound-stream.domain';
 
 export interface MusicStoreClientInput {
   deviceData: DeviceDataInterface;
@@ -27,16 +27,12 @@ export interface MusicFilesInterface {
 export interface LeveledSoundInterface extends MusicSoundInterface {
   readonly isSounding: boolean;
   setLevel(level: MusicLevel): void;
-}
-
-export interface SoundOutput {
-  element: HTMLAudioElement;
-  volume: FadingVolume;
-  freed: Promise<void>;
+  followSounding(onChange: () => void): void;
 }
 
 export interface MusicSoundClientInput {
   musicFiles: MusicFilesInterface;
+  soundStream: SoundStreamInterface;
   createElement?: () => HTMLAudioElement;
 }
 

@@ -7,37 +7,39 @@ const FADE_IN_MILLISECONDS = 500;
 const STEP_MILLISECONDS = 10;
 
 export class FadingVolume {
+  isFadedOut = false;
   private readonly element: HTMLAudioElement;
   private fullVolume = 1;
   private share = 1;
   private target = 1;
   private level: MusicLevel = 'full';
   private isEnding = false;
-  private isNextFadedIn = false;
   private timer: ReturnType<typeof setInterval> | null = null;
 
   constructor(element: HTMLAudioElement) {
     this.element = element;
   }
 
-  start(fullVolume: number): void {
+  start(fullVolume: number, isAfterFade: boolean): void {
     this.endFade();
     this.fullVolume = fullVolume;
     this.isEnding = false;
-    const isFadedIn = this.isNextFadedIn || this.level !== 'full';
-    this.isNextFadedIn = false;
-    this.target = isFadedIn ? 0 : 1;
+    this.target = isAfterFade || this.level !== 'full' ? 0 : 1;
     this.show(this.target);
     this.fadeToLevel();
   }
 
   async fadeOut(): Promise<void> {
     this.isEnding = true;
-    this.isNextFadedIn = true;
+    this.isFadedOut = true;
 
     if (this.share > 0) {
       await new Promise<void>(resolve => this.fade(0, resolve));
     }
+  }
+
+  forgetFade(): void {
+    this.isFadedOut = false;
   }
 
   setLevel(level: MusicLevel): void {

@@ -7,6 +7,7 @@ import type {
   ReadySound,
   SoundSource,
 } from '../announcement.domain';
+import { followGestures } from '../../sound-stream/page-gestures';
 import type { ChosenSound } from '../default-sound.domain';
 import { firstDefaultSound } from '../default-sound.helpers';
 import {
@@ -25,32 +26,30 @@ const PLAN_AHEAD_MILLISECONDS = 90_000;
 const CHECK_MILLISECONDS = 1000;
 const LARGEST_DRIFT_MILLISECONDS = 50;
 const GAP_SECONDS = ANNOUNCEMENT_GAP_MILLISECONDS / MILLISECONDS_PER_SECOND;
-const gestures = ['click', 'touchend', 'keydown'] as const;
 
 export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
   private readonly buffers: SoundBuffersClient;
   private readonly queue = new SoundQueueClient();
   private readonly tried = new TriedSoundClient();
   private readonly output: SoundOutputClient;
+  private readonly music: PlayerClients['musicSound'];
   private timer: ReturnType<typeof setInterval> | null = null;
   private nextSpeech: SoundSource[] = [];
   private isRunGoing = false;
   private defaultSound: ChosenSound = firstDefaultSound;
 
-  constructor({ clock, ...files }: PlayerClients) {
+  constructor({ clock, soundStream, musicSound, ...files }: PlayerClients) {
+    this.music = musicSound;
     this.output = new SoundOutputClient({
       clock,
+      soundStream,
       onRunning: () => this.startAgain(),
       onEnded: () => this.rest(),
     });
     this.buffers = new SoundBuffersClient(files, () => this.lineUp());
-    gestures.forEach(gesture =>
-      document.addEventListener(gesture, () => this.wake(), { capture: true })
-    );
-    document.addEventListener('visibilitychange', () => {
-      this.wake();
-      this.rest();
-    });
+    followGestures(() => this.wake());
+    document.addEventListener('visibilitychange', () => this.wakeIfNeeded());
+    musicSound.followSounding(() => this.wakeIfNeeded());
   }
 
   get defaultSoundMilliseconds(): number {
@@ -67,8 +66,7 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
       this.takeBackNext();
     }
 
-    this.lineUp();
-    this.wakeOrRest();
+    this.lineUpAwake();
   }
 
   changeDefaultSound(sound: ChosenSound, volume: number): void {
@@ -85,8 +83,7 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
   tryOut(sound: ChosenSound): void {
     const moment = this.output.readMoment();
     this.tried.press(sound, moment);
-    this.lineUp();
-    this.wakeOrRest();
+    this.lineUpAwake();
   }
 
   private takeBackNext(): void {
@@ -202,16 +199,23 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
   }
 
   private isNeeded(): boolean {
-    return document.visibilityState === 'visible' || this.isSoundAhead();
+    return document.visibilityState === 'visible' || this.music.isSounding || this.isSoundAhead();
   }
 
-  private wakeOrRest(): void {
+  private lineUpAwake(): void {
+    this.lineUp();
+
     if (this.isSoundAhead()) {
       this.timer ??= setInterval(() => this.keepOnTime(), CHECK_MILLISECONDS);
       this.wake();
     } else {
       this.rest();
     }
+  }
+
+  private wakeIfNeeded(): void {
+    this.wake();
+    this.rest();
   }
 
   private wake(): void {

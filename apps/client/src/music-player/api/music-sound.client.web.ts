@@ -1,58 +1,86 @@
 import type { SoundReport, SoundRequest, StartedSound } from '@run-my-day/core/music-player';
 import type { MusicLevel } from '@run-my-day/core/run-music';
 
-import { FadingVolume } from '../fading-volume';
+import { followGestures } from '../../sound-stream/page-gestures';
 import { FileSound } from '../file-sound';
+import { MusicOutput } from '../music-output';
 import type {
   LeveledSoundInterface,
   MusicFilesInterface,
   MusicSoundClientInput,
   OpenedMusicFile,
-  SoundOutput,
 } from '../music-player.domain';
 
 export class MusicSoundClient implements LeveledSoundInterface {
   private readonly musicFiles: MusicFilesInterface;
-  private readonly createElement: () => HTMLAudioElement;
-  private output: SoundOutput | null = null;
-  private level: MusicLevel = 'full';
+  private readonly outputs: [MusicOutput, MusicOutput];
+  private readonly listeners: (() => void)[] = [];
+  private isAllowed = false;
 
-  constructor({ musicFiles, createElement = () => new Audio() }: MusicSoundClientInput) {
+  constructor({
+    musicFiles,
+    soundStream,
+    createElement = () => new Audio(),
+  }: MusicSoundClientInput) {
     this.musicFiles = musicFiles;
-    this.createElement = createElement;
+    const first = createElement();
+    const second = createElement();
+    this.outputs = [new MusicOutput(first, soundStream), new MusicOutput(second, soundStream)];
+    this.outputs.forEach(output => this.followOutput(output));
+    followGestures(() => this.allowPlay());
   }
 
   get isSounding(): boolean {
-    return this.output !== null && !this.output.element.paused;
+    return this.outputs.some(({ element }) => !element.paused);
   }
 
   start({ file, ...place }: SoundRequest, report: (event: SoundReport) => void): StartedSound {
-    this.output ??= this.createOutput();
-    const { output } = this;
+    this.outputs.reverse();
+    const [output] = this.outputs;
     const sound = new FileSound(output, place, report);
     void this.open(file, { output, sound });
     return sound;
   }
 
   setLevel(level: MusicLevel): void {
-    this.level = level;
-    this.output?.volume.setLevel(level);
+    this.outputs.forEach(({ volume }) => volume.setLevel(level));
   }
 
-  private createOutput(): SoundOutput {
-    const element = this.createElement();
-    const volume = new FadingVolume(element);
-    volume.setLevel(this.level);
-    return { element, volume, freed: Promise.resolve() };
+  followSounding(onChange: () => void): void {
+    this.listeners.push(onChange);
+  }
+
+  private followOutput(output: MusicOutput): void {
+    const { element } = output;
+    element.addEventListener('playing', () => {
+      this.outputs.filter(other => other !== output).forEach(other => other.letGo());
+      this.reportSounding();
+    });
+    element.addEventListener('pause', () => this.reportSounding());
+  }
+
+  private reportSounding(): void {
+    this.listeners.forEach(onChange => onChange());
+  }
+
+  private allowPlay(): void {
+    if (!this.isAllowed) {
+      this.isAllowed = true;
+      const idle = this.outputs.filter(({ element }) => element.src === '');
+      idle.forEach(({ element }) => element.load());
+    }
   }
 
   private async open(
     file: SoundRequest['file'],
-    { output, sound }: { output: SoundOutput; sound: FileSound }
+    { output, sound }: { output: MusicOutput; sound: FileSound }
   ): Promise<void> {
     const opened = await this.openFile(file);
+    output.letGo();
     await output.freed;
-    sound.receive(opened);
+    const isAfterFade = this.outputs.some(({ volume }) => volume.isFadedOut);
+    this.outputs.forEach(({ volume }) => volume.forgetFade());
+    sound.receive(opened, isAfterFade);
   }
 
   private async openFile(file: SoundRequest['file']): Promise<OpenedMusicFile> {

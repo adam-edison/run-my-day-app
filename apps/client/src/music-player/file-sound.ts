@@ -6,7 +6,8 @@ import type {
 } from '@run-my-day/core/music-player';
 
 import type { FadingVolume } from './fading-volume';
-import type { OpenedMusicFile, SoundOutput } from './music-player.domain';
+import type { OpenedMusicFile } from './music-player.domain';
+import type { MusicOutput } from './music-output';
 
 const unopenedReports = {
   refused: 'accessRefused',
@@ -15,7 +16,7 @@ const unopenedReports = {
 } as const;
 
 export class FileSound implements StartedSound {
-  private readonly output: SoundOutput;
+  private readonly output: MusicOutput;
   private readonly element: HTMLAudioElement;
   private readonly listening = new AbortController();
   private readonly report: (event: SoundReport) => void;
@@ -26,7 +27,7 @@ export class FileSound implements StartedSound {
   private isWanted = true;
 
   constructor(
-    output: SoundOutput,
+    output: MusicOutput,
     { seconds, volume }: Pick<SoundRequest, 'seconds' | 'volume'>,
     report: (event: SoundReport) => void
   ) {
@@ -42,7 +43,7 @@ export class FileSound implements StartedSound {
     };
   }
 
-  receive(opened: OpenedMusicFile): void {
+  receive(opened: OpenedMusicFile, isAfterFade: boolean): void {
     if (this.listening.signal.aborted) {
       return;
     }
@@ -53,10 +54,11 @@ export class FileSound implements StartedSound {
     }
 
     this.listen();
+    this.output.connect();
     this.address = URL.createObjectURL(opened.file);
     this.element.src = this.address;
     this.element.currentTime = this.startSeconds;
-    this.volume.start(this.fullVolume);
+    this.volume.start(this.fullVolume, isAfterFade);
 
     if (this.isWanted) {
       void this.play();
@@ -92,7 +94,9 @@ export class FileSound implements StartedSound {
 
   private async close(address: string): Promise<void> {
     if (!this.element.paused) {
+      const released = this.output.hold();
       await this.volume.fadeOut();
+      await released;
       this.element.pause();
     }
 

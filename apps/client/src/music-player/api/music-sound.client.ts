@@ -16,4 +16,8 @@ export class MusicSoundClient implements LeveledSoundInterface {
   setLevel(_level: MusicLevel): void {
     return;
   }
+
+  followSounding(_onChange: () => void): void {
+    return;
+  }
 }

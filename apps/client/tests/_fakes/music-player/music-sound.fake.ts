@@ -10,6 +10,7 @@ export class MusicSoundFake implements LeveledSoundInterface {
   isSounding = false;
   private readonly answer: SoundReport;
   private readonly reports: ((event: SoundReport) => void)[] = [];
+  private readonly listeners: (() => void)[] = [];
 
   constructor(answer: SoundReport = { type: 'soundPlaying' }) {
     this.answer = answer;
@@ -31,6 +32,15 @@ export class MusicSoundFake implements LeveledSoundInterface {
 
   setLevel(level: MusicLevel): void {
     this.level = level;
+  }
+
+  followSounding(onChange: () => void): void {
+    this.listeners.push(onChange);
+  }
+
+  changeSounding(isSounding: boolean): void {
+    this.isSounding = isSounding;
+    this.listeners.forEach(onChange => onChange());
   }
 
   report(event: SoundReport): void {

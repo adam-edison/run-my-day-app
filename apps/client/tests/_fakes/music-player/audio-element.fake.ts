@@ -5,6 +5,7 @@ export class AudioElementFake extends EventTarget {
   paused = true;
   ended = false;
   seeking = false;
+  loadCount = 0;
   playRefusal: Error | null = null;
 
   get element(): HTMLAudioElement {
@@ -28,6 +29,7 @@ export class AudioElementFake extends EventTarget {
   }
 
   load(): void {
+    this.loadCount += 1;
     this.currentTime = 0;
   }
 

@@ -45,70 +45,118 @@ describe('the volume of the music while the app speaks', () => {
   });
 });
 
-describe('the volume of the music when another track replaces the one that plays', () => {
-  it('falls to silence, and then the next track rises under the voice', async () => {
+describe('the music when another track replaces the one that plays', () => {
+  it('fades the old track to silence while the next one rises under the voice', async () => {
     const file = new Blob(['a']);
-    const { audio, client, sound } = startSound({ type: 'opened', file }, { volume: 0.5 });
+    const { audio, next, client, sound } = startSound({ type: 'opened', file }, { volume: 0.5 });
     await vi.advanceTimersByTimeAsync(0);
-    const firstAddress = audio.src;
-    const next = { file: { folderId: 'music', path: 'calm.mp3' }, seconds: 63, volume: 0.5 };
+    const request = { file: { folderId: 'music', path: 'calm.mp3' }, seconds: 63, volume: 0.5 };
 
     client.setLevel('lowered');
     sound.stop();
-    client.start(next, () => undefined);
+    client.start(request, () => undefined);
     await vi.advanceTimersByTimeAsync(30);
-    const fadingOut = { address: audio.src, volume: audio.volume };
+    const fadingOut = { isPaused: audio.paused, volume: audio.volume };
+    const place = next.currentTime;
     await vi.advanceTimersByTimeAsync(20);
-    const fadingIn = { address: audio.src, volume: audio.volume, place: audio.currentTime };
+    const afterFade = { isPaused: audio.paused, address: audio.src };
     await vi.advanceTimersByTimeAsync(500);
-    const underTheVoice = audio.volume;
+    const underTheVoice = next.volume;
     client.setLevel('full');
     await vi.advanceTimersByTimeAsync(500);
 
-    expect(fadingOut.address).toBe(firstAddress);
+    expect(fadingOut.isPaused).toBe(false);
     expect(fadingOut.volume).toBeGreaterThan(0);
     expect(fadingOut.volume).toBeLessThan(0.5);
-    expect(fadingIn.address).not.toBe(firstAddress);
-    expect(fadingIn).toMatchObject({ volume: 0, place: 63 });
+    expect(place).toBe(63);
+    expect(afterFade).toEqual({ isPaused: true, address: '' });
     expect(underTheVoice).toBeCloseTo(0.2);
-    expect(audio.volume).toBeCloseTo(0.5);
+    expect(next.volume).toBeCloseTo(0.5);
   });
 
-  it('is silent before the change, and then the next track starts without a wait', async () => {
+  it('keeps the old track on without a sound until the next one plays', async () => {
     const file = new Blob(['a']);
-    const { audio, client, sound } = startSound({ type: 'opened', file }, { volume: 0.5 });
+    const { audio, next, client, sound } = startSound({ type: 'opened', file }, { volume: 0.5 });
     await vi.advanceTimersByTimeAsync(0);
-    const firstAddress = audio.src;
-    const next = { file: { folderId: 'music', path: 'calm.mp3' }, seconds: 63, volume: 0.5 };
+    const request = { file: { folderId: 'music', path: 'calm.mp3' }, seconds: 63, volume: 0.5 };
 
     client.setLevel('silent');
     await vi.advanceTimersByTimeAsync(100);
-    const beforeTheVoice = { address: audio.src, volume: audio.volume };
     sound.stop();
+    await vi.advanceTimersByTimeAsync(200);
+    const beforeTheNext = { isPaused: audio.paused, volume: audio.volume };
     client.setLevel('lowered');
-    client.start(next, () => undefined);
+    client.start(request, () => undefined);
     await vi.advanceTimersByTimeAsync(0);
-    const atTheVoice = { address: audio.src, volume: audio.volume, place: audio.currentTime };
+    const atTheNext = { isOldPaused: audio.paused, isPaused: next.paused, volume: next.volume };
     await vi.advanceTimersByTimeAsync(500);
 
-    expect(beforeTheVoice).toEqual({ address: firstAddress, volume: 0 });
-    expect(atTheVoice.address).not.toBe(firstAddress);
-    expect(atTheVoice).toMatchObject({ volume: 0, place: 63 });
-    expect(audio.volume).toBeCloseTo(0.2);
+    expect(beforeTheNext).toEqual({ isPaused: false, volume: 0 });
+    expect(atTheNext).toEqual({ isOldPaused: true, isPaused: false, volume: 0 });
+    expect(next.volume).toBeCloseTo(0.2);
+  });
+
+  it('stops the old track after a second when no other track plays', async () => {
+    const file = new Blob(['a']);
+    const { audio, sound } = startSound({ type: 'opened', file });
+    await vi.advanceTimersByTimeAsync(0);
+
+    sound.stop();
+    await vi.advanceTimersByTimeAsync(900);
+    const isPausedBefore = audio.paused;
+    await vi.advanceTimersByTimeAsync(100);
+
+    expect(isPausedBefore).toBe(false);
+    expect(audio.paused).toBe(true);
+  });
+
+  it('plays the third track when you skip the second one before it starts', async () => {
+    const file = new Blob(['a']);
+    const { audio, next, client, sound } = startSound({ type: 'opened', file }, { volume: 0.5 });
+    await vi.advanceTimersByTimeAsync(0);
+    const second = { file: { folderId: 'music', path: 'calm.mp3' }, seconds: 5, volume: 0.5 };
+    const third = { file: { folderId: 'music', path: 'rock.mp3' }, seconds: 63, volume: 0.5 };
+
+    sound.stop();
+    const skipped = client.start(second, () => undefined);
+    skipped.stop();
+    client.start(third, () => undefined);
+    await vi.advanceTimersByTimeAsync(600);
+
+    expect(next.paused).toBe(true);
+    expect(audio.paused).toBe(false);
+    expect(audio.currentTime).toBe(63);
+    expect(audio.volume).toBeCloseTo(0.5);
   });
 
   it('is full at once for a track that follows the end of the one before', async () => {
     const file = new Blob(['a']);
-    const { audio, client, sound } = startSound({ type: 'opened', file }, { volume: 0.5 });
+    const { audio, next, client, sound } = startSound({ type: 'opened', file }, { volume: 0.5 });
     await vi.advanceTimersByTimeAsync(0);
-    const next = { file: { folderId: 'music', path: 'calm.mp3' }, seconds: 0, volume: 0.5 };
+    const request = { file: { folderId: 'music', path: 'calm.mp3' }, seconds: 0, volume: 0.5 };
 
     audio.end();
     sound.stop();
-    client.start(next, () => undefined);
+    client.start(request, () => undefined);
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(audio.paused).toBe(false);
-    expect(audio.volume).toBe(0.5);
+    expect(next.paused).toBe(false);
+    expect(next.volume).toBe(0.5);
+  });
+});
+
+describe('the sound stream of the page', () => {
+  it('carries both music players, and opens only once', async () => {
+    const file = new Blob(['a']);
+    const opened = startSound({ type: 'opened', file });
+    await vi.advanceTimersByTimeAsync(0);
+    const request = { file: { folderId: 'music', path: 'calm.mp3' }, seconds: 0, volume: 0.5 };
+
+    opened.sound.stop();
+    opened.client.start(request, () => undefined);
+    await vi.advanceTimersByTimeAsync(100);
+
+    expect(opened.readContexts()).toHaveLength(1);
+    expect(opened.readContexts()[0]?.connected).toEqual([opened.audio, opened.next]);
   });
 });
