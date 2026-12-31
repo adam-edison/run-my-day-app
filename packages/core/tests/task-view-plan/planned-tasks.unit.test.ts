@@ -108,11 +108,11 @@ describe('the tasks of a day in the plan', () => {
     ]);
   });
 
-  it('shows today as the date of an overdue task that comes up once in a month', () => {
+  it('lists an overdue task in this month, with its time', () => {
     const input = toPlanInput([toPlanTask(['Pay rent', 5, '2026-12-21'])]);
     const { rows } = readCalendar(input, { span: 'year' });
 
-    expect(rows).toEqual(['Pay rent | Wed, Dec 23']);
+    expect(rows).toEqual(['Pay rent | 5 min']);
     expect(readRows(openPlan(input).anyDay)).toEqual([]);
   });
 });

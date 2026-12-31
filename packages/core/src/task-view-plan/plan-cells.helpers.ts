@@ -54,8 +54,6 @@ export function toYearContent(source: PlanSource, chosenId: string | null): Plan
 function toMonthSection({ view, moment, plannedTasks }: PlanSource, month: string): PlanSection {
   const inMonth = plannedTasks.filter(({ day }) => toMonthOfDay(day) === month);
   const occurrences = toTasksByKey(inMonth, ({ task }) => task.id);
-  const daysByTask = inMonth.map(({ day, task }) => [task.id, day] as const);
-  const lastDays = new Map(daysByTask);
   const firstTasks = [...occurrences.values()].flatMap(tasks => tasks.slice(0, 1));
   const sortedTasks = toSortedTasks(view, firstTasks, moment);
   const monthTasks = inMonth.map(({ task }) => task);
@@ -63,9 +61,8 @@ function toMonthSection({ view, moment, plannedTasks }: PlanSource, month: strin
   return {
     title: toSectionTitle(title, monthTasks),
     rows: sortedTasks.map(task => {
-      const count = occurrences.get(task.id)?.length ?? 1;
-      const lastDay = lastDays.get(task.id) ?? month;
-      return toMonthRow(task, count, lastDay);
+      const taskOccurrences = occurrences.get(task.id) ?? [];
+      return toMonthRow(task, taskOccurrences);
     }),
   };
 }

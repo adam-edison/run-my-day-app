@@ -72,7 +72,7 @@ describe('the plan of a view', () => {
     expect(screen.getByRole('heading', { name: 'Dec 23 2026 to Dec 29 2026' })).toBeOnTheScreen();
   });
 
-  it('shows 12 months, and lists each task of the month that you press once', async () => {
+  it('shows 12 months, and lists each task of the month that you press once with its time in that month', async () => {
     const user = userEvent.setup();
     const { clients } = createPlanClients([
       toDueTask(['Vacuum', 20], '2026-12-25', everyWeeks(1, 'friday')),
@@ -87,7 +87,7 @@ describe('the plan of a view', () => {
 
     await user.press(screen.getByRole('button', { name: 'February 2027, 2 h' }));
 
-    expect(await readPlanLinks()).toEqual(['Vacuum, 4 times', 'Clean the oven, Wed, Feb 10']);
+    expect(await readPlanLinks()).toEqual(['Vacuum, 1 h 20 min', 'Clean the oven, 40 min']);
 
     await user.press(screen.getByRole('button', { name: 'Next 12 months' }));
 

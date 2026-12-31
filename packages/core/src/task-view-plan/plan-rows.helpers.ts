@@ -1,6 +1,5 @@
 import { formatEstimate, toTaskEstimateSeconds } from '../task/task-estimate.helpers';
 import type { Task } from '../task/task.domain';
-import { toShortDayTitle } from './plan-text.helpers';
 import type { PlanRow } from './task-view-plan.domain';
 
 export function toTotalSeconds(tasks: Task[]): number {
@@ -16,8 +15,8 @@ export function toDayRow(task: Task): PlanRow {
   return { id: task.id, title: task.title, detail: toTotalText([task]) };
 }
 
-export function toMonthRow({ id, title }: Task, count: number, day: string): PlanRow {
-  return { id, title, detail: count === 1 ? toShortDayTitle(day) : `${count} times` };
+export function toMonthRow({ id, title }: Task, occurrences: Task[]): PlanRow {
+  return { id, title, detail: toTotalText(occurrences) };
 }
 
 function toTotalText(tasks: Task[]): string {

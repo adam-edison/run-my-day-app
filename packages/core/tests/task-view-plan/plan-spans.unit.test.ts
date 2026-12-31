@@ -80,9 +80,7 @@ describe('the days of a span', () => {
   it('includes February 29 of a leap year', () => {
     const input = toPlanInput([toPlanTask(['Leap', 5, '2028-02-29'])]);
 
-    expect(readCalendar(input, { span: 'year', move: 1, chosenId: '2028-02' }).rows).toEqual([
-      'Leap | Tue, Feb 29',
-    ]);
+    expect(readCalendar(input, { span: 'year', move: 1 }).times).toEqual(['Feb | 5 m']);
   });
 
   it('starts each week of the calendar on the first day of the week in the settings', () => {
