@@ -50,6 +50,27 @@ describe('the details of a step of a run in History', () => {
     actor.stop();
   });
 
+  it('show only the time that you added, and not the overtime before it', async () => {
+    const task = toTaskOf('Chores', [{ title: 'Dishes', estimateSeconds: 300, waitForDone: true }]);
+    const { actor, runLogApi, start } = openRunsByHand(task);
+    start({ type: 'task', id: task.id });
+    await vi.advanceTimersByTimeAsync(420_000);
+    actor.send({ type: 'extended', addedSeconds: 60 });
+    await vi.advanceTimersByTimeAsync(30_000);
+    actor.send({ type: 'doneConfirmed' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    const history = { events: toLoggedEvents(runLogApi), tasks: [task], pressed: ['Chores'] };
+
+    expect(readStepDetails(history, 'Dishes').slice(3)).toEqual([
+      'Length: 5 min',
+      'Time spent: 7 min 30 s',
+      'Time added: 1 min',
+      'Result: Done',
+    ]);
+    actor.stop();
+  });
+
   it('count one pause when you choose a length during the pause', async () => {
     const task = toTaskOf('Chores', [{ title: 'Dishes', estimateSeconds: 60 }]);
     const { actor, runLogApi, start } = openRunsByHand(task);

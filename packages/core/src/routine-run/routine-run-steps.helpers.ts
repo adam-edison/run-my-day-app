@@ -109,7 +109,7 @@ export function toStepRunContents(
     realSeconds,
     outcome,
     pausedSeconds: toPausedSeconds(context, endedAt),
-    addedSeconds: Math.round(context.extendedMilliseconds / MILLISECONDS_PER_SECOND),
+    addedSeconds: toAddedSeconds(context, step),
     place: toPlaceInRun(context, step, context.currentIndex),
   };
   return {
@@ -135,6 +135,16 @@ export function toRunFields({
   return source.type === 'task'
     ? { runId, taskId: source.id }
     : { runId, taskId: source.taskId, stepId: source.id };
+}
+
+function toAddedSeconds(
+  { extensions, currentStartedAt }: RoutineRunContext,
+  step: RoutineRunContext['steps'][number]
+): number {
+  return extensions
+    .filter(({ taskId, stepId }) => taskId === step.taskId && stepId === step.stepId)
+    .filter(({ occurredAt }) => Date.parse(occurredAt) >= currentStartedAt)
+    .reduce((sum, { addedSeconds }) => sum + addedSeconds, 0);
 }
 
 function toPausedSeconds(

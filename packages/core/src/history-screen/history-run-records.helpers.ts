@@ -46,7 +46,7 @@ export function toRunRecords(
   const records = new Map<string, HistoryRunRecord>();
 
   for (const [runId, runEvents] of eventsOfRuns) {
-    const [first] = runEvents;
+    const [first] = toEventsFromStart(runEvents);
 
     if (first !== undefined && !isInnerRunEvent(first)) {
       const taskChanges = changesOfRuns.get(runId) ?? [];
@@ -65,9 +65,13 @@ export function toCompletions({
 }: HistoryRunRecord): Map<string, HistoryCompletion> {
   const runsByEntry = stepRuns.map(stepRun => [stepRun.changes.place.entryKey, stepRun] as const);
   const lastRuns = new Map(runsByEntry);
+  const skippedRuns = stepRuns.filter(({ changes }) => changes.outcome === 'skipped');
+  const skippedKeys = skippedRuns.map(({ changes }) => changes.place.entryKey);
+  const skippedEntries = new Set(skippedKeys);
   const doneRuns = [...lastRuns.values()]
     .filter(({ changes }) => changes.outcome === 'done')
-    .reverse();
+    .reverse()
+    .sort((one, other) => toSkipRank(one, skippedEntries) - toSkipRank(other, skippedEntries));
   const completions = new Map<string, HistoryCompletion>();
 
   for (const change of [...taskChanges].reverse()) {
@@ -86,6 +90,15 @@ export function toCompletions({
   }
 
   return completions;
+}
+
+function toEventsFromStart(runEvents: HistoryRunEvent[]): HistoryRunEvent[] {
+  const starts = runEvents.filter(({ eventType }) => eventType === 'runStarted');
+  return [...starts, ...runEvents];
+}
+
+function toSkipRank({ changes }: HistoryStepRunEvent, skippedEntries: Set<string>): number {
+  return skippedEntries.has(changes.place.entryKey) ? 1 : 0;
 }
 
 function findNewDue(
