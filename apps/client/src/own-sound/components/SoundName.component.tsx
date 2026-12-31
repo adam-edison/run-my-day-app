@@ -10,15 +10,16 @@ export function SoundName({ name, note, isMissing }: SoundNameProps) {
 
   return (
     <View style={styles.texts}>
-      <ThemedText numberOfLines={1} style={styles.name}>
-        {name}
+      <View style={styles.line}>
+        <ThemedText numberOfLines={1} style={styles.name}>
+          {name}
+        </ThemedText>
         {note !== undefined && (
-          <ThemedText variant="muted" style={styles.note}>
-            {'  '}
+          <ThemedText variant="muted" numberOfLines={1} style={styles.note}>
             {note}
           </ThemedText>
         )}
-      </ThemedText>
+      </View>
       {isMissing && (
         <ThemedText variant="muted" style={styles.missing}>
           Not on this device
@@ -30,7 +31,8 @@ export function SoundName({ name, note, isMissing }: SoundNameProps) {
 
 const useStyles = themedStyles(() => ({
   texts: { flex: 1, minWidth: 0 },
-  name: { fontFamily: fontFamily.semibold, lineHeight: 20 },
-  note: { fontFamily: fontFamily.regular },
+  line: { flexDirection: 'row', gap: 6 },
+  name: { flexShrink: 1, fontFamily: fontFamily.semibold, lineHeight: 20 },
+  note: { flex: 1, minWidth: 0, lineHeight: 20 },
   missing: { fontSize: 13.5, lineHeight: 18 },
 }));
