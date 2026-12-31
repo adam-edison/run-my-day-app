@@ -17,6 +17,7 @@ export function AddFormFrame({
   canAddWithoutTitle = false,
   footer,
   onAdd,
+  onEnter = onAdd,
   onAddAndOpen,
   children,
   ...titleProps
@@ -38,7 +39,7 @@ export function AddFormFrame({
         ref={fieldRef}
         title={title}
         isSaving={isSaving}
-        onSubmit={onAdd}
+        onSubmit={onEnter}
       />
       {children !== undefined && (
         <ScrollView

@@ -44,8 +44,6 @@ describe('playlists page', () => {
     await user.press(screen.getByRole('button', { name: 'Add playlist' }));
 
     expect(await screen.findByRole('link', { name: 'Kitchen, 0 tracks' })).toBeOnTheScreen();
-    expect(screen.getByText('Added "Kitchen".')).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByLabelText('Playlist name')).toBeNull();
     expect(playlistApi.savedPlaylists).toMatchObject([{ name: 'Kitchen', entries: [] }]);
   });

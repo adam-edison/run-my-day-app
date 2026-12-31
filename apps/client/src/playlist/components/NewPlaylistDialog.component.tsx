@@ -17,6 +17,7 @@ export function NewPlaylistDialog({
   addedName,
   onChangeName,
   onAdd,
+  onAddNext,
   onClose,
 }: NewPlaylistDialogProps) {
   const styles = useStyles();
@@ -53,6 +54,7 @@ export function NewPlaylistDialog({
         onChangeTitle={onChangeName}
         onClose={onClose}
         onAdd={onAdd}
+        onEnter={onAddNext}
       />
     </Dialog>
   );

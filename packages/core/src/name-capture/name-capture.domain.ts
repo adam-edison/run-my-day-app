@@ -1,4 +1,4 @@
-export type AfterAdd = 'stay' | 'open';
+export type AfterAdd = 'stay' | 'close' | 'open';
 
 export interface CapturedItem {
   id: string;

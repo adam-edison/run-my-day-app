@@ -995,7 +995,7 @@ const adder = () => {
 };
 const sayAdded = (title) => { state.overlay.added = title; };
 const addedLine = (style) => (state.overlay.added ? `<p class="m" role="status" style="font-size:14px;line-height:19px;white-space:normal;overflow-wrap:anywhere;${style}">Added "${esc(state.overlay.added)}".</p>` : '');
-function addThing(isOpened) {
+function addThing(isOpened, isClosing = false) {
   const page = state.adding, draft = draftOf(page), title = draft.title.trim();
   if (!title) return;
   delete state.drafts[page];
@@ -1006,9 +1006,9 @@ function addThing(isOpened) {
   if (page === 'Blocks') blocks.push({ name: title, next: 'no event yet', plan: '0 min planned', entries: [] });
   if (page === 'Metrics') metrics.unshift([title, 'Count', 'Count', '0', 'times', 'today']);
   if (page === 'Playlists') songLists.unshift(songList(title, []));
-  if (!isOpened) { state.overlay.addedAt = [page, id]; return sayAdded(title); }
+  if (!isOpened && !isClosing) { state.overlay.addedAt = [page, id]; return sayAdded(title); }
   goTo(page, id);
-  state.stack.push({ page: page === 'Tasks' ? 'Task' : 'Routine', id });
+  if (isOpened) state.stack.push({ page: page === 'Tasks' ? 'Task' : 'Routine', id });
 }
 const canAddSteps = () => here() === 'Task' && !isLocked(currentTask());
 function addPart(page, title, draft, isOpened) {
@@ -1048,7 +1048,7 @@ const REST_ACTIONS = {
   trophy: (id) => { state.overlay = { kind: 'sheet', name: 'trophy', id }; },
   entry: (value) => { const [name, index] = value.split('|'), row = history.find(([day]) => day === name)[1][index]; state.dialog = { type: 'entry', title: `<span class="r" style="gap:9px"><span class="kind">${icon(row[1], 15)}</span><span style="white-space:normal">${esc(row[2])}</span></span>`, info: `${row[4]}, ${name}, ${row[0]}`, fields: row[6] }; },
   pickRange: (_, node) => openPick(node, 'Date range', RANGES, state.range, (range) => { state.range = range; }),
-   add: () => { addThing(false); focusLater('new'); }, addOpen: () => addThing(true),
+   add: () => { addThing(false, ['Playlists', 'Metrics'].includes(state.adding)); focusLater('new'); }, addNext: () => addThing(false), addOpen: () => addThing(true),
   draftClose: () => { delete state.drafts[state.adding]; ACTIONS.close(); },
   draftCategory: () => { state.overlay = { kind: 'full', name: 'category', find: '', back: { kind: 'add' } }; }, draftTags: () => { state.overlay = { kind: 'full', name: 'tags', find: '', back: { kind: 'add' } }; },
   draftStatus: (_, node) => { const draft = draftOf(state.adding); openPick(node, 'Status', ['Ready', 'Started'].map((name) => ({ v: name, label: name, lead: statusIcon(name, 0.3, 17) })), draft.status, (name) => { draft.status = name; }); },
@@ -2130,7 +2130,7 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') { if (state.pick) state.pick = null; else if (state.dialog) ACTIONS.closeDialog(); else if (state.overlay) ACTIONS.close(); else return; return render(); }
   if (event.key !== 'Enter') return;
   const { id } = event.target, press = (name, value) => { event.preventDefault(); ACTIONS[name](value); render(); };
-  if (id === 'new') return press('add');
+  if (id === 'new') return press('addNext');
   if (id === 'named') return press('nameSave');
   if (id === 'renaming') return press('renameSave');
   if (id === 'asked') return press('record');

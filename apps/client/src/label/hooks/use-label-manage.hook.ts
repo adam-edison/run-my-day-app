@@ -54,7 +54,11 @@ export function useLabelManage({
       addedName: added.name,
       onSaveDraft: () => {
         added.hide();
-        send({ type: 'saveRequested', nextColor: draft?.id === null ? toRandomColor() : null });
+        send({ type: 'saveRequested', nextColor: null });
+      },
+      onSaveAndAddNext: () => {
+        added.hide();
+        send({ type: 'saveRequested', nextColor: toRandomColor() });
       },
       onCloseDraft: () => send({ type: 'draftClosed' }),
       isDeleteOpen: deletedLabel !== null,

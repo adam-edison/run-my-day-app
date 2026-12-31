@@ -15,6 +15,7 @@ export type AddFormFrameProps = PropsWithChildren<{
   onChangeTitle: (title: string) => void;
   onClose: () => void;
   onAdd: () => void;
+  onEnter?: () => void;
   onAddAndOpen?: () => void;
 }>;
 
