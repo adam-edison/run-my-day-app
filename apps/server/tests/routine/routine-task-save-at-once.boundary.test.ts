@@ -5,7 +5,7 @@ import { holdRoutineLock } from '../_fixtures/routine/hold-routine-lock';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
 
 describe('a task save and a routine save at once with PostgreSQL', () => {
-  it('finishes both when a routine save adds the task while the task save waits for the routines', async () => {
+  it('saves the task without waiting for a routine save that adds the task', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.170');
     const create = await client.post('/api/tasks').send({ title: 'Read' });
@@ -14,13 +14,10 @@ describe('a task save and a routine save at once with PostgreSQL', () => {
     const save = { title: 'Read', due: null, repeat: null, editEventId: null };
 
     const lock = await holdRoutineLock(routine.body.id);
-    const longerRead = client
+    const saved = await client
       .patch('/api/tasks/' + id)
-      .send({ ...save, steps: [{ title: 'Read', estimateSeconds: 3600, groupId: null }] })
-      .then(response => response);
-    await expect.poll(() => lock.countWaiters()).toBe(1);
+      .send({ ...save, steps: [{ title: 'Read', estimateSeconds: 3600, groupId: null }] });
     await lock.addTaskAndRelease(id);
-    const saved = await longerRead;
     const evening = await client.get('/api/routines/' + routine.body.id);
 
     expect(saved.status).toBe(200);
