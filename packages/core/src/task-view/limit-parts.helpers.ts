@@ -1,6 +1,6 @@
 import { toOpenRunSteps } from '../routine-run/run-plan-steps.helpers';
 import { toTaskEstimateSeconds } from '../task/task-estimate.helpers';
-import { isForLaterDay } from '../task/task-day.helpers';
+import { isNotDueYet } from '../task/task-day.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Task } from '../task/task.domain';
 import type { LimitParts, LimitPartsInput, LimitUse } from './task-view-limit.domain';
@@ -21,7 +21,7 @@ export function toLimitParts<ViewTask extends Task>({
   today,
 }: LimitPartsInput<ViewTask>): LimitParts<ViewTask> {
   if (limit === null) {
-    return { within: tasks, after: [], otherDays: [] };
+    return { within: tasks, after: [], notDue: [] };
   }
 
   const played = listPlayedTasks(tasks, today);
@@ -32,8 +32,8 @@ export function toLimitParts<ViewTask extends Task>({
   const others = tasks.filter(task => !withinIds.has(task.id) && !isTooLongTask(task, limit));
   return {
     within,
-    after: others.filter(task => !isForLaterDay(task, today)),
-    otherDays: others.filter(task => isForLaterDay(task, today)),
+    after: others.filter(task => !isNotDueYet(task, today)),
+    notDue: others.filter(task => isNotDueYet(task, today)),
   };
 }
 

@@ -31,7 +31,7 @@ export interface LimitPartsInput<ViewTask> {
 export interface LimitParts<ViewTask> {
   within: ViewTask[];
   after: ViewTask[];
-  otherDays: ViewTask[];
+  notDue: ViewTask[];
 }
 
 export interface LimitedStep extends Pick<Step, 'estimateSeconds'> {

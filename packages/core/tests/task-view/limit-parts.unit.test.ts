@@ -64,18 +64,18 @@ describe('the tasks within and after the limit of a view', () => {
     expect(toTitles(after)).toEqual(['Mop']);
   });
 
-  it('are Dust and Sweep on Monday, with Vacuum of Tuesday under the other days', () => {
+  it('are Dust and Sweep on Monday, with Vacuum of Tuesday as not due yet', () => {
     const dust = toWeeklyTask('Dust', 'monday', '2026-12-14');
     const sweep = toWeeklyTask('Sweep', 'monday', '2026-12-14');
     const vacuum = toWeeklyTask('Vacuum', 'tuesday', '2026-12-15');
     const tasks = [vacuum, dust, sweep];
     const limit = { unit: 'tasks' as const, count: 1 };
 
-    const { within, after, otherDays } = toLimitParts({ tasks, limit, withinCount: 1, today });
+    const { within, after, notDue } = toLimitParts({ tasks, limit, withinCount: 1, today });
 
     expect(toTitles(within)).toEqual(['Dust']);
     expect(toTitles(after)).toEqual(['Sweep']);
-    expect(toTitles(otherDays)).toEqual(['Vacuum']);
+    expect(toTitles(notDue)).toEqual(['Vacuum']);
   });
 
   it('are every task and none without a limit, also with Vacuum of the next day', () => {
@@ -86,7 +86,7 @@ describe('the tasks within and after the limit of a view', () => {
 
     expect(parts.within).toHaveLength(5);
     expect(parts.after).toEqual([]);
-    expect(parts.otherDays).toEqual([]);
+    expect(parts.notDue).toEqual([]);
   });
 });
 

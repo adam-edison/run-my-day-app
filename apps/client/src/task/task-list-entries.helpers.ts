@@ -7,12 +7,12 @@ import type { TaskListEntry } from './task.domain';
 export function toTaskListEntries({
   within,
   after,
-  otherDays,
+  notDue,
 }: LimitParts<TaskListItem>): TaskListEntry[] {
   return [
     ...within.map(toTaskEntry),
     ...toPartEntries('afterLimit', after),
-    ...toPartEntries('otherDays', otherDays),
+    ...toPartEntries('notDue', notDue),
   ];
 }
 
@@ -38,7 +38,7 @@ export function listTaskMoves({
   return isMoved ? [{ items: tasks, item: task, toIndex: tasksBefore.length }] : [];
 }
 
-function toPartEntries(type: 'afterLimit' | 'otherDays', tasks: TaskListItem[]): TaskListEntry[] {
+function toPartEntries(type: 'afterLimit' | 'notDue', tasks: TaskListItem[]): TaskListEntry[] {
   return tasks.length === 0 ? [] : [{ type }, ...tasks.map(toTaskEntry)];
 }
 

@@ -20,7 +20,7 @@ describe('a move in a list with Dust and Mop within the limit, and Sweep and Was
     const entries = toTaskListEntries({
       within: items.slice(0, 2),
       after: items.slice(2),
-      otherDays: [],
+      notDue: [],
     });
 
     const moves = listTaskMoves({ items: entries, item: entries[move.from]!, toIndex: move.to });
@@ -36,26 +36,26 @@ describe('a move in a list with Dust and Mop within the limit, and Sweep and Was
     const entries = toTaskListEntries({
       within: items.slice(0, 2),
       after: items.slice(2),
-      otherDays: [],
+      notDue: [],
     });
 
     expect(listTaskMoves({ items: entries, item: entries[from]!, toIndex: to })).toEqual([]);
   });
 
   it('has no line "After the limit" when every task is within the limit', () => {
-    const entries = toTaskListEntries({ within: items, after: [], otherDays: [] });
+    const entries = toTaskListEntries({ within: items, after: [], notDue: [] });
 
     expect(entries.map(entry => entry.type)).toEqual(['task', 'task', 'task', 'task']);
   });
 });
 
-describe('a move in a list with Dust within the limit, Mop after it, and Sweep and Wash on other days', () => {
+describe('a move in a list with Dust within the limit, Mop after it, and Sweep and Wash not due yet', () => {
   it('puts Wash from row 5 to row 1 at place 1 of the tasks', () => {
     const [dust, mop, sweep, wash] = items;
     const entries = toTaskListEntries({
       within: [dust!],
       after: [mop!],
-      otherDays: [sweep!, wash!],
+      notDue: [sweep!, wash!],
     });
 
     const moves = listTaskMoves({ items: entries, item: entries[5]!, toIndex: 1 });
@@ -64,7 +64,7 @@ describe('a move in a list with Dust within the limit, Mop after it, and Sweep a
       'task',
       'afterLimit',
       'task',
-      'otherDays',
+      'notDue',
       'task',
       'task',
     ]);

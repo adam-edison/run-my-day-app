@@ -15,7 +15,7 @@ import {
   isUnarchived,
   toAllTasksCondition,
   toIdListCondition,
-  toLaterDayCondition,
+  toNotDueCondition,
   toSearchCondition,
   toViewCondition,
 } from './device-task-query.helpers';
@@ -56,7 +56,7 @@ export function readPlacedTaskRange(
   const isTooLong = toIdListCondition(limited.tooLongTaskIds);
   const isShort = not(isTooLong);
   const condition = and(isMatch, isShort);
-  const parts = { firstIds: limited.withinIds, isLast: toLaterDayCondition(moment.today) };
+  const parts = { firstIds: limited.withinIds, isLast: toNotDueCondition(moment.today) };
   return readPlacedRows(database, { view, moment: queryMoment, condition, range, parts });
 }
 
@@ -123,7 +123,7 @@ function readLimitCounts(
     return {
       matchCount: foundCount,
       afterLimitCount: 0,
-      otherDaysCount: 0,
+      notDueCount: 0,
       tooLongSteps: [],
       limitUse: null,
     };
@@ -135,11 +135,11 @@ function readLimitCounts(
   const matchCount = countTasks(database, isWithin);
   const isTooLong = toIdListCondition(tooLongTaskIds);
   const isShort = not(isTooLong);
-  const isLater = toLaterDayCondition(moment.today);
-  const isOnOtherDay = and(isMatch, isShort, isLater);
-  const otherDaysCount = countTasks(database, isOnOtherDay);
-  const afterLimitCount = foundCount - matchCount - tooLongTaskIds.length - otherDaysCount;
-  return { matchCount, afterLimitCount, otherDaysCount, tooLongSteps, limitUse };
+  const isLater = toNotDueCondition(moment.today);
+  const isFoundNotDue = and(isMatch, isShort, isLater);
+  const notDueCount = countTasks(database, isFoundNotDue);
+  const afterLimitCount = foundCount - matchCount - tooLongTaskIds.length - notDueCount;
+  return { matchCount, afterLimitCount, notDueCount, tooLongSteps, limitUse };
 }
 
 function toMatchCondition(query: TaskListQuery, moment: TaskListMoment): SQL | undefined {

@@ -114,7 +114,7 @@ export function toPlayedOnCondition(today: string): SQL {
   return sql`(${isOpen} and ${isLater} is not 1)`;
 }
 
-export function toLaterDayCondition(today: string): SQL {
+export function toNotDueCondition(today: string): SQL {
   const isLater = isDueAfter(today);
   return sql`(${isOpen} and ${isLater} is 1)`;
 }

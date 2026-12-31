@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe('the parts of a view with a limit', () => {
-  it('shows Dust, which is due in 2999, under "Other days" after Mop and Wash', async () => {
+  it('shows Dust, which is due in 2999, under "Not due yet" after Mop and Wash', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const taskApi = new TaskApiFake([
       {
@@ -35,7 +35,7 @@ describe('the parts of a view with a limit', () => {
     await chooseView(user, 'Chores');
 
     expect(readTaskTitles()).toEqual(['Mop', 'Wash', 'Dust']);
-    expect(readLimitHeadings()).toEqual(['Within the limit', 'After the limit', 'Other days']);
+    expect(readLimitHeadings()).toEqual(['Within the limit', 'After the limit', 'Not due yet']);
   });
 
   it('names the task Kitchen care below its step Run the cleaner, which is too long', async () => {

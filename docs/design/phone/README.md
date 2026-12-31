@@ -86,7 +86,7 @@ mockup are samples.
   - The limit counts for one run. The page shows every task, in the same colors, in three parts.
     "Within the limit" has the tasks that a run plays now, with the part of the limit that they use,
     such as "10 of 15 min". "After the limit" has the tasks that do not fit in that run. Its line
-    gives the reason, such as "5 min left, next needs 10 min". "Other days" has the tasks that are due
+    gives the reason, such as "5 min left, next needs 10 min". "Not due yet" has the tasks that are due
     after today.
   - With a limit of minutes, each task shows its minutes below its due date. A task without a due date
     shows only its minutes.

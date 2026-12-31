@@ -189,7 +189,7 @@ export interface LimitHeaderProps {
 export type TaskListEntry =
   | { type: 'task'; task: TaskListItem; isStriped: boolean }
   | { type: 'afterLimit' }
-  | { type: 'otherDays' };
+  | { type: 'notDue' };
 
 export interface TaskListProps {
   parts: LimitParts<TaskListItem>;

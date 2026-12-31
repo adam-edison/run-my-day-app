@@ -53,11 +53,11 @@ export function toListedTasks(engineTasks: EngineTasks, query: TaskListQuery) {
   const playedTasks = listPlayedTasks(viewTasks, today);
   const withinCount = toTasksWithinLimit(playedTasks, limit).length;
   const parts = toLimitParts({ tasks: viewTasks, limit, withinCount, today });
-  const { within, after, otherDays } = parts;
+  const { within, after, notDue } = parts;
   return {
     within: within.filter(task => foundIds.has(task.id)),
     after: after.filter(task => foundIds.has(task.id)),
-    otherDays: otherDays.filter(task => foundIds.has(task.id)),
+    notDue: notDue.filter(task => foundIds.has(task.id)),
     tooLongSteps: foundTasks.flatMap(task => listTooLongSteps(task, limit)),
     limitUse: limit === null ? null : toLimitUse(playedTasks, limit),
   };
@@ -70,7 +70,7 @@ export function toEngineTaskList(
 ): TaskListPage {
   const input = toPickedInput(engineTasks, query);
   const listed = toListedTasks(engineTasks, query);
-  const { within, after, otherDays, tooLongSteps, limitUse } = listed;
+  const { within, after, notDue, tooLongSteps, limitUse } = listed;
   const shownTasks = toShownTasks(engineTasks.tasks, query.areDoneAndCanceledShown);
   const views = query.countedViews.map(({ sorts = [], ...view }) => ({
     ...view,
@@ -84,11 +84,11 @@ export function toEngineTaskList(
     queriedCount: input.tasks.length,
     matchCount: within.length,
     afterLimitCount: after.length,
-    otherDaysCount: otherDays.length,
+    notDueCount: notDue.length,
     viewCounts: Object.fromEntries(choices.map(({ id, count }) => [id, count])),
     tooLongSteps,
     limitUse,
-    tasks: [...within, ...after, ...otherDays].slice(start, end),
+    tasks: [...within, ...after, ...notDue].slice(start, end),
     dayAndTimeHistory: engineTasks.dayAndTimeHistory,
     today: toEngineDate(engineTasks),
   };

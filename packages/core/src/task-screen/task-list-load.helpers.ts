@@ -30,8 +30,8 @@ export function toLongerRowCount({ context }: TaskScreenPieceInput) {
 }
 
 export function hasMoreTasks({ context }: TaskScreenPieceInput): boolean {
-  const { matchCount, afterLimitCount, otherDaysCount } = context.page ?? emptyTaskListPage;
-  return toLoadedCount(context) < matchCount + afterLimitCount + otherDaysCount;
+  const { matchCount, afterLimitCount, notDueCount } = context.page ?? emptyTaskListPage;
+  return toLoadedCount(context) < matchCount + afterLimitCount + notDueCount;
 }
 
 export function toListLoad({ context }: { context: TaskScreenContext }): TaskListLoad {

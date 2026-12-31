@@ -8,7 +8,7 @@ import { chooseView, closeSheet, openLimit, openViews } from './task-view-tools'
 export async function checkLimitOfOpenView(page: Page, viewName: string): Promise<void> {
   const withinLimit = page.getByRole('heading', { name: 'Within the limit' });
   const afterLimit = page.getByRole('heading', { name: 'After the limit' });
-  const otherDays = page.getByRole('heading', { name: 'Other days' });
+  const notDue = page.getByRole('heading', { name: 'Not due yet' });
   const longName = `Paint ${'all the walls of the garden house '.repeat(8)}`.slice(0, 200).trim();
 
   await checkScreen(page, 'the Limit sheet without a limit', async () => {
@@ -41,7 +41,7 @@ export async function checkLimitOfOpenView(page: Page, viewName: string): Promis
 
   await checkScreen(
     page,
-    'the tasks within a limit of 1 task, after it, and of other days',
+    'the tasks within a limit of 1 task, after it, and not due yet',
     async () => {
       await openLimit(page);
       await page.getByRole('radio', { name: 'Tasks' }).click();
@@ -49,8 +49,8 @@ export async function checkLimitOfOpenView(page: Page, viewName: string): Promis
       await expect(withinLimit).toBeVisible();
       await expect(afterLimit).toBeVisible();
       await expect(page.getByText('All changes saved')).toBeVisible();
-      await otherDays.scrollIntoViewIfNeeded();
-      await expect(otherDays).toBeInViewport();
+      await notDue.scrollIntoViewIfNeeded();
+      await expect(notDue).toBeInViewport();
     }
   );
 

@@ -57,10 +57,10 @@ describe('the limit of a view on the device database', () => {
     const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);
 
     expect(page.tasks.map(task => task.title)).toEqual(['Mop', 'Read', 'Wash', 'Dust']);
-    expect(page).toMatchObject({ matchCount: 2, afterLimitCount: 1, otherDaysCount: 1 });
+    expect(page).toMatchObject({ matchCount: 2, afterLimitCount: 1, notDueCount: 1 });
   });
 
-  it('puts Dust under the other days when it is due at 02:30 tomorrow, before the day starts at 4:00', async () => {
+  it('lists Dust as not due yet when it is due at 02:30 tomorrow, before the day starts at 4:00', async () => {
     const { taskList } = await openDeviceTaskList({
       now: '2026-12-18T15:00:00.000Z',
       tasks: [
@@ -80,7 +80,7 @@ describe('the limit of a view on the device database', () => {
     const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);
 
     expect(page.tasks.map(task => task.title)).toEqual(['Mop', 'Dust']);
-    expect(page).toMatchObject({ matchCount: 1, afterLimitCount: 0, otherDaysCount: 1 });
+    expect(page).toMatchObject({ matchCount: 1, afterLimitCount: 0, notDueCount: 1 });
   });
 
   it('leaves out only Mop of 20 minutes with a limit of 10 minutes, and names it as too long', async () => {

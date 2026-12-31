@@ -56,7 +56,7 @@ the first run of the view   -> steps 1-2, 50 min; step 3 does not fit
 the second run              -> steps 3-4, 50 min, then Plan week 10 min
 ```
 
-The page of the view shows every task that matches the filter. The tasks within the limit are under "Within the limit", with how much of the limit they use. The tasks that a run can play now, but that do not fit, are below them under "After the limit". That line shows the minutes left and the time of the next step, which does not fit. Done, Canceled, and Archived tasks that match the filter are also under "After the limit". The tasks with a due date after today are last, under "Other days". With a limit of minutes, each task shows its minutes and its due date. The count of the view, a routine, and a run use only the tasks within the limit.
+The page of the view shows every task that matches the filter. The tasks within the limit are under "Within the limit", with how much of the limit they use. The tasks that a run can play now, but that do not fit, are below them under "After the limit". That line shows the minutes left and the time of the next step, which does not fit. Done, Canceled, and Archived tasks that match the filter are also under "After the limit". The tasks with a due date after today are last, under "Not due yet". With a limit of minutes, each task shows its minutes and its due date. The count of the view, a routine, and a run use only the tasks within the limit.
 
 ```text
 Errands view, limit 20 minutes:
@@ -75,7 +75,7 @@ Errands view, limit 2 tasks:
 Chores view, limit 15 minutes, on Monday before the morning block:
   Within the limit   10 of 15 min                     -> Dust 10 min
   After the limit    5 min left, next needs 10 min    -> Sweep 10 min
-  Other days                                          -> Vacuum 10 min
+  Not due yet                                         -> Vacuum 10 min
   the count of the view                               -> 1
 ```
 

@@ -49,8 +49,8 @@ export class TaskListApiFake implements TaskListApiInterface {
 
   async listPlacedTasks(query: TaskListQuery, signal: AbortSignal): Promise<PlacedTask[]> {
     const engineTasks = await this.readEngineTasks(signal);
-    const { within, after, otherDays } = toListedTasks(engineTasks, query);
-    return [...within, ...after, ...otherDays];
+    const { within, after, notDue } = toListedTasks(engineTasks, query);
+    return [...within, ...after, ...notDue];
   }
 
   async listJoinRequests(

@@ -7,7 +7,7 @@ export function isPlayedOn(task: Task, today: string): boolean {
   return !isLockedStatus(task.status) && !isDueAfter(task, today);
 }
 
-export function isForLaterDay(task: Task, today: string): boolean {
+export function isNotDueYet(task: Task, today: string): boolean {
   return !isLockedStatus(task.status) && isDueAfter(task, today);
 }
 

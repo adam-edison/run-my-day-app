@@ -5,7 +5,7 @@ import { rowMinHeight } from '../../theme/theme.domain';
 import type { TaskListEntry, TaskListProps } from '../task.domain';
 import {
   AFTER_LIMIT_TITLE,
-  OTHER_DAYS_TITLE,
+  NOT_DUE_TITLE,
   toLimitEndText,
   toLimitUseText,
   toTaskTimeText,
@@ -25,8 +25,8 @@ export function TaskList({
   onEndReached,
   onHoldTask,
 }: TaskListProps) {
-  const { within, after, otherDays } = parts;
-  const tasks = [...within, ...after, ...otherDays];
+  const { within, after, notDue } = parts;
+  const tasks = [...within, ...after, ...notDue];
   const entries = toTaskListEntries(parts);
   const isWithinShown = limitUse !== null && within.length > 0;
   const limit = limitUse?.limit ?? null;
@@ -51,8 +51,8 @@ export function TaskList({
         return <LimitHeader title={AFTER_LIMIT_TITLE} text={text} />;
       }
 
-      if (entry.type === 'otherDays') {
-        return <LimitHeader title={OTHER_DAYS_TITLE} text={null} />;
+      if (entry.type === 'notDue') {
+        return <LimitHeader title={NOT_DUE_TITLE} text={null} />;
       }
 
       const { task, isStriped } = entry;

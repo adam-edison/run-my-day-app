@@ -47,7 +47,7 @@ export interface TaskListCounts {
   queriedCount: number;
   matchCount: number;
   afterLimitCount: number;
-  otherDaysCount: number;
+  notDueCount: number;
   viewCounts: Record<string, number>;
   tooLongSteps: TooLongStep[];
   limitUse: LimitUse | null;
@@ -65,7 +65,7 @@ export const emptyTaskListPage: TaskListPage = {
   queriedCount: 0,
   matchCount: 0,
   afterLimitCount: 0,
-  otherDaysCount: 0,
+  notDueCount: 0,
   viewCounts: {},
   tooLongSteps: [],
   limitUse: null,

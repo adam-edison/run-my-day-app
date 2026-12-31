@@ -16,7 +16,7 @@ export const WITHIN_LIMIT_TITLE = 'Within the limit';
 
 export const AFTER_LIMIT_TITLE = 'After the limit';
 
-export const OTHER_DAYS_TITLE = 'Other days';
+export const NOT_DUE_TITLE = 'Not due yet';
 
 export function toLimitUseText({ limit, used }: LimitUse): string {
   const limitText = toLimitText(limit);
