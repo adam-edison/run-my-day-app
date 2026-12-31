@@ -5,7 +5,6 @@ import { nextBlockSchema, runBlockSchema } from './run-block.domain';
 import {
   innerRunRecordSchema,
   pauseChangeSchema,
-  type RoutineRunFields,
   stepExtensionSchema,
   stepRunRecordSchema,
 } from './run-record.domain';
@@ -72,7 +71,3 @@ export type Downtime = z.infer<typeof downtimeSchema>;
 export type SavedRun = z.infer<typeof savedRunSchema>;
 
 export type RunPosition = Pick<SavedRun, 'steps' | 'currentIndex' | 'currentStartedAt'>;
-
-type RunSavedWithoutSource = Omit<SavedRun, 'source' | 'name'> & RoutineRunFields;
-
-export type StoredRun = SavedRun | RunSavedWithoutSource;

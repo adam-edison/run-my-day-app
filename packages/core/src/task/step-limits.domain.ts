@@ -32,7 +32,8 @@ export const repeatedStepMessage = 'Each step can appear once.';
 
 export const stepNeededMessage = 'A task needs at least one step.';
 
-export type StepLimitRefusal = 'repeatedStep' | 'stepTooLong' | 'groupTooLong' | 'timeSpentTooLong';
+export type StepLimitRefusal =
+  'repeatedStep' | 'stepTooLong' | 'groupTooLong' | 'groupNestedTooDeep' | 'timeSpentTooLong';
 
 export type TaskLimitRefusal = StepLimitRefusal | 'taskTooLong' | 'routineTooLong';
 
@@ -50,6 +51,8 @@ export const timeSpentSecondsSchema = z
 export const elapsedSecondsSchema = z.int().min(0).max(maxTimeSpentSeconds);
 
 export const finishedLoopsSchema = z.int().min(0).max(maxStepLoopCount).default(0);
+
+export const finishedOuterRoundsSchema = z.int().min(0).max(maxStepLoopCount).optional();
 
 export const stepLoopCountSchema = z
   .int()

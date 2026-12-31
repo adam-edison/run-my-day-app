@@ -2,14 +2,18 @@ import { defaultStepWaitForDone } from '../task/step-limits.domain';
 import { freshProgress } from '../task/step-loops.helpers';
 import type { NewStepItem, StepGroupDraft, StepItem, StepPlace } from './step-draft.domain';
 import {
+  isPlaceAllowed,
+  toInnerItems,
   toItemKey,
-  toItemSteps,
-  toPlainStep,
+  toItemPlaces,
+  toPlacesOf,
   toStepItems,
+  toTopmostItems,
   withItemsAt,
   withoutKeys,
   withStepItems,
 } from './step-items.helpers';
+import { toJoinedItems, toWrappedItem } from './step-joins.helpers';
 import type { TaskDraft } from './task-editor.domain';
 
 export function addStepItem(
@@ -18,10 +22,25 @@ export function addStepItem(
   place: StepPlace | null
 ): TaskDraft {
   const items = toStepItems(draft);
-  const end = { groupKey: null, index: items.length };
+  const { groupKey, index } = place ?? { groupKey: null, index: items.length };
   const item = toAddedItem(added);
-  const withAdded = withItemsAt(items, [item], place ?? end);
+
+  if (!isPlaceAllowed(items, [item], groupKey)) {
+    return draft;
+  }
+
+  const joined = toJoinedItems(items, [item], groupKey);
+  const withAdded = withItemsAt(items, joined, { groupKey, index });
   return withStepItems(draft, withAdded);
+}
+
+export function isGroupPlaceAllowed(
+  draft: Pick<TaskDraft, 'groups' | 'steps'>,
+  { groupKey }: StepPlace
+): boolean {
+  const newGroup = toAddedItem({ type: 'group', key: '', name: '', loopCount: 1 });
+  const items = toStepItems(draft);
+  return isPlaceAllowed(items, [newGroup], groupKey);
 }
 
 export function isGroupingAllowed(
@@ -29,13 +48,20 @@ export function isGroupingAllowed(
   selectedKeys: string[]
 ): boolean {
   const items = toStepItems(draft);
-  const selectedIndexes = items.flatMap((item, index) =>
-    item.type === 'step' && selectedKeys.includes(item.step.key) ? [index] : []
+  const selected = toTopmostItems(items, selectedKeys);
+  const places = toItemPlaces(items, selected);
+  const [first] = places;
+
+  if (first === undefined) {
+    return false;
+  }
+
+  const isNextToEachOther = places.every(
+    ({ groupKey, index }, position) =>
+      groupKey === first.groupKey && index === first.index + position
   );
-  const [first = 0] = selectedIndexes;
-  const isEveryKeyPlain = selectedIndexes.length === selectedKeys.length;
-  const isContiguous = selectedIndexes.every((index, position) => index === first + position);
-  return selectedKeys.length > 0 && isEveryKeyPlain && isContiguous;
+  const wrapped = { type: 'group' as const, group: toNewGroup([], ''), items: selected };
+  return isNextToEachOther && isPlaceAllowed(items, [wrapped], first.groupKey);
 }
 
 export function groupStepDrafts(
@@ -43,27 +69,26 @@ export function groupStepDrafts(
   selectedKeys: string[],
   groupKey: string
 ): TaskDraft {
-  if (!isGroupingAllowed(draft, selectedKeys)) {
+  const items = toStepItems(draft);
+  const selected = toTopmostItems(items, selectedKeys);
+  const [place] = toItemPlaces(items, selected);
+
+  if (place === undefined || !isGroupingAllowed(draft, selectedKeys)) {
     return draft;
   }
 
-  const items = toStepItems(draft);
-  const itemKeys = items.map(toItemKey);
-  const index = itemKeys.findIndex(key => selectedKeys.includes(key));
-  const selected = items.slice(index, index + selectedKeys.length);
-  const steps = selected.flatMap(toItemSteps).map(step => ({ ...step, groupId: groupKey }));
-  const item: StepItem = { type: 'group', group: toNewGroup(draft.groups, groupKey), steps };
+  const newGroup = toNewGroup(draft.groups, groupKey);
+  const group = place.groupKey === null ? newGroup : { ...newGroup, parentGroupId: place.groupKey };
+  const wrapped = selected.map(item => toWrappedItem(item, groupKey));
   const remaining = withoutKeys(items, selectedKeys);
-  return withStepItems(draft, [...remaining.slice(0, index), item, ...remaining.slice(index)]);
+  const grouped = withItemsAt(remaining, [{ type: 'group', group, items: wrapped }], place);
+  return withStepItems(draft, grouped);
 }
 
 export function ungroupDrafts(draft: TaskDraft, groupKeys: string[]): TaskDraft {
-  const items = toStepItems(draft).flatMap((item): StepItem[] =>
-    item.type === 'group' && groupKeys.includes(item.group.key)
-      ? item.steps.map(step => ({ type: 'step', step: toPlainStep(step) }))
-      : [item]
-  );
-  return withStepItems(draft, items);
+  const items = toStepItems(draft);
+  const ungrouped = toTopmostItems(items, groupKeys).reduce(withoutGroup, items);
+  return withStepItems(draft, ungrouped);
 }
 
 export function deleteSelectedDrafts(draft: TaskDraft, selectedKeys: string[]): TaskDraft {
@@ -86,6 +111,16 @@ export function changeGroupLoopCountDraft(
   return changeGroup(draft, groupKey, { loopCount });
 }
 
+function withoutGroup(items: StepItem[], ungrouped: StepItem): StepItem[] {
+  const key = toItemKey(ungrouped);
+  const innerItems = toInnerItems(ungrouped);
+  const remaining = withoutKeys(items, [key]);
+  return toPlacesOf(items, key).reduce((kept, place) => {
+    const joined = toJoinedItems(items, innerItems, place.groupKey);
+    return withItemsAt(kept, joined, place);
+  }, remaining);
+}
+
 function changeGroup(
   draft: TaskDraft,
   groupKey: string,
@@ -100,7 +135,7 @@ function changeGroup(
 function toAddedItem(added: NewStepItem): StepItem {
   if (added.type === 'group') {
     const { key, name, loopCount } = added;
-    return { type: 'group', group: { key, name, loopCount, position: 0 }, steps: [] };
+    return { type: 'group', group: { key, name, loopCount, position: 0 }, items: [] };
   }
 
   const { type, ...fields } = added;

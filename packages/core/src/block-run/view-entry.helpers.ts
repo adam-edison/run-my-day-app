@@ -73,18 +73,16 @@ export function isTaskOfView(
 }
 
 export function withoutSkippedLoops(steps: RunStep[], skippedLoops: SkippedLoop[]): RunStep[] {
-  const skippedStepIds = skippedLoops.map(({ stepId }) => stepId);
-  const skippedIds = new Set(skippedStepIds);
-  const stepIds = steps.map(({ stepId }) => stepId);
-  return steps.filter(({ stepId }, index) => {
-    if (!skippedIds.has(stepId)) {
-      return true;
-    }
+  const countsLeft = new Map<string, number>();
 
-    const earlierIds = stepIds.slice(0, index);
-    const earlierCount = earlierIds.filter(id => id === stepId).length;
-    const skippedCount = skippedStepIds.filter(id => id === stepId).length;
-    return earlierCount >= skippedCount;
+  for (const { stepId } of skippedLoops) {
+    countsLeft.set(stepId, (countsLeft.get(stepId) ?? 0) + 1);
+  }
+
+  return steps.filter(({ stepId }) => {
+    const countLeft = countsLeft.get(stepId) ?? 0;
+    countsLeft.set(stepId, countLeft - 1);
+    return countLeft <= 0;
   });
 }
 

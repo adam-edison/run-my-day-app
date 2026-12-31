@@ -42,8 +42,8 @@ function findRefusals(before: Task, { stepId, run }: MarkStepDoneRequest): StepD
 }
 
 function finishRunLoop(step: Step, run: RunLoop, timeSpentSeconds: number | null): Step {
-  const { roundCount, loopCount, isLastOfStep } = run;
-  const finished = finishLoop({ ...step, loopCount }, roundCount, timeSpentSeconds);
+  const { loopCount, isLastOfStep } = run;
+  const finished = finishLoop({ ...step, loopCount }, run, timeSpentSeconds);
   return {
     ...finished,
     loopCount: step.loopCount,

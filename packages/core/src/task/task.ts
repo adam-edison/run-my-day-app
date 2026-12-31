@@ -34,14 +34,14 @@ export {
   freshProgress,
   toFinishedLoopTotal,
   toLoopTotal,
-  toRoundCount,
+  toRoundCounts,
 } from './step-loops.helpers';
 export { toTaskStepsText } from './task-steps-text.helpers';
 export type { StepDoneRefusal, StepDoneResult } from './step-done.domain';
 export { toStepDone } from './step-done.helpers';
 export { toStepInterrupted } from './step-interrupt.helpers';
 export { toStepReady } from './step-ready.helpers';
-export { toPlacedGroups } from './step-group-rules.helpers';
+export { toPlacedGroups } from './step-tree.helpers';
 export type { StepProgress } from './step-loops.domain';
 export { toCompletionRecord, toRestoredRecord } from './completion-record.helpers';
 export {

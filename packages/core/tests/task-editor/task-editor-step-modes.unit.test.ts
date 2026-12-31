@@ -79,7 +79,7 @@ describe('step modes in the task editor machine', () => {
       repeat: null,
       steps: [
         {
-          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          id: 'dishes',
           title: 'Dishes',
           estimateSeconds: 600,
           loopCount: 1,
@@ -96,9 +96,9 @@ describe('step modes in the task editor machine', () => {
     const { actor } = await startReadyEditor({ task, copySteps });
     const copied = [
       {
-        key: 'counters',
-        title: 'Counters',
-        estimateSeconds: 300,
+        key: 'dishes',
+        title: 'Dishes',
+        estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
         groupId: null,
@@ -110,11 +110,11 @@ describe('step modes in the task editor machine', () => {
     ];
 
     actor.send({ type: 'selectStarted' });
-    actor.send({ type: 'stepToggled', key: 'counters' });
+    actor.send({ type: 'stepToggled', key: 'dishes' });
     actor.send({ type: 'copied', items: toPlainItems(copied) });
 
     expect(copySteps).toHaveBeenCalledExactlyOnceWith(toPlainItems(copied));
-    expect(actor.getSnapshot().context.selectedKeys).toEqual(['counters']);
+    expect(actor.getSnapshot().context.selectedKeys).toEqual(['dishes']);
   });
 
   it('selects every step, then none, and clears the selection when selecting ends', async () => {

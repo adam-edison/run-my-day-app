@@ -23,9 +23,10 @@ export function toTabata(loopCount: number, finished: { work: number; rest: numb
 }
 
 export function toTexts(steps: RunStep[]): string[] {
-  return steps.map(({ stepTitle, group }) =>
-    group === null ? stepTitle : `${stepTitle} ${group.roundNumber}/${group.roundCount}`
-  );
+  return steps.map(({ stepTitle, groups }) => {
+    const rounds = groups.map(({ roundNumber, roundCount }) => `${roundNumber}/${roundCount}`);
+    return [stepTitle, ...rounds].join(' ');
+  });
 }
 
 export function toRows(lines: RunOutlineLine[]) {

@@ -5,9 +5,10 @@ import { CaptureContext } from '../../navigation/capture.context';
 import { useShareStepAdder } from '../../navigation/hooks/use-share-step-adder.hook';
 import type { NewStep, StepAdder, StepAdderInput } from '../step-adder.domain';
 
-export function useStepAdder({ isActive, onAdd }: StepAdderInput) {
+export function useStepAdder({ isActive, isGroupAllowedAt, onAdd }: StepAdderInput) {
   const openAdd = useContext(CaptureContext);
   const [place, setPlace] = useState<StepPlace | null>(null);
+  const canAddGroup = place === null || isGroupAllowedAt(place);
   const latestOnAdd = useRef(onAdd);
 
   useEffect(() => {
@@ -17,11 +18,12 @@ export function useStepAdder({ isActive, onAdd }: StepAdderInput) {
   const adder = useMemo(
     (): StepAdder => ({
       place,
+      canAddGroup,
       onAdd: (step: NewStep, isEditorWanted: boolean) =>
         latestOnAdd.current(step, place, isEditorWanted),
       onClose: () => setPlace(null),
     }),
-    [place]
+    [place, canAddGroup]
   );
   useShareStepAdder(isActive ? adder : null);
 

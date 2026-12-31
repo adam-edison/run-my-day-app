@@ -4,11 +4,17 @@ import { createRequiredTextSchemas } from './required-text.domain';
 import {
   elapsedSecondsSchema,
   finishedLoopsSchema,
+  finishedOuterRoundsSchema,
   stepEstimateSecondsSchema,
   stepLoopCountSchema,
   timeSpentSecondsSchema,
 } from './step-limits.domain';
-import { groupPositionSchema, stepStatusSchema, taskTitleSchema } from './task.domain';
+import {
+  groupPositionSchema,
+  parentGroupIdSchema,
+  stepStatusSchema,
+  taskTitleSchema,
+} from './task.domain';
 
 const stepGroupNameSchema = createRequiredTextSchemas('group name').request;
 
@@ -17,12 +23,14 @@ export const stepGroupRequestSchema = z.strictObject({
   name: stepGroupNameSchema,
   loopCount: stepLoopCountSchema,
   position: groupPositionSchema,
+  parentGroupId: parentGroupIdSchema,
 });
 
 export const progressShape = {
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
   elapsedSeconds: elapsedSecondsSchema.optional(),
+  finishedOuterRounds: finishedOuterRoundsSchema,
   finishedRounds: finishedLoopsSchema,
   finishedLoops: finishedLoopsSchema,
 };

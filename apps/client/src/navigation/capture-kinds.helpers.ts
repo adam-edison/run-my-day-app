@@ -10,5 +10,5 @@ export function toCaptureKinds(stepAdder: StepAdder | null): CaptureKind[] {
     return ['step', 'group', 'task'];
   }
 
-  return stepAdder.place.groupKey === null ? ['step', 'group'] : ['step'];
+  return stepAdder.canAddGroup ? ['step', 'group'] : ['step'];
 }

@@ -1,11 +1,11 @@
 import { assertEvent } from 'xstate';
 
-import { toggleKey } from '../editor/keyed-draft.helpers';
+import { toggleStepKey } from './step-selection.helpers';
 import type { TaskEditorPieceInput } from './task-editor.domain';
 
 export function toToggledSelection({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, 'stepToggled');
-  const selectedKeys = toggleKey(context.selectedKeys, event.key);
+  const selectedKeys = toggleStepKey(context.draft, context.selectedKeys, event.key);
   return { selectedKeys };
 }
 

@@ -3,14 +3,16 @@ import type { RunStep } from './run-step.domain';
 import type { RunSource } from './run-source.domain';
 
 export function toRunLoop(
-  { stepId, completionCount, loopCount, group }: RunStep,
+  { stepId, completionCount, loopCount, groups }: RunStep,
   source: RunSource,
   unfinishedStepIds: string[]
 ): RunLoop {
-  const isLastRound = group === null || group.roundNumber === group.roundCount;
+  const isLastRound = groups.every(group => group.roundNumber === group.roundCount);
+  const [roundCount = 1, outerRoundCount] = groups.map(group => group.roundCount).reverse();
   return {
     completionCount,
-    roundCount: group?.roundCount ?? 1,
+    ...(outerRoundCount === undefined ? {} : { outerRoundCount }),
+    roundCount,
     loopCount,
     isLastOfStep: isLastRound && !unfinishedStepIds.includes(stepId),
     isLastOfTask: source.type !== 'step' && unfinishedStepIds.length === 0,

@@ -4,12 +4,19 @@ import type { LoopDetail, RunLinePhase, RunPart, RunPlace } from './run-outline.
 
 const SKIPPED_TEXT = 'skipped';
 
-export function toRunPlace({ group, loopNumber, loopCount }: RunStep): RunPlace {
-  const hasRounds = group !== null && group.roundCount > 1;
-  const round = hasRounds ? toPositionText(group.roundNumber, group.roundCount) : '';
-  const loop = loopCount === 1 ? '' : `Loop ${toPositionText(loopNumber, loopCount)}`;
-  const positions = [round, loop].filter(text => text !== '');
-  return { groupName: hasRounds ? group.name : '', positionText: positions.join(', ') };
+export function toRunPlaces({ groups, loopNumber, loopCount }: RunStep): RunPlace[] {
+  const loopTexts = loopCount === 1 ? [] : [`Loop ${toPositionText(loopNumber, loopCount)}`];
+  const looped = groups.filter(group => group.roundCount > 1);
+
+  if (looped.length === 0) {
+    return loopTexts.map(positionText => ({ groupName: '', positionText }));
+  }
+
+  return looped.map(({ name, roundNumber, roundCount }, index) => {
+    const isOwnGroup = index === looped.length - 1;
+    const texts = [toPositionText(roundNumber, roundCount), ...(isOwnGroup ? loopTexts : [])];
+    return { groupName: name, positionText: texts.join(', ') };
+  });
 }
 
 export function toContainerDetail(parts: RunPart[], phase: RunLinePhase): string {

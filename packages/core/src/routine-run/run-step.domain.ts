@@ -51,7 +51,7 @@ export const runStepSchema = z.strictObject({
   runsInBackground: z.boolean().optional(),
   loopNumber: countSchema,
   loopCount: countSchema,
-  group: runGroupSchema.nullable(),
+  groups: z.array(runGroupSchema),
   returned: taskReturnSchema.optional(),
 });
 

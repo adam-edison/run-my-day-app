@@ -24,6 +24,7 @@ export const taskColumns = {
 export const stepGroupColumns = {
   id: stepGroup.id,
   taskId: stepGroup.taskId,
+  parentGroupId: stepGroup.parentGroupId,
   name: stepGroup.name,
   loopCount: stepGroup.loopCount,
   position: stepGroup.position,
@@ -42,6 +43,7 @@ export const stepColumns = {
   status: step.status,
   timeSpentSeconds: step.timeSpentSeconds,
   elapsedSeconds: step.elapsedSeconds,
+  finishedOuterRounds: step.finishedOuterRounds,
   finishedRounds: step.finishedRounds,
   finishedLoops: step.finishedLoops,
 };

@@ -16,7 +16,7 @@ const step: RunStep = {
   waitForDone: false,
   loopNumber: 1,
   loopCount: 1,
-  group: null,
+  groups: [],
 };
 
 describe('the step that does not fit', () => {

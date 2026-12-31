@@ -1,12 +1,30 @@
-import { optionalRepeatSchema, type Step, type Task } from '@run-my-day/core/task';
+import { optionalRepeatSchema, type Step, type StepGroup, type Task } from '@run-my-day/core/task';
 
 import type { step } from './step.schema';
-import type { stepColumns, taskColumns } from './task-columns.schema';
+import type { stepGroup } from './step-group.schema';
+import type { stepColumns, stepGroupColumns, taskColumns } from './task-columns.schema';
 import type { task } from './task.schema';
 
 export function toStep(row: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
-  const { taskId: _taskId, position: _position, elapsedSeconds, ...fields } = row;
-  return elapsedSeconds === null ? fields : { ...fields, elapsedSeconds };
+  const {
+    taskId: _taskId,
+    position: _position,
+    elapsedSeconds,
+    finishedOuterRounds,
+    ...fields
+  } = row;
+  return {
+    ...fields,
+    ...(elapsedSeconds === null ? {} : { elapsedSeconds }),
+    ...(finishedOuterRounds === 0 ? {} : { finishedOuterRounds }),
+  };
+}
+
+export function toStepGroup(
+  row: Pick<typeof stepGroup.$inferSelect, keyof typeof stepGroupColumns>
+): StepGroup {
+  const { taskId: _taskId, parentGroupId, ...fields } = row;
+  return parentGroupId === null ? fields : { ...fields, parentGroupId };
 }
 
 export function toTask(

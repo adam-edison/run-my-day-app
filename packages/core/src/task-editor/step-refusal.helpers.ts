@@ -7,6 +7,7 @@ import {
   stepTooLongMessage,
   timeSpentTooLongMessage,
 } from '../task/step-limits.domain';
+import { groupNestedTooDeepMessage } from '../task/step-group-rules.helpers';
 import type { TaskEditorRejection } from './task-editor-api.domain';
 
 const issuePathPartSchema = z.union([z.string(), z.number()]);
@@ -44,6 +45,10 @@ function toStepRefusal({ message, path }: z.infer<typeof issueSchema>): TaskEdit
 
   if (message === groupTooLongMessage) {
     return ['groupTooLong'];
+  }
+
+  if (message === groupNestedTooDeepMessage) {
+    return ['groupNestedTooDeep'];
   }
 
   const isTimeSpentTooLong = field === 'timeSpentSeconds' && message === timeSpentTooLongMessage;

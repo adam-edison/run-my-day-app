@@ -1,13 +1,14 @@
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import type { Routine } from '../routine/routine.domain';
+import type { RoundCounts } from '../task/step-loops.domain';
+import { toLoopsLeft, toRoundCounts } from '../task/step-loops.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
-import { toLoopsLeft } from '../task/step-loops.helpers';
 import type { Step, Task } from '../task/task.domain';
 import type { PlayedTask, RunPlan } from './run-plan.domain';
 import type { DoneStepSave } from './run-save.domain';
 import type { RunContent } from './run-source.domain';
-import type { RunRoutine } from './run-step.domain';
-import { isTaskPlaying, readRoundCount, toCompletedTask, toOpenRunSteps } from './run-task.helpers';
+import type { RunRoutine, RunStep } from './run-step.domain';
+import { isTaskPlaying, toCompletedTask, toOpenRunSteps } from './run-task.helpers';
 
 export function toRunName(content: RunContent): string {
   if (content.type === 'routine') {
@@ -61,7 +62,7 @@ export function toLooplessStepSaves({ task }: Pick<PlayedTask, 'task'>) {
       timeSpentSeconds: null,
       run: {
         completionCount: task.completionCount,
-        roundCount: readRoundCount(task, step),
+        ...toRunRoundCounts(task, step),
         loopCount: step.loopCount,
         isLastOfStep: true,
         isLastOfTask: isNothingLeft && index === loopless.length - 1,
@@ -75,9 +76,8 @@ function toOneStepPlan(task: Task, stepId: string): RunPlan {
   const started = toStartedTasks(task);
   const steps = started.flatMap(toOpenRunSteps).filter(step => step.stepId === stepId);
   const saves = started.flatMap(toLooplessStepSaves);
-  const round = steps[0]?.group?.roundNumber;
   return {
-    steps: steps.filter(step => step.group?.roundNumber === round),
+    steps: steps.filter(step => isSameRound(step, steps[0])),
     saves: saves.filter(({ request }) => request.stepId === stepId).map(toSaveOfOneStep),
   };
 }
@@ -91,6 +91,11 @@ function toSaveOfOneStep({
 
 function toStartedTasks(task: Task): PlayedTask[] {
   return isLockedStatus(task.status) ? [] : [{ task, entryKey: `0:${task.id}`, routines: [] }];
+}
+
+function toRunRoundCounts(task: Task, step: Step): RoundCounts {
+  const { roundCount, outerRoundCount } = toRoundCounts(step.groupId, task.groups);
+  return outerRoundCount === undefined ? { roundCount } : { roundCount, outerRoundCount };
 }
 
 function toPlayedTasks(routine: Routine, history: DayAndTimeHistory, now: string): PlayedTask[] {
@@ -123,7 +128,11 @@ function toEntryTasks(
   });
 }
 
+function isSameRound({ groups }: RunStep, first: RunStep | undefined): boolean {
+  return groups.every((group, level) => group.roundNumber === first?.groups[level]?.roundNumber);
+}
+
 function hasLoopsLeft(task: Task, step: Step): boolean {
-  const roundCount = readRoundCount(task, step);
-  return toLoopsLeft(step, roundCount) > 0;
+  const counts = toRoundCounts(step.groupId, task.groups);
+  return toLoopsLeft(step, counts) > 0;
 }

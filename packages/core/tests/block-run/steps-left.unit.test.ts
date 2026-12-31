@@ -69,7 +69,7 @@ describe('the steps that are left in a run', () => {
       waitForDone: false,
       loopNumber: 1,
       loopCount: 3,
-      group: null,
+      groups: [],
     };
     const steps = [step, { ...step, loopNumber: 2 }, { ...step, loopNumber: 3 }];
 

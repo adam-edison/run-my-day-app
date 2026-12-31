@@ -147,7 +147,7 @@ describe('an interrupted step', () => {
     const { steps: runSteps } = toRunPlan({ type: 'routine', routine }, newYorkHistory, now);
 
     expect(
-      runSteps.map(step => [step.stepTitle, step.group?.roundNumber, step.elapsedSeconds])
+      runSteps.map(step => [step.stepTitle, step.groups[0]?.roundNumber, step.elapsedSeconds])
     ).toEqual([
       ['Work', 2, 8],
       ['Rest', 2, 0],

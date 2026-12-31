@@ -1,4 +1,5 @@
-import { toPlacedGroups } from '../task/step-group-rules.helpers';
+import type { StepTreeItem } from '../task/step-group.domain';
+import { toStepTree } from '../task/step-tree.helpers';
 import type { StepGroup } from '../task/task.domain';
 import { toGroupEstimateSeconds, toTaskEstimateSeconds } from '../task/task-estimate.helpers';
 import { toRoutineEstimateSeconds } from './routine-estimate.helpers';
@@ -83,17 +84,22 @@ function toTaskLines(input: {
     isHere: false,
     trail,
   };
-  const inTask = { task, key, trail };
-  const groups = toPlacedGroups(task.groups, task.steps);
-  const stepLines = task.steps.flatMap((step, index) => {
-    const starting = groups.filter(group => group.position === index);
-    const groupLines = starting.map(group => toGroupLine(group, inTask, depth + 1));
-    const stepDepth = step.groupId === null ? depth + 1 : depth + 2;
-    return [...groupLines, toStepLine({ step, index }, inTask, stepDepth)];
-  });
-  const lastGroups = groups.filter(group => group.position >= task.steps.length);
-  const lastLines = lastGroups.map(group => toGroupLine(group, inTask, depth + 1));
-  return [line, ...stepLines, ...lastLines];
+  const items = toStepTree(task.groups, task.steps);
+  const place = { task, key, trail };
+  return [line, ...items.flatMap(item => toItemLines(item, place, depth + 1))];
+}
+
+function toItemLines(
+  item: StepTreeItem<StepGroup, OutlineStep>,
+  place: OutlineTaskPlace,
+  depth: number
+): OutlineLine[] {
+  if (item.type === 'step') {
+    return [toStepLine(item.step, place, depth)];
+  }
+
+  const line = toGroupLine(item.group, place, depth);
+  return [line, ...item.items.flatMap(inner => toItemLines(inner, place, depth + 1))];
 }
 
 function toGroupLine(
@@ -109,24 +115,25 @@ function toGroupLine(
     taskId: task.id,
     name: group.name,
     loopCount: group.loopCount > 1 ? group.loopCount : null,
-    estimateSeconds: toGroupEstimateSeconds(task.steps, group),
+    estimateSeconds: toGroupEstimateSeconds(task.steps, task.groups, group),
     isHere: false,
     trail,
   };
 }
 
 function toStepLine(
-  { step, index }: { step: OutlineStep; index: number },
+  step: OutlineStep,
   { task, key, trail }: OutlineTaskPlace,
   depth: number
 ): OutlineLine {
+  const number = task.steps.indexOf(step) + 1;
   return {
     key: `${key}:${step.id}`,
     depth,
     kind: 'step',
     id: step.id,
     taskId: task.id,
-    name: step.title.trim() === '' ? `Step ${index + 1}` : step.title.trim(),
+    name: step.title.trim() === '' ? `Step ${number}` : step.title.trim(),
     loopCount: step.loopCount > 1 ? step.loopCount : null,
     estimateSeconds: step.estimateSeconds * step.loopCount,
     isHere: false,
