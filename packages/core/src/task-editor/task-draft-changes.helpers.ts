@@ -9,7 +9,8 @@ import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import { keepCompletions } from '../task/repeat-completions.helpers';
 import type { StepChanges, StepList } from '../task/step-changes.domain';
 import { applyStepChanges, hasStepChanges, toStepChanges } from '../task/step-changes.helpers';
-import { freshProgress, toStepProgress } from '../task/step-loops.helpers';
+import { freshProgress, toMovedProgress } from '../task/step-loops.helpers';
+import { hasSameOuterGroup } from '../task/step-tree.helpers';
 import type { Task } from '../task/task.domain';
 import type { StepDraft } from './step-draft.domain';
 import { toGroupDrafts, toGroupRequests, toStepDrafts, toStepRequests } from './step-draft.helpers';
@@ -135,19 +136,21 @@ function toChangedSteps(draft: TaskDraft, changes: StepChanges) {
     const current = draft.steps.find(candidate => candidate.key === id);
     const flags = { waitForDone, runsInBackground, announcesStart };
     const settings = { key: id, title, estimateSeconds, loopCount, ...flags, groupId };
-    const currentProgress = toCurrentProgress(current, groupId);
-    return { ...settings, ...progress, ...currentProgress };
+
+    if (current === undefined) {
+      return { ...settings, ...progress };
+    }
+
+    const placeBefore = { groupId: current.groupId, groups: before.groups };
+    const kept = toMovedProgress({
+      saved: current,
+      progress,
+      isSameGroup: current.groupId === groupId,
+      isSameOuterGroup: hasSameOuterGroup(placeBefore, { groupId, groups }),
+    });
+    return { ...settings, ...kept };
   });
   return { groups: toGroupDrafts(groups), steps: stepDrafts };
-}
-
-function toCurrentProgress(current: StepDraft | undefined, groupId: string | null) {
-  if (current === undefined) {
-    return {};
-  }
-
-  const isLoopKept = current.groupId === groupId || current.status === 'done';
-  return isLoopKept ? toStepProgress(current) : { status: current.status };
 }
 
 function withRepeatOf(

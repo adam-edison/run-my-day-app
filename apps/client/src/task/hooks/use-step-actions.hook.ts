@@ -23,10 +23,10 @@ import type { NewStep } from '../step-adder.domain';
 import { changeDraft, readDraft } from '../task-draft.helpers';
 import { useGroupActions } from './use-group-actions.hook';
 
-export function useStepActions(actor: TaskEditorActor) {
+export function useStepActions(actor: TaskEditorActor, onDropRefused: () => void) {
   const { copiedSteps: copiedStepsStore, ids } = useAppClients();
   const copiedItems = useSyncExternalStore(copiedStepsStore.subscribe, copiedStepsStore.getItems);
-  const groupActions = useGroupActions(actor);
+  const groupActions = useGroupActions(actor, onDropRefused);
 
   return {
     ...groupActions,
@@ -76,9 +76,9 @@ export function useStepActions(actor: TaskEditorActor) {
     startDrag(): void {
       actor.send({ type: 'dragStarted' });
     },
-    endDrag(key: string, rowKeys: string[], groupDrop: StepGroupDrop | null): void {
+    endDrag(key: string, rowKeys: string[], groupDrop: StepGroupDrop | null): boolean {
       actor.send({ type: 'dragEnded' });
-      groupActions.dropItem(key, rowKeys, groupDrop);
+      return groupActions.dropItem(key, rowKeys, groupDrop);
     },
     startSelecting(): void {
       actor.send({ type: 'selectStarted' });

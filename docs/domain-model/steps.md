@@ -744,7 +744,7 @@ a run of Tabata                   -> plays Set break, then Work
 you delete "Set break" and "Work" -> refused, a task needs at least one step
 ```
 
-Ungrouping removes the group and keeps its steps in place. Deleting a group deletes its steps too.
+Ungrouping removes the group and keeps its steps and its inner groups in place. Deleting a group deletes everything inside it.
 
 A copied group pastes as a new group with the same name, loops, and steps. The copied group stays as it was.
 
@@ -824,6 +824,36 @@ A step that joins a group with finished rounds joins at the round the group is i
 Tabata, stopped in round 3 during "Rest"
   you add "Shake out" to "Round" -> "Shake out" plays from round 3 on
   you ungroup "Round"            -> the next run plays Work once, then Rest once
+```
+
+A group that moves into or out of another group keeps its own finished rounds. It joins the outer group at the round that group is in. When it leaves the outer group, by a move or by ungrouping, only the finished rounds of the outer group are lost.
+
+```text
+Tabata
+  Group "Set"      x 3 loops   <- set 2 of 3
+    Group "Round"  x 8 loops   <- round 3 of 8
+      Work
+      Rest
+    Set break
+
+you move "Round" out of "Set"      -> the next run plays "Round" from round 3 of 8, once through
+you move "Round" back into "Set"   -> the next run plays it from set 2, round 3
+```
+
+A change of the loop count of one group leaves the finished rounds of the other group as they are.
+
+```text
+Push-up workout task, stopped in set 2, rep 4, during "Down"
+  "Rep" changed to x 5 loops -> the next run continues at set 2, rep 4 of 5
+  "Rep" changed to x 2 loops -> the next run continues at "Rest" of set 2
+  "Set" changed to x 2 loops -> the next run ends after set 2
+```
+
+A step that you start alone plays one round of the group it is in. For a step in an inner group, that is one round of the inner group.
+
+```text
+Push-up workout task, not started
+  you start "Down" alone -> "Down" plays once; 29 of its 30 loops are left
 ```
 
 ## Learned estimates

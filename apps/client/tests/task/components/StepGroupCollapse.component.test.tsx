@@ -93,7 +93,7 @@ describe('collapsing step groups in the task editor', () => {
     expect(screen.getByLabelText('Step 1')).toHaveTextContent('Warm up');
   });
 
-  it('turns off the paste places inside Round while the copied items include a group', async () => {
+  it('pastes a copied group at the end, and offers the places inside Round for it too', async () => {
     const taskApi = new TaskApiFake([toTabataTask(true)]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
@@ -108,7 +108,7 @@ describe('collapsing step groups in the task editor', () => {
     await user.press(screen.getByRole('checkbox', { name: 'Select Work' }));
     await user.press(screen.getByRole('button', { name: 'Paste' }));
 
-    expect(screen.getByRole('button', { name: 'Paste after Work' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Paste after Work' })).toBeEnabled();
 
     await user.press(screen.getByRole('button', { name: 'Paste at the end' }));
 

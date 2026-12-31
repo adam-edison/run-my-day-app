@@ -11,10 +11,11 @@ import {
 } from '../change/item-changes.helpers';
 import { isAnnouncementOn } from './announcement-setting.helpers';
 import type { IdentifiedStepRequest, StepChanges, StepList } from './step-changes.domain';
-import { toPlacedGroups } from './step-group-rules.helpers';
+import type { StepTreeEntry, StepTreeItem } from './step-group.domain';
 import { defaultStepRunsInBackground } from './step-limits.domain';
 import { freshProgress } from './step-loops.helpers';
 import type { StepGroupRequest } from './step-request.domain';
+import { toFlatSteps, hasSameOuterGroup, toNestedItems, toStepTree } from './step-tree.helpers';
 import type { Task } from './task.domain';
 
 export function toStepList({ groups, steps }: Pick<Task, 'groups' | 'steps'>): StepList {
@@ -33,7 +34,7 @@ export function toStepList({ groups, steps }: Pick<Task, 'groups' | 'steps'>): S
 
 export function toStepChanges(before: StepList, after: StepList): StepChanges {
   const groups = toGroupChanges(before.groups, after.groups);
-  const steps = toStepItemChanges(before.steps, after.steps);
+  const steps = toStepItemChanges(before, after);
   const beforeIds = toOutline(before).map(item => item.id);
   const afterIds = toOutline(after).map(item => item.id);
   const order = toItemOrder(beforeIds, afterIds);
@@ -58,54 +59,83 @@ function toGroupChanges(before: StepGroupRequest[], after: StepGroupRequest[]) {
   const unplacedBefore = before.map(toUnplaced);
   const unplacedAfter = after.map(toUnplaced);
   const changes = toItemChanges(unplacedBefore, unplacedAfter);
-  return { ...changes, added: changes.added.map(group => ({ ...group, position: 0 })) };
+  const added = changes.added.map(({ parentGroupId, ...group }) =>
+    parentGroupId == null ? { ...group, position: 0 } : { ...group, position: 0, parentGroupId }
+  );
+  return { ...changes, added };
 }
 
-function toStepItemChanges(before: IdentifiedStepRequest[], after: IdentifiedStepRequest[]) {
-  const settingsBefore = before.map(toSettings);
-  const settingsAfter = after.map(toSettings);
+function toStepItemChanges(before: StepList, after: StepList) {
+  const settingsBefore = before.steps.map(toSettings);
+  const settingsAfter = after.steps.map(toSettings);
   const { added, changed, deletedIds } = toItemChanges(settingsBefore, settingsAfter);
-  const afterById = toItemsById(after);
+  const afterById = toItemsById(after.steps);
   const addedSteps = added.map(step => ({ ...step, ...afterById.get(step.id) }));
-  const changedSteps = changed.map(step => {
+  const movedIds = toMovedStepIds(before, after);
+  const changedIds = toIds(changed);
+  const onlyMoved = movedIds.filter(id => !changedIds.includes(id)).map(id => ({ id }));
+  const changedSteps = [...changed, ...onlyMoved].map(step => {
     const progress = afterById.get(step.id)?.progress ?? freshProgress;
-    return 'groupId' in step ? { ...step, progress } : step;
+    return movedIds.includes(step.id) ? { ...step, progress } : step;
   });
   return { added: addedSteps, changed: changedSteps, deletedIds };
 }
 
-function toOutline({ groups, steps }: StepList): Identified[] {
-  const placed = toPlacedGroups(groups, steps);
-  const outline = steps.flatMap((step, index): Identified[] => {
-    const starting = placed.filter(group => group.position === index);
-    return [...starting, step];
+function toMovedStepIds(before: StepList, after: StepList): string[] {
+  const beforeById = toItemsById(before.steps);
+  const moved = after.steps.filter(step => {
+    const previous = beforeById.get(step.id);
+
+    if (previous === undefined) {
+      return false;
+    }
+
+    const placeBefore = { groupId: previous.groupId, groups: before.groups };
+    const placeAfter = { groupId: step.groupId, groups: after.groups };
+    const isSameGroup = (previous.groupId ?? null) === (step.groupId ?? null);
+    return !isSameGroup || !hasSameOuterGroup(placeBefore, placeAfter);
   });
-  const last = placed.filter(group => group.position >= steps.length);
-  return [...outline, ...last];
+  return toIds(moved);
+}
+
+function toOutline({ groups, steps }: StepList): Identified[] {
+  return toStepTree(groups, steps).flatMap(toOutlineItems);
+}
+
+function toOutlineItems(item: StepTreeItem<StepGroupRequest, IdentifiedStepRequest>): Identified[] {
+  return item.type === 'step' ? [item.step] : [item.group, ...item.items.flatMap(toOutlineItems)];
 }
 
 function toOrderedStepList({ groups, steps }: StepList, orderedIds: string[]): StepList {
-  const groupIds = toIds(groups);
-  const ordered = orderedIds.flatMap(id => steps.filter(step => step.id === id));
-  const placedSteps = ordered.map(step =>
-    groupIds.includes(step.groupId ?? '') ? step : { ...step, groupId: null }
+  const groupsById = toItemsById(groups);
+  const stepsById = toItemsById(steps);
+  const entries = orderedIds.flatMap(
+    (id): StepTreeEntry<StepGroupRequest, IdentifiedStepRequest>[] => {
+      const group = groupsById.get(id);
+      const step = stepsById.get(id);
+      return [
+        ...(group === undefined ? [] : [toGroupEntry(group, groupsById)]),
+        ...(step === undefined ? [] : [toStepEntry(step, groupsById)]),
+      ];
+    }
   );
-  const list: StepList = { groups: [], steps: [] };
-
-  for (const id of orderedIds) {
-    const own = placedSteps.filter(step => step.id === id && step.groupId === null);
-    const inGroup = placedSteps.filter(step => step.groupId === id);
-    const starting = groups.filter(group => group.id === id);
-    const position = list.steps.length;
-    list.groups.push(...starting.map(group => ({ ...group, position })));
-    list.steps.push(...own, ...inGroup);
-  }
-
-  return list;
+  const items = toNestedItems(entries);
+  return toFlatSteps(items);
 }
 
-function toUnplaced({ id, name, loopCount }: StepGroupRequest) {
-  return { id, name, loopCount };
+function toGroupEntry(group: StepGroupRequest, groupsById: Map<string, StepGroupRequest>) {
+  const { parentGroupId, ...fields } = group;
+  const isNested = parentGroupId != null && groupsById.has(parentGroupId);
+  return { type: 'group' as const, group: isNested ? group : fields };
+}
+
+function toStepEntry(step: IdentifiedStepRequest, groupsById: Map<string, StepGroupRequest>) {
+  const isGrouped = step.groupId != null && groupsById.has(step.groupId);
+  return { type: 'step' as const, step: isGrouped ? step : { ...step, groupId: null } };
+}
+
+function toUnplaced({ id, name, loopCount, parentGroupId = null }: StepGroupRequest) {
+  return { id, name, loopCount, parentGroupId };
 }
 
 function toSettings({ progress: _progress, ...settings }: IdentifiedStepRequest) {

@@ -5,7 +5,6 @@ import { innerRunSchema } from './inner-run.domain';
 import {
   innerRunRecordSchema,
   pauseChangeSchema,
-  type RoutineRunFields,
   stepExtensionSchema,
   stepRunRecordSchema,
 } from './run-record.domain';
@@ -64,7 +63,7 @@ export const runStepSchema = z.strictObject({
   runsInBackground: z.boolean().optional(),
   loopNumber: countSchema,
   loopCount: countSchema,
-  group: runGroupSchema.nullable(),
+  groups: z.array(runGroupSchema),
   announcesStart: z.boolean().optional(),
   announcesResuming: z.boolean().optional(),
   isResumed: z.boolean().optional(),
@@ -118,7 +117,3 @@ export type StepSave = z.infer<typeof stepSaveSchema>;
 export type SavedRun = z.infer<typeof savedRunSchema>;
 
 export type RunPosition = Pick<SavedRun, 'steps' | 'currentIndex' | 'currentStartedAt'>;
-
-type RunSavedWithoutSource = Omit<SavedRun, 'source' | 'name'> & RoutineRunFields;
-
-export type StoredRun = SavedRun | RunSavedWithoutSource;

@@ -8,6 +8,8 @@ export interface MusicFolderPage {
   refusedMusicFolders: string[];
   heldMusicFiles: Promise<void> | null;
   releaseMusicFiles: () => void;
+  heldMusicFolders: Promise<void> | null;
+  releaseMusicFolders: () => void;
 }
 
 export type MusicTags = Partial<

@@ -7,6 +7,7 @@ import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import { View } from 'react-native';
 
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
+import { ClosableToast } from '../../layout/components/ClosableToast.component';
 import { useScreenSaveStatus } from '../../layout/hooks/use-screen-save-status.hook';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { useScreenToast } from '../../layout/hooks/use-screen-toast.hook';
@@ -29,7 +30,7 @@ export function TaskEditorScreen({
   onOpenSettings,
 }: TaskEditorScreenProps) {
   const { id, editor, comments } = useOpenTask();
-  const { state, completion, stepActions } = editor;
+  const { state, completion, stepActions, dropNotice } = editor;
   const { phase, saveStatus } = state;
   const access = toEditAccess(state);
   const outline = useOutlineMenu();
@@ -40,12 +41,16 @@ export function TaskEditorScreen({
     access.isReadOnly ? `${taskStatusLabels[state.status]}, read-only` : null
   );
   useScreenToast(
-    <CompletionToast
-      nextDueText={completion.nextDueText}
-      canUndo={state.canUndo}
-      onUndo={editor.undo}
-      onClose={editor.closeCompletion}
-    />
+    dropNotice.message ? (
+      <ClosableToast message={dropNotice.message} onClose={dropNotice.close} />
+    ) : (
+      <CompletionToast
+        nextDueText={completion.nextDueText}
+        canUndo={state.canUndo}
+        onUndo={editor.undo}
+        onClose={editor.closeCompletion}
+      />
+    )
   );
   const undoControls = {
     canUndo: state.canUndo,

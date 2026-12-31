@@ -14,6 +14,7 @@ export type EstimatedStep = Pick<Step, 'estimateSeconds' | 'loopCount'> & {
 export interface EstimatedStepGroup {
   id: string;
   loopCount: number;
+  parentGroupId?: string | null | undefined;
 }
 
 export type CompletionRecord = Pick<

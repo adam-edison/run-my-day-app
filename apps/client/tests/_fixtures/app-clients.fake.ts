@@ -9,6 +9,7 @@ import type { TaskImageApiInterface } from '@run-my-day/core/task-image';
 
 import type { AppClients } from '../../src/app.domain';
 import { CopiedStepsClient } from '../../src/task/api/copied-steps.client';
+import { PageReturnClient } from '../../src/device-data/api/page-return.client';
 import { TabLockClient } from '../../src/device-data/api/tab-lock.client';
 import type {
   PasswordStrengthInterface,
@@ -22,7 +23,10 @@ import type { ClockClientInterface } from '../../src/clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../../src/day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../../src/id/id.domain';
 import { createAuthenticationClientsFake } from './authentication/authentication-clients.fake';
-import { createAnnouncementClientsFake } from '../_fakes/announcement/announcement-clients.fake';
+import {
+  type AnnouncementClients,
+  createAnnouncementClientsFake,
+} from '../_fakes/announcement/announcement-clients.fake';
 import { AuthorizationPageFake } from '../_fakes/calendar/authorization-page.fake';
 import { CalendarApiFake } from '../_fakes/calendar/calendar-api.fake';
 import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
@@ -62,7 +66,7 @@ import type {
   ContractVersionCheckInterface,
 } from '../../src/app-update/app-update.domain';
 
-interface AppClientFakes {
+interface AppClientFakes extends Partial<AnnouncementClients> {
   taskApi?: AppClients['taskApi'];
   taskListApi?: AppClients['taskListApi'];
   taskViewApi?: TaskViewApiInterface;
@@ -98,10 +102,6 @@ interface AppClientFakes {
   passwordStrength?: PasswordStrengthInterface;
   themeChoice?: ThemeChoiceInterface;
   changeStream?: AppClients['changeStream'];
-  voice?: AppClients['voice'];
-  speechLibrary?: AppClients['speechLibrary'];
-  speechTextApi?: AppClients['speechTextApi'];
-  announcementPlayer?: AppClients['announcementPlayer'];
 }
 
 export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
@@ -198,6 +198,7 @@ function createDeviceClientsFake({
   return {
     deviceData: new DeviceDataFake(),
     tabLock: new TabLockClient(),
+    pageReturn: new PageReturnClient(),
     syncApis: createSyncApisFake(),
     changeStream,
     deviceTimeZone,

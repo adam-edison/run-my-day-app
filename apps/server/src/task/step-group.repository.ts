@@ -4,6 +4,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 import type { DatabaseTransaction } from '../database/database.domain';
 import { stepGroup } from './step-group.schema';
 import { stepGroupColumns } from './task-columns.schema';
+import { toStepGroup } from './task-rows.schema';
 import type {
   SavedStepGroup,
   StepGroupRepositoryInterface,
@@ -20,18 +21,16 @@ export class StepGroupRepository implements StepGroupRepositoryInterface {
 
   async insertGroups({ taskId, groups, userId }: StepGroupsInput): Promise<SavedStepGroup[]> {
     const saved: SavedStepGroup[] = [];
+    const outerGroups = groups.filter(group => group.parentGroupId == null);
+    const innerGroups = groups.filter(group => group.parentGroupId != null);
 
-    for (const group of groups) {
-      const row = { ...group, taskId, userId };
+    for (const group of [...outerGroups, ...innerGroups]) {
+      const outer = saved.find(({ requestedId }) => requestedId === group.parentGroupId);
+      const row = { ...group, parentGroupId: outer?.group.id, taskId, userId };
       const kept = await this.insertFreeGroup(row);
       const inserted =
         kept.length > 0 ? kept : await this.insertFreeGroup({ ...row, id: undefined });
-      saved.push(
-        ...inserted.map(({ taskId: _taskId, ...fields }) => ({
-          requestedId: group.id,
-          group: fields,
-        }))
-      );
+      saved.push(...inserted.map(row => ({ requestedId: group.id, group: toStepGroup(row) })));
     }
 
     return saved;
@@ -57,9 +56,10 @@ export class StepGroupRepository implements StepGroupRepositoryInterface {
     const select = this.transaction.select(stepGroupColumns).from(stepGroup);
     const rows = await select.where(ownedInTasks).orderBy(stepGroup.position, stepGroup.sequence);
 
-    for (const { taskId, ...group } of rows) {
-      const groups = groupsByTask.get(taskId) ?? [];
-      groupsByTask.set(taskId, [...groups, group]);
+    for (const row of rows) {
+      const groups = groupsByTask.get(row.taskId) ?? [];
+      const group = toStepGroup(row);
+      groupsByTask.set(row.taskId, [...groups, group]);
     }
 
     return groupsByTask;

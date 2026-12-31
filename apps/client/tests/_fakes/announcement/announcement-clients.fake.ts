@@ -4,7 +4,7 @@ import { SpeechLibraryFake } from './speech-library.fake';
 import { SpeechTextApiFake } from './speech-text-api.fake';
 import { VoiceFake } from './voice.fake';
 
-type AnnouncementClients = Pick<
+export type AnnouncementClients = Pick<
   AppClients,
   'voice' | 'speechLibrary' | 'speechTextApi' | 'announcementPlayer'
 >;

@@ -11,9 +11,12 @@ export const LIST_OPTION = { type: 'string', multiple: true } as const;
 export const FLAG_OPTION = { type: 'boolean' } as const;
 export const BODY_OPTION = { 'body-file': TEXT_OPTION };
 
+export type CheckText = (text: string) => Promise<string | undefined>;
+
 export interface CommandInput {
   values: Record<string, string | boolean | (string | boolean)[] | undefined>;
   words: string[];
+  checkText: CheckText;
 }
 
 export interface CommandResult {
@@ -39,7 +42,11 @@ export function readNumbers({ words }: CommandInput, subject: string): number[] 
     : words.map(word => toNumber(word, subject));
 }
 
-export function readWord({ words }: CommandInput, index: number, subject: string): string {
+export function readWord(
+  { words }: Pick<CommandInput, 'words'>,
+  index: number,
+  subject: string
+): string {
   const word = words[index];
 
   if (word === undefined || word.trim() === '') {
@@ -95,18 +102,20 @@ export function hasFlag({ values }: CommandInput, name: string): boolean {
 
 export async function readBody(input: CommandInput): Promise<string | undefined> {
   const path = readOption(input, 'body-file');
+  const body = path === undefined ? undefined : (await readBodyFile(path)).trim();
 
-  if (path === undefined) {
-    return undefined;
-  }
-
-  const body = await readBodyFile(path);
-
-  if (body.trim() === '') {
+  if (body === '') {
     throw new GitHubError('The text is empty');
   }
 
-  return body.trim();
+  const texts = [readOption(input, 'title'), body].filter(text => text !== undefined);
+  const problem = await input.checkText(texts.join('\n\n'));
+
+  if (problem !== undefined) {
+    throw new GitHubError(problem);
+  }
+
+  return body;
 }
 
 export async function requireBody(input: CommandInput): Promise<string> {

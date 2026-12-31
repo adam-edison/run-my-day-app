@@ -14,12 +14,14 @@ export interface NewStep extends NewStepDraft {
 
 export interface StepAdder {
   place: StepPlace | null;
+  canAddGroup: boolean;
   onAdd: (step: NewStep, isEditorWanted: boolean) => void;
   onClose: () => void;
 }
 
 export interface StepAdderInput {
   isActive: boolean;
+  isGroupAllowedAt: (place: StepPlace) => boolean;
   onAdd: (step: NewStep, place: StepPlace | null, isEditorWanted: boolean) => void;
 }
 

@@ -41,6 +41,25 @@ export function withOwnKeys(
   });
 }
 
+export function toSections(parts: RunPart[], toKey: (part: RunPart) => string): RunPart[][] {
+  const sections: RunPart[][] = [];
+  let lastKey: string | null = null;
+
+  for (const part of parts) {
+    const key = toKey(part);
+
+    if (key === lastKey) {
+      sections.at(-1)?.push(part);
+    } else {
+      sections.push([part]);
+    }
+
+    lastKey = key;
+  }
+
+  return sections;
+}
+
 export function hasBackgroundStep(parts: RunPart[]): boolean {
   return parts.some(({ backgroundEndsAt }) => backgroundEndsAt !== null);
 }

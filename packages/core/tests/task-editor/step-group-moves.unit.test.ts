@@ -88,13 +88,13 @@ describe('dropping a dragged row', () => {
     expect(toDropPlace(draft, 'Work', rowKeys)).toEqual({ groupKey: null, index: 1 });
   });
 
-  it('puts a dragged group after the group it is dropped inside', () => {
+  it('puts a dragged group inside the group it is dropped in', () => {
     const steps = [toGroupedStep('Work', 'round'), toGroupedStep('Plank', 'core')];
     const core = { key: 'core', name: 'Core', loopCount: 1, position: 1 };
     const draft = toTaskDraft(steps, [round, core]);
     const rowKeys = ['Work', 'round:end', 'core', 'Plank', 'round', 'core:end'];
 
-    expect(toDropPlace(draft, 'round', rowKeys)).toEqual({ groupKey: null, index: 1 });
+    expect(toDropPlace(draft, 'round', rowKeys)).toEqual({ groupKey: 'core', index: 1 });
   });
 
   it('puts "Sweep" after "Dishes" when the row between them was deleted during the drag', () => {

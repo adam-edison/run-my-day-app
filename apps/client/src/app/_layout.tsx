@@ -20,6 +20,7 @@ export { ErrorBoundary } from 'expo-router';
 export default function RootLayout() {
   const [clients] = useState(createAppClients);
   useEffect(() => clients.appUpdate.start(), [clients]);
+  useEffect(() => clients.pageReturn.start(), [clients]);
   const [fontsLoaded, fontError] = useFonts({
     Outfit_400Regular,
     Outfit_500Medium,

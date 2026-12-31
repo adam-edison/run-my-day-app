@@ -24,7 +24,7 @@ describe('a run that plays loops', () => {
 
     const runSteps = toRunPlan({ type: 'routine', routine }, newYorkHistory, now).steps;
 
-    expect(runSteps.map(step => [step.group?.roundNumber, step.loopNumber])).toEqual([
+    expect(runSteps.map(step => [step.groups[0]?.roundNumber, step.loopNumber])).toEqual([
       [1, 1],
       [1, 2],
       [1, 3],

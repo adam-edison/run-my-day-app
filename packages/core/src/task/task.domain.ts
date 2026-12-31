@@ -6,6 +6,7 @@ import { optionalRepeatSchema } from './repeat.domain';
 import { createRequiredTextSchemas } from './required-text.domain';
 import {
   finishedLoopsSchema,
+  finishedOuterRoundsSchema,
   stepEstimateSecondsSchema,
   stepLoopCountSchema,
   timeSpentSecondsSchema,
@@ -72,11 +73,14 @@ export const dueDraftSchema = z
 
 export const groupPositionSchema = z.int().min(0).default(0);
 
+export const parentGroupIdSchema = z.uuid().nullable().optional();
+
 export const stepGroupSchema = z.strictObject({
   id: z.uuid(),
   name: titleSchemas.stored,
   loopCount: stepLoopCountSchema,
   position: groupPositionSchema,
+  parentGroupId: parentGroupIdSchema,
 });
 
 export const stepSchema = z.strictObject({
@@ -89,6 +93,7 @@ export const stepSchema = z.strictObject({
   runsInBackground: z.boolean().optional(),
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
+  finishedOuterRounds: finishedOuterRoundsSchema,
   finishedRounds: finishedLoopsSchema,
   finishedLoops: finishedLoopsSchema,
   groupId: z.uuid().nullable(),

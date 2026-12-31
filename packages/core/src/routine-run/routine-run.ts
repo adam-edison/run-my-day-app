@@ -4,11 +4,12 @@ export type {
   RunStoreInterface,
   SaveNote,
 } from './routine-run.domain';
-export type { RunStep, SavedRun, StoredRun } from './saved-run.domain';
-export { toRunWithSource } from './saved-run.helpers';
+export type { RunStep, SavedRun } from './saved-run.domain';
+export { toCurrentBackgroundTask, toCurrentRun } from './saved-run.helpers';
+export type { StoredBackgroundTask, StoredRun } from './stored-run.domain';
 export type { RunLinePhase, RunOutlineLine } from './run-outline.domain';
 export type { RunSource } from './run-source.domain';
-export { toRunPlace } from './run-outline-text.helpers';
+export { toRunPlaces } from './run-outline-text.helpers';
 export { toRunOutline } from './run-outline.helpers';
 export { toRunPositionText } from './run-parts.helpers';
 export type { BackgroundStep, BackgroundTask } from './background-task.domain';

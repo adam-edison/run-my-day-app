@@ -124,8 +124,15 @@
     {
       "idx": 17,
       "version": "6",
-      "when": 1798574573059,
-      "tag": "0017_task_speech_texts",
+      "when": 1798574216839,
+      "tag": "0017_scanned_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798711304985,
+      "tag": "0018_task_speech_texts",
       "breakpoints": true
     }
   ]

@@ -1,7 +1,8 @@
 import type { Label } from '../label/label.domain';
 import { toTaskLabelNames } from '../label/label-tree.helpers';
 import { isAnnouncementOn } from '../task/announcement-setting.helpers';
-import { toRoundCount } from '../task/step-loops.helpers';
+import { toRoundCounts } from '../task/step-loops.helpers';
+import { toGroupPath } from '../task/step-tree.helpers';
 import type { Step, Task } from '../task/task.domain';
 import type { NewActivityEvent, TaskSave } from './activity-log.domain';
 import { toLoopEndedEvents } from './loop-events.helpers';
@@ -49,8 +50,8 @@ export function toTaskSavedEvents({
   const newNames = toTaskLabelNames(labels, after);
   const oldOrder = toSharedStepOrder(before.steps, after.steps);
   const newOrder = toSharedStepOrder(after.steps, before.steps);
-  const oldGroups = toSharedStepGroups(before.steps, after.steps);
-  const newGroups = toSharedStepGroups(after.steps, before.steps);
+  const oldGroups = toSharedStepGroups(before, after);
+  const newGroups = toSharedStepGroups(after, before);
   const announcedBefore = isAnnouncementOn(before.announcesResuming);
   const announcedAfter = isAnnouncementOn(after.announcesResuming);
   const changes = {
@@ -94,8 +95,8 @@ export function toStepsFinishedEvents(
   occurredAt: string
 ): NewActivityEvent[] {
   return toProgressEvents({ before, after, occurredAt }, (savedStep, step) => {
-    const roundCount = toRoundCount(savedStep.groupId, before.groups);
-    const loopEvents = toLoopEndedEvents(savedStep, step, { roundCount, occurredAt });
+    const counts = toRoundCounts(savedStep.groupId, before.groups);
+    const loopEvents = toLoopEndedEvents(savedStep, step, { counts, occurredAt });
     return loopEvents.length === 0
       ? toStepStatusChangedEvents(savedStep, step, occurredAt)
       : loopEvents;
@@ -166,10 +167,14 @@ function toSharedStepOrder(steps: Step[], otherSteps: Step[]): string[] {
   return shared.map(step => step.id);
 }
 
-function toSharedStepGroups(steps: Step[], otherSteps: Step[]) {
-  const otherStepIds = otherSteps.map(step => step.id);
+function toSharedStepGroups({ steps, groups }: Task, other: Task) {
+  const otherStepIds = other.steps.map(step => step.id);
   const otherIds = new Set(otherStepIds);
   return steps
     .filter(step => otherIds.has(step.id))
-    .map(step => ({ stepId: step.id, groupId: step.groupId }));
+    .map(({ id: stepId, groupId }) => {
+      const [outerGroup] = toGroupPath(groupId, groups).slice(0, -1);
+      const assignment = { stepId, groupId };
+      return outerGroup === undefined ? assignment : { ...assignment, outerGroupId: outerGroup.id };
+    });
 }

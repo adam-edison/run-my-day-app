@@ -34,7 +34,7 @@ export function toOneStepRun({ routineName, stepTitle, startedAt }: OneStepRun):
     waitForDone: false,
     loopNumber: 1,
     loopCount: 1,
-    group: null,
+    groups: [],
     routines: [],
   };
   return {

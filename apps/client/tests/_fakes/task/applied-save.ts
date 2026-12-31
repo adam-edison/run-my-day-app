@@ -32,7 +32,10 @@ export function applySave(
 
   const requestedStatus = request.status ?? task.status;
   const stepEdits = keepStepSettings(task.steps, save.steps);
-  const steps = keepStepProgress(task, stepEdits, requestedStatus);
+  const steps = keepStepProgress(task, stepEdits, {
+    status: requestedStatus,
+    groups: save.groups,
+  });
   task.title = save.title;
   task.priority = save.priority ?? task.priority;
   task.notes = save.notes ?? task.notes;

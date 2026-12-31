@@ -32,7 +32,7 @@ test('nothing on the screens of a running routine, step, or task or in their dia
   const bulb = page.getByRole('button', { name: 'Keep screen awake' });
   const addTime = page.getByRole('dialog', { name: 'Add more time' });
   const message = page.getByRole('status').filter({ hasText: 'is waiting' });
-  const groupId = randomUUID();
+  const [outerGroupId, groupId] = [randomUUID(), randomUUID()];
   await page.clock.install({ time: new Date('2026-12-21T12:00:00.000Z') });
   await createAccount(page, 'run-layout@example.com');
   const skipped = await addTask(page, { title: longText });
@@ -46,7 +46,10 @@ test('nothing on the screens of a running routine, step, or task or in their dia
         estimateSeconds: 60,
       })),
     ],
-    groups: [{ id: groupId, name: longText, loopCount: 100, position: 0 }],
+    groups: [
+      { id: outerGroupId, name: longText, loopCount: 10, position: 0 },
+      { id: groupId, name: longText, loopCount: 10, position: 0, parentGroupId: outerGroupId },
+    ],
   });
   await addRoutine(page, longName, [skipped, vitamins, workout]);
   const otherLongName = `Evening ${longName}`.slice(0, 200).trim();
