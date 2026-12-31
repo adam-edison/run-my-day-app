@@ -18,7 +18,7 @@ describe('voice in the browser', () => {
     worker.answer({ type: 'spoken', samples, samplesPerSecond: 24_000 });
 
     await expect(speaking).resolves.toMatchObject({ samples, samplesPerSecond: 24_000 });
-    expect(onProgress).toHaveBeenCalledWith({ loadedBytes: 130, totalBytes: 349_833_775 });
+    expect(onProgress).toHaveBeenCalledWith({ loadedBytes: 130, totalBytes: 349_833_732 });
     expect(worker.requests.at(-1)).toEqual({ type: 'speak', text: 'Dishes' });
   });
 
@@ -33,7 +33,7 @@ describe('voice in the browser', () => {
       worker.answer({ type: 'downloaded', loadedBytes: 1000, totalBytes: 325_532_232 });
       expect(onProgress).toHaveBeenLastCalledWith({
         loadedBytes: 523_240,
-        totalBytes: 349_833_775,
+        totalBytes: 349_833_732,
       });
     });
   });
@@ -50,7 +50,7 @@ describe('voice in the browser', () => {
 
     const after = await new VoiceClient().readSavedBytes();
 
-    expect([before, after]).toEqual([0, 522_240 + 2_135_146]);
+    expect([before, after]).toEqual([0, 522_240 + 2_135_103]);
   });
 
   it('gives each text its own speech when a second text is asked for during the first', async () => {

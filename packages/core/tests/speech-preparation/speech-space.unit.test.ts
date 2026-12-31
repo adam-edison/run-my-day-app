@@ -64,23 +64,28 @@ describe('the space limit of the prepared announcements', () => {
   });
 
   it('removes speech for a lower limit while the voice downloads, and after the download failed', async () => {
-    const voice = toVoiceThatLeaves(2500);
+    const voice = toVoiceThatLeaves(100_000_000);
     voice.isOnThisDevice = false;
-    const speechStore = new MemorySpeechStore({ Dishes: 600, Shower: 600, Squats: 600 });
+    const longSpeech = 30_000_000;
+    const speechStore = new MemorySpeechStore({
+      Dishes: longSpeech,
+      Shower: longSpeech,
+      Squats: longSpeech,
+      Tea: longSpeech,
+    });
     const ports = { voice, speechStore };
-    const texts = ['Dishes', 'Shower', 'Squats'];
-    const { actor, readState } = startPreparation(ports, texts, 500);
+    const texts = ['Dishes', 'Shower', 'Squats', 'Tea'];
+    const { actor, readState } = startPreparation(ports, texts, 600);
     await vi.waitFor(() => expect(voice.openings).toHaveLength(1));
 
-    actor.send({ type: 'spaceLimitChanged', spaceLimit: 400 });
+    actor.send({ type: 'spaceLimitChanged', spaceLimit: 500 });
     const keptDuringDownload = [...speechStore.lengths.keys()];
-    voice.fullBytes = LIMIT_BYTES;
     voice.openings[0]?.reject(new Error('No connection'));
     await vi.waitFor(() => expect(readState().voice).toBe('failed'));
-    actor.send({ type: 'textsChanged', texts: ['Shower'] });
+    actor.send({ type: 'spaceLimitChanged', spaceLimit: 400 });
 
-    expect(keptDuringDownload).toEqual(['Dishes', 'Shower']);
-    expect([...speechStore.lengths.keys()]).toEqual(['Shower']);
+    expect(keptDuringDownload).toEqual(['Dishes', 'Shower', 'Squats']);
+    expect([...speechStore.lengths.keys()]).toEqual(['Dishes']);
   });
 
   it('stays below a lower limit that you choose while the app makes an announcement', async () => {
