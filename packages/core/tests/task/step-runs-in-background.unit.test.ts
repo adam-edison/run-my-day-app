@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { toStepEditAction } from '../../src/activity-log/step-events.helpers';
-import { toHistoryDays } from '../../src/history-screen/history-screen';
+import { listHistoryEntries, toHistoryDays } from '../../src/history-screen/history-screen';
 import { toStepListRows } from '../../src/task-editor/step-list-rows.helpers';
 import { pasteItems } from '../../src/task-editor/step-paste.helpers';
 import { applyStepChanges, toStepChanges } from '../../src/task/step-changes.helpers';
@@ -165,13 +165,14 @@ describe('a step that runs in the background', () => {
       ],
       routines: [],
       tasks: [],
+      goingStepRuns: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',
       now: '2026-12-18T12:00:00.000Z',
-      filter: { search: '', kind: 'all', range: 'allTime' },
+      filter: { search: '', range: 'allTime' },
     });
 
-    expect(days[0]?.entries[0]?.details.fields).toContainEqual({
+    expect(listHistoryEntries(days)[0]?.details.fields).toContainEqual({
       label: 'Runs in the background',
       type: 'value',
       value: { type: 'text', text: 'On' },

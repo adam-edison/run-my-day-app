@@ -24,7 +24,7 @@ describe('What a History row says about a task change', () => {
       },
     ];
 
-    expect(toHistoryEntryRows(events, 'task').map(([, , change]) => change)).toEqual([
+    expect(toHistoryEntryRows(events).map(([, , change]) => change)).toEqual([
       'Archived',
       'Canceled',
     ]);
@@ -54,7 +54,7 @@ describe('What a History row says about a task change', () => {
       },
     ];
 
-    expect(toHistoryEntryRows(events, 'task').map(([, , change]) => change)).toEqual([
+    expect(toHistoryEntryRows(events).map(([, , change]) => change)).toEqual([
       'Edited',
       'Steps changed',
     ]);
@@ -79,8 +79,6 @@ describe('What a History row says about a task change', () => {
       },
     ];
 
-    expect(toHistoryEntryRows(events, 'task').map(([, , change]) => change)).toEqual([
-      'Steps changed',
-    ]);
+    expect(toHistoryEntryRows(events).map(([, , change]) => change)).toEqual(['Steps changed']);
   });
 });

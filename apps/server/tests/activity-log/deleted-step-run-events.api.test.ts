@@ -5,7 +5,23 @@ import { createPushUps } from '../_fixtures/task/push-ups';
 describe('the run events of a deleted step', () => {
   it('keeps the 2 finished loops of "10 push-ups" after the step is deleted from its task', async () => {
     const { client, task, id, stepId } = await createPushUps();
-    const stepRun = { taskId: id, stepId, estimateSeconds: 60, outcome: 'done' };
+    const place = {
+      position: 0,
+      entryKey: '0:entry',
+      routines: [],
+      groups: [],
+      loopNumber: 1,
+      loopCount: 1,
+    };
+    const stepRun = {
+      taskId: id,
+      stepId,
+      estimateSeconds: 60,
+      outcome: 'done',
+      pausedSeconds: 0,
+      addedSeconds: 0,
+      place,
+    };
     await client.post('/rpc/activityLog/recordRunEnd').send({
       json: {
         runId: '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a',

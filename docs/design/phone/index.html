@@ -477,19 +477,38 @@ const tracks = [
   ['Green Hour', 'Hollow Pine', 'calm', 72, '5:41', 'Still Water', 'Ambient', 2021], ['Harbor Lights', 'Mara Lindqvist', 'calm', 80, '4:18', 'Tides', 'Piano', 2020], ['Slow Kettle', 'Mara Lindqvist', 'warm', 88, '3:47', 'Tides', 'Piano', 2020], ['Sunday Socks', 'Lumen Trio', 'upbeat', 124, '2:58', 'Daylight', 'Jazz', 2023],
   ['Two Stairs Up', 'The Long Mornings', 'focus', 102, '3:33', 'Porch Light', 'Folk', 2019], ['Window Seat', 'Hollow Pine', 'focus', 90, '4:44', 'Still Water', 'Ambient', 2021],
 ];
+const ran = (n, s, more = {}) => ({ n, s, ...more }), partOf = (n, c, more = {}) => ({ n, c, ...more });
+const roundOfTabata = (n, rest = {}) => partOf(`Round ${n} of 2`, [ran('Work', 5), ran('Rest', 5, rest)]);
+const tabataRun = [
+  partOf('Set 1 of 3', [roundOfTabata(1, { paused: '20 s' }), roundOfTabata(2), ran('Set break', 1)]),
+  partOf('Set 2 of 3', [roundOfTabata(1), partOf('Round 2 of 2', [ran('Work', 2, { how: 'Stopped' })])]),
+];
+const morningRun = [
+  partOf('Wake up', [ran('Drink water', 60), ran('Take vitamins', 0, { how: 'Skipped' }), ran('Make the bed', 180)], { isClosed: true, task: 'Wake up' }),
+  partOf('Workout', [partOf('Morning workout', [ran('Warm up', 300), ...[1, 2, 3].map((n) => partOf(`Set ${n} of 3`, [ran('Squats', 130), partOf('Push-ups', [ran('Loop 1 of 2', 80), ran('Loop 2 of 2', 95)]), ran('Rest', 60)])), ran('Stretch', 420)], { isClosed: true, task: 'Morning workout' })], { isClosed: true }),
+  partOf('Shower', [ran('Shower', 540)], { isClosed: true, task: 'Shower' }),
+  partOf('Breakfast', [ran('Kettle on', 60), ran('Eat breakfast', 840)], { isClosed: true, task: 'Breakfast' }),
+];
+const workoutRun = [partOf('Morning workout', [ran('Warm up', 310), ran('Side plank', 120)], { isClosed: true, task: 'Morning workout' })];
+const movementRun = [
+  partOf('Mobility', [partOf('Stretch', [ran('Hip opener', 240), ran('Shoulder roll', 180)], { task: 'Stretch' })]),
+  partOf('Walk the dog', [ran('Walk', 1500, { how: 'Stopped' })], { task: 'Walk the dog' }),
+];
+const secondsOf = (node) => (node.c ? node.c.reduce((sum, child) => sum + secondsOf(child), 0) : node.s);
+const lengthOf = (s) => [[Math.floor(s / 3600), 'h'], [Math.floor((s % 3600) / 60), 'min'], [s % 60, 's']].filter(([n]) => n).map(([n, unit]) => `${n} ${unit}`).join(' ');
 const history = [
   ['Today, Wed, Dec 23', [
     ['9:20', 'gauge', 'Water', 'Entry added, 16 fl oz', 'Metric', '', [['Amount', '16 fl oz'], ['Added', 'By hand']]],
     ['9:12', 'comment', 'They asked for two more photos.', 'Added', 'Comment', '', [['Task', 'Call the insurance company about the cracked windshield'], ['Comment', 'They asked for <b>two</b> more photos.']]],
     ['9:02', 'check', 'Renew passport', 'Edited, 2 changes', 'Task', '', [['Priority', 'No priority', 'P3 - Medium'], ['Due', 'No due date', 'Jan 14 2027']]],
-    ['8:40', 'routine', 'Morning routine', 'Run ended, 5 done, 1 skipped, 2 missed', 'Routine', '', [['Started', '6:30'], ['Done', '5 steps'], ['Skipped', 'Take vitamins'], ['Missed', 'Check calendar, Wash up']]],
-    ['8:31', 'timer', 'Eat breakfast', 'Done, took 14 min', 'Step', 'Morning routine', [['Task', 'Breakfast'], ['Length', '12 min'], ['Time spent', '14 min']]],
+    ['8:45', 'check', 'Tabata', 'Stopped', 'Task', '', [], tabataRun],
+    ['6:30', 'routine', 'Morning routine', 'Complete', 'Routine', '', [], morningRun],
   ]],
   ['Yesterday, Tue, Dec 22', [
-    ['19:02', 'routine', 'Workout', 'Run ended, 14 done', 'Routine', '', [['Started', '18:20'], ['Done', '14 steps']]],
-    ['18:57', 'timer', 'Side plank', 'Done, took 2 min', 'Step', 'Workout', [['Task', 'Morning workout'], ['Time spent', '2 min']]],
     ['18:44', 'gauge', 'Push-ups', 'Entry added, 22 repetitions', 'Metric', 'Workout', [['Amount', '22 repetitions']]],
+    ['18:20', 'routine', 'Workout', 'Complete', 'Routine', '', [], workoutRun],
     ['17:30', 'check', 'Return the library books', 'Done', 'Task', '', [['Status', 'Ready', 'Done']]],
+    ['12:00', 'timer', 'Movement', 'Ended', 'Block', '', [], movementRun],
   ]],
 ];
 const trophies = [['December', [['Standing, level 3', 'Level-up, Dec 17', 'Level-ups', true], ['Water 2 L, 20 days', 'Goal, Dec 14', 'Goals', true], ['Push-ups, level 5', 'Level-up, Dec 10', 'Level-ups'], ['Read 4 books', 'Goal, Dec 3', 'Goals']]], ['November', [['Wake by 7:00, 14 days', 'Goal, Nov 28', 'Goals'], ['Standing, level 2', 'Level-up, Nov 21', 'Level-ups'], ['Mobility, level 2', 'Level-up, Nov 15', 'Level-ups']]]];
@@ -2019,18 +2038,25 @@ const TROPHY_TEXT = {
   'Wake by 7:00, 14 days': 'Wake up by 7:00 on 14 days.', 'Wake by 6:30': 'Wake up by 6:30 on 14 days.', 'Mobility, level 2': 'Finish the mobility session on 8 days.', 'A 30-day streak': 'Meet the Read habit on 30 days in a row.',
 };
 SHEETS.trophy = () => { const name = state.overlay.id, waiting = UNEARNED.find((row) => row[0] === name); return [name, `<p style="padding:0 15px 10px;margin:0;font-size:15px;line-height:21px;white-space:normal">${TROPHY_TEXT[name] ?? 'Meet the condition of this level on enough days.'}</p>${waiting ? `<div style="padding:0 15px 16px"><div class="meter"><i style="width:55%"></i></div><div class="m" style="margin-top:6px;font-size:14px">${waiting[1]}</div></div>` : (name.startsWith('Standing') ? [['Dec 17, 7:14', '66 s'], ['Dec 16, 7:12', '63 s'], ['Dec 15, 7:15', '65 s']].map(([when, value]) => line('tick', when, value)).join('') : '') + wideButton('Open in History', act('trophyHistory'))}`]; };
-history[0][1].splice(5, 0, ['8:27', 'timer', 'Kettle on', 'Done, took 1 min', 'Step', 'Morning routine', [['Task', 'Breakfast'], ['Length', '1 min'], ['Time spent', '1 min']]], ['8:20', 'timer', 'Take vitamins', 'Skipped', 'Step', 'Morning routine', [['Task', 'Wake up'], ['Length', '1 min']]], ['8:12', 'group', 'Set', 'Loop 3 of 3 finished', 'Step group', 'Morning routine', [['Task', 'Morning workout'], ['Time spent', '12 min']]], ['6:30', 'routine', 'Morning routine', 'Run started', 'Routine', '', [['Steps', '26 steps'], ['Length', '1 h 32 min']]]);
-history[1][1].splice(3, 0, ['18:20', 'check', 'Wash the car', 'Archived', 'Task', '', [['Status', 'Ready', 'Archived']]], ['18:05', 'check', 'Clean the coffee machine', 'Steps changed', 'Task', '', [['Steps', '1. Run the cleaner', '1. Run the cleaner<br>2. Rinse twice']]]);
-const runWords = (row) => (row[4] === 'Step' && row[3].startsWith('Done, took') ? row[3].replace('Done, took ', '') : row[3].split(',')[0]);
+history[1][1].splice(2, 0, ['18:20', 'check', 'Wash the car', 'Archived', 'Task', '', [['Status', 'Ready', 'Archived']]], ['18:05', 'check', 'Clean the coffee machine', 'Steps changed', 'Task', '', [['Steps', '1. Run the cleaner', '1. Run the cleaner<br>2. Rinse twice']]]);
+const isPartOpen = (key, isOpenAtFirst) => (state.historyFolds ?? []).includes(key) !== isOpenAtFirst;
 PAGES.History = () => {
-  const chip = state.chip.History ?? 'All', kinds = { All: null, Routines: ['Routine'], Blocks: ['Block'], Steps: ['Step', 'Step group'], Tasks: ['Task', 'Comment'], Metrics: ['Metric'] }[chip], isGrouped = state.groupRuns && state.query === null && ['All', 'Routines', 'Steps'].includes(chip);
-  const rowOf = ([row, index], name, isInside) => `<div class="r row plain" style="${isInside ? 'padding-left:38px;min-height:42px' : ''}" ${act('entry', name + '|' + index)}><span class="num m" style="width:36px">${row[0]}</span><span class="g ${isInside ? '' : 't'} e">${esc(row[2])}</span><span class="m side">${runWords(row)}</span></div>`;
-  const shown = history.slice(0, state.range === 'Today' ? 1 : 2).map(([name, rows]) => [name, rows.map((row, index) => [row, index]).filter(([row]) => !row.hidden && (!kinds || kinds.includes(row[4])) && match([row[2], row[3], row[4], row[5]].join(' ')))]).filter(([, rows]) => rows.length);
-  const paint = (name, rows) => { if (!isGrouped) return rows.map((one) => rowOf(one, name)).join(''); const all = history.find(([one]) => one === name)[1].map((row, index) => [row, index]), isRun = ([row]) => row[4] === 'Routine' && row[3].startsWith('Run ended'); return (chip === 'Steps' ? all.filter(isRun) : rows.filter(([row]) => row[3] !== 'Run started' && !['Step', 'Step group'].includes(row[4]))).map((one) => rowOf(one, name) + (isRun(one) ? all.filter(([row]) => ['Step', 'Step group'].includes(row[4]) && row[5] === one[0][2]).slice(0, state.openRuns?.includes(name + one[1]) ? 99 : 2).map((inner) => rowOf(inner, name, true)).join('') + (state.openRuns?.includes(name + one[1]) || all.filter(([row]) => row[5] === one[0][2]).length < 3 ? '' : `<button class="r row plain m" style="width:100%;padding-left:84px;min-height:42px" ${act('runMore', name + one[1])}>${plural(all.filter(([row]) => row[5] === one[0][2] && row[4] !== 'Metric').length - 2, 'more step')}</button>`) : '')).join(''); };
-  const top3 = state.query === null ? `<div class="r view"><button class="r g vname" aria-label="Date range, ${state.range}" ${act('pickRange')}><b>${state.range}</b>${icon('down', 16)}</button>${button('search', 'Search history', 'search')}${button('more', 'More', 'menu', 'history')}</div>` : viewLine('', '', null, '');
-  return tabBar() + top3 + `<div class="tight">${chips('History', ['All', 'Routines', 'Blocks', 'Steps', 'Tasks', 'Metrics'])}</div>` + list(shown.map(([name, rows]) => `<h3>${name}</h3>${paint(name, rows)}`).join('') || empty('Nothing matches the search and filters.'));
+  const wordsIn = (nodes) => nodes.map((node) => `${node.n} ${node.how ?? ''} ${node.c ? wordsIn(node.c) : ''}`).join(' ');
+  const shown = history.slice(0, state.range === 'Today' ? 1 : 2).map(([name, rows]) => [name, rows.map((row, index) => [row, index]).filter(([row]) => match([row[2], row[3], row[4], row[5], wordsIn(row[7] ?? [])].join(' ')))]).filter(([, rows]) => rows.length);
+  const arrow = (isOpen) => `<span style="flex:none;display:inline-flex;margin-left:5px">${icon(isOpen ? 'down' : 'right', 16, SOFT)}</span>`;
+  const isFound = (node) => match(`${node.n} ${node.how ?? ''}`) || (node.c ?? []).some(isFound), holdsFound = (nodes) => Boolean(state.query) && nodes.some(isFound);
+  const partsOf = (nodes, key, depth) => nodes.map((node, index) => {
+    if (holdsFound(nodes) && !isFound(node)) return '';
+    const own = `${key}-${index}`, isOpen = node.c && isPartOpen(own, holdsFound(node.c) || !node.isClosed), length = lengthOf(secondsOf(node)), words = node.how === 'Stopped' ? `Stopped at ${length}` : node.how ?? length;
+    return `<div class="r row plain" style="gap:3px;padding:0 15px 0 57px;min-height:42px" ${node.c ? `aria-expanded="${isOpen}" ${act('historyFold', own)}` : act('historyStep', own)}>${guides(depth + 1)}<span class="g r" style="min-width:0;padding-left:4px"><span class="e" style="font-weight:${node.c ? 600 : 400}">${esc(node.n)}</span>${node.c ? arrow(isOpen) : ''}</span><span class="m side">${words}</span></div>${isOpen ? partsOf(node.c, own, depth + 1) : ''}`;
+  }).join('');
+  const rowOf = ([row, index], name) => {
+    const key = `${name}|${index}`, run = row[7], isOpen = run && isPartOpen(key, holdsFound(run));
+    return `<div class="r row plain" ${run ? `aria-expanded="${isOpen}" ${act('historyFold', key)}` : act('entry', key)}><span class="num m" style="width:36px">${row[0]}</span><span class="g r" style="min-width:0"><span class="t e">${esc(row[2])}</span>${run ? arrow(isOpen) : ''}</span><span class="m side">${run ? row[3] === 'In progress' ? row[3] : `${row[3]}, ${lengthOf(secondsOf({ c: run }))}` : row[3].split(',')[0]}</span></div>${isOpen ? partsOf(run, key, 0) : ''}`;
+  };
+  const top3 = state.query === null ? `<div class="r view"><button class="r g vname" aria-label="Date range, ${state.range}" ${act('pickRange')}><b>${state.range}</b>${icon('down', 16)}</button>${button('search', 'Search history', 'search')}</div>` : viewLine('', '', null, '');
+  return tabBar() + top3 + list(shown.map(([name, rows]) => `<h3>${name}</h3>${rows.map((one) => rowOf(one, name)).join('')}`).join('') || empty('Nothing matches the search and filters.'));
 };
-MENUS.history = () => item('routine', 'Group steps by run', act('groupRuns'), toggle(state.groupRuns));
 const openEntryDialog = ACTIONS.entry, listOf = { goal: goals, progression: progressions, habit: habits };
 const pageOf = { goal: 'Goal', progression: 'Progression', habit: 'Habit' };
 Object.assign(ACTIONS, {
@@ -2048,9 +2074,17 @@ Object.assign(ACTIONS, {
   reportPick: (name, node) => { const spec = state.report, choose = (value) => { spec[name] = value; }; if (name === 'measure') searchPick(node, 'Measure', 'Search metrics', metrics.map((one) => one[0]), spec.measure, choose); else openPick(node, 'Choose', name === 'rolling' ? ['None', '5 days', '7 days', '30 days'] : ['Everything', ...allNames('cats'), ...allNames('tags').map((tag) => '#' + tag)], spec[name] ?? 'Everything', choose); },
   reportSave: () => { const spec = state.report, name = spec.name.trim(), old = top().id; if (!name) { spec.error = 'Enter a name.'; return; } const [value, unit] = metricNow(metricNamed(spec.measure)), row = [name, value, unit, 'Today', [40, 48, 44, 60, 66, 72, 80]], at = REPORTS.findIndex((one) => one[0] === old); delete spec.error; if (at < 0) REPORTS.unshift(row); else REPORTS[at] = [name, ...REPORTS[at].slice(1)]; reportSpecs[name] = { ...spec, name }; goTo('Reports', name); },
   reportDelete: (name) => ask('Delete this report?', 'Its metric entries stay.', [cancelButton, ['Delete', 'danger', () => { REPORTS.splice(REPORTS.findIndex((one) => one[0] === name), 1); state.stack.pop(); }]]),
-  trophyHistory: () => { state.overlay = null; state.stack = []; state.tab.Progress = 'History'; }, groupRuns: () => { state.groupRuns = !state.groupRuns; }, runMore: (key) => { state.openRuns = [...(state.openRuns ?? []), key]; },
-  entry: (value) => { openEntryDialog(value); const [name, index] = value.split('|'), row = history.find(([one]) => one === name)[1][index], isEdit = row[4] === 'Task' && row[6].some((one) => one.length > 2); if (isEdit) state.dialog.extra = `<button class="ghost" style="width:100%;margin-top:8px" ${act('entryRestore', row[2])}>Restore the earlier version</button>`; if (row[4] === 'Routine') state.dialog.extra = `<button class="ghost" style="width:100%;margin-top:8px" ${act('runArchive', value)}>Archive this run</button>`; },
-  entryRestore: (title) => { state.dialog = null; toast(`"${esc(title)}" is back to its earlier version.`); }, runArchive: (value) => { const [name, index] = value.split('|'); history.find(([one]) => one === name)[1][index].hidden = true; state.dialog = null; toast('Archived.'); },
+  trophyHistory: () => { state.overlay = null; state.stack = []; state.tab.Progress = 'History'; },
+  historyFold: (value) => { const folds = state.historyFolds ?? []; state.historyFolds = folds.includes(value) ? folds.filter((one) => one !== value) : [...folds, value]; },
+  historyStep: (value) => {
+    const cut = value.lastIndexOf('|'), name = value.slice(0, cut), [index, ...places] = value.slice(cut + 1).split('-'), row = history.find(([one]) => one === name)[1][index];
+    let node = { c: row[7] }, task = row[4] === 'Task' ? row[2] : '', holder = null;
+    places.forEach((place) => { holder = node; node = node.c[place]; task = node.task ?? task; });
+    const isLoop = node.n.startsWith('Loop '), planned = lengthOf({ Work: 5, 'Take vitamins': 60 }[node.n] ?? node.s);
+    state.dialog = { type: 'entry', title: `<span class="r" style="gap:9px"><span class="kind">${icon('timer', 15)}</span><span style="white-space:normal">${esc(isLoop ? holder.n : node.n)}</span></span>`, info: `Step, ${name}, ${row[0]}`, fields: [['Task', task], ...(row[4] === 'Routine' ? [['Routine', row[2]]] : []), ...(isLoop ? [['Loop', node.n.slice(5)]] : []), ['Length', planned], ...(node.s ? [['Time spent', lengthOf(node.s)]] : []), ...(node.paused ? [['Paused', node.paused]] : []), ['Result', node.how ?? 'Done']] };
+  },
+  entry: (value) => { openEntryDialog(value); const [name, index] = value.split('|'), row = history.find(([one]) => one === name)[1][index], isEdit = row[4] === 'Task' && row[6].some((one) => one.length > 2); if (isEdit) state.dialog.extra = `<button class="ghost" style="width:100%;margin-top:8px" ${act('entryRestore', row[2])}>Restore the earlier version</button>`; },
+  entryRestore: (title) => { state.dialog = null; toast(`"${esc(title)}" is back to its earlier version.`); },
 });
 const addPlain = ACTIONS.addNew;
 ACTIONS.addNew = (page) => { if (page !== 'Reports') return addPlain(page); state.report = reportSpec('', 'Push-ups'); return enter('ReportEdit', ''); };

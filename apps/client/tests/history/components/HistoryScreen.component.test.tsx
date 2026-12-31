@@ -77,7 +77,7 @@ describe('History screen', () => {
     ]);
   });
 
-  it('lists a routine archived and restored by its name, under the Routine kind', async () => {
+  it('lists a routine archived and restored by its name, with the kind Routine', async () => {
     const routineId = '8b0c2d4e-6f8a-4b0c-9d2e-4f6a8b0c2d4e';
     const historyApi = new HistoryApiFake([
       {

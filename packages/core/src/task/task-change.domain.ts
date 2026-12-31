@@ -11,10 +11,12 @@ export const completeTaskRequestSchema = taskChangeRequestSchema.extend({
   keepsOpenSteps: z.literal(true).optional(),
 });
 
-export const setStepReadyRequestSchema = taskChangeRequestSchema.extend({ stepId: z.uuid() });
-
-export const interruptStepRequestSchema = taskChangeRequestSchema.extend({
+export const setStepReadyRequestSchema = taskChangeRequestSchema.extend({
   stepId: z.uuid(),
+  runId: z.uuid().optional(),
+});
+
+export const interruptStepRequestSchema = setStepReadyRequestSchema.extend({
   elapsedSeconds: elapsedSecondsSchema,
   completionCount: completionCountSchema,
 });

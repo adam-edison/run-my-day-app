@@ -2,7 +2,7 @@ import type { ActivityEvent } from '../activity-log/activity-log.domain';
 import type { StepGroupAssignment } from '../activity-log/task-event-schemas.domain';
 import type { Routine } from '../routine/routine.domain';
 import type { Task } from '../task/task.domain';
-import { isStepOfRunEvent } from './history-run-text.helpers';
+import { isRunEvent } from './history-run-records.helpers';
 import type { EventTitles, HistoryLabelEvent } from './history-screen.domain';
 import { isLabelEvent } from './history-value.helpers';
 
@@ -46,8 +46,8 @@ function toRelatedIds(event: ActivityEvent): string[] {
   if (event.itemType === 'comment') {
     return [event.taskId];
   }
-  if (isStepOfRunEvent(event)) {
-    return [event.changes.taskId];
+  if (isRunEvent(event)) {
+    return 'taskId' in event.changes ? [event.changes.taskId] : [];
   }
   if (event.itemType !== 'task' || event.eventType !== 'edited') {
     return [];
@@ -120,11 +120,7 @@ function toTitleAfter(event: ActivityEvent, laterTitle: string): string {
   if (event.itemType === 'routine') {
     return toRoutineTitleAfter(event, laterTitle);
   }
-  if (
-    event.eventType === 'statusChanged' ||
-    event.eventType === 'loopEnded' ||
-    isStepOfRunEvent(event)
-  ) {
+  if (event.eventType === 'statusChanged' || event.eventType === 'loopEnded' || isRunEvent(event)) {
     return laterTitle;
   }
   if (event.itemType === 'comment') {

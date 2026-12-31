@@ -3,6 +3,7 @@ export type { CommentState } from './comment-events.domain';
 export { toCommentEditAction } from './comment-events.helpers';
 export { toEditEventAction, toOpenEditEvents, toOpenItemEvents } from './edit-merging.helpers';
 export {
+  toEventsOfRun,
   toStatusChangedEvents,
   toStepsFinishedEvents,
   toTaskAddedEvent,

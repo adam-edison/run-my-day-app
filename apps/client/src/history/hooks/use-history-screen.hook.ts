@@ -1,17 +1,18 @@
 import {
   createHistoryScreenMachine,
-  type HistoryKindFilter,
   type HistoryRange,
+  listHistoryEntries,
   toHistoryDays,
   toHistoryListItems,
 } from '@run-my-day/core/history-screen';
 import { useMachine } from '@xstate/react';
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import type { DeviceDataEvent } from '../../device-data/device-data.domain';
 import { LastHistoryContext } from '../last-history.context';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
+import { useGoingStepRuns } from '../../routine-run/hooks/use-routine-run.hook';
 
 const historyEvents: DeviceDataEvent[] = ['copyReplaced', 'commentsChanged'];
 
@@ -22,11 +23,12 @@ export function useHistoryScreen() {
     createHistoryScreenMachine({ historyApi, taskApi, routineApi, dayAndTimeApi }, lists)
   );
   const [snapshot, send] = useMachine(machine);
+  const goingStepRuns = useGoingStepRuns();
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh, historyEvents);
 
-  const { events, tasks, routines, dayAndTimeHistory, filter, openEntryId, isEntryOpen } =
-    snapshot.context;
+  const { events, tasks, routines, dayAndTimeHistory, filter } = snapshot.context;
+  const { pressedIds, pressedIdsInSearch, openEntryId, isEntryOpen } = snapshot.context;
   const isLoaded = snapshot.value === 'ready';
   useEffect(() => {
     if (isLoaded) {
@@ -34,22 +36,30 @@ export function useHistoryScreen() {
     }
   }, [isLoaded, events, tasks, routines, dayAndTimeHistory, keep]);
 
-  const days = toHistoryDays({
-    events,
-    tasks,
-    routines,
-    dayAndTimeHistory,
-    deviceTimeZone: deviceTimeZone.readTimeZone(),
-    now: clock.now().toISOString(),
-    filter,
-  });
+  const days = useMemo(
+    () =>
+      toHistoryDays({
+        events,
+        goingStepRuns,
+        tasks,
+        routines,
+        dayAndTimeHistory,
+        deviceTimeZone: deviceTimeZone.readTimeZone(),
+        now: clock.now().toISOString(),
+        filter,
+      }),
+    [events, goingStepRuns, tasks, routines, dayAndTimeHistory, deviceTimeZone, clock, filter]
+  );
 
-  const entries = days.flatMap(day => day.entries);
-  const openedEntry = entries.find(entry => entry.id === openEntryId) ?? null;
+  const items = useMemo(
+    () => toHistoryListItems(days, { filter, pressedIds, pressedIdsInSearch }),
+    [days, filter, pressedIds, pressedIdsInSearch]
+  );
+  const openedEntry = listHistoryEntries(days).find(({ id }) => id === openEntryId) ?? null;
 
   return {
     phase: snapshot.value,
-    items: toHistoryListItems(days),
+    items,
     openedEntry,
     isEntryOpen: isEntryOpen && openedEntry !== null,
     filter,
@@ -58,11 +68,11 @@ export function useHistoryScreen() {
     search(search: string): void {
       send({ type: 'searched', search });
     },
-    chooseKind(kind: HistoryKindFilter): void {
-      send({ type: 'kindChosen', kind });
-    },
     chooseRange(range: HistoryRange): void {
       send({ type: 'rangeChosen', range });
+    },
+    pressRow(id: string): void {
+      send({ type: 'rowPressed', id });
     },
     openEntry(id: string): void {
       send({ type: 'entryOpened', id });
