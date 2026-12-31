@@ -1,6 +1,7 @@
 import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 
 import { AnnouncementPlayerFake } from '../../_fakes/announcement/announcement-player.fake';
+import { SpaceLimitFake } from '../../_fakes/announcement/space-limit.fake';
 import { VoiceFake } from '../../_fakes/announcement/voice.fake';
 import { SessionFake } from '../../_fakes/authentication/session.fake';
 import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
@@ -115,6 +116,24 @@ describe('announcements of a run', () => {
     expect(await screen.findByText('0 / 3 prepared')).toBeOnTheScreen();
     await act(async () => speech.resolve());
     await waitFor(() => expect(screen.queryByText('Announcements')).not.toBeOnTheScreen());
+  });
+
+  it('takes the "Announcements" row away when the space is full', async () => {
+    const speech = Promise.withResolvers<void>();
+    const voice = new VoiceFake();
+    voice.fullBytes = 399_997_000;
+    voice.speechWait = speech.promise;
+    const spaceLimit = new SpaceLimitFake(400);
+    const shower = toTask('shower', 'Shower', [10]);
+    const routine = toRoutine('morning', 'Morning routine', [shower]);
+    const { clients } = createRoutineClients([routine], [shower], { voice, spaceLimit });
+    await openTasks(clients, '/routines/morning/run');
+    expect(await screen.findByText('0 / 3 prepared')).toBeOnTheScreen();
+
+    await act(async () => speech.resolve());
+
+    await waitFor(() => expect(screen.queryByText('Announcements')).not.toBeOnTheScreen());
+    expect(voice.spokenTexts).toHaveLength(2);
   });
 
   it('downloads the voice again with "Try again" in the "Voice" row', async () => {

@@ -41,15 +41,21 @@ export function toNextStep({ plan, progress }: BlockPlay, moment: BlockMoment): 
   return toNextStep({ plan, progress: toProgressAfterEntry(entry, opened) }, moment);
 }
 
-export function listStepsAhead({ plan, progress }: BlockPlay, moment: BlockMoment): RunStep[] {
+export function listStepsAhead(
+  { plan, progress }: BlockPlay,
+  moment: BlockMoment,
+  availableSeconds = Number.POSITIVE_INFINITY
+): RunStep[] {
   const onePass = { ...plan, isRepeating: false };
   const steps: RunStep[] = [];
+  let secondsLeft = availableSeconds;
   let ahead = moment;
   let next = toNextStep({ plan: onePass, progress }, ahead);
 
-  while (next.type === 'step') {
+  while (next.type === 'step' && secondsLeft > 0) {
     const played = toExpectedPlay({ plan, progress: next.progress }, next.step, ahead);
     steps.push(next.step);
+    secondsLeft -= played.seconds;
     ahead = played.moment;
     next = toNextStep({ plan: onePass, progress: played.progress }, ahead);
   }
@@ -114,6 +120,7 @@ function toExpectedPlay({ plan, progress }: BlockPlay, step: RunStep, moment: Bl
 
   if (entry !== undefined && isStoppedByView(step)) {
     return {
+      seconds: playedSeconds,
       progress: toProgressAfterViewStop(entry, progress, playedSeconds),
       moment: { ...moment, ...toListsAfterStop(moment, step, playedSeconds) },
     };
@@ -123,5 +130,5 @@ function toExpectedPlay({ plan, progress }: BlockPlay, step: RunStep, moment: Bl
   const lists = isTaskEnd(after, step)
     ? toListsAfterTask(moment, step.taskId)
     : toListsAfterLoop(moment, step);
-  return { progress: after, moment: { ...moment, ...lists } };
+  return { seconds: playedSeconds, progress: after, moment: { ...moment, ...lists } };
 }

@@ -1,12 +1,16 @@
-import type { SpeechFile } from '@run-my-day/core/speech-preparation';
+import type { SavedSpeech, SpeechFile } from '@run-my-day/core/speech-preparation';
 
 import type { SpeechLibraryInterface } from '../../../src/announcement/announcement.domain';
 
 export class SpeechLibraryFake implements SpeechLibraryInterface {
   private readonly files = new Map<string, SpeechFile>();
 
-  async readLengths(): Promise<Map<string, number>> {
-    return new Map([...this.files].map(([text, { milliseconds }]) => [text, milliseconds]));
+  async readSavedSpeech(): Promise<Map<string, SavedSpeech>> {
+    const saved = [...this.files].map(
+      ([text, { milliseconds, bytes }]) =>
+        [text, { milliseconds, byteCount: bytes.byteLength }] as const
+    );
+    return new Map(saved);
   }
 
   async read(text: string): Promise<ArrayBuffer | null> {

@@ -7,6 +7,7 @@ interface SpeechFile {
   path: string;
   address: string;
   sha256: string;
+  bytes: number;
   replacements?: { from: string; to: string }[];
 }
 
@@ -16,7 +17,7 @@ const listText = await readFile(listPath, 'utf8');
 const { files }: { files: SpeechFile[] } = JSON.parse(listText);
 await Promise.all(files.map(downloadFile));
 
-async function downloadFile(file: SpeechFile): Promise<void> {
+async function downloadFile({ bytes: _bytes, ...file }: SpeechFile): Promise<void> {
   const target = resolve(speechFolder, file.path);
   const receiptPath = `${target}.receipt`;
   const receipt = JSON.stringify(file);
@@ -37,7 +38,10 @@ async function readReceipt(receiptPath: string): Promise<string> {
   return existsSync(receiptPath) ? readFile(receiptPath, 'utf8') : '';
 }
 
-async function requestBytes({ address, sha256 }: SpeechFile): Promise<Buffer> {
+async function requestBytes({
+  address,
+  sha256,
+}: Pick<SpeechFile, 'address' | 'sha256'>): Promise<Buffer> {
   const response = await fetch(address);
 
   if (!response.ok) {
@@ -55,7 +59,10 @@ async function requestBytes({ address, sha256 }: SpeechFile): Promise<Buffer> {
   return bytes;
 }
 
-function withReplacements(bytes: Buffer, { address, replacements = [] }: SpeechFile): Buffer {
+function withReplacements(
+  bytes: Buffer,
+  { address, replacements = [] }: Pick<SpeechFile, 'address' | 'replacements'>
+): Buffer {
   if (replacements.length === 0) {
     return bytes;
   }
