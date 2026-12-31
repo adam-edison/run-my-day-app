@@ -192,7 +192,38 @@ A routine has zero or more playlists as its background music. With two or more p
 
 Random and Rotation play the picked playlist in its own order.
 
-A step can set its own music: a playlist, or silence. The nearest setting wins: a step's own music, then the music of the nearest routine around it. When a step or an inner routine with its own music ends, the music that played before it resumes at the same track and position. The music stops when the outermost routine ends.
+Each step and each routine always has a music setting:
+
+| Setting                   | What you hear                        | On a step | On a routine |
+| ------------------------- | ------------------------------------ | --------- | ------------ |
+| "What is already playing" | the music from before, without a gap | yes       | yes          |
+| "No music"                | silence                              | yes       | yes          |
+| a playlist                | that playlist                        | yes       | yes          |
+| one track                 | that track                           | yes       | no           |
+
+A new step and a new routine are set to "What is already playing". The step that runs now decides what you hear.
+
+- **A step with its own music:** its music plays from the beginning when the step starts. It goes on through the next steps of the task that are set to "What is already playing", until the task ends. A later step with other music, or with "No music", replaces it.
+- **The end of a task or an inner routine:** the music from before the task or the inner routine goes on from where it stopped.
+- **A background step:** its own music goes on while you do the next steps that are set to "What is already playing". A step with its own music plays its own.
+- **A task that comes back from the background:** its next step follows the same rules. When it is set to "What is already playing", you still hear the music of the routine that you do now.
+- **Your own music:** a routine with a playlist or with "No music" stops the music that you started yourself. After the routine, your own music goes on from where it stopped. When it was paused before the routine, it stays paused. A routine that is set to "What is already playing" leaves your own music on.
+- **Pausing the music:** when you pause the music in the music bar, it stays paused in the next steps, until you press play.
+
+```text
+Morning routine, music "Calm"
+  Task "Focus time"
+    Step "Read",  music "Focus"                   -> Focus, from the beginning
+    Step "Write", music "What is already playing" -> Focus goes on
+  Task "Make bed"
+    Step "Make bed"                               -> Calm, from where it stopped
+```
+
+```text
+Your own music plays, and you start "Morning routine", music "Calm"
+the routine starts -> your own music stops, and Calm plays
+the routine ends   -> your own music goes on from where it stopped
+```
 
 While an announcement plays, the background music ducks or pauses, by a setting on each routine, duck by default. Ducking fades the music down to a set level, 40% of its volume by default, and fades it back up when the announcement ends. Pausing fades the music out, and when the announcement ends, the music rewinds 2 seconds and fades back in.
 
@@ -232,10 +263,10 @@ Tue  Run starts -> Rock plays from track 4, 2:00
 Morning routine (playlists: "Calm")
   Workout routine (playlists: "Rock")
     Push-up task
-      Step "10 push-ups"          -> Rock
-      Step "Rest", music: silence -> silence
+      Step "10 push-ups"             -> Rock
+      Step "Rest", music: "No music" -> silence
   Shower task
-    Step "Shower"                 -> Calm, resumed where it stopped
+    Step "Shower"                    -> Calm, resumed where it stopped
 ```
 
 ```text
