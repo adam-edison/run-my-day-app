@@ -5,7 +5,7 @@ import { toBackgroundEndsAt } from './background-step.helpers';
 import type { RoutineRunState } from './routine-run.domain';
 import type { RunStep } from './run-step.domain';
 import type { ExpectedPlay, ExpectedReturn, RunEndState } from './run-end.domain';
-import { toSecondsNeeded } from './run-time.helpers';
+import { toExpectedSeconds } from './run-time.helpers';
 
 const MILLISECONDS_PER_SECOND = 1000;
 
@@ -19,11 +19,12 @@ export function toRunEndText(
 }
 
 function toRunEndsAt(state: RunEndState, now: number): number {
-  const { runId, steps, currentIndex, currentEndsAt, pausedAt, background } = state;
+  const { runId, steps, currentIndex, currentEndsAt, viewEndsAt, pausedAt, background } = state;
   const pausedMilliseconds = pausedAt === null ? 0 : now - pausedAt;
+  const stepEndsAt = Math.max(currentEndsAt + pausedMilliseconds, now);
   const counting = background.filter(task => task.endedAt === null);
   const play: ExpectedPlay = {
-    time: Math.max(currentEndsAt + pausedMilliseconds, now),
+    time: Math.min(stepEndsAt, viewEndsAt + pausedMilliseconds),
     stepsLeft: steps.slice(currentIndex + 1).reverse(),
     returns: counting.map(task => ({
       endsAt: toBackgroundEndsAt(task),
@@ -82,5 +83,5 @@ function placeReturns(play: ExpectedPlay, ended: ExpectedReturn[]): void {
 }
 
 function toMilliseconds(step: RunStep): number {
-  return toSecondsNeeded(step) * MILLISECONDS_PER_SECOND;
+  return toExpectedSeconds(step) * MILLISECONDS_PER_SECOND;
 }

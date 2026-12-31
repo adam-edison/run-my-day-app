@@ -74,24 +74,24 @@ export function toOutlineAction(
   if (line.isHere || (line.kind === 'group' && isInTask)) {
     return { type: 'none' };
   }
-  const trailParams = toTrailParams(line.trail);
-  if (line.kind === 'routine') {
-    return {
-      type: 'push',
-      href: { pathname: '/routines/[id]', params: { id: line.id, ...trailParams } },
-    };
+  return line.kind === 'step' && isInTask
+    ? { type: 'setStep', step: line.id }
+    : { type: 'push', href: toLineAddress(line) };
+}
+
+function toLineAddress({ kind, id, taskId, trail }: OutlineLine): Href {
+  const trailParams = toTrailParams(trail);
+
+  if (kind === 'routine') {
+    return { pathname: '/routines/[id]', params: { id, ...trailParams } };
   }
-  if (line.kind === 'step' && isInTask) {
-    return { type: 'setStep', step: line.id };
+
+  if (kind === 'view') {
+    return { pathname: '/tasks', params: { view: id } };
   }
-  const stepParams = line.kind === 'step' ? { step: line.id } : {};
-  return {
-    type: 'push',
-    href: {
-      pathname: '/tasks/[id]',
-      params: { id: line.taskId, ...trailParams, ...stepParams },
-    },
-  };
+
+  const stepParams = kind === 'step' ? { step: id } : {};
+  return { pathname: '/tasks/[id]', params: { id: taskId, ...trailParams, ...stepParams } };
 }
 
 function readParam(value: string | string[] | undefined): string | null {

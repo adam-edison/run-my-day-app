@@ -24,6 +24,7 @@ const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
   currentStartedAt: 0,
   currentCountsFrom: 0,
   currentEndsAt: 0,
+  viewEndsAt: Number.POSITIVE_INFINITY,
   pausedAt: null,
   pauseSeconds: null,
   isOvertime: false,

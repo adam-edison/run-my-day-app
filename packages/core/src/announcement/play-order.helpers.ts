@@ -1,7 +1,7 @@
 import { toSentPlace, toStepsWithoutTask } from '../routine-run/background-task.helpers';
 import type { RunStep } from '../routine-run/run-step.domain';
 import { toPauseEndsAt } from '../routine-run/run-pause.helpers';
-import { toSecondsNeeded } from '../routine-run/run-time.helpers';
+import { toExpectedSeconds } from '../routine-run/run-time.helpers';
 import type { AnnouncedRun, PlayOrder, StepMoment } from './announcement.domain';
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -11,8 +11,7 @@ export function toPlayOrder(run: AnnouncedRun): PlayOrder {
   const moments: StepMoment[] = [...listBackgroundMoments(run), current];
   const openTaskIds = [...run.openTaskIds];
   let { steps, currentIndex } = run;
-  const endAfterPause = toEndAfterPause(run);
-  let dueAt = toStepEnd(steps[currentIndex], endAfterPause);
+  let dueAt = toCurrentStepEnd(run);
 
   while (currentIndex < steps.length) {
     const endedIndex = currentIndex;
@@ -28,11 +27,17 @@ export function toPlayOrder(run: AnnouncedRun): PlayOrder {
     }
 
     moments.push({ index: currentIndex, dueAt, endedIndex });
-    const neededSeconds = step === undefined ? 0 : toSecondsNeeded(step);
-    dueAt = toStepEnd(step, dueAt + neededSeconds * MILLISECONDS_PER_SECOND);
+    dueAt += toPlannedMilliseconds(step);
   }
 
   return { steps, moments, openTaskIds };
+}
+
+export function toCurrentStepEnd(run: AnnouncedRun): number {
+  const { steps, currentIndex, currentEndsAt, viewEndsAt, pausedAt } = run;
+  const isWaiting = steps[currentIndex]?.waitForDone === true;
+  const endsAt = Math.min(isWaiting ? Number.POSITIVE_INFINITY : currentEndsAt, viewEndsAt);
+  return pausedAt === null ? endsAt : endsAt + toPauseEndsAt(run) - pausedAt;
 }
 
 function listBackgroundMoments(run: AnnouncedRun): StepMoment[] {
@@ -49,11 +54,12 @@ function listAwaitedIds({ runId }: AnnouncedRun, { entryKey, returned }: RunStep
   return isAwaited ? [`${runId}:${entryKey}`] : [];
 }
 
-function toStepEnd(step: RunStep | undefined, endsAt: number): number {
-  return step?.waitForDone === true ? Number.POSITIVE_INFINITY : endsAt;
-}
+function toPlannedMilliseconds(step: RunStep | undefined): number {
+  if (step === undefined) {
+    return 0;
+  }
 
-function toEndAfterPause(run: AnnouncedRun): number {
-  const { currentEndsAt, pausedAt } = run;
-  return pausedAt === null ? currentEndsAt : currentEndsAt + toPauseEndsAt(run) - pausedAt;
+  const { waitForDone, viewSecondsLeft = Number.POSITIVE_INFINITY } = step;
+  const seconds = waitForDone ? viewSecondsLeft : toExpectedSeconds(step);
+  return seconds * MILLISECONDS_PER_SECOND;
 }

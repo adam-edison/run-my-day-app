@@ -7,14 +7,11 @@ import { createRequiredTextSchemas } from '../task/required-text.domain';
 import { type Task, taskSchema } from '../task/task.domain';
 import { changeIdShape } from '../change/change-id.domain';
 import { itemIdsSchema, itemOrderSchema } from '../change/item-changes.domain';
+import { type TaskView, taskViewSchema } from '../task-view/task-view.domain';
 
 const nameSchemas = createRequiredTextSchemas('name');
 
-export const maxRoutineEstimateSeconds = 24 * 60 * 60;
-
 export const maxRoutineDepth = 2;
-
-export const routineTooLongMessage = 'A routine can be at most 24 hours.';
 
 export const routineDepthLimitMessage = 'An included routine cannot include another routine';
 
@@ -32,11 +29,13 @@ export const routineIdRequestSchema = z.strictObject({ id: z.uuid() });
 export const routineEntryRequestSchema = z.union([
   z.strictObject({ taskId: z.uuid() }),
   z.strictObject({ routineId: z.uuid() }),
+  z.strictObject({ taskViewId: z.uuid() }),
 ]);
 
 const addedEntrySchema = z.union([
   z.strictObject({ id: z.uuid(), taskId: z.uuid() }),
   z.strictObject({ id: z.uuid(), routineId: z.uuid() }),
+  z.strictObject({ id: z.uuid(), taskViewId: z.uuid() }),
 ]);
 
 export const entryChangesSchema = z.strictObject({
@@ -66,7 +65,13 @@ const innerRoutineEntrySchema = z.strictObject({
   },
 });
 
-export const routineEntrySchema = z.union([taskEntrySchema, innerRoutineEntrySchema]);
+const viewEntrySchema = z.strictObject({ id: z.uuid(), view: taskViewSchema });
+
+export const routineEntrySchema = z.union([
+  taskEntrySchema,
+  innerRoutineEntrySchema,
+  viewEntrySchema,
+]);
 
 export const routineSchema = z.strictObject({
   id: z.uuid(),
@@ -96,25 +101,41 @@ export type EntryChanges = z.infer<typeof entryChangesSchema>;
 
 export type UpdateRoutineRequest = z.infer<typeof updateRoutineRequestSchema>;
 
-export type Routine = z.infer<typeof routineSchema>;
+export type SentRoutine = Routine<TaskView>;
+
+export interface RoutineView extends TaskView {
+  tasks: Task[];
+  playedTasks?: Task[];
+}
+
+export type RoutineEntry<View extends TaskView = RoutineView> =
+  { id: string; task: Task } | { id: string; routine: Routine<View> } | { id: string; view: View };
+
+export type RoutineSettings = Pick<
+  z.infer<typeof routineSchema>,
+  'announcesStart' | 'announcesEnd' | 'music'
+>;
+
+export interface Routine<View extends TaskView = RoutineView> extends RoutineSettings {
+  id: string;
+  createdAt: string;
+  name: string;
+  isArchived: boolean;
+  lastRunAt: string | null;
+  entries: RoutineEntry<View>[];
+}
 
 export type EstimatedEntry =
   | { task: { steps: EstimatedStep[]; groups: EstimatedStepGroup[] } }
-  | { routine: EstimatedRoutine };
+  | { routine: EstimatedRoutine }
+  | { view: EstimatedView };
 
-export interface EstimatedTask {
+export interface NestedRoutine {
   id: string;
-  groups: EstimatedStepGroup[];
-  steps: EstimatedStep[];
+  entries: ({ routine: NestedRoutine } | { task: unknown } | { view: unknown })[];
 }
 
-export type TaskHoldingEntry = { task: EstimatedTask } | { routine: TaskHoldingRoutine };
-
-export interface TaskHoldingRoutine {
-  id: string;
-  name: string;
-  entries: TaskHoldingEntry[];
-}
+export type EstimatedView = Pick<RoutineView, 'tasks' | 'playedTasks' | 'limit'>;
 
 export interface RoutineCounts {
   taskCount: number;
@@ -122,7 +143,7 @@ export interface RoutineCounts {
 }
 
 export interface RoutineSaveProblem {
-  rejection: 'containsItself' | 'tooDeep' | 'tooLong';
+  rejection: 'containsItself' | 'tooDeep';
   message: string;
 }
 
@@ -145,10 +166,6 @@ export type SavedRoutineEntry = RoutineEntryRequest & { id: string };
 
 export type RoutineEntryUpdate = RoutineEntryRequest & { id?: string };
 
-export type RoutineAnnouncements = Pick<Routine, 'announcesStart' | 'announcesEnd'>;
-
-export type RoutineSettings = RoutineAnnouncements & Pick<Routine, 'music'>;
-
 export interface RoutineUpdate extends RoutineSettings {
   id: string;
   name: string;
@@ -170,9 +187,16 @@ export interface LastRunMoment {
   now: string;
 }
 
-export interface SavedEntries {
+export interface SavedEntries<View extends TaskView = RoutineView> {
   tasksById: Map<string, Task>;
   routinesById: Map<string, SavedRoutine>;
+  viewsById: Map<string, View>;
+}
+
+export interface SavedEntryLists<View extends TaskView> {
+  tasks: Task[];
+  routines: SavedRoutine[];
+  views: View[];
 }
 
 export type RoutineUpdateRefusal =

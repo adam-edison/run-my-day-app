@@ -32,6 +32,7 @@ import { SAVE_FAILED_MESSAGE, toMatchCountText } from '../task-view.messages';
 import { useLabelViews } from './use-label-views.hook';
 import { useManualOrder } from './use-manual-order.hook';
 import { useTaskViewManage } from './use-task-view-manage.hook';
+import { useViewLimit } from './use-view-limit.hook';
 
 export function useTaskViewPicker(taskViews: TaskViews, list: LoadedTaskList) {
   const { snapshot, send, viewAutosaveProps, shownQuery, labelList } = taskViews;
@@ -39,6 +40,7 @@ export function useTaskViewPicker(taskViews: TaskViews, list: LoadedTaskList) {
   const manage = useTaskViewManage(snapshot, send);
   const labelManage = useLabelViews(labelList);
   const manualOrder = useManualOrder(taskViews, list);
+  const viewLimitProps = useViewLimit(snapshot, send);
   const { renameViewProps, deleteViewProps } = manage;
 
   const page = list.page ?? emptyTaskListPage;
@@ -97,6 +99,7 @@ export function useTaskViewPicker(taskViews: TaskViews, list: LoadedTaskList) {
     viewListProps,
     filterBuilderProps,
     ...manualOrder,
+    viewLimitProps,
     saveViewProps,
     viewAutosaveProps,
     renameViewProps,

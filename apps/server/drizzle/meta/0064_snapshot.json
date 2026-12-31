@@ -1,5 +1,5 @@
 {
-  "id": "905cbf37-af69-4ef3-93d6-f9cba3e10ec0",
+  "id": "ad02ba0f-efa7-4c24-8978-b11c99df8b58",
   "prevId": "5f0a2d0a-b881-4f65-a69f-bfdd9d798b72",
   "version": "7",
   "dialect": "postgresql",
@@ -2541,6 +2541,12 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
+        },
+        "task_view_id": {
+          "name": "task_view_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -2564,6 +2570,21 @@
           "columns": [
             {
               "expression": "inner_routine_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "routine_entry_task_view_id_index": {
+          "name": "routine_entry_task_view_id_index",
+          "columns": [
+            {
+              "expression": "task_view_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2642,6 +2663,19 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        },
+        "routine_entry_task_view_id_task_view_id_fk": {
+          "name": "routine_entry_task_view_id_task_view_id_fk",
+          "tableFrom": "routine_entry",
+          "tableTo": "task_view",
+          "columnsFrom": [
+            "task_view_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2668,9 +2702,9 @@
         }
       },
       "checkConstraints": {
-        "routine_entry_is_task_or_routine": {
-          "name": "routine_entry_is_task_or_routine",
-          "value": "num_nonnulls(\"routine_entry\".\"task_id\", \"routine_entry\".\"inner_routine_id\") = 1"
+        "routine_entry_is_task_routine_or_view": {
+          "name": "routine_entry_is_task_routine_or_view",
+          "value": "num_nonnulls(\"routine_entry\".\"task_id\", \"routine_entry\".\"inner_routine_id\", \"routine_entry\".\"task_view_id\") = 1"
         }
       },
       "isRLSEnabled": true
@@ -2749,37 +2783,9 @@
           "primaryKey": false,
           "notNull": true,
           "default": true
-        },
-        "music_type": {
-          "name": "music_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'alreadyPlaying'"
-        },
-        "music_playlist_id": {
-          "name": "music_playlist_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
-        "routine_music_playlist_id_index": {
-          "name": "routine_music_playlist_id_index",
-          "columns": [
-            {
-              "expression": "music_playlist_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "routine_user_id_created_at_sequence_index": {
           "name": "routine_user_id_created_at_sequence_index",
           "columns": [
@@ -2821,19 +2827,6 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
-        },
-        "routine_music_playlist_id_playlist_id_fk": {
-          "name": "routine_music_playlist_id_playlist_id_fk",
-          "tableFrom": "routine",
-          "tableTo": "playlist",
-          "columnsFrom": [
-            "music_playlist_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2854,14 +2847,6 @@
         "routine_name_is_nonblank": {
           "name": "routine_name_is_nonblank",
           "value": "\"routine\".\"name\" <> ''"
-        },
-        "routine_music_type_is_known": {
-          "name": "routine_music_type_is_known",
-          "value": "\"routine\".\"music_type\" in ('alreadyPlaying', 'silence', 'playlist')"
-        },
-        "routine_music_playlist_is_set": {
-          "name": "routine_music_playlist_is_set",
-          "value": "(\"routine\".\"music_playlist_id\" IS NOT NULL) = (\"routine\".\"music_type\" = 'playlist')"
         }
       },
       "isRLSEnabled": true
@@ -3365,6 +3350,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'[]'::jsonb"
+        },
+        "limit": {
+          "name": "limit",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -3718,25 +3709,6 @@
           "notNull": true,
           "default": false
         },
-        "music_type": {
-          "name": "music_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'alreadyPlaying'"
-        },
-        "music_playlist_id": {
-          "name": "music_playlist_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "music_track_id": {
-          "name": "music_track_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "status": {
           "name": "status",
           "type": "text",
@@ -3807,36 +3779,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "step_music_playlist_id_index": {
-          "name": "step_music_playlist_id_index",
-          "columns": [
-            {
-              "expression": "music_playlist_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "step_music_track_id_index": {
-          "name": "step_music_track_id_index",
-          "columns": [
-            {
-              "expression": "music_track_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -3872,32 +3814,6 @@
           "tableTo": "step_group",
           "columnsFrom": [
             "group_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "step_music_playlist_id_playlist_id_fk": {
-          "name": "step_music_playlist_id_playlist_id_fk",
-          "tableFrom": "step",
-          "tableTo": "playlist",
-          "columnsFrom": [
-            "music_playlist_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "step_music_track_id_track_id_fk": {
-          "name": "step_music_track_id_track_id_fk",
-          "tableFrom": "step",
-          "tableTo": "track",
-          "columnsFrom": [
-            "music_track_id"
           ],
           "columnsTo": [
             "id"
@@ -3945,18 +3861,6 @@
         "step_status_is_known": {
           "name": "step_status_is_known",
           "value": "\"step\".\"status\" in ('ready', 'current', 'background', 'interrupted', 'done')"
-        },
-        "step_music_type_is_known": {
-          "name": "step_music_type_is_known",
-          "value": "\"step\".\"music_type\" in ('alreadyPlaying', 'silence', 'playlist', 'track')"
-        },
-        "step_music_playlist_is_set": {
-          "name": "step_music_playlist_is_set",
-          "value": "(\"step\".\"music_playlist_id\" IS NOT NULL) = (\"step\".\"music_type\" = 'playlist')"
-        },
-        "step_music_track_is_set": {
-          "name": "step_music_track_is_set",
-          "value": "(\"step\".\"music_track_id\" IS NOT NULL) = (\"step\".\"music_type\" = 'track')"
         },
         "step_time_spent_is_positive": {
           "name": "step_time_spent_is_positive",

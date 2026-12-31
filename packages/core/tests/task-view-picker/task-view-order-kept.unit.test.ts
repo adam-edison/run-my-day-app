@@ -29,6 +29,7 @@ describe('keeping the manual order of a task view', () => {
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [{ property: 'manual' as const, direction: 'ascending' as const }],
       manualOrder: [payRent.id, buyMilk.id],
+      limit: null,
     };
     const saveManualOrder = vi
       .fn<TaskViewApiInterface['saveManualOrder']>()
@@ -66,6 +67,7 @@ describe('keeping the manual order of a task view', () => {
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [{ property: 'manual' as const, direction: 'ascending' as const }],
       manualOrder: [payRent.id, buyMilk.id],
+      limit: null,
     };
     const chores = { ...errands, id: '1c7b6d2f-3e4a-4f6b-9c8d-0e1f2a3b4c5d', name: 'Chores' };
     const listTaskViews = vi
@@ -95,6 +97,7 @@ describe('keeping the manual order of a task view', () => {
         filter: errands.filter,
         sorts: errands.sorts,
         manualOrder: [payRent.id, buyMilk.id],
+        limit: null,
       },
       expect.any(AbortSignal)
     );

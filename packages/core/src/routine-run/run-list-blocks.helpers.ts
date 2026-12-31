@@ -64,7 +64,7 @@ export function toBlocksElsewhere(
   const { startedRuns, endings } = toFollowedCalendar(moment, known, ids);
   return {
     waiting: startedRuns.flatMap(({ name, block }) =>
-      block ? [{ runId: block.eventId, name, isPaused: false }] : []
+      block?.eventId ? [{ runId: block.eventId, name, isPaused: false }] : []
     ),
     endedRunIds: endings.map(({ runId }) => runId),
   };
@@ -85,10 +85,9 @@ export function toCalendarOutlooks(
 
   const busyTaskIds = listBusyTaskIds(context);
   const lists = toPlayableLists(blockLists, { deviceTimeZone, busyTaskIds });
-  return runs.filter(isGoing).map(({ actor }) => {
+  return runs.filter(isGoing).map(({ actor, snapshot }) => {
     const kept = eventMemory.blocks.find(({ runId }) => runId === actor.id);
-    return kept === undefined
-      ? { actor, nextBlock, endsAt: null, lists: null }
-      : { actor, nextBlock, endsAt: kept.endsAt, lists };
+    const isLost = kept === undefined && snapshot.context.source.type === 'block';
+    return { actor, nextBlock, endsAt: kept?.endsAt ?? null, lists: isLost ? null : lists };
   });
 }

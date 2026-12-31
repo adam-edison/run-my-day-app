@@ -1,5 +1,4 @@
 import type {
-  RoutineEntryRequest,
   RoutineEntryUpdate,
   RoutineIdRequest,
   RoutineUpdate,
@@ -17,8 +16,9 @@ import type {
   StoredRoutine,
 } from './routine.domain';
 import { RoutineNotFoundError, toMissingEntryError } from './routine.error';
+import { toEntryColumns, toSavedEntry } from './routine-entry-rows.schema';
 import { routineEntry } from './routine-entry.schema';
-import { entryColumns, routineColumns, toSavedEntry, toSavedRoutine } from './routine-rows.schema';
+import { entryColumns, routineColumns, toSavedRoutine } from './routine-rows.schema';
 import { routine } from './routine.schema';
 
 type EntryRow = Pick<typeof routineEntry.$inferSelect, keyof typeof entryColumns>;
@@ -181,12 +181,6 @@ export class RoutineRepository implements RoutineRepositoryInterface {
 
     return entriesByRoutine;
   }
-}
-
-function toEntryColumns(entry: RoutineEntryRequest) {
-  return 'taskId' in entry
-    ? { taskId: entry.taskId, innerRoutineId: null }
-    : { taskId: null, innerRoutineId: entry.routineId };
 }
 
 function ownedRoutine(id: string, userId: string) {

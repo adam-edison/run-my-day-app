@@ -86,6 +86,10 @@ function toFullSettings({ announcesStart, announcesEnd, music }: RoutineSettings
 }
 
 function toEntryRequest(entry: EntryDraft) {
+  if ('view' in entry) {
+    return { id: entry.key, taskViewId: entry.view.id };
+  }
+
   return 'task' in entry
     ? { id: entry.key, taskId: entry.task.id }
     : { id: entry.key, routineId: entry.routine.id };

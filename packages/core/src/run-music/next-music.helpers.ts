@@ -1,3 +1,4 @@
+import { toCurrentStepEnd } from '../announcement/play-order.helpers';
 import { toNextStop } from '../block-run/block-room.helpers';
 import { toBackgroundEndsAt } from '../routine-run/background-step.helpers';
 import type { BackgroundTask } from '../routine-run/background-task.domain';
@@ -49,12 +50,6 @@ function toStepChanges(
   others: RoutineRunState[],
   background: BackgroundTask[]
 ): MusicChange[] {
-  const step = shown.steps[shown.currentIndex];
-
-  if (step === undefined || step.waitForDone) {
-    return [];
-  }
-
   const own = background.filter(({ hostRunId }) => hostRunId === shown.runId);
   const ready = toReadyTasks(own);
   const returned = ready.flatMap(toReturnedSteps);
@@ -79,7 +74,7 @@ function toStepChanges(
 
   const isOver = next === undefined && !sent.some(({ hostRunId }) => hostRunId === shown.runId);
   const states = isOver ? others : [...others, { ...shown, ...place }];
-  return [{ at: shown.currentEndsAt, key: toTopKey(states, sent) }];
+  return [{ at: toCurrentStepEnd(shown), key: toTopKey(states, sent) }];
 }
 
 function toBackgroundChanges(

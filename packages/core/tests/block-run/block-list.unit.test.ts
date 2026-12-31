@@ -107,10 +107,10 @@ describe('a skip in a block', () => {
 
   it('continues after the skipped step when a limit stopped the task', () => {
     const kitchen = toSteppedTask('Clean kitchen', [60, 60]);
-    const home = toTitledView('home', ['Clean'], { unit: 'steps', count: 1 });
+    const home = toTitledView('home', ['Clean'], { unit: 'minutes', count: 1 });
     const player = new BlockPlayer(toPlan([home, home]), toLists([kitchen], now));
 
-    player.skipStep();
+    player.skipStep(60);
 
     expect(player.stepName).toBe('Clean kitchen Step 2');
   });

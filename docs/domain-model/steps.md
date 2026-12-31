@@ -33,7 +33,7 @@ A pasted step joins the group of the step it is pasted next to. A step pasted at
 
 ## Running steps
 
-Exactly one step is current at a time. It stays current until you confirm it done, its time runs out without "wait for done", you skip it, you send its task to the background, a view limit ends at its boundary, or an interruption stops it.
+Exactly one step is current at a time. It stays current until you confirm it done, its time runs out without "wait for done", you skip it, you send its task to the background, the time of its view is up, or an interruption stops it.
 
 The run screen of every running step has a button that opens the page of that step. The run goes on while you look at the page.
 
@@ -242,8 +242,8 @@ A new block starts with block start, overbooked, and block end on, and with the 
 When a task returns to the foreground partway through, its resuming announcement plays, then its next step's start announcement, each by its own setting. This happens when a view's next run continues the task, when a task in the background returns, and when an interrupted step resumes.
 
 ```text
-Work block list: 1. Deep work view (limit 3 steps)  2. Email view (limit 1 task)  3. Deep work view
-09:00  Deep work: Write report steps 1-3, then the limit is reached
+Work block list: 1. Deep work view (limit 30 min)  2. Email view (limit 1 task)  3. Deep work view
+09:00  Deep work: Write report steps 1-3, 10 min each, then the limit is reached
 09:30  Email: "Reply to Sam"
 09:35  Deep work again: "Resuming Write report", then "Draft"
 ```
@@ -752,7 +752,7 @@ you send the task to the background for 30 min  ->  [background step 30 min, tem
 
 ## Interruptions
 
-Each step has an elapsed time. A block end, an appointment, or a background step with "interrupt when done" can interrupt a running step. A view limit never does. An interrupted step resumes later with its elapsed time. To determine whether a step could be completed within the remaining time, Run My Day uses the step's estimate minus its elapsed time, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time.
+Each step has an elapsed time. A block end, a view's limit of minutes, an appointment, or a background step with "interrupt when done" can interrupt a running step. An interrupted step resumes later with its elapsed time. To determine whether a step could be completed within the remaining time, Run My Day uses the step's estimate minus its elapsed time, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time.
 
 ```text
 Write report, step "Draft" (estimate 30 min)
@@ -833,7 +833,7 @@ Step "10 push-ups", x 1000 loops               -> refused
 Step "10 push-ups", x 0 loops                  -> refused
 ```
 
-Every task's and every group's estimate is at most 24 hours. The estimate counts every loop of every step and group inside it. A save that would make an estimate longer than 24 hours is refused. A task save that would make a routine holding the task longer than 24 hours is also refused.
+Every task's and every group's estimate is at most 24 hours. The estimate counts every loop of every step and group inside it. A save that would make an estimate longer than 24 hours is refused.
 
 ```text
 Road trip task

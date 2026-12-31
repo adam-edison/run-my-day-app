@@ -11,6 +11,7 @@ import { readNow, toCurrentRealSeconds, toStepRunContents } from './routine-run-
 import { toBlockAfterInterruption } from './run-block.helpers';
 import { toPlannedContents } from './run-block-plan.helpers';
 import { toContextAfterPause } from './run-pause.helpers';
+import { toInterruptSave } from './run-view-stop.helpers';
 
 export const calendarGuards = {
   isCalendarNews: ({ context, event }: RoutineRunPieceInput) =>
@@ -60,19 +61,11 @@ function toBlockEndContents(
     return { ...played, currentStartedAt: endedAt, pausedAt: null, pauseSeconds: null };
   }
 
-  const { taskId, stepId, stepTitle, completionCount, elapsedSeconds = 0 } = step;
   const realSeconds = toCurrentRealSeconds(played, endedAt);
-  const request = {
-    id: taskId,
-    stepId,
-    elapsedSeconds: elapsedSeconds + realSeconds,
-    completionCount,
-    runId: played.runId,
-  };
   return {
     ...played,
     ...toStepRunContents(played, { outcome: 'interrupted', realSeconds, endedAt }),
     ...toBlockAfterInterruption(played, { realSeconds, endedAt }),
-    saves: [...played.saves, { type: 'interruptStep', request, stepTitle }],
+    saves: [...played.saves, toInterruptSave(played.runId, step, realSeconds)],
   };
 }

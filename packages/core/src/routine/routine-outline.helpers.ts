@@ -2,7 +2,7 @@ import type { StepTreeItem } from '../task/step-group.domain';
 import { toStepTree } from '../task/step-tree.helpers';
 import type { StepGroup } from '../task/task.domain';
 import { toGroupEstimateSeconds, toTaskEstimateSeconds } from '../task/task-estimate.helpers';
-import { toRoutineEstimateSeconds } from './routine-estimate.helpers';
+import { toRoutineEstimateSeconds, toRunTasks } from './routine-estimate.helpers';
 import type {
   OutlineEntry,
   OutlineLine,
@@ -60,9 +60,37 @@ function toEntryLines(input: {
   trail: string[];
 }): OutlineLine[] {
   const { entry, depth, trail } = input;
+
+  if ('view' in entry) {
+    return toViewLines(entry, depth, trail);
+  }
+
   return 'task' in entry
     ? toTaskLines({ task: entry.task, key: entry.id, depth, trail })
     : toRoutineLines({ routine: entry.routine, key: entry.id, depth, trail });
+}
+
+function toViewLines(
+  { id: key, view }: Extract<OutlineEntry, { view: unknown }>,
+  depth: number,
+  trail: string[]
+): OutlineLine[] {
+  const line: OutlineLine = {
+    key,
+    depth,
+    kind: 'view',
+    id: view.id,
+    taskId: '',
+    name: view.name,
+    loopCount: null,
+    estimateSeconds: toRoutineEstimateSeconds([{ view }]),
+    isHere: false,
+    trail,
+  };
+  const taskLines = toRunTasks(view).flatMap(task =>
+    toTaskLines({ task, key: `${key}:${task.id}`, depth: depth + 1, trail })
+  );
+  return [line, ...taskLines];
 }
 
 function toTaskLines(input: {

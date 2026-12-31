@@ -23,7 +23,7 @@ export const routineSettingFields = {
   music: routineMusicSchema.optional(),
 };
 
-const runRoutineSchema = z.strictObject({
+export const runRoutineSchema = z.strictObject({
   key: z.string(),
   name: z.string(),
   routineId: z.string().optional(),
@@ -55,6 +55,8 @@ export const runStepSchema = z.strictObject({
   stepTitle: z.string(),
   estimateSeconds: secondsSchema,
   elapsedSeconds: secondsSchema.optional(),
+  viewSecondsLeft: secondsSchema.optional(),
+  stoppedAfterSeconds: secondsSchema.optional(),
   waitForDone: z.boolean(),
   runsInBackground: z.boolean().optional(),
   loopNumber: countSchema,

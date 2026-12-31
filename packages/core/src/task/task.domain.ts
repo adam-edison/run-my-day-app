@@ -183,4 +183,8 @@ export interface DueStatusInput {
 
 export type CompletionMoment = Omit<DueStatusInput, 'due'>;
 
+export interface DayMoment extends CompletionMoment {
+  today: string;
+}
+
 export type NextDueTask = { type: 'moved'; task: Task } | { type: 'ended' };

@@ -38,6 +38,10 @@ export class CalendarDay {
 
   async openAt(time: string): Promise<void> {
     vi.setSystemTime(toMoment(time));
+    await this.open();
+  }
+
+  async open(): Promise<void> {
     this.actor = openRunActor({
       routineApi: { getRoutine: ({ id }) => this.loadRoutine(id) },
       taskApi: this.toTaskApi(),
@@ -94,10 +98,6 @@ export class CalendarDay {
     return new BackgroundListener(this.requireActor());
   }
 
-  get snapshot() {
-    return this.requireActor().getSnapshot();
-  }
-
   get now(): string {
     const { phase, name, steps, currentIndex } = this.state;
     const step = steps[currentIndex];
@@ -106,19 +106,19 @@ export class CalendarDay {
   }
 
   get state() {
-    return toRoutineRunState(this.snapshot);
+    return toRoutineRunState(this.requireActor().getSnapshot());
   }
 
   get goingStepRuns() {
-    return listGoingStepRuns(this.snapshot);
+    return listGoingStepRuns(this.requireActor().getSnapshot());
   }
 
   get message() {
-    return toRunListState(this.snapshot).message;
+    return toRunListState(this.requireActor().getSnapshot()).message;
   }
 
   get waitingNames(): string[] {
-    return toRunListState(this.snapshot).waitingRuns.map(({ name }) => name);
+    return toRunListState(this.requireActor().getSnapshot()).waitingRuns.map(run => run.name);
   }
 
   get stepsAhead(): string[] {
@@ -134,7 +134,7 @@ export class CalendarDay {
     return this.readTask(title)?.steps[0];
   }
 
-  private requireActor(): RunListActor {
+  requireActor(): RunListActor {
     if (this.actor === null) {
       throw new Error('The app is closed');
     }
@@ -194,7 +194,7 @@ export class CalendarDay {
   }
 
   private readMoment() {
-    return { history: [], now: new Date().toISOString(), routines: this.lists.routines };
+    return { history: [], now: new Date().toISOString() };
   }
 
   private changeTask(id: string, apply: (task: Task) => { type: string; task?: Task }): Task {

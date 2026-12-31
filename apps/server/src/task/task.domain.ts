@@ -33,7 +33,6 @@ import type { LabelServiceInterface } from '../label/label.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { MusicSettingServiceInterface } from '../music-setting/music-setting.domain';
 import type { TrackRepositoryInterface } from '../playlist/playlist.domain';
-import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type { api } from '../api/api.domain';
 import type {
   AppliedChangeRepositoryInterface,
@@ -189,11 +188,7 @@ export interface TaskServiceInput {
 }
 
 export interface TaskEditRefusalServiceInterface {
-  refuseEdit(before: Task, edit: TaskEdit): Promise<void>;
-}
-
-export interface TaskEditRefusalServiceInput {
-  routineService: RoutineServiceInterface;
+  refuseEdit(before: Task, edit: TaskEdit): void;
 }
 
 export interface TaskControllerInput {

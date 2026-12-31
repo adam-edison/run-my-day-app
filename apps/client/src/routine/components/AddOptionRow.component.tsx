@@ -1,3 +1,4 @@
+import ArrowRightLeft from 'lucide-react-native/icons/arrow-right-left';
 import Plus from 'lucide-react-native/icons/plus';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
@@ -9,10 +10,15 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, rowMinHeight } from '../../theme/theme.domain';
-import type { AddOptionRowProps } from '../routine.domain';
-import { toAddOptionText } from '../routine.messages';
+import type { AddOptionRowProps } from '../add-option.domain';
+import { toAddOptionText } from '../routine-add.messages';
 
-const kindIcons = { create: Plus, task: SquareCheck, routine: RefreshCw };
+const kindIcons = {
+  create: Plus,
+  task: SquareCheck,
+  routine: RefreshCw,
+  view: ArrowRightLeft,
+};
 
 export function AddOptionRow({
   option,

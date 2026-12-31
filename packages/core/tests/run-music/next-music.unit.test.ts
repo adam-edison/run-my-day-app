@@ -4,7 +4,9 @@ import { toMusicChangeAt } from '../../src/run-music/run-music';
 import { toTestBlock } from '../_fixtures/block/test-block';
 import { CalendarDay, toCalendarRead, toEntries } from '../_fixtures/block-run/calendar-day';
 import { toMoment, toTimedEvent } from '../_fixtures/block-run/timed-events';
+import { cleaningTagId } from '../_fixtures/routine/routine-views';
 import { startRoutine } from '../_fixtures/routine-run/background-run';
+import { startViewRun, toLimitedView } from '../_fixtures/routine-run/view-run';
 import {
   openMusicRun,
   toMusicRoutine,
@@ -137,7 +139,38 @@ describe('the time when the music of a run changes next', () => {
     await day.openAt('06:59');
     await day.playUntil('07:05');
 
-    expect(toMusicChangeAt(day.snapshot)).toBe(toMoment('07:15'));
+    expect(toMusicChangeAt(day.requireActor().getSnapshot())).toBe(toMoment('07:15'));
+    day.close();
+  });
+
+  it('is the end of the view when the view has less time than the step needs', async () => {
+    const vacuum = toMusicTask('Vacuum', [['Vacuum', 15, 'Rock']]);
+    const shower = toMusicTask('Shower', [['Shower', 5, 'Calm']]);
+    const view = toLimitedView('Kitchen care', { unit: 'minutes', count: 10 });
+    vi.setSystemTime(Date.parse('2026-12-16T09:00:00.000Z'));
+    const day = await startViewRun([view, shower], {
+      tasks: [{ ...vacuum, tagIds: [cleaningTagId] }, shower],
+    });
+
+    const changes = await watchMusicChanges(day.requireActor(), 12);
+
+    expect(changes).toEqual(['09:10:00 Rock -> Calm, expected']);
+    day.close();
+  });
+
+  it('is the end of the view during a step with wait for done', async () => {
+    const vacuum = toMusicTask('Vacuum', [['Vacuum', 5, 'Rock']]);
+    const steps = vacuum.steps.map(step => ({ ...step, waitForDone: true }));
+    const shower = toMusicTask('Shower', [['Shower', 5, 'Calm']]);
+    const view = toLimitedView('Kitchen care', { unit: 'minutes', count: 10 });
+    vi.setSystemTime(Date.parse('2026-12-16T09:00:00.000Z'));
+    const day = await startViewRun([view, shower], {
+      tasks: [{ ...vacuum, steps, tagIds: [cleaningTagId] }, shower],
+    });
+
+    const changes = await watchMusicChanges(day.requireActor(), 12);
+
+    expect(changes).toEqual(['09:10:00 Rock -> Calm, expected']);
     day.close();
   });
 

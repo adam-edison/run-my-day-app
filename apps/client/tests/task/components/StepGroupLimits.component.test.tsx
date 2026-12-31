@@ -6,7 +6,6 @@ import { createDeviceAppClients } from '../../_fixtures/device-data/device-app-c
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
 import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { moveRow } from '../../_fixtures/form/move-row';
-import { toRoutine, toTask } from '../../_fixtures/routine/routine-editor';
 import {
   closeStep,
   openStep,
@@ -70,25 +69,6 @@ describe('refused changes of a step group', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('A group can be at most 24 hours.');
     expect(server.taskApi.tasks[0]?.steps.map(step => step.estimateSeconds)).toEqual([30, 30, 30]);
-  });
-
-  it('names the routine Day when 200 loops of Round would make it longer than 24 hours', async () => {
-    const id = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
-    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    const tabata = { ...toTabataTask(true), id };
-    const sleep = toTask('8c7b6a59-4d3e-4f2a-9b1c-0d9e8f7a6b5c', 'Sleep', [23 * 60]);
-    const day = toRoutine('4e5f6a7b-8c9d-4e0f-a1b2-c3d4e5f6a7b8', 'Day', [tabata, sleep]);
-    const server = new DeviceServerFake({ tasks: [tabata, sleep], routines: [day] });
-    const clients = createDeviceAppClients(await openDeviceDatabase(), server);
-    await openSignedInScreens(clients, `/tasks/${id}`);
-
-    await setLoops(user, 'Round', '200');
-    await act(() => jest.advanceTimersByTimeAsync(1000));
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Day would be longer than 24 hours. Shorten the task to save again.'
-    );
-    expect(toStepOutline(server.taskApi.tasks[0])).toEqual(['Round x 8: Work, Rest', 'Set break']);
   });
 
   it('moves the collapsed group with its hidden steps, shows a refused save of a hidden step, and deletes the group', async () => {

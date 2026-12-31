@@ -9,7 +9,6 @@ import {
   RoutineEntryMissingError,
   RoutineNotFoundError,
   RoutineTooDeepError,
-  RoutineTooLongError,
 } from './routine.error';
 
 export class RoutineController {
@@ -86,10 +85,6 @@ function toRoutineApiError(error: unknown): unknown {
 
   if (error instanceof RoutineTooDeepError) {
     return new ORPCError('TOO_DEEP', { status: 422, message: error.message });
-  }
-
-  if (error instanceof RoutineTooLongError) {
-    return new ORPCError('UNPROCESSABLE_CONTENT', { message: error.message });
   }
 
   return error;

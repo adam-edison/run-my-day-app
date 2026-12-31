@@ -36,7 +36,7 @@ Run My Day has a built-in block called "Sleep". A "Sleep" event on the blocks ca
 07:00  Sleep ends -> Laundry returns
 ```
 
-A block has an ordered list of routines and of task views that you made. It never offers All tasks or a built-in view. A block never has a task directly in its list. Routines and task views stay separate: a routine's entries are never task views, and a task view's filter matches only tasks.
+A block has an ordered list of routines and of task views that you made. It never offers All tasks or a built-in view. A block never has a task directly in its list. A routine in the list can have task views of its own, as routines.md describes. A task view's filter matches only tasks.
 
 ```text
 Housework block 09:00-10:00
@@ -87,16 +87,38 @@ You cannot stop a block that a calendar event started. You can pause it, or chan
 
 A block runs its list in order. The list can have the same task view in more than one position. Each run of a view continues from the point where the view's previous run ended. A block can repeat its list until the block ends. A block that repeats its list ends when a full pass over its list runs nothing. A routine in a repeating list plays on every pass, with the entries that play at that moment. Example: the Housework block, 09:00 to 11:00, repeats its list with the Tidy view. At 09:40 a pass runs nothing, so "Housework ended" plays and free time starts.
 
-A task view can have a limit: a number of tasks, a number of steps, or a number of minutes. The limit belongs to the view, and not to its place in a block. Each run of the view in a block ends when its limit is reached. A minutes limit ends the run when a step ends, at whichever comes first: the time is up, or the next step's estimate does not fit in the minutes remaining. A minutes limit does not interrupt a step. The first step of each run always starts, so a step longer than the limit still runs. A task that a limit stops partway resumes at its next step with the Ready or Interrupted status in the view's next run. A task that a limit stopped partway, and that you finish somewhere else before the view's next run, is passed over in that run. A task that a limit stopped in the view's last position in the block stays partly done and due.
+A task view in a block plays the same tasks as a task view in a routine, by the table in routines.md. You get a task with a due date on that date, and on every later day until you complete it. A due time later in the day does not hold the task back. You get a task without a due date on every day until you complete it. An overdue task gets no special place: the sort of the view decides the order, and the limit of the view still counts. You get an overdue repeating task once in each block, also when its next due date has passed too.
 
-A step that runs past a minutes limit through overtime or an extension keeps running until the block ends. The run ends when that step ends.
+```text
+Work block, every day, with the Work view: Pay rent, one-time, due Friday; Answer email, no due date
+
+Wednesday  -> Answer email
+Friday     -> Pay rent, Answer email
+Saturday   -> Pay rent, when you did not complete it on Friday; Answer email
+
+Water plants, daily with "Keep them all", due Monday. You did not do it until Thursday.
+Thursday   -> Water plants once; you complete it -> due Tuesday, still overdue
+Friday     -> Water plants once
+```
+
+A task view can have a limit: a number of tasks or a number of minutes. The limit belongs to the view, as tasks.md describes. Each run of the view in a block or a routine ends when its limit is reached. A minutes limit works like the end of a block. Each step starts while the view has time left, also when the step needs more time than that. The run screen then shows the line above the countdown, as Look-ahead and buffer describes. It has the name of the view, the time that the view has left, and the time that the step needs. You can open the page of the step from the run screen. When the time of the view is up, the running step is interrupted, and it keeps its elapsed time. The view's next run continues it. A task that a limit stops partway resumes at its next step with the Ready or Interrupted status in the view's next run. A task that a limit stopped partway, and that you finish somewhere else before the view's next run, is passed over in that run. A task that a limit stopped in the view's last position in the block stays partly done and due.
+
+Overtime and an extension do not give the view more time. A pause does not use the view's time. The time goes on while the app is closed, as app-downtime.md describes. A step in the background keeps running when the view ends.
 
 ```text
 Work block 09:00-10:00: 1. Errands view (limit 10 min)  2. Email view
 09:00  Pack gym bag starts, 5 min, wait for done
 09:05  overtime
-09:10  Errands' 10 min are up; the block has not ended -> Pack gym bag keeps running
-09:14  you confirm done -> Errands' run ends -> Email view's run starts
+09:10  Errands' 10 min are up -> Pack gym bag is interrupted with 10 min elapsed -> Email view's run starts
+```
+
+A task that you skip counts toward a limit of tasks. The time that you spent on a step before you skipped it counts toward a limit of minutes, and the rest of its estimate does not.
+
+```text
+Errands view, limit 10 min: Step A 4 min, Step B 3 min, Step C 5 min
+
+you skip Step A after 1 min   -> Step B and Step C play to their end, because 9 min are left
+you skip Step A after 3 min   -> Step B plays, and Step C stops after 4 min
 ```
 
 A partly done task that a view continues counts toward that view's tasks limit, the same as a new task.
@@ -127,23 +149,36 @@ Admin block: Email, Paperwork, Email, Paperwork, Email, Paperwork
 run:  E1  P1  E2  P2  E3  P3
 ```
 
-Three views, each with its own kind of limit:
+Three views, with both kinds of limit:
 
 ```text
-Deep work view: limit 3 steps   Email view: limit 1 task   Errands view: limit 10 min
+Deep work view: limit 60 min   Email view: limit 1 task   Errands view: limit 10 min
+Deep work view: D1 (5 steps of 20 min), D2 (3 steps of 20 min)
 Work block: Deep work, Email, Errands, Deep work, Email, Errands
 
 run:  D1(steps 1-3)  E1  R1 R2 (10 min)  D1(steps 4-5) D2(step 1)  E2  R3 ...
 ```
 
-A minutes limit can end a run early:
+A minutes limit can stop a step:
 
 ```text
 Errands view: limit 10 min
 
 0 min   step A (4 min)
 4 min   step B (3 min)
-7 min   next step C is 5 min, only 3 min left -> switch now, C runs in the view's next run
+7 min   step C (5 min) starts; the line says "Errands ends in 3 min, this needs 5 min"
+10 min  the limit is reached -> C is interrupted, and has 2 min left in the view's next run
+```
+
+A step that is longer than the whole limit needs more than one run:
+
+```text
+Errands view: limit 5 min, with Buy milk 10 min and Call bank 1 min
+Morning routine: Errands view, Shower
+
+day 1:  Buy milk (5 min), Shower
+day 2:  Buy milk (the last 5 min), Shower
+day 3:  Call bank, Shower
 ```
 
 When the filters of several views in a block match the same task, the task runs in whichever view run reaches it first. A completed task does not run again in any view in that block run. A skipped task stays out of every view and every routine of the block for the rest of the block's calendar event, because a skip means "not now". This rule applies across restarts of the block within the same event. A skip belongs only to that run: when you pause the block and start something else, the other run can still play the task.

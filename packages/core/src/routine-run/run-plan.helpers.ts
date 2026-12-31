@@ -56,7 +56,7 @@ export function toRoutineWithoutTasks(routine: Routine, taskIds: string[]): Rout
       return [{ ...entry, routine: toRoutineWithoutTasks(entry.routine, taskIds) }];
     }
 
-    return taskIds.includes(entry.task.id) ? [] : [entry];
+    return 'task' in entry && taskIds.includes(entry.task.id) ? [] : [entry];
   });
   return { ...routine, entries };
 }
@@ -130,6 +130,10 @@ function toEntryTasks(
   return routine.entries.flatMap((entry, index) => {
     if ('task' in entry) {
       return [{ task: entry.task, routines }];
+    }
+
+    if ('view' in entry) {
+      return [];
     }
 
     const { id: routineId, name, isArchived } = entry.routine;

@@ -22,23 +22,8 @@ export const entryColumns = {
   position: routineEntry.position,
   taskId: routineEntry.taskId,
   innerRoutineId: routineEntry.innerRoutineId,
+  taskViewId: routineEntry.taskViewId,
 };
-
-export function toSavedEntry({
-  id,
-  taskId,
-  innerRoutineId,
-}: Pick<typeof routineEntry.$inferSelect, keyof typeof entryColumns>): SavedRoutineEntry {
-  if (taskId !== null) {
-    return { id, taskId };
-  }
-
-  if (innerRoutineId !== null) {
-    return { id, routineId: innerRoutineId };
-  }
-
-  throw new Error('PostgreSQL returned a routine entry with neither a task nor a routine');
-}
 
 export function toSavedRoutine(
   {

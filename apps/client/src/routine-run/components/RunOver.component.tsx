@@ -1,4 +1,4 @@
-import type { RunSource } from '@run-my-day/core/routine-run';
+import { listUnfinishedSteps, type RunSource } from '@run-my-day/core/routine-run';
 import { View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
@@ -14,6 +14,7 @@ import { useRunPage } from '../hooks/use-routine-run.hook';
 import { useRunLeave } from '../hooks/use-run-leave.hook';
 import type { RunOverProps } from '../routine-run.domain';
 import { RunNotice } from './RunNotice.component';
+import { UnfinishedSteps } from './UnfinishedSteps.component';
 
 export function RunOver({ page }: RunOverProps) {
   const styles = useStyles();
@@ -41,6 +42,7 @@ export function RunOver({ page }: RunOverProps) {
           <Button title={backTitle} variant="primary" onPress={leaveRun} />
         </View>
       </View>
+      <UnfinishedSteps steps={listUnfinishedSteps(state)} />
     </View>
   );
 }

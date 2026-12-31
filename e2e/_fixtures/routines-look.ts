@@ -26,7 +26,7 @@ export async function expectNameOnTwoLines(
   page: Page,
   { name, length }: { name: string; length: string }
 ): Promise<void> {
-  const list = page.getByRole('list', { name: 'Tasks and routines in this routine' });
+  const list = page.getByRole('list', { name: 'In this routine' });
   const row = list.getByRole('listitem', { name });
   await expect.poll(async () => (await readBox(row.getByText(name))).height).toBe(40);
   expect(await countTextLines(row.getByText(length))).toBe(1);

@@ -3,7 +3,6 @@ import type { SavedTask, Task, TaskChangeRequest, UpdateTaskRequest } from '@run
 
 import { resolveApiResult } from '../api/api.domain';
 import { UnknownPlaylistError } from '../music-setting/music-setting.error';
-import { RoutinesWithTaskTooLongError } from '../routine/routine.error';
 import type { TaskChangeServices, TaskControllerInput, TaskServiceInterface } from './task.domain';
 import {
   CompletionUndoOutdatedError,
@@ -127,11 +126,6 @@ function toTaskApiError(error: unknown): unknown {
 
   if (error instanceof TaskTooLongError) {
     return new ORPCError('TASK_TOO_LONG', { status: 422, message: error.message });
-  }
-
-  if (error instanceof RoutinesWithTaskTooLongError) {
-    const data = { routineNames: error.routineNames };
-    return new ORPCError('ROUTINE_TOO_LONG', { status: 422, message: error.message, data });
   }
 
   if (error instanceof TaskLockedError) {

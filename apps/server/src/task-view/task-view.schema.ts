@@ -1,4 +1,4 @@
-import type { TaskViewFilter, TaskViewSort } from '@run-my-day/core/task-view';
+import type { TaskViewFilter, TaskViewLimit, TaskViewSort } from '@run-my-day/core/task-view';
 import { sql } from 'drizzle-orm';
 import { bigint, check, index, jsonb, pgTable, text } from 'drizzle-orm/pg-core';
 
@@ -13,6 +13,7 @@ export const taskView = pgTable(
     filter: jsonb('filter').$type<TaskViewFilter>().notNull(),
     sorts: jsonb('sorts').$type<TaskViewSort[]>().notNull(),
     manualOrder: jsonb('manual_order').$type<string[]>().default([]).notNull(),
+    limit: jsonb('limit').$type<TaskViewLimit>(),
   },
   table => [
     check('task_view_name_is_nonblank', sql`${table.name} <> ''`),

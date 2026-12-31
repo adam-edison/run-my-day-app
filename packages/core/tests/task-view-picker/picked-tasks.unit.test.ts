@@ -52,6 +52,7 @@ describe('tasks picked by a view and a search', () => {
       createdAt: '2026-12-01T15:00:00.000Z',
       name: 'Started',
       manualOrder: [],
+      limit: null,
       filter: {
         type: 'group' as const,
         match: 'all' as const,
@@ -94,6 +95,7 @@ describe('tasks picked by a view and a search', () => {
         createdAt: '2026-12-01T15:00:00.000Z',
         name: 'Not started',
         manualOrder: [],
+        limit: null,
         filter: {
           type: 'group' as const,
           match: 'all' as const,
@@ -113,6 +115,7 @@ describe('tasks picked by a view and a search', () => {
         createdAt: '2026-12-01T15:00:00.000Z',
         name: 'Not ready',
         manualOrder: [],
+        limit: null,
         filter: {
           type: 'group' as const,
           match: 'all' as const,

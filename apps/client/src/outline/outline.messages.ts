@@ -10,6 +10,7 @@ export const outlineMessages = {
 
 const outlineKindLabels: Record<OutlineLine['kind'], string> = {
   routine: 'Routine',
+  view: 'Task view',
   task: 'Task',
   group: 'Step group',
   step: 'Step',

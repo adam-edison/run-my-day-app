@@ -5,6 +5,7 @@ import {
   type CreateRoutineResult,
   type Routine,
   type RoutineIdRequest,
+  type RoutineView,
   toRoutine,
   toRoutineUpdate,
   type UpdateRoutineRequest,
@@ -18,7 +19,7 @@ import type {
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
-import { toSavedEntries } from '../../_fixtures/routine/saved-entries';
+import { toStoredEntries } from '../../_fixtures/routine/saved-entries';
 import { TaskApiFake } from '../task/task-api.fake';
 
 const notFound = { type: 'rejected', rejection: 'notFound' } as const;
@@ -28,11 +29,17 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
   readonly archiveRequests: { id: string; isArchived: boolean }[] = [];
   private routines: Routine[];
   private readonly taskApi: TaskApiInterface;
+  private readonly views: RoutineView[];
   private nextId = 1;
 
-  constructor(routines: Routine[] = [], taskApi: TaskApiInterface = new TaskApiFake()) {
+  constructor(
+    routines: Routine[] = [],
+    taskApi: TaskApiInterface = new TaskApiFake(),
+    views: RoutineView[] = []
+  ) {
     this.routines = routines;
     this.taskApi = taskApi;
+    this.views = views;
   }
 
   get savedRoutines(): Routine[] {
@@ -41,6 +48,10 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
 
   async listRoutines(): Promise<Routine[]> {
     return this.savedRoutines;
+  }
+
+  async listRoutineViews(): Promise<RoutineView[]> {
+    return structuredClone(this.views);
   }
 
   async createRoutine({ name }: CreateRoutineRequest): Promise<CreateRoutineResult> {
@@ -74,7 +85,7 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
     }
 
     const tasks = await this.taskApi.listTasks(signal);
-    const saved = toSavedEntries(tasks, this.routines);
+    const saved = toStoredEntries(tasks, this.routines, this.views);
     const result = toRoutineUpdate(request, saved);
 
     if (result.type === 'refused') {
