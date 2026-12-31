@@ -13,6 +13,7 @@ import type {
 } from '@run-my-day/core/calendar-screen';
 import type { CalendarEventsApiInterface } from '@run-my-day/core/day-timeline';
 
+import { whenAborted } from '../abort.helpers';
 import type { DeviceCalendarClientInput, OpenCalendarRead } from '../device-calendar.domain';
 import type { DeviceDatabase, DeviceDataInterface } from '../device-data.domain';
 import { deviceCalendarRead } from '../device-data.schema';
@@ -69,10 +70,10 @@ export class DeviceCalendarClient implements CalendarApiInterface, CalendarEvent
     return this.serverApi.readDay(day, signal);
   }
 
-  async findEvents(): Promise<CalendarEventsRead> {
+  async findEvents(signal = new AbortController().signal): Promise<CalendarEventsRead> {
     const { database } = await this.deviceData.whenOpen();
     const saved = database.select().from(deviceCalendarRead).get();
-    return saved?.read ?? this.shareRead(database);
+    return saved?.read ?? Promise.race([this.shareRead(database), whenAborted(signal)]);
   }
 
   private async replaceSavedRead(): Promise<void> {

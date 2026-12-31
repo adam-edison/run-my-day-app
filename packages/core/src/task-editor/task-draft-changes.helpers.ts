@@ -9,6 +9,7 @@ import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import { keepCompletions } from '../task/repeat-completions.helpers';
 import type { StepChanges, StepList } from '../task/step-changes.domain';
 import { applyStepChanges, hasStepChanges, toStepChanges } from '../task/step-changes.helpers';
+import { defaultStepWaitForDone } from '../task/step-limits.domain';
 import { freshProgress, toMovedProgress } from '../task/step-loops.helpers';
 import { hasSameOuterGroup } from '../task/step-tree.helpers';
 import type { Task } from '../task/task.domain';
@@ -131,7 +132,8 @@ function toChangedSteps(draft: TaskDraft, changes: StepChanges) {
   const { groups, steps } = applyStepChanges(before, changes);
   const stepDrafts = steps.map((step): StepDraft => {
     const { id, title, estimateSeconds, groupId = null, progress = freshProgress } = step;
-    const { loopCount = 1, waitForDone = false, runsInBackground, announcesStart } = step;
+    const { loopCount = 1, runsInBackground, announcesStart } = step;
+    const { waitForDone = defaultStepWaitForDone } = step;
     const current = draft.steps.find(candidate => candidate.key === id);
     const flags = { waitForDone, runsInBackground, announcesStart };
     const settings = { key: id, title, estimateSeconds, loopCount, ...flags, groupId };

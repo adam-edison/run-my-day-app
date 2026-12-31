@@ -818,7 +818,7 @@ const EDITOR_ACTIONS = {
   pickerAdd: (value) => { const [kind, id] = value.split('|'), routine = current(); if (kind === 'routine' && leadsBack(id, routine.name)) { state.overlay.error = `"${esc(id)}" cannot go inside "${esc(routine.name)}", because it leads back to it.`; return; } change(routine, () => routine.entries.push(kind === 'task' ? { task: Number(id) } : { routine: id })); state.overlay = null; showRow('.addrow'); },
   pickerCreate: (isStaying) => { const title = state.overlay.find.trim(); const task = newTask({ title, due: due(TODAY), repeat: daily() }); change(current(), (routine) => routine.entries.push({ task: task.id })); if (isStaying === true) { state.overlay.find = ''; return sayAdded(title); } state.overlay = null; showRow('.addrow'); },
 };
-const newTask = (values) => { const task = { id: Math.max(...tasks.map((one) => one.id)) + 1, status: 'Ready', p: 0, due: null, repeat: null, ends: { type: 'never' }, missed: 'all', tags: [], notes: '', comments: [], added: TODAY, steps: [step(values.title, 300)], ...values }; tasks.unshift(task); return task; };
+const newTask = (values) => { const task = { id: Math.max(...tasks.map((one) => one.id)) + 1, status: 'Ready', p: 0, due: null, repeat: null, ends: { type: 'never' }, missed: 'all', tags: [], notes: '', comments: [], added: TODAY, steps: [step(values.title, 300, { wait: true })], ...values }; tasks.unshift(task); return task; };
 const EDITOR_BINDS = {
   title: (value) => typed(currentTask(), 'title', (task) => { task.title = value.replace(/\n/g, ' '); }),
   routineName: (value) => typed(current(), 'title', (routine) => { const before = routine.name, name = value.replace(/\n/g, ' '); routines.forEach((one) => one.entries.forEach((entry) => { if (entry.routine === before) entry.routine = name; })); routine.name = name; }),
@@ -1056,7 +1056,7 @@ function addThing(isOpened, isClosing = false) {
 const canAddSteps = () => here() === 'Task' && !isLocked(currentTask());
 function addPart(page, title, draft, isOpened) {
   const task = currentTask(), at = state.addAt ?? String(task.steps.length), loops = draft.loops ?? 1;
-  change(task, () => insertAt(task, at, [page === 'Step' ? step(title, draft.t ?? 300, { loops }) : { n: title, loops, open: true, c: [] }]));
+  change(task, () => insertAt(task, at, [page === 'Step' ? step(title, draft.t ?? 300, { loops, wait: true }) : { n: title, loops, open: true, c: [] }]));
   if (!isOpened) {
     if (state.addAt) state.addAt = state.addAt.replace(/\d+$/, (index) => Number(index) + 1);
     return sayAdded(title);
@@ -2105,7 +2105,7 @@ PAGES.StepSettings = () => {
   const canEdit = !isLocked(task) && !one.done, name = `<div class="titlerow r">${area('stepname', one.n, one.c ? 'Group name' : 'Step name', 'stepName', `data-v="${id}" class="title g" ${canEdit ? '' : 'disabled'}`)}</div>`;
   const loops = setRow('Loops', '', `<span class="m">${one.loops ?? 1}</span>${icon('down', 16, SOFT)}`, act('stepLoops', id));
   if (one.c) return subHeader(esc(task.title), 'Step group') + list(name + loops + wideButton(`${icon('group', 17)}Ungroup`, act('stepUngroup', id)));
-  const first = name + `${task.status === 'Session' ? '' : setRow('Status', '', `<span class="m">${status}</span>${icon('down', 16, SOFT)}`, act('stepStatus', id))}${setRow('Length', '', `<span class="m">${mins(one.t)}</span>${icon('down', 16, SOFT)}`, act('stepLength', id))}${loops}${flipRow(key + '/learn', 'Learn the length', 'Uses the real time of past runs.')}${setRow('Wait for done', 'The timer goes on until you press Done.', toggle(one.wait), act('stepWait', id))}${flipRow(key + '/own', 'Runs on its own', 'The next step starts while this one goes on, like a dishwasher.')}${wideButton(`${icon('play', 16)}Start this step now`, act('stepStart', id))}`;
+  const first = name + `${task.status === 'Session' ? '' : setRow('Status', '', `<span class="m">${status}</span>${icon('down', 16, SOFT)}`, act('stepStatus', id))}${setRow('Length', '', `<span class="m">${mins(one.t)}</span>${icon('down', 16, SOFT)}`, act('stepLength', id))}${loops}${flipRow(key + '/learn', 'Learn the length', 'Uses the real time of past runs.')}${setRow('Wait for done', 'The timer goes on until you press Done.', toggle(one.wait), act('stepWait', id))}${flipRow(key + '/own', 'Runs in the background', 'Do other tasks while it runs.')}${wideButton(`${icon('play', 16)}Start this step now`, act('stepStart', id))}`;
   return page.replace('<h3>Say</h3>', first + '<h3>Say</h3>');
 };
 const TRACK_FIELDS = [['Title', 0], ['Artist', 1], ['Album', 5], ['Genre', 6], ['Mood', 2], ['Year', 7], ['BPM', 3], ['Key', 8], ['Language', 9]];

@@ -1,11 +1,11 @@
 import type { RoutineRunContext } from './routine-run.domain';
-import type { Downtime, RunPosition, SavedRun } from './saved-run.domain';
-import { toContextAfterPause, toPauseEndsAt } from './run-pause.helpers';
+import type { RunPosition, SavedRun } from './saved-run.domain';
+import { toContentsAtPlannedPause, withPlannedPause } from './run-catch-up.helpers';
+import { toContextAfterPause } from './run-pause.helpers';
 
-const emptyRunContents = {
+const contentsOfNewRun = {
   pauseSeconds: null,
   pauseChanges: [],
-  downtimes: [],
   extendedMilliseconds: 0,
   extensions: [],
   skippedIndexes: [],
@@ -18,7 +18,7 @@ const emptyRunContents = {
   nextBlock: null,
 };
 
-export function toRunsInPauseOrder(runs: SavedRun[]): SavedRun[] {
+export function toRunsInPauseOrder<Run extends SavedRun>(runs: Run[]): Run[] {
   return [...runs].sort((one, other) => toPauseOrder(one) - toPauseOrder(other));
 }
 
@@ -33,7 +33,8 @@ export function isRunWaiting({
   return currentIndex >= steps.length;
 }
 
-export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRun {
+export function toSavedRun(current: RoutineRunContext, savedAt: number): SavedRun {
+  const context = { ...current, ...toContentsAtPlannedPause(current) };
   return {
     runId: context.runId,
     source: context.source,
@@ -54,7 +55,6 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     nextBlock: context.nextBlock,
     stepRuns: context.stepRuns,
     pauseChanges: context.pauseChanges,
-    downtimes: context.downtimes,
     extensions: context.extensions,
     skippedIndexes: context.skippedIndexes,
     awayTaskIds: context.awayTaskIds,
@@ -66,25 +66,17 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
   };
 }
 
-export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, openedAt: number) {
-  const kept = { ...emptyRunContents, ...savedRun, busyTaskIds: [], blockLists: null };
+export function toRestoredContents(
+  { savedAt: _savedAt, ...savedRun }: SavedRun,
+  { openedAt, heldFrom }: { openedAt: number; heldFrom: number | null }
+) {
+  const kept = { ...contentsOfNewRun, ...savedRun, busyTaskIds: [], blockLists: null };
   const now = Math.min(openedAt, kept.block?.endsAt ?? openedAt);
-  const run = toContextAfterPause(kept, now);
-  const pauseEndsAt = toPauseEndsAt(kept);
-  const startedAt = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);
-  const restored = run.isStepStarted ? withDowntime(run, { startedAt, endedAt: now }) : run;
-  return { ...restored, isRestored: true, isContinued: kept.isStepStarted, notes: [] };
-}
-
-function withDowntime<
-  Run extends Pick<RoutineRunContext, 'pausedAt' | 'pausedMilliseconds' | 'downtimes'>,
->(run: Run, downtime: Downtime): Run {
-  const { startedAt, endedAt } = downtime;
-
-  if (run.pausedAt !== null || startedAt >= endedAt) {
-    return run;
-  }
-
-  const pausedMilliseconds = run.pausedMilliseconds + endedAt - startedAt;
-  return { ...run, pausedMilliseconds, downtimes: [...run.downtimes, downtime] };
+  const heldAt = heldFrom !== null && heldFrom < now ? heldFrom : null;
+  const played = toContextAfterPause(kept, heldAt ?? now);
+  const run = withPlannedPause(played);
+  const isHeld = run.pausedAt !== null && run.pauseSeconds === null;
+  const pausesAt = run.pausesAt ?? (isHeld ? null : heldAt);
+  const isContinued = kept.isStepStarted || isRunWaiting(kept);
+  return { ...run, pausesAt, isRestored: true, isContinued, notes: [] };
 }

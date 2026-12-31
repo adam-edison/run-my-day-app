@@ -4,7 +4,7 @@ import { screen } from 'expo-router/testing-library';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { toGymTask } from '../../_fixtures/task/gym-task';
-import { closeStep, openStep } from '../../_fixtures/task/step-list';
+import { addToSteps, closeStep, openStep } from '../../_fixtures/task/step-list';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -48,6 +48,30 @@ describe('the page of a step', () => {
         groupId: null,
       },
     ]);
+  });
+
+  it('marks the new step "Fill bottle" as waiting for done, and Undo and Redo change it after you turn that off', async () => {
+    const taskApi = new TaskApiFake([toGymTask('ready')]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await screen.findByText('Pack gym bag');
+
+    await addToSteps(user, 'Step', 'Fill bottle');
+    expect(await screen.findAllByLabelText('Waits for done')).toHaveLength(1);
+    await openStep(user, 'Fill bottle');
+    const waitSwitch = await screen.findByRole('switch', { name: 'Wait for done' });
+    expect(waitSwitch).toBeChecked();
+    await user.press(waitSwitch);
+    await closeStep(user);
+    expect(screen.queryByLabelText('Waits for done')).toBeNull();
+
+    await user.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getAllByLabelText('Waits for done')).toHaveLength(1);
+    await user.press(screen.getByRole('button', { name: 'Redo' }));
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+
+    expect(screen.queryByLabelText('Waits for done')).toBeNull();
+    expect(taskApi.tasks[0]?.steps.map(step => step.waitForDone)).toEqual([false, false, false]);
   });
 
   it('turns on Runs in the background, hides Wait for done, and saves only that step', async () => {

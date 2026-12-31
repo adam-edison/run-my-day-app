@@ -8,7 +8,12 @@ import { toRefreshedPlay } from '../block-run/block-refresh.helpers';
 import { hasNewWork } from '../block-run/block-steps.helpers';
 import { toBlockMoment } from '../block-run/view-entry.helpers';
 import { toTimelineMoment } from '../day-timeline/timeline-moment.helpers';
-import { listOverbookedMessages, toPlayableLists, toStartedBlock } from './block-start.helpers';
+import {
+  hasStepsToPlay,
+  listOverbookedMessages,
+  toPlayableLists,
+  toStartedBlock,
+} from './block-start.helpers';
 import type { BlockStart, CalendarMoment, FollowedCalendar } from './calendar-following.domain';
 import type { EventMemory, KeptBlock } from './event-memory.domain';
 import { isSameEvent } from './event-memory.helpers';
@@ -37,6 +42,24 @@ export function toCalendarSchedule(
 export function listNextBlocks({ events, nextStartsAt }: BlockSchedule): NextBlock[] {
   const next = events.filter(({ startsAt }) => startsAt === nextStartsAt);
   return next.map(({ blockName: name, startsAt }) => ({ name, startsAt })).slice(0, 1);
+}
+
+export function listBlockStarts(
+  moment: CalendarMoment,
+  { keptBlocks, after }: { keptBlocks: KeptBlock[]; after: number }
+): number[] {
+  const { events } = toCalendarSchedule(moment, keptBlocks);
+  const started = events.filter(
+    event =>
+      event.startsAt > after &&
+      event.startsAt < moment.now &&
+      !keptBlocks.some(kept => isSameEvent(kept, event))
+  );
+  const played = started.filter(event => {
+    const startMoment = { ...moment, now: event.startsAt };
+    return listFirstStarts(event, startMoment).some(start => hasStepsToPlay(start, startMoment));
+  });
+  return played.map(({ startsAt }) => startsAt).sort((one, other) => one - other);
 }
 
 export function toFollowedCalendar(

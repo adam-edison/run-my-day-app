@@ -98,7 +98,8 @@ function toStepEnd(
   const isDone = outcome === 'done';
   const realSeconds = isDone ? toRealSeconds(endedAt - startedAt) : 0;
   const run = toLoopInBackground(task, step);
-  const request = { id: taskId, stepId, timeSpentSeconds: realSeconds, run };
+  const doneAt = new Date(endedAt).toISOString();
+  const request = { id: taskId, stepId, timeSpentSeconds: realSeconds, doneAt, run };
   return {
     endedAt,
     stepRun: {

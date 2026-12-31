@@ -134,6 +134,7 @@ export interface RunListContext extends RunListInput {
 export type RunListEvent =
   | { type: 'opened' }
   | { type: 'closed' }
+  | { type: 'pageHidden' }
   | RunRequest
   | { type: 'runResumed'; runId: string }
   | { type: 'startConfirmed'; source: RunSource; runId: string }

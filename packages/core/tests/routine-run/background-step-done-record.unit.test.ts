@@ -23,9 +23,9 @@ afterEach(() => {
 });
 
 describe('what a run keeps of a step in the background that you mark done', () => {
-  it('records the real time of Wash and the minute that you added', async () => {
+  it('records the real time of Wash, the minute that you added, and when you pressed "Done"', async () => {
     const laundry = toWashingTask();
-    const { actor, runLogApi } = await openRunAt('09:00', { Housework: [laundry] });
+    const { actor, runLogApi, markStepDone } = await openRunAt('09:00', { Housework: [laundry] });
     await startRoutine(actor, 'Housework');
     await playUntil('09:10');
     const [task] = actor.getSnapshot().context.background;
@@ -44,6 +44,10 @@ describe('what a run keeps of a step in the background that you mark done', () =
       addedSeconds: 60,
     });
     expect(record?.extensions).toMatchObject([{ stepId: washId, addedSeconds: 60 }]);
+    expect(markStepDone).toHaveBeenCalledWith(
+      expect.objectContaining({ stepId: washId, doneAt: '2026-12-16T09:50:30.000Z' }),
+      expect.any(AbortSignal)
+    );
     actor.stop();
   });
 

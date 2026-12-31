@@ -48,6 +48,7 @@ export interface TaskPlacement {
   skippedSteps: RunStep[];
   skippedLaterSteps: RunStep[];
   returning: RunStep[];
+  startsAt: number;
   awayTaskIds: string[];
   stoppedTaskIds: string[];
 }
