@@ -207,6 +207,7 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await expect(page.getByRole('button', { name: 'Reset' })).toBeVisible();
   });
 
+  await waitForRequestsLeft(page, 60);
   await checkLimitOfOpenView(page, longView);
 
   await checkScreen(page, 'the Sort sheet with Manual', () => openSorts(page));
