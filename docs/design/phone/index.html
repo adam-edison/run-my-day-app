@@ -993,13 +993,7 @@ const adder = () => {
   const kinds = isPlan || isPart ? `<div class="r tabs" role="tablist" aria-label="What to add">${(isInTask ? partKinds : [['Tasks', 'Task'], ['Routines', 'Routine'], ['Blocks', 'Block']]).map(([name, label]) => `<button role="tab" aria-selected="${name === page}" class="tab ${name === page ? 'on' : ''}" ${act('addKind', name)}>${label}</button>`).join('')}</div>` : `<b class="m" style="display:block;font-size:14px;font-weight:600;padding:14px 16px 0">New ${what.slice(2)}</b>`;
   return `<div class="scrim" ${act('close')}></div><div class="dialog newbox" role="dialog" aria-label="Add ${what}">${kinds}<div class="r naming">${field('new', draft.title, 'Add ' + what, 'draftTitle', `class="bare g" placeholder="Name ${what}"`)}<button class="b" aria-label="Clear" title="Clear" ${act('draftClear')}>${icon('close', 17, SOFT)}</button></div>${isTask || isPart ? `<div class="fields">${isTask ? taskFacts(draft, dueName) : partFacts(page, draft)}</div>` : ''}${addedLine('margin:0;padding:' + (isTask || isPart ? '0' : '9px') + ' 16px 9px')}<div class="r foot">${isTask || isPart || page === 'Routines' ? `<button class="word" style="height:38px" ${draft.title.trim() ? act('addOpen') : 'disabled'}>Add and open</button>` : ''}<button class="startbtn" ${draft.title.trim() ? act('add') : 'disabled'}>Add</button></div></div>`;
 };
-let addedTimer;
-function sayAdded(title) {
-  clearTimeout(addedTimer);
-  const open = state.overlay;
-  open.added = title;
-  addedTimer = setTimeout(() => { delete open.added; render(); }, 6000);
-}
+const sayAdded = (title) => { state.overlay.added = title; };
 const addedLine = (style) => (state.overlay.added ? `<p class="m" role="status" style="font-size:14px;line-height:19px;white-space:normal;overflow-wrap:anywhere;${style}">Added "${esc(state.overlay.added)}".</p>` : '');
 function addThing(isOpened, isStaying = false) {
   const page = state.adding, draft = draftOf(page), title = draft.title.trim();
