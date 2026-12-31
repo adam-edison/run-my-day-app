@@ -102,7 +102,7 @@ describe('drop Inbox status migration', () => {
         itemId: toStarted,
         changes: { status: { old: 'inbox', new: 'started' } },
       });
-      await migrateTestDatabase(settings);
+      await migrateBefore(settings, '0060_run_tree');
 
       expect(await tasks.findEventChanges(toReady)).toEqual([
         { eventType: 'added', changes: { status: { old: null, new: 'ready' } } },

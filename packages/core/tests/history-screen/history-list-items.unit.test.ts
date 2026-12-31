@@ -10,10 +10,12 @@ describe('History list items', () => {
     const stretch = toHistoryEntry('stretch');
     const stamps = toHistoryEntry('stamps');
 
-    const items = toHistoryListItems([
+    const days = [
       { date: '2026-12-18', label: 'Today, Fri, Dec 18', entries: [water, rent, stretch] },
       { date: '2026-12-17', label: 'Yesterday, Thu, Dec 17', entries: [stamps] },
-    ]);
+    ];
+    const filter = { search: '', range: 'allTime' as const };
+    const items = toHistoryListItems(days, { filter, pressedIds: [], pressedIdsInSearch: [] });
 
     expect(items).toEqual([
       { type: 'day', id: '2026-12-18', label: 'Today, Fri, Dec 18' },
