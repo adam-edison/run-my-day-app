@@ -10,7 +10,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAppClients } from '../../app.context';
 import type { AppClients } from '../../app.domain';
 import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
-import type { DeviceDataEvent } from '../../device-data/device-data.domain';
+import type { DeviceDataEvent } from '../../device-data/device-data-event.domain';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import type { PlanActions } from '../task-view-plan.domain';
 

@@ -11,6 +11,7 @@ describe('saving a task view', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [{ property: 'priority' as const, direction: 'ascending' as const }],
     };
@@ -30,6 +31,7 @@ describe('saving a task view', () => {
         filter: { type: 'group', match: 'all', conditions: [] },
         sorts: [{ property: 'priority', direction: 'ascending' }],
         manualOrder: [],
+        limit: null,
       },
       expect.any(AbortSignal)
     );

@@ -19,6 +19,7 @@ export const planView: TaskView = {
   filter: { type: 'group', match: 'all', conditions: [] },
   sorts: [],
   manualOrder: [],
+  limit: null,
 };
 
 export function toFilteredView(condition: Omit<TaskViewCondition, 'type'>): TaskView {

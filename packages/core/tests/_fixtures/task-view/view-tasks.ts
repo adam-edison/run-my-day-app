@@ -45,6 +45,11 @@ export function toViewTask(fields: Partial<Task> & Pick<Task, 'title'>): Task {
   };
 }
 
+export function toTimedTask(title: string, minutes: number): Task {
+  const task = toViewTask({ title });
+  return { ...task, steps: task.steps.map(step => ({ ...step, estimateSeconds: minutes * 60 })) };
+}
+
 export function toNewYorkContext(now: string, routineTasks: Task[] = []): TaskViewContext {
   const routineTaskIds = routineTasks.map(task => task.id);
   return { history: newYorkHistory, now, routineTaskIds: new Set(routineTaskIds), labels: [] };

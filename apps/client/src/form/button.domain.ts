@@ -5,15 +5,21 @@ import type { IconProps } from './form.domain';
 
 type ButtonVariant = 'primary' | 'secondary' | 'destructive';
 
+export interface PressEvent {
+  timeStamp: number;
+  nativeEvent?: object;
+}
+
 export interface ButtonProps {
   title: string;
   variant?: ButtonVariant;
   icon?: ComponentType<IconProps>;
-  size?: 'normal' | 'wide' | 'large';
+  size?: 'small' | 'normal' | 'wide' | 'large';
   disabled?: boolean;
   'aria-busy'?: boolean;
   'aria-label'?: string;
-  onPress: () => void;
+  onPressStart?: (event: PressEvent) => void;
+  onPress: (event: PressEvent) => void;
 }
 
 export interface SubmitButtonProps {
@@ -36,7 +42,7 @@ export interface IconButtonProps {
   isPressed?: boolean;
   isInBar?: boolean;
   tone?: 'plain' | 'muted' | 'destructive' | 'focus';
-  onPressStart?: () => void;
+  onPressStart?: (event: PressEvent) => void;
   onPress: (event: GestureResponderEvent) => void;
 }
 

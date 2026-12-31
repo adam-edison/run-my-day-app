@@ -8,6 +8,7 @@ import {
   isSameQuery,
   toDraftQuery,
   toKnownViews,
+  toQueryOfView,
   toSavedOrder,
 } from './picked-tasks.helpers';
 import type {
@@ -88,8 +89,7 @@ export function isDraftSaved({ context }: TaskViewPickerPieceInput): boolean {
 
 export function isDraftSent({ context }: TaskViewPickerPieceInput): boolean {
   const { draft, unsavedView } = context;
-  const sent =
-    unsavedView === null ? null : { filter: unsavedView.filter, sorts: unsavedView.sorts };
+  const sent = unsavedView === null ? null : toQueryOfView(unsavedView);
   const isSameView = unsavedView?.id === context.chosenViewId;
   return draft !== null && sent !== null && isSameView && isSameQuery(draft, sent);
 }
@@ -108,9 +108,9 @@ export function toUnsavedView({ context }: TaskViewPickerPieceInput) {
 
 export function toAutosavedViews({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'viewAutosaved');
-  const { id, filter, sorts } = event.view;
+  const { id, filter, sorts, limit } = event.view;
   const taskViews = context.taskViews.map(view =>
-    view.id === id ? { ...view, filter, sorts } : view
+    view.id === id ? { ...view, filter, sorts, limit } : view
   );
   return { taskViews };
 }
@@ -130,7 +130,7 @@ export function toRestoredEdit({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'editRestored');
   const { viewId, draft, saveName, renaming, manualOrder: keptOrder = [] } = event.edit;
   const view = toKnownViews(context).find(item => item.id === viewId);
-  const openedQuery = view === undefined ? null : { filter: view.filter, sorts: view.sorts };
+  const openedQuery = view === undefined ? null : toQueryOfView(view);
   const renamed = context.taskViews.find(item => item.id === renaming?.viewId);
   const rename =
     renamed === undefined || renaming === undefined

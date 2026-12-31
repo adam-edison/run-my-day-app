@@ -108,6 +108,13 @@ export const manualSorts: TaskViewSort[] = [
   { property: manualSortProperty, direction: 'ascending' },
 ];
 
+export const taskViewLimitUnitSchema = z.enum(['tasks', 'minutes']);
+
+export const taskViewLimitSchema = z.strictObject({
+  unit: taskViewLimitUnitSchema,
+  count: z.int().min(1),
+});
+
 const taskIdSchema = z.uuid();
 
 export const manualOrderSchema = z
@@ -123,6 +130,7 @@ export const createTaskViewRequestSchema = z.strictObject({
   filter: taskViewFilterSchema.default({ type: 'group', match: 'all', conditions: [] }),
   sorts: taskViewSortsSchema.default([]),
   manualOrder: manualOrderSchema.default([]),
+  limit: taskViewLimitSchema.nullable().default(null),
   operationId: z.uuid().optional(),
 });
 
@@ -131,6 +139,7 @@ export const taskViewIdRequestSchema = z.strictObject({ id: z.uuid() });
 export const updateTaskViewRequestSchema = taskViewIdRequestSchema.extend({
   filter: taskViewFilterSchema,
   sorts: taskViewSortsSchema,
+  limit: taskViewLimitSchema.nullable().optional(),
   ...changeIdShape,
 });
 
@@ -153,6 +162,7 @@ export const taskViewSchema = z.strictObject({
   filter: taskViewFilterSchema,
   sorts: taskViewSortsSchema,
   manualOrder: manualOrderSchema,
+  limit: taskViewLimitSchema.nullable(),
 });
 
 export const taskViewListSchema = z.array(taskViewSchema);
@@ -179,6 +189,10 @@ export type SortableProperty = z.infer<typeof sortablePropertySchema>;
 
 export type TaskViewSort = z.infer<typeof taskViewSortSchema>;
 
+export type TaskViewLimitUnit = z.infer<typeof taskViewLimitUnitSchema>;
+
+export type TaskViewLimit = z.infer<typeof taskViewLimitSchema>;
+
 export type CreateTaskViewRequest = z.infer<typeof createTaskViewRequestSchema>;
 
 export type TaskViewIdRequest = z.infer<typeof taskViewIdRequestSchema>;
@@ -193,7 +207,7 @@ export type ManualOrderRequest = z.infer<typeof manualOrderRequestSchema>;
 
 export type TaskView = z.infer<typeof taskViewSchema>;
 
-export type TaskViewQuery = Pick<TaskView, 'filter' | 'sorts'>;
+export type TaskViewQuery = Pick<TaskView, 'filter' | 'sorts'> & Partial<Pick<TaskView, 'limit'>>;
 
 export type OrderedTaskViewQuery = TaskViewQuery & Partial<Pick<TaskView, 'manualOrder'>>;
 

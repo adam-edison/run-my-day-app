@@ -19,6 +19,7 @@ import { useTasksByKeyboard } from './_fixtures/tasks-keyboard';
 import { readStepTitles } from './_fixtures/tasks';
 import { expect } from './_fixtures/test-with-server';
 import { pauseLengthDialog } from './_fixtures/timed-pause';
+import { deleteViewByKeyboard, limitViewByKeyboard } from './_fixtures/views-keyboard';
 
 calendarTest(
   'settings, the Library, task views, a task, its due date, a routine, and a run work ' +
@@ -74,32 +75,11 @@ calendarTest(
       await viewsAfterUp;
     });
 
-    await calendarTest.step('cancel the new name of a view, and delete the view', async () => {
-      const viewTitle = page.getByRole('button', { name: /^View, / });
-      const rename = page.getByRole('dialog', { name: 'Rename view' });
-      const question = page.getByRole('dialog', { name: 'Delete this view?' });
-      const more = page.getByRole('button', { name: 'More for My order' });
-      await viewTitle.focus();
-      await page.keyboard.press('Enter');
-      await more.focus();
-      await page.keyboard.press('Enter');
-      await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeFocused();
-      await page.keyboard.press('Enter');
-      await expect(rename.getByLabel('Name')).toBeFocused();
-      await page.keyboard.press('Escape');
-      await expect(rename).toBeHidden();
-      await expect(viewTitle).toBeFocused();
-      await page.keyboard.press('Enter');
-      await more.focus();
-      await page.keyboard.press('Enter');
-      await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeFocused();
-      await page.getByRole('menuitem', { name: 'Delete' }).focus();
-      await page.keyboard.press('Enter');
-      await question.getByRole('button', { name: 'Delete', exact: true }).focus();
-      await page.keyboard.press('Enter');
-      await expect(question).toBeHidden();
-      await expect(viewTitle).toBeFocused();
-    });
+    await calendarTest.step('limit a view', () => limitViewByKeyboard(page));
+
+    await calendarTest.step('cancel the new name of a view, and delete the view', () =>
+      deleteViewByKeyboard(page)
+    );
 
     await calendarTest.step('use the Tasks page, a task, and History', () =>
       useTasksByKeyboard(page)

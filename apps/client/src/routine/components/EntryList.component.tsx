@@ -25,7 +25,7 @@ export function EntryList({
   useScreenTools(
     isSelecting ? (
       <SelectionBar
-        label="Selected tasks and routines"
+        label="Selected items"
         removeLabel="Remove from routine"
         undoControls={undoControls}
         selectedCount={selectedKeys.length}
@@ -38,14 +38,14 @@ export function EntryList({
 
   return (
     <View>
-      <SectionHeader title="Tasks and routines" detail={toEntriesLength(entries)} />
+      <SectionHeader title="In this routine" detail={toEntriesLength(entries)} />
       {entries.length === 0 ? (
         <ThemedText variant="muted" style={styles.empty}>
-          No tasks or routines yet.
+          Nothing in this routine yet.
         </ThemedText>
       ) : (
         <SortableEntryList
-          label="Tasks and routines in this routine"
+          label="In this routine"
           entries={entries}
           canSort={canEdit}
           entryActions={entryActions}

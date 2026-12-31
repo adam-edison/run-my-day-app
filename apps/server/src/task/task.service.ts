@@ -156,7 +156,7 @@ export class TaskService implements TaskServiceInterface {
       throw toEditRefusalError(result.refusal);
     }
 
-    await this.taskEditRefusalService.refuseEdit(before, result.edit);
+    this.taskEditRefusalService.refuseEdit(before, result.edit);
 
     const task = await this.taskRepository.updateTask(result.update, this.userId);
     const labels = await this.labelService.findLabels();

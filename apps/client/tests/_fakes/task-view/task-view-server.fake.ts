@@ -29,15 +29,15 @@ export class TaskViewServerFake implements TaskViewServerInterface {
   }
 
   async createTaskView(request: CreateTaskViewRequest): Promise<TaskViewServerResult> {
-    const { operationId = '', name, filter, sorts, manualOrder } = request;
+    const { operationId = '', name, filter, sorts, manualOrder, limit } = request;
     const createdAt = '2026-12-18T06:00:00.000Z';
-    this.views.push({ id: operationId, createdAt, name, filter, sorts, manualOrder });
+    this.views.push({ id: operationId, createdAt, name, filter, sorts, manualOrder, limit });
     return { type: 'saved' };
   }
 
   async updateTaskView(request: UpdateTaskViewRequest): Promise<TaskViewServerResult> {
-    const { id, filter, sorts } = request;
-    return this.changeTaskView(id, () => ({ filter, sorts }));
+    const { id, filter, sorts, limit = null } = request;
+    return this.changeTaskView(id, () => ({ filter, sorts, limit }));
   }
 
   async renameTaskView({ id, name }: RenameTaskViewRequest): Promise<TaskViewServerResult> {

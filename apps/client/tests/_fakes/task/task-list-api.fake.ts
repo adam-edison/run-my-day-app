@@ -10,12 +10,13 @@ import { toDayAndTimeHistory, toUserDate } from '@run-my-day/core/day-and-time';
 import { isLockedStatus } from '@run-my-day/core/task';
 import type { ManualOrderRequest, PlacedTask, TaskView } from '@run-my-day/core/task-view';
 import type { OpenTaskApiInterface, OpenTasks } from '@run-my-day/core/task-view-plan';
-import { toJoinRequests, toPickedTasks } from '@run-my-day/core/task-view-picker';
+import { toJoinRequests } from '@run-my-day/core/task-view-picker';
 
 import type { AppClients } from '../../../src/app.domain';
 import {
   type EngineTasks,
   toEngineTaskList,
+  toListedTasks,
   toPickedInput,
 } from '../../_fixtures/task/engine-task-list';
 
@@ -51,7 +52,8 @@ export class TaskListApiFake implements TaskListApiInterface, OpenTaskApiInterfa
 
   async listPlacedTasks(query: TaskListQuery, signal: AbortSignal): Promise<PlacedTask[]> {
     const engineTasks = await this.readEngineTasks(signal);
-    return toPickedTasks(toPickedInput(engineTasks, query));
+    const { tooLong, within, after, notDue } = toListedTasks(engineTasks, query);
+    return [...tooLong, ...within, ...after, ...notDue];
   }
 
   async listJoinRequests(

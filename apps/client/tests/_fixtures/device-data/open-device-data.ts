@@ -34,6 +34,7 @@ export function createOpenDeviceLoader(
 ): DeviceLoaderInterface {
   return {
     whenPainted: () => painted,
+    whenSaved: () => Promise.resolve(),
     whenOpen: () => deviceData.whenOpen(),
     whenCopied: () => deviceData.whenOpen(),
     whenLoaded: () => deviceData.whenOpen(),

@@ -1,12 +1,15 @@
 import type {
-  DeviceDataEvent,
   DeviceDataInterface,
   DeviceStores,
 } from '../../../src/device-data/device-data.domain';
+import type {
+  DeviceDataEvent,
+  DeviceDataListener,
+} from '../../../src/device-data/device-data-event.domain';
 import { createUnendingPromise } from '../unending-promise.fake';
 
 export class DeviceDataFake implements DeviceDataInterface {
-  private readonly listeners = new Set<(event: DeviceDataEvent) => void>();
+  private readonly listeners = new Set<DeviceDataListener>();
 
   readRememberedUser(): string | null {
     return 'device-user';
@@ -20,12 +23,12 @@ export class DeviceDataFake implements DeviceDataInterface {
     return createUnendingPromise();
   }
 
-  subscribe(listener: (event: DeviceDataEvent) => void): () => void {
+  subscribe(listener: DeviceDataListener): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   }
 
-  notify(event: DeviceDataEvent): void {
-    this.listeners.forEach(listener => listener(event));
+  notify(event: DeviceDataEvent, changedTaskId?: string): void {
+    this.listeners.forEach(listener => listener(event, changedTaskId));
   }
 }

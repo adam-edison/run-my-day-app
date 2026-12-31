@@ -4,13 +4,17 @@ import {
   toProgressAfterLeave,
   toProgressAfterStep,
   toProgressAfterTaskSkip,
+  toProgressAfterViewStop,
 } from '../block-run/block-progress.helpers';
 import type { BlockProgress, PlayedStep, SkippedLoop } from '../block-run/block-plan.domain';
+import {
+  toListsAfterLoop,
+  toListsAfterStop,
+  toListsAfterTask,
+} from '../block-run/block-task-lists.helpers';
 import type { RoutineRunContext } from './routine-run.domain';
 import type { RunStep } from './run-step.domain';
-import type { BlockContents, PlayableLists } from './run-block.domain';
-import { markStepDone } from '../task/task-progress.helpers';
-import { toCompletedTask } from './run-task.helpers';
+import type { BlockContents, BlockStepEnd } from './run-block.domain';
 
 export function listCurrentBlockSteps({
   block,
@@ -40,11 +44,41 @@ export function toBlockAfterStep(
   );
   const [step] = listCurrentBlockSteps(context);
   const isDone = step !== undefined && blockLists !== null && played.outcome === 'done';
-  return { ...changed, blockLists: isDone ? toListsAfterLoop(blockLists, step) : blockLists };
+  return {
+    ...changed,
+    blockLists: isDone ? { ...blockLists, ...toListsAfterLoop(blockLists, step) } : blockLists,
+  };
 }
 
-export function toBlockAfterTaskSkip(context: RoutineRunContext, endedAt: number): BlockContents {
-  return toChangedBlock(context, endedAt, opened => toProgressAfterTaskSkip(opened, 0));
+export function toBlockAfterTaskSkip(
+  context: RoutineRunContext,
+  { realSeconds, endedAt }: BlockStepEnd
+): BlockContents {
+  return toChangedBlock(context, endedAt, opened => toProgressAfterTaskSkip(opened, realSeconds));
+}
+
+export function toBlockAfterViewStop(
+  context: RoutineRunContext,
+  { realSeconds, endedAt }: BlockStepEnd
+): BlockContents {
+  const { block, blockLists } = context;
+  const [step] = listCurrentBlockSteps(context);
+  const entry = block?.plan.entries[block.opened.position];
+
+  if (step === undefined || entry === undefined) {
+    return { block, blockLists };
+  }
+
+  const { block: stopped } = toChangedBlock(context, endedAt, opened =>
+    toProgressAfterViewStop(entry, opened, realSeconds)
+  );
+  const isListed = blockLists !== null;
+  return {
+    block: stopped,
+    blockLists: isListed
+      ? { ...blockLists, ...toListsAfterStop(blockLists, step, realSeconds) }
+      : null,
+  };
 }
 
 export function toBlockAfterLeave(context: RoutineRunContext, leftAt: number): BlockContents {
@@ -53,7 +87,7 @@ export function toBlockAfterLeave(context: RoutineRunContext, leftAt: number): B
 
 export function toBlockAfterInterruption(
   context: RoutineRunContext,
-  { realSeconds, endedAt }: { realSeconds: number; endedAt: number }
+  { realSeconds, endedAt }: BlockStepEnd
 ): BlockContents {
   return toChangedBlock(context, endedAt, opened =>
     toProgressAfterInterruption(opened, realSeconds)
@@ -77,25 +111,11 @@ function toChangedBlock(
   const isListChanged = isCompleted && blockLists !== null;
   return {
     block: { ...block, progress, opened: progress },
-    blockLists: isListChanged ? toListsAfterTask(blockLists, step.taskId, now) : blockLists,
+    blockLists: isListChanged
+      ? {
+          ...blockLists,
+          ...toListsAfterTask({ ...blockLists, now: new Date(now).toISOString() }, step.taskId),
+        }
+      : blockLists,
   };
-}
-
-function toListsAfterLoop(lists: PlayableLists, step: RunStep): PlayableLists {
-  const { taskId, stepId, completionCount } = step;
-  const loop = { stepId, timeSpentSeconds: null };
-  const tasks = lists.tasks.map(task =>
-    task.id === taskId && task.completionCount === completionCount
-      ? { ...task, steps: markStepDone(task.steps, task.groups, loop) }
-      : task
-  );
-  return { ...lists, tasks };
-}
-
-function toListsAfterTask(lists: PlayableLists, taskId: string, now: number): PlayableLists {
-  const nowText = new Date(now).toISOString();
-  const tasks = lists.tasks.map(task =>
-    task.id === taskId ? toCompletedTask(task, lists.history, nowText) : task
-  );
-  return { ...lists, tasks };
 }

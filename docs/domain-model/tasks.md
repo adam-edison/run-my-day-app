@@ -2,9 +2,9 @@
 
 ## Task view
 
-A task view is a saved filter and sort over tasks. It is the only way a task outside a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks with an ID in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".
+A task view is a saved filter and sort over tasks. A block has task views in its list, and a routine can have them as entries. It is the only way a task that is not an entry of a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks with an ID in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".
 
-A task view has a name. A name must contain text, and the app trims it the same way as a task title. Two views can have the same name. You can rename a view and delete it. Renaming changes only the name: the filter, the sort, and any unsaved changes to them stay as they are. Deleting a view removes it for good. It also takes the view out of the list of every block. Before you delete the view, the app names the blocks that use it. When you delete the view you are looking at, the list shows every task again, as with no view chosen, and unsaved changes to that view are dropped. Deleting or renaming another view leaves the view you are looking at open.
+A task view has a name. A name must contain text, and the app trims it the same way as a task title. Two views can have the same name. You can rename a view and delete it. Renaming changes only the name: the filter, the sort, and any unsaved changes to them stay as they are. Deleting a view removes it for good. It also takes the view out of every routine and out of the list of every block. Before you delete the view, the app names the routines and the blocks that use it. When you delete the view you are looking at, the list shows every task again, as with no view chosen, and unsaved changes to that view are dropped. Deleting or renaming another view leaves the view you are looking at open.
 
 A view can be deleted on another device while it is open here. The filter and sort changes that you made since you opened it are kept: the list shows every task with those changes applied, and you can save them as a new view. The app says that the view was deleted on another device.
 
@@ -23,6 +23,116 @@ On the phone, "Errands" is open with the unsaved filter Title contains "milk".
 The laptop deletes "Errands".
 -> the phone shows every task with Title contains "milk" applied, unsaved
 -> saving it as "Milk run" makes a new view with that filter
+```
+
+A view that you made can have a limit: a number of tasks or a number of minutes. A limit is never a number of steps. The limit is at least 1, and it belongs to the view, not to the places that use the view. "All tasks" and the built-in views have no limit.
+
+The limit counts for one run of the view, and each run gets the whole limit again. Two blocks on the same day can use the same view, and each of them gets the whole limit.
+
+The limit works like a filter for a run. It counts only the tasks that a run can play now, as the table in routines.md says. A run starts these tasks in the order of the view's sort, until the limit is used up. With a limit of minutes, a run starts a task when the tasks before it leave at least some time. The last of these tasks can need more time than is left. The run stops it when the time of the view is up. A Done, Canceled, or Archived task does not count. A task with a due date after today counts only when its extra completions are on.
+
+```text
+Errands view, sorted by title: Buy milk 10 min, Call bank 5 min, Post letter 15 min, Return book 5 min
+
+limit 2 tasks      -> Buy milk, Call bank
+limit 20 minutes   -> Buy milk, Call bank, Post letter; a run stops Post letter after 5 min
+limit 5 minutes    -> Buy milk; a run stops it after 5 min
+no limit           -> all four
+
+complete Buy milk with the limit of 2 tasks -> Call bank, Post letter
+```
+
+```text
+Chores view, limit 15 minutes, on a Monday with two blocks that use it
+Dust 10 min and Sweep 10 min, both due Monday; Vacuum 10 min, due Tuesday
+
+08:00 morning block   -> Dust, then Sweep, which stops after 5 min
+19:00 evening block   -> Sweep continues with 5 min to go; the view has the whole 15 min again
+Tuesday               -> Vacuum
+```
+
+```text
+Deep work view, limit 60 minutes: Write report (4 steps of 25 min), Plan week 10 min
+
+the first run of the view   -> steps 1-2, then step 3, which stops after 10 min
+the second run              -> step 3 continues for 15 min, step 4, then Plan week 10 min
+```
+
+The page of the view shows every task that matches the filter. Each task is in one part of the page:
+
+- **Longer than the limit:** each task that needs more time than the whole limit of minutes, on any date, so that you can change it before a run.
+- **Within the limit:** the tasks that a run can play now and that fit in the limit. The page takes them in the order of the sort, and stops at the first one that would go over the limit. The heading shows how much of the limit they use.
+- **After the limit:** every other task that a run can play now. Done, Canceled, and Archived tasks are also here, however long they are.
+- **Not due yet:** every other task with a due date after today. A task with extra completions on is never here, because each run can play it.
+
+A task never counts as within the limit when it needs more time than the limit has left. A run can still start such a task, and the view then stops it. With a limit of minutes, each task shows its minutes and its due date. The count of the view, a routine, and a run use the tasks that a run starts.
+
+```text
+Errands view, limit 20 minutes:
+  Within the limit   15 of 20 min   -> Buy milk 10 min, Call bank 5 min
+  After the limit                   -> Post letter 15 min, Return book 5 min
+  the count of the view             -> 3, because a run also starts Post letter
+
+Deep work view, limit 60 minutes:
+  Longer than the limit             -> Write report 1 h 40 min
+  After the limit                   -> Plan week 10 min
+
+Errands view, limit 2 tasks:
+  Within the limit   2 of 2 tasks   -> Buy milk, Call bank
+  After the limit                   -> Post letter, Return book
+
+Chores view, limit 15 minutes, on Monday before the morning block:
+  Within the limit   10 of 15 min   -> Dust 10 min
+  After the limit                   -> Sweep 10 min
+  Not due yet                       -> Vacuum 10 min
+  the count of the view             -> 2
+```
+
+A search narrows each part. It changes neither the limit nor the time that the tasks within it use.
+
+A step can be longer than the whole limit. It still plays, and one run of the view cannot finish it. A step that an earlier run stopped needs only the time that it has left. A step that runs in the background is never too long, because it does not use the minutes of the limit.
+
+The page shows such a step below its task, with its time. It opens its step. A step with the same title as its task has no row of its own. The page can raise the limit to the time of the longest task under "Longer than the limit", in whole minutes. A search also narrows the tasks that this button counts.
+
+```text
+Kitchen care view, limit 10 minutes:
+  Clean dishwasher: Empty filter 5 min, Run the cleaner 15 min, Wipe door 3 min
+  Water herbs 5 min
+  Mop 20 min
+
+longer than the limit          -> Clean dishwasher 23 min, with its step Run the cleaner 15 min; Mop 20 min
+after the limit                -> Water herbs, 5 min
+a run of the view              -> Empty filter, then Run the cleaner, which stops after 5 min
+raise the limit to 23 min      -> no task is longer than the limit
+```
+
+blocks.md describes how a run reaches a limit.
+
+```text
+Cleaning view, limit 1 task: Dust (repeats Tue), Vacuum (repeats Mon)
+
+within the limit on Monday        -> Dust
+a routine with the view, Monday   -> Vacuum plays
+```
+
+A task belongs to a routine when a run of that routine can reach it. It is an entry of the routine, or a task view in the routine matches it. A limit of that view changes nothing here, because the run can reach another task each day. A view whose own filter asks whether a task belongs to a routine counts too. Such a view never counts itself while it works out its own tasks.
+
+```text
+Morning routine: Make bed, Loose ends view
+Loose ends view: tasks that do not belong to a routine
+Tasks: Make bed, Fix lamp
+
+Loose ends view                          -> Fix lamp, also while the view is in Morning routine
+All tasks that belong to a routine       -> Make bed, Fix lamp
+```
+
+```text
+Morning routine: Make bed, First view, Second view
+First view: tasks that belong to a routine       Second view: tasks that belong to a routine
+Tasks: Make bed, Fix lamp
+
+First view    -> Make bed
+Second view   -> Make bed
 ```
 
 Run My Day has a built-in task view called "Recently Added". It cannot be deleted, renamed, or have its filter edited. It shows each task for 7 days, counting the day you added it, and the newest task comes first. A Done or Canceled task stays in it until its 7 days are over.
@@ -165,6 +275,19 @@ The filter of the view is checked for each day as if that day were today. The ta
 When you choose a day, you see its tasks, each with its time. When you choose a month in Year, you see each task of that month once. You see how many times it comes up, how long it takes each time, and how long it takes in the whole month. In both lists, the times add up to the total.
 
 The total time of a day is the sum of the estimates of its tasks. The total time of a month is the sum of its days, starting today.
+
+A limit of the view counts for each day on its own. A day shows the tasks that one run of the view starts on that day. A task without a due date also counts toward the limit of each day, in the order of the view's sort. So does a task with extra completions on, also on the days before its due date. A task that needs more time than the limit still shows, with its whole time.
+
+```text
+The view "Chores", sorted by title, has Dust 10 min every day, Mop 10 min every Friday, and Vacuum 10 min every Friday.
+
+limit 1 task     -> Friday: Dust, 10 min
+limit 15 min     -> Friday: Dust, Mop, 20 min
+no limit         -> Friday: Dust, Mop, Vacuum, 30 min
+
+add Clean closet, 10 min, no due date
+limit 15 min     -> Friday: Dust, 10 min, because Clean closet comes first in the sort
+```
 
 ```text
 Today is Wednesday, December 23. The view "Cleaning" has these tasks:

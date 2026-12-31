@@ -20,6 +20,7 @@ const tidyView = {
   filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
   sorts: [],
   manualOrder: [],
+  limit: null,
 };
 const readingView = {
   ...tidyView,

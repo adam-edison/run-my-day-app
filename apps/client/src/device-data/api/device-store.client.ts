@@ -2,27 +2,35 @@ import type { Block } from '@run-my-day/core/block';
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Label, LabelledTask, LabelsAfterChange } from '@run-my-day/core/label';
 import type { Playlist } from '@run-my-day/core/playlist';
-import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
-import { findRefusedItemIds, toSendableEntries } from '@run-my-day/core/sync';
+import type {
+  MatchingView,
+  RoutineRunStart,
+  SavedEntries,
+  SavedRoutine,
+} from '@run-my-day/core/routine';
+import { type CopyReplacement, findRefusedItemIds, hasWaitingChange } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
 import type { PlayedTrack, TrackPlay } from '@run-my-day/core/track-play';
 import type { TaskView } from '@run-my-day/core/task-view';
 import { eq } from 'drizzle-orm';
 
 import type {
-  CopyReplacement,
   DeviceChange,
   DeviceDatabase,
   DeviceMomentSource,
   DeviceStoreInterface,
   ServerCopy,
 } from '../device-data.domain';
-import { deviceTask, deviceTaskView } from '../device-data.schema';
+import type { TaskReplacementResult } from '../server-task.domain';
+import { deviceTask } from '../device-data.schema';
 import { readBlockRows, takeViewFromBlocks } from '../device-block-rows.helpers';
 import { replaceDeviceCopy } from '../device-copy-rows.helpers';
+import { readSavedEntries, readViewTasks } from '../device-view-source.helpers';
 import { readLabelledTasks, readLabels, saveLabelRows } from '../device-label-rows.helpers';
 import { addPlayRow, readPlayedTracks } from '../device-played-track-rows.helpers';
 import {
+  deleteTaskViewRow,
+  replaceTaskRow,
   saveBlockRow,
   savePlaylistRow,
   saveRoutineRow,
@@ -33,10 +41,8 @@ import {
 import {
   readHistory,
   readPlaylistRows,
-  readRoutineRows,
   readTaskRows,
   readTaskViewRows,
-  toCurrentDeviceTask,
   toTaskFields,
   writeHistory,
 } from '../device-store-rows.helpers';
@@ -90,13 +96,11 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   readSavedEntries(): SavedEntries {
-    const versions = this.readHistory();
-    const now = this.momentSource.clock.now().toISOString();
-    const tasks = this.readTasks().map(task => toCurrentDeviceTask(task, { versions, now }));
-    const routineRows = readRoutineRows(this.database);
-    const taskPairs = tasks.map(task => [task.id, task] as const);
-    const routinePairs = routineRows.map(row => [row.id, row.routine] as const);
-    return { tasksById: new Map(taskPairs), routinesById: new Map(routinePairs) };
+    return readSavedEntries(this.database, this.momentSource);
+  }
+
+  readViewTasks<View extends MatchingView>(views: View[]): (View & { tasks: Task[] })[] {
+    return readViewTasks(this.database, this.momentSource, views);
   }
 
   readTaskViews(): TaskView[] {
@@ -160,8 +164,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
 
   deleteTaskView(change: DeviceChange): void {
     this.database.transaction(transaction => {
-      const matchesTaskView = eq(deviceTaskView.id, change.itemId);
-      transaction.delete(deviceTaskView).where(matchesTaskView).run();
+      deleteTaskViewRow(transaction, change.itemId);
       takeViewFromBlocks(transaction, change.itemId);
       queueChange(transaction, change);
     });
@@ -205,15 +208,21 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     this.database.transaction(transaction => writeHistory(transaction, history));
   }
 
+  saveServerTask(task: Task, sentEntryId: string): TaskReplacementResult {
+    const history = this.readHistory();
+    const moment = toTaskValuesMoment(history, this.momentSource);
+    return this.database.transaction(transaction => {
+      const entries = readStoredEntries(transaction);
+      return replaceTaskRow(transaction, { task, sentEntryId, entries }, moment);
+    });
+  }
+
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement {
     this.loads.forget();
     return this.database.transaction(transaction => {
       const entries = readStoredEntries(transaction);
-      const queuedEntries = toSendableEntries(entries).filter(
-        ({ change }) => change.type !== 'saveRunningDevice'
-      );
 
-      if (queuedEntries.length > 0) {
+      if (hasWaitingChange(entries)) {
         return 'keptForQueuedChanges';
       }
 

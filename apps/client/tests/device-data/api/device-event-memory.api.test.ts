@@ -81,6 +81,7 @@ describe('the started events on SQLite', () => {
           position: 1,
           hasPassPlayed: true,
           playCount: 1,
+          passCount: 0,
           entryRun: null,
           completedTaskIds: ['shower'],
           outTaskIds: ['vitamins'],

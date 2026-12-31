@@ -2,7 +2,7 @@ import type { Block, BlockRefusal } from '../block/block.domain';
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type { Label } from '../label/label.domain';
 import type { Playlist, PlaylistRejection } from '../playlist/playlist.domain';
-import type { Routine, SavedRoutine } from '../routine/routine.domain';
+import type { SavedRoutine } from '../routine/routine.domain';
 import type { RoutineEditorRejection } from '../routine-editor/routine-editor.domain';
 import type { TaskEditorRejection } from '../task-editor/task-editor-api.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
@@ -13,7 +13,6 @@ import type { PlayedTrack } from '../track-play/track-play.domain';
 export interface DeviceMoment {
   history: DayAndTimeVersion[];
   now: string;
-  routines: Routine[];
 }
 
 export interface NewDeviceTask {
@@ -23,8 +22,6 @@ export interface NewDeviceTask {
 
 export type DeviceTaskChange =
   { type: 'changed'; task: Task } | { type: 'rejected'; rejection: TaskEditorRejection };
-
-export type DeviceTaskSave = DeviceTaskChange | { type: 'routinesTooLong'; routineNames: string[] };
 
 export type DeviceRoutineChange =
   | { type: 'changed'; routine: SavedRoutine }

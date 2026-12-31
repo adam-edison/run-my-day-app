@@ -2,7 +2,7 @@ import { toSpeechTexts } from '@run-my-day/core/announcement';
 import { useCallback, useMemo } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { DeviceDataEvent } from '../../device-data/device-data.domain';
+import type { DeviceDataEvent } from '../../device-data/device-data-event.domain';
 import { useDeviceRead } from '../../device-data/hooks/use-device-read.hook';
 import { useCurrentRunState } from '../../routine-run/hooks/use-routine-run.hook';
 
@@ -12,7 +12,8 @@ export function useSpeechTexts(isShown: boolean): string[] | null {
   const { speechTextApi } = useAppClients();
   const run = useCurrentRunState();
   const read = useCallback(
-    (signal: AbortSignal) => speechTextApi.listRunnableTexts(signal),
+    (signal: AbortSignal, changedTaskId?: string) =>
+      speechTextApi.listRunnableTexts(signal, changedTaskId),
     [speechTextApi]
   );
   const runnableTexts = useDeviceRead({ read, changeEvents, isShown });

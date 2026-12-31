@@ -45,7 +45,7 @@ describe('a repeating task whose step ends while the app is closed', () => {
     };
     const saved = markStepDone.mock.calls.map(([request]) => {
       const now = toDoneMoment(request, '2026-12-15T08:00:01.000Z');
-      return applyStepDone(plants, request, { history: [settings], routines: [], now });
+      return applyStepDone(plants, request, { history: [settings], now });
     });
 
     expect(saved).toMatchObject([

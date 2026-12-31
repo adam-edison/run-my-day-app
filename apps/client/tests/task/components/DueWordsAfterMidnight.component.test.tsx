@@ -23,6 +23,7 @@ describe('due dates at 1:00 on Friday, December 25, before the day starts at 4:0
         createdAt: '2026-12-01T15:00:00.000Z',
         name: 'Due today',
         manualOrder: [],
+        limit: null,
         filter: {
           type: 'group',
           match: 'all',

@@ -5,7 +5,7 @@ import {
   createTaskViewRequestSchema,
 } from '../task-view/task-view.domain';
 import { hasUnfinishedCondition } from '../task-view-builder/finished-filter.helpers';
-import { toDraftQuery, toManualOrder } from './picked-tasks.helpers';
+import { toDraftQuery, toManualOrder, toQueryOfView } from './picked-tasks.helpers';
 import type {
   TaskViewApiInterface,
   TaskViewPickerEvent,
@@ -60,7 +60,7 @@ export function toCreatedView({ context, event }: TaskViewPickerPieceInput) {
     taskViews: [...context.taskViews, view],
     chosenViewId: view.id,
     draft: null,
-    openedQuery: { filter: view.filter, sorts: view.sorts },
+    openedQuery: toQueryOfView(view),
     openedOrder: view.manualOrder,
     keptOrder: [],
     saveName: '',
@@ -82,8 +82,9 @@ export function createTaskViewSaveRequest(taskViewApi: TaskViewApiInterface) {
 function toNewViewInput({
   context,
 }: Pick<TaskViewPickerPieceInput, 'context'>): CreateTaskViewRequest {
-  const { filter, sorts } = toDraftQuery(context);
-  return { name: context.saveName, filter, sorts, manualOrder: toManualOrder(context) };
+  const { filter, sorts, limit = null } = toDraftQuery(context);
+  const manualOrder = toManualOrder(context);
+  return { name: context.saveName, filter, sorts, limit, manualOrder };
 }
 
 function toSaveProblems(request: CreateTaskViewRequest): TaskViewSaveProblem[] {

@@ -16,6 +16,7 @@ export function PageList<Item>({
   data,
   isSticky,
   header = null,
+  headerHeight = 0,
   footer = null,
   scrollResetKey,
   revealedKey = null,
@@ -56,7 +57,10 @@ export function PageList<Item>({
       keyboardShouldPersistTaps="handled"
       data={data}
       {...endReached}
-      getItemLayout={(_, index) => layouts[index] ?? { length: 0, offset: 0, index }}
+      getItemLayout={(_, index) => {
+        const { length, offset } = layouts[index] ?? { length: 0, offset: 0 };
+        return { length, offset: headerHeight + offset, index };
+      }}
       stickyHeaderIndices={stickyIndices}
       keyExtractor={keyExtractor}
       renderItem={({ item, index }) => <>{renderItem(item, index)}</>}

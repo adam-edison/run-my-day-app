@@ -29,6 +29,7 @@ describe('choosing Manual for a task view', () => {
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [{ property: 'title' as const, direction: 'ascending' as const }],
       manualOrder: [],
+      limit: null,
     };
     const manualSorts = [{ property: 'manual' as const, direction: 'ascending' as const }];
     const manualErrands = {
@@ -59,7 +60,7 @@ describe('choosing Manual for a task view', () => {
       expect.any(AbortSignal)
     );
     expect(updateTaskView).toHaveBeenCalledExactlyOnceWith(
-      { id: errands.id, filter: errands.filter, sorts: manualSorts },
+      { id: errands.id, filter: errands.filter, sorts: manualSorts, limit: null },
       expect.any(AbortSignal)
     );
     expect(actor.getSnapshot().context.taskViews).toEqual([manualErrands]);
@@ -74,6 +75,7 @@ describe('choosing Manual for a task view', () => {
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [{ property: 'title' as const, direction: 'ascending' as const }],
       manualOrder: [payRent.id, buyMilk.id, callBank.id],
+      limit: null,
     };
     const saveManualOrder = vi
       .fn<TaskViewApiInterface['saveManualOrder']>()
@@ -117,6 +119,7 @@ describe('choosing Manual for a task view', () => {
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [{ property: 'manual' as const, direction: 'ascending' as const }],
       manualOrder: [payRent.id, buyMilk.id],
+      limit: null,
     };
     const reading = {
       ...errands,

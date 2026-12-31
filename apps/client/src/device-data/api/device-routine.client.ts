@@ -5,6 +5,7 @@ import {
   type Routine,
   type RoutineChangeRequest,
   type RoutineIdRequest,
+  type RoutineView,
   toRoutine,
   toRoutines,
   type UpdateRoutineRequest,
@@ -29,9 +30,16 @@ export class DeviceRoutineClient implements RoutineApiInterface, RoutineEditorAp
   }
 
   async listRoutines(signal: AbortSignal): Promise<Routine[]> {
+    await this.device.deviceLoader.whenSaved();
     const { store } = await this.device.deviceLoader.whenLoaded(signal);
     const saved = store.readSavedEntries();
     return toRoutines(saved);
+  }
+
+  async listRoutineViews(signal: AbortSignal): Promise<RoutineView[]> {
+    const { store } = await this.device.deviceLoader.whenLoaded(signal);
+    const views = store.readTaskViews();
+    return store.readViewTasks(views);
   }
 
   async createRoutine(input: CreateRoutineRequest): Promise<CreateRoutineResult> {
@@ -50,6 +58,7 @@ export class DeviceRoutineClient implements RoutineApiInterface, RoutineEditorAp
   }
 
   async getRoutine({ id }: RoutineIdRequest, signal: AbortSignal): Promise<LoadRoutineResult> {
+    await this.device.deviceLoader.whenSaved();
     const { store } = await this.device.deviceLoader.whenLoaded(signal);
     const saved = store.readSavedEntries();
     const routine = saved.routinesById.get(id);

@@ -20,8 +20,7 @@ describe('a run with loops', () => {
     expect(panel.getByRole('heading', { name: 'Work' })).toBeOnTheScreen();
     expect(panel.getByLabelText('Round 1 of 8')).toBeOnTheScreen();
 
-    await user.press(screen.getByRole('button', { name: 'Done' }));
-    await user.press(screen.getByRole('button', { name: 'Done' }));
+    await finishSteps(user, 2);
 
     expect(panel.getByRole('heading', { name: 'Work' })).toBeOnTheScreen();
     expect(panel.getByLabelText('Round 2 of 8')).toBeOnTheScreen();

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import type { PressEvent } from '../form/button.domain';
+
 export interface MenuItemProps {
   label: string;
   explanation?: string;
@@ -11,7 +13,8 @@ export interface MenuItemProps {
   isChosen?: boolean;
   isSwitchedOn?: boolean;
   isOption?: boolean;
-  onPress: () => void;
+  onPressStart?: (event: PressEvent) => void;
+  onPress: (event: PressEvent) => void;
 }
 
 export type MenuItemTextProps = Pick<MenuItemProps, 'label' | 'explanation' | 'isChosen'>;
