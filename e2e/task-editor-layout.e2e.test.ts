@@ -2,7 +2,7 @@ import { createAccount } from './_fixtures/account';
 import { isAbove, readBox } from './_fixtures/boxes';
 import { changeNextRequest, withRepeatedStep } from './_fixtures/changed-request';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
-import { addFullTask } from './_fixtures/full-task';
+import { addFullTask, expectTimeZoneRowInPlace } from './_fixtures/full-task';
 import { hasNoPlusOverATitle, isEachLineAbove, readSettledTops } from './_fixtures/insert-place';
 import { expectPageNotShifted } from './_fixtures/outline-flow';
 import { expectTallRows } from './_fixtures/parts-fit';
@@ -45,6 +45,7 @@ test('nothing in the task editor, on the page of a step, in the choice of catego
     await openTask(page, task);
     await expect(page.getByRole('button', { name: /^Expand First / })).toBeVisible();
     await expect(start).toBeInViewport({ ratio: 1 });
+    await expectTimeZoneRowInPlace(page);
   });
 
   await checkLabelPickers(page);

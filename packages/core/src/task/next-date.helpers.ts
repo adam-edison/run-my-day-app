@@ -1,6 +1,5 @@
-import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
 import type { NextDate, NextDateResult } from './next-date.domain';
-import { toNextOccurrence } from './next-occurrence.helpers';
+import { toNextDue } from './next-due.helpers';
 import { toUncountedRepeat } from './optional-due.helpers';
 import { toPostponeCount } from './postpone.helpers';
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
@@ -11,18 +10,14 @@ import type { CompletionMoment, Task } from './task.domain';
 
 export function toNextDate(
   { due, repeat, status }: Pick<Task, 'due' | 'repeat' | 'status'>,
-  { history, now }: CompletionMoment
+  moment: CompletionMoment
 ): NextDate {
   if (due === null || repeat === null || isLockedStatus(status)) {
     return { type: 'none' };
   }
 
-  const next = toNextOccurrence({
-    repeat: toUncountedRepeat(repeat),
-    dueDate: due.date,
-    today: toUserDate(history, now),
-    firstDayOfWeek: toFirstDayOfWeekAt(history, now),
-  });
+  const uncountedRepeat = toUncountedRepeat(repeat);
+  const next = toNextDue(due, uncountedRepeat, moment);
   return next.type === 'ended' ? { type: 'none' } : { type: 'found', dueDate: next.dueDate };
 }
 
@@ -44,6 +39,7 @@ export function moveToNextDate(
 
   const status = task.status === 'started' ? 'ready' : task.status;
   const steps = toFreshSteps(task.steps);
-  const postponeCount = toPostponeCount(task, { dueDate, change: postponeChange });
+  const isDayChanged = task.due?.date !== dueDate;
+  const postponeCount = toPostponeCount(task, { change: postponeChange, isDayChanged });
   return { type: 'moved', task: { ...task, status, steps, due, postponeCount } };
 }

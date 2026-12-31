@@ -49,4 +49,33 @@ describe('task due dates with PostgreSQL', () => {
       cause: { code: '23514', constraint: 'task_due_time_has_a_due_date' },
     });
   });
+
+  it('saves the time zone of a due time, reads it back, and stores none for a task without one', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.68' } });
+    const client = request
+      .agent(app)
+      .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(signUp) });
+    const create = await client.post('/api/tasks').send({ title: 'Call Tokyo office' });
+    const path = '/api/tasks/' + create.body.id;
+    const due = { date: '2026-12-23', time: '01:00', isOptional: false };
+
+    const withZone = await client.patch(path).send({ due: { ...due, timeZone: 'Asia/Tokyo' } });
+    const readWithZone = await client.get(path);
+    const withoutZone = await client.patch(path).send({ due });
+    const readWithoutZone = await client.get(path);
+
+    expect([withZone.status, withoutZone.status]).toEqual([200, 200]);
+    expect(readWithZone.body.due).toEqual({ ...due, timeZone: 'Asia/Tokyo' });
+    expect(readWithoutZone.body.due).toEqual(due);
+  });
+
+  it('rejects a stored time zone without a due time', async () => {
+    const userId = await createTestUser();
+    const tasks = new TestTaskRepository({ databaseClient: createAppDatabaseClient() });
+
+    await expect(tasks.createTaskWithTimeZoneOnly(userId)).rejects.toMatchObject({
+      cause: { code: '23514', constraint: 'task_due_time_zone_has_a_due_time' },
+    });
+  });
 });

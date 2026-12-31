@@ -1,4 +1,4 @@
-import { dueDraftSchema, toDueChipText, toRepeatChipText } from '@run-my-day/core/task';
+import { dueDraftSchema, toDueChipText, toDueHere, toRepeatChipText } from '@run-my-day/core/task';
 import Calendar from 'lucide-react-native/icons/calendar';
 import RepeatIcon from 'lucide-react-native/icons/repeat';
 import { useState } from 'react';
@@ -21,8 +21,9 @@ export function DueChips({ due, repeat, canChoose, calendarSettings, onChangeDue
     onChangeDue: (nextDue, _timing, nextRepeat) => onChangeDue(nextDue, nextRepeat ?? null),
   });
   const parsedDue = dueDraftSchema.safeParse(due).data ?? null;
+  const { moment, today } = calendarSettings;
   const dueText =
-    parsedDue === null ? 'Date' : toDueChipText({ due: parsedDue, today: calendarSettings.today });
+    parsedDue === null ? 'Date' : toDueChipText({ due: toDueHere(parsedDue, moment), today });
   const iconProps = {
     size: 17,
     color: colors.mutedForeground,

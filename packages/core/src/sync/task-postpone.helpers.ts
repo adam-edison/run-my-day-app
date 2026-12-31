@@ -1,9 +1,10 @@
 import { toUserDate } from '../day-and-time/user-date.helpers';
+import { toDueHere } from '../task/due-zone.helpers';
 import type { NextDateMove } from '../task/next-date.domain';
 import { toNextDate } from '../task/next-date.helpers';
 import { isPostponement } from '../task/postpone.helpers';
 import type { UpdateTaskRequest } from '../task/task-request.domain';
-import type { CompletionMoment, Task } from '../task/task.domain';
+import type { CompletionMoment, Due, Task } from '../task/task.domain';
 import type { DeviceMoment } from './device-changes.domain';
 
 export function withPostponeChange(
@@ -17,8 +18,8 @@ export function withPostponeChange(
     return request;
   }
 
-  const today = toUserDate([first, ...later], now);
-  return isPostponement(before.due, request.due, today)
+  const moment: CompletionMoment = { history: [first, ...later], now };
+  return isDuePostponed(before.due, request.due, moment)
     ? { ...request, postponeChange: 1 }
     : request;
 }
@@ -41,8 +42,15 @@ export function toNextDateRequest(
   }
 
   const { dueDate } = next;
-  const today = toUserDate(moment.history, now);
   const request = { id: before.id, dueDate };
-  const isPostponed = isPostponement(before.due, { date: dueDate }, today);
+  const nextDue = before.due === null ? null : { ...before.due, date: dueDate };
+  const isPostponed = isDuePostponed(before.due, nextDue, moment);
   return { type: 'found', request: isPostponed ? { ...request, postponeChange: 1 } : request };
+}
+
+function isDuePostponed(before: Due | null, after: Due | null, moment: CompletionMoment): boolean {
+  const today = toUserDate(moment.history, moment.now);
+  const beforeHere = before === null ? null : toDueHere(before, moment);
+  const afterHere = after === null ? null : toDueHere(after, moment);
+  return isPostponement(beforeHere, afterHere, today);
 }

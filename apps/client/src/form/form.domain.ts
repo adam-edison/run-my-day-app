@@ -91,6 +91,10 @@ export interface ChoiceRowProps extends ChoiceBoxProps {
   buttonRef?: Ref<ViewElement>;
 }
 
+export interface ChoiceRowButtonProps extends Omit<SettingValueButtonProps, 'icon'> {
+  buttonRef?: Ref<ViewElement>;
+}
+
 export interface SettingValueButtonProps {
   icon: ComponentType<IconProps>;
   label: string;

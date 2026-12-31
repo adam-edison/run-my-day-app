@@ -49,8 +49,6 @@ describe('due dialog machine', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-13',
-      firstDayOfWeek: 'monday',
     });
 
     expect(actor.getSnapshot().value).toBe('closed');
@@ -73,8 +71,6 @@ describe('due dialog machine', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-13',
-      firstDayOfWeek: 'monday',
     });
 
     expect(effects.setDue).toHaveBeenCalledWith(
@@ -96,8 +92,6 @@ describe('due dialog machine', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-13',
-      firstDayOfWeek: 'monday',
     });
 
     expect(actor.getSnapshot().value).toBe('closed');
@@ -121,8 +115,6 @@ describe('due dialog machine', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-13',
-      firstDayOfWeek: 'monday',
     });
 
     expect(effects.setDue).toHaveBeenCalledWith(
@@ -161,8 +153,6 @@ describe('due dialog machine', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-13',
-      firstDayOfWeek: 'monday',
     });
 
     expect(actor.getSnapshot().value).toBe('closed');
@@ -183,8 +173,6 @@ describe('due dialog machine', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-13',
-      firstDayOfWeek: 'monday',
     });
 
     expect(actor.getSnapshot().value).toBe('closed');

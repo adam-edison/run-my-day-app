@@ -69,7 +69,7 @@ the phone is online again                        -> Buy milk, Pay rent, Fix sink
 
 ## Two devices change the same item
 
-Each save of a task or a routine sends only what you changed. When two devices change different fields, both changes are kept, also when one device was offline. When they change the same field, the change that the server receives last wins. The due date, its time, and whether a missed date moves on, with "Skip it" or "Move it to the next day", are one field. The repeat, with "Keep them all" or "Keep just one", is another field.
+Each save of a task or a routine sends only what you changed. When two devices change different fields, both changes are kept, also when one device was offline. When they change the same field, the change that the server receives last wins. The due date, its time, its time zone, and whether a missed date moves on, with "Skip it" or "Move it to the next day", are one field. The repeat, with "Keep them all" or "Keep just one", is another field.
 
 ```text
 The phone is offline.

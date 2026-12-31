@@ -1,6 +1,5 @@
-import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
 import { isKeepingDone } from './completion-record.helpers';
-import { toNextOccurrence } from './next-occurrence.helpers';
+import { toNextDue } from './next-due.helpers';
 import {
   defaultStepLoopCount,
   defaultStepRunsInBackground,
@@ -179,16 +178,14 @@ export function isDoneStepChanged(savedSteps: Step[], stepEdits: StepEdit[]): bo
   });
 }
 
-function toNextDueTask(task: Task, { history, now }: CompletionMoment): NextDueTask {
+function toNextDueTask(task: Task, moment: CompletionMoment): NextDueTask {
   const { due, repeat } = task;
 
   if (due === null || repeat === null) {
     return { type: 'ended' };
   }
 
-  const today = toUserDate(history, now);
-  const firstDayOfWeek = toFirstDayOfWeekAt(history, now);
-  const next = toNextOccurrence({ repeat, dueDate: due.date, today, firstDayOfWeek });
+  const next = toNextDue(due, repeat, moment);
 
   if (next.type === 'ended') {
     return next;

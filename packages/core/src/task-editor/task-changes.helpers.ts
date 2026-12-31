@@ -20,7 +20,11 @@ export function toTaskChanges({ steps, groups, ...fields }: TaskDraft) {
 }
 
 export function toDueDraft(due: Due | null): DueDraft {
-  return { date: due?.date ?? '', time: due?.time ?? '', isOptional: due?.isOptional ?? false };
+  if (due === null) {
+    return { date: '', time: '', isOptional: false };
+  }
+
+  return { ...due, time: due.time ?? '' };
 }
 
 export function toTaskChangeErrors(issues: z.core.$ZodIssue[]) {

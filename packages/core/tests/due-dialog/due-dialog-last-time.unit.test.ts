@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { isLastTimeChosen } from '../../src/due-dialog/due-dialog';
 import { startDueDialog } from '../_fixtures/due-dialog/started-due-dialog';
+import { toZoneMoment } from '../_fixtures/task/zone-moment';
 
 describe('the last time in the due date dialog', () => {
   it('finds the last time for a count of 1 and sets the repeat', () => {
     const { actor, effects } = startDueDialog();
     const due = { date: '2026-12-14', time: '', isOptional: false };
-    const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
+    const settings = { moment: toZoneMoment('UTC', '2026-12-14T12:00:00.000Z') };
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
@@ -15,7 +16,7 @@ describe('the last time in the due date dialog', () => {
     actor.send({ type: 'endCountChanged', count: '1' });
     actor.send({ type: 'endCountSet' });
     const isLast = isLastTimeChosen(actor.getSnapshot().context, settings);
-    actor.send({ type: 'setPressed', repeat: null, ...settings });
+    actor.send({ type: 'setPressed', repeat: null });
 
     expect(isLast).toBe(true);
     expect(effects.setDue).toHaveBeenCalledWith(due, {
@@ -29,7 +30,7 @@ describe('the last time in the due date dialog', () => {
   it('finds no last time for a count of 2', () => {
     const { actor } = startDueDialog();
     const due = { date: '2026-12-14', time: '', isOptional: false };
-    const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
+    const settings = { moment: toZoneMoment('UTC', '2026-12-14T12:00:00.000Z') };
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
@@ -43,14 +44,14 @@ describe('the last time in the due date dialog', () => {
   it('finds the last time for a weekly end date before the next due date and sets the repeat', () => {
     const { actor, effects } = startDueDialog();
     const due = { date: '2026-12-14', time: '', isOptional: false };
-    const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
+    const settings = { moment: toZoneMoment('UTC', '2026-12-14T12:00:00.000Z') };
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'weekly' });
     actor.send({ type: 'endsChosen', choice: 'onDate', today: '2026-12-14' });
     actor.send({ type: 'endDatePressed', date: '2026-12-20' });
     const isLast = isLastTimeChosen(actor.getSnapshot().context, settings);
-    actor.send({ type: 'setPressed', repeat: null, ...settings });
+    actor.send({ type: 'setPressed', repeat: null });
 
     expect(isLast).toBe(true);
     expect(effects.setDue).toHaveBeenCalledWith(due, {
@@ -70,13 +71,13 @@ describe('the last time in the due date dialog', () => {
       ends: { type: 'onDate' as const, date: '2026-12-17' },
     };
     const due = { date: '2026-12-16', time: '', isOptional: false };
-    const settings = { today: '2026-12-15', firstDayOfWeek: 'monday' } as const;
+    const settings = { moment: toZoneMoment('UTC', '2026-12-15T12:00:00.000Z') };
 
     actor.send({ type: 'opened', due, repeat, today: '2026-12-15' });
     const isLastBefore = isLastTimeChosen(actor.getSnapshot().context, settings);
     actor.send({ type: 'draftChanged', draft: '2026-12-17' });
     const isLastAfter = isLastTimeChosen(actor.getSnapshot().context, settings);
-    actor.send({ type: 'setPressed', repeat, ...settings });
+    actor.send({ type: 'setPressed', repeat });
 
     expect([isLastBefore, isLastAfter]).toEqual([false, true]);
     expect(effects.setDue).toHaveBeenCalledWith(
@@ -94,12 +95,12 @@ describe('the last time in the due date dialog', () => {
       ends: { type: 'onDate' as const, date: '2026-12-17' },
     };
     const due = { date: '2026-12-16', time: '', isOptional: false };
-    const settings = { today: '2026-12-15', firstDayOfWeek: 'monday' } as const;
+    const settings = { moment: toZoneMoment('UTC', '2026-12-15T12:00:00.000Z') };
 
     actor.send({ type: 'opened', due, repeat, today: '2026-12-15' });
     actor.send({ type: 'presetChosen', preset: 'weekly' });
     const isLast = isLastTimeChosen(actor.getSnapshot().context, settings);
-    actor.send({ type: 'setPressed', repeat, ...settings });
+    actor.send({ type: 'setPressed', repeat });
 
     expect(isLast).toBe(true);
     expect(effects.setDue).toHaveBeenCalledWith(due, {
@@ -119,12 +120,12 @@ describe('the last time in the due date dialog', () => {
       ends: { type: 'afterCount' as const, count: 1, completedCount: 0 },
     };
     const due = { date: '2026-12-15', time: '', isOptional: false };
-    const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
+    const settings = { moment: toZoneMoment('UTC', '2026-12-14T12:00:00.000Z') };
 
     actor.send({ type: 'opened', due, repeat, today: '2026-12-14' });
     actor.send({ type: 'draftChanged', draft: '2026-12-16' });
     const isLast = isLastTimeChosen(actor.getSnapshot().context, settings);
-    actor.send({ type: 'setPressed', repeat, ...settings });
+    actor.send({ type: 'setPressed', repeat });
 
     expect(isLast).toBe(true);
     expect(effects.setDue).toHaveBeenCalledWith(
