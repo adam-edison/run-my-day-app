@@ -208,6 +208,16 @@ a {
 .question > .bad:empty {
   display: none;
 }
+.newer {
+  margin: 8px 0 0;
+  color: var(--soft);
+}
+.newer button {
+  min-height: 32px;
+  color: var(--focus);
+  font-weight: 500;
+  text-decoration: underline;
+}
 .message {
   padding: 6px 0 10px;
 }
@@ -257,19 +267,40 @@ a {
   overflow-x: auto;
   overflow-wrap: normal;
 }
+.pictures {
+  display: flex;
+  flex-wrap: wrap;
+}
+.picture {
+  display: inline-block;
+  width: min(260px, 100%);
+  margin: 8px 14px 8px 0;
+  vertical-align: top;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 19px;
+}
+.picture button {
+  display: block;
+  cursor: zoom-in;
+}
+.picture img {
+  display: block;
+  max-width: 100%;
+  max-height: 460px;
+  margin-bottom: 4px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+}
 .message summary {
   padding: 6px 0;
   color: var(--focus);
   font-weight: 500;
   cursor: pointer;
 }
-.earlier {
+.other {
   margin-bottom: 10px;
   border-bottom: 1px solid var(--line);
-}
-.message .shots {
-  padding: 4px 0 10px;
-  border-top: 0;
 }
 .test b {
   display: block;

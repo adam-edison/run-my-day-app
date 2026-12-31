@@ -25,6 +25,7 @@ const secondCup = {
   mood: null,
   lengthInSeconds: 206,
   addedAt: '2026-12-20T08:00:00.000Z',
+  isMissing: false,
 };
 
 describe('tracks in a playlist', () => {

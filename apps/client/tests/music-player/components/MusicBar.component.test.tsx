@@ -94,40 +94,31 @@ describe('the music bar', () => {
     expect(getMusicBar().getByText('0:00')).toBeOnTheScreen();
   });
 
-  it('opens Now playing with the next five tracks, and plays the pressed one', async () => {
-    const titles = ['Ash', 'Birch', 'Cedar', 'Dogwood', 'Elm', 'Fir', 'Ginkgo'];
-    const { user, musicSound } = await openMusic('/library', { titles });
-    await user.press(await screen.findByRole('button', { name: 'Play Ash' }));
+  it('opens Track details of the playing track with a press on its title and artist', async () => {
+    const { user } = await openMusic('/library', { titles: ['Ash', 'Birch'] });
+    await user.press(await screen.findByRole('button', { name: 'Play Birch' }));
 
-    await user.press(screen.getByRole('button', { name: 'Open Now playing, Ash, Lumen Trio' }));
-
-    const sheet = within(await screen.findByLabelText('Now playing'));
-    expect(sheet.getByText('Lumen Trio, Daylight')).toBeOnTheScreen();
-    const next = within(sheet.getByLabelText('Next tracks'));
-    expect(next.getAllByRole('button').map(row => row.props.accessibilityLabel)).toEqual([
-      'Play Birch',
-      'Play Cedar',
-      'Play Dogwood',
-      'Play Elm',
-      'Play Fir',
-    ]);
-    await user.press(next.getByRole('button', { name: 'Play Elm' }));
-    expect(musicSound.startedPaths).toEqual(['ash.mp3', 'elm.mp3']);
-    expect(sheet.getByRole('button', { name: 'Play Ginkgo' })).toBeOnTheScreen();
-    expect(sheet.queryByRole('button', { name: 'Play Cedar' })).toBeNull();
-  });
-
-  it('shows the values of the playing track from Now playing', async () => {
-    const { user } = await openMusic('/library', { titles: ['Green Hour'] });
-    await user.press(await screen.findByRole('button', { name: 'Play Green Hour' }));
-    await user.press(screen.getByRole('button', { name: /^Open Now playing/ }));
-    const sheet = within(await screen.findByLabelText('Now playing'));
-
-    await user.press(await sheet.findByRole('button', { name: 'Track details', disabled: false }));
+    await user.press(screen.getByRole('button', { name: 'Open Track details, Birch, Lumen Trio' }));
 
     const details = within(await screen.findByLabelText('Track details'));
-    expect(within(details.getByLabelText('Title')).getByText('Green Hour')).toBeOnTheScreen();
+    expect(within(details.getByLabelText('Title')).getByText('Birch')).toBeOnTheScreen();
     expect(within(details.getByLabelText('Length')).getByText('3:00')).toBeOnTheScreen();
+  });
+
+  it('keeps the details of the pressed track when the next one plays, and opens the next one after', async () => {
+    const { user, reportSound } = await openMusic('/library', { titles: ['Ash', 'Birch'] });
+    await user.press(await screen.findByRole('button', { name: 'Play Ash' }));
+    await user.press(screen.getByRole('button', { name: 'Open Track details, Ash, Lumen Trio' }));
+    const details = within(await screen.findByLabelText('Track details'));
+
+    await reportSound({ type: 'soundEnded' });
+
+    expect(within(details.getByLabelText('Title')).getByText('Ash')).toBeOnTheScreen();
+    await user.press(details.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByLabelText('Track details')).toBeNull();
+    await user.press(screen.getByRole('button', { name: 'Open Track details, Birch, Lumen Trio' }));
+    const nextDetails = within(await screen.findByLabelText('Track details'));
+    expect(within(nextDetails.getByLabelText('Title')).getByText('Birch')).toBeOnTheScreen();
   });
 
   it('says that access is needed when the browser refuses the music folder, and shows no bar', async () => {

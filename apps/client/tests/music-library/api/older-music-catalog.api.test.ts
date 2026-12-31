@@ -66,7 +66,7 @@ describe('a music catalog from an older version of the app', () => {
       { album: 'Winter Mix', albumArtist: null, discNumber: null, trackNumber: null },
     ]);
     expect(await catalog.listTracks()).toEqual([
-      { ...scanned, addedAt: '2026-12-01T08:00:00.000Z' },
+      { ...scanned, addedAt: '2026-12-01T08:00:00.000Z', isMissing: false },
     ]);
   });
 

@@ -46,7 +46,14 @@ Ask the developer to test only after this section has run for that branch, every
 
 ## 2. Hand over
 
-Report the pull request link, what the branch adds, which checks and test files passed, and each finding from the review with its fix. Also list each assumption that the developer has not seen yet, after the check in section 2 of the `decide` skill, and each behavior that no test checks. When you list an assumption, end the message with "Is one of these assumptions wrong?", because the hand test page shows a message beside a waiting hand test only when it holds a question. Before that line, give the developer the address of the test on the hand test page. Never repeat its steps in chat. After a fix, report what changed, which checks passed, and each new assumption in the same way, and give the address again.
+The developer must know from the first sentence what to do. Write one of these two messages, with the address of the test on the hand test page:
+
+- When the developer has seen every assumption, start with "Please test #<number>: <address>".
+- When some assumptions are new, check them first, as section 2 of the `decide` skill describes. Then start with "Correct each choice below that is wrong, and then test #<number>: <address>". List the choices right after it, each with its picture, as section 1 of the `decide` skill describes. End the message with "Is one of these choices wrong?". The hand test page then shows a "Nothing is wrong" button, and it shows a message beside a waiting hand test only when it holds a question.
+
+After a fix, add one short bullet for each thing that changed. Say what the developer does and what they then see.
+
+Ask nothing else. When you wonder whether another part of the app should change too, choose the answer yourself and list it as an assumption. Never repeat the test steps. The pull request description holds the checks that passed, the findings of the review, and each behavior that no test checks, so leave them out of the message.
 
 The developer marks each test case on the page. When they submit the test, the harness wakes this chat with every result, note, and screenshot path. Read each screenshot before handling its test case.
 

@@ -8,6 +8,7 @@ import type {
   ScannedFile,
   TimeLeft,
 } from '../music-library/music-library.domain';
+import type { ScanRun } from './scan.domain';
 
 export type FolderScanResult =
   | { type: 'read'; folderId: string; paths: string[] }
@@ -32,6 +33,7 @@ export interface MusicCatalogInterface {
   readSummary(): Promise<MusicLibrarySummary>;
   addFolder(folder: PickedMusicFolder): Promise<void>;
   removeFolder(folderId: string): Promise<void>;
+  startFolderScan(folderId: string): Promise<void>;
   readSavedFiles(folderId: string): Promise<SavedFile[]>;
   saveFile(result: FileScanResult, scannedAt: string): Promise<void>;
   finishScan(results: FolderScanResult[]): Promise<void>;
@@ -70,7 +72,7 @@ export type MusicFolderSupport =
 
 export type FolderAccessAnswer = 'allowed' | 'refused';
 
-interface FolderCounts {
+export interface FolderCounts {
   checkedCount: number;
   foundCount: number;
 }
@@ -158,6 +160,7 @@ type MusicLibraryScreenEvent =
   | { type: 'accessRequested'; folderId: string }
   | { type: 'removeRequested'; folderId: string }
   | { type: 'scanRequested' }
+  | { type: 'missingFilesChanged' }
   | { type: 'stopRequested' }
   | { type: 'clearRequested' }
   | { type: 'pageHidden' }
@@ -200,41 +203,4 @@ export interface FolderReading {
   run: ScanRun;
   paths: string[];
   problem: MusicFolderProblem | 'open';
-}
-
-export type ScanOrder =
-  { type: 'stop' } | { type: 'giveUp' } | { type: 'pause' } | { type: 'resume' };
-
-export interface ScanControl {
-  signal: AbortSignal;
-  isStopped(): boolean;
-  isClosed(): boolean;
-  stop(): void;
-  giveUp(): void;
-  close(): void;
-  untilEnd<Result>(work: Promise<Result>): Promise<Result>;
-}
-
-export interface ScanReport {
-  reportFolders(counts: FolderCounts): void;
-  startFiles(fileCount: number): void;
-  countFile(): void;
-  pause(): void;
-  resume(): void;
-}
-
-export interface ScanTiming {
-  startedAt: number;
-  files: FilesRead;
-  beforePause: { readCount: number; elapsed: number } | null;
-}
-
-export interface ScanProgressControl {
-  control: ScanControl;
-  report: ScanReport;
-}
-
-export interface ScanRun extends ScanProgressControl {
-  catalog: MusicCatalogInterface;
-  scannedAt: string;
 }

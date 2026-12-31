@@ -24,6 +24,7 @@ describe('server copy with refused items kept', () => {
       routines: [],
       taskViews: [],
       playlists: [],
+      playedTracks: [],
       labels: [],
     };
     const device = {
@@ -31,6 +32,7 @@ describe('server copy with refused items kept', () => {
       routines: [],
       taskViews: [],
       playlists: [],
+      playedTracks: [],
       labels: [],
     };
 
@@ -72,7 +74,7 @@ describe('server copy with refused items kept', () => {
       ...cleaning,
       entries: [{ id: '5a2b3c4d-0000-4000-8000-000000000013', routineId: weekday.id }],
     };
-    const noOthers = { labels: [], tasks: [], taskViews: [], playlists: [] };
+    const noOthers = { labels: [], tasks: [], taskViews: [], playlists: [], playedTracks: [] };
     const server = { ...noOthers, routines: [cleaning, serverWeekday, morning] };
     const device = { ...noOthers, routines: [deviceCleaning, weekday, morning] };
 
@@ -95,7 +97,7 @@ describe('server copy with refused items kept', () => {
     };
     const reading = { ...errands, id: '6a2b3c4d-0000-4000-8000-000000000002', name: 'Reading' };
     const deviceErrands = { ...errands, manualOrder: [buyMilkId, payRentId] };
-    const noOthers = { labels: [], tasks: [], routines: [], playlists: [] };
+    const noOthers = { labels: [], tasks: [], routines: [], playlists: [], playedTracks: [] };
     const server = { ...noOthers, taskViews: [errands] };
     const device = { ...noOthers, taskViews: [deviceErrands, reading] };
 
@@ -114,7 +116,7 @@ describe('server copy with refused items kept', () => {
       entries: [],
     };
     const focus = { ...kitchen, id: '7a2b3c4d-0000-4000-8000-000000000002', name: 'Focus' };
-    const noOthers = { labels: [], tasks: [], routines: [], taskViews: [] };
+    const noOthers = { labels: [], tasks: [], routines: [], taskViews: [], playedTracks: [] };
     const server = { ...noOthers, playlists: [kitchen, { ...focus, name: 'Deep focus' }] };
     const device = { ...noOthers, playlists: [{ ...kitchen, name: 'Cooking' }, focus] };
 

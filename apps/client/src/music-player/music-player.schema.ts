@@ -6,6 +6,8 @@ export const musicPlace = sqliteTable('music_place', {
   source: text('source', { mode: 'json' }).$type<MusicSource>().notNull(),
   trackIndex: integer('track_index').notNull(),
   seconds: real('seconds').notNull(),
+  heardSeconds: real('heard_seconds').notNull().default(0),
+  isPlayRecorded: integer('is_play_recorded', { mode: 'boolean' }).notNull().default(false),
   heldByRun: text('held_by_run'),
 });
 

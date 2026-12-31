@@ -12,6 +12,7 @@ import {
   startWithQuestion,
   writeByDeveloper,
   writeByStream,
+  writeCheckEnd,
 } from '../_fixtures/harness/transcripts';
 
 const SESSION = '#38 Scan folders';
@@ -19,7 +20,7 @@ const SESSION = '#38 Scan folders';
 describe('the question of a stream whose work still runs in the background', () => {
   it('lists a question that the stream asked while its subagent still works', async () => {
     const { harness, address } = await startWithQuestion([writeByStream('first', 'Which one?')]);
-    await sendAnswer(address, 'first', 'Folders.');
+    await sendAnswer(address, 'Which one?', 'Folders.');
     await checkStreams(harness);
     const wake = (await listClaudeCalls(harness, '--bg')).at(-1);
     await changeFakeSession(harness, SESSION, { state: 'working', status: 'busy', startedAt: 0 });
@@ -28,10 +29,10 @@ describe('the question of a stream whose work still runs in the background', () 
       writeByStream('report', 'The review runs. I report its result.'),
     ]);
     const whileReporting = await readQuestion(address);
-    await addToTranscript(harness, [writeByStream('second', 'Which sound?')]);
+    await addToTranscript(harness, [writeByStream('second', 'Which sound?'), writeCheckEnd()]);
 
     const whileAsking = await readQuestion(address);
-    await sendAnswer(address, 'second', 'K2');
+    await sendAnswer(address, 'Which sound?', 'K2');
     const whenAnswered = await readQuestion(address);
 
     expect(whileReporting).toMatchObject({ answer: { text: 'Folders.', state: 'working' } });
@@ -61,7 +62,7 @@ describe('the question of a stream whose work still runs in the background', () 
       writeByStream('first', 'Connect your phone.', elevenMinutesAgo),
     ]);
     await changeFakeSession(harness, SESSION, { status: 'busy' });
-    await sendAnswer(address, 'first', 'It is connected.');
+    await sendAnswer(address, 'Connect your phone.', 'It is connected.');
 
     const lines = await checkStreams(harness);
 

@@ -1,7 +1,8 @@
-import type { MusicMessage } from '@run-my-day/core/music-player';
+import type { FixedMusicMessage, MusicMessage } from '@run-my-day/core/music-player';
 
-const MUSIC_MESSAGES: Record<MusicMessage, string> = {
+const MUSIC_MESSAGES: Record<FixedMusicMessage, string> = {
   emptyPlaylist: 'This playlist has no tracks.',
+  noMusic: 'This device has no music yet. Add a music folder and scan it.',
   noFiles: 'None of the tracks of this playlist are on this device.',
   noFilesFromHere: 'This track and the tracks after it are not on this device.',
   catalogUnread: 'The app could not open your library. Try again.',
@@ -10,5 +11,10 @@ const MUSIC_MESSAGES: Record<MusicMessage, string> = {
 };
 
 export function toMusicMessageText(message: MusicMessage): string {
-  return MUSIC_MESSAGES[message];
+  if (typeof message === 'string') {
+    return MUSIC_MESSAGES[message];
+  }
+
+  const reason = `"${message.title}" can't play, because its file is not on this device.`;
+  return `${reason} If you moved or renamed the file, scan your music folders.`;
 }

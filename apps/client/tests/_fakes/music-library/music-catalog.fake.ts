@@ -13,10 +13,15 @@ import type {
   MusicCatalogInterface,
   SavedFile,
 } from '@run-my-day/core/music-library-screen';
-import type { ChangedTrack } from '@run-my-day/core/track-file';
+import type { MusicFile, PlayableLibraryInterface } from '@run-my-day/core/music-player';
+import type { ChangedTrack, TrackFile } from '@run-my-day/core/track-file';
 
 export class MusicCatalogFake
-  implements MusicCatalogInterface, TrackCatalogInterface, ChangedTrackListInterface
+  implements
+    MusicCatalogInterface,
+    TrackCatalogInterface,
+    ChangedTrackListInterface,
+    PlayableLibraryInterface
 {
   private summary: MusicLibrarySummary;
   private tracks: CatalogTrack[];
@@ -38,6 +43,14 @@ export class MusicCatalogFake
     return this.tracks;
   }
 
+  async listPlayableTracks(): Promise<CatalogTrack[]> {
+    return this.tracks.filter(track => !track.isMissing);
+  }
+
+  async listTrackFiles(): Promise<TrackFile[]> {
+    return [];
+  }
+
   async listChangedTracks(): Promise<ChangedTrack[]> {
     return [];
   }
@@ -53,6 +66,10 @@ export class MusicCatalogFake
     this.tracks = this.tracks.filter(track => track.folderId !== folderId);
   }
 
+  async startFolderScan(): Promise<void> {
+    return;
+  }
+
   async readSavedFiles(): Promise<SavedFile[]> {
     return [];
   }
@@ -62,7 +79,10 @@ export class MusicCatalogFake
     this.removeFiles(savedPath => savedPath === path);
 
     if (scannedFile.type === 'track') {
-      this.tracks = [...this.tracks, { ...scannedFile.track, addedAt: scannedAt }];
+      this.tracks = [
+        ...this.tracks,
+        { ...scannedFile.track, addedAt: scannedAt, isMissing: false },
+      ];
       this.summary = { ...this.summary, trackCount: this.tracks.length };
     } else {
       const unaddedFiles = [...this.summary.unaddedFiles, scannedFile.file];
@@ -83,6 +103,18 @@ export class MusicCatalogFake
 
   async matchPlaylistTracks(): Promise<void> {
     return;
+  }
+
+  async forgetFile({ path }: MusicFile): Promise<void> {
+    this.tracks = this.tracks.map(track =>
+      track.path === path ? { ...track, isMissing: true } : track
+    );
+  }
+
+  async restoreFile({ path }: MusicFile): Promise<void> {
+    this.tracks = this.tracks.map(track =>
+      track.path === path ? { ...track, isMissing: false } : track
+    );
   }
 
   async clearTracks(): Promise<void> {

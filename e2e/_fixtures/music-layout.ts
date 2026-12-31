@@ -1,9 +1,8 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { keptRunControls } from './kept-run';
-import { scanAgain } from './library';
-import { deleteMusicEntry, writeTaggedSong } from './music-folders';
 import { addRoutine, addTask, startRoutine } from './routine-run';
+import { deleteMusicEntry } from './music-folders';
 import { checkScreen } from './screen-fit';
 
 export async function checkShortMusicScreens(page: Page): Promise<void> {
@@ -24,23 +23,7 @@ export async function checkShortMusicScreens(page: Page): Promise<void> {
 
 export async function checkLongMusicScreens(page: Page): Promise<void> {
   const bar = findMusicBar(page);
-  const sheet = page.getByRole('dialog', { name: 'Now playing' });
-  const nextTracks = sheet.getByRole('list', { name: 'Next tracks' }).getByRole('listitem');
-
-  await checkScreen(page, 'Now playing with one next track', async () => {
-    await bar.getByRole('button', { name: /^Open Now playing/ }).click();
-    await expect(sheet.getByRole('button', { name: 'Track details' })).toBeEnabled();
-  });
-  await page.keyboard.press('Escape');
-
-  for (let number = 1; number <= 5; number += 1) {
-    await writeTaggedSong(page, `Music/next-${number}.flac`, {
-      title: `Zz ${number} ${'Song About Every Morning '.repeat(6)}`,
-      artist: 'The Very Long Named Orchestra Of The Northern Coast '.repeat(4),
-      album: 'averylongalbumnamewithoutanyspaces'.repeat(4),
-    });
-  }
-  await scanAgain(page);
+  const details = page.getByRole('dialog', { name: 'Track details' });
 
   await checkScreen(page, 'the music bar with a very long title and artist', async () => {
     await page.getByRole('button', { name: /^Play Zebra Song/ }).click();
@@ -48,16 +31,26 @@ export async function checkLongMusicScreens(page: Page): Promise<void> {
     await expect(bar.getByRole('button', { name: 'Pause the music' })).toBeVisible();
   });
 
-  await checkScreen(page, 'Now playing with five very long next tracks', async () => {
-    await bar.getByRole('button', { name: /^Open Now playing/ }).click();
-    await expect(nextTracks).toHaveCount(5);
+  await checkScreen(page, 'the details of a very long track from the music bar', async () => {
+    await bar.getByRole('button', { name: /^Open Track details, Zebra Song/ }).click();
+    await expect(details.getByRole('group', { name: 'Length' })).toHaveText('Length1:02:05');
   });
   await page.keyboard.press('Escape');
+  await expect(details).toBeHidden();
+}
 
-  for (let number = 1; number <= 5; number += 1) {
-    await deleteMusicEntry(page, `Music/next-${number}.flac`);
-  }
-  await scanAgain(page);
+export async function checkMissingFileScreen(page: Page): Promise<void> {
+  const tracks = page.getByRole('list', { name: 'Tracks' });
+
+  await checkScreen(page, 'the Library with a very long track without its file', async () => {
+    await deleteMusicEntry(page, 'Music/b.flac');
+    await page.getByRole('button', { name: /^Play Zebra Song/ }).click();
+    await expect(tracks.getByRole('img', { name: 'File missing' })).toHaveCount(1);
+    await expect(page.getByText(/can't play, because its file/)).toBeVisible();
+  });
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Play Go', exact: true }).click();
+  await findMusicBar(page).getByRole('button', { name: 'Pause the music' }).click();
 }
 
 export async function checkMusicDuringRunScreens(page: Page): Promise<void> {

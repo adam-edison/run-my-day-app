@@ -1,5 +1,5 @@
 {
-  "id": "fb1c19b6-0d4c-4e9a-9616-2a6b1fb30506",
+  "id": "058160af-e6f5-45e3-bdc3-e014eba05e0a",
   "prevId": "db1d8cb1-c5c0-4f53-b7bb-6fe81598a886",
   "version": "7",
   "dialect": "postgresql",
@@ -2083,12 +2083,6 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
-        },
-        "task_view_id": {
-          "name": "task_view_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -2112,21 +2106,6 @@
           "columns": [
             {
               "expression": "inner_routine_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "routine_entry_task_view_id_index": {
-          "name": "routine_entry_task_view_id_index",
-          "columns": [
-            {
-              "expression": "task_view_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2205,19 +2184,6 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
-        },
-        "routine_entry_task_view_id_task_view_id_fk": {
-          "name": "routine_entry_task_view_id_task_view_id_fk",
-          "tableFrom": "routine_entry",
-          "tableTo": "task_view",
-          "columnsFrom": [
-            "task_view_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2244,9 +2210,9 @@
         }
       },
       "checkConstraints": {
-        "routine_entry_is_task_routine_or_view": {
-          "name": "routine_entry_is_task_routine_or_view",
-          "value": "num_nonnulls(\"routine_entry\".\"task_id\", \"routine_entry\".\"inner_routine_id\", \"routine_entry\".\"task_view_id\") = 1"
+        "routine_entry_is_task_or_routine": {
+          "name": "routine_entry_is_task_or_routine",
+          "value": "num_nonnulls(\"routine_entry\".\"task_id\", \"routine_entry\".\"inner_routine_id\") = 1"
         }
       },
       "isRLSEnabled": true
@@ -2864,12 +2830,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'[]'::jsonb"
-        },
-        "limit": {
-          "name": "limit",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -3781,6 +3741,127 @@
           "value": "\"task\".\"repeat\" is null or \"task\".\"due_date\" is not null"
         }
       },
+      "isRLSEnabled": true
+    },
+    "public.track_play": {
+      "name": "track_play",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "track_id": {
+          "name": "track_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "played_at": {
+          "name": "played_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "track_play_track_id_index": {
+          "name": "track_play_track_id_index",
+          "columns": [
+            {
+              "expression": "track_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "track_play_user_id_index": {
+          "name": "track_play_user_id_index",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "track_play_user_id_user_id_fk": {
+          "name": "track_play_user_id_user_id_fk",
+          "tableFrom": "track_play",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "track_play_track_id_track_id_fk": {
+          "name": "track_play_track_id_track_id_fk",
+          "tableFrom": "track_play",
+          "tableTo": "track",
+          "columnsFrom": [
+            "track_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "row_of_signed_in_user": {
+          "name": "row_of_signed_in_user",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"track_play\".\"user_id\" = signed_in_user_id()",
+          "withCheck": "\"track_play\".\"user_id\" = signed_in_user_id()"
+        }
+      },
+      "checkConstraints": {},
       "isRLSEnabled": true
     }
   },

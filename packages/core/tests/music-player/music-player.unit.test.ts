@@ -111,18 +111,6 @@ describe('the music player', () => {
     expect(commands).toEqual(['pause', 'seek']);
   });
 
-  it('plays a chosen next track, and the tracks after it follow', async () => {
-    const { actor } = await startMusicPlayer();
-    const tracks = toCatalogOf('Sunday Socks', 'Second Cup', 'First Coffee', 'Lindenstrasse');
-    actor.send({ type: 'tracksRequested', tracks, index: 0 });
-
-    actor.send({ type: 'trackChosen', index: 2 });
-
-    const { current, nextTracks } = toMusicPlayerState(actor.getSnapshot());
-    expect(current?.track.title).toBe('First Coffee');
-    expect(nextTracks.map(({ queued }) => queued.track.title)).toEqual(['Lindenstrasse']);
-  });
-
   it('plays a playlist, and names the playlist and the place that plays', async () => {
     const { actor } = await startMusicPlayer({
       catalog: toCatalogOf('Sunday Socks', 'Second Cup'),

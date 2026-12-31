@@ -67,6 +67,7 @@ export async function openDeviceTaskList({
     taskViews,
     playlists: [],
     labels,
+    playedTracks: [],
     history,
     loadedAt: now,
   });

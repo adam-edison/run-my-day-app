@@ -67,7 +67,14 @@ describe('open screens while another device makes changes', () => {
     const server = new DeviceServerFake({ tasks: [rent, milk] });
     const database = await openDeviceDatabase();
     const { store } = await createOpenDeviceData(database).whenOpen();
-    const noLists = { routines: [], taskViews: [], playlists: [], labels: [], history: [] };
+    const noLists = {
+      routines: [],
+      taskViews: [],
+      playlists: [],
+      playedTracks: [],
+      labels: [],
+      history: [],
+    };
     const loadedAt = '2026-12-17T08:00:00.000Z';
     store.replaceWithServerCopy({ ...noLists, tasks: [rent, milk], loadedAt });
     const entry = toSaveEntry('a1b2c3d4-0000-4000-8000-000000000001', milkId, 'Buy oat milk');

@@ -5,7 +5,7 @@ const BULLET = /^\s*[-*]\s+(.*)$/;
 const NUMBERED = /^\s*(\d+)[.)]\s+(.*)$/;
 const QUOTE = /^>\s?(.*)$/;
 const INLINE =
-  /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>]*[^\s<>.,;:!?)"'*\]])/g;
+  /!\[([^\]]*)\]\(([^\s)]+)\)|`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>]*[^\s<>.,;:!?)"'*\]])/g;
 
 export type MessageBlock =
   | { kind: 'paragraph' | 'heading' | 'quote' | 'code'; text: string }
@@ -14,7 +14,7 @@ export type MessageBlock =
 
 export type MessagePart =
   | { kind: 'text' | 'code' | 'bold'; text: string }
-  | { kind: 'link'; text: string; address: string };
+  | { kind: 'link' | 'picture'; text: string; address: string };
 
 export function readMessageBlocks(text: string): MessageBlock[] {
   const blocks: MessageBlock[] = [];
@@ -40,7 +40,7 @@ export function readMessageBlocks(text: string): MessageBlock[] {
     }
 
     const block = readLine(line);
-    const before = isNewBlock ? undefined : blocks.at(-1);
+    const before = blocks.at(-1);
 
     if (
       block.kind === 'paragraph' &&
@@ -64,11 +64,13 @@ export function readMessageParts(text: string): MessagePart[] {
   let end = 0;
 
   for (const match of text.matchAll(INLINE)) {
-    const [whole, code, bold, linkText, linkAddress, address] = match;
+    const [whole, caption, picture, code, bold, linkText, linkAddress, address] = match;
     parts.push({ kind: 'text', text: text.slice(end, match.index) });
     end = match.index + whole.length;
 
-    if (code !== undefined) {
+    if (caption !== undefined && picture !== undefined) {
+      parts.push({ kind: 'picture', text: caption || 'Picture', address: picture });
+    } else if (code !== undefined) {
       parts.push({ kind: 'code', text: code });
     } else if (bold !== undefined) {
       parts.push({ kind: 'bold', text: bold });
