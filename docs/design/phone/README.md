@@ -137,7 +137,7 @@ mockup are samples.
   - Track details also shows how many times the track has played, and the day it last played. These two
     values are always text.
 - A track has a red warning icon on the left of its length when its file is missing on this device.
-  A playlist and the Library both show it. The title keeps its normal color.
+  A playlist, the Library, and the list of sounds of a step show it. The title keeps its normal color.
 - A task view in a routine is one row, with the time of its tasks up to the limit of the view.
   Pressing the row opens the Tasks page with that view chosen (#705). The plan of a view waits for its
   own design (#961).

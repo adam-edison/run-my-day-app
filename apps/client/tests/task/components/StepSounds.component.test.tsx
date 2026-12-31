@@ -9,6 +9,7 @@ import {
   stretchAddress,
   stretchId,
   readRowNames,
+  toSongTrack,
   toWorkout,
   waitForSaves,
   whistleId,
@@ -164,5 +165,18 @@ describe('the sounds and vibrations of a step', () => {
     expect(screen.getByText('Whistle')).toBeOnTheScreen();
     expect(screen.getByText('Not on this device')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Play Whistle' })).toBeNull();
+  });
+
+  it('shows the warning icon on a track without its file on this device', async () => {
+    const track = toSongTrack('Slow Kettle');
+
+    await openSoundPage(soundsAddress, {
+      tasks: [toWorkout([{ id: firstItemId, type: 'track', track }])],
+    });
+
+    expect(screen.getByText('Slow Kettle')).toBeOnTheScreen();
+    expect(screen.getByLabelText('File missing')).toBeOnTheScreen();
+    expect(screen.queryByText('Not on this device')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Play Slow Kettle' })).toBeNull();
   });
 });
