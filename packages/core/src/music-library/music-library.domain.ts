@@ -66,11 +66,6 @@ export interface MusicLibrarySummary {
   unaddedFiles: UnaddedFile[];
 }
 
-export interface AddedDates {
-  addedAtByPath: ReadonlyMap<string, string>;
-  scannedAt: string;
-}
-
 export type TimeLeft = { type: 'unknown' } | { type: 'estimated'; seconds: number };
 
 export interface FilesRead {

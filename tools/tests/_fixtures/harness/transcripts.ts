@@ -28,6 +28,15 @@ export function writeByStream(
   return { type: 'assistant', timestamp, message: { id, stop_reason: 'end_turn', content } };
 }
 
+export function writeRejection(reason: string): TranscriptLine[] {
+  const feedback = { role: 'user', content: `Stop hook feedback:\n${reason}` };
+  const attachment = { type: 'hook_blocking_error', hookName: 'Stop', hookEvent: 'Stop' };
+  return [
+    { type: 'user', isMeta: true, message: feedback },
+    { type: 'attachment', attachment },
+  ];
+}
+
 export function writeSentFile(id: string, path: string, caption: string): TranscriptLine {
   const attachments = [{ file_uuid: id, path, isImage: true }];
   return { type: 'user', toolUseResult: { caption, attachments } };

@@ -15,6 +15,8 @@ const BROWSER_SCRIPTS = [
   'list-view',
   'pull-request-row',
   'question-view',
+  'assumption-boxes',
+  'answer-draft',
   'message-view',
   'test-view',
   'case-view',
@@ -24,7 +26,7 @@ const BROWSER_SCRIPTS = [
 ];
 
 const PAGE_FILES = new Map([
-  ...['hand-test.domain', 'message-text.domain'].map(
+  ...['hand-test.domain', 'message-text.domain', 'assumption-notes.domain'].map(
     name => [`/${name}`, { path: join(import.meta.dirname, `${name}.ts`), type: SCRIPT }] as const
   ),
   ['/', { path: join(BROWSER_FOLDER, 'index.html'), type: HTML }],

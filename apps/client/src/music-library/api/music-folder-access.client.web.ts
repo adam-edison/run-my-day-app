@@ -2,11 +2,12 @@ import type { MusicFolder, MusicFolderProblem } from '@run-my-day/core/music-lib
 import type { MusicFile } from '@run-my-day/core/music-player';
 import type {
   FolderAccessAnswer,
+  FolderListing,
   MusicFolderAccessInterface,
   MusicFolderPick,
   MusicFolderSupport,
+  OpenedListedFile,
   OpenedMusicFolder,
-  TagsRead,
 } from '@run-my-day/core/music-library-screen';
 
 import type { MusicFilesInterface, OpenedMusicFile } from '../../music-player/music-player.domain';
@@ -18,6 +19,7 @@ import type {
   FolderHandleStoreInterface,
   FolderOverlap,
   FolderPickerWindow,
+  ListingProgress,
   MusicFolderAccessClientInput,
   MusicTagsInterface,
 } from '../music-library.domain';
@@ -89,7 +91,7 @@ export class MusicFolderAccessClient implements MusicFolderAccessInterface, Musi
     return access.type === 'refused' ? 'refused' : 'allowed';
   }
 
-  async openFolders(folderIds: string[]): Promise<OpenedMusicFolder[]> {
+  async openFolders(folderIds: string[], listing: FolderListing): Promise<OpenedMusicFolder[]> {
     const accesses: FolderAccess[] = [];
 
     for (const folderId of folderIds) {
@@ -97,7 +99,9 @@ export class MusicFolderAccessClient implements MusicFolderAccessInterface, Musi
       accesses.push(access);
     }
 
-    const openings = accesses.map(access => this.openFolder(access));
+    const allowedCount = accesses.filter(({ type }) => type === 'allowed').length;
+    const progress = createListingProgress(allowedCount, listing);
+    const openings = accesses.map(access => this.openFolder(access, progress));
     return Promise.all(openings);
   }
 
@@ -132,17 +136,20 @@ export class MusicFolderAccessClient implements MusicFolderAccessInterface, Musi
     }
   }
 
-  private async openFolder(access: FolderAccess): Promise<OpenedMusicFolder> {
+  private async openFolder(
+    access: FolderAccess,
+    progress: ListingProgress
+  ): Promise<OpenedMusicFolder> {
     if (access.type !== 'allowed') {
       const problem = access.type === 'refused' ? 'noAccess' : 'notFound';
       return { type: 'notOpened', problem };
     }
 
     try {
-      const folderFiles = await listFolderFiles(access.handle);
+      const folderFiles = await listFolderFiles(access.handle, progress);
       const files = folderFiles.map(({ path, handle }) => ({
         path,
-        readTags: () => this.readTags(handle),
+        open: () => this.openListedFile(handle),
       }));
       return { type: 'opened', files, checkAccess: () => checkFolderAccess(access.handle) };
     } catch (error) {
@@ -150,14 +157,33 @@ export class MusicFolderAccessClient implements MusicFolderAccessInterface, Musi
     }
   }
 
-  private async readTags(handle: FileSystemFileHandle): Promise<TagsRead> {
+  private async openListedFile(handle: FileSystemFileHandle): Promise<OpenedListedFile> {
     try {
       const file = await handle.getFile();
-      return await this.tags.readTags(file);
+      const version = { size: file.size, modifiedAt: file.lastModified };
+      return { type: 'opened', version, readTags: () => this.tags.readTags(file) };
     } catch (error) {
-      return { type: isNotFound(error) ? 'gone' : 'unreadable' };
+      return { type: isNotFound(error) ? 'gone' : 'notRead' };
     }
   }
+}
+
+function createListingProgress(
+  folderCount: number,
+  { signal, reportFolders }: FolderListing
+): ListingProgress {
+  let checkedCount = 0;
+  let foundCount = folderCount;
+  reportFolders({ checkedCount, foundCount });
+
+  return {
+    signal,
+    countFolder(newFolderCount) {
+      checkedCount += 1;
+      foundCount += newFolderCount;
+      reportFolders({ checkedCount, foundCount });
+    },
+  };
 }
 
 async function openFolderPicker(): Promise<FolderHandle | null> {

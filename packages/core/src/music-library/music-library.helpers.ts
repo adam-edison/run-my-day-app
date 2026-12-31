@@ -1,12 +1,9 @@
 import {
-  type AddedDates,
-  type CatalogTrack,
   catalogTagsSchema,
   type FilesRead,
   type MusicFolder,
   type ReadFileTags,
   type ScannedFile,
-  type ScannedTrack,
   type TimeLeft,
 } from './music-library.domain';
 
@@ -48,16 +45,6 @@ export function toScannedFile(folderId: string, path: string, tags: ReadFileTags
   }
 
   return { type: 'track', track: { folderId, path, ...catalogTags, lengthInSeconds } };
-}
-
-export function toCatalogTracks(
-  tracks: ScannedTrack[],
-  { addedAtByPath, scannedAt }: AddedDates
-): CatalogTrack[] {
-  return tracks.map(track => ({
-    ...track,
-    addedAt: addedAtByPath.get(track.path) ?? scannedAt,
-  }));
 }
 
 export function toTimeLeft(
