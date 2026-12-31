@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { RunningDeviceRepository } from '../../src/running-device/running-device.repository';
-import { runningDevice } from '../../src/running-device/running-device.schema';
 import { signUpAgent } from '../_fixtures/authentication/authentication-app';
-import { createAppDatabaseClient } from '../_fixtures/database/test-database';
-import { createTestUser } from '../_fixtures/database/test-users';
 import { toSavedRun } from '../_fixtures/running-device/saved-run';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
+
+const eventMemory = { blocks: [], toldEventIds: [] };
 
 const phoneId = 'd1b2c3d4-0000-4000-8000-000000000001';
 const laptopId = 'd1b2c3d4-0000-4000-8000-000000000002';
@@ -26,6 +24,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0700,
       runs: [morning],
       background: [],
+      eventMemory,
     };
     const laptop = {
       deviceId: laptopId,
@@ -33,6 +32,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0712,
       runs: [morning],
       background: [],
+      eventMemory,
     };
 
     await client.put('/api/running-device').send(phone);
@@ -72,6 +72,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0712,
       runs: [],
       background: [wash],
+      eventMemory,
     };
 
     await client.put('/api/running-device').send(phone);
@@ -91,6 +92,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0712,
       runs: [morning],
       background: [],
+      eventMemory,
     };
     const laptop = {
       deviceId: laptopId,
@@ -98,6 +100,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0712,
       runs: [errands],
       background: [],
+      eventMemory,
     };
 
     await Promise.all([
@@ -113,56 +116,42 @@ describe('the running device with PostgreSQL', () => {
     ]);
   });
 
-  it('reads the one group of each step that an older app version saved as a list of groups', async () => {
-    const userId = await createTestUser();
-    const morning = toSavedRun(morningRunId, 'Morning', '2026-12-16T07:00:00.000Z');
-    const round = {
-      id: 'round',
-      name: 'Round',
-      roundNumber: 2,
-      roundCount: 8,
-      estimateSeconds: 40,
+  it('reads back the events whose block started on the phone', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.215');
+    const progress = {
+      position: 1,
+      hasPassPlayed: true,
+      playCount: 1,
+      entryRun: null,
+      completedTaskIds: ['4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f'],
+      outTaskIds: [],
+      skippedLoops: [],
+      stoppedTasks: [],
     };
-    const steps = morning.steps.map(({ groups: _groups, ...step }) => ({ ...step, group: round }));
-    const { runId, source, name, timeZone } = morning;
-    const wash = {
-      id: `${runId}:wash`,
-      hostRunId: runId,
-      origin: { runId, source, name, position: 0 },
-      timeZone,
-      steps,
-      currentIndex: 0,
-      startedAt: at0700,
-      extendedMilliseconds: 0,
-      extensions: [],
-      endedAt: null,
-      ends: [],
-      skippedStepIds: [],
+    const morning = {
+      eventId: 'morning-event',
+      blockId: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
+      blockName: 'Morning',
+      endsAt: at0712,
+      runId: morningRunId,
+      state: 'finished',
+      hasRun: true,
+      play: { plan: { isRepeating: false, entries: [] }, progress },
     };
-    const older = {
+    const phone = {
       deviceId: phoneId,
       takenAt: at0700,
       savedAt: at0712,
-      runs: [{ ...morning, steps }],
-      background: [wash],
+      runs: [],
+      background: [],
+      eventMemory: { blocks: [morning], toldEventIds: ['dentist-event'] },
     };
 
-    const found = await createAppDatabaseClient().runAsUser({
-      userId,
-      run: async databaseTransaction => {
-        await databaseTransaction.insert(runningDevice).values({ ...older, userId });
-        return new RunningDeviceRepository({ databaseTransaction }).findRunningDevices(userId);
-      },
-    });
+    await client.put('/api/running-device').send(phone);
+    const { body } = await client.get('/api/running-device');
 
-    const current = morning.steps.map(step => ({ ...step, groups: [round] }));
-    expect(found).toEqual([
-      {
-        ...older,
-        runs: [{ ...morning, steps: current }],
-        background: [{ ...wash, steps: current }],
-      },
-    ]);
+    expect(body).toEqual({ runningDevice: phone });
   });
 
   it('does not show the runs of another user', async () => {
@@ -176,6 +165,7 @@ describe('the running device with PostgreSQL', () => {
       savedAt: at0700,
       runs: [morning],
       background: [],
+      eventMemory,
     };
 
     await client.put('/api/running-device').send(phone);

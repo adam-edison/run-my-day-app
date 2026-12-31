@@ -5,6 +5,8 @@ import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-edi
 import { toRunLines, toSavedByOlderApp } from '../_fixtures/routine-run/logged-run';
 import { reopenKeptRun, startKeptRunOf, toRunStore } from '../_fixtures/routine-run/routine-run';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+
 const MINUTE = 60 * 1000;
 
 beforeEach(() => {
@@ -58,6 +60,7 @@ describe('the run of a routine inside a routine, across a reload', () => {
     const olderRuns = {
       runs: savedRuns.map(run => toCurrentRun(toSavedByOlderApp(run))),
       background: [],
+      eventMemory,
       elsewhere: null,
     };
     runStore.readRuns.mockResolvedValue(olderRuns);

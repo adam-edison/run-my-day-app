@@ -81,8 +81,8 @@ describe('the rows of the task page', () => {
   });
 
   it.each([
-    { status: 'canceled' as const, items: ['Outline', 'Archive task'] },
-    { status: 'archived' as const, items: ['Outline'] },
+    { status: 'canceled' as const, items: ['Outline', 'Archive task', 'Task settings'] },
+    { status: 'archived' as const, items: ['Outline', 'Task settings'] },
   ])('offers only $items in the menu of a task that is $status', async ({ status, items }) => {
     const task = { ...toTask('kitchen', 'Clean the kitchen', [5]), status };
     const { clients } = createRoutineClients([], [task]);

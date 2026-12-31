@@ -93,5 +93,5 @@
 
 ## Text-to-Speech
 
-- [kokoro-js](https://www.npmjs.com/package/kokoro-js) - Kokoro-82M v1.0 text-to-speech in the browser on WebGPU, with the model served by the app itself.
+- [kokoro-js](https://www.npmjs.com/package/kokoro-js) - Kokoro-82M v1.0 text-to-speech in the browser on the processor with WebAssembly, never on the graphics chip, with the model served by the app itself.
 - [react-native-sherpa-onnx](https://github.com/XDcobra/react-native-sherpa-onnx) - Kokoro-82M v1.0 text-to-speech on Android and iOS, with the model bundled in the app and espeak-ng for words missing from the dictionary.

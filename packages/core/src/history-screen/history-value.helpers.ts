@@ -20,6 +20,10 @@ export function toYesNo(value: boolean | null): HistoryValue {
   return toText(value === true ? 'Yes' : 'No');
 }
 
+export function toOnOff(value: boolean | null): HistoryValue {
+  return toText(value === true ? 'On' : 'Off');
+}
+
 export function toKnownField(label: string, text: string): HistoryField[] {
   return text === '' ? [] : [toTextField(label, text)];
 }

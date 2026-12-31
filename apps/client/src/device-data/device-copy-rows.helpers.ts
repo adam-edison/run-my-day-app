@@ -1,46 +1,93 @@
 import type { Routine, SavedRoutine } from '@run-my-day/core/routine';
-import type { DeviceCopy } from '@run-my-day/core/sync';
+import { type DeviceCopy, toKeptCopy } from '@run-my-day/core/sync';
 
-import type { DeviceTransaction, ServerCopy } from './device-data.domain';
+import type { CopyArrival, DeviceTransaction, ServerCopy } from './device-data.domain';
+import { readBlockRows, writeBlocks } from './device-block-rows.helpers';
 import { readLabels, writeLabels } from './device-label-rows.helpers';
+import { writeLoad } from './device-load-rows.helpers';
 import { readPlayedTracks, writePlayedTracks } from './device-played-track-rows.helpers';
 import {
   readPlaylistRows,
   readRoutineRows,
   readTaskRows,
   readTaskViewRows,
+  replaceTasks,
+  writeHistory,
   writePlaylists,
   writeRoutines,
-  writeTasks,
   writeTaskViews,
 } from './device-store-rows.helpers';
+import { replaceTaskValues } from './device-task-values.helpers';
 
-export function toDeviceCopy(copy: ServerCopy): DeviceCopy {
+export function replaceDeviceCopy(
+  transaction: DeviceTransaction,
+  { copy, refusedItemIds, moment }: CopyArrival
+): void {
+  const server = toDeviceCopy(copy);
+  const device = readDeviceCopy(transaction);
+  const kept = toKeptCopy(server, device, refusedItemIds);
+  writeDeviceCopy(transaction, device, kept);
+  writeHistory(transaction, copy.history);
+  const replacement = { before: device.tasks, after: kept.tasks };
+  replaceTaskValues(transaction, replacement, moment);
+  writeLoad(transaction, copy.loadedAt);
+}
+
+function toDeviceCopy(copy: ServerCopy): DeviceCopy {
   return { ...copy, routines: copy.routines.map(toSavedRoutine) };
 }
 
-export function readDeviceCopy(transaction: DeviceTransaction): DeviceCopy {
+function readDeviceCopy(transaction: DeviceTransaction): DeviceCopy {
   const taskRows = readTaskRows(transaction);
   const routineRows = readRoutineRows(transaction);
   const taskViewRows = readTaskViewRows(transaction);
   const playlistRows = readPlaylistRows(transaction);
+  const blockRows = readBlockRows(transaction);
   return {
     tasks: taskRows.map(row => row.task),
     routines: routineRows.map(row => row.routine),
     taskViews: taskViewRows.map(row => row.taskView),
     playlists: playlistRows.map(row => row.playlist),
+    blocks: blockRows.map(row => row.block),
     playedTracks: readPlayedTracks(transaction),
     labels: readLabels(transaction),
   };
 }
 
-export function writeDeviceCopy(transaction: DeviceTransaction, copy: DeviceCopy): void {
-  writeTasks(transaction, copy.tasks);
-  writeRoutines(transaction, copy.routines);
-  writeTaskViews(transaction, copy.taskViews);
-  writePlaylists(transaction, copy.playlists);
-  writePlayedTracks(transaction, copy.playedTracks);
-  writeLabels(transaction, copy.labels);
+function writeDeviceCopy(
+  transaction: DeviceTransaction,
+  before: DeviceCopy,
+  after: DeviceCopy
+): void {
+  replaceTasks(transaction, { before: before.tasks, after: after.tasks });
+
+  if (!isSameContent(before.routines, after.routines)) {
+    writeRoutines(transaction, after.routines);
+  }
+
+  if (!isSameContent(before.taskViews, after.taskViews)) {
+    writeTaskViews(transaction, after.taskViews);
+  }
+
+  if (!isSameContent(before.playlists, after.playlists)) {
+    writePlaylists(transaction, after.playlists);
+  }
+
+  if (!isSameContent(before.blocks, after.blocks)) {
+    writeBlocks(transaction, after.blocks);
+  }
+
+  if (!isSameContent(before.playedTracks, after.playedTracks)) {
+    writePlayedTracks(transaction, after.playedTracks);
+  }
+
+  if (!isSameContent(before.labels, after.labels)) {
+    writeLabels(transaction, after.labels);
+  }
+}
+
+function isSameContent(before: unknown[], after: unknown[]): boolean {
+  return JSON.stringify(before) === JSON.stringify(after);
 }
 
 function toSavedRoutine({ entries, ...routine }: Routine): SavedRoutine {

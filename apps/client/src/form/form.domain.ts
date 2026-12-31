@@ -111,6 +111,14 @@ export interface SettingChoiceRowProps extends ChoiceMenuContents {
   isDisabled?: boolean;
 }
 
+export interface SettingSwitchProps {
+  label: string;
+  note: string;
+  isOn: boolean;
+  isDisabled: boolean;
+  onChange: (isOn: boolean) => void;
+}
+
 export interface SwitchRowProps {
   label: string;
   isOn: boolean;
@@ -147,6 +155,19 @@ export interface ChoiceSearchFieldProps {
   hasMatches: boolean;
   hasIcon: boolean;
   onChangeText: (text: string) => void;
+}
+
+export interface NumberDialogProps {
+  title: string;
+  fieldLabel: string;
+  unit: string;
+  text: string;
+  errorMessage: string | null;
+  isOpen: boolean;
+  isSaving?: boolean;
+  onChange: (text: string) => void;
+  onClose: () => void;
+  onSave: () => void;
 }
 
 export interface TickBoxProps {

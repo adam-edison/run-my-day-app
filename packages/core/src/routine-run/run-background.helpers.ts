@@ -1,7 +1,8 @@
 import { assertEvent } from 'xstate';
 
 import { toContentsWithoutTask, toLeavingTasks } from './background-task.helpers';
-import type { BackgroundStepEnd, TaskPlacement } from './background-task.domain';
+import type { BackgroundStepEnd, StartedSteps, TaskPlacement } from './background-task.domain';
+import { toBlockAfterLeave } from './run-block.helpers';
 import { toFollowedInnerRuns } from './inner-run.helpers';
 import type {
   RoutineRunClock,
@@ -14,7 +15,7 @@ export const backgroundStepLeft = {
   guard: 'isAtBackgroundStep',
   target: 'advancing',
   reenter: true,
-  actions: ['handOverTask', 'leaveTask', 'saveRun'],
+  actions: ['startStep', 'followInnerRuns', 'handOverTask', 'leaveTask', 'saveRun'],
 } as const;
 
 export const waitingState = {
@@ -25,9 +26,9 @@ export const backgroundGuards = {
   isAtBackgroundStep: ({ context }: RoutineRunPieceInput) =>
     context.steps[context.currentIndex]?.runsInBackground === true,
   isWaitingForTask: ({ context }: RoutineRunPieceInput) =>
-    context.currentIndex >= context.steps.length && context.awayTaskIds.length > 0,
+    isAtEndOfOwnRun(context) && context.awayTaskIds.length > 0,
   isTaskStopped: ({ context }: RoutineRunPieceInput) =>
-    context.currentIndex >= context.steps.length && context.stoppedTaskIds.length > 0,
+    isAtEndOfOwnRun(context) && context.stoppedTaskIds.length > 0,
 };
 
 export function createBackgroundContents(clock: RoutineRunClock) {
@@ -36,7 +37,11 @@ export function createBackgroundContents(clock: RoutineRunClock) {
       type: 'tasksLeft',
       tasks: toLeavingTasks(context),
     }),
-    taskLeft: ({ context }: RoutineRunPieceInput) => toContentsWithoutTask(context),
+    taskLeft: ({ context }: RoutineRunPieceInput) => ({
+      ...toContentsWithoutTask(context),
+      ...toBlockAfterLeave(context, context.currentStartedAt),
+      isStepStarted: false,
+    }),
     tasksPlaced: ({ context, event }: RoutineRunPieceInput) => {
       assertEvent(event, 'tasksPlaced');
       const now = readNow(clock);
@@ -48,11 +53,9 @@ export function createBackgroundContents(clock: RoutineRunClock) {
   };
 }
 
-export function listStartedKeys({
-  steps,
-  currentIndex,
-}: Pick<RoutineRunContext, 'steps' | 'currentIndex'>): string[] {
-  const started = steps.slice(0, currentIndex + 1);
+export function listStartedKeys(context: StartedSteps): string[] {
+  const startedCount = countStartedSteps(context);
+  const started = context.steps.slice(0, startedCount);
   return started.map(step => step.entryKey);
 }
 
@@ -73,12 +76,21 @@ export function toEndContents(ends: BackgroundStepEnd[]) {
   };
 }
 
+function isAtEndOfOwnRun({ block, steps, currentIndex }: RoutineRunContext): boolean {
+  return block === null && currentIndex >= steps.length;
+}
+
+function countStartedSteps({ currentIndex, isStepStarted }: StartedSteps): number {
+  return isStepStarted === false ? currentIndex : currentIndex + 1;
+}
+
 function toPlacedContents(context: RoutineRunContext, placement: TaskPlacement, now: number) {
   const { steps, currentIndex } = context;
   const { ends, returning, awayTaskIds, stoppedTaskIds } = placement;
   const placedKeys = listPlacedKeys(context);
-  const started = steps.slice(0, currentIndex + 1);
-  const left = steps.slice(currentIndex + 1).filter(step => !placedKeys.includes(step.entryKey));
+  const startedCount = countStartedSteps(context);
+  const started = steps.slice(0, startedCount);
+  const left = steps.slice(startedCount).filter(step => !placedKeys.includes(step.entryKey));
   const { stepRuns, extensions, saves } = toEndContents(ends);
   const placed = {
     steps: [...started, ...returning, ...left],

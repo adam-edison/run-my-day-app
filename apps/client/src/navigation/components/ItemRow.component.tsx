@@ -10,22 +10,28 @@ export function ItemRow({
   name,
   text,
   textStyle,
+  badge,
+  isStriped = false,
   isHighlighted = false,
   style,
   children,
   ...link
 }: ItemRowProps) {
   const styles = useStyles();
+  const stripe = isStriped && styles.striped;
+  const rowStyle = [styles.row, stripe, style, isHighlighted && styles.highlighted];
 
   return (
-    <View role="listitem" style={[styles.row, style, isHighlighted && styles.highlighted]}>
+    <View role="listitem" style={rowStyle}>
       <RowLink {...link} isDisabled={false} style={styles.link}>
         <ThemedText numberOfLines={2} style={styles.name}>
           {name}
         </ThemedText>
-        <ThemedText variant="muted" numberOfLines={1} style={[styles.text, textStyle]}>
-          {text}
-        </ThemedText>
+        {badge ?? (
+          <ThemedText variant="muted" numberOfLines={1} style={[styles.text, textStyle]}>
+            {text}
+          </ThemedText>
+        )}
       </RowLink>
       {children}
       {isHighlighted && (
@@ -44,6 +50,7 @@ const useStyles = themedStyles(colors => ({
     borderColor: colors.border,
     backgroundColor: colors.card,
   },
+  striped: { backgroundColor: colors.stripe },
   highlighted: { backgroundColor: colors.now },
   outline: { borderWidth: 2, borderColor: colors.primary },
   link: {

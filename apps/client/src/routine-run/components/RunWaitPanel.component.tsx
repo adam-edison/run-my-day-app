@@ -6,6 +6,7 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import type { RunWaitPanelProps } from '../routine-run.domain';
 import { AddTimeButton } from './AddTimeButton.component';
 import { Countdown } from './Countdown.component';
+import { OpenStepButton } from './OpenStepButton.component';
 import { RunStepHeading } from './RunStepHeading.component';
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -28,6 +29,7 @@ export function RunWaitPanel({ step, now, onExtend }: RunWaitPanelProps) {
         pauseText={null}
       />
       <AddTimeButton onExtend={onExtend} />
+      <OpenStepButton step={step} />
     </View>
   );
 }

@@ -5,8 +5,8 @@ This folder holds the approved phone design of every screen (#162). The desktop 
 ## Folder contents
 
 - `index.html` is a clickable mockup of the whole app. Open it in a browser and press anything.
-  - The buttons beside the phone show the dark theme, a running routine, a routine on
-    another device, music, and offline.
+  - The buttons beside the phone show the dark theme, a running routine, a step that needs more time
+    than its block has left, a routine on another device, music, and offline.
   - They also show how pages look while loading, after a failure, with nothing in them, and with
     problems.
 - `screenshots/` has one light and one dark picture of each screen, at 393 by 659 pixels.
@@ -32,8 +32,11 @@ mockup are samples.
 - Every header in notes and comments has an arrow on its left, and starts expanded. Notes and
   Comments each have an icon in their bar that collapses or expands all of their headers.
 - Home shows what runs now and what comes next. The whole day has its own page.
+- The run screen always shows the countdown and every button. "Open the step" opens the page of the
+  step that runs. When the step needs more time than is left, a line above the countdown says so.
 - While a routine runs on another device, a bar above the bottom bar shows its name and "Run here"
-  on every page. It shows no step and no time. Pressing "Run here" moves the run to this device.
+  on every page. It shows no step and no time. Pressing "Run here" moves the run to this device. The bar also
+  shows for a block whose event is on while the running device is off.
 - Each paused run has a bar of its own below it, the newest first. That bar says "paused on another
   device". "Run here" runs that routine on this device, and the other runs wait as paused. More than
   three bars scroll.
@@ -66,6 +69,13 @@ mockup are samples.
     category, and a new tag, the button adds the item and closes the window.
   - Enter does the same in the picker of a routine. Pressing a row there adds it and closes the picker.
 - A page's less common actions are in its three-dot menu.
+- The run page has a "Voice" row at the bottom until the voice is on the device. It shows how much is
+  downloaded, or a "Try again" button after a failed download.
+  - The row then changes to "Announcements", and shows how many are prepared. It goes away when all
+    announcements are prepared.
+- Settings has the page "Announcements". It shows the download of the voice, and how many
+  announcements are prepared, with the same progress bar as the scan of the music library. It always
+  shows both, also when no announcement is prepared yet.
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
   every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.
@@ -75,8 +85,8 @@ mockup are samples.
   the music bar is above the bar of the running step.
   - The image is a music note until #915.
   - Pressing the image, the title, or the artist opens Track details of the track that plays.
-  - Only the pictures of Home and the Music pages show this music bar. The other pictures still show an
-    older bar of the running step, with a music icon.
+  - Only the pictures of Home, the Music pages, and the run screen show this music bar. The other
+    pictures still show an older bar of the running step, with a music icon.
 - A track in the Library has a + button on its left, which adds it to a playlist, and a play button on
   its right. While the track plays, the play button is a pause button.
 - Pressing a track in the Library opens Track details. Holding it or right-clicking it does the same.
@@ -114,6 +124,20 @@ mockup are samples.
   - Its nested tags are hidden during the drag, and move with it.
 - A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
   no handles.
+- The three-dot menu of a view that you made has Plan, which opens the plan of that view (#961). The
+  other views do not have it.
+  - The plan shows whether the tasks of the view work together as a schedule. It has Week, Month, and
+    Year, and opens the one that fits how most of the tasks repeat.
+  - Month is a calendar of 5 weeks, and Year has 12 months. Each day or month shows its total time,
+    and one with more work is darker. Pressing it shows its tasks below. These times use the short
+    units "h" and "m", such as "1 h 40 m".
+  - Both dates at the top always show their year.
+  - Week has each day on the left, with its total time, and its tasks beside it. Today has the color
+    of what runs now.
+  - In Year, each task of a month is listed once, with the time that it takes in that month. Below its
+    name is how that time adds up, such as "4 times, 20 min each".
+  - An overdue task is on today, and looks like every other task. Tasks without a due date are at
+    the end, under "Any day". Pressing a task opens it.
 
 ## Parts that wait for a rule
 

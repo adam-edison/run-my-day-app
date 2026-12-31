@@ -1,0 +1,76 @@
+import Check from 'lucide-react-native/icons/check';
+import Volume2 from 'lucide-react-native/icons/volume-2';
+
+import { WordButton } from '../../form/components/WordButton.component';
+import { IconSettingRow } from '../../layout/components/IconSettingRow.component';
+import { ProgressRow } from '../../layout/components/ProgressRow.component';
+import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
+import { ThemedText } from '../../theme/components/ThemedText.component';
+import {
+  toDownloadText,
+  toPreparedShareText,
+  toPreparedText,
+  toVoiceProblem,
+} from '../announcement.messages';
+import type { PreparedStateProps, VoiceStateProps } from '../announcement.domain';
+import { useSpeechPreparation } from '../hooks/use-speech-preparation.hook';
+
+export function AnnouncementsScreen() {
+  const { state, tryAgain } = useSpeechPreparation();
+  useScreenTitleNote({ text: 'Settings', place: 'above' });
+
+  return (
+    <>
+      <VoiceState state={state} onTryAgain={tryAgain} />
+      <PreparedState state={state} />
+    </>
+  );
+}
+
+function VoiceState({ state, onTryAgain }: VoiceStateProps) {
+  const { voice, download } = state;
+  const problem = toVoiceProblem(voice);
+
+  if (voice === 'downloading') {
+    return (
+      <ProgressRow
+        icon={Volume2}
+        label="Voice"
+        progressLabel="Voice download"
+        value={download?.loadedBytes ?? 0}
+        total={download?.totalBytes ?? 0}
+        text={toDownloadText(download)}
+      />
+    );
+  }
+
+  if (problem !== null) {
+    return (
+      <IconSettingRow icon={Volume2} label="Voice">
+        <ThemedText variant="error">{problem.text}</ThemedText>
+        <WordButton text="Try again" label={problem.retryLabel} isStrong onPress={onTryAgain} />
+      </IconSettingRow>
+    );
+  }
+
+  return <IconSettingRow icon={Volume2} label="Voice" value={voice === 'ready' ? 'Ready' : ''} />;
+}
+
+function PreparedState({ state }: PreparedStateProps) {
+  const { preparedCount, textCount, isPrepared } = state;
+
+  if (isPrepared) {
+    return <IconSettingRow icon={Check} label="Prepared" value={toPreparedText(preparedCount)} />;
+  }
+
+  return (
+    <ProgressRow
+      icon={Volume2}
+      label="Prepared"
+      progressLabel="Prepared announcements"
+      value={preparedCount}
+      total={textCount}
+      text={toPreparedShareText(state)}
+    />
+  );
+}

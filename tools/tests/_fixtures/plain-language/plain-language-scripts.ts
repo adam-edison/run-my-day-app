@@ -1,15 +1,11 @@
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
-import { chmod, readFile, writeFile } from 'node:fs/promises';
+import { chmod, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 import type { WritingProblem } from '../../../plain-language/plain-language.domain';
 import { createEmptyFolder } from '../secret-scan-folders';
 
 const ROOT = resolve(import.meta.dirname, '../../../..');
-
-interface ClaudeSettings {
-  hooks: { Stop: { hooks: { command: string }[] }[] };
-}
 
 export interface AgentSession {
   env: NodeJS.ProcessEnv;
@@ -30,29 +26,32 @@ export async function startAgentSession(
     CLAUDECODE: '1',
     CLAUDE_CODE_EXECPATH: claudePath,
     CLAUDE_CODE_SESSION_ID: 'test-session',
-    CLAUDE_PROJECT_DIR: ROOT,
     TMPDIR: folder,
   };
   return { env, folder };
 }
 
-export async function endTurn(
-  { env }: AgentSession,
+export function checkDraft(
+  session: AgentSession,
   message: string
 ): Promise<SpawnSyncReturns<string>> {
-  const text = await readFile(resolve(ROOT, '.claude/settings.json'), 'utf8');
-  const settings = JSON.parse(text) as ClaudeSettings;
-  const command = settings.hooks.Stop[0]?.hooks[0]?.command ?? '';
-  const input = JSON.stringify({ last_assistant_message: message });
-  return spawnSync('sh', ['-c', command], { encoding: 'utf8', env, input });
+  return runCheck(session, 'run-message-check.script.ts', message);
 }
 
-export async function checkCommitMessage(
-  { env, folder }: AgentSession,
+export function checkCommitMessage(
+  session: AgentSession,
   message: string
 ): Promise<SpawnSyncReturns<string>> {
-  const path = join(folder, 'COMMIT_EDITMSG');
-  const script = join(ROOT, 'tools/plain-language/run-commit-message-check.script.ts');
-  await writeFile(path, message);
+  return runCheck(session, 'run-commit-message-check.script.ts', message);
+}
+
+async function runCheck(
+  { env, folder }: AgentSession,
+  scriptName: string,
+  text: string
+): Promise<SpawnSyncReturns<string>> {
+  const path = join(folder, 'text-to-check');
+  await writeFile(path, text);
+  const script = join(ROOT, 'tools/plain-language', scriptName);
   return spawnSync('node', [script, path], { encoding: 'utf8', env });
 }

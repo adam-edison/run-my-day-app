@@ -64,11 +64,12 @@ describe('task editor screen', () => {
       },
     ]);
 
+    const listReadsBefore = taskApi.listSignals.length;
     await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
 
     expect(await screen.findByRole('link', { name: 'Pay December rent' })).toBeOnTheScreen();
     expect(screen.queryByRole('link', { name: 'Pay rent' })).toBeNull();
-    expect(taskApi.listSignals).toHaveLength(2);
+    expect(taskApi.listSignals).toHaveLength(listReadsBefore + 1);
   });
 
   it('shows a title error, keeps a blank title on screen, and does not save it', async () => {

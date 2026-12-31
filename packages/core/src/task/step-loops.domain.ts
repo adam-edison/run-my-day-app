@@ -7,7 +7,12 @@ export type LoopedStep = Pick<
 
 export type StepProgress = Pick<
   Step,
-  'status' | 'timeSpentSeconds' | 'finishedOuterRounds' | 'finishedRounds' | 'finishedLoops'
+  | 'status'
+  | 'timeSpentSeconds'
+  | 'elapsedSeconds'
+  | 'finishedOuterRounds'
+  | 'finishedRounds'
+  | 'finishedLoops'
 >;
 
 export interface RoundCounts {

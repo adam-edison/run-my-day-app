@@ -1,0 +1,69 @@
+import { toBackgroundEndsAt } from '../routine-run/background-step.helpers';
+import type { BackgroundTask } from '../routine-run/background-task.domain';
+import { listFirstBackgroundSteps } from '../routine-run/background-task.helpers';
+import { toPauseEndsAt } from '../routine-run/run-pause.helpers';
+import type {
+  AnnouncedRun,
+  AnnouncementMoment,
+  AnnouncementQueue,
+  DueAnnouncement,
+  FollowedRuns,
+} from './announcement.domain';
+import { followAnnouncements } from './announcement-queue.helpers';
+import { toStepAnnouncements } from './run-announcements.helpers';
+
+const MILLISECONDS_PER_SECOND = 1000;
+
+export function followBackgroundTask(
+  queue: AnnouncementQueue,
+  { task, runs }: { task: BackgroundTask; runs: FollowedRuns['runs'] },
+  moment: AnnouncementMoment & { freeAt: number }
+): AnnouncementQueue {
+  const paused = listPausedRun(runs);
+  const queuedKeys = queue.announcements.map(({ key }) => key);
+  const announced = listLaterStarts(task).filter(
+    ({ key, dueAt }) =>
+      (dueAt >= moment.now || queuedKeys.includes(key)) && !isDuringPause(dueAt, paused)
+  );
+  const place = {
+    currentIndex: task.currentIndex,
+    currentStartedAt: task.startedAt,
+    pausedAt: paused[0]?.pausedAt ?? null,
+    pauseSeconds: paused[0]?.pauseSeconds ?? null,
+  };
+  return followAnnouncements(queue, { announced, place }, moment);
+}
+
+export function listPausedRun(runs: FollowedRuns['runs']): AnnouncedRun[] {
+  const states = runs.map(({ state }) => state);
+  const isPlaying = states.some(({ phase }) => phase === 'running' || phase === 'waiting');
+  const paused = states.filter(({ phase }) => phase === 'paused');
+  return isPlaying ? [] : paused.slice(-1);
+}
+
+function listLaterStarts(task: BackgroundTask): DueAnnouncement[] {
+  const steps = listFirstBackgroundSteps(task.steps);
+  const starts: DueAnnouncement[] = [];
+  let dueAt = task.startedAt;
+  let endsAt = toBackgroundEndsAt(task);
+
+  for (const [index, step] of steps.entries()) {
+    if (index > task.currentIndex) {
+      dueAt = endsAt;
+      endsAt += step.estimateSeconds * MILLISECONDS_PER_SECOND;
+    }
+
+    if (index > 0 && index >= task.currentIndex) {
+      const announcements = toStepAnnouncements({ ...step, isResumed: false }, { index, dueAt });
+      starts.push(...announcements);
+    }
+  }
+
+  return starts;
+}
+
+function isDuringPause(dueAt: number, paused: AnnouncedRun[]): boolean {
+  return paused.some(
+    run => run.pausedAt !== null && dueAt > run.pausedAt && dueAt < toPauseEndsAt(run)
+  );
+}

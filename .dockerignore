@@ -28,3 +28,4 @@
 !packages/core/src/**
 !packages/static-checks
 !packages/static-checks/package.json
+apps/client/public/speech

@@ -22,6 +22,7 @@ describe('device store on SQLite', () => {
       routines: [],
       taskViews: [],
       playlists: [],
+      blocks: [],
       playedTracks: [],
       labels: [],
       history: [],
@@ -46,6 +47,7 @@ describe('device store on SQLite', () => {
       routines: [],
       taskViews: [],
       playlists: [],
+      blocks: [],
       playedTracks: [],
       labels: [],
       history: [],
@@ -75,30 +77,51 @@ describe('device store on SQLite', () => {
     expect(outbox.readRefusals(rentId)).toEqual(['taskLocked']);
   });
 
-  it('writes a large server copy in batches instead of one statement for each task', async () => {
+  it('asks the database only once whether the data is loaded', async () => {
     let executed = 0;
     const database = await openDeviceDatabase(() => {
       executed += 1;
     });
     const store = new DeviceStoreClient(database, deviceMomentSource);
-    const tasks = Array.from({ length: 3000 }, (_, index) =>
-      toDeviceTask(`task-${String(index).padStart(4, '0')}`, `Task ${index + 1}`)
-    );
-    executed = 0;
-
-    store.replaceWithServerCopy({
-      tasks,
+    const rest = {
       routines: [],
       taskViews: [],
       playlists: [],
+      blocks: [],
       playedTracks: [],
       labels: [],
       history: [],
       loadedAt,
-    });
+    };
+    store.replaceWithServerCopy({ ...rest, tasks: [toDeviceTask(vitaminsId, 'Vitamins')] });
+    executed = 0;
 
-    expect(executed).toBeLessThan(100);
-    expect(store.readTasks()).toHaveLength(tasks.length);
+    const answers = [store.hasLoaded(), store.hasLoaded(), store.hasLoadedLabels()];
+
+    expect(answers).toEqual([true, true, true]);
+    expect(executed).toBe(1);
+  });
+
+  it('has no tasks after the server copy lost its last task', async () => {
+    const database = await openDeviceDatabase();
+    const store = new DeviceStoreClient(database, deviceMomentSource);
+    const rest = {
+      routines: [],
+      taskViews: [],
+      playlists: [],
+      blocks: [],
+      playedTracks: [],
+      labels: [],
+      history: [],
+      loadedAt,
+    };
+    store.replaceWithServerCopy({ ...rest, tasks: [toDeviceTask(vitaminsId, 'Vitamins')] });
+    const hadTasks = store.hasTasks();
+
+    store.replaceWithServerCopy({ ...rest, tasks: [] });
+
+    expect(hadTasks).toBe(true);
+    expect(store.hasTasks()).toBe(false);
   });
 
   it('reads every task after more rows than one page', async () => {
@@ -114,6 +137,7 @@ describe('device store on SQLite', () => {
       routines: [],
       taskViews: [],
       playlists: [],
+      blocks: [],
       playedTracks: [],
       labels: [],
       history: [],

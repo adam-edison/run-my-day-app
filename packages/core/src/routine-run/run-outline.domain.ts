@@ -1,6 +1,6 @@
 import type { OutlineKind } from '../routine/routine-outline.domain';
 import type { RoutineRunState } from './routine-run.domain';
-import type { RunStep } from './saved-run.domain';
+import type { RunStep } from './run-step.domain';
 
 export type RunProgress = Pick<
   RoutineRunState,

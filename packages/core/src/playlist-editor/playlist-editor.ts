@@ -1,5 +1,4 @@
 export type {
-  KeptPlaylistDraft,
   PlaylistArchiveChange,
   PlaylistEditorState,
   PlaylistEntryDraft,

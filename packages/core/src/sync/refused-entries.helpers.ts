@@ -5,6 +5,7 @@ const creationTypes = [
   'createRoutine',
   'createTaskView',
   'createPlaylist',
+  'createBlock',
   'createLabel',
 ] as const;
 

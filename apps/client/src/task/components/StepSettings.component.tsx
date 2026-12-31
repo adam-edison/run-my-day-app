@@ -1,13 +1,15 @@
-import { formatEstimate } from '@run-my-day/core/task';
+import { toStepStartText } from '@run-my-day/core/announcement';
+import { formatEstimate, isAnnouncementOn } from '@run-my-day/core/task';
 import { useState } from 'react';
 
+import { SettingSwitch } from '../../form/components/SettingSwitch.component';
+import { SectionHeader } from '../../layout/components/SectionHeader.component';
 import { StepStartButton } from '../../routine-run/components/StepStartButton.component';
 import type { StepDigitEntry } from '../step-dialog.domain';
 import type { StepSettingsProps } from '../task.domain';
 import { StepDigitDialogs } from './StepDigitDialogs.component';
 import { StepNameField } from './StepNameField.component';
 import { StepStatusRow } from './StepStatusRow.component';
-import { StepSwitchRow } from './StepSwitchRow.component';
 import { StepValueRow } from './StepValueRow.component';
 
 export function StepSettings({
@@ -20,7 +22,8 @@ export function StepSettings({
   saveStatus,
 }: StepSettingsProps) {
   const [openEntry, setOpenEntry] = useState<StepDigitEntry | null>(null);
-  const { key, title, estimateSeconds, loopCount, waitForDone, runsInBackground = false } = step;
+  const { key, title, estimateSeconds, loopCount, waitForDone, announcesStart } = step;
+  const { runsInBackground = false } = step;
 
   return (
     <>
@@ -45,20 +48,28 @@ export function StepSettings({
         onPress={() => setOpenEntry('loops')}
       />
       {!runsInBackground && (
-        <StepSwitchRow
+        <SettingSwitch
           label="Wait for done"
           note="The timer goes on until you press Done."
           isOn={waitForDone}
-          canEdit={canEdit}
+          isDisabled={!canEdit}
           onChange={isOn => stepActions.changeStepWaitForDone(key, isOn)}
         />
       )}
-      <StepSwitchRow
+      <SettingSwitch
         label="Runs in the background"
         note="Do other tasks while it runs."
         isOn={runsInBackground}
-        canEdit={canEdit}
+        isDisabled={!canEdit}
         onChange={isOn => stepActions.changeStepRunsInBackground(key, isOn)}
+      />
+      <SectionHeader title="Say" />
+      <SettingSwitch
+        label="When it starts"
+        note={`"${toStepStartText(title)}"`}
+        isOn={isAnnouncementOn(announcesStart)}
+        isDisabled={!canEdit}
+        onChange={isOn => stepActions.changeStepAnnouncesStart(key, isOn)}
       />
       <StepStartButton
         source={{ type: 'step', id: key, taskId }}

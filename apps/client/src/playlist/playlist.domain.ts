@@ -60,11 +60,6 @@ export interface ArchivedPlaylistRowProps {
   index: number;
 }
 
-export interface ArchivedPlaylistsLinkProps {
-  count: number;
-  isStriped: boolean;
-}
-
 export interface PlaylistLoadMessageProps {
   phase: 'loading' | 'loadFailed';
   onRetry: () => void;
@@ -136,10 +131,4 @@ export interface PlaylistPickerProps {
 export interface PlaylistPickerSheetProps extends Pick<PlaylistPickerProps, 'onAdded'> {
   track: CatalogTrack | null;
   onClose: () => void;
-}
-
-export interface PlaylistChoiceRowProps {
-  playlist: Playlist;
-  isDisabled: boolean;
-  onPress: () => void;
 }

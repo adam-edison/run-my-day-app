@@ -1,3 +1,4 @@
+import { isAnnouncementOn } from './announcement-setting.helpers';
 import { isKeepingDone } from './completion-record.helpers';
 import { toNextDue } from './next-due.helpers';
 import {
@@ -72,7 +73,12 @@ export function applyStepProgress(steps: Step[], progress: TaskProgress['steps']
     const restored = progress.find(stepProgress => stepProgress.id === step.id);
     return restored === undefined
       ? step
-      : { ...step, ...restored, ...toOuterProgress(restored.finishedOuterRounds ?? 0) };
+      : {
+          ...step,
+          elapsedSeconds: undefined,
+          ...restored,
+          ...toOuterProgress(restored.finishedOuterRounds ?? 0),
+        };
   });
 }
 
@@ -123,18 +129,27 @@ export function restartRecurringTask(task: Task, moment: CompletionMoment): Task
   return { ...next.task, status: 'ready', statusBeforeDone: undefined, steps };
 }
 
+const newStepSettings: Pick<
+  StepRequest,
+  'loopCount' | 'waitForDone' | 'runsInBackground' | 'announcesStart'
+> & { loopCount: number; waitForDone: boolean } = {
+  loopCount: defaultStepLoopCount,
+  waitForDone: defaultStepWaitForDone,
+  runsInBackground: defaultStepRunsInBackground,
+};
+
 export function toFreshSteps(steps: Step[]): Step[] {
   return steps.map(step => ({ ...step, ...freshProgress }));
 }
 
 export function keepStepSettings(savedSteps: Step[], stepRequests: StepRequest[]): StepEdit[] {
   return stepRequests.map(stepRequest => {
-    const saved = savedSteps.find(step => step.id === stepRequest.id);
-    const loopCount = stepRequest.loopCount ?? saved?.loopCount ?? defaultStepLoopCount;
-    const waitForDone = stepRequest.waitForDone ?? saved?.waitForDone ?? defaultStepWaitForDone;
-    const kept = saved === undefined ? defaultStepRunsInBackground : saved.runsInBackground;
-    const runsInBackground = stepRequest.runsInBackground ?? kept;
-    return { ...stepRequest, loopCount, waitForDone, runsInBackground };
+    const saved = savedSteps.find(step => step.id === stepRequest.id) ?? newStepSettings;
+    const loopCount = stepRequest.loopCount ?? saved.loopCount;
+    const waitForDone = stepRequest.waitForDone ?? saved.waitForDone;
+    const runsInBackground = stepRequest.runsInBackground ?? saved.runsInBackground;
+    const announcesStart = stepRequest.announcesStart ?? saved.announcesStart;
+    return { ...stepRequest, loopCount, waitForDone, runsInBackground, announcesStart };
   });
 }
 
@@ -173,7 +188,8 @@ export function isDoneStepChanged(savedSteps: Step[], stepEdits: StepEdit[]): bo
         requested.loopCount === doneStep.loopCount &&
         requested.waitForDone === doneStep.waitForDone &&
         (requested.runsInBackground ?? defaultStepRunsInBackground) ===
-          (doneStep.runsInBackground ?? defaultStepRunsInBackground));
+          (doneStep.runsInBackground ?? defaultStepRunsInBackground) &&
+        isAnnouncementOn(requested.announcesStart) === isAnnouncementOn(doneStep.announcesStart));
     return !isSame;
   });
 }

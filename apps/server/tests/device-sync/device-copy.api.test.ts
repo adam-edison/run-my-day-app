@@ -2,14 +2,17 @@ import { describe, expect, it } from 'vitest';
 
 import { openTaskApi } from '../_fixtures/task/task-api';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+
 const userId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 
 describe('the copy of a user’s data for a device', () => {
-  it('reads the tasks, routines, task views, playlists, plays, tags, settings, and the running device in one request', async () => {
+  it('reads the tasks, routines, task views, playlists, plays, blocks, tags, settings, and the running device in one request', async () => {
     const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
     await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
     await client.post('/rpc/routines/create').send({ json: { name: 'Morning routine' } });
     await client.post('/rpc/playlists/create').send({ json: { name: 'Kitchen' } });
+    await client.post('/rpc/blocks/create').send({ json: { name: 'Morning' } });
     const track = {
       title: 'Second Cup',
       artist: 'Lumen Trio',
@@ -38,6 +41,7 @@ describe('the copy of a user’s data for a device', () => {
       savedAt: Date.parse('2026-12-16T07:00:30.000Z'),
       runs: [],
       background: [],
+      eventMemory,
     };
     await client.post('/rpc/runningDevice/save').send({ json: phoneRuns });
 
@@ -49,6 +53,7 @@ describe('the copy of a user’s data for a device', () => {
       routines: [expect.objectContaining({ name: 'Morning routine' })],
       taskViews: taskViews.body.json,
       playlists: [expect.objectContaining({ name: 'Kitchen', entries: [] })],
+      blocks: [expect.objectContaining({ name: 'Morning', entries: [] })],
       playedTracks: [{ track, playCount: 1, lastPlayedAt: playedAt }],
       labels: [expect.objectContaining({ ...tag, id: operationId, parentId: null })],
       history: [expect.objectContaining({ timeZone: 'UTC' })],

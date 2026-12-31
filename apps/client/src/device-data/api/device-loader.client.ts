@@ -6,15 +6,26 @@ import type {
   DeviceLoaderInterface,
   DeviceStores,
 } from '../device-data.domain';
+import type { ScreenPaintInterface } from '../screen-paint.domain';
 
 export class DeviceLoaderClient implements DeviceLoaderInterface {
   private readonly deviceData: DeviceDataInterface;
   private readonly syncServer: SyncServerInterface;
+  private readonly screenPaint: ScreenPaintInterface;
   private sessionRefresh: { stores: DeviceStores; done: Promise<void> } | null = null;
 
-  constructor(deviceData: DeviceDataInterface, syncServer: SyncServerInterface) {
+  constructor(
+    deviceData: DeviceDataInterface,
+    syncServer: SyncServerInterface,
+    screenPaint: ScreenPaintInterface
+  ) {
     this.deviceData = deviceData;
     this.syncServer = syncServer;
+    this.screenPaint = screenPaint;
+  }
+
+  whenPainted(): Promise<void> {
+    return this.screenPaint.whenPainted();
   }
 
   whenOpen(): Promise<DeviceStores> {
@@ -50,6 +61,10 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
 
   queueChange(): void {
     this.deviceData.notify('changeQueued');
+  }
+
+  queueRuns(): void {
+    this.deviceData.notify('runsQueued');
   }
 
   noticeTakenRuns(): void {

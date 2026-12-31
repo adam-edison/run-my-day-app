@@ -87,3 +87,24 @@ export function toMatchCountText(matchCount: number, taskCount: number): string 
 export function toViewLabel(name: string, count: number): string {
   return count === 1 ? `View, ${name}, 1 task` : `View, ${name}, ${count} tasks`;
 }
+
+export const BLOCKS_NOT_READ_MESSAGE = 'This also takes the view out of every block that has it.';
+
+export function toViewBlocksText(blockNames: string[]): string {
+  if (blockNames.length === 0) {
+    return '';
+  }
+
+  const noun = blockNames.length === 1 ? 'block' : 'blocks';
+  return `This also takes the view out of the ${noun} ${toNameList(blockNames)}.`;
+}
+
+function toNameList(names: string[]): string {
+  const last = names.at(-1) ?? '';
+
+  if (names.length < 3) {
+    return names.join(' and ');
+  }
+
+  return `${names.slice(0, -1).join(', ')}, and ${last}`;
+}

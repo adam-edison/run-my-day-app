@@ -16,6 +16,7 @@ export function RunControls({
   name,
   currentIndex,
   isPaused,
+  canStop,
   onExtend,
   onPause,
   onResume,
@@ -33,14 +34,16 @@ export function RunControls({
             <View style={styles.action}>
               <Button title="Resume" icon={Play} onPress={onResume} />
             </View>
-            <View style={styles.action}>
-              <Button
-                title="Stop"
-                variant="destructive"
-                icon={Square}
-                onPress={() => setIsStopOpen(true)}
-              />
-            </View>
+            {canStop && (
+              <View style={styles.action}>
+                <Button
+                  title="Stop"
+                  variant="destructive"
+                  icon={Square}
+                  onPress={() => setIsStopOpen(true)}
+                />
+              </View>
+            )}
           </>
         ) : (
           <>
