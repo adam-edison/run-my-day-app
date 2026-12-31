@@ -86,7 +86,7 @@ mockup are samples.
   announcements are prepared, with the same progress bar as the scan of the music library. It always
   shows both, also when no announcement is prepared yet.
 - A setting that is on or off has a switch, and never buttons.
-- The Task settings page has the switch "Say when each step starts", which changes all steps at once.
+- The Task settings page has the switch "Announce each step when it starts", which changes all steps at once.
   - It is on when every step has it on. A line below its name, such as "On for 4 of 5 steps", shows
     only when the steps differ.
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and

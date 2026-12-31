@@ -1698,11 +1698,11 @@ PAGES.StepSettings = () => {
 const stepSays = (task) => everyItem(task.steps).filter(({ item }) => !item.c).map(({ id }) => `step/${task.id}|${id}/start`);
 const everyStepSays = (task) => {
   const says = stepSays(task), on = says.filter((key) => pref(key, true)).length, isAllOn = on === says.length;
-  return setRow('Say when each step starts', isAllOn || on === 0 ? '' : `On for ${on} of ${plural(says.length, 'step')}`, toggle(isAllOn), act('stepsSay', `${task.id}|${isAllOn ? 0 : 1}`));
+  return setRow('Announce each step when it starts', isAllOn || on === 0 ? '' : `On for ${on} of ${plural(says.length, 'step')}`, toggle(isAllOn), act('stepsSay', `${task.id}|${isAllOn ? 0 : 1}`));
 };
 PAGES.TaskSettings = () => {
   const task = tasks.find((one) => one.id === top().id), key = 'task/' + task.id;
-  return subHeader(esc(task.title), 'Task settings') + list(`${flipRow(key + '/extra', 'Extra completions', 'Plays in every run, even when it is not due. The due date stays.')}${sayRow(key + '/resume', 'Say when it resumes', `Resuming ${task.title}`, true)}${everyStepSays(task)}<h3>Show it only when</h3>${conditionsAt(key).length > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}${wideButton(`${icon('copy', 17)}Duplicate this task`, act('duplicate', task.id))}`);
+  return subHeader(esc(task.title), 'Task settings') + list(`${flipRow(key + '/extra', 'Extra completions', 'Plays in every run, even when it is not due. The due date stays.')}${sayRow(key + '/resume', 'Announce this task when it resumes', `Resuming ${task.title}`, true)}${everyStepSays(task)}<h3>Show it only when</h3>${conditionsAt(key).length > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}${wideButton(`${icon('copy', 17)}Duplicate this task`, act('duplicate', task.id))}`);
 };
 const TRACK_NAMES = () => tracks.map((track) => [track[0], [track[1], track[4]].filter(Boolean).join(', ')]);
 PAGES.MusicChoice = () => {
