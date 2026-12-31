@@ -46,6 +46,7 @@ import type { ClipboardInterface } from './clipboard/clipboard.domain';
 import type { ClockClientInterface } from './clock/clock.domain';
 import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain';
 import type { DeviceDataInterface } from './device-data/device-data.domain';
+import type { PageReturnInterface } from './device-data/page-return.domain';
 import type { TabLockInterface } from './device-data/tab-lock.domain';
 import type { IdClientInterface } from './id/id.domain';
 import type { ScreenWakeLockInterface } from './screen-wake-lock/screen-wake-lock.domain';
@@ -81,6 +82,7 @@ export interface AppClients {
   deviceTimeZone: DeviceTimeZoneInterface;
   deviceData: DeviceDataInterface;
   tabLock: TabLockInterface;
+  pageReturn: PageReturnInterface;
   syncApis: SyncApis;
   changeStream: ChangeStreamInterface;
   clipboard: ClipboardInterface;

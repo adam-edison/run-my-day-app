@@ -1,5 +1,6 @@
 import type {
   FolderAccessAnswer,
+  FolderListing,
   MusicFolderAccessInterface,
   MusicFolderPick,
   MusicFolderSupport,
@@ -35,10 +36,14 @@ export class MusicFolderAccessFake implements MusicFolderAccessInterface {
     return this.filesByFolder[folderId] === 'refused' ? 'refused' : 'allowed';
   }
 
-  async openFolders(folderIds: string[]): Promise<OpenedMusicFolder[]> {
+  async openFolders(folderIds: string[], listing: FolderListing): Promise<OpenedMusicFolder[]> {
+    const { length } = folderIds;
+    listing.reportFolders({ checkedCount: length, foundCount: length });
     return folderIds.map(folderId => toOpenedFolder(this.filesByFolder[folderId]));
   }
 }
+
+const version = { size: 100, modifiedAt: 1 };
 
 function toOpenedFolder(files: FakeFiles | 'refused' | undefined): OpenedMusicFolder {
   if (files === undefined || files === 'refused') {
@@ -47,7 +52,7 @@ function toOpenedFolder(files: FakeFiles | 'refused' | undefined): OpenedMusicFo
 
   const entries = Object.entries(files).map(([path, read]) => ({
     path,
-    readTags: async () => read,
+    open: async () => ({ type: 'opened' as const, version, readTags: async () => read }),
   }));
   return { type: 'opened', files: entries, checkAccess: async () => 'open' };
 }

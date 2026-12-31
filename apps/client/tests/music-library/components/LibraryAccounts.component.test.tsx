@@ -8,6 +8,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
 import { createOpenDeviceData } from '../../_fixtures/device-data/open-device-data';
+import { saveTracks } from '../../_fixtures/music-library/saved-tracks';
 import { toScannedTrack } from '../../_fixtures/music-library/scanned-track';
 
 describe('the music of two accounts on one device', () => {
@@ -17,10 +18,7 @@ describe('the music of two accounts on one device', () => {
     const adaCatalog = new MusicCatalogClient({ deviceData: adaData });
     const tracks = [{ ...toScannedTrack('music', 'a.mp3'), title: 'Private Song' }];
     await adaCatalog.addFolder({ id: 'music', name: 'Music' });
-    await adaCatalog.saveScan(
-      [{ type: 'read', folderId: 'music', tracks, unaddedFiles: [] }],
-      '2026-12-01T08:00:00.000Z'
-    );
+    await saveTracks(adaCatalog, tracks, '2026-12-01T08:00:00.000Z');
     const deviceData = new PersonalDeviceDataFake({ ada: adaData, grace: graceData });
     const musicCatalog = new MusicCatalogClient({ deviceData });
     const session = new SessionFake('signed-in');

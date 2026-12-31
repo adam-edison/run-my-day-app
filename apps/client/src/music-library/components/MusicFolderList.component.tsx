@@ -1,3 +1,4 @@
+import CircleX from 'lucide-react-native/icons/circle-x';
 import Folder from 'lucide-react-native/icons/folder';
 import Music from 'lucide-react-native/icons/music';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
@@ -16,7 +17,13 @@ import { IconSettingRow } from '../../layout/components/IconSettingRow.component
 import { ScanStatus } from './ScanStatus.component';
 import { UnaddedFilesLink } from './UnaddedFilesLink.component';
 
-export function MusicFolderList({ state, addFolder, removeFolder, scan }: MusicFolderListProps) {
+export function MusicFolderList({
+  state,
+  addFolder,
+  removeFolder,
+  scan,
+  stopScan,
+}: MusicFolderListProps) {
   const styles = useStyles();
   const { phase, summary, progress } = state;
   const { folders, trackCount, unaddedFiles } = summary;
@@ -45,19 +52,29 @@ export function MusicFolderList({ state, addFolder, removeFolder, scan }: MusicF
           isDisabled={isBusy}
           onPress={addFolder}
         />
-        <MusicLibraryButton
-          title="Scan"
-          icon={RefreshCw}
-          variant="primary"
-          isDisabled={isBusy || folders.length === 0}
-          isBusy={phase === 'scanning'}
-          onPress={scan}
-        />
+        {phase === 'scanning' ? (
+          <MusicLibraryButton
+            title="Stop"
+            icon={CircleX}
+            iconSize={18}
+            variant="secondary"
+            isDisabled={false}
+            onPress={stopScan}
+          />
+        ) : (
+          <MusicLibraryButton
+            title="Scan"
+            icon={RefreshCw}
+            variant="primary"
+            isDisabled={isBusy || folders.length === 0}
+            onPress={scan}
+          />
+        )}
       </View>
       {progress === null ? (
         <IconSettingRow icon={Music} label="Library">
           <ThemedText variant="muted" aria-live="polite" style={styles.count}>
-            {phase === 'scanning' ? 'Finding your music files…' : toTrackCountText(trackCount)}
+            {toTrackCountText(trackCount)}
           </ThemedText>
         </IconSettingRow>
       ) : (

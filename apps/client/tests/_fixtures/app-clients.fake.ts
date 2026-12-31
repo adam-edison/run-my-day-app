@@ -9,6 +9,7 @@ import type { TaskImageApiInterface } from '@run-my-day/core/task-image';
 
 import type { AppClients } from '../../src/app.domain';
 import { CopiedStepsClient } from '../../src/task/api/copied-steps.client';
+import { PageReturnClient } from '../../src/device-data/api/page-return.client';
 import { TabLockClient } from '../../src/device-data/api/tab-lock.client';
 import type {
   PasswordStrengthInterface,
@@ -192,6 +193,7 @@ function createDeviceClientsFake({
   return {
     deviceData: new DeviceDataFake(),
     tabLock: new TabLockClient(),
+    pageReturn: new PageReturnClient(),
     syncApis: createSyncApisFake(),
     changeStream,
     deviceTimeZone,
