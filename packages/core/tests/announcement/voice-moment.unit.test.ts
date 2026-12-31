@@ -12,15 +12,15 @@ describe('the moments when the app speaks', () => {
     expect(toVoiceMoment(queues, 1600)).toEqual({ isSpeaking: false, changesAt: null });
   });
 
-  it('goes on through the half second between two names, but not through a whole step', () => {
+  it('is silent in the half second between two names', () => {
     const queues = toQueues([
       { sound: 'speech', startsAt: 0, endsAt: 600 },
       { sound: 'default', startsAt: 1100, endsAt: 1600 },
-      { sound: 'speech', startsAt: 61_000, endsAt: 61_500 },
     ]);
 
-    expect(toVoiceMoment(queues, 0)).toEqual({ isSpeaking: true, changesAt: 1600 });
-    expect(toVoiceMoment(queues, 1600)).toEqual({ isSpeaking: false, changesAt: 61_000 });
+    expect(toVoiceMoment(queues, 0)).toEqual({ isSpeaking: true, changesAt: 600 });
+    expect(toVoiceMoment(queues, 600)).toEqual({ isSpeaking: false, changesAt: 1100 });
+    expect(toVoiceMoment(queues, 1100)).toEqual({ isSpeaking: true, changesAt: 1600 });
   });
 
   it('never speaks when no announcement has a time', () => {
