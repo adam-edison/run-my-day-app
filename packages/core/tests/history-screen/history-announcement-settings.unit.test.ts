@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toHistoryDays } from '../../src/history-screen/history-screen';
+import { listHistoryEntries, toHistoryDays } from '../../src/history-screen/history-screen';
 
 describe('announcement settings in History', () => {
   it('opens an edited step and an edited task to their changed announcement settings', () => {
@@ -23,15 +23,16 @@ describe('announcement settings in History', () => {
           changes: { announcesStart: { old: true, new: false } },
         },
       ],
+      goingStepRuns: [],
       routines: [],
       tasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',
       now: '2026-12-18T12:00:00.000Z',
-      filter: { search: '', kind: 'all', range: 'allTime' },
+      filter: { search: '', range: 'allTime' },
     });
 
-    expect(days[0]?.entries.flatMap(entry => entry.details.fields)).toEqual([
+    expect(listHistoryEntries(days).flatMap(entry => entry.details.fields)).toEqual([
       {
         label: 'Say when it starts',
         type: 'change',

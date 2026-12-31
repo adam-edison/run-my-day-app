@@ -15,8 +15,8 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('History search and filters', () => {
-  it('searches titles, filters by kind, and widens the date range from the last 7 days', async () => {
+describe('History search and date range', () => {
+  it('searches titles, widens the date range from the last 7 days, and says when nothing matches', async () => {
     const steps = [
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -80,14 +80,10 @@ describe('History search and filters', () => {
     expect(screen.getByRole('button', { name: 'Date range, All time' })).toBeOnTheScreen();
     expect(screen.getByText('Pay rent')).toBeOnTheScreen();
 
-    await user.press(screen.getByRole('button', { name: 'Routines' }));
+    await user.press(screen.getByRole('button', { name: 'Search history' }));
+    await user.type(screen.getByLabelText('Search history'), 'swimming');
 
     expect(screen.getByText('Nothing matches the search and filters.')).toBeOnTheScreen();
-
-    await user.press(screen.getByRole('button', { name: 'Tasks' }));
-
-    expect(screen.getByText('Pay rent')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Tasks' })).toHaveProp('aria-pressed', true);
   });
 
   it('finds an entry by what happened', async () => {
@@ -161,12 +157,13 @@ describe('History search and filters', () => {
     expect(screen.getByRole('button', { name: 'Search history' })).toBeOnTheScreen();
   });
 
-  it('keeps the chosen kind after a visit to Settings', async () => {
+  it('shows only the date range and the search above the rows, and keeps the range after a visit to Settings', async () => {
     const historyApi = new HistoryApiFake([toTaskAdded('Pay rent', '2026-12-18T14:00:00.000Z')]);
     const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
     await openTasks(createAppClientsFake({ historyApi, clock }), '/history');
     const user = userEvent.setup();
-    await user.press(await screen.findByRole('button', { name: 'Tasks' }));
+    await user.press(await screen.findByRole('button', { name: 'Date range, Last 7 days' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Today' }));
 
     await user.press(screen.getByRole('button', { name: 'Account' }));
     await user.press(screen.getByRole('menuitem', { name: 'Settings' }));
@@ -174,6 +171,10 @@ describe('History search and filters', () => {
     await user.press(screen.getByRole('button', { name: 'Back' }));
 
     expect(await screen.findByRole('button', { name: /Pay rent, Added/ })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Tasks' })).toHaveProp('aria-pressed', true);
+    expect(screen.getByRole('button', { name: 'Date range, Today' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Search history' })).toBeOnTheScreen();
+    ['All', 'Tasks', 'Steps', 'Routines', 'Metrics'].forEach(name =>
+      expect(screen.queryByRole('button', { name })).not.toBeOnTheScreen()
+    );
   });
 });

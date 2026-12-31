@@ -36,7 +36,7 @@ describe('History days with comment adds, edits, and deletions', () => {
       },
     ];
 
-    expect(toHistoryEntryRows(events, 'all')).toEqual([
+    expect(toHistoryEntryRows(events)).toEqual([
       ['Bought a new valve', 'comment', 'Deleted'],
       ['Plumber says the valve is old', 'comment', 'Edited'],
       ['Called the plumber', 'comment', 'Added'],
@@ -56,9 +56,6 @@ describe('History days with comment adds, edits, and deletions', () => {
       },
     ];
 
-    expect([toHistoryEntryRows(events, 'task'), toHistoryEntryRows(events, 'step')]).toEqual([
-      [['Bought a new valve', 'comment', 'Deleted']],
-      [],
-    ]);
+    expect(toHistoryEntryRows(events)).toEqual([['Bought a new valve', 'comment', 'Deleted']]);
   });
 });

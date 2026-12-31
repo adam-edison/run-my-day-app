@@ -1,4 +1,5 @@
 import type { RoutineRunPhase, RoutineRunState } from './routine-run.domain';
+import type { StepRunEvent } from '../activity-log/run-event.domain';
 import { toRunPhase, toRunState } from './routine-run-state.helpers';
 import type {
   BlockMessage,
@@ -10,6 +11,7 @@ import type {
   RunListSnapshot,
   RunListState,
 } from './run-list.domain';
+import { listStepRunEvents } from './run-record.helpers';
 import { isRunWaiting, toRunsInPauseOrder } from './saved-run.helpers';
 
 const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
@@ -113,6 +115,14 @@ export function isGoingPhase(phase: RoutineRunPhase): boolean {
 export function isGoing({ snapshot }: ListedRun): boolean {
   const phase = toRunPhase(snapshot);
   return isGoingPhase(phase);
+}
+
+export function listGoingStepRuns({ context }: RunListSnapshot): (StepRunEvent & { id: string })[] {
+  const going = context.runs.filter(isGoing).map(({ snapshot }) => snapshot.context);
+  const runs = [...going, ...(context.elsewhere?.runs ?? [])];
+  return runs.flatMap(run =>
+    listStepRunEvents(run).map((event, index) => ({ id: `${run.runId} ${index}`, ...event }))
+  );
 }
 
 function isInFirstStep(run: ListedRun): boolean {

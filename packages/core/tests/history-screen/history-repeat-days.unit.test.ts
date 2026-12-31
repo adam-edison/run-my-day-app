@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toHistoryDays } from '../../src/history-screen/history-days.helpers';
+import { listHistoryEntries, toHistoryDays } from '../../src/history-screen/history-screen';
 
 describe('repeat changes on the History page', () => {
   it('opens a repeat set on a task and a repeat removed from it to the old and new repeat', () => {
@@ -61,13 +61,14 @@ describe('repeat changes on the History page', () => {
           due: { date: '2026-12-17', time: null, isOptional: false },
         },
       ],
+      goingStepRuns: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',
       now: '2026-12-12T15:00:00.000Z',
-      filter: { search: '', kind: 'all', range: 'allTime' },
+      filter: { search: '', range: 'allTime' },
     });
 
-    expect(days[0]?.entries.map(({ details }) => details.fields)).toEqual([
+    expect(listHistoryEntries(days).map(({ details }) => details.fields)).toEqual([
       [
         {
           label: 'Repeat',
@@ -162,10 +163,11 @@ describe('repeat changes on the History page', () => {
           due: { date: '2026-12-13', time: null, isOptional: false },
         },
       ],
+      goingStepRuns: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',
       now: '2026-12-12T15:00:00.000Z',
-      filter: { search: '', kind: 'all', range: 'allTime' },
+      filter: { search: '', range: 'allTime' },
     });
 
     expect(days[0]?.entries.map(({ change }) => change)).toEqual([
@@ -174,7 +176,10 @@ describe('repeat changes on the History page', () => {
       'Edited',
       'Done',
     ]);
-    expect([days[0]?.entries[0]?.details.fields, days[0]?.entries[2]?.details.fields]).toEqual([
+    expect([
+      listHistoryEntries(days)[0]?.details.fields,
+      listHistoryEntries(days)[2]?.details.fields,
+    ]).toEqual([
       [
         {
           label: 'Repeat',

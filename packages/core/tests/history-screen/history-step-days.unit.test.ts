@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toHistoryDays } from '../../src/history-screen/history-screen';
+import { listHistoryEntries, toHistoryDays } from '../../src/history-screen/history-screen';
 
 describe('History days with step edits', () => {
   it('shows step edits and an added step as step rows, a reorder as a task row, and opens each to its changes', () => {
@@ -90,6 +90,7 @@ describe('History days with step edits', () => {
       events,
       routines: [],
       tasks,
+      goingStepRuns: [],
       dayAndTimeHistory: [
         {
           effectiveFrom: '2026-01-01T00:00:00.000Z',
@@ -101,7 +102,7 @@ describe('History days with step edits', () => {
       ],
       deviceTimeZone: 'UTC',
       now: '2026-12-12T12:00:00.000Z',
-      filter: { search: '', kind: 'all', range: 'allTime' },
+      filter: { search: '', range: 'allTime' },
     });
 
     expect(days[0]?.entries.map(({ title, kind, change }) => [title, kind, change])).toEqual([
@@ -109,7 +110,7 @@ describe('History days with step edits', () => {
       ['Wash dishes', 'step', 'Edited'],
       ['Mop floor', 'step', 'Added'],
     ]);
-    expect(days[0]?.entries.map(({ details }) => details)).toEqual([
+    expect(listHistoryEntries(days).map(({ details }) => details)).toEqual([
       {
         title: 'Clean kitchen',
         heading: 'Task, Today, Sat, Dec 12, 11:03',

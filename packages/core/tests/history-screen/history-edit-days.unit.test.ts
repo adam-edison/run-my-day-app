@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toHistoryDays } from '../../src/history-screen/history-screen';
+import { listHistoryEntries, toHistoryDays } from '../../src/history-screen/history-screen';
 
 describe('History edit days', () => {
   it('names an edit by the title the task had then, and opens it to each changed field', () => {
@@ -74,17 +74,18 @@ describe('History edit days', () => {
           repeat: null,
         },
       ],
+      goingStepRuns: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',
       now: '2026-12-12T15:00:00.000Z',
-      filter: { search: '', kind: 'all', range: 'allTime' },
+      filter: { search: '', range: 'allTime' },
     });
 
     expect(days[0]?.entries.map(({ title, change }) => ({ title, change }))).toEqual([
       { title: 'Pay December rent', change: 'Edited' },
       { title: 'Pay rent', change: 'Edited' },
     ]);
-    expect(days[0]?.entries[1]?.details.fields).toEqual([
+    expect(listHistoryEntries(days)[1]?.details.fields).toEqual([
       {
         label: 'Due',
         type: 'change',

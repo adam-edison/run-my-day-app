@@ -12,6 +12,7 @@ export const activityLog = pgTable(
     itemType: text('item_type').notNull(),
     itemId: uuid('item_id').notNull(),
     taskId: uuid('task_id'),
+    runId: uuid('run_id'),
     eventType: text('event_type').notNull(),
     changes: jsonb('changes').notNull(),
   },
