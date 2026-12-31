@@ -1,27 +1,35 @@
 import type { CalendarEventsRead } from '@run-my-day/core/calendar';
 import { usePathname } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { useAppClients } from '../../app.context';
 
+const READ_AGE_MILLISECONDS = 60_000;
+
 export function useCalendarReads(isAppShown: boolean): CalendarEventsRead | null {
-  const { calendarApi } = useAppClients();
+  const { calendarApi, clock } = useAppClients();
   const pathname = usePathname();
   const [read, setRead] = useState<CalendarEventsRead | null>(null);
+  const lastStartedAt = useRef<number | null>(null);
 
   const startRead = useCallback(() => {
+    lastStartedAt.current = clock.now().getTime();
     void calendarApi
       .readEvents()
       .then(setRead)
       .catch(() => undefined);
-  }, [calendarApi]);
+  }, [calendarApi, clock]);
 
   useEffect(() => {
-    if (isAppShown) {
+    const lastRead = lastStartedAt.current;
+    const isReadOld =
+      lastRead === null || clock.now().getTime() - lastRead >= READ_AGE_MILLISECONDS;
+
+    if (isAppShown && isReadOld) {
       startRead();
     }
-  }, [isAppShown, pathname, startRead]);
+  }, [isAppShown, pathname, startRead, clock]);
 
   useEffect(() => (isAppShown ? watchReturn(startRead) : undefined), [isAppShown, startRead]);
 

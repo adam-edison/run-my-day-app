@@ -51,15 +51,22 @@ describe('calendar reads of the open app', () => {
     });
   });
 
-  it('reads the calendar again when another page opens', async () => {
+  it('reads the calendar again when another page opens a minute after the last read', async () => {
+    let now = new Date('2026-12-31T12:00:00.000Z');
+    const clock = { now: () => now };
     const calendarApi = new CalendarApiFake();
     const session = new SessionFake('signed-in');
-    await openSignedInScreens(createAppClientsFake({ calendarApi, session }), '/routines');
+    await openSignedInScreens(createAppClientsFake({ calendarApi, session, clock }), '/routines');
     const user = userEvent.setup();
     const readsBefore = calendarApi.readCount;
 
+    now = new Date('2026-12-31T12:00:59.000Z');
     await user.press(await screen.findByRole('tab', { name: 'Tasks' }));
+    const readsAfter59Seconds = calendarApi.readCount;
+    now = new Date('2026-12-31T12:01:00.000Z');
+    await user.press(await screen.findByRole('tab', { name: 'Routines' }));
 
+    expect(readsAfter59Seconds).toBe(readsBefore);
     expect(calendarApi.readCount).toBe(readsBefore + 1);
   });
 
