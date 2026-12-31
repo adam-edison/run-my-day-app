@@ -1,42 +1,44 @@
+import { ANNOUNCEMENT_GAP_MILLISECONDS, type PlannedSound } from '@run-my-day/core/announcement';
+
 import type { ClockClientInterface } from '../../clock/clock.domain';
 import type {
   AnnouncementPlayerInterface,
   PlayerClients,
   PlayerPlan,
-  ScheduledSound,
+  QueuedSound,
   SoundSource,
-  SpeechLibraryInterface,
 } from '../announcement.domain';
-import { DEFAULT_SOUND_ADDRESS, DEFAULT_SOUND_MILLISECONDS } from '../default-sound';
+import { DEFAULT_SOUND_MILLISECONDS } from '../default-sound';
 import {
-  DEFAULT_SOUND_KEY,
+  DEFAULT_SOUND,
   isSameSound,
+  listWaiting,
   MILLISECONDS_PER_SECOND,
-  SAME_START_MILLISECONDS,
-  toBufferKey,
-  toMilliseconds,
+  toQueuedSound,
 } from './player-sound.helpers';
+import { SoundBuffersClient } from './sound-buffers.client';
 
-const LATEST_START_MILLISECONDS = 1000;
+const LATEST_SPEECH_MILLISECONDS = 1000;
+const LATEST_SOUND_MILLISECONDS = 5000;
 const PLAN_AHEAD_MILLISECONDS = 90_000;
 const CHECK_MILLISECONDS = 1000;
 const LARGEST_DRIFT_MILLISECONDS = 50;
+const GAP_SECONDS = ANNOUNCEMENT_GAP_MILLISECONDS / MILLISECONDS_PER_SECOND;
 const gestures = ['click', 'touchend', 'keydown'] as const;
 
 export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
   readonly defaultSoundMilliseconds = DEFAULT_SOUND_MILLISECONDS;
-  private readonly speechLibrary: SpeechLibraryInterface;
   private readonly clock: ClockClientInterface;
-  private readonly scheduled = new Map<string, ScheduledSound>();
-  private readonly buffers = new Map<string, Promise<AudioBuffer>>();
+  private readonly buffers: SoundBuffersClient;
+  private readonly queue = new Map<string, QueuedSound>();
   private context: AudioContext | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
-  private starting: Promise<void> = Promise.resolve();
-  private plan: PlayerPlan = { sounds: [], isRunGoing: false };
+  private nextSpeech: SoundSource[] = [];
+  private isRunGoing = false;
 
   constructor({ speechLibrary, clock }: PlayerClients) {
-    this.speechLibrary = speechLibrary;
     this.clock = clock;
+    this.buffers = new SoundBuffersClient(speechLibrary, context => this.lineUp(context));
     gestures.forEach(gesture =>
       document.addEventListener(gesture, () => this.wake(), { capture: true })
     );
@@ -46,29 +48,156 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     });
   }
 
-  follow(plan: PlayerPlan): void {
+  follow({ sounds, nextTexts, isRunGoing }: PlayerPlan): void {
     this.context ??= this.createContext();
-    this.plan = plan;
-    this.dropChangedSounds();
-    this.dropUnusedBuffers();
+    this.nextSpeech = nextTexts.map(text => ({ sound: 'speech', text }));
+    this.isRunGoing = isRunGoing;
+    this.changeQueue(sounds);
+    this.lineUp(this.context);
 
     if (this.isSoundAhead()) {
       this.timer ??= setInterval(() => this.keepOnTime(), CHECK_MILLISECONDS);
       this.wake();
-      this.scheduleMissing();
     } else {
       this.rest();
     }
   }
 
-  private isNeeded(): boolean {
-    return document.visibilityState === 'visible' || this.isSoundAhead();
+  private changeQueue(sounds: PlannedSound[]): void {
+    const entries = sounds.map(sound => [sound.key, sound] as const);
+    const planned = new Map(entries);
+    const changed = [...this.queue].filter(([key, { planned: before }]) => {
+      const after = planned.get(key);
+      return after === undefined || !isSameSound(before, after);
+    });
+
+    for (const [key, { source }] of changed) {
+      source?.stop();
+      this.queue.delete(key);
+    }
+
+    const earliest = this.clock.now().getTime() - LATEST_SPEECH_MILLISECONDS;
+    const added = sounds.filter(
+      ({ key, startsAt }) => !this.queue.has(key) && startsAt >= earliest
+    );
+    added.map(toQueuedSound).forEach(queued => this.queue.set(queued.planned.key, queued));
+
+    if (changed.length > 0 || added.length > 0) {
+      this.takeBack(({ startsAt }, currentTime) => startsAt > currentTime);
+    }
+  }
+
+  private takeBack(isTaken: (queued: QueuedSound, currentTime: number) => boolean): void {
+    const currentTime = this.context?.currentTime ?? 0;
+
+    for (const queued of this.queue.values()) {
+      if (queued.source !== null && isTaken(queued, currentTime)) {
+        queued.source.stop();
+        queued.source = null;
+      }
+    }
+  }
+
+  private loadNextSounds(context: AudioContext): void {
+    const latest = this.clock.now().getTime() + PLAN_AHEAD_MILLISECONDS;
+    const soon = listWaiting(this.queue).filter(({ planned }) => planned.startsAt <= latest);
+    const planned = soon.map(({ planned }) => planned);
+    this.buffers.keepOnly(context, [DEFAULT_SOUND, ...planned, ...this.nextSpeech]);
+  }
+
+  private lineUp(context: AudioContext): void {
+    this.dropLateSounds();
+    this.loadNextSounds(context);
+    const latest = this.clock.now().getTime() + PLAN_AHEAD_MILLISECONDS;
+
+    for (const queued of listWaiting(this.queue)) {
+      const buffer = this.readBuffer(queued.planned);
+
+      if (context.state !== 'running' || buffer === null || queued.planned.startsAt > latest) {
+        return;
+      }
+
+      this.place(context, queued, buffer);
+    }
+  }
+
+  private dropLateSounds(): void {
+    const earliest = this.clock.now().getTime() - LATEST_SOUND_MILLISECONDS;
+    const late = listWaiting(this.queue).filter(({ planned }) => planned.startsAt < earliest);
+    late.forEach(({ planned }) => this.queue.delete(planned.key));
+  }
+
+  private readBuffer(planned: PlannedSound): AudioBuffer | null {
+    const isLate = this.clock.now().getTime() - planned.startsAt > LATEST_SPEECH_MILLISECONDS;
+    return this.buffers.read(planned) ?? (isLate ? this.buffers.read(DEFAULT_SOUND) : null);
+  }
+
+  private place(context: AudioContext, queued: QueuedSound, buffer: AudioBuffer): void {
+    queued.clockOffset = this.readClockOffset(context);
+    const dueAt = (queued.planned.startsAt - queued.clockOffset) / MILLISECONDS_PER_SECOND;
+    const freeAt = this.toFreeAt();
+    queued.startsAt = Math.max(context.currentTime, dueAt, freeAt);
+    queued.endsAt = queued.startsAt + buffer.duration;
+    queued.source = this.play(context, buffer, queued.startsAt);
+  }
+
+  private toFreeAt(): number {
+    const placed = [...this.queue.values()].filter(({ source }) => source !== null);
+    const freeTimes = placed.map(({ endsAt }) => endsAt + GAP_SECONDS);
+    return Math.max(0, ...freeTimes);
+  }
+
+  private play(context: AudioContext, buffer: AudioBuffer, startsAt: number) {
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(context.destination);
+    source.addEventListener('ended', () => this.rest());
+    source.start(startsAt);
+    return source;
+  }
+
+  private keepOnTime(): void {
+    const { context } = this;
+
+    if (context?.state === 'running') {
+      const clockOffset = this.readClockOffset(context);
+      this.takeBack(({ startsAt, clockOffset: before }, currentTime) => {
+        const isDrifted = Math.abs(clockOffset - before) > LARGEST_DRIFT_MILLISECONDS;
+        return startsAt > currentTime && isDrifted;
+      });
+      this.lineUp(context);
+    }
+
+    this.rest();
+  }
+
+  private readClockOffset({ currentTime }: AudioContext): number {
+    return this.clock.now().getTime() - currentTime * MILLISECONDS_PER_SECOND;
+  }
+
+  private createContext(): AudioContext {
+    const context = new AudioContext();
+    context.addEventListener('statechange', () => {
+      if (context.state === 'running') {
+        this.rest();
+        this.takeBack(({ endsAt }, currentTime) => endsAt > currentTime);
+        this.lineUp(context);
+      }
+    });
+    return context;
   }
 
   private isSoundAhead(): boolean {
-    const soon = this.clock.now().getTime() + SAME_START_MILLISECONDS;
-    const sounds = [...this.plan.sounds, ...this.scheduled.values()];
-    return this.plan.isRunGoing || sounds.some(({ endsAt }) => endsAt > soon);
+    const now = this.clock.now().getTime();
+    const currentTime = this.context?.currentTime ?? 0;
+    const isAhead = [...this.queue.values()].some(({ planned, source, endsAt }) =>
+      source === null ? planned.startsAt + LATEST_SOUND_MILLISECONDS > now : endsAt > currentTime
+    );
+    return this.isRunGoing || isAhead;
+  }
+
+  private isNeeded(): boolean {
+    return document.visibilityState === 'visible' || this.isSoundAhead();
   }
 
   private wake(): void {
@@ -77,18 +206,6 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     if (context !== null && context.state !== 'running' && this.isNeeded()) {
       void context.resume().catch(() => undefined);
     }
-  }
-
-  private createContext(): AudioContext {
-    const context = new AudioContext();
-    context.addEventListener('statechange', () => {
-      if (context.state === 'running') {
-        this.rest();
-        this.scheduleAgain();
-      }
-    });
-    void this.readBuffer(context, { sound: 'default', text: '' }).catch(() => undefined);
-    return context;
   }
 
   private rest(): void {
@@ -100,133 +217,5 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     if (!this.isNeeded()) {
       void this.context?.suspend();
     }
-  }
-
-  private keepOnTime(): void {
-    const { context } = this;
-
-    if (context?.state === 'running') {
-      this.dropDriftedSounds(context);
-      this.scheduleMissing();
-    }
-
-    this.rest();
-  }
-
-  private dropDriftedSounds(context: AudioContext): void {
-    const clockOffset = this.readClockOffset(context);
-
-    for (const [key, { source, startsAt, clockOffset: before }] of this.scheduled) {
-      const isWaiting = toMilliseconds(context.currentTime) + before < startsAt;
-      const isDrifted = Math.abs(clockOffset - before) > LARGEST_DRIFT_MILLISECONDS;
-
-      if (source !== null && isWaiting && isDrifted) {
-        source.stop();
-        this.scheduled.delete(key);
-      }
-    }
-  }
-
-  private readClockOffset(context: AudioContext): number {
-    return this.clock.now().getTime() - toMilliseconds(context.currentTime);
-  }
-
-  private dropChangedSounds(): void {
-    const entries = this.plan.sounds.map(sound => [sound.key, sound] as const);
-    const planned = new Map(entries);
-
-    for (const [key, { planned: before, source }] of this.scheduled) {
-      const after = planned.get(key);
-
-      if (after === undefined || !isSameSound(before, after)) {
-        source?.stop();
-        this.scheduled.delete(key);
-      }
-    }
-  }
-
-  private dropUnusedBuffers(): void {
-    const usedKeys = this.plan.sounds.map(toBufferKey);
-    const used = new Set([DEFAULT_SOUND_KEY, ...usedKeys]);
-    const unused = [...this.buffers.keys()].filter(key => !used.has(key));
-    unused.forEach(key => this.buffers.delete(key));
-  }
-
-  private scheduleAgain(): void {
-    this.scheduled.forEach(({ source }) => source?.stop());
-    this.scheduled.clear();
-    this.scheduleMissing();
-  }
-
-  private scheduleMissing(): void {
-    const { context } = this;
-    const now = this.clock.now().getTime();
-    const earliest = now - LATEST_START_MILLISECONDS;
-    const missing = this.plan.sounds.filter(
-      ({ key, startsAt }) => !this.scheduled.has(key) && startsAt >= earliest
-    );
-
-    for (const planned of missing) {
-      const buffer = context === null ? null : this.readBuffer(context, planned);
-
-      if (
-        context?.state === 'running' &&
-        buffer !== null &&
-        planned.startsAt <= now + PLAN_AHEAD_MILLISECONDS
-      ) {
-        const scheduled = { planned, source: null, startsAt: 0, endsAt: 0, clockOffset: 0 };
-        this.scheduled.set(planned.key, scheduled);
-        this.starting = this.starting
-          .then(() => buffer)
-          .then(audio => this.start(context, scheduled, audio))
-          .catch(() => undefined);
-      }
-    }
-  }
-
-  private start(context: AudioContext, scheduled: ScheduledSound, audio: AudioBuffer): void {
-    const { key, startsAt } = scheduled.planned;
-    const now = this.clock.now().getTime();
-
-    if (this.scheduled.get(key) !== scheduled || startsAt < now - LATEST_START_MILLISECONDS) {
-      return;
-    }
-
-    const earlier = [...this.scheduled.values()].filter(other => other.planned.startsAt < startsAt);
-    const heardAt = Math.max(now, startsAt, ...earlier.map(({ endsAt }) => endsAt));
-    const source = context.createBufferSource();
-    source.buffer = audio;
-    source.connect(context.destination);
-    source.addEventListener('ended', () => this.rest());
-    source.start(context.currentTime + (heardAt - now) / MILLISECONDS_PER_SECOND);
-    scheduled.source = source;
-    scheduled.startsAt = heardAt;
-    scheduled.endsAt = heardAt + toMilliseconds(audio.duration);
-    scheduled.clockOffset = this.readClockOffset(context);
-  }
-
-  private readBuffer(context: AudioContext, planned: SoundSource): Promise<AudioBuffer> {
-    const key = toBufferKey(planned);
-    const known = this.buffers.get(key);
-
-    if (known !== undefined) {
-      return known;
-    }
-
-    const buffer = this.readSound(planned).then(bytes => context.decodeAudioData(bytes));
-    buffer.catch(() => this.buffers.delete(key));
-    this.buffers.set(key, buffer);
-    return buffer;
-  }
-
-  private async readSound({ sound, text }: SoundSource): Promise<ArrayBuffer> {
-    const speech = sound === 'speech' ? await this.speechLibrary.read(text) : null;
-
-    if (speech !== null) {
-      return speech;
-    }
-
-    const response = await fetch(DEFAULT_SOUND_ADDRESS);
-    return response.arrayBuffer();
   }
 }

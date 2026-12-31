@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { toSpeechFile } from '../../src/speech-preparation/speech-preparation';
 
 describe('speech file', () => {
-  it('leaves out the silence around the words, except for 20 milliseconds on each side', () => {
+  it('leaves out the silence around the words, except for 20 milliseconds before and 100 after them', () => {
     const samples = new Float32Array(2000);
     samples.fill(0.5, 330, 1400);
 
     const file = toSpeechFile({ samples, samplesPerSecond: 1000 });
 
-    expect(file.milliseconds).toBe(1110);
+    expect(file.milliseconds).toBe(1190);
   });
 
   it('is a WAV file with one channel of 16-bit samples', () => {
@@ -28,9 +28,9 @@ describe('speech file', () => {
     ]);
   });
 
-  it('has no length when nothing can be heard', () => {
+  it('is at most 100 milliseconds long when nothing can be heard', () => {
     const file = toSpeechFile({ samples: new Float32Array(1000), samplesPerSecond: 1000 });
 
-    expect(file.milliseconds).toBeLessThanOrEqual(20);
+    expect(file.milliseconds).toBeLessThanOrEqual(100);
   });
 });

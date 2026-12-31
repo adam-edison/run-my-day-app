@@ -14,7 +14,17 @@ export {
   toRoutineStartText,
   toStepStartText,
 } from './announcement-texts.helpers';
-export { followRun, openAnnouncementQueue } from './announcement-queue.helpers';
-export { followRuns, isSoundAhead, listPlannedSounds, toFollowedRuns } from './run-queues.helpers';
+export {
+  ANNOUNCEMENT_GAP_MILLISECONDS,
+  followRun,
+  openAnnouncementQueue,
+} from './announcement-queue.helpers';
+export {
+  followRuns,
+  isSoundAhead,
+  listNextTexts,
+  listPlannedSounds,
+  toFollowedRuns,
+} from './run-queues.helpers';
 export { toRunAnnouncements } from './run-announcements.helpers';
 export { toRunnableTexts, toSpeechTexts, toTaskTexts } from './speech-texts.helpers';

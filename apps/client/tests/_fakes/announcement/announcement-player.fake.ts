@@ -5,7 +5,7 @@ import type {
 
 export class AnnouncementPlayerFake implements AnnouncementPlayerInterface {
   readonly defaultSoundMilliseconds = 500;
-  plan: PlayerPlan = { sounds: [], isRunGoing: false };
+  plan: PlayerPlan = { sounds: [], nextTexts: [], isRunGoing: false };
 
   follow(plan: PlayerPlan): void {
     this.plan = plan;

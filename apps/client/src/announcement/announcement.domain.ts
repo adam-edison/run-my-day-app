@@ -35,6 +35,7 @@ export interface SpeechTextApiInterface {
 
 export interface PlayerPlan {
   sounds: PlannedSound[];
+  nextTexts: string[];
   isRunGoing: boolean;
 }
 
@@ -50,7 +51,7 @@ export interface PlayerClients {
 
 export type SoundSource = Pick<PlannedSound, 'sound' | 'text'>;
 
-export interface ScheduledSound {
+export interface QueuedSound {
   planned: PlannedSound;
   source: AudioBufferSourceNode | null;
   startsAt: number;

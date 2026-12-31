@@ -73,7 +73,7 @@ describe('the second loop of "Soak" in the background', () => {
     expect(listener.readHeard()).toEqual([
       '09:00:00 Housework',
       '09:00:01 Soak',
-      '09:00:02 Vacuum',
+      '09:00:03 Vacuum',
     ]);
     actor.stop();
   });

@@ -32,7 +32,7 @@ describe('what a run says when a background step meets loops, a pause, or a stop
     expect(listener.readHeard()).toEqual([
       '09:00:00 Housework',
       '09:00:01 Soak',
-      '09:00:02 Vacuum',
+      '09:00:03 Vacuum',
       '09:10:00 Soak',
       '09:25:00 Resuming Curtains',
       '09:25:01 Rinse',

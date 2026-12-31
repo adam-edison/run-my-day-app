@@ -81,6 +81,6 @@ describe('what the phone and the laptop say when a run moves', () => {
     await playUntil('09:04');
 
     expect(plannedOnPhone).toEqual([]);
-    expect(onLaptop.readHeard()).toEqual(['09:00:00 Stretch', '09:00:01 Hamstrings']);
+    expect(onLaptop.readHeard()).toEqual(['09:00:00 Stretch', '09:00:02 Hamstrings']);
   });
 });

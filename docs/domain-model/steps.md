@@ -116,7 +116,7 @@ Each announcement's setting is stored on the item it announces:
 08:00  "Free time until 09:00"       set in app settings
 ```
 
-Announcements never overlap. One that falls due while another plays starts when the other ends. Announcements due at the same moment play in this order: block end, block start, overbooked, routine complete, routine start, resuming, step start, block-end warning, time-left warning, halfway, next up, nag.
+Announcements never overlap. One that falls due while another plays starts half a second after the other ends. This also holds for the default sound. Announcements due at the same moment play in this order: block end, block start, overbooked, routine complete, routine start, resuming, step start, block-end warning, time-left warning, halfway, next up, nag.
 
 ```text
 Stretch, 10 min, halfway on, time-left warning 5 min; the block ends at 07:30
@@ -124,6 +124,13 @@ Stretch, 10 min, halfway on, time-left warning 5 min; the block ends at 07:30
 07:25  three fall due at once -> 1. block-end warning
                                  2. "5 minutes left"
                                  3. "Halfway through Stretch"
+```
+
+```text
+Morning routine, whose first step is Make bed
+
+07:00:00.0  "Morning routine"   lasts 1.5 seconds
+07:00:02.0  "Make bed"          half a second after "Morning routine" ends
 ```
 
 When the speech of an announcement is not ready at the moment the announcement starts, a default sound plays in its place. The speech is never said late.

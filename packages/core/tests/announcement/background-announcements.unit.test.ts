@@ -156,7 +156,7 @@ describe('what a run says about tasks in the background', () => {
     expect(listener.readHeard()).toEqual([
       '08:00:00 Morning routine',
       '08:00:01 Dishes',
-      '08:00:02 Load it',
+      '08:00:03 Load it',
       '08:05:00 Run it',
       '08:05:01 Shower',
       '08:25:00 Dishes complete',
@@ -182,7 +182,7 @@ describe('what a run says about tasks in the background', () => {
     expect(listener.readHeard()).toEqual([
       '08:00:00 Morning routine',
       '08:00:01 Housework',
-      '08:00:02 Load washer',
+      '08:00:03 Load washer',
       '08:05:00 Wash',
       '08:05:01 Vacuum',
       '08:15:00 Shower',

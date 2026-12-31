@@ -12,6 +12,8 @@ import type {
 } from './announcement.domain';
 import { isRunAnnounced, toRunAnnouncements } from './run-announcements.helpers';
 
+export const ANNOUNCEMENT_GAP_MILLISECONDS = 500;
+
 export function openAnnouncementQueue(openedAt: number): AnnouncementQueue {
   return { openedAt, pause: null, announcements: [] };
 }
@@ -41,10 +43,17 @@ export function followAnnouncements(
   const unsaid = toUnsaid(announced, openedAt, started);
   const waiting = toWaiting({ ...queue, announcements: right }, place, pause?.startedAt ?? now);
   const waitingLonger = withoutKeysOf(waiting, [...started, ...unsaid]);
-  const startedEnds = started.map(({ play }) => play?.endsAt ?? 0);
-  const nextFreeAt = Math.max(pause?.endsAt ?? freeAt, ...startedEnds);
+  const startedFreeAt = toFreeAt(started);
+  const nextFreeAt = Math.max(pause?.endsAt ?? freeAt, startedFreeAt);
   const announcements = [...started, ...lineUp([...waitingLonger, ...unsaid], nextFreeAt, sounds)];
   return { openedAt, pause, announcements };
+}
+
+export function toFreeAt(announcements: Pick<QueuedAnnouncement, 'play'>[]): number {
+  const freeTimes = announcements.flatMap(({ play }) =>
+    play === null ? [] : [play.endsAt + ANNOUNCEMENT_GAP_MILLISECONDS]
+  );
+  return Math.max(0, ...freeTimes);
 }
 
 function isPausedAt(place: FollowedPlace, now: number): boolean {
@@ -118,7 +127,8 @@ function lineUp(
 
     const speechLength = speechMilliseconds.get(text);
     const sound = speechLength === undefined ? 'default' : 'speech';
-    nextFreeAt = startsAt + (speechLength ?? defaultSoundMilliseconds);
-    return { key, text, dueAt, play: { sound, startsAt, endsAt: nextFreeAt } };
+    const endsAt = startsAt + (speechLength ?? defaultSoundMilliseconds);
+    nextFreeAt = endsAt + ANNOUNCEMENT_GAP_MILLISECONDS;
+    return { key, text, dueAt, play: { sound, startsAt, endsAt } };
   });
 }

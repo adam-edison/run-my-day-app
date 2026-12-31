@@ -1,6 +1,7 @@
 import {
   followRuns,
   isSoundAhead,
+  listNextTexts,
   listPlannedSounds,
   type RunQueues,
   toFollowedRuns,
@@ -25,7 +26,7 @@ export function useRunAnnouncements(speech: SpeechPreparationActor): void {
     return () => {
       runs.unsubscribe();
       speeches.unsubscribe();
-      announcementPlayer.follow({ sounds: [], isRunGoing: false });
+      announcementPlayer.follow({ sounds: [], nextTexts: [], isRunGoing: false });
     };
   }, [runList, speech, announcementPlayer, clock]);
 }
@@ -46,7 +47,10 @@ function createRunFollower(
     const { lengths: speechMilliseconds } = speech.getSnapshot().context;
     const sounds = { speechMilliseconds, defaultSoundMilliseconds };
     queues = followRuns(queues, followed, { openedAt, now, sounds });
-    const isRunGoing = isSoundAhead(followed);
-    announcementPlayer.follow({ sounds: listPlannedSounds(queues), isRunGoing });
+    announcementPlayer.follow({
+      sounds: listPlannedSounds(queues),
+      nextTexts: listNextTexts(followed, sounds),
+      isRunGoing: isSoundAhead(followed),
+    });
   };
 }

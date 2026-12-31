@@ -4,13 +4,22 @@ import type {
   AnnouncementMoment,
   AnnouncementPlay,
   AnnouncementQueue,
+  AnnouncementSounds,
   FollowedRuns,
   PlannedSound,
   QueuedAnnouncement,
   RunQueues,
 } from './announcement.domain';
-import { followRun, openAnnouncementQueue } from './announcement-queue.helpers';
+import {
+  ANNOUNCEMENT_GAP_MILLISECONDS,
+  followRun,
+  openAnnouncementQueue,
+  toFreeAt,
+} from './announcement-queue.helpers';
 import { listPausedRun, followBackgroundTask } from './background-queue.helpers';
+import { toPlannedAnnouncements } from './run-announcements.helpers';
+
+const NEXT_TEXTS_PER_RUN = 10;
 
 export function toFollowedRuns(snapshot: RunListSnapshot): FollowedRuns {
   const { background, elsewhere } = snapshot.context;
@@ -34,15 +43,15 @@ export function followRuns(
   const left = [...queues]
     .filter(([id]) => !listedIds.includes(id))
     .map(([id, queue]) => ({ id, due: toDueQueue(queue, now) }))
-    .filter(({ due }) => toSoundEnd(due.announcements) > now);
+    .filter(({ due }) => toFreeAt(due.announcements) > now);
   const leftEntries = left.map(({ id, due }) => [id, due] as const);
   const followed = new Map(leftEntries);
 
   for (const { id, ...source } of listed) {
     const isRestored = 'run' in source && source.run.isRestored;
     const queue = queues.get(id) ?? openAnnouncementQueue(isRestored ? now : openedAt);
-    const othersEndAt = toOthersEnd({ id, queues, followed }, now);
-    const moment = { now, sounds, freeAt: Math.max(now, othersEndAt) };
+    const othersFreeAt = toOthersFreeAt({ id, queues, followed }, now);
+    const moment = { now, sounds, freeAt: Math.max(now, othersFreeAt) };
     const next =
       'run' in source
         ? followRun(queue, source.run.state, moment)
@@ -61,13 +70,24 @@ export function listPlannedSounds(queues: RunQueues): PlannedSound[] {
   );
 }
 
+export function listNextTexts(
+  { runs }: FollowedRuns,
+  { speechMilliseconds }: AnnouncementSounds
+): string[] {
+  const texts = runs.flatMap(({ state }) => {
+    const planned = toPlannedAnnouncements(state).map(({ text }) => text);
+    return planned.filter(text => speechMilliseconds.has(text)).slice(0, NEXT_TEXTS_PER_RUN);
+  });
+  return [...new Set(texts)];
+}
+
 export function isSoundAhead({ runs, background }: FollowedRuns): boolean {
   const phases = runs.map(({ state }) => state.phase);
   const isPlaying = phases.includes('running') || phases.includes('waiting');
   return isPlaying || (background.length > 0 && listPausedRun(runs).length === 0);
 }
 
-function toOthersEnd(
+function toOthersFreeAt(
   { id, queues, followed }: { id: string; queues: RunQueues; followed: RunQueues },
   now: number
 ): number {
@@ -75,7 +95,7 @@ function toOthersEnd(
   const started = [...queues]
     .filter(([otherId]) => otherId !== id && !followed.has(otherId))
     .flatMap(([, other]) => listStarted(other, now));
-  return toSoundEnd([...due, ...started]);
+  return toFreeAt([...due, ...started]);
 }
 
 function withoutOverlaps(queues: RunQueues, now: number): RunQueues {
@@ -89,7 +109,7 @@ function withoutOverlaps(queues: RunQueues, now: number): RunQueues {
     const wait = play.startsAt > now ? Math.max(0, freeAt - play.startsAt) : 0;
     const endsAt = play.endsAt + wait;
     plays.set(play, { ...play, startsAt: play.startsAt + wait, endsAt });
-    freeAt = Math.max(freeAt, endsAt);
+    freeAt = Math.max(freeAt, endsAt + ANNOUNCEMENT_GAP_MILLISECONDS);
   }
 
   const entries = [...queues].map(([id, queue]) => {
@@ -108,9 +128,4 @@ function toDueQueue(queue: AnnouncementQueue, now: number): AnnouncementQueue {
 
 function listStarted({ announcements }: AnnouncementQueue, now: number): QueuedAnnouncement[] {
   return announcements.filter(({ play }) => play !== null && play.startsAt <= now);
-}
-
-function toSoundEnd(announcements: QueuedAnnouncement[]): number {
-  const ends = announcements.map(({ play }) => play?.endsAt ?? 0);
-  return Math.max(0, ...ends);
 }

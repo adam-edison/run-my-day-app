@@ -6,7 +6,7 @@ import { AudioContextFake } from '../../_fakes/announcement/audio-context.fake';
 
 const STARTED_AT = new Date('2026-12-16T07:00:00.000Z').getTime();
 
-export function openPlayer(speechSeconds: Record<string, number>) {
+export function openPlayer(speechSeconds: Record<string, number>, readMilliseconds = 0) {
   vi.useFakeTimers({ now: STARTED_AT });
   AudioContextFake.opened = [];
   const page = Object.assign(new EventTarget(), { visibilityState: 'visible' });
@@ -19,7 +19,13 @@ export function openPlayer(speechSeconds: Record<string, number>) {
   });
   const speechLibrary = {
     readLengths: async () => new Map<string, number>(),
-    read: async (text: string) => toBytes(text, speechSeconds[text]),
+    read: async (text: string) => {
+      if (readMilliseconds > 0) {
+        await new Promise(resolve => setTimeout(resolve, readMilliseconds));
+      }
+
+      return toBytes(text, speechSeconds[text]);
+    },
     save: async () => undefined,
     remove: async () => undefined,
   };

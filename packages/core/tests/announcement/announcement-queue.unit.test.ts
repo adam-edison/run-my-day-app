@@ -15,6 +15,19 @@ afterEach(() => {
 });
 
 describe('announcements that wait for each other', () => {
+  it('says "Make bed" half a second after "Morning routine" ends', async () => {
+    const makeBed = toTaskWithSteps('Make bed', [{ title: 'Make bed', estimateSeconds: 60 }]);
+    const { actor, listener } = await startAnnouncedRun(toRoutine('Morning routine', [makeBed]), {
+      'Morning routine': 1.5,
+      'Make bed': 1,
+    });
+
+    await vi.advanceTimersByTimeAsync(30 * SECOND);
+
+    expect(listener.readPlayed()).toEqual(['07:00:00 Morning routine', '07:00:02 Make bed']);
+    actor.stop();
+  });
+
   it('says each one after the one before it, also when its step is already over', async () => {
     const circuit = toTaskWithSteps('Circuit', [
       { title: 'Breathe in', estimateSeconds: 2 },
@@ -33,8 +46,8 @@ describe('announcements that wait for each other', () => {
     expect(listener.readPlayed()).toEqual([
       '07:00:00 Workout',
       '07:00:03 Breathe in',
-      '07:00:06 Breathe out',
-      '07:00:09 Rest',
+      '07:00:07 Breathe out',
+      '07:00:10 Rest',
     ]);
     actor.stop();
   });

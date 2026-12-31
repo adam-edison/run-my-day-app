@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { AnnouncedRun } from '../../src/announcement/announcement';
+import { type AnnouncedRun, listNextTexts } from '../../src/announcement/announcement';
 import { followAt, toLines, toOneStepRun } from '../_fixtures/announcement/one-step-run';
 
 describe('the announcements of several runs', () => {
@@ -33,13 +33,13 @@ describe('the announcements of several runs', () => {
     );
     const fourth = followAt(third, [{ runId: 'cleaning', state: resumed }], 61_000);
 
-    expect(toLines(second)).toEqual(['500 Stretching', '1500 Squats', '60500 Stretching complete']);
+    expect(toLines(second)).toEqual(['500 Stretching', '2000 Squats', '60500 Stretching complete']);
     expect(toLines(fourth)).toEqual([
       '500 Stretching',
-      '1500 Squats',
+      '2000 Squats',
       '60500 Stretching complete',
-      '62500 Cleaning',
-      '63500 Dishes',
+      '63000 Cleaning',
+      '64500 Dishes',
       '120500 default sound',
     ]);
   });
@@ -64,10 +64,10 @@ describe('the announcements of several runs', () => {
 
     const lines = [
       '0 Cleaning',
-      '1000 Dishes',
-      '2000 default sound',
-      '2500 Stretching',
-      '3500 Squats',
+      '1500 Dishes',
+      '3000 default sound',
+      '4000 Stretching',
+      '5500 Squats',
       '61800 Stretching complete',
     ];
     expect(toLines(third)).toEqual(lines);
@@ -80,8 +80,8 @@ describe('the announcements of several runs', () => {
 
     const left = followAt(queues, [], 500);
 
-    expect(toLines(queues)).toEqual(['0 Cleaning', '1000 Dishes', '60000 default sound']);
-    expect(toLines(left)).toEqual(['0 Cleaning', '1000 Dishes']);
+    expect(toLines(queues)).toEqual(['0 Cleaning', '1500 Dishes', '60000 default sound']);
+    expect(toLines(left)).toEqual(['0 Cleaning', '1500 Dishes']);
   });
 
   it('forgets a run that left the list, once its last sentence ended', () => {
@@ -93,5 +93,44 @@ describe('the announcements of several runs', () => {
 
     expect([...whilePlaying.keys()]).toEqual(['cleaning']);
     expect([...afterwards.keys()]).toEqual([]);
+  });
+});
+
+describe('the texts that a run says next', () => {
+  it('lists the next ten announcements that are prepared, also behind a step with wait for done', () => {
+    const state = toOneStepRun({ routineName: 'Cleaning', stepTitle: 'Shelf 1', startedAt: 0 });
+    const steps = Array.from({ length: 20 }, (_, index) => ({
+      ...state.steps[0]!,
+      entryKey: `entry ${index}`,
+      stepTitle: `Shelf ${index + 1}`,
+      waitForDone: true,
+    }));
+    const speechMilliseconds = new Map(
+      steps
+        .map(({ stepTitle }) => [stepTitle, 1000] as const)
+        .filter(([text]) => text !== 'Shelf 3')
+    );
+
+    const texts = listNextTexts(
+      {
+        runs: [{ runId: 'cleaning', isRestored: false, state: { ...state, steps } }],
+        background: [],
+        isElsewhere: false,
+      },
+      { speechMilliseconds, defaultSoundMilliseconds: 500 }
+    );
+
+    expect(texts).toEqual([
+      'Shelf 1',
+      'Shelf 2',
+      'Shelf 4',
+      'Shelf 5',
+      'Shelf 6',
+      'Shelf 7',
+      'Shelf 8',
+      'Shelf 9',
+      'Shelf 10',
+      'Shelf 11',
+    ]);
   });
 });
