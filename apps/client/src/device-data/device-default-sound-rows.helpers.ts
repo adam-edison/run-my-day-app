@@ -30,12 +30,9 @@ export function saveDefaultSoundSettings(
   transaction: DeviceTransaction,
   request: SaveDefaultSoundRequest
 ): void {
-  const before = readDefaultSoundSettings(transaction);
-  writeDefaultSoundSettings(transaction, { ...before, ...request });
-
-  if ('sound' in request) {
-    markOwnSound(transaction, false);
-  }
+  const settings = toDefaultSoundSettings(request);
+  writeDefaultSoundSettings(transaction, settings);
+  markOwnSound(transaction, false);
 }
 
 export function readOwnSound(database: DeviceDatabase): OwnSound | null {

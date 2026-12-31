@@ -17,6 +17,7 @@ import { useRunListActor } from '../../routine-run/hooks/use-routine-run.hook';
 import { toChosenSound } from '../default-sound.helpers';
 import type { RunFollowerInput } from '../announcement.domain';
 import { useAnnouncementSettings } from './use-announcement-settings.hook';
+import { useAnnouncementVolumes } from './use-announcement-volumes.hook';
 import { useDefaultSound } from './use-default-sound.hook';
 
 export function useRunAnnouncements(speech: SpeechPreparationActor): void {
@@ -25,6 +26,7 @@ export function useRunAnnouncements(speech: SpeechPreparationActor): void {
   const defaultSound = useDefaultSound();
   const settings = useAnnouncementSettings();
   const announcesFreeTimeRef = useRef(true);
+  const volumes = useAnnouncementVolumes();
   const followRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -50,7 +52,7 @@ export function useRunAnnouncements(speech: SpeechPreparationActor): void {
   useEffect(() => {
     if (defaultSound !== null) {
       const sound = toChosenSound(defaultSound);
-      announcementPlayer.changeDefaultSound(sound, defaultSound.volume);
+      announcementPlayer.changeDefaultSound(sound);
       followRef.current?.();
     }
   }, [defaultSound, announcementPlayer]);
@@ -58,6 +60,12 @@ export function useRunAnnouncements(speech: SpeechPreparationActor): void {
   useEffect(() => {
     announcesFreeTimeRef.current = settings?.announcesFreeTime ?? true;
   }, [settings]);
+
+  useEffect(() => {
+    if (volumes !== null) {
+      announcementPlayer.changeVolumes(volumes);
+    }
+  }, [volumes, announcementPlayer]);
 }
 
 function createRunFollower({

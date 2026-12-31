@@ -41,6 +41,7 @@ import type {
   SpeechTextApiInterface,
 } from './announcement/announcement.domain';
 import type { AnnouncementSettingsApiInterface } from './announcement/announcement-settings.domain';
+import type { AnnouncementVolumeApiInterface } from './announcement/announcement-volume.domain';
 import type {
   DefaultSoundApiInterface,
   SoundPickerInterface,
@@ -125,5 +126,6 @@ export interface AppClients {
   announcementPlayer: AnnouncementPlayerInterface;
   announcementSettingsApi: AnnouncementSettingsApiInterface;
   defaultSoundApi: DefaultSoundApiInterface;
+  announcementVolumeApi: AnnouncementVolumeApiInterface;
   soundPicker: SoundPickerInterface;
 }

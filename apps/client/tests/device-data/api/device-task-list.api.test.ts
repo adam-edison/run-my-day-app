@@ -141,7 +141,7 @@ describe('task list on the device database', () => {
       labels: [],
       history: [newYorkVersion],
       announcementSettings: { announcesFreeTime: true },
-      defaultSound: { sound: 'correct', volume: 100 },
+      defaultSound: { sound: 'correct' },
       loadedAt: '2026-12-18T15:01:00.000Z',
     });
     const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);
@@ -176,7 +176,7 @@ describe('task list on the device database', () => {
       labels: [],
       history: [newYorkVersion],
       announcementSettings: { announcesFreeTime: true },
-      defaultSound: { sound: 'correct', volume: 100 },
+      defaultSound: { sound: 'correct' },
       loadedAt: '2026-12-18T15:01:00.000Z',
     });
     const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);

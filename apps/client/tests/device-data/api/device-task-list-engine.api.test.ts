@@ -92,7 +92,7 @@ describe('task list from SQL and from the task view engine', () => {
           labels: queriedLabels,
           history: [newYorkVersion],
           announcementSettings: { announcesFreeTime: true },
-          defaultSound: { sound: 'correct', volume: 100 },
+          defaultSound: { sound: 'correct' },
           loadedAt: now,
         });
         const { signal } = new AbortController();

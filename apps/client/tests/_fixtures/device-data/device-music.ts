@@ -30,7 +30,7 @@ export async function openDeviceMusic(database: DeviceDatabase) {
         playlists,
         playedTracks,
         announcementSettings: { announcesFreeTime: true },
-        defaultSound: { sound: 'correct', volume: 100 },
+        defaultSound: { sound: 'correct' },
         loadedAt,
       });
     },

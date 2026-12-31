@@ -42,7 +42,6 @@ export interface OwnSoundStoreInterface {
 export interface DefaultSoundApiInterface extends OwnSoundStoreInterface {
   readChoice(): Promise<DefaultSoundChoice>;
   pickSound(sound: DefaultSoundName): Promise<void>;
-  saveVolume(volume: number): Promise<void>;
   saveOwnSound(sound: NewOwnSound): Promise<void>;
   pickOwnSound(): Promise<void>;
 }
@@ -58,11 +57,6 @@ export interface SoundRowProps {
   isPicked: boolean;
   onPick: () => void;
   onPlay: () => void;
-}
-
-export interface VolumeRowProps {
-  volume: number;
-  onChange: (volume: number) => void;
 }
 
 export interface DefaultSoundApiClientInput {

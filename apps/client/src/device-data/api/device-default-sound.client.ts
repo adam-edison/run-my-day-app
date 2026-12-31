@@ -33,10 +33,6 @@ export class DeviceDefaultSoundClient implements DefaultSoundApiInterface {
     return this.saveSettings({ sound });
   }
 
-  saveVolume(volume: number): Promise<void> {
-    return this.saveSettings({ volume });
-  }
-
   async saveOwnSound(sound: NewOwnSound): Promise<void> {
     const { deviceData, deviceLoader, ids } = this.device;
     const { database } = await deviceLoader.whenOpen();

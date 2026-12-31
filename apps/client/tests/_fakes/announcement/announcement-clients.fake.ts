@@ -1,6 +1,7 @@
 import type { AppClients } from '../../../src/app.domain';
 import { AnnouncementPlayerFake } from './announcement-player.fake';
 import { AnnouncementSettingsApiFake } from './announcement-settings-api.fake';
+import { AnnouncementVolumeApiFake } from './announcement-volume-api.fake';
 import { DefaultSoundApiFake } from './default-sound-api.fake';
 import { SoundPickerFake } from './sound-picker.fake';
 import { SpaceLimitFake } from './space-limit.fake';
@@ -17,6 +18,7 @@ export type AnnouncementClients = Pick<
   | 'announcementPlayer'
   | 'announcementSettingsApi'
   | 'defaultSoundApi'
+  | 'announcementVolumeApi'
   | 'soundPicker'
 >;
 
@@ -28,9 +30,10 @@ export function createAnnouncementClientsFake({
   announcementPlayer = new AnnouncementPlayerFake(),
   announcementSettingsApi = new AnnouncementSettingsApiFake(),
   defaultSoundApi = new DefaultSoundApiFake(),
+  announcementVolumeApi = new AnnouncementVolumeApiFake(),
   soundPicker = new SoundPickerFake(),
 }: Partial<AnnouncementClients>): AnnouncementClients {
-  const soundClients = { announcementPlayer, defaultSoundApi, soundPicker };
+  const soundClients = { announcementPlayer, defaultSoundApi, announcementVolumeApi, soundPicker };
   const speechClients = { spaceLimit, voice, speechLibrary, speechTextApi };
   return { announcementSettingsApi, ...speechClients, ...soundClients };
 }

@@ -1,11 +1,11 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "5f3e8ed2-01a8-481f-ac9d-7781b7e23560",
+  "id": "ef5a33cc-7bf5-4749-bbc1-3d5db8dc4a4a",
   "prevId": "93f018b5-857b-4aa9-8f86-41ac3b70d0a6",
   "tables": {
-    "announcement_settings": {
-      "name": "announcement_settings",
+    "announcement_volume": {
+      "name": "announcement_volume",
       "columns": {
         "id": {
           "name": "id",
@@ -14,12 +14,21 @@
           "notNull": true,
           "autoincrement": false
         },
-        "settings": {
-          "name": "settings",
-          "type": "text",
+        "voice": {
+          "name": "voice",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": 100
+        },
+        "default_sound": {
+          "name": "default_sound",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 100
         }
       },
       "indexes": {},

@@ -2,17 +2,12 @@ import type { DefaultSoundSettings } from '@run-my-day/core/announcement';
 
 import { DeviceDefaultSoundClient } from '../../../src/device-data/api/device-default-sound.client';
 import type { DeviceDatabase } from '../../../src/device-data/device-data.domain';
-import type { DeviceDataEvent } from '../../../src/device-data/device-data-event.domain';
 import { IdClientFake } from '../../_fakes/id/id-client.fake';
 import { emptyCopy } from './empty-copy';
-import { createOpenDeviceData, createOpenDeviceLoader } from './open-device-data';
+import { openWatchedDevice } from './open-device-data';
 
 export async function openDeviceDefaultSound(database: DeviceDatabase) {
-  const deviceData = createOpenDeviceData(database);
-  const { store, outbox } = await deviceData.whenOpen();
-  const events: DeviceDataEvent[] = [];
-  deviceData.subscribe(event => events.push(event));
-  const deviceLoader = createOpenDeviceLoader(deviceData, () => deviceData.notify('changeQueued'));
+  const { deviceData, deviceLoader, store, outbox, events } = await openWatchedDevice(database);
   const client = new DeviceDefaultSoundClient({
     deviceData,
     deviceLoader,

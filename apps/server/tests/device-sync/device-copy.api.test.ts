@@ -63,7 +63,7 @@ describe('the copy of a user’s data for a device', () => {
       labels: [expect.objectContaining({ ...tag, id: operationId, parentId: null })],
       history: [expect.objectContaining({ timeZone: 'UTC' })],
       announcementSettings: { announcesFreeTime: false },
-      defaultSound: { sound: 'magic', volume: 100 },
+      defaultSound: { sound: 'magic' },
       runningDevice: phoneRuns,
     });
   });

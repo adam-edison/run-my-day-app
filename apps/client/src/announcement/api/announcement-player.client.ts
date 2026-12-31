@@ -15,6 +15,10 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     this.defaultSoundMilliseconds = milliseconds;
   }
 
+  changeVolumes(): void {
+    return undefined;
+  }
+
   tryOut(): void {
     return undefined;
   }

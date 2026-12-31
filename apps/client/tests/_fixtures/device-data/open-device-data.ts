@@ -7,6 +7,7 @@ import type {
   DeviceMomentSource,
   DeviceStores,
 } from '../../../src/device-data/device-data.domain';
+import type { DeviceDataEvent } from '../../../src/device-data/device-data-event.domain';
 import { DeviceTimeZoneFake } from '../../_fakes/day-and-time/device-time-zone.fake';
 import { DeviceDataFake } from '../../_fakes/device-data/device-data.fake';
 
@@ -43,6 +44,15 @@ export function createOpenDeviceLoader(
     queueRuns: queueChange,
     noticeTakenRuns: () => undefined,
   };
+}
+
+export async function openWatchedDevice(database: DeviceDatabase) {
+  const deviceData = createOpenDeviceData(database);
+  const { store, outbox } = await deviceData.whenOpen();
+  const events: DeviceDataEvent[] = [];
+  deviceData.subscribe(event => events.push(event));
+  const deviceLoader = createOpenDeviceLoader(deviceData, () => deviceData.notify('changeQueued'));
+  return { deviceData, deviceLoader, store, outbox, events };
 }
 
 class OpenDeviceDataFake extends DeviceDataFake {
