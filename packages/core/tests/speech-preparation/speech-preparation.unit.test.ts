@@ -21,6 +21,17 @@ describe('preparation of speech', () => {
     });
   });
 
+  it('counts the downloaded part of the voice in the used space', async () => {
+    const voice = new FakeVoice();
+    const speechStore = new MemorySpeechStore({ Dishes: 600 });
+    const { readState } = startPreparation({ voice, speechStore }, ['Dishes']);
+    await vi.waitFor(() => expect(voice.openings).toHaveLength(1));
+
+    voice.report({ loadedBytes: 140_000_000, totalBytes: 350_000_000 });
+
+    expect(readState()).toMatchObject({ voiceBytes: 140_000_000, usedBytes: 140_001_244 });
+  });
+
   it('is not prepared while the voice downloads, and counts the announcements to prepare', async () => {
     const voice = new FakeVoice();
     const speechStore = new MemorySpeechStore();

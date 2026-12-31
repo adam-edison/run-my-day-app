@@ -3,6 +3,7 @@ import { readServerOrigin } from './server-connection/server-origin.config';
 import type { AppClients } from './app.domain';
 import { AnnouncementPlayerClient } from './announcement/api/announcement-player.client';
 import { SoundPickerClient } from './announcement/api/sound-picker.client';
+import { SpaceLimitClient } from './announcement/api/space-limit.client';
 import { SpeechLibraryClient } from './announcement/api/speech-library.client';
 import { VoiceClient } from './announcement/api/voice.client';
 import { AppUpdateClient } from './app-update/api/app-update.client';
@@ -155,6 +156,7 @@ export function createAppClients(): AppClients {
     passwordStrength: new PasswordStrengthClient(),
     themeChoice: new ThemeChoiceClient(),
     tracksPerPage: new TracksPerPageClient(),
+    spaceLimit: new SpaceLimitClient(),
     voice: new VoiceClient(),
     speechLibrary,
     announcementPlayer: new AnnouncementPlayerClient({

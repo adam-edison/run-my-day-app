@@ -7,11 +7,12 @@ import type {
 import type { PendingAnswer, VoiceAnswer, VoiceRequest } from '../announcement.domain';
 import speechFiles from '../speech-files.json';
 
-const { modelFolder, runtimeFolder, voice } = speechFiles;
+const { modelFolder, runtimeFolder, voice, files } = speechFiles;
 const MODEL_ADDRESS = `/speech/${modelFolder}/resolve/main/onnx/model.onnx`;
 const WORKER_ADDRESS = '/speech-worker.js';
 
 export class VoiceClient implements VoiceInterface {
+  readonly fullBytes = files.reduce((sum, { bytes }) => sum + bytes, 0);
   private worker: Worker | null = null;
   private pending: PendingAnswer | null = null;
   private lastSpeech: Promise<unknown> = Promise.resolve();
@@ -21,6 +22,15 @@ export class VoiceClient implements VoiceInterface {
     return model !== undefined;
   }
 
+  async readSavedBytes(): Promise<number> {
+    const reads = files.map(async ({ path, bytes }) => {
+      const file = await caches.match(`/speech/${path}`, { ignoreSearch: true });
+      return file === undefined ? 0 : bytes;
+    });
+    const sizes = await Promise.all(reads);
+    return sizes.reduce((sum, bytes) => sum + bytes, 0);
+  }
+
   async open(onProgress: (download: VoiceDownload) => void): Promise<void> {
     if (this.worker !== null) {
       return;
@@ -28,9 +38,16 @@ export class VoiceClient implements VoiceInterface {
 
     const worker = new Worker(WORKER_ADDRESS, { type: 'module' });
     this.worker = worker;
+    let savedBytes = 0;
+    void this.readSavedBytes()
+      .then(bytes => (savedBytes = bytes))
+      .catch(() => undefined);
+    const reportAllFiles = ({ loadedBytes }: VoiceDownload) =>
+      onProgress({ loadedBytes: savedBytes + loadedBytes, totalBytes: this.fullBytes });
 
     try {
-      await this.request(worker, { type: 'open', modelFolder, runtimeFolder, voice }, onProgress);
+      const request: VoiceRequest = { type: 'open', modelFolder, runtimeFolder, voice };
+      await this.request(worker, request, reportAllFiles);
     } catch (error) {
       if (this.worker === worker) {
         this.close();

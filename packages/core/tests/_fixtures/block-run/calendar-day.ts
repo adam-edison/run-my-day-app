@@ -131,7 +131,7 @@ export class CalendarDay {
     return this.readTask(title)?.steps[0];
   }
 
-  private requireActor(): RunListActor {
+  requireActor(): RunListActor {
     if (this.actor === null) {
       throw new Error('The app is closed');
     }

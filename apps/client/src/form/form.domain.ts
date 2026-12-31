@@ -157,6 +157,13 @@ export interface ChoiceSearchFieldProps {
   onChangeText: (text: string) => void;
 }
 
+interface NumberStepButtons {
+  lessLabel: string;
+  moreLabel: string;
+  onLess: () => void;
+  onMore: () => void;
+}
+
 export interface NumberDialogProps {
   title: string;
   fieldLabel: string;
@@ -165,6 +172,9 @@ export interface NumberDialogProps {
   errorMessage: string | null;
   isOpen: boolean;
   isSaving?: boolean;
+  hasDecimals?: boolean;
+  note?: string;
+  stepButtons?: NumberStepButtons;
   onChange: (text: string) => void;
   onClose: () => void;
   onSave: () => void;

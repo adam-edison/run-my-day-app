@@ -39,17 +39,23 @@ export function toNextStep({ plan, progress }: BlockPlay, moment: BlockMoment): 
   return toNextStep({ plan, progress: toProgressAfterEntry(entry, opened) }, moment);
 }
 
-export function listStepsAhead({ plan, progress }: BlockPlay, moment: BlockMoment): RunStep[] {
+export function listStepsAhead(
+  { plan, progress }: BlockPlay,
+  moment: BlockMoment,
+  availableSeconds = Number.POSITIVE_INFINITY
+): RunStep[] {
   const onePass = { ...plan, isRepeating: false };
   const steps: RunStep[] = [];
+  let secondsLeft = availableSeconds;
   let ahead = moment;
   let next = toNextStep({ plan: onePass, progress }, ahead);
 
-  while (next.type === 'step') {
+  while (next.type === 'step' && secondsLeft > 0) {
     const { step } = next;
     const playedSeconds = toSecondsNeeded(step);
     const after = toProgressAfterStep(next.progress, { outcome: 'done', playedSeconds });
     steps.push(step);
+    secondsLeft -= playedSeconds;
     ahead = isTaskEnd(after, step) ? withCompletedTask(ahead, step.taskId) : ahead;
     next = toNextStep({ plan: onePass, progress: after }, ahead);
   }

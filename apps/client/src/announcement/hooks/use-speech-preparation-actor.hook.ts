@@ -8,13 +8,20 @@ import { useEffect, useState } from 'react';
 import { useAppClients } from '../../app.context';
 import { useSpeechTexts } from './use-speech-texts.hook';
 
-export function useSpeechPreparationActor(isShown: boolean): SpeechPreparationActor {
+export function useSpeechPreparationActor(
+  isShown: boolean,
+  spaceLimit: number
+): SpeechPreparationActor {
   const { voice, speechLibrary } = useAppClients();
   const [machine] = useState(() =>
     createSpeechPreparationMachine({ voice, speechStore: speechLibrary })
   );
-  const actor = useActorRef(machine);
+  const actor = useActorRef(machine, { input: { spaceLimit } });
   const texts = useSpeechTexts(isShown);
+
+  useEffect(() => {
+    actor.send({ type: 'spaceLimitChanged', spaceLimit });
+  }, [spaceLimit, actor]);
 
   useEffect(() => {
     if (!isShown) {

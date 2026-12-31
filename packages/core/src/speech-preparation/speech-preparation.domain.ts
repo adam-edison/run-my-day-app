@@ -13,15 +13,22 @@ export interface SpeechFile {
   milliseconds: number;
 }
 
+export interface SavedSpeech {
+  milliseconds: number;
+  byteCount: number;
+}
+
 export interface VoiceInterface {
+  readonly fullBytes: number;
   isOnDevice(): Promise<boolean>;
+  readSavedBytes(): Promise<number>;
   open(onProgress: (download: VoiceDownload) => void): Promise<void>;
   speak(text: string): Promise<SpokenAudio>;
   close(): void;
 }
 
 export interface SpeechStoreInterface {
-  readLengths(): Promise<Map<string, number>>;
+  readSavedSpeech(): Promise<Map<string, SavedSpeech>>;
   save(text: string, file: SpeechFile): Promise<void>;
   remove(texts: string[]): Promise<void>;
 }
@@ -31,19 +38,47 @@ export interface SpeechPorts {
   speechStore: SpeechStoreInterface;
 }
 
-export interface SpeechPreparationContext {
+interface SpeechPreparationInput {
+  spaceLimit: number;
+}
+
+interface MadeSpeech {
+  text: string;
+  file: SpeechFile;
+}
+
+export interface SpeechRoom {
+  hasRoom: boolean;
+  textsToRemove: string[];
+}
+
+export interface SaveRequestInput extends MadeSpeech {
+  textsToRemove: string[];
+}
+
+export interface SpeechPreparationContext extends SpeechPreparationInput {
   texts: string[] | null;
   lengths: ReadonlyMap<string, number>;
+  sizes: ReadonlyMap<string, number>;
   refusedTexts: ReadonlySet<string>;
+  made: SaveRequestInput | null;
   download: VoiceDownload | null;
+  voiceBytes: number;
+  fullVoiceBytes: number;
 }
 
 export type SpeechRequestEvent =
-  | { type: 'checked'; lengths: Map<string, number>; isVoiceOnDevice: boolean }
+  | {
+      type: 'checked';
+      saved: Map<string, SavedSpeech>;
+      isVoiceOnDevice: boolean;
+      voiceBytes: number;
+    }
   | { type: 'downloaded'; download: VoiceDownload }
-  | { type: 'voiceOpened' }
+  | { type: 'voiceOpened'; voiceBytes: number }
   | { type: 'voiceFailed' }
-  | { type: 'spoken'; text: string; milliseconds: number }
+  | ({ type: 'spoken' } & MadeSpeech)
+  | { type: 'saved' }
   | { type: 'speechRefused'; text: string };
 
 type SpeechPreparationEvent =
@@ -51,11 +86,13 @@ type SpeechPreparationEvent =
   | { type: 'closed' }
   | { type: 'retried' }
   | { type: 'textsChanged'; texts: string[] }
+  | { type: 'spaceLimitChanged'; spaceLimit: number }
   | SpeechRequestEvent;
 
 export interface SpeechPreparationMachineTypes {
   context: SpeechPreparationContext;
   events: SpeechPreparationEvent;
+  input: SpeechPreparationInput;
 }
 
 export interface SpeechPreparationPieceInput {
@@ -69,5 +106,8 @@ export interface SpeechPreparationState {
   preparedCount: number;
   textCount: number;
   isPrepared: boolean;
+  isSpaceFull: boolean;
+  voiceBytes: number;
+  usedBytes: number;
   lengths: ReadonlyMap<string, number>;
 }
