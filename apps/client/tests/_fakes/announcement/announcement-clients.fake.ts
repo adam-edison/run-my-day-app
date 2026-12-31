@@ -1,6 +1,8 @@
 import type { AppClients } from '../../../src/app.domain';
 import { AnnouncementPlayerFake } from './announcement-player.fake';
 import { DefaultSoundApiFake } from './default-sound-api.fake';
+import { OwnSoundApiFake } from '../own-sound/own-sound-api.fake';
+import { StepTracksFake } from '../own-sound/step-tracks.fake';
 import { SoundPickerFake } from './sound-picker.fake';
 import { SpeechLibraryFake } from './speech-library.fake';
 import { SpeechTextApiFake } from './speech-text-api.fake';
@@ -14,6 +16,8 @@ export type AnnouncementClients = Pick<
   | 'announcementPlayer'
   | 'defaultSoundApi'
   | 'soundPicker'
+  | 'ownSoundApi'
+  | 'stepTracks'
 >;
 
 export function createAnnouncementClientsFake({
@@ -23,7 +27,10 @@ export function createAnnouncementClientsFake({
   announcementPlayer = new AnnouncementPlayerFake(),
   defaultSoundApi = new DefaultSoundApiFake(),
   soundPicker = new SoundPickerFake(),
+  ownSoundApi = new OwnSoundApiFake(),
+  stepTracks = new StepTracksFake(),
 }: Partial<AnnouncementClients>): AnnouncementClients {
   const soundClients = { announcementPlayer, defaultSoundApi, soundPicker };
-  return { voice, speechLibrary, speechTextApi, ...soundClients };
+  const startSoundClients = { ownSoundApi, stepTracks };
+  return { voice, speechLibrary, speechTextApi, ...soundClients, ...startSoundClients };
 }

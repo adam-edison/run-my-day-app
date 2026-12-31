@@ -8,7 +8,9 @@ export class AnnouncementPlayerFake implements AnnouncementPlayerInterface {
   defaultSoundMilliseconds = 500;
   plan: PlayerPlan = { sounds: [], nextTexts: [], isRunGoing: false };
   volume = 100;
-  readonly triedSounds: ChosenSound[] = [];
+  canVibrate = false;
+  reloadCount = 0;
+  readonly triedSounds: Parameters<AnnouncementPlayerInterface['tryOut']>[0][] = [];
 
   follow(plan: PlayerPlan): void {
     this.plan = plan;
@@ -19,11 +21,15 @@ export class AnnouncementPlayerFake implements AnnouncementPlayerInterface {
     this.volume = volume;
   }
 
-  tryOut(sound: ChosenSound): void {
+  tryOut(sound: Parameters<AnnouncementPlayerInterface['tryOut']>[0]): void {
     this.triedSounds.push(sound);
   }
 
+  reloadFiles(): void {
+    this.reloadCount += 1;
+  }
+
   readTexts(): string[] {
-    return this.plan.sounds.map(({ text }) => text);
+    return this.plan.sounds.flatMap(({ sound }) => ('text' in sound ? [sound.text] : []));
   }
 }

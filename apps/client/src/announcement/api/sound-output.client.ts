@@ -9,6 +9,8 @@ import type {
 } from '../announcement.domain';
 import { MILLISECONDS_PER_SECOND } from './player-sound.helpers';
 
+const BUZZ_MILLISECONDS = 400;
+
 export class SoundOutputClient {
   private readonly clock: ClockClientInterface;
   private readonly onRunning: () => void;
@@ -46,15 +48,19 @@ export class SoundOutputClient {
     }
   }
 
-  place(placed: PlacedSound, { buffer, isSpeech }: ReadySound, startsAt: number): void {
+  place(
+    placed: PlacedSound,
+    { buffer, isAtVolume, isVibration }: ReadySound,
+    startsAt: number
+  ): void {
     const context = this.open();
-    const output = isSpeech ? null : this.defaultSounds;
+    const output = isAtVolume ? this.defaultSounds : null;
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.connect(output ?? context.destination);
     source.addEventListener('ended', this.onEnded);
     source.start(startsAt);
-    placed.source = source;
+    placed.source = isVibration ? withBuzz(source, startsAt - context.currentTime) : source;
     placed.startsAt = startsAt;
     placed.endsAt = startsAt + buffer.duration;
   }
@@ -81,4 +87,15 @@ export class SoundOutputClient {
     });
     return context;
   }
+}
+
+function withBuzz(source: AudioBufferSourceNode, waitSeconds: number): PlacedSound['source'] {
+  const waitMilliseconds = waitSeconds * MILLISECONDS_PER_SECOND;
+  const timer = setTimeout(() => navigator.vibrate(BUZZ_MILLISECONDS), waitMilliseconds);
+  return {
+    stop: () => {
+      clearTimeout(timer);
+      source.stop();
+    },
+  };
 }

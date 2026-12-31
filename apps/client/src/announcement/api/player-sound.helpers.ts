@@ -1,8 +1,14 @@
-import type { PlannedSound } from '@run-my-day/core/announcement';
+import {
+  ANNOUNCEMENT_GAP_MILLISECONDS,
+  findDefaultSound,
+  type PlannedSound,
+  toSoundFileIds,
+} from '@run-my-day/core/announcement';
 
-import type { QueuedSound, SoundSource } from '../announcement.domain';
+import type { PlacedSound, QueuedSound, SoundSource } from '../announcement.domain';
 
 export const MILLISECONDS_PER_SECOND = 1000;
+export const GAP_SECONDS = ANNOUNCEMENT_GAP_MILLISECONDS / MILLISECONDS_PER_SECOND;
 export const LATEST_SOUND_MILLISECONDS = 5000;
 const SAME_START_MILLISECONDS = 20;
 
@@ -11,20 +17,44 @@ export function toBufferKey(source: SoundSource): string {
     return `speech:${source.text}`;
   }
 
-  return source.type === 'own' ? `own:${source.id}` : `app:${source.address}`;
+  if (source.type === 'app' || source.type === 'builtInSound') {
+    return `app:${toAppAddress(source)}`;
+  }
+
+  if (source.type === 'ownSound' || source.type === 'track') {
+    const [fileId] = toSoundFileIds(source);
+    return `file:${fileId}`;
+  }
+
+  return source.type === 'own' ? `own:${source.id}` : source.type;
 }
 
-export function toSpeechSources(planned: PlannedSound[]): SoundSource[] {
-  const speech = planned.filter(({ sound }) => sound === 'speech');
-  return speech.map(({ text }) => ({ type: 'speech', text }));
+export function toAppAddress(
+  source: Extract<SoundSource, { type: 'app' | 'builtInSound' }>
+): string {
+  return source.type === 'app' ? source.address : findDefaultSound(source.name).address;
+}
+
+export function toSources(planned: PlannedSound[]): SoundSource[] {
+  return planned.flatMap(({ sound }) => (sound.type === 'default' ? [] : [sound]));
 }
 
 export function isSameSound(before: PlannedSound, after: PlannedSound): boolean {
-  const isSameText = before.sound === 'default' || before.text === after.text;
+  const isSameFile = JSON.stringify(before.sound) === JSON.stringify(after.sound);
   const movedMilliseconds = Math.abs(before.startsAt - after.startsAt);
-  return before.sound === after.sound && isSameText && movedMilliseconds < SAME_START_MILLISECONDS;
+  return isSameFile && movedMilliseconds < SAME_START_MILLISECONDS;
 }
 
 export function toQueuedSound(planned: PlannedSound): QueuedSound {
-  return { planned, source: null, startsAt: 0, endsAt: 0, clockOffset: 0 };
+  const place = { source: null, listKey: planned.listKey, startsAt: 0, endsAt: 0 };
+  return { ...place, planned, isSkipped: false, clockOffset: 0 };
+}
+
+export function toFreeAt(sounds: PlacedSound[], listKey: string | null): number {
+  const placed = sounds.filter(({ source }) => source !== null);
+  const freeTimes = placed.map(other => {
+    const isSameList = listKey !== null && other.listKey === listKey;
+    return other.endsAt + (isSameList ? 0 : GAP_SECONDS);
+  });
+  return Math.max(0, ...freeTimes);
 }

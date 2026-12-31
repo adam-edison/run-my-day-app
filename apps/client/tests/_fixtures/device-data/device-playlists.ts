@@ -11,7 +11,7 @@ export async function openDevicePlaylists(playlists: Playlist[] = []) {
   const deviceData = createOpenDeviceData(database);
   const { store, outbox } = await deviceData.whenOpen();
   const loadedAt = '2026-12-27T08:00:00.000Z';
-  const noItems = { tasks: [], routines: [], taskViews: [], blocks: [], labels: [] };
+  const noItems = { tasks: [], routines: [], taskViews: [], blocks: [], labels: [], ownSounds: [] };
   const defaultSound = { sound: 'correct', volume: 100 } as const;
   const emptyCopy = { ...noItems, playedTracks: [], history: [], defaultSound, loadedAt };
   store.replaceWithServerCopy({ ...emptyCopy, playlists });

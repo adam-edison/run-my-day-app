@@ -63,6 +63,8 @@ import type { PageReturnInterface } from './device-data/page-return.domain';
 import type { TabLockInterface } from './device-data/tab-lock.domain';
 import type { IdClientInterface } from './id/id.domain';
 import type { ScreenWakeLockInterface } from './screen-wake-lock/screen-wake-lock.domain';
+import type { OwnSoundApiInterface } from './own-sound/own-sound.domain';
+import type { StepTrackFilesInterface } from './own-sound/step-track.domain';
 import type { CopiedStepsInterface } from './task/step.domain';
 import type { ImagePickerInterface } from './task-image/task-image.domain';
 import type { TracksPerPageInterface } from './music-library/music-library.domain';
@@ -121,5 +123,7 @@ export interface AppClients {
   speechTextApi: SpeechTextApiInterface;
   announcementPlayer: AnnouncementPlayerInterface;
   defaultSoundApi: DefaultSoundApiInterface;
+  ownSoundApi: OwnSoundApiInterface;
+  stepTracks: StepTrackFilesInterface;
   soundPicker: SoundPickerInterface;
 }

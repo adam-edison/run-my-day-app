@@ -58,7 +58,12 @@ describe('announcements of a run', () => {
     await stopRun(user, 'Morning routine');
 
     await waitFor(() =>
-      expect(announcementPlayer.plan).toEqual({ sounds: [], nextTexts: [], isRunGoing: false })
+      expect(announcementPlayer.plan).toEqual({
+        sounds: [],
+        nextTexts: [],
+        nextSounds: [],
+        isRunGoing: false,
+      })
     );
   });
 

@@ -33,21 +33,21 @@ describe('the sound file that you choose', () => {
     expect(await new SoundPickerClient().pickSound()).toBeNull();
   });
 
-  it('reads only the first 5 megabytes of a long file', async () => {
+  it('reads only the first megabyte of a long file', async () => {
     const readSizes = chooseFile(new File(['60', ' '.repeat(9_000_000)], 'Song.mp3'));
 
     const picked = await new SoundPickerClient().pickSound();
 
     expect(picked).toMatchObject({ sound: { milliseconds: 6000 } });
-    expect(readSizes).toEqual([5_000_000]);
+    expect(readSizes).toEqual([1_000_000]);
   });
 
-  it('reads the whole file when its first 5 megabytes are too short', async () => {
+  it('reads the first 5 megabytes and then the whole file when the parts are too short', async () => {
     const readSizes = chooseFile(new File(['3', ' '.repeat(5_999_999)], 'Picture first.mp3'));
 
     const picked = await new SoundPickerClient().pickSound();
 
     expect(picked).toMatchObject({ sound: { milliseconds: 3000 } });
-    expect(readSizes).toEqual([5_000_000, 6_000_000]);
+    expect(readSizes).toEqual([1_000_000, 5_000_000, 6_000_000]);
   });
 });

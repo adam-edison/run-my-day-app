@@ -1,5 +1,6 @@
 import type { Block } from '@run-my-day/core/block';
 import type { Label } from '@run-my-day/core/label';
+import type { OwnSound } from '@run-my-day/core/own-sound';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
@@ -16,6 +17,7 @@ import { DayAndTimeApiFake } from '../day-and-time/day-and-time-api.fake';
 import { IdClientFake } from '../id/id-client.fake';
 import { LabelServerFake } from '../label/label-server.fake';
 import { TrackPlayServerFake } from '../music-library/track-play-server.fake';
+import { OwnSoundServerFake } from '../own-sound/own-sound-server.fake';
 import { PlaylistApiFake } from '../playlist/playlist-api.fake';
 import { CurrentTasksRoutineApiFake } from '../routine/current-tasks-routine-api.fake';
 import { RunLogServerFake } from '../routine-run/run-log-server.fake';
@@ -31,6 +33,7 @@ interface DeviceServerContents {
   playlists?: Playlist[];
   blocks?: Block[];
   labels?: Label[];
+  ownSounds?: OwnSound[];
 }
 
 type ServerMethod = {
@@ -52,6 +55,7 @@ export class DeviceServerFake {
   readonly trackPlayApi = new TrackPlayServerFake();
   readonly defaultSoundApi = new DefaultSoundServerFake();
   readonly labelApi: LabelServerFake;
+  readonly ownSoundApi: OwnSoundServerFake;
   readonly runLogApi = new RunLogServerFake();
   readonly runningDeviceApi = new RunningDeviceServerFake(this.runLogApi);
   readonly apis: DeviceServerApis;
@@ -67,6 +71,7 @@ export class DeviceServerFake {
     playlists = [],
     blocks = [],
     labels = [],
+    ownSounds = [],
   }: DeviceServerContents = {}) {
     this.taskApi = new RunTaskApiFake(tasks);
     this.routineApi = new CurrentTasksRoutineApiFake(
@@ -78,6 +83,7 @@ export class DeviceServerFake {
     this.playlistApi = new PlaylistApiFake(playlists);
     this.blockApi = new BlockApiFake(blocks);
     this.labelApi = new LabelServerFake(labels);
+    this.ownSoundApi = new OwnSoundServerFake(ownSounds);
     const listApis = {
       taskApi: this.toAnswering(this.taskApi),
       taskViewApi: this.toAnswering(this.taskViewApi),
@@ -87,6 +93,7 @@ export class DeviceServerFake {
       trackPlayApi: this.toAnswering(this.trackPlayApi),
       defaultSoundApi: this.toAnswering(this.defaultSoundApi),
       labelApi: this.toAnswering(this.labelApi),
+      ownSoundApi: this.toAnswering(this.ownSoundApi),
       dayAndTimeApi: this.toAnswering(new DayAndTimeApiFake()),
     };
     const deviceCopyApi = new DeviceCopyApiFake(listApis, this.runningDeviceApi);
