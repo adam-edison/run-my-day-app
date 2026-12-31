@@ -1,9 +1,10 @@
-import { FADE_OUT_MILLISECONDS, type MusicLevel } from '@run-my-day/core/run-music';
+import type { MusicLevel } from '@run-my-day/core/run-music';
 
 const shares: Record<MusicLevel, number> = { full: 1, lowered: 0.4, silent: 0 };
 
+const FADE_OUT_MILLISECONDS = 70;
 const FADE_IN_MILLISECONDS = 500;
-const STEP_MILLISECONDS = 20;
+const STEP_MILLISECONDS = 10;
 
 export class FadingVolume {
   private readonly element: HTMLAudioElement;

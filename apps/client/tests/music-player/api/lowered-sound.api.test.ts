@@ -56,9 +56,9 @@ describe('the volume of the music when another track replaces the one that plays
     client.setLevel('lowered');
     sound.stop();
     client.start(next, () => undefined);
-    await vi.advanceTimersByTimeAsync(60);
-    const fadingOut = { address: audio.src, volume: audio.volume };
     await vi.advanceTimersByTimeAsync(40);
+    const fadingOut = { address: audio.src, volume: audio.volume };
+    await vi.advanceTimersByTimeAsync(30);
     const fadingIn = { address: audio.src, volume: audio.volume, place: audio.currentTime };
     await vi.advanceTimersByTimeAsync(500);
     const underTheVoice = audio.volume;

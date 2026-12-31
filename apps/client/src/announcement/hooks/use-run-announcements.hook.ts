@@ -6,7 +6,7 @@ import {
   type RunQueues,
   toFollowedRuns,
 } from '@run-my-day/core/announcement';
-import { FADE_OUT_MILLISECONDS } from '@run-my-day/core/run-music';
+import { MUSIC_LEAD_MILLISECONDS } from '@run-my-day/core/run-music';
 import type { SpeechPreparationActor } from '@run-my-day/core/speech-preparation';
 import { useEffect, useRef, useState } from 'react';
 
@@ -63,7 +63,7 @@ function createRunFollower(
     const { lengths: speechMilliseconds } = speech.getSnapshot().context;
     const { defaultSoundMilliseconds } = announcementPlayer;
     const sounds = { speechMilliseconds, defaultSoundMilliseconds };
-    const leadMilliseconds = musicSound.isSounding ? FADE_OUT_MILLISECONDS : 0;
+    const leadMilliseconds = musicSound.isSounding ? MUSIC_LEAD_MILLISECONDS : 0;
     queues = followRuns(queues, followed, { openedAt, now, sounds, leadMilliseconds });
     announcementPlayer.follow({
       sounds: listPlannedSounds(queues),
