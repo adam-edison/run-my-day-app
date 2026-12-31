@@ -125,7 +125,7 @@ export interface MusicPlayerContext extends ParkedMusic {
   nextRun: RunMusic | null;
   topKey: string | null;
   isAudible: boolean;
-  isPausedByUser: boolean;
+  pausedBy: 'user' | 'reload' | null;
   wasPlaying: boolean;
   request: MusicRequest | null;
   message: MusicMessage | null;

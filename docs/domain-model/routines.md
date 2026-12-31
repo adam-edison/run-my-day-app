@@ -208,7 +208,7 @@ A new step and a new routine are set to "What is already playing". The step that
 - **A background step:** its own music goes on while you do the next steps that are set to "What is already playing". A step with its own music plays its own.
 - **A task that comes back from the background:** its next step follows the same rules. When it is set to "What is already playing", you still hear the music of the routine that you do now.
 - **Your own music:** a routine with a playlist or with "No music" stops the music that you started yourself. After the routine, your own music goes on from where it stopped. When it was paused before the routine, it stays paused. A routine that is set to "What is already playing" leaves your own music on.
-- **Pausing the music:** when you pause the music in the music bar, it stays paused in the next steps, until you press play.
+- **Pausing the music:** when you pause the music in the music bar, it stays paused in the next steps, until you press play. When the routine ends, the pause of its music ends too, and your own music goes on. When you paused your own music, it stays paused.
 
 ```text
 Morning routine, music "Calm"

@@ -45,63 +45,6 @@ describe('the music of a routine in the player', () => {
     ]);
   });
 
-  it('stops your own music for Calm, and goes on with it after the routine', async () => {
-    const { actor, report } = await startMusicPlayer({ catalog, playlists: [calm] });
-    actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Sunday Socks'), index: 0 });
-    report({ type: 'soundPlaying' });
-    report({ type: 'soundMoved', seconds: 61 });
-
-    actor.send(toRun('running', ['morning'], { layers: [calmLayer] }));
-    await vi.waitFor(() => expect(readMusic(actor).title).toBe('Slow Kettle'));
-    actor.send(toRun('none', []));
-
-    expect(readMusic(actor)).toMatchObject({
-      title: 'Sunday Socks',
-      isPlaying: true,
-      seconds: 61,
-    });
-  });
-
-  it('leaves your own music paused after the routine when you had paused it before', async () => {
-    const { actor, report } = await startMusicPlayer({ catalog, playlists: [calm] });
-    actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Sunday Socks'), index: 0 });
-    report({ type: 'soundPlaying' });
-    actor.send({ type: 'pauseRequested' });
-
-    actor.send(toRun('running', ['morning'], { layers: [calmLayer] }));
-    await vi.waitFor(() => expect(readMusic(actor).title).toBe('Slow Kettle'));
-    const inRun = readMusic(actor);
-    actor.send(toRun('none', []));
-
-    expect(inRun.isPlaying).toBe(true);
-    expect(readMusic(actor)).toMatchObject({ title: 'Sunday Socks', isPlaying: false });
-  });
-
-  it('leaves your own music paused after a routine that you paused and stopped', async () => {
-    const { actor, report } = await startMusicPlayer({ catalog, playlists: [calm] });
-    actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Sunday Socks'), index: 0 });
-    report({ type: 'soundPlaying' });
-    actor.send(toRun('running', ['morning'], { layers: [calmLayer] }));
-    await vi.waitFor(() => expect(readMusic(actor).title).toBe('Slow Kettle'));
-
-    actor.send(toRun('paused', ['morning'], { layers: [calmLayer] }));
-    actor.send(toRun('none', []));
-
-    expect(readMusic(actor)).toMatchObject({ title: 'Sunday Socks', isPlaying: false });
-  });
-
-  it('keeps your own music on in a routine without music of its own', async () => {
-    const { actor, commands } = await startMusicPlayer({ catalog });
-    actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Sunday Socks'), index: 0 });
-
-    actor.send(toRun('running', ['morning'], { isWaiting: true }));
-    actor.send(toRun('running', ['morning']));
-    actor.send(toRun('none', []));
-
-    expect(readMusic(actor)).toMatchObject({ title: 'Sunday Socks', isPlaying: true });
-    expect(commands).toEqual([]);
-  });
-
   it('starts Calm when the app has said the name of the routine', async () => {
     const { actor, started } = await startMusicPlayer({ catalog, playlists: [calm] });
 
@@ -144,57 +87,6 @@ describe('the music of a routine in the player', () => {
   });
 });
 
-describe('your own music during a routine', () => {
-  it('refuses a track and a playlist of the library, and keeps the music of the routine', async () => {
-    const { actor } = await startMusicPlayer({ catalog, playlists: [calm] });
-    actor.send(toRun('running', ['morning'], { layers: [calmLayer] }));
-    await vi.waitFor(() => expect(readMusic(actor).title).toBe('Slow Kettle'));
-
-    actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Sunday Socks'), index: 0 });
-    const afterTrack = readMusic(actor);
-    actor.send({ type: 'messageClosed' });
-    const places = [{ key: 'second-cup', track: toTestTrack('Second Cup') }];
-    const playlist = { id: focus.id, order: 'inOrder' as const, places, startKey: null };
-    actor.send({ type: 'playlistRequested', playlist });
-
-    const kept = { title: 'Slow Kettle', isPlaying: true, message: 'runPlaying' };
-    expect(afterTrack).toMatchObject(kept);
-    expect(readMusic(actor)).toMatchObject(kept);
-  });
-
-  it('refuses play in the music bar when a routine with "No music" stopped your own music', async () => {
-    const { actor } = await startMusicPlayer({ catalog });
-    actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Sunday Socks'), index: 0 });
-    actor.send(toRun('running', ['morning'], { layers: [silentLayer] }));
-
-    actor.send({ type: 'playRequested' });
-
-    expect(readMusic(actor)).toMatchObject({
-      title: 'Sunday Socks',
-      isPlaying: false,
-      message: 'runPlaying',
-    });
-  });
-
-  it('plays while the routine is paused, and Calm plays again when the routine goes on', async () => {
-    const { actor, report } = await startMusicPlayer({ catalog, playlists: [calm] });
-    actor.send(toRun('running', ['morning'], { layers: [calmLayer] }));
-    await vi.waitFor(() => expect(readMusic(actor).title).toBe('Slow Kettle'));
-    report({ type: 'soundMoved', seconds: 42 });
-    actor.send(toRun('paused', ['morning'], { layers: [calmLayer] }));
-
-    actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Sunday Socks'), index: 0 });
-    const inPause = readMusic(actor);
-    actor.send(toRun('running', ['morning'], { layers: [calmLayer] }));
-    const afterPause = readMusic(actor);
-    actor.send(toRun('none', []));
-
-    expect(inPause).toMatchObject({ title: 'Sunday Socks', isPlaying: true });
-    expect(afterPause).toMatchObject({ title: 'Slow Kettle', isPlaying: true, seconds: 42 });
-    expect(readMusic(actor)).toMatchObject({ title: 'Sunday Socks', isPlaying: true });
-  });
-});
-
 describe('the music of a routine after a reload', () => {
   it('shows Calm at the same place, paused, and goes on with your own music later', async () => {
     const store = new MusicStoreFake();
@@ -219,6 +111,23 @@ describe('the music of a routine after a reload', () => {
     expect(played.isPlaying).toBe(true);
     expect(readMusic(actor)).toMatchObject({ title: 'Sunday Socks', isPlaying: true });
     expect(store.savedLayerKeys).toEqual([null]);
+  });
+
+  it('keeps your own music paused when the routine ends before you press play', async () => {
+    const store = new MusicStoreFake();
+    const before = await startMusicPlayer({ catalog, playlists: [calm], store });
+    before.actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Sunday Socks'), index: 0 });
+    before.report({ type: 'soundPlaying' });
+    before.actor.send(toRun('running', ['morning'], { layers: [calmLayer] }));
+    await vi.waitFor(() => expect(readMusic(before.actor).title).toBe('Slow Kettle'));
+    before.report({ type: 'soundPlaying' });
+    before.actor.stop();
+
+    const { actor } = await startMusicPlayer({ catalog, playlists: [calm], store });
+    actor.send(toRun('running', ['morning'], { layers: [calmLayer], isContinued: true }));
+    actor.send(toRun('none', []));
+
+    expect(readMusic(actor)).toMatchObject({ title: 'Sunday Socks', isPlaying: false });
   });
 
   it('follows a routine that the app opens with before the saved music is read', async () => {

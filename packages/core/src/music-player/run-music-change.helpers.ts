@@ -29,23 +29,23 @@ export function toRunMusicChange(context: MusicPlayerContext, run: RunMusic): Ru
   const next = { ...switched, run, topKey, isAudible };
   const isStopped = !isAudible && (context.isAudible || isPlaceChanged(context, run, topKey));
   const isOver = run.phase === 'none' && context.run !== null;
-  const after = isOver ? { ...next, isWanted: isMusicWanted(next) } : next;
+  const after = isOver ? withRunEnd(next, isSwitched) : next;
   return { context: after, isSwitched, isStopped };
 }
 
 export function isMusicWanted(context: MusicPlayerContext): boolean {
-  const { layerKey, isWanted, isAudible, isPausedByUser, heldByRun, run } = context;
+  const { layerKey, isWanted, isAudible, pausedBy, heldByRun, run } = context;
   const isHeldByOther = heldByRun !== null && heldByRun !== run?.runIds.at(-1);
-  return isAudible && !isPausedByUser && !isHeldByOther && (layerKey !== null || isWanted);
+  return isAudible && pausedBy === null && !isHeldByOther && (layerKey !== null || isWanted);
 }
 
-export function isPlayWanted({ layerKey, isWanted, isPausedByUser }: MusicPlayerContext): boolean {
-  return layerKey === null ? isWanted : !isPausedByUser;
+export function isPlayWanted({ layerKey, isWanted, pausedBy }: MusicPlayerContext): boolean {
+  return layerKey === null ? isWanted : pausedBy === null;
 }
 
 export function withOwnMusic(context: MusicPlayerContext): MusicPlayerContext {
   const parked = toParked(context).filter(({ layerKey }) => layerKey !== null);
-  const playing = { layerKey: null, isWanted: true, isPausedByUser: false };
+  const playing = { layerKey: null, isWanted: true, pausedBy: null };
   return { ...context, ...emptyMusic, ...playing, parked, request: null, message: null };
 }
 
@@ -63,13 +63,19 @@ function withRunStart(context: MusicPlayerContext, run: RunMusic): MusicPlayerCo
   }
 
   if (context.run !== null || !run.isContinued) {
-    return { ...context, isPausedByUser: false };
+    return { ...context, pausedBy: null };
   }
 
   const topKey = run.layers.at(-1)?.key;
   const isTopPaused = context.parked.some(music => music.layerKey === topKey && !music.isWanted);
-  const isPausedByUser = run.phase === 'running' || isTopPaused;
-  return { ...context, isPausedByUser, isWanted: context.isWanted || context.wasPlaying };
+  const pausedBy = run.phase === 'running' || isTopPaused ? 'reload' : null;
+  return { ...context, pausedBy, isWanted: context.isWanted || context.wasPlaying };
+}
+
+function withRunEnd(context: MusicPlayerContext, isSwitched: boolean): MusicPlayerContext {
+  const isPauseOver = isSwitched && context.pausedBy === 'user';
+  const ended = isPauseOver ? { ...context, pausedBy: null } : context;
+  return { ...ended, isWanted: isMusicWanted(ended) };
 }
 
 function isRunGoing({ run }: MusicPlayerContext): boolean {

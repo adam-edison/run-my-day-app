@@ -44,7 +44,7 @@ export const noMusic: MusicPlayerContext = {
   nextRun: null,
   topKey: null,
   isAudible: true,
-  isPausedByUser: false,
+  pausedBy: null,
   wasPlaying: false,
   request: null,
   message: null,
@@ -144,13 +144,13 @@ export function createMusicPlayerSetup(ports: MusicPlayerPorts) {
         }
       },
       closeCount: assign({ isPlayRecorded: true }),
-      recordPlaying: assign({ hasPlayed: true, isWanted: true, isPausedByUser: false }),
+      recordPlaying: assign({ hasPlayed: true, isWanted: true, pausedBy: null }),
       holdForRun: assign(({ context: { run } }) => ({
         heldByRun: run?.phase === 'paused' ? (run.runIds.at(-1) ?? null) : null,
       })),
       releaseFromRun: assign({ heldByRun: null }),
-      recordPlayWish: assign({ isWanted: true, isPausedByUser: false, heldByRun: null }),
-      recordPauseWish: assign({ isWanted: false, isPausedByUser: true, heldByRun: null }),
+      recordPlayWish: assign({ isWanted: true, pausedBy: null, heldByRun: null }),
+      recordPauseWish: assign({ isWanted: false, pausedBy: 'user', heldByRun: null }),
       pauseSound: sendTo('sound', { type: 'pause' }),
       resumeSound: sendTo('sound', { type: 'resume' }),
       seekSound: sendTo('sound', ({ event }) => {
