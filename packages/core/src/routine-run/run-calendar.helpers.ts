@@ -12,31 +12,15 @@ import {
   toEndedStepContents,
   toStepRunContents,
 } from './routine-run-steps.helpers';
-import { isStepIntoBuffer, toBlockAfterInterruption } from './run-block.helpers';
+import { toBlockAfterInterruption } from './run-block.helpers';
 import { toPlannedContents } from './run-block-plan.helpers';
 import { toContextAfterPause } from './run-pause.helpers';
-import { skipTransitions } from './run-skip.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
-import { withStepReleased } from './saved-run.helpers';
-
-export const heldState = {
-  on: {
-    stepStartConfirmed: {
-      target: 'running',
-      actions: ['releaseStep', 'startStep', 'followInnerRuns', 'saveRun'],
-    },
-    doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
-    ...skipTransitions,
-    paused: { target: 'paused', actions: ['pauseStep', 'saveRun'] },
-  },
-} as const;
 
 export function createCalendarGuards(clock: RoutineRunClock) {
   return {
     isBlockPast: ({ context }: RoutineRunPieceInput) =>
       context.block !== null && context.block.endsAt <= readNow(clock),
-    isStepHeld: ({ context }: RoutineRunPieceInput) => !context.isStepStarted,
-    isStepIntoBuffer: ({ context }: RoutineRunPieceInput) => isStepIntoBuffer(context),
     isStoppable: ({ context }: RoutineRunPieceInput) => context.source.type !== 'block',
   };
 }
@@ -56,10 +40,6 @@ export function createCalendarContents(clock: RoutineRunClock, ids: RunIdsInterf
     stepsPlanned: ({ context }: RoutineRunPieceInput) => {
       const now = readNow(clock);
       return toPlannedContents(context, ids, now);
-    },
-    stepReleased: ({ context }: RoutineRunPieceInput) => {
-      const now = readNow(clock);
-      return withStepReleased(context, now);
     },
     stepStarted: { isStepStarted: true },
     blockEnded: ({ context, event }: RoutineRunPieceInput) => {

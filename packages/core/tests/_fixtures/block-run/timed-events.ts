@@ -29,5 +29,5 @@ export function toEvents(events: CalendarEvent[]): TimelineEvent[] {
 }
 
 export function toMoment(time: string): number {
-  return Date.parse(`2026-12-28T${time}:00.000Z`);
+  return Date.parse(`2026-12-28T${time}Z`);
 }

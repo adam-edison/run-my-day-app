@@ -8,7 +8,6 @@ import type { RunContent } from './run-source.domain';
 export type RunCommand =
   | { type: 'pageHidden' }
   | { type: 'retried' }
-  | { type: 'stepStartConfirmed' }
   | { type: 'doneConfirmed' }
   | { type: 'stepSkipped' }
   | { type: 'taskSkipped' }

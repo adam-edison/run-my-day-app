@@ -161,6 +161,26 @@ describe('the end of a block', () => {
     day.close();
   });
 
+  it('completes the last step of a full block that the app started 2 seconds late', async () => {
+    const tasks = [toTask('Shower', 1200), toTask('Dress', 600)];
+    const routine = toRoutine('Morning routine', tasks);
+    const day = new CalendarDay({
+      tasks,
+      routines: [routine],
+      blocks: [toTestBlock('Morning', { entries: toEntries([routine]) })],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '07:30'])]),
+    });
+    await day.openAt('07:00:02');
+    const secondsLeft = (day.state.currentEndsAt - Date.now()) / 1000;
+
+    await day.playUntil('07:31');
+
+    expect(secondsLeft).toBe(1198);
+    expect(day.now).toBe('nothing runs');
+    expect(day.readStep('Dress')?.status).toBe('done');
+    day.close();
+  });
+
   it('does not stop when you ask to stop a block', async () => {
     const shower = toTask('Shower', 600);
     const routine = toRoutine('Morning routine', [shower]);

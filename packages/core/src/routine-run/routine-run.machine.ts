@@ -16,7 +16,7 @@ import { isRunGoing, keepingState } from './run-going.helpers';
 import { innerRunStates } from './run-log-states.helpers';
 import { pauseStates } from './run-pause.helpers';
 import { createSkipContents, skipTransitions } from './run-skip.helpers';
-import { createCalendarContents, createCalendarGuards, heldState } from './run-calendar.helpers';
+import { createCalendarContents, createCalendarGuards } from './run-calendar.helpers';
 import { advancingState, runTransitions } from './run-transitions.helpers';
 import { toRunEndRecord, toRunStartRecord } from './run-record.helpers';
 import { innerRunContents } from './inner-run.helpers';
@@ -54,7 +54,6 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       stopStep: assign(contents.stopped),
       followCalendar: assign(contents.calendarFollowed),
       planSteps: assign(contents.stepsPlanned),
-      releaseStep: assign(contents.stepReleased),
       startStep: assign(contents.stepStarted),
       endBlock: assign(contents.blockEnded),
       followInnerRuns: assign(contents.innerRunsFollowed),
@@ -118,7 +117,6 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
               },
               overtime: overtimeState,
               waiting: waitingState,
-              held: heldState,
               paused: {
                 initial: 'starting',
                 states: pauseStates,

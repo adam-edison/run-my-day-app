@@ -1,7 +1,11 @@
 import { act, screen, userEvent } from '@testing-library/react-native';
 
 import { timed } from '../../_fixtures/day-timeline/day-pages';
-import { noticeCalendarChange, openMorning } from '../../_fixtures/routine-run/block-run';
+import {
+  noticeCalendarChange,
+  openMorning,
+  openMorningWithBuffer,
+} from '../../_fixtures/routine-run/block-run';
 import { toOneMinuteTask, toRunnableTask } from '../../_fixtures/routine-run/signed-in-run';
 import { getCurrentStep, passSeconds } from '../../_fixtures/routine-run/timed-run';
 
@@ -29,6 +33,26 @@ describe('a step that needs more time than its block has left', () => {
     expect(lineBefore).toBeNull();
     expect(step.getByRole('heading', { name: 'Stretch' })).toBeOnTheScreen();
     expect(step.getByLabelText('Morning ends in 3 min, this needs 5 min')).toBeOnTheScreen();
+    for (const name of ['Done', 'Pause', 'Skip', 'Open the step']) {
+      expect(step.getByRole('button', { name })).toBeOnTheScreen();
+    }
+  });
+
+  it('starts before a buffer too, with a line that names the buffer', async () => {
+    const user = userEvent.setup();
+    const event = timed('Morning', '2026-12-28T12:00', '2026-12-28T12:06');
+    const tasks = [toOneMinuteTask(1, 'Make bed'), toRunnableTask(2, 'Stretch')];
+    await openMorningWithBuffer(tasks, event);
+    await passSeconds(60);
+    await user.press(screen.getByRole('link', { name: /^Open the run of Morning/ }));
+
+    await passSeconds(60);
+
+    const step = getCurrentStep();
+    expect(step.getByRole('heading', { name: 'Stretch' })).toBeOnTheScreen();
+    expect(
+      step.getByLabelText('Morning ends in 4 min, with a buffer of 1 min, this needs 5 min')
+    ).toBeOnTheScreen();
     for (const name of ['Done', 'Pause', 'Skip', 'Open the step']) {
       expect(step.getByRole('button', { name })).toBeOnTheScreen();
     }

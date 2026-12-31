@@ -54,6 +54,14 @@ Morning block 07:00-07:30 (30 min), 45 min of steps
 07:30  block ends -> the unreached steps stay due
 ```
 
+The time of a block counts from the start of its event, also when the app needs a few seconds to start it. When the app starts a block a minute or more after its event started, the first step gets its whole time from that moment.
+
+```text
+Morning block 07:00-07:30: Shower 20 min, Dress 10 min
+07:00:02  the app starts Morning -> Shower has 19 min 58 s left
+07:30:00  Dress is done, and Morning ends
+```
+
 A block ends when its time is up or when its list has nothing left to run in the foreground, whichever comes first. A task with a running background step does not keep a block open.
 
 ```text
@@ -216,7 +224,7 @@ Housework block 09:00-11:00, Dentist 09:30-09:45
 
 Each block has a buffer, in minutes. The buffer is 0 until you set it.
 
-A block without a buffer starts every step, also when the step needs more time than is left. The run screen then shows a line above the countdown. The line says when the block ends, or when the next block starts, and how much time the step needs. You keep every button: you can finish the step early, skip it, pause it, or give it more time.
+Every step starts, also when it needs more time than is left. The run screen then shows a line above the countdown. The line says when the block ends, or when the next block starts, and how much time the step needs. You keep every button: you can finish the step early, skip it, pause it, or give it more time.
 
 The line shows while the step's time left goes past the next known stop. The next known stop is the earliest of these: the running block's end minus its buffer, the start of the next calendar block, and the start of an appointment. A run that you start yourself has no block end, so only the other two apply. The line goes away when the step fits again, such as after you make the event longer. A step in overtime shows no line.
 
@@ -226,27 +234,22 @@ Morning block 07:00-07:30, buffer 0
        the line says "Morning ends in 13 min, this needs 15 min"
 07:25  you press Done -> the next step starts
 
+Morning block 07:00-07:30, buffer 5 min
+07:17  the next step "Stretch" needs 10 min, and 07:27 is after 07:25 -> Stretch starts
+       the line says "Morning ends in 13 min, with a buffer of 5 min, this needs 10 min"
+
 Write report, step "Draft", 30 min, 12 min elapsed
 Work block 09:00-09:30, buffer 0, Draft is next at 09:10
 09:10  Draft needs 18 min, and 09:28 is before 09:30 -> Draft resumes without a line
 ```
 
-A step does not start by itself when it would run into the buffer. The step waits, and its countdown stands still. The same line above the countdown says why. You can start the step anyway, mark it done, skip it, or open its page. After a skip, the next step starts when it ends before the buffer. The waiting step starts by itself when it fits again, such as after you make the event longer. When the block ends first, the step stays due.
-
-```text
-Morning block 07:00-07:30, buffer 5 min
-07:17  the next step "Stretch" needs 10 min, and 07:27 is after 07:25 -> Stretch waits
-       the line says "Morning ends in 13 min, with a buffer of 5 min, this needs 10 min"
-07:30  Morning ends; Stretch stays due
-```
-
-The first step of a block always starts. A step that already runs keeps going past the buffer until the block ends, another block starts, or an appointment starts.
+The buffer stops no step. A step that runs when the buffer starts keeps going until the block ends, and the next step starts in the buffer too.
 
 ```text
 Morning block 07:00-07:30, buffer 5 min
 07:15  Pack gym bag starts, 5 min, wait for done
 07:20  overtime
-07:28  you confirm done -> the next step waits
+07:28  you confirm done -> Vitamins starts
 07:30  Morning ends
 ```
 

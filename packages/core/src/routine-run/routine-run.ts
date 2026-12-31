@@ -30,7 +30,7 @@ export {
   toRunListState,
 } from './run-list-state.helpers';
 export type { RunBarTime } from './run-bar.domain';
-export { NOT_STARTED, toFillPercent, toRunBarStep, toRunBarTime } from './run-bar.helpers';
+export { toFillPercent, toRunBarStep, toRunBarTime } from './run-bar.helpers';
 export {
   toCountdownText,
   toMinutesLeftText,

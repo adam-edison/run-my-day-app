@@ -10,6 +10,7 @@ import {
 } from '../_fixtures/block-run/calendar-day';
 import { toTimedEvent } from '../_fixtures/block-run/timed-events';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
+import { waitingForDone } from '../_fixtures/routine-run/routine-run';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -42,6 +43,31 @@ describe('the look-ahead of a run', () => {
     ]);
     expect(day.now).toBe('Morning: Vitamins, running');
     expect(listRunStopNotes(day.state, Date.now())).toEqual([]);
+    day.close();
+  });
+
+  it('starts "Stretch" of 10 minutes at 07:17 with the line about the buffer of 5 minutes', async () => {
+    const tasks = [toTask('Shower', 1020), toTask('Stretch', 600)];
+    const routine = toRoutine('Morning routine', tasks);
+    const entries = toEntries([routine]);
+    const day = new CalendarDay({
+      tasks,
+      routines: [routine],
+      blocks: [toTestBlock('Morning', { bufferMinutes: 5, entries })],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '07:30'])]),
+    });
+    await day.openAt('07:00');
+
+    await day.playUntil('07:17');
+
+    expect(day.now).toBe('Morning: Stretch, running');
+    expect(listRunStopNotes(day.state, Date.now())).toEqual([
+      {
+        blockName: 'Morning',
+        stopText: 'ends in 13 min,',
+        needText: 'with a buffer of 5 min, this needs 10 min',
+      },
+    ]);
     day.close();
   });
 
@@ -106,7 +132,7 @@ describe('the look-ahead of a run', () => {
     day.close();
   });
 
-  it('starts "Grocery run" anyway as the first step, and interrupts it after 20 minutes', async () => {
+  it('starts "Grocery run" as the first step, and interrupts it after 20 minutes', async () => {
     const grocery = toTask('Grocery run', 2400);
     const errands = toViewOf('Errands', ['Grocery']);
     const day = new CalendarDay({
@@ -125,6 +151,31 @@ describe('the look-ahead of a run', () => {
       status: 'interrupted',
       elapsedSeconds: 1200,
     });
+    day.close();
+  });
+
+  it('keeps "Pack gym bag" going past the buffer, and starts "Vitamins" after it', async () => {
+    const tasks = [
+      toTask('Shower', 900),
+      waitingForDone(toTask('Pack gym bag', 300)),
+      toTask('Vitamins', 60),
+    ];
+    const routine = toRoutine('Morning routine', tasks);
+    const entries = toEntries([routine]);
+    const day = new CalendarDay({
+      tasks,
+      routines: [routine],
+      blocks: [toTestBlock('Morning', { bufferMinutes: 5, entries })],
+      calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '07:30'])]),
+    });
+    await day.openAt('07:00');
+    await day.playUntil('07:28');
+    const inOvertime = [day.now, day.state.isOvertime];
+
+    await day.send({ type: 'doneConfirmed' });
+
+    expect(inOvertime).toEqual(['Morning: Pack gym bag, running', true]);
+    expect(day.now).toBe('Morning: Vitamins, running');
     day.close();
   });
 

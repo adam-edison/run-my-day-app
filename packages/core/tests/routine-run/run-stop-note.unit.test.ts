@@ -5,7 +5,6 @@ import { listRunStopNotes } from '../../src/routine-run/routine-run';
 const now = Date.parse('2026-12-28T07:54:00.000Z');
 
 const run = {
-  phase: 'running' as const,
   name: 'Morning',
   blockEndsAt: Date.parse('2026-12-28T08:00:00.000Z'),
   bufferMinutes: 0,

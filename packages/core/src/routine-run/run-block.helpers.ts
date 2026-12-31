@@ -1,4 +1,3 @@
-import { isIntoBuffer } from '../block-run/block-room.helpers';
 import {
   listUnfinishedStepIds,
   toProgressAfterInterruption,
@@ -12,7 +11,6 @@ import type { RunStep } from './run-step.domain';
 import type { BlockContents, PlayableLists } from './run-block.domain';
 import { markStepDone } from '../task/task-progress.helpers';
 import { toCompletedTask } from './run-task.helpers';
-import { toCurrentEndsAt } from './run-time.helpers';
 
 export function listCurrentBlockSteps({
   block,
@@ -60,22 +58,6 @@ export function toBlockAfterInterruption(
   return toChangedBlock(context, endedAt, opened =>
     toProgressAfterInterruption(opened, realSeconds)
   );
-}
-
-export function isStepIntoBuffer(context: RoutineRunContext): boolean {
-  const { block, nextBlock, currentIndex, isStepStarted } = context;
-
-  if (block === null || isStepStarted || currentIndex === 0) {
-    return false;
-  }
-
-  const stops = {
-    blockEndsAt: block.endsAt,
-    bufferMinutes: block.bufferMinutes,
-    nextBlockStartsAt: nextBlock?.startsAt ?? null,
-  };
-  const stepEndsAt = toCurrentEndsAt(context);
-  return isIntoBuffer(stops, stepEndsAt);
 }
 
 function toChangedBlock(

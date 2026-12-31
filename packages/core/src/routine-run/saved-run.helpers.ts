@@ -89,17 +89,8 @@ export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, openedAt:
   const run = toContextAfterPause(kept, now);
   const pauseEndsAt = toPauseEndsAt(kept);
   const startedAt = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);
-  const restored = run.isStepStarted
-    ? withDowntime(run, { startedAt, endedAt: now })
-    : withStepReleased(run, now);
+  const restored = run.isStepStarted ? withDowntime(run, { startedAt, endedAt: now }) : run;
   return { ...restored, isRestored: true, notes: [] };
-}
-
-export function withStepReleased<
-  Run extends Pick<RoutineRunContext, 'steps' | 'currentIndex' | 'currentStartedAt' | 'pausedAt'>,
->(run: Run, now: number): Run {
-  const isWaitingToStart = run.pausedAt === null && !isRunWaiting(run);
-  return isWaitingToStart ? { ...run, currentStartedAt: now } : run;
 }
 
 function withDowntime<

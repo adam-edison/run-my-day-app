@@ -12,6 +12,8 @@ import type { SavedRun } from './saved-run.domain';
 import type { PlayableLists } from './run-block.domain';
 import type { BlockMessage } from './run-list.domain';
 
+const LATEST_START_MILLISECONDS = 60_000;
+
 export function toPlayableLists(
   { routines, labels, dayAndTimeHistory, tasks }: BlockScreenLists,
   { deviceTimeZone, busyTaskIds }: Pick<CalendarMoment, 'deviceTimeZone' | 'busyTaskIds'>
@@ -44,6 +46,7 @@ export function toStartedBlock(
     return { start, runId, startedRuns: [], play: { plan, progress } };
   }
 
+  const startedAt = toRunStart(start, moment.now);
   const steps = listStepsAhead({ plan, progress: next.progress }, blockMoment);
   const block = moment.lists.blocks.find(({ id }) => id === event.blockId);
   const run: SavedRun = {
@@ -53,7 +56,7 @@ export function toStartedBlock(
     timeZone: toTimeZoneAt(lists.history, now),
     steps: withInnerRunIds(steps, ids),
     currentIndex: 0,
-    currentStartedAt: moment.now,
+    currentStartedAt: startedAt,
     isStepStarted: false,
     block: {
       eventId: event.eventId,
@@ -66,7 +69,7 @@ export function toStartedBlock(
     },
     pausedAt: null,
     pausedMilliseconds: 0,
-    runStartedAt: now,
+    runStartedAt: new Date(startedAt).toISOString(),
     stepRuns: [],
     saves,
     savedAt: moment.now,
@@ -86,4 +89,9 @@ export function listOverbookedMessages({
     const isTold = start.hasRun || overMinutes === 0;
     return isTold ? [] : [{ type: 'overbooked', runId, name, overMinutes }];
   });
+}
+
+function toRunStart({ event, hasRun }: BlockStart, now: number): number {
+  const isOnTime = !hasRun && now - event.startsAt < LATEST_START_MILLISECONDS;
+  return isOnTime ? event.startsAt : now;
 }

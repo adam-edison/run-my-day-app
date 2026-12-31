@@ -11,20 +11,6 @@ export function toNextStop({ blockEndsAt, bufferMinutes, nextBlockStartsAt }: Ru
   return Math.min(lastStart, nextBlockStartsAt ?? noStop);
 }
 
-export function isBlockEndFirst({
-  blockEndsAt,
-  bufferMinutes,
-  nextBlockStartsAt,
-}: RunStops): boolean {
-  const lastStart = toNextStop({ blockEndsAt, bufferMinutes, nextBlockStartsAt: null });
-  return blockEndsAt !== null && lastStart <= (nextBlockStartsAt ?? lastStart);
-}
-
-export function isIntoBuffer(stops: RunStops, stepEndsAt: number): boolean {
-  const hasBuffer = stops.bufferMinutes > 0 && isBlockEndFirst(stops);
-  return hasBuffer && stepEndsAt > toNextStop(stops);
-}
-
 export function toWorkSeconds(steps: RunStep[]): number {
   const foreground = steps.filter(step => step.runsInBackground !== true);
   return foreground.reduce((total, step) => total + toSecondsNeeded(step), 0);

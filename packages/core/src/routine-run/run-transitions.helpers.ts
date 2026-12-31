@@ -4,22 +4,8 @@ import { backgroundStepLeft } from './run-background.helpers';
 import { isRunGoing } from './run-going.helpers';
 
 export const runTransitions = {
-  tasksPlaced: [
-    {
-      guard: and([isRunGoing, 'isStepHeld']),
-      target: '.advancing',
-      actions: ['placeTasks', 'releaseStep', 'saveRun'],
-    },
-    { guard: isRunGoing, actions: ['placeTasks', 'saveRun'] },
-  ],
-  calendarFollowed: [
-    {
-      guard: and([isRunGoing, 'isStepHeld']),
-      target: '.advancing',
-      actions: ['followCalendar', 'releaseStep', 'saveRun'],
-    },
-    { guard: isRunGoing, actions: ['followCalendar', 'planSteps', 'saveRun'] },
-  ],
+  tasksPlaced: { guard: isRunGoing, actions: ['placeTasks', 'saveRun'] },
+  calendarFollowed: { guard: isRunGoing, actions: ['followCalendar', 'planSteps', 'saveRun'] },
   blockEnded: {
     guard: isRunGoing,
     target: '.stopped',
@@ -40,7 +26,6 @@ export const advancingState = {
     { guard: 'isTaskStopped', target: 'stopped' },
     { guard: 'isRunOver', target: 'complete', actions: 'stopInnerRuns' },
     { guard: 'isPaused', target: 'paused' },
-    { guard: 'isStepIntoBuffer', target: 'held' },
     { target: 'running', actions: ['startStep', 'followInnerRuns'] },
   ],
 } as const;

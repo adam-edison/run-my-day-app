@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 describe('a block while the app is closed', () => {
-  it('starts "Morning" at 07:20 with its end unchanged', async () => {
+  it('starts "Morning" at 07:20 with the whole 10 minutes of "Shower" and its end unchanged', async () => {
     const shower = toTask('Shower', 600);
     const routine = toRoutine('Morning routine', [shower]);
     const day = new CalendarDay({
@@ -27,6 +27,7 @@ describe('a block while the app is closed', () => {
     await day.openAt('07:20');
 
     expect(day.now).toBe('Morning: Shower, running');
+    expect((day.state.currentEndsAt - Date.now()) / 60_000).toBe(10);
     expect(day.state.blockEndsAt).toBe(Date.parse('2026-12-28T08:00:00.000Z'));
     day.close();
   });
@@ -128,13 +129,13 @@ describe('a block while the app is closed', () => {
     day.close();
   });
 
-  it('gives "Stretch" its whole 10 minutes when it waited while the app was closed', async () => {
+  it('gives "Stretch" the 9 minutes that it had left when the app closed', async () => {
     const tasks = [toTask('Shower', 300), toTask('Stretch', 600)];
     const routine = toRoutine('Morning routine', tasks);
     const day = new CalendarDay({
       tasks,
       routines: [routine],
-      blocks: [toTestBlock('Morning', { bufferMinutes: 5, entries: toEntries([routine]) })],
+      blocks: [toTestBlock('Morning', { entries: toEntries([routine]) })],
       calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '07:14'])]),
     });
     await day.openAt('07:00');
@@ -145,9 +146,9 @@ describe('a block while the app is closed', () => {
 
     await day.changeEvents([toTimedEvent('event', 'Morning', ['07:00', '08:00'])]);
 
-    expect(beforeClose).toBe('Morning: Stretch, held');
+    expect(beforeClose).toBe('Morning: Stretch, running');
     expect(day.now).toBe('Morning: Stretch, running');
-    expect(day.state.currentEndsAt - Date.now()).toBe(600_000);
+    expect(day.state.currentEndsAt - Date.now()).toBe(540_000);
     day.close();
   });
 });
