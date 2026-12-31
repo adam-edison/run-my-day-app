@@ -56,7 +56,8 @@ mockup are samples.
 ### Where things are
 
 - The bottom bar has Home, Plan, the + button, Progress, and Music.
-- Plan has Routines, Blocks, Tasks, and Notes.
+- Plan has Schedule, Routines, Blocks, Tasks, and Notes. Only the pictures of Schedule and Blocks show
+  Schedule in the upper bar. The other pictures are older.
 - Progress has Progress, Reports, Trophies, History, and Metrics.
 - Music has Library and Playlists. Library shows tracks, artists, albums, or genres.
 - History shows each run as one row, with an arrow after its name. Pressing the row opens or closes it.
@@ -133,7 +134,7 @@ mockup are samples.
   - Its nested tags are hidden during the drag, and move with it.
 - A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
   no handles.
-- The three-dot menu of a block has Plan, which opens the plan of that block (#637). It looks like the
+- The three-dot menu of a block has Plan, which opens the plan of that block. It looks like the
   plan of a task view, with the name of the block at the top.
   - It has Week and Month, and opens on Week. It has no Year, because the calendar is read at most 90
     days ahead.
@@ -144,7 +145,19 @@ mockup are samples.
   - A task that the block starts but does not finish shows both times, such as "3 min of 15 min".
   - A day without the block says "Not on this day". Today says "Ended" after the block has ended.
   - Under the last day, a line says until when the calendar is read.
-- The page that shows all blocks together waits for its design (#637).
+- Schedule shows the blocks ahead, with the work expected in each (#637). Its sample day has a block
+  every half hour.
+  - It has Day and Week, and opens on today in Day. Day lists the routines and tasks under each block.
+    Week shows only the blocks. Pressing a block opens its page.
+  - A block shows the time that its work takes and the time that it has, such as "24 min of 30 min". An
+    overbooked block shows "over by 7 min" in its place.
+  - A task that a block starts but does not finish shows both times, such as "3 min of 15 min". The rest
+    is in the next block that plays it.
+  - A block that has ended is not listed. The block that runs now has the color of what runs now.
+  - Under the last day, a line says until when the calendar is read.
+  - "Too full" lists only the overbooked blocks, under their days.
+  - "Unscheduled" lists the tasks that no block reaches before their due date, under the reason.
+  - "Too full", "Unscheduled", and the plan of one block each have their own ticket.
 - The three-dot menu of a view that you made has Plan, which opens the plan of that view (#961). The
   other views do not have it.
   - The plan shows whether the tasks of the view work together as a schedule. It has Week, Month, and
