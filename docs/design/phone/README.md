@@ -82,6 +82,8 @@ mockup are samples.
     The play button only plays the sound.
   - The last part is "Your own sound, only on this device". "Choose a file" opens the files of the
     device. The chosen file then has a row like the other sounds, and is picked.
+  - A message says when the file is longer than 30 seconds, or when it is not a sound. The sound that
+    was picked before stays.
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
   every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.
