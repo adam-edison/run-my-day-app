@@ -37,11 +37,11 @@ import type { LabelServiceInterface } from '../label/label.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type {
   TaskEditRefusalServiceInterface,
-  TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
   TaskServiceInput,
   TaskServiceInterface,
 } from './task.domain';
+import type { TaskRecurrenceServiceInterface } from './task-recurrence.domain';
 import {
   DoneStepChangedError,
   EndCountBelowCompletionsError,
@@ -169,12 +169,9 @@ export class TaskService implements TaskServiceInterface {
     await this.stepEditLogService.recordStepEdits(stepEdit);
     const groupEdit = { before, after: task, editEventId: visitId, occurredAt };
     await this.groupEditLogService.recordGroupEdits(groupEdit);
-    const statusEvents = toStatusChangedEvents(before, task, occurredAt);
-    await this.activityLogRepository.addEvents(statusEvents, this.userId);
-    const wasOpen = before.status !== 'done';
-    const restarted = wasOpen
-      ? await this.taskRecurrenceService.restartIfRecurring(task, occurredAt)
-      : task;
+    const events = toStatusChangedEvents(before, task, occurredAt);
+    const progress = { before, after: task, events };
+    const restarted = await this.taskRecurrenceService.recordProgress(progress, occurredAt);
     await this.recordQuickChange(request, { before, after: restarted, occurredAt });
     return { task: restarted, editEventId: taskEditEventId };
   }

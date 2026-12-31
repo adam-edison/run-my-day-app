@@ -98,6 +98,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
       tagIds,
       notes,
       announcesResuming,
+      extraCompletions,
       groups,
       steps,
       due,
@@ -122,6 +123,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     task.tagIds = tagIds ?? task.tagIds;
     task.notes = notes;
     task.announcesResuming = announcesResuming ?? task.announcesResuming;
+    task.extraCompletions = extraCompletions ?? task.extraCompletions;
     task.groups = groups;
     task.steps = toSteps(steps);
     task.due = due;

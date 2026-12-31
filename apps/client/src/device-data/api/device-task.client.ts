@@ -13,6 +13,7 @@ import {
   toCreateTaskRequest,
   toNewDeviceTask,
   toNextDateRequest,
+  withExtraMark,
   withPostponeChange,
   withStepIds,
 } from '@run-my-day/core/sync';
@@ -116,7 +117,7 @@ export class DeviceTaskClient
     signal: AbortSignal
   ): Promise<MarkStepDoneResult> {
     const result = await this.changeTask(request, signal, (before, moment) => ({
-      change: { type: 'markStepDone', request },
+      change: { type: 'markStepDone', request: withExtraMark(before, request, moment) },
       result: applyStepDone(before, request, moment),
     }));
     return result.type === 'changed' ? { type: 'markedDone', task: result.task } : result;
@@ -149,7 +150,7 @@ export class DeviceTaskClient
     signal: AbortSignal
   ): Promise<CompleteTaskResult> {
     const result = await this.changeTask(request, signal, (before, moment) => ({
-      change: { type: 'completeTask', request },
+      change: { type: 'completeTask', request: withExtraMark(before, request, moment) },
       result: applyTaskCompletion(before, request, moment),
     }));
     return result.type === 'changed' ? { type: 'completed', task: result.task } : result;
@@ -187,9 +188,8 @@ export class DeviceTaskClient
     { id, completionId, completion }: CompletionUndoInput,
     signal: AbortSignal
   ): Promise<RestoreProgressResult> {
-    const change = { type: 'undoCompletion' as const, request: { id, completionId } };
     const result = await this.changeTask({ id }, signal, before => ({
-      change,
+      change: { type: 'undoCompletion', request: { id, completionId } },
       result: applyCompletionUndo(before, completion),
     }));
     return result.type === 'changed' ? { type: 'restored', task: result.task } : result;

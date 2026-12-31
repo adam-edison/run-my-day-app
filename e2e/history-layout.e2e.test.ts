@@ -6,8 +6,10 @@ import { moveThroughHistoryByTab } from './_fixtures/history-focus';
 import { readTopDay, scrollList } from './_fixtures/history-layout';
 import { commentField, commentRows, openNotesPage, writeComment } from './_fixtures/notes-page';
 import { addTask, saveTask } from './_fixtures/routine-run';
+import type { CreatedTask } from './_fixtures/routine-run.domain';
 import { checkScreen } from './_fixtures/screen-fit';
 import { checkOffStep, openTask } from './_fixtures/step-groups';
+import { completeTaskThroughApi } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test('nothing on the History page or in the details of its rows is cut off, overlaps, or lies under a bar', async ({
@@ -19,6 +21,7 @@ test('nothing on the History page or in the details of its rows is cut off, over
   const list = page.getByRole('list', { name: 'History' });
   const kinds = page.getByRole('group', { name: 'Show' });
   const details = page.getByRole('dialog');
+  let rent: CreatedTask = { id: '', steps: [] };
 
   await checkScreen(page, 'History before anything happened', async () => {
     await createAccount(page, 'history-layout@example.com');
@@ -34,7 +37,7 @@ test('nothing on the History page or in the details of its rows is cut off, over
     await openTask(page, await addTask(page, { title: longWord, steps }));
     await checkOffStep(page, longWord, '100');
     await expect(page.getByText('1 of 999', { exact: true })).toBeVisible();
-    const rent = await addTask(page, { title: 'Pay rent' });
+    rent = await addTask(page, { title: 'Pay rent' });
     await openTask(page, rent);
     await openNotesPage(page);
     await writeComment(page, longComment);
@@ -60,6 +63,7 @@ test('nothing on the History page or in the details of its rows is cut off, over
       },
       priority: 'high',
       notes: 'Transfer from checking. '.repeat(40),
+      extraCompletions: true,
     });
     await page.goto('/history');
     await expect(historyRow(page, { title: longWord, change: 'Edited' }).first()).toBeVisible();
@@ -101,6 +105,13 @@ test('nothing on the History page or in the details of its rows is cut off, over
     await expect(details.getByRole('button', { name: 'Scroll to the bottom' })).toBeVisible();
   });
   await details.getByRole('button', { name: 'Close' }).click();
+
+  await checkScreen(page, 'an extra completion of a task with a long title', async () => {
+    await completeTaskThroughApi(page, rent.id);
+    await page.goto('/history');
+    const row = historyRow(page, { title: longWord, change: 'Extra completion' });
+    await expect(row.getByText('Extra completion')).toBeInViewport({ ratio: 1 });
+  });
 
   await checkScreen(page, 'the menu of date ranges', async () => {
     await page.getByRole('button', { name: /^Date range, / }).click();

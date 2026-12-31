@@ -16,6 +16,7 @@ const eventTypeTexts = {
   archived: 'Archived',
   restored: 'Restored',
   statusChanged: 'Status changed',
+  extraCompletion: 'Extra completion',
   runStarted: 'Run started',
   runEnded: 'Run ended',
   runRestarted: 'Restarted',

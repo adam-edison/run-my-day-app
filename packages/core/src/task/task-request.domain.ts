@@ -68,6 +68,7 @@ const wholeTaskShape = {
   tagIds: tagIdsSchema.default([]),
   notes: taskNotesSchema.optional(),
   announcesResuming: z.boolean().optional(),
+  extraCompletions: z.boolean().optional(),
   groups: groupsSchema.default([]),
   steps: stepsSchema,
   due: optionalDueSchema,
@@ -101,6 +102,7 @@ export const updateTaskRequestSchema = taskIdRequestSchema.extend({
   tagChanges: tagChangesSchema.optional(),
   notes: taskNotesSchema.optional(),
   announcesResuming: z.boolean().optional(),
+  extraCompletions: z.boolean().optional(),
   groups: groupsSchema.optional(),
   steps: stepsSchema.optional(),
   stepChanges: stepChangesSchema.optional(),
@@ -155,6 +157,7 @@ export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   stepId: z.uuid(),
   timeSpentSeconds: timeSpentSecondsSchema,
   run: runLoopSchema.optional(),
+  isExtra: z.literal(true).optional(),
   ...changeIdShape,
 });
 

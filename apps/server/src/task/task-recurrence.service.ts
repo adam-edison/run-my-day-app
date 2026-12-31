@@ -1,15 +1,27 @@
-import { toStatusChangedEvents, toTaskEditedEvents } from '@run-my-day/core/activity-log';
+import {
+  type NewActivityEvent,
+  toExtraCompletionEvents,
+  toStatusChangedEvents,
+  toTaskEditedEvents,
+} from '@run-my-day/core/activity-log';
 import type { DayAndTimeHistory } from '@run-my-day/core/day-and-time';
-import { restartRecurringTask, type Task, toCurrentTask } from '@run-my-day/core/task';
+import {
+  type CompletedTask,
+  isExtraCompletion,
+  restartCompletedTask,
+  type Task,
+  toCurrentTask,
+} from '@run-my-day/core/task';
 
 import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
+import type { TaskRepositoryInterface } from './task.domain';
 import type {
+  RecordedProgress,
   TaskRecurrenceServiceInput,
   TaskRecurrenceServiceInterface,
-  TaskRepositoryInterface,
-} from './task.domain';
+} from './task-recurrence.domain';
 
 export class TaskRecurrenceService implements TaskRecurrenceServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -43,20 +55,29 @@ export class TaskRecurrenceService implements TaskRecurrenceServiceInterface {
     return current;
   }
 
-  async restartIfRecurring(completed: Task, occurredAt: string): Promise<Task> {
-    if (completed.status !== 'done' || completed.repeat === null) {
-      return completed;
+  async recordProgress(
+    { before, after, events, isExtra }: RecordedProgress,
+    occurredAt: string
+  ): Promise<Task> {
+    const isCompletion = before.status !== 'done' && after.status === 'done';
+    const isRestarting = after.repeat !== null || after.extraCompletions === true || isExtra;
+
+    if (!isCompletion || !isRestarting) {
+      await this.activityLogRepository.addEvents(events, this.userId);
+      return after;
     }
 
     const history = await this.findHistory();
-    const restarted = restartRecurringTask(completed, { history, now: occurredAt });
-    const after = await this.taskRepository.updateTask(restarted, this.userId);
-    const events = [
-      ...toStatusChangedEvents(completed, after, occurredAt),
-      ...toTaskEditedEvents(completed, after, occurredAt),
-    ];
-    await this.activityLogRepository.addEvents(events, this.userId);
-    return after;
+    const moment = { history, now: occurredAt };
+    const completion: CompletedTask = { before, completed: after, isExtra };
+    const update = restartCompletedTask(completion, moment);
+    const restarted = await this.taskRepository.updateTask(update, this.userId);
+    const change = { completed: after, restarted };
+    const allEvents = isExtraCompletion(completion, moment)
+      ? toExtraCompletionEvents(events, change, occurredAt)
+      : [...events, ...toRestartEvents(change, occurredAt)];
+    await this.activityLogRepository.addEvents(allEvents, this.userId);
+    return restarted;
   }
 
   private async findHistory(): Promise<DayAndTimeHistory> {
@@ -70,4 +91,14 @@ export class TaskRecurrenceService implements TaskRecurrenceServiceInterface {
 
     return [first, ...later];
   }
+}
+
+function toRestartEvents(
+  { completed, restarted }: { completed: Task; restarted: Task },
+  occurredAt: string
+): NewActivityEvent[] {
+  return [
+    ...toStatusChangedEvents(completed, restarted, occurredAt),
+    ...toTaskEditedEvents(completed, restarted, occurredAt),
+  ];
 }

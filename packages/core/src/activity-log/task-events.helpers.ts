@@ -61,6 +61,11 @@ export function toTaskSavedEvents({
     ...toFieldChange('tags', oldNames.tags, newNames.tags),
     ...toFieldChange('notes', before.notes, after.notes),
     ...toFieldChange('announcesResuming', announcedBefore, announcedAfter),
+    ...toFieldChange(
+      'extraCompletions',
+      before.extraCompletions ?? false,
+      after.extraCompletions ?? false
+    ),
     ...toFieldChange('stepOrder', oldOrder, newOrder),
     ...toFieldChange('stepGroups', oldGroups, newGroups),
     ...toFieldChange('due', before.due, after.due),
@@ -101,6 +106,23 @@ export function toStepsFinishedEvents(
       ? toStepStatusChangedEvents(savedStep, step, occurredAt)
       : loopEvents;
   });
+}
+
+export function toExtraCompletionEvents(
+  completionEvents: NewActivityEvent[],
+  { completed, restarted }: { completed: Task; restarted: Task },
+  occurredAt: string
+): NewActivityEvent[] {
+  const restartEvents = toStatusChangedEvents(completed, restarted, occurredAt);
+  const events = [...completionEvents, ...restartEvents];
+  const taskEvent = {
+    occurredAt,
+    itemType: 'task' as const,
+    itemId: restarted.id,
+    eventType: 'extraCompletion' as const,
+    changes: { due: restarted.due },
+  };
+  return [...events.filter(event => event.itemType === 'step'), taskEvent];
 }
 
 function toProgressEvents(

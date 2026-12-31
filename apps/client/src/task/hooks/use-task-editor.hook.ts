@@ -1,12 +1,10 @@
-import { type DueCalendarSettings, toDueCalendarSettings } from '@run-my-day/core/due-dialog';
+import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
 import {
   type ChosenTaskStatus,
   type DueDraft,
   type Repeat,
   type Task,
   type TaskPriority,
-  toDueHere,
-  toNextDueText,
 } from '@run-my-day/core/task';
 import {
   createTaskEditorMachine,
@@ -31,7 +29,8 @@ import { useRecordedRefusal } from '../../device-data/hooks/use-recorded-refusal
 import type { TaskLabelValues } from '../../label/label.domain';
 import { useNotice } from '../../layout/hooks/use-notice.hook';
 import type { TaskCommentControls } from '../../task-comment/task-comment.domain';
-import type { CompletionView, OpenStepsChoice } from '../completion.domain';
+import type { OpenStepsChoice } from '../completion.domain';
+import { toCompletionView } from '../completion-view.helpers';
 import { GROUP_DROP_REFUSED, isTaskEditorRejection } from '../task.messages';
 import { useRefreshedTask } from './use-refreshed-task.hook';
 import { useStepActions } from './use-step-actions.hook';
@@ -148,6 +147,10 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'announcesResumingChanged', draft: { ...latest, announcesResuming } });
     },
+    changeExtraCompletions(extraCompletions: boolean): void {
+      const latest = actor.getSnapshot().context.draft;
+      send({ type: 'extraCompletionsChanged', draft: { ...latest, extraCompletions } });
+    },
     changeNotes(notes: string): void {
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'notesChanged', draft: { ...latest, notes } });
@@ -179,21 +182,5 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
     confirmArchive(): void {
       send({ type: 'archiveConfirmed' });
     },
-  };
-}
-
-function toCompletionView(
-  state: TaskEditorState,
-  { moment, today }: DueCalendarSettings
-): CompletionView {
-  const { completionPhase, due } = state;
-  const isMoving = completionPhase === 'moving';
-  const nextDue = toDueHere({ ...due, time: due.time === '' ? null : due.time }, moment);
-  const nextDueText = completionPhase === 'hidden' ? null : toNextDueText({ due: nextDue, today });
-  return {
-    status: isMoving ? 'done' : state.status,
-    completedDue: isMoving ? state.completedDue : null,
-    isSlidingIn: completionPhase === 'moved',
-    nextDueText,
   };
 }

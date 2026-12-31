@@ -31,6 +31,7 @@ import {
   taskAddedEventSchema,
   taskDeletedEventSchema,
   taskEditedEventSchema,
+  taskExtraCompletionEventSchema,
   taskStatusChangedEventSchema,
 } from './task-event-schemas.domain';
 
@@ -50,6 +51,7 @@ export const newActivityEventSchema = z.union([
   taskDeletedEventSchema,
   taskEditedEventSchema,
   taskStatusChangedEventSchema,
+  taskExtraCompletionEventSchema,
   stepStatusChangedEventSchema,
   stepLoopEndedEventSchema,
   stepAddedEventSchema,
@@ -76,6 +78,7 @@ export const activityEventSchema = z.union([
   taskDeletedEventSchema.extend({ id: z.uuid() }),
   taskEditedActivityEventSchema,
   taskStatusChangedEventSchema.extend({ id: z.uuid() }),
+  taskExtraCompletionEventSchema.extend({ id: z.uuid() }),
   stepStatusChangedEventSchema.extend({ id: z.uuid() }),
   stepLoopEndedEventSchema.extend({ id: z.uuid() }),
   stepAddedEventSchema.extend({ id: z.uuid() }),

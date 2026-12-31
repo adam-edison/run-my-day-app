@@ -1,4 +1,4 @@
-import type { ActivityEvent } from '../activity-log/activity-log.domain';
+import type { ActivityEvent, TaskEditedChanges } from '../activity-log/activity-log.domain';
 import {
   type HistoryCommentEvent,
   type HistoryDetailsMoment,
@@ -98,30 +98,34 @@ function toTaskFields(
     return toField('Status', event.changes.status, toTaskStatus);
   }
 
+  const toDue = toDueFormat(moment.today);
+
+  if (event.eventType === 'extraCompletion') {
+    return [{ label: 'Due', type: 'value', value: toDue(event.changes.due) }];
+  }
+
   const { changes } = event;
-  const title = event.eventType === 'edited' ? changes.title : undefined;
+  const edited: TaskEditedChanges = event.eventType === 'edited' ? event.changes : {};
   const status = 'status' in changes ? changes.status : undefined;
   const category = 'category' in changes ? changes.category : undefined;
   const tags = 'tags' in changes ? changes.tags : undefined;
   const notes = 'notes' in changes ? changes.notes : undefined;
-  const announcesResuming = 'announcesResuming' in changes ? changes.announcesResuming : undefined;
   const stepOrder = 'stepOrder' in changes ? changes.stepOrder : undefined;
   const stepGroups = 'stepGroups' in changes ? changes.stepGroups : undefined;
   const toStepOrder = toStepOrderFormat(moment.relatedTitles);
   const toStepGroups = toStepGroupsFormat(moment.relatedTitles);
   const toTitle = toTextOr('');
-  const titleField = toField('Title', title, toTitle);
+  const titleField = toField('Title', edited.title, toTitle);
   const statusField = toField('Status', status, toTaskStatus);
   const priorityField = toField('Priority', changes.priority, toPriority);
   const toCategory = toTextOr('No category');
   const categoryField = toField('Category', category, toCategory);
   const tagsField = toField('Tags', tags, toTags);
-  const toDue = toDueFormat(moment.today);
   const dueField = toField('Due', changes.due, toDue);
   const repeatField = toField('Repeat', changes.repeat, toRepeat);
   const toNotes = toTextOr('No notes');
   const notesField = toField('Notes', notes, toNotes);
-  const resumingField = toField('Say when it resumes', announcesResuming, toOnOff);
+  const settingFields = toSettingFields(edited, toField);
   const stepsField = toField('Steps', changes.steps, toSteps);
   const orderField = toField('Step order', stepOrder, toStepOrder);
   const groupsField = toField('Step groups', stepGroups, toStepGroups);
@@ -134,10 +138,20 @@ function toTaskFields(
     dueField,
     repeatField,
     notesField,
-    resumingField,
+    settingFields,
     stepsField,
     orderField,
     groupsField,
+  ].flat();
+}
+
+function toSettingFields(
+  { extraCompletions, announcesResuming }: TaskEditedChanges,
+  toField: HistoryFieldMaker
+): HistoryField[] {
+  return [
+    toField('Extra completions', extraCompletions, toOnOff),
+    toField('Say when it resumes', announcesResuming, toOnOff),
   ].flat();
 }
 

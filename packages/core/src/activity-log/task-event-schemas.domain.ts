@@ -84,6 +84,7 @@ export const taskEditedEventSchema = eventFieldsSchema.extend({
       tags: z.strictObject({ old: tagsValueSchema, new: tagsValueSchema }).optional(),
       notes: z.strictObject({ old: taskNotesSchema, new: taskNotesSchema }).optional(),
       announcesResuming: z.strictObject({ old: z.boolean(), new: z.boolean() }).optional(),
+      extraCompletions: z.strictObject({ old: z.boolean(), new: z.boolean() }).optional(),
       steps: z.strictObject({ old: taskStepsValueSchema, new: taskStepsValueSchema }).optional(),
       stepOrder: z
         .strictObject({ old: stepOrderValueSchema, new: stepOrderValueSchema })
@@ -102,4 +103,9 @@ export const taskStatusChangedEventSchema = eventFieldsSchema.extend({
   changes: z.strictObject({
     status: z.strictObject({ old: taskStatusSchema, new: taskStatusSchema }),
   }),
+});
+
+export const taskExtraCompletionEventSchema = eventFieldsSchema.extend({
+  eventType: z.literal('extraCompletion'),
+  changes: z.strictObject({ due: taskDueValueSchema }),
 });
