@@ -13,9 +13,8 @@ export type AddFormFrameProps = PropsWithChildren<{
   canAddWithoutTitle?: boolean;
   footer?: ReactNode;
   onChangeTitle: (title: string) => void;
-  onClear: () => void;
+  onClose: () => void;
   onAdd: () => void;
-  onAddNext: () => void;
   onAddAndOpen?: () => void;
 }>;
 
@@ -32,7 +31,7 @@ export interface AddedMessageProps {
 
 export interface AddFormTitleProps extends Pick<
   AddFormFrameProps,
-  'fieldLabel' | 'placeholder' | 'title' | 'titleError' | 'onChangeTitle' | 'onClear'
+  'fieldLabel' | 'placeholder' | 'title' | 'titleError' | 'onChangeTitle' | 'onClose'
 > {
   ref: RefObject<ComponentRef<typeof TextInput> | null>;
   isSaving: boolean;

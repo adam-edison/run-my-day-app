@@ -24,10 +24,7 @@ export function useNewPlaylist({ onAdded, onUnconfirmed }: NewPlaylistInput) {
     unconfirmedMessage: PLAYLIST_UNCONFIRMED_MESSAGE,
     createMachine: effects => createNameCaptureMachine(createItem, effects),
     toSaveError: toPlaylistSaveError,
-    onCaptured: ({ id, afterAdd }) => {
-      setIsOpen(afterAdd === 'stay');
-      onAdded(id);
-    },
+    onCaptured: ({ id }) => onAdded(id),
     onUnconfirmed,
   });
   const dialogProps: NewPlaylistDialogProps = {
@@ -35,8 +32,7 @@ export function useNewPlaylist({ onAdded, onUnconfirmed }: NewPlaylistInput) {
     isOpen,
     addedName: added.name,
     onChangeName: changeName,
-    onAdd: () => submit('close'),
-    onAddNext: () => submit('stay'),
+    onAdd: () => submit('stay'),
     onClose(): void {
       changeName('');
       setIsOpen(false);

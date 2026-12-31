@@ -26,9 +26,8 @@ export interface QuickAddFormProps {
   onChangeDue: (due: DueDraft, repeat: Repeat | null) => void;
   onChangeCategory: (categoryId: string | null) => void;
   onChangeTags: (tagIds: string[]) => void;
-  onClear: () => void;
+  onClose: () => void;
   onAdd: () => void;
-  onAddNext: () => void;
   onAddAndOpen: () => void;
 }
 

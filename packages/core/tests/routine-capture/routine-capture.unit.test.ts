@@ -49,7 +49,7 @@ describe('adding a routine from the add window', () => {
       { finishCapture, refreshRoutines }
     );
     const actor = createActor(machine).start();
-    const submit = { type: 'submitted' as const, afterAdd: 'close' as const };
+    const submit = { type: 'submitted' as const, afterAdd: 'stay' as const };
 
     actor.send({ ...submit, name: 'Morning routine', operationId: 'first' });
     await vi.waitFor(() => expect(refreshRoutines).toHaveBeenCalledTimes(1));
@@ -75,7 +75,7 @@ describe('adding a routine from the add window', () => {
     );
     const actor = createActor(machine).start();
 
-    actor.send({ type: 'submitted', name: '   ', operationId: 'first', afterAdd: 'close' });
+    actor.send({ type: 'submitted', name: '   ', operationId: 'first', afterAdd: 'stay' });
     expect(actor.getSnapshot().context.nameError).toBe('Enter a name.');
     actor.send({ type: 'nameChanged' });
 

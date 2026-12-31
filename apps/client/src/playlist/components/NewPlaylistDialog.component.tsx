@@ -17,7 +17,6 @@ export function NewPlaylistDialog({
   addedName,
   onChangeName,
   onAdd,
-  onAddNext,
   onClose,
 }: NewPlaylistDialogProps) {
   const styles = useStyles();
@@ -52,9 +51,8 @@ export function NewPlaylistDialog({
           <SaveStatus isSaving={isSaving} savingMessage="Adding playlist…" saveError={saveError} />
         }
         onChangeTitle={onChangeName}
-        onClear={() => onChangeName('')}
+        onClose={onClose}
         onAdd={onAdd}
-        onAddNext={onAddNext}
       />
     </Dialog>
   );

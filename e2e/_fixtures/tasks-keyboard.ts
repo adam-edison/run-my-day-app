@@ -90,11 +90,8 @@ async function chooseRepeatOfNewTask(page: Page): Promise<void> {
   await expect(dialog).toBeHidden();
   await window.getByLabel('Task title').focus();
   await page.keyboard.type('Pay gas');
-  await window.getByRole('button', { name: 'Clear' }).focus();
+  await window.getByRole('button', { name: 'Close' }).focus();
   await page.keyboard.press('Enter');
-  await expect(window.getByLabel('Task title')).toBeFocused();
-  await expect(window.getByLabel('Task title')).toHaveValue('');
-  await page.keyboard.press('Escape');
   await expect(window).toBeHidden();
 }
 

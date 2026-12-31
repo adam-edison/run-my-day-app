@@ -10,9 +10,8 @@ export function RoutineAddForm({
   isSaving,
   addedName,
   onChangeName,
-  onClear,
+  onClose,
   onAdd,
-  onAddNext,
   onAddAndOpen,
 }: RoutineAddFormProps) {
   return (
@@ -29,9 +28,8 @@ export function RoutineAddForm({
         <SaveStatus isSaving={isSaving} savingMessage="Adding routine…" saveError={saveError} />
       }
       onChangeTitle={onChangeName}
-      onClear={onClear}
+      onClose={onClose}
       onAdd={onAdd}
-      onAddNext={onAddNext}
       onAddAndOpen={onAddAndOpen}
     />
   );

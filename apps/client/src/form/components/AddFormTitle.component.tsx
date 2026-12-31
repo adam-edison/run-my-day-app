@@ -19,7 +19,7 @@ export function AddFormTitle({
   titleError = null,
   isSaving,
   onChangeTitle,
-  onClear,
+  onClose,
   onSubmit,
 }: AddFormTitleProps) {
   const styles = useStyles();
@@ -56,16 +56,7 @@ export function AddFormTitle({
           onBlur={() => setIsFocused(false)}
           onChangeText={onChangeTitle}
         />
-        {!isSaving && (
-          <IconButton
-            label="Clear"
-            icon={X}
-            onPress={() => {
-              onClear();
-              ref.current?.focus();
-            }}
-          />
-        )}
+        {!isSaving && <IconButton label="Close" icon={X} onPress={onClose} />}
       </View>
       {titleError !== null && (
         <View style={styles.error}>

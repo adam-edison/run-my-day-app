@@ -36,7 +36,6 @@ export interface NewPlaylistDialogProps {
   addedName: string | null;
   onChangeName: (name: string) => void;
   onAdd: () => void;
-  onAddNext: () => void;
   onClose: () => void;
 }
 

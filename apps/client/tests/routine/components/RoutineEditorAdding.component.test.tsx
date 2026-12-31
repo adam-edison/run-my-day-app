@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, userEvent, waitFor, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, userEvent, within } from '@testing-library/react-native';
 
 import { RoutineApiFake } from '../../_fakes/routine/routine-api.fake';
 import { PendingTaskSaveApiFake } from '../../_fakes/task/pending-task-save-api.fake';
@@ -146,7 +146,8 @@ describe('adding tasks in the routine editor', () => {
       await user.press(screen.getByRole('tab', { name: 'Routine' }));
       await user.type(screen.getByLabelText('Routine name'), 'Gym');
       await user.press(screen.getByRole('button', { name: 'Add routine' }));
-      await waitFor(() => expect(screen.queryByLabelText('Routine name')).toBeNull());
+      await screen.findByText('Added "Gym".');
+      await user.press(screen.getByRole('button', { name: 'Close' }));
       await openAddPicker(user);
 
       const gym = await screen.findByRole('option', { name: 'Add Gym' });

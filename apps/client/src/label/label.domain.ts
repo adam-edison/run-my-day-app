@@ -68,7 +68,6 @@ export interface LabelDialogsProps {
   addedName: string | null;
   onChangeDraft: (changes: Partial<Pick<LabelDraft, 'name' | 'color'>>) => void;
   onSaveDraft: () => void;
-  onSaveAndAddNext: () => void;
   onCloseDraft: () => void;
   isDeleteOpen: boolean;
   deleteDetail: string;

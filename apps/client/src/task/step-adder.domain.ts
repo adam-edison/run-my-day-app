@@ -47,6 +47,6 @@ export interface StepAddFormProps {
   addError: string | null;
   addedName: string | null;
   onChange: (changes: Partial<NewStepDraft>) => void;
-  onClear: () => void;
+  onClose: () => void;
   onAdd: (afterAdd: AfterAdd) => void;
 }

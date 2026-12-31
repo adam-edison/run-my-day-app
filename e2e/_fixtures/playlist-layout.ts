@@ -29,6 +29,8 @@ export async function checkEmptyPlaylistScreens(page: Page): Promise<void> {
   await checkScreen(page, 'the Playlists page with one playlist', async () => {
     await newPlaylist.getByRole('textbox', { name: 'Playlist name' }).fill('Kitchen');
     await newPlaylist.getByRole('button', { name: 'Add playlist' }).click();
+    await expect(newPlaylist.getByText('Added "Kitchen".')).toBeVisible();
+    await newPlaylist.getByRole('button', { name: 'Close' }).click();
     await expect(page.getByRole('link', { name: 'Kitchen, 0 tracks' })).toBeVisible();
   });
 

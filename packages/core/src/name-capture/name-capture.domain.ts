@@ -1,4 +1,4 @@
-export type AfterAdd = 'stay' | 'close' | 'open';
+export type AfterAdd = 'stay' | 'open';
 
 export interface CapturedItem {
   id: string;
@@ -54,7 +54,7 @@ export interface NameCapturePieceInput {
 
 export const initialNameCaptureContents: NameCaptureContext = {
   request: { name: '' },
-  afterAdd: 'close',
+  afterAdd: 'stay',
   unconfirmedRequest: null,
   isSaveUnconfirmed: false,
   nameError: null,

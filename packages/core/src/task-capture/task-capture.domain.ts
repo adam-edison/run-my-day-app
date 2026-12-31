@@ -48,7 +48,7 @@ export const initialTaskCaptureContents: TaskCaptureContext = {
     due: null,
     repeat: null,
   },
-  afterAdd: 'close',
+  afterAdd: 'stay',
   unconfirmedRequest: null,
   isSaveUnconfirmed: false,
   titleError: null,

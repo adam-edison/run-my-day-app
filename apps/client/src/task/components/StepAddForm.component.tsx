@@ -19,7 +19,7 @@ export function StepAddForm({
   addError,
   addedName,
   onChange,
-  onClear,
+  onClose,
   onAdd,
 }: StepAddFormProps) {
   const colors = useThemeColors();
@@ -43,9 +43,8 @@ export function StepAddForm({
       addedName={addError === null ? addedName : null}
       footer={<FormErrorMessage message={addError} />}
       onChangeTitle={value => onChange({ title: value })}
-      onClear={onClear}
-      onAdd={() => onAdd('close')}
-      onAddNext={() => {
+      onClose={onClose}
+      onAdd={() => {
         if (title.trim() !== '') {
           onAdd('stay');
         }

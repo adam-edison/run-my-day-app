@@ -22,18 +22,18 @@ describe('an unconfirmed add of a task', () => {
     };
     const bank = { ...emptyNewTaskDraft, title: 'Call the bank' };
 
-    actor.send({ type: 'submitted', draft: rent, operationId: 'first', afterAdd: 'close' });
+    actor.send({ type: 'submitted', draft: rent, operationId: 'first', afterAdd: 'stay' });
     await vi.waitFor(() => expect(refreshTasks).toHaveBeenCalledTimes(1));
-    actor.send({ type: 'submitted', draft: rent, operationId: 'second', afterAdd: 'close' });
+    actor.send({ type: 'submitted', draft: rent, operationId: 'second', afterAdd: 'stay' });
     await vi.waitFor(() => expect(refreshTasks).toHaveBeenCalledTimes(2));
     actor.send({
       type: 'submitted',
       draft: rentToday,
       operationId: 'third',
-      afterAdd: 'close',
+      afterAdd: 'stay',
     });
     await vi.waitFor(() => expect(refreshTasks).toHaveBeenCalledTimes(3));
-    actor.send({ type: 'submitted', draft: bank, operationId: 'fourth', afterAdd: 'close' });
+    actor.send({ type: 'submitted', draft: bank, operationId: 'fourth', afterAdd: 'stay' });
     await vi.waitFor(() => expect(refreshTasks).toHaveBeenCalledTimes(4));
 
     const sent = createTask.mock.calls.map(([request]) => [

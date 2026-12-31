@@ -92,7 +92,7 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     const dialog = await openAddWindow(page);
     await dialog.getByLabel('Task title').fill('Call the dentist');
     await dialog.getByRole('button', { name: 'Add task' }).click();
-    await expect(dialog).toBeHidden();
+    await expect(dialog.getByText('Added "Call the dentist".')).toBeVisible();
     await page.goto('/tasks');
     await chooseView(page, 'Recently Added');
     await expect(list.getByRole('link').first()).toHaveAccessibleName('Call the dentist');

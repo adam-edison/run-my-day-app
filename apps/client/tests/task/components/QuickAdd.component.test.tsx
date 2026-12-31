@@ -1,4 +1,4 @@
-import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
+import { screen, userEvent, within } from '@testing-library/react-native';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
@@ -137,7 +137,7 @@ describe('quick add', () => {
     ]);
   });
 
-  it('clears the title and the chosen status when the user presses Clear', async () => {
+  it('closes the window with the X, and drops the title and the chosen status', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByText('No tasks yet.');
@@ -147,14 +147,15 @@ describe('quick add', () => {
     await user.type(screen.getByLabelText('Task title'), 'Pay rent');
     await user.press(screen.getByRole('button', { name: 'Status, Ready' }));
     await user.press(await screen.findByRole('menuitem', { name: 'Started' }));
-    await user.press(screen.getByRole('button', { name: 'Clear' }));
+    await user.press(screen.getByRole('button', { name: 'Close' }));
 
-    expect(screen.getByLabelText('Task title')).toHaveDisplayValue('');
+    expect(screen.queryByLabelText('Task title')).toBeNull();
+    expect(await openAddWindow(user)).toHaveDisplayValue('');
     expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(taskApi.createSignals).toEqual([]);
   });
 
-  it('removes the title message when the user presses Clear', async () => {
+  it('removes the title message when the user closes the window with the X', async () => {
     await openTasks(createAppClientsFake());
     await screen.findByText('No tasks yet.');
     const user = userEvent.setup();
@@ -162,7 +163,8 @@ describe('quick add', () => {
 
     await user.type(screen.getByLabelText('Task title'), ' ', { submitEditing: true });
     expect(await screen.findByText('Enter a title.')).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Clear' }));
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+    await openAddWindow(user);
 
     expect(screen.queryByText('Enter a title.')).toBeNull();
   });
@@ -177,7 +179,7 @@ describe('quick add', () => {
     await user.type(screen.getByLabelText('Task title'), 'Call the dentist');
     await user.press(screen.getByRole('button', { name: 'Add task' }));
 
-    await waitFor(() => expect(screen.queryByLabelText('Add a task')).toBeNull());
+    expect(await screen.findByText('Added "Call the dentist".')).toBeOnTheScreen();
     expect(taskApi.tasks.map(task => [task.title, task.status])).toEqual([
       ['Call the dentist', 'ready'],
     ]);

@@ -88,9 +88,11 @@ export function CaptureDialog({
           onChangeDue={task.newTask.changeDue}
           onChangeCategory={task.newTask.changeCategory}
           onChangeTags={task.newTask.changeTags}
-          onClear={task.newTask.discard}
-          onAdd={() => task.submitTask('close')}
-          onAddNext={() => task.submitTask('stay')}
+          onClose={() => {
+            task.newTask.discard();
+            onClose();
+          }}
+          onAdd={() => task.submitTask('stay')}
           onAddAndOpen={() => task.submitTask('open')}
         />
       )}
@@ -103,9 +105,11 @@ export function CaptureDialog({
           isSaving={routine.isSaving}
           addedName={added.name}
           onChangeName={routine.changeName}
-          onClear={() => routine.changeName('')}
-          onAdd={() => routine.submit('close')}
-          onAddNext={() => routine.submit('stay')}
+          onClose={() => {
+            routine.changeName('');
+            onClose();
+          }}
+          onAdd={() => routine.submit('stay')}
           onAddAndOpen={() => routine.submit('open')}
         />
       )}
@@ -118,7 +122,10 @@ export function CaptureDialog({
           addError={newStep.addError}
           addedName={added.name}
           onChange={newStep.change}
-          onClear={newStep.discard}
+          onClose={() => {
+            newStep.discard();
+            onClose();
+          }}
           onAdd={afterAdd => newStep.add(kind, afterAdd)}
         />
       )}

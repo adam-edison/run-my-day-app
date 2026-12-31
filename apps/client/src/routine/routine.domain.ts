@@ -33,9 +33,8 @@ export interface RoutineAddFormProps {
   isSaving: boolean;
   addedName: string | null;
   onChangeName: (name: string) => void;
-  onClear: () => void;
+  onClose: () => void;
   onAdd: () => void;
-  onAddNext: () => void;
   onAddAndOpen: () => void;
 }
 

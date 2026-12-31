@@ -17,7 +17,6 @@ export function AddFormFrame({
   canAddWithoutTitle = false,
   footer,
   onAdd,
-  onAddNext,
   onAddAndOpen,
   children,
   ...titleProps
@@ -39,7 +38,7 @@ export function AddFormFrame({
         ref={fieldRef}
         title={title}
         isSaving={isSaving}
-        onSubmit={onAddNext}
+        onSubmit={onAdd}
       />
       {children !== undefined && (
         <ScrollView
@@ -68,7 +67,10 @@ export function AddFormFrame({
           aria-label={addLabel}
           disabled={!canAdd}
           style={[styles.add, !canAdd && styles.disabled]}
-          onPress={onAdd}
+          onPress={() => {
+            onAdd();
+            fieldRef.current?.focus();
+          }}
         >
           <Text style={styles.addText}>Add</Text>
         </Pressable>

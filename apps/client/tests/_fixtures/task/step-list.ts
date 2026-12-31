@@ -1,4 +1,4 @@
-import { screen, type userEvent } from '@testing-library/react-native';
+import { screen, type userEvent, within } from '@testing-library/react-native';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -20,7 +20,9 @@ export async function fillNewStep(
   const isGroup = kind === 'Step group';
   const field = await screen.findByPlaceholderText(isGroup ? 'Name a step group' : 'Name a step');
   await user.type(field, name);
-  await user.press(screen.getByRole('button', { name: isGroup ? 'Add step group' : 'Add step' }));
+  const window = within(screen.getByLabelText(isGroup ? 'Add a step group' : 'Add a step'));
+  await user.press(window.getByRole('button', { name: isGroup ? 'Add step group' : 'Add step' }));
+  await user.press(window.getByRole('button', { name: 'Close' }));
 }
 
 export async function openStep(user: User, name: string): Promise<void> {

@@ -991,30 +991,30 @@ const adder = () => {
   const dueName = draft.due ? namedDate(draft.due.date) + (draft.due.time ? ' ' + draft.due.time : '') : 'Date', isPlan = ['Tasks', 'Routines', 'Blocks'].includes(page), isInTask = canAddSteps(), isPart = ['Step', 'StepGroup'].includes(page);
   const partKinds = [['Step', 'Step'], ...(!isInTask || !state.addAt || fits(state.addAt, [{ c: [] }]) ? [['StepGroup', 'Step group']] : []), ...(state.addAt ? [] : [['Tasks', 'Task']])];
   const kinds = isPlan || isPart ? `<div class="r tabs" role="tablist" aria-label="What to add">${(isInTask ? partKinds : [['Tasks', 'Task'], ['Routines', 'Routine'], ['Blocks', 'Block']]).map(([name, label]) => `<button role="tab" aria-selected="${name === page}" class="tab ${name === page ? 'on' : ''}" ${act('addKind', name)}>${label}</button>`).join('')}</div>` : `<b class="m" style="display:block;font-size:14px;font-weight:600;padding:14px 16px 0">New ${what.slice(2)}</b>`;
-  return `<div class="scrim" ${act('close')}></div><div class="dialog newbox" role="dialog" aria-label="Add ${what}">${kinds}<div class="r naming">${field('new', draft.title, 'Add ' + what, 'draftTitle', `class="bare g" placeholder="Name ${what}"`)}<button class="b" aria-label="Clear" title="Clear" ${act('draftClear')}>${icon('close', 17, SOFT)}</button></div>${isTask || isPart ? `<div class="fields">${isTask ? taskFacts(draft, dueName) : partFacts(page, draft)}</div>` : ''}${addedLine('margin:0;padding:' + (isTask || isPart ? '0' : '9px') + ' 16px 9px')}<div class="r foot">${isTask || isPart || page === 'Routines' ? `<button class="word" style="height:38px" ${draft.title.trim() ? act('addOpen') : 'disabled'}>Add and open</button>` : ''}<button class="startbtn" ${draft.title.trim() ? act('add') : 'disabled'}>Add</button></div></div>`;
+  return `<div class="scrim" ${act('close')}></div><div class="dialog newbox" role="dialog" aria-label="Add ${what}">${kinds}<div class="r naming">${field('new', draft.title, 'Add ' + what, 'draftTitle', `class="bare g" placeholder="Name ${what}"`)}<button class="b" aria-label="Close" title="Close" ${act('draftClose')}>${icon('close', 17, SOFT)}</button></div>${isTask || isPart ? `<div class="fields">${isTask ? taskFacts(draft, dueName) : partFacts(page, draft)}</div>` : ''}${addedLine('margin:0;padding:' + (isTask || isPart ? '0' : '9px') + ' 16px 9px')}<div class="r foot">${isTask || isPart || page === 'Routines' ? `<button class="word" style="height:38px" ${draft.title.trim() ? act('addOpen') : 'disabled'}>Add and open</button>` : ''}<button class="startbtn" ${draft.title.trim() ? act('add') : 'disabled'}>Add</button></div></div>`;
 };
 const sayAdded = (title) => { state.overlay.added = title; };
 const addedLine = (style) => (state.overlay.added ? `<p class="m" role="status" style="font-size:14px;line-height:19px;white-space:normal;overflow-wrap:anywhere;${style}">Added "${esc(state.overlay.added)}".</p>` : '');
-function addThing(isOpened, isStaying = false) {
+function addThing(isOpened) {
   const page = state.adding, draft = draftOf(page), title = draft.title.trim();
   if (!title) return;
   delete state.drafts[page];
-  if (['Step', 'StepGroup'].includes(page)) return addPart(page, title, draft, isOpened, isStaying);
+  if (['Step', 'StepGroup'].includes(page)) return addPart(page, title, draft, isOpened);
   let id = title;
   if (page === 'Tasks') { const { status, p, due: date, repeat, ends, missed, cat, tags } = draft; ({ id } = newTask({ title, status, p, due: date, repeat, ends, missed, cat, tags })); }
   if (page === 'Routines') { id = routines.length; routines.push({ id, name: title, entries: [] }); }
   if (page === 'Blocks') blocks.push({ name: title, next: 'no event yet', plan: '0 min planned', entries: [] });
   if (page === 'Metrics') metrics.unshift([title, 'Count', 'Count', '0', 'times', 'today']);
   if (page === 'Playlists') songLists.unshift(songList(title, []));
-  if (isStaying) return sayAdded(title);
+  if (!isOpened) { state.overlay.addedAt = [page, id]; return sayAdded(title); }
   goTo(page, id);
-  if (isOpened) state.stack.push({ page: page === 'Tasks' ? 'Task' : 'Routine', id });
+  state.stack.push({ page: page === 'Tasks' ? 'Task' : 'Routine', id });
 }
 const canAddSteps = () => here() === 'Task' && !isLocked(currentTask());
-function addPart(page, title, draft, isOpened, isStaying) {
+function addPart(page, title, draft, isOpened) {
   const task = currentTask(), at = state.addAt ?? String(task.steps.length), loops = draft.loops ?? 1;
   change(task, () => insertAt(task, at, [page === 'Step' ? step(title, draft.t ?? 300, { loops }) : { n: title, loops, open: true, c: [] }]));
-  if (isStaying) {
+  if (!isOpened) {
     if (state.addAt) state.addAt = state.addAt.replace(/\d+$/, (index) => Number(index) + 1);
     return sayAdded(title);
   }
@@ -1023,7 +1023,7 @@ function addPart(page, title, draft, isOpened, isStaying) {
   showRow('.fresh');
   clearTimeout(freshTimer);
   freshTimer = setTimeout(() => { state.fresh = null; render(); }, 5000);
-  if (isOpened) ACTIONS.stepSettings(at);
+  ACTIONS.stepSettings(at);
 }
 const openAdder = (page, at = null) => { state.adding = page; state.addAt = at; state.overlay = { kind: 'add' }; draftOf(page); focusLater('new'); };
 const enter = (page, id) => { state.songPicks = null; state.stack.push({ page, id }); state.query = null; state.overlay = null; state.selecting = null; state.inserting = false; state.noteEditing = false; state.comment = ''; if (page === 'Task') state.closedHeads = []; };
@@ -1032,7 +1032,7 @@ const REST_ACTIONS = {
   tab: (name) => { state.overlay = null; state.tab[state.area] = name; state.query = null; },
   crumb: (index) => { state.overlay = null; if (here() === 'Session' && Number(index)) { state.stack = state.stack.slice(0, 1); return; } state.stack = state.stack.filter((page) => page.page !== 'Run').slice(0, Math.max(0, Number(index) - 1)); state.selecting = null; state.inserting = false; },
   back: () => { state.overlay = null; state.songPicks = null; if (state.ended) return RUN_ACTIONS.leaveRun(); state.stack.pop(); state.selecting = null; state.inserting = false; },
-  close: () => { state.overlay = null; },  closePick: () => { state.pick = null; },
+  close: () => { const at = state.overlay?.addedAt; state.overlay = null; if (at) goTo(...at); },  closePick: () => { state.pick = null; },
   pickOne: (index) => { const { options, choose } = state.pick; state.pick = null; choose(options[index].v); },
   askOne: (index) => { const { buttons } = state.dialog; state.dialog = null; buttons[index][2](); },
   nameSave: () => { const { value, color, save } = state.dialog; if (!value.trim()) return; state.dialog = null; save(value.trim(), color); }, labelColor: (color) => { state.dialog.color = color; },
@@ -1048,8 +1048,8 @@ const REST_ACTIONS = {
   trophy: (id) => { state.overlay = { kind: 'sheet', name: 'trophy', id }; },
   entry: (value) => { const [name, index] = value.split('|'), row = history.find(([day]) => day === name)[1][index]; state.dialog = { type: 'entry', title: `<span class="r" style="gap:9px"><span class="kind">${icon(row[1], 15)}</span><span style="white-space:normal">${esc(row[2])}</span></span>`, info: `${row[4]}, ${name}, ${row[0]}`, fields: row[6] }; },
   pickRange: (_, node) => openPick(node, 'Date range', RANGES, state.range, (range) => { state.range = range; }),
-   add: () => addThing(false), addNext: () => addThing(false, true), addOpen: () => addThing(true),
-  draftClear: () => { delete state.drafts[state.adding]; draftOf(state.adding); focusLater('new'); },
+   add: () => { addThing(false); focusLater('new'); }, addOpen: () => addThing(true),
+  draftClose: () => { delete state.drafts[state.adding]; ACTIONS.close(); },
   draftCategory: () => { state.overlay = { kind: 'full', name: 'category', find: '', back: { kind: 'add' } }; }, draftTags: () => { state.overlay = { kind: 'full', name: 'tags', find: '', back: { kind: 'add' } }; },
   draftStatus: (_, node) => { const draft = draftOf(state.adding); openPick(node, 'Status', ['Ready', 'Started'].map((name) => ({ v: name, label: name, lead: statusIcon(name, 0.3, 17) })), draft.status, (name) => { draft.status = name; }); },
   draftPriority: (_, node) => { const draft = draftOf(state.adding); openPick(node, 'Priority', [1, 2, 3, 4, 0].map((p) => ({ v: p, label: PRIORITY_NAMES[p], lead: flagIcon(p, 16) })), draft.p, (p) => { draft.p = p; }); },
@@ -2127,10 +2127,10 @@ document.addEventListener('click', (event) => {
   render();
 });
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') { if (state.pick) state.pick = null; else if (state.dialog) ACTIONS.closeDialog(); else if (state.overlay) state.overlay = null; else return; return render(); }
+  if (event.key === 'Escape') { if (state.pick) state.pick = null; else if (state.dialog) ACTIONS.closeDialog(); else if (state.overlay) ACTIONS.close(); else return; return render(); }
   if (event.key !== 'Enter') return;
   const { id } = event.target, press = (name, value) => { event.preventDefault(); ACTIONS[name](value); render(); };
-  if (id === 'new') return press('addNext');
+  if (id === 'new') return press('add');
   if (id === 'named') return press('nameSave');
   if (id === 'renaming') return press('renameSave');
   if (id === 'asked') return press('record');

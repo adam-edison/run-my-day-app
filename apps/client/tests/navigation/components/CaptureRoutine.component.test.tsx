@@ -44,17 +44,25 @@ describe('adding a routine from the add window', () => {
     expect(await screen.findByRole('link', { name: 'Bedtime' })).toBeOnTheScreen();
   });
 
-  it('adds a routine with the Add button, and closes', async () => {
+  it('adds two routines with the Add button, and closes with the X', async () => {
     await openTasks(createAppClientsFake(), '/routines');
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('button', { name: 'Add' }));
     await user.press(screen.getByRole('tab', { name: 'Routine' }));
-    await user.type(screen.getByLabelText('Routine name'), 'Morning routine');
+    const field = screen.getByLabelText('Routine name');
+    await user.type(field, 'Morning routine');
     await user.press(screen.getByRole('button', { name: 'Add routine' }));
+    expect(await screen.findByText('Added "Morning routine".')).toBeOnTheScreen();
+    expect(field).toHaveDisplayValue('');
+    await user.type(field, 'Gym');
+    await user.press(screen.getByRole('button', { name: 'Add routine' }));
+    expect(await screen.findByText('Added "Gym".')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Close' }));
 
-    expect(await screen.findByRole('link', { name: 'Morning routine' })).toBeOnTheScreen();
     expect(screen.queryByLabelText('Routine name')).toBeNull();
+    expect(await screen.findByRole('link', { name: 'Morning routine' })).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: 'Gym' })).toBeOnTheScreen();
   });
 
   it('adds a routine with the pencil and opens its editor', async () => {
@@ -117,7 +125,7 @@ describe('adding a routine from the add window', () => {
     expect(screen.queryByText(/^Added /)).toBeNull();
   });
 
-  it('shows "Enter a name." for a name of only spaces, and removes it with Clear', async () => {
+  it('shows "Enter a name." for a name of only spaces, and drops the name when the X closes the window', async () => {
     await openTasks(createAppClientsFake(), '/history');
     const user = userEvent.setup();
 
@@ -125,7 +133,9 @@ describe('adding a routine from the add window', () => {
     await user.press(screen.getByRole('tab', { name: 'Routine' }));
     await user.type(screen.getByLabelText('Routine name'), '   ', { submitEditing: true });
     expect(await screen.findByText('Enter a name.')).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Clear' }));
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+    await user.press(screen.getByRole('button', { name: 'Add' }));
+    await user.press(screen.getByRole('tab', { name: 'Routine' }));
 
     expect(screen.queryByText('Enter a name.')).toBeNull();
     expect(screen.getByLabelText('Routine name')).toHaveDisplayValue('');

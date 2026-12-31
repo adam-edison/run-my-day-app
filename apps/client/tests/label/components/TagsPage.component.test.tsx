@@ -35,6 +35,10 @@ describe('the Tags page', () => {
     await user.press(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByLabelText('Move Home')).toBeOnTheScreen();
+    expect(screen.getByText('Added "Home".')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Name')).toHaveDisplayValue('');
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByLabelText('Name')).toBeNull();
     expect(readLabelRows('Tags')).toEqual(['Home']);
     await sendChanges();
     expect(server.labelApi.labels.map(({ name, color }) => [name, color])).toEqual([

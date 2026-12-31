@@ -19,7 +19,6 @@ export function LabelDialogs({
   addedName,
   onChangeDraft,
   onSaveDraft,
-  onSaveAndAddNext,
   onCloseDraft,
   isDeleteOpen,
   deleteDetail,
@@ -32,13 +31,7 @@ export function LabelDialogs({
   const { one } = LABEL_KIND_TEXTS[kind];
   const isNew = draft?.id === null;
   const enterProps = useEnterKey(() => {
-    if (isSaving) {
-      return;
-    }
-
-    if (isNew) {
-      onSaveAndAddNext();
-    } else {
+    if (!isSaving) {
       onSaveDraft();
     }
   });
@@ -72,7 +65,15 @@ export function LabelDialogs({
           />
         )}
         <AddedMessage name={addedName} />
-        <SubmitButton title="Save" busyTitle="Saving…" isBusy={isSaving} onPress={onSaveDraft} />
+        <SubmitButton
+          title="Save"
+          busyTitle="Saving…"
+          isBusy={isSaving}
+          onPress={() => {
+            onSaveDraft();
+            nameRef.current?.focus();
+          }}
+        />
       </Dialog>
       <DeleteConfirmation
         title={`Delete this ${one}?`}

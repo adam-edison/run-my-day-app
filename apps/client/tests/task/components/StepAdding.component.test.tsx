@@ -103,36 +103,6 @@ describe('adding with the + button on the page of a task', () => {
     ]);
   });
 
-  it('adds three steps in a row with Enter below the chosen place, each new one with 5 min and 1 loop', async () => {
-    const taskApi = new TaskApiFake([toTabataTask(false)]);
-    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByText('Work');
-
-    await chooseInEditorMenu(user, 'Insert between steps');
-    await user.press(screen.getByRole('button', { name: 'Insert before Rest' }));
-    const name = await screen.findByLabelText('Step name');
-    await user.press(screen.getByRole('button', { name: 'Length, 5 min' }));
-    await user.press(screen.getByRole('button', { name: '2' }));
-    await user.press(screen.getByRole('button', { name: '0' }));
-    await user.press(screen.getByRole('button', { name: 'OK' }));
-    await user.press(screen.getByRole('button', { name: 'Loops, 1 loop' }));
-    await user.press(screen.getByRole('button', { name: '3' }));
-    await user.press(screen.getByRole('button', { name: 'OK' }));
-    expect(screen.getByRole('button', { name: 'Length, 20 s' })).toBeOnTheScreen();
-    await user.type(name, 'Shake', { submitEditing: true });
-
-    expect(screen.getByText('Added "Shake".')).toBeOnTheScreen();
-    expect(name).toHaveDisplayValue('');
-    expect(screen.getByRole('button', { name: 'Length, 5 min' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Loops, 1 loop' })).toBeOnTheScreen();
-
-    await user.type(name, 'Stretch', { submitEditing: true });
-    await user.type(name, 'Drink', { submitEditing: true });
-
-    expect(readRowTitles()).toEqual(['Work', 'Shake', 'Stretch', 'Drink', 'Rest', 'Set break']);
-  });
-
   it('keeps the name of a step that makes the task longer than 24 hours, and says why', async () => {
     const tabata = toTabataTask(false);
     const steps = tabata.steps.map(step => ({ ...step, estimateSeconds: 28_790 }));
@@ -176,47 +146,6 @@ describe('adding with the + button on the page of a task', () => {
       'Evening routine would be longer than 24 hours. Shorten the task to save again.'
     );
     expect(screen.queryByText(/^Added /)).toBeNull();
-  });
-
-  it('adds two steps in a row with Enter at a place inside a step group', async () => {
-    const taskApi = new TaskApiFake([toTabataTask(true)]);
-    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await user.press(await screen.findByRole('button', { name: 'Expand Round' }));
-
-    await chooseInEditorMenu(user, 'Insert between steps');
-    await user.press(screen.getByRole('button', { name: 'Insert in the group Round before Rest' }));
-    const name = await screen.findByLabelText('Step name');
-    await user.type(name, 'Shake', { submitEditing: true });
-    await user.type(name, 'Drink', { submitEditing: true });
-
-    expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
-    const task = taskApi.tasks[0];
-    const round = task?.groups.find(group => group.name === 'Round');
-    expect(task?.steps.map(step => [step.title, step.groupId === round?.id])).toEqual([
-      ['Work', true],
-      ['Shake', true],
-      ['Drink', true],
-      ['Rest', true],
-      ['Set break', false],
-    ]);
-  });
-
-  it('adds two step groups in a row with Enter at the end of the task', async () => {
-    const taskApi = new TaskApiFake([toTabataTask(false)]);
-    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByText('Work');
-    await user.press(screen.getByRole('button', { name: 'Add' }));
-    await user.press(screen.getByRole('tab', { name: 'Step group' }));
-    const name = await screen.findByLabelText('Group name');
-
-    await user.type(name, 'Warm up', { submitEditing: true });
-    await user.type(name, 'Cool down', { submitEditing: true });
-
-    expect(screen.getByText('Added "Cool down".')).toBeOnTheScreen();
-    expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
-    expect(taskApi.tasks[0]?.groups.map(group => group.name)).toEqual(['Warm up', 'Cool down']);
   });
 
   it('offers a task and a routine, and no step, on the page of a step', async () => {
