@@ -90,6 +90,7 @@ calendarTest(
       const volume = page.getByRole('slider', { name: 'Volume of the default sound' });
       expect((await readBox(volume)).height).toBeGreaterThanOrEqual(44);
       const voice = page.getByRole('slider', { name: 'Volume of the voice' });
+      await expect(voice).toBeInViewport({ ratio: 1 });
       expect((await readBox(voice)).height).toBeGreaterThanOrEqual(44);
       const playVoice = page.getByRole('button', { name: 'Play the voice' });
       expect((await readBox(playVoice)).height).toBeGreaterThanOrEqual(44);

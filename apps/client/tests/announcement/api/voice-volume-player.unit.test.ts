@@ -46,6 +46,18 @@ describe('the volume of the voice in the announcement player', () => {
     expect(readPlayed()).toEqual(['07:00:00.000 Put the weights down']);
   });
 
+  it('changes the volume of an announcement that already waits, and says it on time', async () => {
+    const { player, readContext, readPlayed } = openPlayer({ Dishes: 1 });
+    player.follow({ sounds: [toSpeech('Dishes', 5, 6)], nextTexts: [], isRunGoing: true });
+    await vi.advanceTimersByTimeAsync(4000);
+
+    player.changeVolumes({ voice: 20, defaultSound: 100 });
+    await vi.advanceTimersByTimeAsync(2000);
+
+    expect(readContext()?.outputs.map(({ gain }) => gain.value)).toEqual([0.2, 1]);
+    expect(readPlayed()).toEqual(['07:00:05.000 Dishes']);
+  });
+
   it('plays the test sentence at the volume of the voice, without a run', async () => {
     const { player, readPlayed } = openPlayer({});
     player.changeVolumes({ voice: 30, defaultSound: 80 });
@@ -79,6 +91,22 @@ describe('the volume of the voice in the announcement player', () => {
       '07:00:00.000 /sounds/voice-volume.wav',
       'stop /sounds/voice-volume.wav',
       '07:00:01.000 /sounds/voice-volume.wav',
+    ]);
+  });
+
+  it('stops a default sound that you try out when you play the test sentence', async () => {
+    const { player, readPlayed } = openPlayer({});
+    player.changeVolumes({ voice: 60, defaultSound: 100 });
+    player.tryOut({ type: 'app', address: '/sounds/magic.wav', milliseconds: 4000 });
+    await vi.advanceTimersByTimeAsync(1000);
+
+    player.tryOut(testSentence);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(readPlayed()).toEqual([
+      '07:00:00.000 /sounds/magic.wav',
+      'stop /sounds/magic.wav',
+      '07:00:01.000 /sounds/voice-volume.wav at 60%',
     ]);
   });
 });
