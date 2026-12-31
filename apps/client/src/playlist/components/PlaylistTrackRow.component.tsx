@@ -22,9 +22,10 @@ export function PlaylistTrackRow({
   const isCurrent = key === player.currentKey;
   const isSkipped = isMissing && !player.isPlaying;
   const onToggle = onToggleSelected === null ? null : () => onToggleSelected(key);
+  const action = isCurrent && player.isPlaying ? 'Pause' : 'Play';
   const playProps = {
     role: 'button',
-    'aria-label': `${isCurrent && player.isPlaying ? 'Pause' : 'Play'} ${title}`,
+    'aria-label': `${action} ${title}${isMissing ? ', file missing' : ''}`,
     onPress: () => (isSkipped ? player.playFrom(key) : player.togglePlace(key)),
   } as const;
 

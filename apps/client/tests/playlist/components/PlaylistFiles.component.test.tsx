@@ -31,7 +31,7 @@ describe('the files of a playlist after a scan', () => {
     expect(musicSound.startedPaths).toEqual(['slow-kettle.mp3']);
   });
 
-  it('shows a track without its file in gray, and skips it, also when the music bar still holds the track', async () => {
+  it('shows a track without its file in gray with a warning icon, and skips it, also when the music bar still holds the track', async () => {
     const slowKettleTrack = { ...slowKettle, fileName: 'slow-kettle.mp3' };
     const kitchen = toPlaylist('Kitchen', [slowKettleTrack, toTrack('Tide')]);
     const { fileName, ...tideTags } = toTrack('Tide');
@@ -48,7 +48,8 @@ describe('the files of a playlist after a scan', () => {
     const tracks = within(await screen.findByLabelText('Tracks in this playlist'));
     const gray = { color: themeColors.light.mutedForeground };
     await waitFor(() => expect(tracks.getByText('Slow Kettle')).toHaveStyle(gray));
-    await user.press(tracks.getByRole('button', { name: 'Play Slow Kettle' }));
+    expect(tracks.getAllByLabelText('File missing')).toHaveLength(1);
+    await user.press(tracks.getByRole('button', { name: 'Play Slow Kettle, file missing' }));
     await waitFor(() => expect(musicSound.startedPaths).toEqual(['slow-kettle.mp3', 'tide.mp3']));
   });
 });

@@ -122,7 +122,7 @@ describe('playing a playlist', () => {
     await waitFor(() => expect(screen.getByText('Open Road')).toHaveStyle(gray));
     expect(screen.getByText('Tide')).not.toHaveStyle(gray);
 
-    await user.press(screen.getByRole('button', { name: 'Play Open Road' }));
+    await user.press(screen.getByRole('button', { name: 'Play Open Road, file missing' }));
 
     await screen.findByLabelText('Music bar');
     expect(musicSound.startedPaths).toEqual(['tide.mp3']);

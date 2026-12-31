@@ -87,7 +87,7 @@ Playlists and play history sync between your devices. Each device plays its own 
 
 A playlist track follows its file. After each scan, the device finds each file that has a new name or new tags, in the way that "Plays" describes. The track then plays that file, and the playlist shows the title, artist, album, and length of the file. The device remembers each file that a track used, and from then on plays only those files, or a file with the same five values as the track. So a track goes back to its file when that file returns. All of this stays on that device, so the other devices do not change. A track that you remove from a playlist and add again starts without remembered files.
 
-When the file of a track is gone, its playlist shows the track in gray, and the music skips it. This also happens when the device has another file with the same title and artist, such as from another album. A track that the device never had a file for is gray too. The track plays again when its file is back.
+When the file of a track is gone, its playlist shows the track in gray with a warning icon, and the music skips it. This also happens when the device has another file with the same title and artist, such as from another album. A track that the device never had a file for looks the same. The track plays again when its file is back.
 
 The Music library settings list each playlist track whose file is another one, or has other values, since the last scan. The list shows its playlists, and the old and the new value of each difference. You can only read this list. A scan that changes nothing empties it. A track without a file is not in the list.
 
@@ -99,7 +99,7 @@ you rename the file to "02 - Open Road.mp3" and scan
 -> the device plays the renamed file
 -> the list shows Open Road, file name "open-road.mp3" -> "02 - Open Road.mp3"
 you scan again                             -> the list is empty
-you delete the file and scan               -> Open Road is gray, the music skips it, and the list is empty
+you delete the file and scan               -> Open Road is gray with a warning icon, the music skips it, and the list is empty
 you put the file back and scan             -> the device plays "02 - Open Road.mp3" again
 you change its title to "Long Road" and scan
 -> the device plays the same file, and "Kitchen" shows Long Road
@@ -126,7 +126,7 @@ Each track in a playlist keeps its title, artist, album, length, and file name w
 ```text
 "Kitchen" has Second Cup, by Lumen Trio, 3:26, from the file "second-cup.mp3".
 
-you remove the music folder    -> "Kitchen" still shows Second Cup, Lumen Trio, 3:26, in gray
+you remove the music folder    -> "Kitchen" still shows Second Cup, Lumen Trio, 3:26, in gray with a warning icon
 you add the same file from a copy in another folder -> it is the same track, twice in "Kitchen"
 ```
 
