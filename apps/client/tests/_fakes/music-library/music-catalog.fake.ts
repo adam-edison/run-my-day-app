@@ -62,6 +62,10 @@ export class MusicCatalogFake
     this.tracks = this.tracks.filter(track => track.folderId !== folderId);
   }
 
+  async startFolderScan(): Promise<void> {
+    return;
+  }
+
   async readSavedFiles(): Promise<SavedFile[]> {
     return [];
   }

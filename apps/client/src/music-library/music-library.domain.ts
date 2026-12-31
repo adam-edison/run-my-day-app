@@ -25,6 +25,13 @@ import type {
 } from '../list-query/list-query.domain';
 import type { catalogTracks, scannedFiles, unaddedFiles } from './music-library.schema';
 
+export type OpenScan = 'started' | 'finished';
+
+export interface FolderScanState {
+  openFolderIds: string[];
+  startedFolderIds: string[];
+}
+
 export interface FilePlace {
   folderId: string;
   path: string;

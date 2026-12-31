@@ -8,7 +8,8 @@ import {
 } from '@run-my-day/core/track-play';
 
 import { readEarlierDetails } from '../../music-library/earlier-details';
-import { readTrackFiles, readTracks } from '../../music-library/track-files';
+import { readTracks } from '../../music-library/catalog-tracks';
+import { readTrackFiles } from '../../music-library/track-files';
 import type { DeviceClientInput } from '../device-data.domain';
 
 export class DeviceTrackPlayClient implements TrackPlayRecorderInterface, FilePlaysInterface {

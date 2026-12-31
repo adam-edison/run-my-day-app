@@ -6,11 +6,14 @@ import type {
 import type { PlaylistTrack } from '@run-my-day/core/playlist';
 import { integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
+import type { OpenScan } from './music-library.domain';
+
 export const musicFolders = sqliteTable('music_folders', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   addedOrder: integer('added_order').notNull(),
   problem: text('problem').$type<MusicFolderProblem>(),
+  openScan: text('open_scan').$type<OpenScan>(),
 });
 
 export const catalogTracks = sqliteTable(
@@ -51,6 +54,18 @@ export const scannedFiles = sqliteTable(
   table => [primaryKey({ columns: [table.folderId, table.path] })]
 );
 
+export const tracksBeforeScan = sqliteTable(
+  'tracks_before_scan',
+  {
+    folderId: text('folder_id')
+      .notNull()
+      .references(() => musicFolders.id),
+    path: text('path').notNull(),
+    track: text('track', { mode: 'json' }).$type<CatalogTrack>().notNull(),
+  },
+  table => [primaryKey({ columns: [table.folderId, table.path] })]
+);
+
 export const trackFiles = sqliteTable('track_files', {
   entryId: text('entry_id').primaryKey(),
   details: text('details', { mode: 'json' }).$type<PlaylistTrack>().notNull(),
@@ -72,19 +87,6 @@ export const unaddedFiles = sqliteTable(
       .references(() => musicFolders.id),
     path: text('path').notNull(),
     reason: text('reason').$type<UnaddedFileReason>().notNull(),
-  },
-  table => [primaryKey({ columns: [table.folderId, table.path] })]
-);
-
-export const fileChanges = sqliteTable(
-  'file_changes',
-  {
-    folderId: text('folder_id')
-      .notNull()
-      .references(() => musicFolders.id),
-    path: text('path').notNull(),
-    trackBefore: text('track_before', { mode: 'json' }).$type<CatalogTrack>(),
-    isScanFinished: integer('is_scan_finished', { mode: 'boolean' }).notNull().default(false),
   },
   table => [primaryKey({ columns: [table.folderId, table.path] })]
 );

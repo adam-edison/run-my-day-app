@@ -21,7 +21,7 @@ import m0016 from './0016_running_device.sql';
 import m0017 from './0017_scanned_files.sql';
 import m0018 from './0018_track_plays.sql';
 import m0019 from './0019_track_known_files.sql';
-import m0020 from './0020_file_changes.sql';
+import m0020 from './0020_tracks_before_scan.sql';
 
 export default {
   journal,

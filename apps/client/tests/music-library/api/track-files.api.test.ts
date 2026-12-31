@@ -60,6 +60,7 @@ describe('the files that a device plays for its playlist tracks', () => {
     const live = { ...toScannedTrack('music', 'live.mp3'), ...tags };
     await catalog.addFolder({ id: 'music', name: 'Music' });
 
+    await catalog.startFolderScan('music');
     await saveTracks(catalog, [live], '2026-12-21T09:00:00.000Z');
     await catalog.matchPlaylistTracks();
 

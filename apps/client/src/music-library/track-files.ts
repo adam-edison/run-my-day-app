@@ -1,9 +1,8 @@
-import type { CatalogTrack } from '@run-my-day/core/music-library';
 import { toFileKey } from '@run-my-day/core/music-player';
 import {
   findFilesWithoutTrack,
   findTrackFiles,
-  toOpenChanges,
+  toOpenTracks,
   toTracksBefore,
   type TrackFile,
   type TrackFileScan,
@@ -13,19 +12,21 @@ import { asc } from 'drizzle-orm';
 import type { DeviceDatabase, DeviceTransaction } from '../device-data/device-data.domain';
 import { readLoads, readPlaylistRows } from '../device-data/device-store-rows.helpers';
 import { readInPages, ROWS_PER_READ, toPages } from '../device-data/table-pages';
+import { readTracks } from './catalog-tracks';
 import { saveEarlierDetails } from './earlier-details';
-import { readFileChanges, replaceFileChanges } from './file-changes';
+import { closeFinishedScans, readFolderScanState, readTracksBeforeScan } from './folder-scan-state';
 import type { FilePlace } from './music-library.domain';
-import { catalogTracks, trackFiles } from './music-library.schema';
+import { trackFiles } from './music-library.schema';
 
 export function matchTrackFiles(transaction: DeviceTransaction): void {
   const after = readTracks(transaction);
-  const changes = readFileChanges(transaction);
-  const before = toTracksBefore(after, changes);
+  const savedTracks = readTracksBeforeScan(transaction);
+  const { openFolderIds, startedFolderIds } = readFolderScanState(transaction);
+  const before = toTracksBefore({ after, savedTracks, folderIds: openFolderIds });
   saveEarlierDetails(transaction, { before, after });
   updateTrackFiles(transaction, { before, after }, findTrackFiles);
-  const openChanges = toOpenChanges(after, changes);
-  replaceFileChanges(transaction, openChanges);
+  const openTracks = toOpenTracks({ after, savedTracks, folderIds: startedFolderIds });
+  closeFinishedScans(transaction, openTracks);
 }
 
 export function updateTrackFilesWithout(transaction: DeviceTransaction, file: FilePlace): void {
@@ -39,19 +40,6 @@ export function readTrackFiles(database: DeviceDatabase | DeviceTransaction): Tr
   const byEntry = asc(trackFiles.entryId);
   return readInPages(offset =>
     database.select().from(trackFiles).orderBy(byEntry).limit(ROWS_PER_READ).offset(offset).all()
-  );
-}
-
-export function readTracks(database: DeviceDatabase | DeviceTransaction): CatalogTrack[] {
-  const byFile = [asc(catalogTracks.folderId), asc(catalogTracks.path)];
-  return readInPages(offset =>
-    database
-      .select()
-      .from(catalogTracks)
-      .orderBy(...byFile)
-      .limit(ROWS_PER_READ)
-      .offset(offset)
-      .all()
   );
 }
 

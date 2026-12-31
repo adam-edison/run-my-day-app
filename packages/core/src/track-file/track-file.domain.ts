@@ -39,9 +39,10 @@ export interface EntryFile {
   file: CatalogTrack | null;
 }
 
-export interface FileChange extends Pick<CatalogTrack, 'folderId' | 'path'> {
-  trackBefore: CatalogTrack | null;
-  isScanFinished: boolean;
+export interface FolderScanTracks {
+  after: CatalogTrack[];
+  savedTracks: CatalogTrack[];
+  folderIds: string[];
 }
 
 export interface ChangedFile {

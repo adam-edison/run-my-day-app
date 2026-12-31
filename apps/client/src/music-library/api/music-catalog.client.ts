@@ -18,7 +18,8 @@ import { asc, count, eq, max } from 'drizzle-orm';
 import type { DeviceDataInterface, DeviceTransaction } from '../../device-data/device-data.domain';
 import { readPlaylistRows } from '../../device-data/device-store-rows.helpers';
 import type { MusicCatalogClientInput } from '../music-library.domain';
-import { finishFileChanges, saveFileChange } from '../file-changes';
+import { readTracks } from '../catalog-tracks';
+import { finishFolderScan, startFolderScan } from '../folder-scan-state';
 import { catalogTracks, musicFolders, scannedFiles, unaddedFiles } from '../music-library.schema';
 import {
   removeAllFiles,
@@ -29,12 +30,7 @@ import {
   saveScannedFile,
 } from '../saved-files';
 import { readInPages, ROWS_PER_READ } from '../../device-data/table-pages';
-import {
-  matchTrackFiles,
-  readTrackFiles,
-  readTracks,
-  updateTrackFilesWithout,
-} from '../track-files';
+import { matchTrackFiles, readTrackFiles, updateTrackFilesWithout } from '../track-files';
 
 export class MusicCatalogClient
   implements
@@ -117,6 +113,11 @@ export class MusicCatalogClient
     });
   }
 
+  async startFolderScan(folderId: string): Promise<void> {
+    const { database } = await this.deviceData.whenOpen();
+    database.transaction(transaction => startFolderScan(transaction, folderId));
+  }
+
   async readSavedFiles(folderId: string): Promise<SavedFile[]> {
     const { database } = await this.deviceData.whenOpen();
     const isInFolder = eq(scannedFiles.folderId, folderId);
@@ -138,7 +139,6 @@ export class MusicCatalogClient
     const { database } = await this.deviceData.whenOpen();
     const { folderId, path } = scannedFile.type === 'track' ? scannedFile.track : scannedFile.file;
     database.transaction(transaction => {
-      saveFileChange(transaction, { folderId, path });
       saveScannedFile(transaction, scannedFile, scannedAt);
       saveFileVersion(transaction, { folderId, path }, version);
     });
@@ -160,7 +160,7 @@ export class MusicCatalogClient
     const { database } = await this.deviceData.whenOpen();
     database.transaction(transaction => {
       updateTrackFilesWithout(transaction, file);
-      saveFileChange(transaction, file);
+      startFolderScan(transaction, file.folderId);
       removeFile(transaction, file);
     });
     this.deviceData.notify('musicFileForgotten');
@@ -180,6 +180,6 @@ function saveFolderResult(transaction: DeviceTransaction, result: FolderScanResu
 
   if (result.type === 'read') {
     removeOtherFiles(transaction, folderId, new Set(result.paths));
-    finishFileChanges(transaction, folderId);
+    finishFolderScan(transaction, folderId);
   }
 }

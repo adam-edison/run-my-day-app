@@ -1,7 +1,7 @@
 export type {
   ChangedTrack,
   EntryFile,
-  FileChange,
+  FolderScanTracks,
   LibraryFiles,
   LibraryFilesInterface,
   TrackFile,
@@ -10,7 +10,7 @@ export type {
 } from './track-file.domain';
 export { toChangedTracks } from './changed-tracks.helpers';
 export { toDetailsKey } from './details-key.helpers';
-export { toOpenChanges, toTracksBefore } from './file-changes.helpers';
+export { toOpenTracks, toTracksBefore } from './folder-scan-tracks.helpers';
 export { createLibraryFilesMachine } from './library-files.machine';
 export {
   createEntryFileSearch,

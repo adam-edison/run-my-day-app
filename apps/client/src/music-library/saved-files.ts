@@ -5,12 +5,16 @@ import { and, asc, eq } from 'drizzle-orm';
 import type { DeviceTransaction } from '../device-data/device-data.domain';
 import type { FilePlace, FileTable } from './music-library.domain';
 import { readInPages, ROWS_PER_READ } from '../device-data/table-pages';
-import { saveFileChange } from './file-changes';
-import { catalogTracks, fileChanges, scannedFiles, unaddedFiles } from './music-library.schema';
+import {
+  catalogTracks,
+  tracksBeforeScan,
+  scannedFiles,
+  unaddedFiles,
+} from './music-library.schema';
 
 const fileTables = [catalogTracks, unaddedFiles, scannedFiles] as const;
 
-const clearedTables = [...fileTables, fileChanges] as const;
+const clearedTables = [...fileTables, tracksBeforeScan] as const;
 
 export function saveScannedFile(
   transaction: DeviceTransaction,
@@ -73,11 +77,7 @@ export function removeOtherFiles(
         .all()
     );
     const otherRows = rows.filter(({ path }) => !keptPaths.has(path));
-
-    for (const { path } of otherRows) {
-      saveFileChange(transaction, { folderId, path });
-      removeRow(transaction, table, { folderId, path });
-    }
+    otherRows.forEach(({ path }) => removeRow(transaction, table, { folderId, path }));
   }
 }
 

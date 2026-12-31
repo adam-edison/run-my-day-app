@@ -33,6 +33,7 @@ export interface MusicCatalogInterface {
   readSummary(): Promise<MusicLibrarySummary>;
   addFolder(folder: PickedMusicFolder): Promise<void>;
   removeFolder(folderId: string): Promise<void>;
+  startFolderScan(folderId: string): Promise<void>;
   readSavedFiles(folderId: string): Promise<SavedFile[]>;
   saveFile(result: FileScanResult, scannedAt: string): Promise<void>;
   finishScan(results: FolderScanResult[]): Promise<void>;

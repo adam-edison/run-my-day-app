@@ -68,6 +68,7 @@ describe('the files that change during a scan, and the files that are gone befor
     const renamed = { ...openRoad, path: 'road.mp3' };
     await saveFinishedScan(catalog, [openRoad], '2026-12-21T09:00:00.000Z');
 
+    await catalog.startFolderScan('music');
     await saveTracks(catalog, [renamed], '2026-12-22T09:00:00.000Z');
     await catalog.matchPlaylistTracks();
     const afterStop = await listPlayedPaths(catalog, kitchen);
@@ -85,6 +86,7 @@ describe('the files that change during a scan, and the files that are gone befor
     const longRoad = { ...openRoad, title: 'Long Road' };
     const lastRoad = { ...openRoad, title: 'Last Road' };
 
+    await catalog.startFolderScan('music');
     await saveTracks(catalog, [longRoad], '2026-12-22T09:00:00.000Z');
     await catalog.matchPlaylistTracks();
     await saveFinishedScan(catalog, [lastRoad], '2026-12-23T09:00:00.000Z');

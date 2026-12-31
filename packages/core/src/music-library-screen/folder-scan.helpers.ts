@@ -38,6 +38,7 @@ export async function scanFolder(
     return { type: 'notOpened', folderId, problem: opened.problem };
   }
 
+  await run.catalog.startFolderScan(folderId);
   const savedFiles = await run.catalog.readSavedFiles(folderId);
   const versions = savedFiles.map(({ path, version }) => [path, version] as const);
   const savedVersions = new Map(versions);

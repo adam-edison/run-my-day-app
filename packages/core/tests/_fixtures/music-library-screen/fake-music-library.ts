@@ -50,6 +50,10 @@ export class MemoryMusicCatalog implements MusicCatalogInterface {
     this.removeFiles(folderId, () => true);
   }
 
+  async startFolderScan(): Promise<void> {
+    return;
+  }
+
   async readSavedFiles(folderId: string): Promise<SavedFile[]> {
     return this.savedFiles.filter(file => file.folderId === folderId);
   }
