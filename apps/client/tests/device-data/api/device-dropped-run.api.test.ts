@@ -27,6 +27,7 @@ describe('runs that an older version of the app saved on the device', () => {
     expect(new DeviceRunStoreClient(database).readRuns()).toEqual({
       runs: [],
       background: [],
+      eventMemory: { blocks: [], toldEventIds: [] },
       elsewhere: null,
     });
     expect(waiting.map(({ id }) => id)).toEqual(['task']);
