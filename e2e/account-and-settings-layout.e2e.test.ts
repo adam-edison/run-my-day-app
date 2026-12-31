@@ -98,6 +98,17 @@ calendarTest(
       expect((await readBox(play)).height).toBeGreaterThanOrEqual(44);
     });
 
+    await checkScreen(page, 'the space limit with an error', async () => {
+      await page.getByRole('button', { name: 'Space limit, 600 MB' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Space limit' });
+      await dialog.getByRole('textbox', { name: 'Space limit' }).fill('99999');
+      await dialog.getByRole('button', { name: 'Save' }).click();
+      await expect(dialog.getByText(/^Use steps of 100 MB, from 400 MB/)).toBeVisible();
+      const more = dialog.getByRole('button', { name: '100 MB more' });
+      expect((await readBox(more)).height).toBeGreaterThanOrEqual(44);
+    });
+    await page.keyboard.press('Escape');
+
     await checkLabelPages(page);
 
     await checkScreen(page, 'the choice of the first day of the week', async () => {

@@ -6,6 +6,7 @@ import type {
 
 export class VoiceFake implements VoiceInterface {
   readonly spokenTexts: string[] = [];
+  fullBytes = 350_000_000;
   isStartRefused = false;
   speechWait: Promise<void> = Promise.resolve();
   private readonly downloads: Promise<void>[];
@@ -18,6 +19,10 @@ export class VoiceFake implements VoiceInterface {
 
   async isOnDevice(): Promise<boolean> {
     return this.downloads.length === 0;
+  }
+
+  async readSavedBytes(): Promise<number> {
+    return this.downloads.length === 0 ? this.fullBytes : 0;
   }
 
   async open(onProgress: (download: VoiceDownload) => void): Promise<void> {

@@ -34,7 +34,7 @@ describe('the order in which speech is prepared', () => {
       routines: [toSavedRoutine('Morning', [shower]), toSavedRoutine('Cleaning', [chores])],
       textsByTask: toTextsByTask([rent, shower, chores]),
     });
-    const texts = toSpeechTexts(run, runnableTexts);
+    const texts = toSpeechTexts({ run, pausedRuns: [], blockTexts: [], runnableTexts });
 
     expect(texts).toEqual([
       'Counters',
