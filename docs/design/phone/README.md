@@ -89,7 +89,7 @@ mockup are samples.
     announcements are prepared.
 - Settings has the page "Announcements". It shows the download of the voice, and how many
   announcements are prepared, with the same progress bar as the scan of the music library. It always
-  shows both, also when no announcement is prepared yet.
+  shows both, also when no announcement is prepared yet. Below them is the switch "When free time starts".
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
   every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.
