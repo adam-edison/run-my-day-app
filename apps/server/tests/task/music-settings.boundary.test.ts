@@ -36,6 +36,23 @@ describe('music settings with PostgreSQL', () => {
     });
   });
 
+  it('keeps a track without a title', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.236');
+    const created = await client.post('/api/tasks').send({ title: 'Write report' });
+    const path = `/api/tasks/${created.body.id}`;
+    const music = { type: 'track', track: { ...sundaySocks, title: null } };
+    const changed = [{ id: created.body.steps[0].id, music }];
+
+    await client
+      .patch(path)
+      .send({ stepChanges: { groups: nothing, steps: { ...nothing, changed } } });
+    await client.patch(path).send({ title: 'Write the report' });
+    const saved = await client.get(path);
+
+    expect(saved.body.steps).toMatchObject([{ music }]);
+  });
+
   it('saves a playlist and then no music on a step, and removes the setting again', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.232');

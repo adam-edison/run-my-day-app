@@ -76,6 +76,23 @@ describe('the tracks of the music of a routine', () => {
     );
   });
 
+  it('keeps the music bar when access to the folder is refused, and asks again on play', async () => {
+    const { actor, report, started } = await startMusicPlayer({ catalog, playlists: [calm] });
+    actor.send(toRun('running', ['morning'], { layers: [calmLayer] }));
+    await vi.waitFor(() => expect(readMusic(actor).title).toBe('Slow Kettle'));
+
+    report({ type: 'accessRefused' });
+    const refused = readMusic(actor);
+    actor.send({ type: 'playRequested' });
+
+    expect(refused).toMatchObject({
+      title: 'Slow Kettle',
+      isPlaying: false,
+      message: 'noAccess',
+    });
+    expect(started).toHaveLength(2);
+  });
+
   it.each([
     { state: 'has no tracks', playlists: [toTestPlaylist('Calm', [])], message: 'emptyPlaylist' },
     { state: 'cannot be read', playlists: [], message: 'playlistUnread' },

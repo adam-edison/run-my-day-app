@@ -1,20 +1,20 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { SettingRow } from '../../layout/components/SettingRow.component';
+import { SettingRow } from './SettingRow.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { iconStrokeWidth } from '../../theme/theme.domain';
-import type { StepValueRowProps } from '../step-dialog.domain';
+import type { SettingValueRowProps } from '../setting-row.domain';
 
-export function StepValueRow({
+export function SettingValueRow({
   label,
   value,
   canEdit,
   popup = 'dialog',
   arrow: Arrow = ChevronDown,
   onPress,
-}: StepValueRowProps) {
+}: SettingValueRowProps) {
   const colors = useThemeColors();
   const name = `${label}, ${value}`;
   const shownValue = (

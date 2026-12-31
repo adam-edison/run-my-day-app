@@ -95,7 +95,13 @@ function withoutEndedHolds(context: MusicPlayerContext, run: RunMusic): MusicPla
 function withoutEndedHold<Music extends PlayedMusic>(music: Music, run: RunMusic): Music {
   const { heldByRun } = music;
   const isEnded = heldByRun !== null && !run.runIds.includes(heldByRun);
-  return isEnded ? { ...music, heldByRun: null, isWanted: false } : music;
+
+  if (isEnded) {
+    return { ...music, heldByRun: null, isWanted: false };
+  }
+
+  const isResumed = run.phase === 'running' && heldByRun === run.runIds.at(-1);
+  return isResumed ? { ...music, heldByRun: null } : music;
 }
 
 function toLayerPlace(context: MusicPlayerContext, run: RunMusic): LayerPlace {

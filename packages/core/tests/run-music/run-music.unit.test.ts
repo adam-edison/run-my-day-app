@@ -68,22 +68,27 @@ describe('the music of a routine that runs', () => {
     actor.stop();
   });
 
-  it('plays Rock in the inner Workout, and Calm again after it', async () => {
-    const lunges = toMusicTask('Lunges', [['Lunges', 10]]);
-    const rest = toMusicTask('Rest', [['Rest', 10, 'No music']]);
+  it('plays Rock in the inner Workout, nothing in Rest, and Calm again in Shower', async () => {
+    const pushUps = toMusicTask('Push-up task', [
+      ['10 push-ups', 10],
+      ['Rest', 10, 'No music'],
+    ]);
     const shower = toMusicTask('Shower', [['Shower', 10]]);
-    const workout = toMusicRoutine('Workout', 'Rock', [lunges, rest]);
+    const workout = toMusicRoutine('Workout', 'Rock', [pushUps]);
     const actor = await openMusicRun([toMusicRoutine('Morning', 'Calm', [workout, shower])]);
 
     await startRoutine(actor, 'Morning');
-    const inLunges = readMusicNames(actor);
+    const inPushUps = readMusicNames(actor);
     await vi.advanceTimersByTimeAsync(10 * MINUTE);
     const inRest = readMusicNames(actor);
     await vi.advanceTimersByTimeAsync(10 * MINUTE);
+    const inShower = readMusicNames(actor);
+    await vi.advanceTimersByTimeAsync(10 * MINUTE);
 
-    expect(inLunges).toEqual(['Calm', 'Rock']);
+    expect(inPushUps).toEqual(['Calm', 'Rock']);
     expect(inRest).toEqual(['Calm', 'Rock', 'No music']);
-    expect(readMusicNames(actor)).toEqual(['Calm']);
+    expect(inShower).toEqual(['Calm']);
+    expect(readRunMusic(actor)).toMatchObject({ phase: 'none', layers: [] });
     actor.stop();
   });
 

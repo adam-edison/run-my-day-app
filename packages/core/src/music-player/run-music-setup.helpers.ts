@@ -41,6 +41,11 @@ export const runMusicGuards = {
     return isSwitched && !isQueueOver(context.queue);
   },
   isSwitched: (input: RunMusicPieceInput) => readRunMusicChange(input).isSwitched,
+  isOwnRequestOver: ({ context, event }: RunMusicPieceInput) => {
+    assertEvent(event, 'runMusicChanged');
+    const isResumed = context.run?.phase === 'paused' && event.run.phase === 'running';
+    return isResumed && context.request?.type === 'own';
+  },
   isLayerRequested: (input: RunMusicPieceInput) => {
     const { isSwitched, context } = readRunMusicChange(input);
     return isSwitched && context.request !== null;

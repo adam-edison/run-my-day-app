@@ -1,7 +1,5 @@
-import type { ComponentType, RefObject } from 'react';
-import type { GestureResponderEvent, TextInputInstance } from 'react-native';
-
-import type { IconProps } from '../form/form.domain';
+import type { RefObject } from 'react';
+import type { TextInputInstance } from 'react-native';
 
 export interface KeptDigits {
   keptDigits: string | null;
@@ -17,15 +15,6 @@ export interface StepNameFieldProps {
   error: string | null;
   canEdit: boolean;
   onChangeName: (name: string) => void;
-}
-
-export interface StepValueRowProps {
-  label: string;
-  value: string;
-  canEdit: boolean;
-  popup?: 'dialog' | 'menu';
-  arrow?: ComponentType<IconProps>;
-  onPress: (event: GestureResponderEvent) => void;
 }
 
 export interface StepDigitDialogsProps {

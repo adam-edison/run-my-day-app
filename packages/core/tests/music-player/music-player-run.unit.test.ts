@@ -73,6 +73,18 @@ describe('the music of a routine in the player', () => {
     expect(readMusic(actor)).toMatchObject({ title: 'Slow Kettle', isPlaying: true });
   });
 
+  it('stops and hides the music bar when the routine ends and you had no own music', async () => {
+    const { actor, report, commands } = await startMusicPlayer({ catalog, playlists: [calm] });
+    actor.send(toRun('running', ['morning'], { layers: [calmLayer] }));
+    await vi.waitFor(() => expect(readMusic(actor).title).toBe('Slow Kettle'));
+    report({ type: 'soundPlaying' });
+
+    actor.send(toRun('none', []));
+
+    expect(commands).toEqual(['stop']);
+    expect(readMusic(actor)).toMatchObject({ title: null, isPlaying: false });
+  });
+
   it('is silent during "No music", keeps the music bar, and goes on after it', async () => {
     const { actor } = await startMusicPlayer({ catalog, playlists: [calm] });
     actor.send(toRun('running', ['morning'], { layers: [calmLayer] }));
@@ -111,6 +123,17 @@ describe('the music of a routine after a reload', () => {
     expect(played.isPlaying).toBe(true);
     expect(readMusic(actor)).toMatchObject({ title: 'Sunday Socks', isPlaying: true });
     expect(store.savedLayerKeys).toEqual([null]);
+  });
+
+  it('plays Calm when the routine moves here from another device', async () => {
+    const { actor } = await startMusicPlayer({ catalog, playlists: [calm] });
+    actor.send(toRun('none', []));
+
+    actor.send(toRun('running', ['morning'], { layers: [calmLayer], isContinued: true }));
+
+    await vi.waitFor(() =>
+      expect(readMusic(actor)).toMatchObject({ title: 'Slow Kettle', isPlaying: true })
+    );
   });
 
   it('keeps your own music paused when the routine ends before you press play', async () => {

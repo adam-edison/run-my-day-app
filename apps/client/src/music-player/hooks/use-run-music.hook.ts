@@ -1,6 +1,6 @@
 import { toStartsEndAt } from '@run-my-day/core/announcement';
 import type { MusicPlayerActor } from '@run-my-day/core/music-player';
-import { isSameRunMusic, noRunMusic, toRunMusic } from '@run-my-day/core/run-music';
+import { isSameRunMusic, type RunMusic, toRunMusic } from '@run-my-day/core/run-music';
 import { useContext, useEffect, useRef, useState } from 'react';
 
 import { FollowedSoundsContext } from '../../announcement/announcement.context';
@@ -9,10 +9,15 @@ import { useAppClients } from '../../app.context';
 export function useRunMusic(actor: MusicPlayerActor): void {
   const { clock } = useAppClients();
   const followed = useContext(FollowedSoundsContext);
-  const lastRun = useRef(noRunMusic);
+  const lastRun = useRef<RunMusic | null>(null);
   const [heardStartsUntil, setHeardStartsUntil] = useState(0);
 
   useEffect(() => {
+    if (followed?.snapshot.matches('closed')) {
+      lastRun.current = null;
+      return;
+    }
+
     if (!followed?.snapshot.matches({ open: 'settled' })) {
       return;
     }
@@ -22,7 +27,7 @@ export function useRunMusic(actor: MusicPlayerActor): void {
     const isWaiting = startsEndAt > Math.max(now, heardStartsUntil);
     const run = toRunMusic(followed.snapshot, isWaiting);
 
-    if (!isSameRunMusic(lastRun.current, run)) {
+    if (lastRun.current === null || !isSameRunMusic(lastRun.current, run)) {
       lastRun.current = run;
       actor.send({ type: 'runMusicChanged', run });
     }

@@ -1,3 +1,4 @@
+import type { Playlist } from '@run-my-day/core/playlist';
 import type { RoutineMusic } from '@run-my-day/core/run-music';
 import type { Routine } from '@run-my-day/core/routine';
 import type { EntryContent, EntryDraft, EntryMode } from '@run-my-day/core/routine-editor';
@@ -63,6 +64,7 @@ export interface RoutineMusicScreenProps {
 export interface RoutinePlaylistProps {
   id: string;
   name: string;
+  playlist: Playlist | undefined;
   canEdit: boolean;
   onRemove: () => void;
 }

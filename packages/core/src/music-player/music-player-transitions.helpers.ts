@@ -122,6 +122,7 @@ export const requestState = {
       { guard: stateIn('#restoring') },
       { guard: 'isLayerRequested', target: '.matching' },
       { guard: 'isSwitched', target: '.idle' },
+      { guard: 'isOwnRequestOver', target: '.idle' },
     ],
   },
   states: {

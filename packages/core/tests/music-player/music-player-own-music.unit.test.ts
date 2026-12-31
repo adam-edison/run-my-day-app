@@ -94,6 +94,22 @@ describe('your own music before and after a routine', () => {
     expect(readMusic(actor)).toMatchObject({ title: 'Sunday Socks', isPlaying: true });
     expect(commands).toEqual([]);
   });
+
+  it('goes on after a routine that you paused and resumed at a step with Calm', async () => {
+    const { actor, report } = await startMusicPlayer({ catalog, playlists: [calm] });
+    actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Sunday Socks'), index: 0 });
+    report({ type: 'soundPlaying' });
+    actor.send(toRun('running', ['morning']));
+    actor.send(toRun('paused', ['morning']));
+
+    actor.send(toRun('running', ['morning'], { layers: [calmLayer] }));
+    await vi.waitFor(() => expect(readMusic(actor).title).toBe('Slow Kettle'));
+    const inCalm = readMusic(actor);
+    actor.send(toRun('none', []));
+
+    expect(inCalm.isPlaying).toBe(true);
+    expect(readMusic(actor)).toMatchObject({ title: 'Sunday Socks', isPlaying: true });
+  });
 });
 
 describe('your own music during a routine', () => {
@@ -144,5 +160,25 @@ describe('your own music during a routine', () => {
     expect(inPause).toMatchObject({ title: 'Sunday Socks', isPlaying: true });
     expect(afterPause).toMatchObject({ title: 'Slow Kettle', isPlaying: true, seconds: 42 });
     expect(readMusic(actor)).toMatchObject({ title: 'Sunday Socks', isPlaying: true });
+  });
+
+  it('drops a playlist that is not ready yet when the routine goes on', async () => {
+    const loading = Promise.withResolvers<typeof catalog>();
+    const listTracks = vi.fn().mockReturnValue(loading.promise).mockResolvedValueOnce(catalog);
+    const { actor } = await startMusicPlayer({ listTracks, playlists: [calm] });
+    actor.send(toRun('running', ['morning'], { layers: [calmLayer] }));
+    await vi.waitFor(() => expect(readMusic(actor).title).toBe('Slow Kettle'));
+    actor.send(toRun('paused', ['morning'], { layers: [calmLayer] }));
+    const places = [{ key: 'second-cup', track: toTestTrack('Second Cup') }];
+    const playlist = { id: focus.id, order: 'inOrder' as const, places, startKey: null };
+    actor.send({ type: 'playlistRequested', playlist });
+
+    actor.send(toRun('running', ['morning'], { layers: [calmLayer] }));
+    loading.resolve(catalog);
+    await loading.promise;
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    expect(listTracks).toHaveBeenCalledTimes(2);
+    expect(readMusic(actor)).toMatchObject({ title: 'Slow Kettle', isPlaying: true });
   });
 });

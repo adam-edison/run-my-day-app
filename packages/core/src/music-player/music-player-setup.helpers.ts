@@ -69,7 +69,8 @@ export function createMusicPlayerSetup(ports: MusicPlayerPorts) {
         hasNextTrack(queue) || (layerKey !== null && queue.tracks.length > 0),
       hasOther: ({ context: { layerKey, queue } }) =>
         hasNextTrack(queue) || (layerKey !== null && queue.tracks.length > 1),
-      isKept: ({ context }) => context.hasPlayed || context.isRestored,
+      isKept: ({ context: { layerKey, hasPlayed, isRestored } }) =>
+        layerKey !== null || hasPlayed || isRestored,
       hasNothingPlayed: ({ context }) => !context.hasPlayed && !hasNextTrack(context.queue),
       isPlayDue: ({ context, event }) => {
         assertEvent(event, 'soundMoved');

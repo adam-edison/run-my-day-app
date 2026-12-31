@@ -11,7 +11,7 @@ import { StepDigitDialogs } from './StepDigitDialogs.component';
 import { StepMusicRow } from './StepMusicRow.component';
 import { StepNameField } from './StepNameField.component';
 import { StepStatusRow } from './StepStatusRow.component';
-import { StepValueRow } from './StepValueRow.component';
+import { SettingValueRow } from '../../layout/components/SettingValueRow.component';
 
 export function StepSettings({
   taskId,
@@ -37,13 +37,13 @@ export function StepSettings({
         onChangeName={name => stepActions.renameStep(key, name)}
       />
       <StepStatusRow step={step} stepActions={stepActions} access={statusAccess} />
-      <StepValueRow
+      <SettingValueRow
         label="Length"
         value={formatEstimate(estimateSeconds)}
         canEdit={canEdit}
         onPress={() => setOpenEntry('length')}
       />
-      <StepValueRow
+      <SettingValueRow
         label="Loops"
         value={String(loopCount)}
         canEdit={canEdit}
