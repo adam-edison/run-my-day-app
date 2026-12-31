@@ -37,30 +37,6 @@ export function createViewStopContents(clock: RoutineRunClock) {
   };
 }
 
-export function toViewStopContents(
-  context: RoutineRunContext,
-  now: number
-): Partial<RoutineRunContext> {
-  const step = context.steps[context.currentIndex];
-  const [endedAt] = listViewStops(context, now);
-
-  if (step === undefined || endedAt === undefined) {
-    return {};
-  }
-
-  const { steps, currentIndex, saves } = context;
-  const realSeconds = toCurrentRealSeconds(context, endedAt);
-  const stopped = { ...step, stoppedAfterSeconds: realSeconds };
-  return {
-    ...context,
-    ...toStepRunContents(context, { outcome: 'interrupted', realSeconds, endedAt }),
-    ...toBlockAfterViewStop(context, { realSeconds, endedAt }),
-    steps: steps.map((other, index) => (index === currentIndex ? stopped : other)),
-    currentIndex: currentIndex + 1,
-    saves: [...saves, toInterruptSave(context.runId, step, realSeconds)],
-  };
-}
-
 export function toInterruptSave(runId: string, step: RunStep, realSeconds: number): StepSave {
   const { taskId, stepId, stepTitle, completionCount, elapsedSeconds = 0 } = step;
   const request = {
@@ -89,6 +65,27 @@ export function toStoppedSteps(step: RunStep): StoppedStep[] {
 
   const leftSeconds = Math.max(0, toSecondsNeeded(step) - stoppedAfterSeconds);
   return [{ stepId, stepTitle, playedSeconds: stoppedAfterSeconds, leftSeconds }];
+}
+
+function toViewStopContents(context: RoutineRunContext, now: number): Partial<RoutineRunContext> {
+  const step = context.steps[context.currentIndex];
+  const [endedAt] = listViewStops(context, now);
+
+  if (step === undefined || endedAt === undefined) {
+    return {};
+  }
+
+  const { steps, currentIndex, saves } = context;
+  const realSeconds = toCurrentRealSeconds(context, endedAt);
+  const stopped = { ...step, stoppedAfterSeconds: realSeconds };
+  return {
+    ...context,
+    ...toStepRunContents(context, { outcome: 'interrupted', realSeconds, endedAt }),
+    ...toBlockAfterViewStop(context, { realSeconds, endedAt }),
+    steps: steps.map((other, index) => (index === currentIndex ? stopped : other)),
+    currentIndex: currentIndex + 1,
+    saves: [...saves, toInterruptSave(context.runId, step, realSeconds)],
+  };
 }
 
 function listViewStops(context: RoutineRunContext, now: number): number[] {
