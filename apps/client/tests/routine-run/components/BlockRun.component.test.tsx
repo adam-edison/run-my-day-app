@@ -9,7 +9,7 @@ import {
   openBlockDay,
   openMorning,
 } from '../../_fixtures/routine-run/block-run';
-import { toOneMinuteTask, toRunnableTask } from '../../_fixtures/routine-run/signed-in-run';
+import { toRunnableTask } from '../../_fixtures/routine-run/signed-in-run';
 import { finishSteps, getCurrentStep, passSeconds } from '../../_fixtures/routine-run/timed-run';
 
 beforeEach(() => {
@@ -66,41 +66,6 @@ describe('the run of a block', () => {
     expect(newEnd).not.toBeNull();
     expect(screen.getByText('Morning ended')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Back to blocks' })).toBeOnTheScreen();
-  });
-
-  it('names the step that does not fit and the time that it needs, and starts a shorter one after a skip', async () => {
-    const user = userEvent.setup();
-    const [makeBed, stretch, vitamins] = [
-      toOneMinuteTask(1, 'Make bed'),
-      toRunnableTask(2, 'Stretch'),
-      toOneMinuteTask(3, 'Vitamins'),
-    ];
-    const event = timed('Morning', '2026-12-28T12:00', '2026-12-28T12:05');
-    await openMorning('/tasks', [makeBed, stretch, vitamins], event);
-    await passSeconds(60);
-    await user.press(screen.getByRole('link', { name: /^Open the run of Morning/ }));
-    await passSeconds(60);
-
-    expect(screen.getByRole('heading', { name: 'Stretch' })).toBeOnTheScreen();
-    expect(screen.getByText('Does not fit: it needs 5 min')).toBeOnTheScreen();
-    expect(screen.getByText('Morning ends in 3 min')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Next Stretch' })).toBeOnTheScreen();
-
-    await user.press(screen.getByRole('button', { name: 'More' }));
-    await user.press(await screen.findByRole('menuitem', { name: 'Skip the step' }));
-
-    expect(getCurrentStep().getByRole('heading', { name: 'Vitamins' })).toBeOnTheScreen();
-  });
-
-  it('names the step that does not fit in the run bar', async () => {
-    const event = timed('Morning', '2026-12-28T12:00', '2026-12-28T12:05');
-    const tasks = [toOneMinuteTask(1, 'Make bed'), toRunnableTask(2, 'Stretch')];
-    await openMorning('/tasks', tasks, event);
-
-    await passSeconds(120);
-
-    const name = 'Open the run of Morning, Does not fit: Stretch, Morning ends in 3 min';
-    expect(screen.getByRole('link', { name })).toHaveTextContent(/3 min$/);
   });
 
   it('says that "Morning" is overbooked by 15 minutes, until you close the message', async () => {

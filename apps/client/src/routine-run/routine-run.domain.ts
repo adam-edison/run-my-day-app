@@ -5,9 +5,8 @@ import type {
   RunListEvent,
   RunSource,
   RunStep,
+  RunStopNote,
   SaveNote,
-  StepLeft,
-  StepsLeft,
   WaitingRun,
 } from '@run-my-day/core/routine-run';
 import type { SaveStatus } from '@run-my-day/core/task-editor';
@@ -93,26 +92,16 @@ export interface RunMenuProps {
   onSkipTask: () => void;
 }
 
-export interface HeldRunMenuProps {
-  onSkipStep: () => void;
-  onSkipTask: () => void;
-}
-
 export interface CurrentRunPanelProps extends RunStepPanelProps {
   awaited: BackgroundStep | undefined;
 }
 
-export interface RunNoFitPanelProps {
-  state: RoutineRunState;
-  now: number;
+export interface RunStopLineProps {
+  note: RunStopNote;
 }
 
-export interface StepsLeftListProps {
-  sections: StepsLeft[];
-}
-
-export interface StepLeftRowProps {
-  step: StepLeft;
+export interface OpenStepButtonProps {
+  step: Pick<RunStep, 'taskId' | 'stepId'>;
 }
 
 export interface StopRunDialogProps {
@@ -144,6 +133,7 @@ export interface RunLengthEntryProps {
 
 export interface RunStepNameProps {
   step: RunStep;
+  stopNotes: RunStopNote[];
 }
 
 export type RunStepHeadingProps = PropsWithChildren<{

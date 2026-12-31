@@ -30,7 +30,7 @@ const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
   nextBlock: null,
 };
 
-const goingPhases = new Set<RoutineRunPhase>(['running', 'paused', 'waiting', 'notFitting']);
+const goingPhases = new Set<RoutineRunPhase>(['running', 'paused', 'waiting']);
 
 export function toRoutineRunState(snapshot: RunListSnapshot): RoutineRunState {
   const { context } = snapshot;

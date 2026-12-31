@@ -216,33 +216,32 @@ Housework block 09:00-11:00, Dentist 09:30-09:45
 
 Each block has a buffer, in minutes. The buffer is 0 until you set it.
 
-A step starts only when its estimate minus its elapsed time fits before the next known stop. The next known stop is the earliest of these: the running block's end minus its buffer, the start of the next calendar block, and the start of an appointment. An on-demand run has no block end, so only the other two apply. A step that does not fit does not start, and the run waits for the stop. The run then names that step, says how much time it needs, and says when the block ends or the next block starts. You can open the step from there. The run also lists every step that is left, below the name of the routine or the task view that plays it. You can skip the waiting step, and the next step starts when it fits. The plan view and the overbooked check use the block's length minus its buffer.
+Every step starts, also when it needs more time than is left. The run screen then shows a line above the countdown. The line says when the block ends, or when the next block starts, and how much time the step needs. You keep every button: you can finish the step early, skip it, pause it, or give it more time.
+
+The line shows while the step's time left goes past the next known stop. The next known stop is the earliest of these: the running block's end minus its buffer, the start of the next calendar block, and the start of an appointment. A run that you start yourself has no block end, so only the other two apply. The line goes away when the step fits again, such as after you make the event longer. A step in overtime shows no line.
 
 ```text
-Morning block 07:00-07:30, buffer 5 min: room 25 min
-07:17  next step "Stretch", 10 min: 07:27 is after 07:25 -> Stretch does not start
-07:30  Morning ends; Stretch stays due
+Morning block 07:00-07:30, buffer 0
+07:17  the next step "Stretch" needs 15 min -> Stretch starts
+       the line says "Morning ends in 13 min, this needs 15 min"
+07:25  you press Done -> the next step starts
+
+Morning block 07:00-07:30, buffer 5 min
+07:17  the next step "Stretch" needs 10 min, and 07:27 is after 07:25 -> Stretch starts
+       the line says "Morning ends in 13 min, with a buffer of 5 min, this needs 10 min"
 
 Write report, step "Draft", 30 min, 12 min elapsed
 Work block 09:00-09:30, buffer 0, Draft is next at 09:10
-09:10  Draft needs 18 min; 09:28 is before 09:30 -> Draft resumes
+09:10  Draft needs 18 min, and 09:28 is before 09:30 -> Draft resumes without a line
 ```
 
-A step that is already running and goes long keeps going past the buffer until the block ends, another block starts, or an appointment starts.
+The buffer stops no step. The plan view and the overbooked check use the block's length minus its buffer.
 
-```text
-Morning block 07:00-07:30, buffer 5 min
-07:15  Pack gym bag starts, 5 min, wait for done
-07:20  overtime
-07:28  you confirm done -> nothing else starts
-07:30  Morning ends
-```
-
-A step that cannot avoid being cut off pauses and resumes later with its elapsed time, as with any interruption. This happens when the first step after a block starts does not fit before the next known stop, and it starts anyway. It also happens when a stop becomes known after a step started, such as an appointment you add during the step.
+A step that runs when the block ends is interrupted, and it keeps its elapsed time. The next run of the step continues from there. The same happens when another block or an appointment starts: the run pauses, and the step keeps its elapsed time.
 
 ```text
 Errands block 10:00-10:20, first step "Grocery run", 40 min
-10:00  Grocery run starts anyway
+10:00  Grocery run starts
 10:20  Errands ends -> Grocery run is interrupted with 20 min elapsed
 
 Morning block 07:00-08:00, "Stretch" 10 min starts at 07:20
@@ -252,7 +251,7 @@ Morning block 07:00-08:00, "Stretch" 10 min starts at 07:20
 
 ## Runs you start yourself
 
-An on-demand run of a routine, task, session, or step has no end time. It runs until its list is done or you stop it. Only the next calendar block or an appointment stops it early, with the look-ahead. Pausing it never costs it time.
+An on-demand run of a routine, task, session, or step has no end time. It runs until its list is done or you stop it. Only the next calendar block or an appointment stops it early. Pausing it never costs it time.
 
 ```text
 14:00  you run the "Laundry" routine on demand, estimate 40 min
@@ -261,16 +260,16 @@ An on-demand run of a routine, task, session, or step has no end time. It runs u
 15:10  Laundry complete
 ```
 
-A calendar block that starts during your own run starts on time. Your run pauses, usually between steps, because the look-ahead does not start a step that would run into the block. The paused run waits for you when the block ends.
+A calendar block that starts during your own run starts on time. Your run pauses, and the current step keeps its elapsed time. The paused run waits for you when the block ends.
 
 ```text
 "Morning" block event 07:00-07:30
 06:50  you start the Laundry task yourself: Gather clothes 5 min, Load washer 8 min
 06:55  Gather clothes done; Load washer needs 8 min, and Morning starts in 5 min
-       -> Load washer does not start
-07:00  Morning starts on time -> the Laundry run pauses
+       -> Load washer starts; the line says "Morning starts in 5 min, this needs 8 min"
+07:00  Morning starts on time -> the Laundry run pauses; Load washer keeps 5 min elapsed
 07:30  Morning ends -> the Laundry run is waiting for you
-07:31  you resume -> Load washer starts
+07:31  you resume -> Load washer continues with 3 min left
 ```
 
 You can start a block by hand, with a length, without a calendar event. It keeps the length you choose: it ends at its start time plus that length. A block started by hand follows every block rule for its length: the overbooked announcement, the block-end warning, the block end, and unfinished tasks staying due.

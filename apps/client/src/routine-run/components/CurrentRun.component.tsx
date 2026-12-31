@@ -10,7 +10,6 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import type { CurrentRunProps } from '../routine-run.domain';
 import { BackgroundStepLine } from './BackgroundStepLine.component';
 import { CurrentRunPanel } from './CurrentRunPanel.component';
-import { HeldRunMenu } from './HeldRunMenu.component';
 import { MinimizeButton } from './MinimizeButton.component';
 import { RunMenu } from './RunMenu.component';
 import { RunNextStep } from './RunNextStep.component';
@@ -21,10 +20,9 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
   const styles = useStyles();
   const { state, waitingRuns, now, screenOn, send } = run;
   const steps = toBackgroundSteps(state);
-  const isHeld = state.phase === 'notFitting';
   const [awaited] = state.phase === 'waiting' ? steps : [];
   const lineStep = steps.find(step => step !== awaited);
-  const [nextStep] = isHeld ? state.steps.slice(state.currentIndex) : listNextSteps(state);
+  const [nextStep] = listNextSteps(state);
   useScreenTitle(state.name);
   useScreenTitleNote({ text: `ends ${toRunEndText(state, now)}`, place: 'below' });
   useScreenHeaderActions({
@@ -32,13 +30,7 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
     end: (
       <>
         <KeepScreenOnButton screenOn={screenOn} />
-        {isHeld && (
-          <HeldRunMenu
-            onSkipStep={() => send({ type: 'stepSkipped' })}
-            onSkipTask={() => send({ type: 'taskSkipped' })}
-          />
-        )}
-        {!isHeld && awaited === undefined && (
+        {awaited === undefined && (
           <RunMenu
             key={state.source.id}
             onPauseFor={lengthSeconds => send({ type: 'paused', lengthSeconds })}

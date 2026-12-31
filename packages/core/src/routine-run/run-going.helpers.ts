@@ -5,7 +5,6 @@ export const isRunGoing = or([
   stateIn({ active: { run: 'overtime' } }),
   stateIn({ active: { run: 'paused' } }),
   stateIn({ active: { run: 'waiting' } }),
-  stateIn({ active: { run: 'notFitting' } }),
 ]);
 
 export const isRunEnded = or([

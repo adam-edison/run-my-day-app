@@ -14,18 +14,6 @@ export interface RunBarTime {
   fillPercent: number;
 }
 
-export type WaitingRunState = Pick<
-  RoutineRunState,
-  'name' | 'steps' | 'currentIndex' | 'blockEndsAt' | 'bufferMinutes' | 'nextBlock'
->;
-
-export interface RunNoFit {
-  stepTitle: string;
-  needText: string;
-  timeText: string;
-  stopText: string;
-}
-
 export interface RunBarStep {
   stepTitle: string;
   time: RunBarTime;

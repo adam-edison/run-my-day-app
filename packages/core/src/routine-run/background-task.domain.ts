@@ -41,7 +41,7 @@ export interface TaskPlacement {
   stoppedTaskIds: string[];
 }
 
-export interface BackgroundStep {
+export interface BackgroundStep extends Pick<RunStep, 'taskId' | 'stepId'> {
   id: string;
   stepTitle: string;
   estimateSeconds: number;

@@ -40,9 +40,8 @@ export {
   toStepTimeLeft,
   toStepTimeText,
 } from './run-time.helpers';
-export { toRunNoFit } from './run-no-fit.helpers';
-export type { StepLeft, StepsLeft } from './steps-left.domain';
-export { toStepsLeft } from './steps-left.helpers';
+export type { RunStopNote } from './run-stop-note.domain';
+export { listRunStopNotes } from './run-stop-note.helpers';
 export { toRunEndText } from './run-end.helpers';
 export { toPauseText } from './run-pause.helpers';
 export { toRunEndedEvents, toRunStartedEvent } from './run-events.helpers';

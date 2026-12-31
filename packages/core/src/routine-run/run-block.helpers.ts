@@ -1,4 +1,3 @@
-import { toNextStop } from '../block-run/block-room.helpers';
 import {
   listUnfinishedStepIds,
   toProgressAfterInterruption,
@@ -12,9 +11,6 @@ import type { RunStep } from './run-step.domain';
 import type { BlockContents, PlayableLists } from './run-block.domain';
 import { markStepDone } from '../task/task-progress.helpers';
 import { toCompletedTask } from './run-task.helpers';
-import { toSecondsNeeded } from './run-time.helpers';
-
-const MILLISECONDS_PER_SECOND = 1000;
 
 export function listCurrentBlockSteps({
   block,
@@ -62,27 +58,6 @@ export function toBlockAfterInterruption(
   return toChangedBlock(context, endedAt, opened =>
     toProgressAfterInterruption(opened, realSeconds)
   );
-}
-
-export function isStepBlocked(context: RoutineRunContext): boolean {
-  const { block, steps, currentIndex, currentStartedAt, isStepStarted } = context;
-  const step = steps[currentIndex];
-  const isFirstOfBlock = block !== null && currentIndex === 0;
-
-  if (step === undefined || isStepStarted || isFirstOfBlock) {
-    return false;
-  }
-
-  const nextStop = toNextStopOfRun(context);
-  return currentStartedAt + toSecondsNeeded(step) * MILLISECONDS_PER_SECOND > nextStop;
-}
-
-function toNextStopOfRun({ block, nextBlock }: RoutineRunContext): number {
-  return toNextStop({
-    blockEndsAt: block?.endsAt ?? null,
-    bufferMinutes: block?.bufferMinutes ?? 0,
-    nextBlockStartsAt: nextBlock?.startsAt ?? null,
-  });
 }
 
 function toChangedBlock(

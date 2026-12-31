@@ -12,23 +12,17 @@ import {
   toEndedStepContents,
   toStepRunContents,
 } from './routine-run-steps.helpers';
-import { isStepBlocked, toBlockAfterInterruption } from './run-block.helpers';
+import { toBlockAfterInterruption } from './run-block.helpers';
 import { toPlannedContents } from './run-block-plan.helpers';
 import { toContextAfterPause } from './run-pause.helpers';
-import { skipTransitions } from './run-skip.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
 import { withStepReleased } from './saved-run.helpers';
-
-export const notFittingState = {
-  on: { ...skipTransitions, paused: { target: 'paused', actions: ['pauseStep', 'saveRun'] } },
-} as const;
 
 export function createCalendarGuards(clock: RoutineRunClock) {
   return {
     isBlockPast: ({ context }: RoutineRunPieceInput) =>
       context.block !== null && context.block.endsAt <= readNow(clock),
     isStepHeld: ({ context }: RoutineRunPieceInput) => !context.isStepStarted,
-    isStepBlocked: ({ context }: RoutineRunPieceInput) => isStepBlocked(context),
     isStoppable: ({ context }: RoutineRunPieceInput) => context.source.type !== 'block',
   };
 }

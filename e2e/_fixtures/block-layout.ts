@@ -111,10 +111,13 @@ export async function checkBlockRun(
     await expect(page.getByRole('button', { name: 'Stop', exact: true })).toBeHidden();
   });
 
-  await checkScreen(page, 'the run of a block with a step that does not fit', async () => {
+  await checkScreen(page, 'the run of a block with a step that needs too much time', async () => {
     await resume.click();
     await done.click();
     await expect(page.getByRole('heading', { name: 'Deep work', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Open the step' })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('group', { name: /this needs 2 h$/ })).toBeVisible();
+    for (const button of [done, pause, page.getByRole('button', { name: 'Open the step' })]) {
+      await expect(button).toBeInViewport({ ratio: 1 });
+    }
   });
 }

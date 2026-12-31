@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  isStepFitting,
-  toOverbookedMinutes,
-  toWorkSeconds,
-} from '../../src/block-run/block-room.helpers';
+import { toOverbookedMinutes, toWorkSeconds } from '../../src/block-run/block-room.helpers';
 import {
   listStepsOf,
   toPlan,
@@ -14,69 +10,6 @@ import {
   toWeeklyTask,
 } from '../_fixtures/block-run/block-play';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
-
-describe('the room of a block', () => {
-  it('does not start "Stretch" at 07:17, because 07:27 is after 07:25', () => {
-    const stops = {
-      blockEndsAt: Date.parse('2026-12-16T07:30:00.000Z'),
-      bufferMinutes: 5,
-      nextBlockStartsAt: null,
-    };
-
-    const isFitting = isStepFitting(
-      { estimateSeconds: 600 },
-      stops,
-      Date.parse('2026-12-16T07:17:00.000Z')
-    );
-
-    expect(isFitting).toBe(false);
-  });
-
-  it('resumes "Draft" at 09:10 with 18 of its 30 minutes left, because 09:28 is before 09:30', () => {
-    const stops = {
-      blockEndsAt: Date.parse('2026-12-16T09:30:00.000Z'),
-      bufferMinutes: 0,
-      nextBlockStartsAt: null,
-    };
-    const draft = { estimateSeconds: 1800, elapsedSeconds: 720 };
-
-    const isFitting = isStepFitting(draft, stops, Date.parse('2026-12-16T09:10:00.000Z'));
-
-    expect(isFitting).toBe(true);
-  });
-
-  it('does not start "Load washer" of your own run 5 minutes before the next block', () => {
-    const stops = {
-      blockEndsAt: null,
-      bufferMinutes: 0,
-      nextBlockStartsAt: Date.parse('2026-12-16T07:00:00.000Z'),
-    };
-
-    const isFitting = isStepFitting(
-      { estimateSeconds: 480 },
-      stops,
-      Date.parse('2026-12-16T06:55:00.000Z')
-    );
-
-    expect(isFitting).toBe(false);
-  });
-
-  it('starts a step that ends exactly at the next stop', () => {
-    const stops = {
-      blockEndsAt: Date.parse('2026-12-16T07:30:00.000Z'),
-      bufferMinutes: 0,
-      nextBlockStartsAt: null,
-    };
-
-    const isFitting = isStepFitting(
-      { estimateSeconds: 600 },
-      stops,
-      Date.parse('2026-12-16T07:20:00.000Z')
-    );
-
-    expect(isFitting).toBe(true);
-  });
-});
 
 describe('the work of a day', () => {
   it('overbooks a block of 30 minutes with 45 minutes of steps by 15 minutes', () => {

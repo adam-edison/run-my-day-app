@@ -2,7 +2,6 @@ import type { RunStep } from '../routine-run/run-step.domain';
 import { toSecondsNeeded } from '../routine-run/run-time.helpers';
 import type { BlockLength, RunStops } from './block-plan.domain';
 
-const MILLISECONDS_PER_SECOND = 1000;
 const MILLISECONDS_PER_MINUTE = 60_000;
 const SECONDS_PER_MINUTE = 60;
 
@@ -10,15 +9,6 @@ export function toNextStop({ blockEndsAt, bufferMinutes, nextBlockStartsAt }: Ru
   const noStop = Number.POSITIVE_INFINITY;
   const lastStart = (blockEndsAt ?? noStop) - bufferMinutes * MILLISECONDS_PER_MINUTE;
   return Math.min(lastStart, nextBlockStartsAt ?? noStop);
-}
-
-export function isStepFitting(
-  step: Pick<RunStep, 'estimateSeconds' | 'elapsedSeconds'>,
-  stops: RunStops,
-  now: number
-): boolean {
-  const neededMilliseconds = toSecondsNeeded(step) * MILLISECONDS_PER_SECOND;
-  return now + neededMilliseconds <= toNextStop(stops);
 }
 
 export function toWorkSeconds(steps: RunStep[]): number {

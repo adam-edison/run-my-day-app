@@ -36,7 +36,7 @@ export function RunStepRows({ state, now, onCurrentRowLayout }: RunStepRowsProps
 function toLineTimeText(line: RunOutlineLine, state: RoutineRunState, now: number): string {
   const { phase, backgroundEndsAt, estimateSeconds } = line;
 
-  if (phase === 'current' && state.phase !== 'notFitting') {
+  if (phase === 'current') {
     return toStepTimeText(state, now);
   }
 
