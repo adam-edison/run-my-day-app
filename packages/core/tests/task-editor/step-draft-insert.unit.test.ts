@@ -6,7 +6,7 @@ import { toGroupedStep } from '../_fixtures/task-editor/grouped-step';
 import { toOutline, toTaskDraft } from '../_fixtures/task-editor/task-draft';
 
 describe('inserting a step draft', () => {
-  it('inserts the step Rinse between two steps, with wait for done off', () => {
+  it('inserts the step Rinse between two steps, with wait for done on', () => {
     const steps: StepDraft[] = [
       {
         key: 'dishes',
@@ -58,7 +58,7 @@ describe('inserting a step draft', () => {
         title: 'Rinse',
         estimateSeconds: 300,
         loopCount: 1,
-        waitForDone: false,
+        waitForDone: true,
         groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
@@ -108,7 +108,7 @@ describe('inserting a step draft', () => {
         title: 'Soak',
         estimateSeconds: 300,
         loopCount: 1,
-        waitForDone: false,
+        waitForDone: true,
         groupId: null,
         status: 'ready',
         timeSpentSeconds: null,

@@ -74,7 +74,7 @@ describe('step list in the task editor', () => {
         title: 'Counters',
         estimateSeconds: 300,
         loopCount: 1,
-        waitForDone: false,
+        waitForDone: true,
         groupId: null,
       },
       {
@@ -82,7 +82,7 @@ describe('step list in the task editor', () => {
         title: 'Floor',
         estimateSeconds: 300,
         loopCount: 1,
-        waitForDone: false,
+        waitForDone: true,
         groupId: null,
       },
     ]);
