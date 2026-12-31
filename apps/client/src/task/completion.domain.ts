@@ -4,13 +4,13 @@ export interface CompletionView {
   status: TaskStatus;
   completedDue: Due | null;
   isSlidingIn: boolean;
-  nextDueText: string | null;
+  message: string | null;
 }
 
 export type OpenStepsChoice = 'kept' | 'finished';
 
 export interface CompletionToastProps {
-  nextDueText: string | null;
+  message: string | null;
   canUndo: boolean;
   onUndo: () => void;
   onClose: () => void;

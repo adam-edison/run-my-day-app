@@ -1,5 +1,5 @@
 import type { DayAndTimeHistory } from '@run-my-day/core/day-and-time';
-import { restartRecurringTask, type Task, toCompletionRecord } from '@run-my-day/core/task';
+import { restartCompletedTask, type Task, toCompletionRecord } from '@run-my-day/core/task';
 
 export const history: DayAndTimeHistory = [
   {
@@ -17,5 +17,6 @@ export function toSavedProgress(
   now: string
 ): Task {
   const record = toCompletionRecord(task, status, now);
-  return restartRecurringTask({ ...task, steps, status, ...record }, { history, now });
+  const completed = { ...task, steps, status, ...record };
+  return restartCompletedTask({ before: task, completed }, { history, now });
 }

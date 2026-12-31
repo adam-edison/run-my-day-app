@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 
 import type { RoutineRunApis, RunSource } from '../../../src/routine-run/routine-run';
-import { restartRecurringTask, type Step, type Task, toStepDone } from '../../../src/task/task';
+import { restartCompletedTask, type Step, type Task, toStepDone } from '../../../src/task/task';
 import { toBlockApis } from '../block-run/block-apis';
 import { toRoutine, toTask } from '../routine-editor/ready-routine-editor';
 import { newYorkHistory, openRunActor, toRunLogApi, toRunStore } from './routine-run';
@@ -30,7 +30,8 @@ export function openRunsByHand(task: Task, runStore: RoutineRunApis['runStore'] 
     const { steps, status } = result.type === 'progress' ? result : kept.task;
     const now = new Date().toISOString();
     const moment = { history: newYorkHistory, now };
-    kept.task = restartRecurringTask({ ...kept.task, steps, status }, moment);
+    const completed = { ...kept.task, steps, status };
+    kept.task = restartCompletedTask({ before: kept.task, completed }, moment);
     return Promise.resolve({ type: 'markedDone', task: kept.task });
   });
   const actor = openRunActor({

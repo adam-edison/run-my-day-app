@@ -15,11 +15,8 @@ import type {
 import type { StepUpdate } from '../task/task-edit.domain';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import { toCompletionRecord, toRestoredRecord } from '../task/completion-record.helpers';
-import {
-  applyStepProgress,
-  restartRecurringTask,
-  toCompletedProgress,
-} from '../task/task-progress.helpers';
+import { restartCompletedTask } from '../task/extra-completion.helpers';
+import { applyStepProgress, toCompletedProgress } from '../task/task-progress.helpers';
 import { toTaskUpdate } from '../task/task-update.helpers';
 import type { Completion } from '../task/completion-undo.domain';
 import { toCompletionUndo } from '../task/completion-undo.helpers';
@@ -89,7 +86,9 @@ export function applyTaskSave(
   const { removedRepeat: _removedRepeat, ...update } = result.update;
   const task = { ...before, ...update, steps: toSteps(update.steps) };
   const isOpen = before.status !== 'done';
-  return { type: 'changed', task: isOpen ? restartIfRecurring(task, moment) : task };
+  const counted = { ...before, postponeCount: result.postponeCount };
+  const completion = { before: counted, completed: task };
+  return { type: 'changed', task: isOpen ? restartCompletedTask(completion, moment) : task };
 }
 
 export function applyStepDone(
@@ -191,18 +190,9 @@ function applyProgress(
   moment: ProgressMoment
 ): DeviceTaskChange {
   const completion = toCompletionRecord(before, status, moment.now);
-  const task = restartIfRecurring({ ...before, steps, status, ...completion }, moment);
+  const completed = { ...before, steps, status, ...completion };
+  const task = restartCompletedTask({ before, completed }, moment);
   return { type: 'changed', task };
-}
-
-function restartIfRecurring(task: Task, { history, now }: ProgressMoment): Task {
-  const [first, ...later] = history;
-
-  if (first === undefined) {
-    return task;
-  }
-
-  return restartRecurringTask(task, { history: [first, ...later], now });
 }
 
 function toSteps(updates: StepUpdate[]): Step[] {

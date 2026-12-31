@@ -12,7 +12,8 @@ import {
   toCreateTaskRequest,
   toNewDeviceTask,
   toNextDateRequest,
-  withPostponeChange,
+  withExtraMark,
+  withSaveMarks,
   withStepIds,
 } from '@run-my-day/core/sync';
 import {
@@ -103,9 +104,9 @@ export class DeviceTaskClient
     const withIds = withStepIds(request, () => this.ids.createId());
     const result = await this.changeTask(request, signal, (before, progressMoment, store) => {
       const moment = withRoutines(progressMoment, store);
-      const counted = withPostponeChange(before, withIds, moment);
-      const change = { type: 'updateTask' as const, request: counted };
-      return { change, result: applyTaskSave(before, counted, moment) };
+      const marked = withSaveMarks(before, withIds, moment);
+      const change = { type: 'updateTask' as const, request: marked };
+      return { change, result: applyTaskSave(before, marked, moment) };
     });
     return result.type === 'changed'
       ? { type: 'saved', savedTask: { task: result.task, editEventId: request.editEventId } }
@@ -117,7 +118,7 @@ export class DeviceTaskClient
     signal: AbortSignal
   ): Promise<MarkStepDoneResult> {
     const result = await this.changeTask(request, signal, (before, moment) => ({
-      change: { type: 'markStepDone', request },
+      change: { type: 'markStepDone', request: withExtraMark(before, request, moment) },
       result: applyStepDone(before, request, moment),
     }));
     return result.type === 'changed' ? { type: 'markedDone', task: result.task } : result;
@@ -150,7 +151,7 @@ export class DeviceTaskClient
     signal: AbortSignal
   ): Promise<CompleteTaskResult> {
     const result = await this.changeTask(request, signal, (before, moment) => ({
-      change: { type: 'completeTask', request },
+      change: { type: 'completeTask', request: withExtraMark(before, request, moment) },
       result: applyTaskCompletion(before, request, moment),
     }));
     return result.type === 'changed' ? { type: 'completed', task: result.task } : result;

@@ -120,7 +120,7 @@ function toTitleAfter(event: ActivityEvent, laterTitle: string): string {
   if (event.itemType === 'routine') {
     return toRoutineTitleAfter(event, laterTitle);
   }
-  if (event.eventType === 'statusChanged' || event.eventType === 'loopEnded' || isRunEvent(event)) {
+  if (isProgressEvent(event) || isRunEvent(event)) {
     return laterTitle;
   }
   if (event.itemType === 'comment') {
@@ -130,6 +130,15 @@ function toTitleAfter(event: ActivityEvent, laterTitle: string): string {
     return toGroupName(event.changes) || laterTitle;
   }
   return toNamedTitleAfter(event, laterTitle);
+}
+
+function isProgressEvent(
+  event: ActivityEvent
+): event is Extract<
+  ActivityEvent,
+  { eventType: 'statusChanged' | 'extraCompletion' | 'loopEnded' }
+> {
+  return ['statusChanged', 'extraCompletion', 'loopEnded'].includes(event.eventType);
 }
 
 function toNamedTitleAfter(

@@ -55,6 +55,7 @@ export function createTaskEditorMachine(
           labelsChanged: change,
           notesChanged: change,
           announcesResumingChanged: change,
+          extraCompletionsChanged: change,
           dueChanged: change,
           draftRestored: { actions: 'raiseRestored' },
           undoDropped: { actions: ['recordUndoDropped', 'dropRefusedUndo'] },

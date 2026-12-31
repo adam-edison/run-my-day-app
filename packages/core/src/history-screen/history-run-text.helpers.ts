@@ -78,8 +78,12 @@ function toCompletionFields(
 
   const { status, due } = completion;
   const toDue = toDueFormat(today);
+  const statusField: HistoryField =
+    status === 'extraCompletion'
+      ? toTextField('Status', 'Extra completion')
+      : { label: 'Status', type: 'value', value: toTaskStatus(status) };
   return [
-    { label: 'Status', type: 'value', value: toTaskStatus(status) },
+    statusField,
     ...(due === undefined ? [] : [{ label: 'Due', type: 'value' as const, value: toDue(due) }]),
   ];
 }

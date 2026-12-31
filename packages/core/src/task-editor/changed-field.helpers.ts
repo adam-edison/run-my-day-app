@@ -27,6 +27,7 @@ function toComparedFields({ due, ...draft }: TaskDraft): { name: string; value: 
     { name: 'status', value: draft.status },
     { name: 'priority', value: draft.priority },
     { name: 'announcesResuming', value: isAnnouncementOn(draft.announcesResuming) },
+    { name: 'extraCompletions', value: draft.extraCompletions ?? false },
     { name: 'category', value: draft.categoryId },
     { name: 'tags', value: draft.tagIds },
     { name: 'dueDate', value: due.date },
