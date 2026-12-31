@@ -1,18 +1,12 @@
 import type { MusicLibraryScreenState } from '@run-my-day/core/music-library-screen';
 import { useSelector } from '@xstate/react';
-import { useContext } from 'react';
 
 import { useAppClients } from '../../app.context';
-import { MusicLibraryContext } from '../music-library.context';
+import { useProvidedMusicLibrary } from './use-provided-music-library.hook';
 
 export function useMusicLibrary() {
   const { musicFolderAccess } = useAppClients();
-  const actor = useContext(MusicLibraryContext);
-
-  if (actor === null) {
-    throw new Error('MusicLibraryContext provider is missing');
-  }
-
+  const actor = useProvidedMusicLibrary();
   const snapshot = useSelector(actor, current => current);
   const phase = typeof snapshot.value === 'string' ? snapshot.value : 'scanning';
   const state: MusicLibraryScreenState = { phase, ...snapshot.context };
