@@ -1,11 +1,13 @@
+import type { Block } from '@run-my-day/core/block';
 import type { Label } from '@run-my-day/core/label';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
 
-import type { DeviceServerApis } from '../../../src/device-data/device-data.domain';
+import type { DeviceServerApis } from '../../../src/device-data/device-server.domain';
 import { SessionFake } from '../authentication/session.fake';
+import { BlockApiFake } from '../block/block-api.fake';
 import { ConnectionEventsFake } from '../connection/connection-events.fake';
 import { ChangeStreamFake } from './change-stream.fake';
 import { DeviceCopyApiFake } from './device-copy-api.fake';
@@ -26,6 +28,7 @@ interface DeviceServerContents {
   taskViews?: TaskView[];
   routines?: Routine[];
   playlists?: Playlist[];
+  blocks?: Block[];
   labels?: Label[];
 }
 
@@ -44,6 +47,7 @@ export class DeviceServerFake {
   readonly routineApi: CurrentTasksRoutineApiFake;
   readonly taskViewApi: TaskViewServerFake;
   readonly playlistApi: PlaylistApiFake;
+  readonly blockApi: BlockApiFake;
   readonly trackPlayApi = new TrackPlayServerFake();
   readonly labelApi: LabelServerFake;
   readonly runLogApi = new RunLogServerFake();
@@ -59,18 +63,21 @@ export class DeviceServerFake {
     taskViews = [],
     routines = [],
     playlists = [],
+    blocks = [],
     labels = [],
   }: DeviceServerContents = {}) {
     this.taskApi = new RunTaskApiFake(tasks);
     this.routineApi = new CurrentTasksRoutineApiFake(routines, this.taskApi);
     this.taskViewApi = new TaskViewServerFake(taskViews);
     this.playlistApi = new PlaylistApiFake(playlists);
+    this.blockApi = new BlockApiFake(blocks);
     this.labelApi = new LabelServerFake(labels);
     const listApis = {
       taskApi: this.toAnswering(this.taskApi),
       taskViewApi: this.toAnswering(this.taskViewApi),
       routineApi: this.toAnswering(this.routineApi),
       playlistApi: this.toAnswering(this.playlistApi),
+      blockApi: this.toAnswering(this.blockApi),
       trackPlayApi: this.toAnswering(this.trackPlayApi),
       labelApi: this.toAnswering(this.labelApi),
       dayAndTimeApi: this.toAnswering(new DayAndTimeApiFake()),

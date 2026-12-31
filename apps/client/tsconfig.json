@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["ES2022", "ES2024.Promise", "DOM", "DOM.Iterable"],
+    "lib": ["ES2022", "ES2023.Array", "ES2024.Promise", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "types": ["node", "jest"]
   },
@@ -11,6 +11,7 @@
     "tests/**/*.ts",
     "tests/**/*.tsx",
     "app.config.ts",
+    "download-speech-files.script.ts",
     "generate-service-worker.script.ts",
     "../server/settings.d.ts"
   ]

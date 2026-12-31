@@ -18,7 +18,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
 
 describe('settings page', () => {
-  it('lists the six groups in order, each with its current value', async () => {
+  it('lists the seven groups in order, each with its current value', async () => {
     const calendarApi = new CalendarApiFake({ state: 'notConnected' });
     const dayAndTimeApi = new DayAndTimeApiFake([
       {
@@ -41,13 +41,14 @@ describe('settings page', () => {
 
     expect(await screen.findByText('Day starts at 05:00')).toBeOnTheScreen();
     const rows = screen.getAllByRole('link');
-    expect(rows).toHaveLength(6);
+    expect(rows).toHaveLength(7);
     expect(rows[0]).toHaveTextContent('CalendarNot connected');
     expect(rows[1]).toHaveTextContent('Music libraryNo tracks yet');
-    expect(rows[2]).toHaveTextContent('Categories1');
-    expect(rows[3]).toHaveTextContent('Tags2');
-    expect(rows[4]).toHaveTextContent('Day and timeDay starts at 05:00');
-    expect(rows[5]).toHaveTextContent('DisplayDark');
+    expect(rows[2]).toHaveTextContent('AnnouncementsReady');
+    expect(rows[3]).toHaveTextContent('Categories1');
+    expect(rows[4]).toHaveTextContent('Tags2');
+    expect(rows[5]).toHaveTextContent('Day and timeDay starts at 05:00');
+    expect(rows[6]).toHaveTextContent('DisplayDark');
     expect(screen.queryByTestId('settings-problem')).toBeNull();
   });
 
@@ -65,9 +66,9 @@ describe('settings page', () => {
     await openSettings(createAppClientsFake({ calendarApi, dayAndTimeApi }));
 
     const rows = await screen.findAllByRole('link');
-    expect(rows).toHaveLength(6);
+    expect(rows).toHaveLength(7);
     expect(rows[0]).toHaveTextContent(/^Calendar$/);
-    expect(rows[4]).toHaveTextContent(/^Day and time$/);
+    expect(rows[5]).toHaveTextContent(/^Day and time$/);
   });
 
   it.each<{ status: CalendarStatus; value: string }>([

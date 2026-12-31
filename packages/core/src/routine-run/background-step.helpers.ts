@@ -1,6 +1,6 @@
 import type { BackgroundStep, BackgroundTask } from './background-task.domain';
 import type { RoutineRunState } from './routine-run.domain';
-import type { RunStep } from './saved-run.domain';
+import type { RunStep } from './run-step.domain';
 import { toCurrentCountsFrom } from './run-extension.helpers';
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -25,6 +25,8 @@ export function toBackgroundSteps({
     const { id, startedAt, extensions, currentIndex } = task;
     return task.steps.slice(currentIndex, currentIndex + 1).map(step => ({
       id,
+      taskId: step.taskId,
+      stepId: step.stepId,
       stepTitle: step.stepTitle,
       estimateSeconds: step.estimateSeconds,
       countsFrom: toCurrentCountsFrom({ currentStartedAt: startedAt, extensions }),

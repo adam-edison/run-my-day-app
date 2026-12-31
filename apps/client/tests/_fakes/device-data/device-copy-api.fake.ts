@@ -1,3 +1,4 @@
+import type { BlockApiInterface } from '@run-my-day/core/block';
 import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { LabelApiInterface } from '@run-my-day/core/label';
 import type { PlaylistApiInterface } from '@run-my-day/core/playlist';
@@ -6,7 +7,7 @@ import type { PlayedTrack } from '@run-my-day/core/track-play';
 import type {
   DeviceCopyApiInterface,
   DeviceServerApis,
-} from '../../../src/device-data/device-data.domain';
+} from '../../../src/device-data/device-server.domain';
 import type { RunningDeviceServerFake } from '../routine-run/running-device-server.fake';
 
 interface ListApis extends Omit<
@@ -14,6 +15,7 @@ interface ListApis extends Omit<
   'deviceCopyApi' | 'runLogApi' | 'runningDeviceApi'
 > {
   playlistApi: PlaylistApiInterface;
+  blockApi: BlockApiInterface;
   trackPlayApi: DeviceServerApis['trackPlayApi'] & { listPlayedTracks(): Promise<PlayedTrack[]> };
   labelApi: DeviceServerApis['labelApi'] & Pick<LabelApiInterface, 'listLabels'>;
 }
@@ -28,19 +30,20 @@ export class DeviceCopyApiFake implements DeviceCopyApiInterface {
   }
 
   async readCopy(signal: AbortSignal): Promise<DeviceCopy> {
-    const { taskApi, routineApi, taskViewApi } = this.listApis;
-    const { playlistApi, trackPlayApi, labelApi, dayAndTimeApi } = this.listApis;
-    const [tasks, routines, taskViews, playlists, playedTracks, labels, history] =
+    const { taskApi, routineApi, taskViewApi, playlistApi } = this.listApis;
+    const { trackPlayApi, blockApi, labelApi, dayAndTimeApi } = this.listApis;
+    const [tasks, routines, taskViews, playlists, playedTracks, blocks, labels, history] =
       await Promise.all([
         taskApi.listTasks(signal),
         routineApi.listRoutines(signal),
         taskViewApi.listTaskViews(signal),
         playlistApi.listPlaylists(signal),
         trackPlayApi.listPlayedTracks(),
+        blockApi.listBlocks(signal),
         labelApi.listLabels(signal),
         dayAndTimeApi.listDayAndTimeHistory(signal),
       ]);
-    const lists = { tasks, routines, taskViews, playlists, playedTracks, labels, history };
+    const lists = { tasks, routines, taskViews, playlists, playedTracks, blocks, labels, history };
     const { stored: runningDevice } = this.runningDeviceApi;
     return { ...lists, runningDevice };
   }

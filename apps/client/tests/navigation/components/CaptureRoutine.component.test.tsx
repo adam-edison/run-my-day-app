@@ -9,7 +9,7 @@ import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('adding a routine from the add window', () => {
   it.each(['/tasks', '/routines', '/history', '/library'])(
-    'opens with Task chosen, and offers Task and Routine, on %s',
+    'opens with Task chosen, and offers Task, Routine, and Block, on %s',
     async path => {
       await openTasks(createAppClientsFake(), path);
       const user = userEvent.setup();
@@ -18,7 +18,7 @@ describe('adding a routine from the add window', () => {
 
       expect(screen.getByRole('tab', { name: 'Task' })).toBeSelected();
       expect(screen.getByRole('tab', { name: 'Routine' })).not.toBeSelected();
-      expect(screen.queryByRole('tab', { name: 'Block' })).toBeNull();
+      expect(screen.getByRole('tab', { name: 'Block' })).not.toBeSelected();
       expect(screen.getByLabelText('Task title')).toBeOnTheScreen();
     }
   );

@@ -10,10 +10,15 @@ import {
 import type { TaskView } from '@run-my-day/core/task-view';
 import { asc, eq, gt, inArray, max } from 'drizzle-orm';
 
-import type { DeviceDatabase, DeviceTransaction, TaskValuesMoment } from './device-data.domain';
+import type {
+  DeviceDatabase,
+  DeviceTransaction,
+  TaskReplacement,
+  TaskValuesMoment,
+} from './device-data.domain';
 import {
+  deviceBlock,
   deviceDayAndTimeVersion,
-  deviceLoad,
   devicePlaylist,
   deviceRoutine,
   deviceTask,
@@ -25,24 +30,34 @@ export const WRITE_PAGE_SIZE = 100;
 
 export function toNextPosition(
   transaction: DeviceTransaction,
-  table: typeof deviceTask | typeof deviceRoutine | typeof deviceTaskView | typeof devicePlaylist
+  table:
+    | typeof deviceTask
+    | typeof deviceRoutine
+    | typeof deviceTaskView
+    | typeof devicePlaylist
+    | typeof deviceBlock
 ): number {
   const last = max(table.position);
   const row = transaction.select({ last }).from(table).get();
   return (row?.last ?? -1) + 1;
 }
 
-export function writeTasks(transaction: DeviceTransaction, tasks: Task[]): void {
-  transaction.delete(deviceTask).run();
-
-  for (let start = 0; start < tasks.length; start += WRITE_PAGE_SIZE) {
-    const rows = tasks.slice(start, start + WRITE_PAGE_SIZE).map((task, offset) => ({
-      id: task.id,
-      position: start + offset,
-      task,
-    }));
-    transaction.insert(deviceTask).values(rows).run();
+export function replaceTasks(transaction: DeviceTransaction, replacement: TaskReplacement): void {
+  if (!hasSameOrder(replacement)) {
+    writeAllTasks(transaction, replacement.after);
+    return;
   }
+
+  for (const task of listChangedTasks(replacement)) {
+    const isTask = eq(deviceTask.id, task.id);
+    transaction.update(deviceTask).set({ task }).where(isTask).run();
+  }
+}
+
+export function listChangedTasks({ before, after }: TaskReplacement): Task[] {
+  const textPairs = before.map(task => [task.id, JSON.stringify(task)] as const);
+  const textsBefore = new Map(textPairs);
+  return after.filter(task => textsBefore.get(task.id) !== JSON.stringify(task));
 }
 
 export function writeRoutines(transaction: DeviceTransaction, saved: SavedRoutine[]): void {
@@ -67,29 +82,22 @@ export function writePlaylists(transaction: DeviceTransaction, playlists: Playli
 }
 
 export function writeHistory(transaction: DeviceTransaction, history: DayAndTimeVersion[]): void {
+  const saved = readHistory(transaction);
+
+  if (JSON.stringify(saved) === JSON.stringify(history)) {
+    return;
+  }
+
   transaction.delete(deviceDayAndTimeVersion).run();
   history.forEach((version, position) =>
     transaction.insert(deviceDayAndTimeVersion).values({ position, version }).run()
   );
 }
 
-export function readHistory(database: DeviceDatabase): DayAndTimeVersion[] {
+export function readHistory(database: DeviceDatabase | DeviceTransaction): DayAndTimeVersion[] {
   const byPosition = asc(deviceDayAndTimeVersion.position);
   const rows = database.select().from(deviceDayAndTimeVersion).orderBy(byPosition).all();
   return rows.map(row => row.version);
-}
-
-export function readLoads(database: DeviceDatabase | DeviceTransaction) {
-  return database.select().from(deviceLoad).all();
-}
-
-export function writeLoad(transaction: DeviceTransaction, loadedAt: string): void {
-  const loaded = { hasTaskViews: true, hasPlaylists: true, hasLabels: true };
-  transaction.delete(deviceLoad).run();
-  transaction
-    .insert(deviceLoad)
-    .values({ id: 1, loadedAt, ...loaded })
-    .run();
 }
 
 export function readTaskRows(database: DeviceDatabase | DeviceTransaction) {
@@ -193,4 +201,21 @@ function toPlaylistFields(playlist: Playlist): Playlist {
 
 function toRoutineFields(routine: SavedRoutine): SavedRoutine {
   return { ...routine, lastRunAt: routine.lastRunAt ?? null };
+}
+
+function hasSameOrder({ before, after }: TaskReplacement): boolean {
+  return before.length === after.length && after.every(({ id }, index) => before[index]?.id === id);
+}
+
+function writeAllTasks(transaction: DeviceTransaction, tasks: Task[]): void {
+  transaction.delete(deviceTask).run();
+
+  for (let start = 0; start < tasks.length; start += WRITE_PAGE_SIZE) {
+    const rows = tasks.slice(start, start + WRITE_PAGE_SIZE).map((task, offset) => ({
+      id: task.id,
+      position: start + offset,
+      task,
+    }));
+    transaction.insert(deviceTask).values(rows).run();
+  }
 }

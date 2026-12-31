@@ -5,13 +5,9 @@ import { join } from 'node:path';
 
 import { onTestFinished } from 'vitest';
 
-import type {
-  HandTestApp,
-  ListedHandTest,
-  PageList,
-  TestInList,
-} from '../../../harness/hand-tests/hand-test.domain';
+import type { HandTestApp, ListedHandTest } from '../../../harness/hand-tests/hand-test.domain';
 import { readHandTest } from '../../../harness/hand-tests/hand-test-store';
+import { listOpenPullRequests } from '../../../harness/hand-tests/open-pull-requests';
 import { startPageServer } from '../../../harness/hand-tests/page-server';
 import { updateMergeReadiness } from '../../../harness/hand-tests/merge-readiness-updates';
 import {
@@ -23,7 +19,8 @@ import { withProgressStore } from '../../../harness/progress-store';
 import { checkStreams } from '../../../harness/stream-check';
 import { runGit } from '../secret-scan-folders';
 import { makeGitHubPull, makePullReadinessAnswer, startIdleStreams } from './github';
-import { answerGitHub } from './harness';
+import { answerGitHub, changeFakeSession } from './harness';
+import { writeLastMessage } from './transcripts';
 
 export const TWO_CASES = [
   '## Hand test for #38: Scan folders',
@@ -154,23 +151,21 @@ export function readApp(harness: Harness): HandTestApp {
   return requireHandTest(harness).app;
 }
 
-export async function readProgress(address: string): Promise<string | undefined> {
-  const { progress } = await readListedTest(address);
-  return progress;
+export function listReadiness({ databasePath }: Harness): string[] {
+  const pulls = withProgressStore(databasePath, listOpenPullRequests);
+  return pulls.map(({ readiness }) => readiness);
 }
 
-export async function readPageList(address: string): Promise<PageList> {
-  const response = await fetch(`${address}/api/tests`);
-  return (await response.json()) as PageList;
-}
-
-export async function readListedTest(address: string): Promise<TestInList> {
-  const { tests } = await readPageList(address);
-  const [listed] = tests;
-
-  if (listed === undefined) {
-    throw new Error('The page lists no hand test');
-  }
-
-  return listed;
+export async function submitDuringBackgroundWork(
+  sessionName: string,
+  lastMessageAt: string
+): Promise<Harness> {
+  const { harness } = await startWithTicketBranch();
+  await publishText(harness, TWO_CASES);
+  const address = await openPage(harness);
+  await writeLastMessage(harness, { sessionName, writtenAt: lastMessageAt });
+  await changeFakeSession(harness, sessionName, { state: 'done', status: 'busy', startedAt: 0 });
+  await markCase(address, requireHandTest(harness), { number: 1, result: 'failed' });
+  await submitTest(address, requireHandTest(harness));
+  return harness;
 }

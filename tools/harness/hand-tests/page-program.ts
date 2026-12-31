@@ -12,7 +12,8 @@ export async function startPage(harness: Harness): Promise<string[]> {
   try {
     const script = writeSharing(harness, harness.page);
     await runOnComputer(harness, PAGE_COMPUTER, { script, isQuick: true });
-    return [`Hand tests: ${await readPageAddress(harness)}`];
+    await readPageAddress(harness);
+    return [];
   } catch (error) {
     return [describeClosedPage(error)];
   }
@@ -32,13 +33,14 @@ export async function restartPage(harness: Harness): Promise<string[]> {
   return ['The hand test page was started again'];
 }
 
-export async function listPageLines(harness: Harness): Promise<string[]> {
+export async function listPageProblems(harness: Harness): Promise<string[]> {
   if (!(await isBackgroundProgramRunning(harness, harness.page))) {
     return [];
   }
 
   try {
-    return [`Hand tests: ${await readPageAddress(harness)}`];
+    await readPageAddress(harness);
+    return [];
   } catch (error) {
     return [describeClosedPage(error)];
   }

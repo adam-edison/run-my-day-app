@@ -1,20 +1,16 @@
 import { assertEvent, fromCallback, fromPromise } from 'xstate';
 
 import type { TaskEditorRejection } from '../task-editor/task-editor-api.domain';
-import type {
-  RoutineRunApis,
-  RoutineRunEvent,
-  RoutineRunPieceInput,
-  SaveNoteReason,
-} from './routine-run.domain';
-import type { StepSave } from './saved-run.domain';
+import type { RoutineRunApis, RoutineRunPieceInput } from './routine-run.domain';
+import type { RoutineRunEvent } from './routine-run-event.domain';
 import { readFirstSave } from './routine-run-steps.helpers';
 import type {
   InnerRunRecord,
-  RunEndRecord,
+  LoggedRunEnd,
+  LoggedRunStart,
   RunLogApiInterface,
-  RunStartRecord,
 } from './run-record.domain';
+import type { SaveNoteReason, StepSave } from './run-save.domain';
 import type { RunContentResult, RunSource } from './run-source.domain';
 
 export function createRoutineRunRequests(apis: RoutineRunApis) {
@@ -31,13 +27,13 @@ export function createRoutineRunRequests(apis: RoutineRunApis) {
       const answer = attemptStepSave(apis.taskApi, input, signal);
       void answer.then(sendBack);
     }),
-    recordRunStart: fromPromise<void, RunStartRecord>(({ input }) =>
+    recordRunStart: fromPromise<void, LoggedRunStart>(({ input }) =>
       attemptRecord(() => apis.runLogApi.recordRunStart(input))
     ),
     recordInnerRun: fromPromise<void, InnerRunRecord | undefined>(({ input }) =>
       attemptRecord(() => sendInnerRunRecord(apis.runLogApi, input))
     ),
-    recordRunEnd: fromPromise<void, RunEndRecord>(({ input }) =>
+    recordRunEnd: fromPromise<void, LoggedRunEnd>(({ input }) =>
       attemptRecord(() => apis.runLogApi.recordRunEnd(input))
     ),
   };
@@ -123,6 +119,10 @@ async function loadContent(
       : result;
   }
 
+  if (source.type === 'block') {
+    return { type: 'rejected', rejection: 'notFound' };
+  }
+
   const taskId = source.type === 'task' ? source.id : source.taskId;
   const result = await taskApi.getTask({ id: taskId }, signal);
 
@@ -148,11 +148,21 @@ async function attemptStepSave(
   signal: AbortSignal
 ): Promise<RoutineRunEvent> {
   try {
-    const result = await taskApi.markStepDone(save.request, signal);
+    const result = await sendStepSave(taskApi, save, signal);
     return result.type === 'rejected'
       ? { type: 'saveRefused', reason: toSaveNoteReason(result.rejection) }
       : { type: 'saved' };
   } catch {
     return { type: 'saveRefused', reason: 'unconfirmed' };
   }
+}
+
+function sendStepSave(taskApi: RoutineRunApis['taskApi'], save: StepSave, signal: AbortSignal) {
+  if (save.type === 'interruptStep') {
+    return taskApi.interruptStep(save.request, signal);
+  }
+
+  return save.type === 'setStepReady'
+    ? taskApi.setStepReady(save.request, signal)
+    : taskApi.markStepDone(save.request, signal);
 }

@@ -20,8 +20,7 @@ const TICKET_TABLES = [
   'hand_test_entries',
   'hand_test_screenshots',
   'stream_messages',
-  'open_pull_requests',
-  'stream_answers',
+  'ticket_pull_requests',
 ];
 
 interface HandTestRow {

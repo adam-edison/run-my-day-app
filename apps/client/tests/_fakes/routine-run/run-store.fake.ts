@@ -1,12 +1,19 @@
-import type { BackgroundTask, RunStoreInterface, SavedRun } from '@run-my-day/core/routine-run';
+import type {
+  BackgroundTask,
+  EventMemory,
+  RunStoreInterface,
+  SavedRun,
+} from '@run-my-day/core/routine-run';
 import type { DeviceRuns } from '@run-my-day/core/running-device';
 
 export class RunStoreFake implements RunStoreInterface {
   private runs: SavedRun[] = [];
   private backgroundTasks: BackgroundTask[] = [];
+  private eventMemory: EventMemory = { blocks: [], toldEventIds: [] };
 
   async readRuns(): Promise<DeviceRuns> {
-    return { runs: this.runs, background: this.backgroundTasks, elsewhere: null };
+    const { runs, backgroundTasks: background, eventMemory } = this;
+    return { runs, background, eventMemory, elsewhere: null };
   }
 
   async readNewestRuns(): Promise<DeviceRuns> {
@@ -25,5 +32,9 @@ export class RunStoreFake implements RunStoreInterface {
 
   async saveBackgroundTasks(tasks: BackgroundTask[]): Promise<void> {
     this.backgroundTasks = tasks;
+  }
+
+  async saveEventMemory(memory: EventMemory): Promise<void> {
+    this.eventMemory = memory;
   }
 }

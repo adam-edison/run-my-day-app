@@ -29,24 +29,15 @@ export const CREATE_HAND_TEST_TABLES = `
     case_key TEXT NOT NULL,
     PRIMARY KEY (file_name, case_key)
   );
-  CREATE TABLE IF NOT EXISTS open_pull_requests (
+  CREATE TABLE IF NOT EXISTS ticket_pull_requests (
     ticket_number INTEGER PRIMARY KEY,
-    number INTEGER NOT NULL,
-    address TEXT NOT NULL,
-    was_session_done INTEGER NOT NULL
+    number INTEGER NOT NULL
   );
   CREATE TABLE IF NOT EXISTS pull_request_readiness (
     number INTEGER PRIMARY KEY,
     commit_id TEXT NOT NULL,
     readiness TEXT NOT NULL,
     is_told INTEGER NOT NULL
-  );
-  CREATE TABLE IF NOT EXISTS stream_answers (
-    ticket_number INTEGER PRIMARY KEY,
-    question TEXT NOT NULL,
-    text TEXT NOT NULL,
-    answered_at TEXT NOT NULL,
-    is_delivered INTEGER NOT NULL
   );
   CREATE TABLE IF NOT EXISTS stream_messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

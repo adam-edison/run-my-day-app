@@ -131,6 +131,7 @@ describe('a step that runs in the background', () => {
       estimateSeconds: 2700,
       loopCount: 1,
       waitForDone: false,
+      announcesStart: true,
     };
 
     const action = toStepEditAction(

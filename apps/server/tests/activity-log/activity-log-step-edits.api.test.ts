@@ -105,6 +105,7 @@ describe('step edits in the activity log', () => {
           estimateSeconds: { old: null, new: 300 },
           loopCount: { old: null, new: 1 },
           waitForDone: { old: null, new: false },
+          announcesStart: { old: null, new: true },
         },
       },
       {

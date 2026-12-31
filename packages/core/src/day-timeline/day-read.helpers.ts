@@ -4,7 +4,7 @@ import type { CalendarEvent, CalendarEventsRead } from '../calendar/calendar.dom
 import { toCalendarReadWindow } from '../calendar/calendar-read-window.helpers';
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { toDayAndTimeHistory, toTimeZoneAt, toUserDate } from '../day-and-time/user-date.helpers';
-import type { DayPageInput, DayReadState, ShownDay } from './day-timeline.domain';
+import type { ShownDayInput, DayReadState, ShownDay } from './day-timeline.domain';
 
 export function toShownDay({
   calendarRead,
@@ -12,7 +12,7 @@ export function toShownDay({
   deviceTimeZone,
   now,
   daysFromToday,
-}: DayPageInput): ShownDay {
+}: ShownDayInput): ShownDay {
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
   const today = toUserDate(history, now);
   const date = Temporal.PlainDate.from(today).add({ days: daysFromToday }).toString();
@@ -24,7 +24,7 @@ export function toShownDay({
 }
 
 export function toDayEvents(
-  { calendarRead, dayRead }: DayPageInput,
+  { calendarRead, dayRead }: ShownDayInput,
   { date, isCovered, needsRead }: ShownDay
 ): { events: CalendarEvent[]; readState: DayReadState } {
   const { events: savedEvents } = calendarRead;

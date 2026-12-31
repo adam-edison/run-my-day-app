@@ -6,8 +6,18 @@ import type { stepColumns, stepGroupColumns, taskColumns } from './task-columns.
 import type { task } from './task.schema';
 
 export function toStep(row: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
-  const { taskId: _taskId, position: _position, finishedOuterRounds, ...fields } = row;
-  return finishedOuterRounds === 0 ? fields : { ...fields, finishedOuterRounds };
+  const {
+    taskId: _taskId,
+    position: _position,
+    elapsedSeconds,
+    finishedOuterRounds,
+    ...fields
+  } = row;
+  return {
+    ...fields,
+    ...(elapsedSeconds === null ? {} : { elapsedSeconds }),
+    ...(finishedOuterRounds === 0 ? {} : { finishedOuterRounds }),
+  };
 }
 
 export function toStepGroup(

@@ -44,10 +44,11 @@ export function toTasksJoinedHere({
 }
 
 export function toRunsLeftHere(listed: ListedRun[], { runs, elsewhere }: DeviceRuns): ListedRun[] {
-  const isMovedAway = elsewhere !== null && listed.some(isGoing);
+  const isMovedAway =
+    elsewhere !== null && listed.some(run => isGoing(run) || isStartingBlock(run));
 
   if (isMovedAway) {
-    return listed.filter(run => toRunPhase(run.snapshot) === 'loading');
+    return listed.filter(run => toRunPhase(run.snapshot) === 'loading' && !isStartingBlock(run));
   }
 
   return listed.filter(({ snapshot }) => {
@@ -77,4 +78,8 @@ export function hasRunsElsewhere({ elsewhere }: Pick<DeviceRuns, 'elsewhere'>): 
 export function toUnlistedRuns(listed: ListedRun[], { runs }: DeviceRuns): SavedRun[] {
   const listedIds = listed.map(run => run.snapshot.context.runId);
   return runs.filter(run => !listedIds.includes(run.runId));
+}
+
+function isStartingBlock({ snapshot }: ListedRun): boolean {
+  return snapshot.context.source.type === 'block' && toRunPhase(snapshot) === 'loading';
 }

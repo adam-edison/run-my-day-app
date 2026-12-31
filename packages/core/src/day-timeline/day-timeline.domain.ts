@@ -1,16 +1,13 @@
 import type { Temporal } from 'temporal-polyfill';
 
+import type { BlockScreenLists, BlockScreenMoment } from '../block-screen/block-screen.domain';
 import type {
   CalendarDay,
   CalendarDayRead,
   CalendarEvent,
   CalendarEventsRead,
 } from '../calendar/calendar.domain';
-import type {
-  DayAndTimeHistory,
-  DayAndTimeHistoryApiInterface,
-  DayAndTimeVersion,
-} from '../day-and-time/day-and-time.domain';
+import type { DayAndTimeHistory, DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 
 export interface CalendarEventsApiInterface {
   findEvents(): Promise<CalendarEventsRead>;
@@ -25,26 +22,20 @@ export interface DayRead {
 
 export type DayReadState = 'ready' | 'loading' | 'failed';
 
-export interface DayTimelineApis {
-  calendarApi: CalendarEventsApiInterface;
-  dayAndTimeApi: DayAndTimeHistoryApiInterface;
-}
-
-interface DayTimelineLists {
+export interface DayTimelineInput {
   calendarRead: CalendarEventsRead;
   dayAndTimeHistory: DayAndTimeVersion[];
-}
-
-export interface DayTimelineInput extends DayTimelineLists {
   deviceTimeZone: string;
   now: string;
   isRunGoing: boolean;
   dayRead: DayRead | null;
 }
 
-export interface DayPageInput extends DayTimelineInput {
-  daysFromToday: number;
-}
+export type HomeDayInput = DayTimelineInput & BlockScreenMoment;
+
+export type DayPageInput = HomeDayInput & { daysFromToday: number };
+
+export type ShownDayInput = DayTimelineInput & { daysFromToday: number };
 
 export interface ShownDay {
   date: string;
@@ -78,6 +69,8 @@ export interface DayRow {
   title: string;
   detail: string;
   isNow: boolean;
+  isOver: boolean;
+  blockId: string | null;
 }
 
 export interface DayPage {
@@ -92,15 +85,15 @@ export interface HomeDay {
   isEmpty: boolean;
   readState: DayReadState;
   now: { title: string; detail: string };
-  next: { title: string; time: string } | null;
+  next: { title: string; time: string; blockId: string | null } | null;
 }
 
 interface DayTimelineContext {
-  lists: DayTimelineLists | null;
+  lists: BlockScreenLists | null;
 }
 
 export type DayTimelineEvent =
-  { type: 'refreshed' } | { type: 'loaded'; lists: DayTimelineLists } | { type: 'loadFailed' };
+  { type: 'refreshed' } | { type: 'loaded'; lists: BlockScreenLists } | { type: 'loadFailed' };
 
 export interface DayTimelineMachineTypes {
   context: DayTimelineContext;

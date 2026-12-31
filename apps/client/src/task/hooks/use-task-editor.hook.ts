@@ -144,6 +144,10 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'labelsChanged', draft: { ...latest, ...labels } });
     },
+    changeAnnouncesResuming(announcesResuming: boolean): void {
+      const latest = actor.getSnapshot().context.draft;
+      send({ type: 'announcesResumingChanged', draft: { ...latest, announcesResuming } });
+    },
     changeNotes(notes: string): void {
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'notesChanged', draft: { ...latest, notes } });

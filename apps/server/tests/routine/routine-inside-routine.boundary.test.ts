@@ -41,6 +41,8 @@ describe('routines inside routines with PostgreSQL', () => {
           id: cleaning.body.id,
           createdAt: cleaning.body.createdAt,
           name: 'Cleaning routine',
+          announcesStart: true,
+          announcesEnd: true,
           isArchived: false,
           lastRunAt: null,
           entries: [

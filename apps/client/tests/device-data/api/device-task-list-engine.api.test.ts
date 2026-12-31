@@ -38,6 +38,7 @@ describe('task list from SQL and from the task view engine', () => {
           routines: [{ ...routine, entries }],
           taskViews: [],
           playlists: [],
+          blocks: [],
           playedTracks: [],
           labels: queriedLabels,
           history: [newYorkVersion],
