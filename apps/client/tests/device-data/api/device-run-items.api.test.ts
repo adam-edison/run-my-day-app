@@ -70,7 +70,7 @@ describe('the steps and the other lists of a run on SQLite', () => {
 
   it('keeps a run that is going while the app updates', async () => {
     const database = createDeviceDatabase();
-    await migrateDeviceDatabase(database, 26);
+    await migrateDeviceDatabase(database, 27);
     const run = {
       ...toSavedRun(morningRunId, 'Morning routine'),
       skippedIndexes: [0, 2],

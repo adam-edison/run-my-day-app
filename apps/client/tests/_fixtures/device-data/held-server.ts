@@ -2,6 +2,7 @@ import type { SyncServerInterface } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
 
 import { openDeviceDatabase } from './device-database';
+import { emptyCopy } from './empty-copy';
 import { createOpenDeviceData } from './open-device-data';
 
 const eventMemory = { blocks: [], toldEventIds: [] };
@@ -18,20 +19,9 @@ export async function openHeldServer({
   const database = await openDeviceDatabase();
   const deviceData = createOpenDeviceData(database);
   const { store } = await deviceData.whenOpen();
-  const emptyCopy = {
-    tasks: [],
-    routines: [],
-    taskViews: [],
-    playlists: [],
-    blocks: [],
-    playedTracks: [],
-    labels: [],
-    history: [],
-    loadedAt,
-  };
 
   if (onDevice !== null) {
-    store.replaceWithServerCopy({ ...emptyCopy, tasks: onDevice });
+    store.replaceWithServerCopy({ ...emptyCopy, tasks: onDevice, loadedAt });
   }
 
   const answer = Promise.withResolvers<void>();
@@ -42,7 +32,7 @@ export async function openHeldServer({
     async refresh(signal) {
       refreshes.push(signal);
       await answer.promise;
-      return store.replaceWithServerCopy({ ...emptyCopy, tasks: onServer });
+      return store.replaceWithServerCopy({ ...emptyCopy, tasks: onServer, loadedAt });
     },
   };
   return { deviceData, syncServer, answer, refreshes };

@@ -1,3 +1,4 @@
+import type { SaveDefaultSoundRequest } from '../announcement/default-sound.domain';
 import type { BlockIdRequest, CreateBlockRequest, UpdateBlockRequest } from '../block/block.domain';
 import type { EntryListChanges, Identified } from '../change/item-changes.domain';
 import type {
@@ -75,6 +76,7 @@ export type OutboxChange =
   | { type: 'recordRunStart'; request: LoggedRunStart }
   | { type: 'recordRunEnd'; request: LoggedRunEnd }
   | { type: 'recordPlay'; request: TrackPlay }
+  | { type: 'saveDefaultSound'; request: SaveDefaultSoundRequest }
   | { type: 'saveRunningDevice'; request: Pick<RunningDevice, 'deviceId'> };
 
 export type TaskSave = Extract<OutboxChange, { type: 'updateTask' }>;

@@ -11,4 +11,5 @@ export type DeviceDataEvent =
   | 'calendarRead'
   | 'calendarDisconnected'
   | 'commentsChanged'
-  | 'missingFilesChanged';
+  | 'missingFilesChanged'
+  | 'ownSoundChanged';

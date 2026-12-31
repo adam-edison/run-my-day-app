@@ -139,6 +139,12 @@ export interface DeviceDataInterface {
   notify(event: DeviceDataEvent, changedTaskId?: string): void;
 }
 
+export interface DeviceReadInput<Value> {
+  read: (signal: AbortSignal, changedTaskId?: string) => Promise<Value>;
+  changeEvents: DeviceDataEvent[];
+  isShown?: boolean;
+}
+
 export interface DeviceUserInterface {
   read(): string | null;
   remember(userId: string): void;

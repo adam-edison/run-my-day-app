@@ -140,6 +140,7 @@ describe('task list on the device database', () => {
       playedTracks: [],
       labels: [],
       history: [newYorkVersion],
+      defaultSound: { sound: 'correct', volume: 100 },
       loadedAt: '2026-12-18T15:01:00.000Z',
     });
     const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);
@@ -173,6 +174,7 @@ describe('task list on the device database', () => {
       playedTracks: [],
       labels: [],
       history: [newYorkVersion],
+      defaultSound: { sound: 'correct', volume: 100 },
       loadedAt: '2026-12-18T15:01:00.000Z',
     });
     const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);

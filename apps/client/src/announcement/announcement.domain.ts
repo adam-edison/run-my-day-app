@@ -7,6 +7,7 @@ import type {
 import type { PropsWithChildren } from 'react';
 
 import type { ClockClientInterface } from '../clock/clock.domain';
+import type { ChosenSound, OwnSoundStoreInterface } from './default-sound.domain';
 
 export interface AnnouncementProviderProps extends PropsWithChildren {
   isShown: boolean;
@@ -42,21 +43,53 @@ export interface PlayerPlan {
 export interface AnnouncementPlayerInterface {
   readonly defaultSoundMilliseconds: number;
   follow(plan: PlayerPlan): void;
+  changeDefaultSound(sound: ChosenSound, volume: number): void;
+  tryOut(sound: ChosenSound): void;
 }
 
 export interface PlayerClients {
   speechLibrary: SpeechLibraryInterface;
+  ownSounds: OwnSoundStoreInterface;
   clock: ClockClientInterface;
 }
 
-export type SoundSource = Pick<PlannedSound, 'sound' | 'text'>;
+export type SoundFiles = Pick<PlayerClients, 'speechLibrary' | 'ownSounds'>;
 
-export interface QueuedSound {
-  planned: PlannedSound;
+export type SoundSource = { type: 'speech'; text: string } | ChosenSound;
+
+export interface PlacedSound {
   source: AudioBufferSourceNode | null;
   startsAt: number;
   endsAt: number;
+}
+
+export interface QueuedSound extends PlacedSound {
+  planned: PlannedSound;
   clockOffset: number;
+}
+
+export interface TriedSound extends PlacedSound {
+  sound: ChosenSound;
+  pressedAt: number;
+  busySince: number;
+  busyUntil: number;
+}
+
+export interface AudioMoment {
+  now: number;
+  currentTime: number;
+  clockOffset: number;
+}
+
+export interface SoundOutputInput {
+  clock: ClockClientInterface;
+  onRunning: () => void;
+  onEnded: () => void;
+}
+
+export interface ReadySound {
+  buffer: AudioBuffer;
+  isSpeech: boolean;
 }
 
 export type VoiceAnswer =

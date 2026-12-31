@@ -13,19 +13,10 @@ import type { DeviceStores } from '../../../src/device-data/device-data.domain';
 import { DeviceDataFake } from '../../_fakes/device-data/device-data.fake';
 import { DeviceServerFake } from '../../_fakes/device-data/device-server.fake';
 import { openDeviceDatabase } from './device-database';
+import { emptyCopy } from './empty-copy';
 import { deviceMomentSource } from './open-device-data';
 
-const emptyCopy: DeviceCopy = {
-  tasks: [],
-  routines: [],
-  taskViews: [],
-  playlists: [],
-  blocks: [],
-  playedTracks: [],
-  labels: [],
-  history: [],
-  runningDevice: null,
-};
+const emptyDeviceCopy: DeviceCopy = { ...emptyCopy, runningDevice: null };
 
 export async function openHeldCopies(onDevice: Task[] | null) {
   const stores = await openAccount();
@@ -73,7 +64,7 @@ export async function openAccount(): Promise<DeviceStores> {
 }
 
 export function toCopy(tasks: Task[]): DeviceCopy {
-  return { ...emptyCopy, tasks };
+  return { ...emptyDeviceCopy, tasks };
 }
 
 export async function letRequestsStart(): Promise<void> {

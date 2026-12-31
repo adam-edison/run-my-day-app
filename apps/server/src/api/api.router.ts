@@ -18,6 +18,7 @@ export class ApiRouter {
     activityLogController,
     runningDeviceController,
     dayAndTimeController,
+    defaultSoundController,
     deviceSyncController,
     calendarController,
   }: ApiRouterInput) {
@@ -35,6 +36,7 @@ export class ApiRouter {
       activityLog: activityLogController.routes,
       runningDevice: runningDeviceController.routes,
       dayAndTime: dayAndTimeController.routes,
+      defaultSound: defaultSoundController.routes,
       deviceSync: deviceSyncController.routes,
       calendar: calendarController.routes,
     });

@@ -9,6 +9,8 @@ const creationTypes = [
   'createLabel',
 ] as const;
 
+const DEFAULT_SOUND_ITEM_ID = 'default-sound';
+
 export function toItemId({ id, change }: OutboxEntry): string {
   if (isCreation(change)) {
     return id;
@@ -16,6 +18,10 @@ export function toItemId({ id, change }: OutboxEntry): string {
 
   if (change.type === 'saveRunningDevice') {
     return change.request.deviceId;
+  }
+
+  if (change.type === 'saveDefaultSound') {
+    return DEFAULT_SOUND_ITEM_ID;
   }
 
   return isRunRecord(change) ? change.request.runId : change.request.id;
