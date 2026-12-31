@@ -1,10 +1,11 @@
+import type { CapturedItem } from '@run-my-day/core/name-capture';
 import type { NewTaskValues } from '@run-my-day/core/task-view-picker';
 import { router, usePathname } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
 import type { StepAdder } from '../../task/step-adder.domain';
-import type { CapturedItem, CaptureKind } from '../capture.domain';
+import type { CaptureKind } from '../capture.domain';
 
 const editorPaths = { task: '/tasks/[id]', routine: '/routines/[id]' } as const;
 
@@ -52,11 +53,11 @@ export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolea
       setIsOpen(false);
       stepAdder?.onClose();
     },
-    finish: (capturedKind: keyof typeof editorPaths, { id, isEditorWanted }: CapturedItem) => {
-      setIsOpen(false);
+    finish: (capturedKind: keyof typeof editorPaths, { id, afterAdd }: CapturedItem) => {
+      setIsOpen(afterAdd === 'stay');
       refreshLists();
 
-      if (isEditorWanted) {
+      if (afterAdd === 'open') {
         router.push({ pathname: editorPaths[capturedKind], params: { id } });
       }
     },

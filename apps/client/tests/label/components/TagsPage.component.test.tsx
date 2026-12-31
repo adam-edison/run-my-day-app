@@ -42,6 +42,39 @@ describe('the Tags page', () => {
     ]);
   });
 
+  it('adds two tags in a row with Enter, and then says why it refuses the third', async () => {
+    const { user } = await openWithLabels({}, '/settings/tags');
+    await user.press(await screen.findByRole('button', { name: 'New tag' }));
+    const name = screen.getByLabelText('Name');
+
+    await user.type(name, 'Home', { submitEditing: true });
+    expect(await screen.findByText('Added "Home".')).toBeOnTheScreen();
+    expect(name).toHaveDisplayValue('');
+    await user.type(name, 'Garden', { submitEditing: true });
+    expect(await screen.findByText('Added "Garden".')).toBeOnTheScreen();
+    expect(name).toHaveDisplayValue('');
+    await user.type(name, 'Home', { submitEditing: true });
+
+    expect(
+      await screen.findByText('A tag with this name exists in the same place.')
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/^Added /)).toBeNull();
+    expect(name).toHaveDisplayValue('Home');
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+    expect(readLabelRows('Tags')).toEqual(['Home', 'Garden']);
+  });
+
+  it('closes the window when a tag gets a new name with Enter', async () => {
+    const { user } = await openWithLabels({ labels: [toTag(homeId, 'Home')] }, '/settings/tags');
+    await screen.findByLabelText('Move Home');
+
+    await chooseLabelAction(user, 'Home', 'Edit');
+    await user.type(screen.getByLabelText('Name'), ' and garden', { submitEditing: true });
+
+    expect(await screen.findByLabelText('Move Home and garden')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Name')).toBeNull();
+  });
+
   it('refuses a name of only spaces, and the name of another tag in the same place', async () => {
     const labels = [toTag(homeId, 'Home')];
     const { user } = await openWithLabels({ labels }, '/settings/tags');

@@ -11,7 +11,15 @@ import type { StepDigitEntry } from '../step-dialog.domain';
 import { QuickAddChip } from './QuickAddChip.component';
 import { StepDigitDialogs } from './StepDigitDialogs.component';
 
-export function StepAddForm({ kind, isShown, draft, onChange, onClear, onAdd }: StepAddFormProps) {
+export function StepAddForm({
+  kind,
+  isShown,
+  draft,
+  addedName,
+  onChange,
+  onClear,
+  onAdd,
+}: StepAddFormProps) {
   const colors = useThemeColors();
   const [openEntry, setOpenEntry] = useState<StepDigitEntry | null>(null);
   const { title, estimateSeconds, loopCount } = draft;
@@ -30,14 +38,16 @@ export function StepAddForm({ kind, isShown, draft, onChange, onClear, onAdd }: 
       addLabel={isGroup ? 'Add step group' : 'Add step'}
       isShown={isShown}
       title={title}
+      addedName={addedName}
       onChangeTitle={value => onChange({ title: value })}
       onClear={onClear}
-      onAdd={() => {
+      onAdd={() => onAdd('close')}
+      onAddNext={() => {
         if (title.trim() !== '') {
-          onAdd(false);
+          onAdd('stay');
         }
       }}
-      onAddAndOpen={() => onAdd(true)}
+      onAddAndOpen={() => onAdd('open')}
     >
       {!isGroup && (
         <QuickAddChip

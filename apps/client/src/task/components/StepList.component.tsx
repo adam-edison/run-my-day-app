@@ -46,11 +46,11 @@ export function StepList({
   const openInsert = useStepAdder({
     isActive: canEdit && mode === 'editing',
     isGroupAllowedAt: place => isGroupPlaceAllowed({ groups, steps }, place),
-    onAdd: (step, place, isEditorWanted) => {
+    onAdd: (step, place, afterAdd) => {
       const key = stepActions.addStep(step, place);
       markFresh(key);
 
-      if (isEditorWanted) {
+      if (afterAdd === 'open') {
         onOpenItem(key);
       }
     },

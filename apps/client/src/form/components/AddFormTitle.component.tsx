@@ -48,7 +48,6 @@ export function AddFormTitle({
           {...description}
           {...enterProps}
           autoFocus
-          editable={!isSaving}
           placeholder={placeholder}
           placeholderTextColor={colors.mutedForeground}
           value={title}

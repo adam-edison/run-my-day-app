@@ -77,13 +77,23 @@ export async function checkLabelPickers(page: Page): Promise<void> {
 export async function checkLabelsOnTasksPage(page: Page): Promise<void> {
   await page.goto('/tasks');
 
+  await checkScreen(page, 'the window after a task with a short title was added', async () => {
+    const form = await openAddWindow(page);
+    await addWithEnter(form, 'Water the plants');
+  });
+
+  await checkScreen(page, 'the window after a long title was added, with every value', async () => {
+    const form = page.getByRole('dialog', { name: 'Add a task' });
+    await addWithEnter(form, longCategory);
+    await chooseWeekdayRepeat(page, form);
+    await chooseEveryLabel(page, form);
+  });
+
   await checkScreen(
     page,
     'the window to capture a task with every value and an error',
     async () => {
-      const form = await openAddWindow(page);
-      await chooseWeekdayRepeat(page, form);
-      await chooseEveryLabel(page, form);
+      const form = page.getByRole('dialog', { name: 'Add a task' });
       await form.getByLabel('Task title').press('Enter');
       await expect(form.getByLabel('Task title')).toHaveAttribute('aria-invalid', 'true');
     }
@@ -103,6 +113,12 @@ export async function checkLabelsOnTasksPage(page: Page): Promise<void> {
     await filters.getByRole('button', { name: 'Add filter' }).click();
     await filterByEveryTag(page, filters);
   });
+}
+
+async function addWithEnter(form: Locator, title: string): Promise<void> {
+  await form.getByLabel('Task title').fill(title);
+  await form.getByLabel('Task title').press('Enter');
+  await expect(form.getByText(`Added "${title}".`)).toBeVisible();
 }
 
 async function chooseWeekdayRepeat(page: Page, form: Locator): Promise<void> {

@@ -98,6 +98,26 @@ describe('the category and the tags of a task', () => {
     expect(server.taskApi.tasks[0]?.tagIds).toEqual([shop?.id]);
   });
 
+  it('creates two tags in a row, with an empty search field after each one', async () => {
+    const { user } = await openWithLabels(
+      { labels: [], tasks: [toOneStepTask(milkId, 'Buy milk', 'ready')] },
+      `/tasks/${milkId}`
+    );
+    await user.press(await screen.findByRole('button', { name: 'Tags, None' }));
+    const search = screen.getByLabelText('Search tags');
+
+    await user.type(search, 'Garden');
+    await user.press(screen.getByRole('button', { name: 'Create "Garden"' }));
+    await screen.findByRole('checkbox', { name: 'Garden' });
+    expect(search).toHaveDisplayValue('');
+    await user.type(search, 'Shop');
+    await user.press(screen.getByRole('button', { name: 'Create "Shop"' }));
+
+    expect(await screen.findByRole('checkbox', { name: 'Shop' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Garden' })).toBeChecked();
+    expect(search).toHaveDisplayValue('');
+  });
+
   it('undoes and redoes a change of the category', async () => {
     const { user } = await openWithLabels(
       {

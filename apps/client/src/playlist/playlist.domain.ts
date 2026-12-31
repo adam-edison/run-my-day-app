@@ -33,8 +33,10 @@ export interface NewPlaylistDialogProps {
   nameError: string | null;
   saveError: string | null;
   isSaving: boolean;
+  addedName: string | null;
   onChangeName: (name: string) => void;
   onAdd: () => void;
+  onAddNext: () => void;
   onClose: () => void;
 }
 

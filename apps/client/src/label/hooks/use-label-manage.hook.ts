@@ -11,6 +11,7 @@ import { useMachine } from '@xstate/react';
 import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { useAddedName } from '../../form/hooks/use-added-name.hook';
 import type { LabelManage, LabelManageInput } from '../label.domain';
 import { toDeleteDetail, toLabelProblemText } from '../label.messages';
 
@@ -25,7 +26,10 @@ export function useLabelManage({
   const [refusedMoveCount, setRefusedMoveCount] = useState(0);
   const [machine] = useState(() =>
     createLabelManageMachine(labelApi, {
-      finishSave: label => effects.latest.onSaved?.(label),
+      finishSave: label => {
+        added.show(label.name);
+        effects.latest.onSaved?.(label);
+      },
       finishRefusedMove: (problem, movedKind) => {
         setRefusedMoveCount(count => count + 1);
         effects.latest.onMoveRefused?.(problem, movedKind);
@@ -34,6 +38,7 @@ export function useLabelManage({
   );
   const [snapshot, send] = useMachine(machine);
   const { draft, draftProblem, deletedLabel, deleteProblem } = snapshot.context;
+  const added = useAddedName(draft !== null);
   const kind = draft?.kind ?? deletedLabel?.kind ?? 'tag';
   const problem = toProblemText(draftProblem, kind);
 
@@ -46,7 +51,15 @@ export function useLabelManage({
       draftProblem: problem,
       isSaving: snapshot.matches('saving'),
       onChangeDraft: changes => send({ type: 'draftChanged', changes }),
-      onSaveDraft: () => send({ type: 'saveRequested' }),
+      addedName: added.name,
+      onSaveDraft: () => {
+        added.hide();
+        send({ type: 'saveRequested', nextColor: null });
+      },
+      onSaveAndAddNext: () => {
+        added.hide();
+        send({ type: 'saveRequested', nextColor: toRandomColor() });
+      },
       onCloseDraft: () => send({ type: 'draftClosed' }),
       isDeleteOpen: deletedLabel !== null,
       deleteDetail: toDetail(deletedLabel, labelledTasks),

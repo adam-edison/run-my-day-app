@@ -18,6 +18,7 @@ export interface QuickAddFormProps {
   dueError: string | null;
   saveError: string | null;
   isSaving: boolean;
+  addedName: string | null;
   calendarSettings: DueCalendarSettings;
   onChangeTitle: (title: string) => void;
   onChangeStatus: (status: NewTaskStatus) => void;
@@ -27,6 +28,7 @@ export interface QuickAddFormProps {
   onChangeTags: (tagIds: string[]) => void;
   onClear: () => void;
   onAdd: () => void;
+  onAddNext: () => void;
   onAddAndOpen: () => void;
 }
 

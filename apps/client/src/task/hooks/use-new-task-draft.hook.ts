@@ -1,3 +1,4 @@
+import { withoutAddedText } from '@run-my-day/core/name-capture';
 import {
   type DueDraft,
   emptyNewTaskDraft,
@@ -11,7 +12,7 @@ import {
   type NewTaskValues,
   withNewTaskValues,
 } from '@run-my-day/core/task-view-picker';
-import { type Dispatch, type SetStateAction, useState } from 'react';
+import { type Dispatch, type SetStateAction, useRef, useState } from 'react';
 
 import { useKeepOnExpiry, useKeptInput } from '../../authentication/hooks/use-kept-input.hook';
 import type { KeptNewTaskDraft } from '../task.domain';
@@ -20,6 +21,7 @@ export function useNewTaskDraft(keptInputKey: string, onChange: () => void) {
   const kept = useKeptInput<KeptNewTaskDraft>(keptInputKey);
   const [draft, setDraft] = useState(kept?.draft ?? emptyNewTaskDraft);
   const [chosenFields, setChosenFields] = useState(kept?.chosenFields ?? []);
+  const submittedTitle = useRef('');
   useKeepOnExpiry(keptInputKey, isDraftTouched(draft) ? { draft, chosenFields } : null);
 
   const change = toDraftChanger(setDraft, onChange);
@@ -37,6 +39,18 @@ export function useNewTaskDraft(keptInputKey: string, onChange: () => void) {
       choose('due', { due, repeat: due.date.trim() === '' ? null : repeat }),
     changeCategory: (categoryId: string | null) => choose('category', { categoryId }),
     changeTags: (tagIds: string[]) => choose('tags', { tagIds }),
+    markSubmitted: () => {
+      submittedTitle.current = draft.title;
+    },
+    discardAdded: () => {
+      const addedTitle = submittedTitle.current;
+      setChosenFields([]);
+      setDraft(({ title }) => ({
+        ...emptyNewTaskDraft,
+        title: withoutAddedText(title, addedTitle),
+      }));
+      onChange();
+    },
     discard: () => {
       setChosenFields([]);
       change(emptyNewTaskDraft);

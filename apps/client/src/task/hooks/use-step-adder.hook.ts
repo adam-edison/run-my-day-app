@@ -1,3 +1,4 @@
+import type { AfterAdd } from '@run-my-day/core/name-capture';
 import type { StepPlace } from '@run-my-day/core/task-editor';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -19,8 +20,10 @@ export function useStepAdder({ isActive, isGroupAllowedAt, onAdd }: StepAdderInp
     (): StepAdder => ({
       place,
       canAddGroup,
-      onAdd: (step: NewStep, isEditorWanted: boolean) =>
-        latestOnAdd.current(step, place, isEditorWanted),
+      onAdd: (step: NewStep, afterAdd: AfterAdd) => {
+        latestOnAdd.current(step, place, afterAdd);
+        setPlace(place === null ? null : { ...place, index: place.index + 1 });
+      },
       onClose: () => setPlace(null),
     }),
     [place, canAddGroup]

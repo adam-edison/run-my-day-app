@@ -1,3 +1,4 @@
+import { useAddedName } from '../../form/hooks/use-added-name.hook';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { RoutineAddForm } from '../../routine/components/RoutineAddForm.component';
 import { useRoutineCapture } from '../../routine/hooks/use-routine-capture.hook';
@@ -27,13 +28,16 @@ export function CaptureDialog({
   onCaptured,
   onUnconfirmed,
 }: CaptureDialogProps) {
+  const added = useAddedName(isOpen);
   const task = useTaskCapture({
     isOpen,
+    added,
     viewValues,
     onCaptured: item => onCaptured('task', item),
     onUnconfirmed,
   });
   const routine = useRoutineCapture({
+    added,
     onCaptured: item => onCaptured('routine', item),
     onUnconfirmed,
   });
@@ -76,6 +80,7 @@ export function CaptureDialog({
           dueError={task.dueError}
           saveError={task.saveError}
           isSaving={task.isSaving}
+          addedName={added.name}
           calendarSettings={task.calendarSettings}
           onChangeTitle={task.newTask.changeTitle}
           onChangeStatus={task.newTask.changeStatus}
@@ -84,8 +89,9 @@ export function CaptureDialog({
           onChangeCategory={task.newTask.changeCategory}
           onChangeTags={task.newTask.changeTags}
           onClear={task.newTask.discard}
-          onAdd={() => task.submitTask(false)}
-          onAddAndOpen={() => task.submitTask(true)}
+          onAdd={() => task.submitTask('close')}
+          onAddNext={() => task.submitTask('stay')}
+          onAddAndOpen={() => task.submitTask('open')}
         />
       )}
       {kind === 'routine' && (
@@ -95,10 +101,12 @@ export function CaptureDialog({
           nameError={routine.nameError}
           saveError={routine.saveError}
           isSaving={routine.isSaving}
+          addedName={added.name}
           onChangeName={routine.changeName}
           onClear={() => routine.changeName('')}
-          onAdd={() => routine.submit(false)}
-          onAddAndOpen={() => routine.submit(true)}
+          onAdd={() => routine.submit('close')}
+          onAddNext={() => routine.submit('stay')}
+          onAddAndOpen={() => routine.submit('open')}
         />
       )}
       {isStepKind(kind) && (
@@ -107,12 +115,19 @@ export function CaptureDialog({
           kind={kind}
           isShown={isOpen}
           draft={newStep.draft}
+          addedName={added.name}
           onChange={newStep.change}
           onClear={newStep.discard}
-          onAdd={isEditorWanted => {
-            stepAdder?.onAdd({ kind, ...newStep.draft }, isEditorWanted);
+          onAdd={afterAdd => {
+            const addedTitle = newStep.draft.title.trim();
+            stepAdder?.onAdd({ kind, ...newStep.draft }, afterAdd);
             newStep.discard();
-            onClose();
+
+            if (afterAdd === 'stay') {
+              added.show(addedTitle);
+            } else {
+              onClose();
+            }
           }}
         />
       )}

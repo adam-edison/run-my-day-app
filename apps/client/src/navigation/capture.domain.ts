@@ -1,3 +1,4 @@
+import type { CapturedItem } from '@run-my-day/core/name-capture';
 import type { NewTaskValues } from '@run-my-day/core/task-view-picker';
 
 import type { StepAdder, StepKind } from '../task/step-adder.domain';
@@ -5,11 +6,6 @@ import type { StepAdder, StepKind } from '../task/step-adder.domain';
 type SavedKind = 'task' | 'routine';
 
 export type CaptureKind = StepKind | SavedKind;
-
-export interface CapturedItem {
-  id: string;
-  isEditorWanted: boolean;
-}
 
 export interface CaptureDialogProps {
   isOpen: boolean;

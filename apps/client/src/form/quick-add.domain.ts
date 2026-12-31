@@ -9,13 +9,26 @@ export type AddFormFrameProps = PropsWithChildren<{
   title: string;
   titleError?: string | null;
   isSaving?: boolean;
+  addedName: string | null;
   canAddWithoutTitle?: boolean;
   footer?: ReactNode;
   onChangeTitle: (title: string) => void;
   onClear: () => void;
   onAdd: () => void;
+  onAddNext: () => void;
   onAddAndOpen?: () => void;
 }>;
+
+export interface AddedName {
+  name: string | null;
+  show: (name: string) => void;
+  hide: () => void;
+}
+
+export interface AddedMessageProps {
+  name: string | null;
+  look?: 'plain' | 'belowTitle' | 'belowValues';
+}
 
 export interface AddFormTitleProps extends Pick<
   AddFormFrameProps,

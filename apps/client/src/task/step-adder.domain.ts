@@ -1,3 +1,4 @@
+import type { AfterAdd } from '@run-my-day/core/name-capture';
 import type { StepPlace } from '@run-my-day/core/task-editor';
 
 export type StepKind = 'step' | 'group';
@@ -15,21 +16,22 @@ export interface NewStep extends NewStepDraft {
 export interface StepAdder {
   place: StepPlace | null;
   canAddGroup: boolean;
-  onAdd: (step: NewStep, isEditorWanted: boolean) => void;
+  onAdd: (step: NewStep, afterAdd: AfterAdd) => void;
   onClose: () => void;
 }
 
 export interface StepAdderInput {
   isActive: boolean;
   isGroupAllowedAt: (place: StepPlace) => boolean;
-  onAdd: (step: NewStep, place: StepPlace | null, isEditorWanted: boolean) => void;
+  onAdd: (step: NewStep, place: StepPlace | null, afterAdd: AfterAdd) => void;
 }
 
 export interface StepAddFormProps {
   kind: StepKind;
   isShown: boolean;
   draft: NewStepDraft;
+  addedName: string | null;
   onChange: (changes: Partial<NewStepDraft>) => void;
   onClear: () => void;
-  onAdd: (isEditorWanted: boolean) => void;
+  onAdd: (afterAdd: AfterAdd) => void;
 }

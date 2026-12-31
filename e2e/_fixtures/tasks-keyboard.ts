@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
+import { addThreeTasks } from './add-in-a-row-keyboard';
 import { dueDateDialog } from './due';
 import { holdNextRequest } from './held-request';
 import { useHistoryByKeyboard } from './history-keyboard';
@@ -11,7 +12,7 @@ export async function useTasksByKeyboard(page: Page): Promise<void> {
   await searchTasks(page);
   await filterAndSaveView(page);
   await chooseRepeatOfNewTask(page);
-  await addTwoTasks(page);
+  await addThreeTasks(page);
   await page.getByRole('link', { name: 'Pay rent', exact: true }).click();
   await moveInStatusMenu(page);
   await insertStep(page);
@@ -95,21 +96,6 @@ async function chooseRepeatOfNewTask(page: Page): Promise<void> {
   await expect(window.getByLabel('Task title')).toHaveValue('');
   await page.keyboard.press('Escape');
   await expect(window).toBeHidden();
-}
-
-async function addTwoTasks(page: Page): Promise<void> {
-  const window = page.getByRole('dialog', { name: 'Add a task' });
-  const add = page.getByRole('button', { name: 'Add', exact: true });
-  await add.focus();
-  for (const title of ['Water plants', 'Sweep floor']) {
-    await page.keyboard.press('Enter');
-    await expect(window.getByLabel('Task title')).toBeFocused();
-    await page.keyboard.type(title);
-    await page.keyboard.press('Enter');
-    await expect(window).toBeHidden();
-    await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
-    await expect(add).toBeFocused();
-  }
 }
 
 async function typeStepLoops(page: Page): Promise<void> {

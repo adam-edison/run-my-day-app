@@ -174,9 +174,8 @@ describe('quick add', () => {
 
     await user.press(await screen.findByRole('button', { name: 'Add' }));
     expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
-    await user.type(screen.getByLabelText('Task title'), 'Call the dentist', {
-      submitEditing: true,
-    });
+    await user.type(screen.getByLabelText('Task title'), 'Call the dentist');
+    await user.press(screen.getByRole('button', { name: 'Add task' }));
 
     await waitFor(() => expect(screen.queryByLabelText('Add a task')).toBeNull());
     expect(taskApi.tasks.map(task => [task.title, task.status])).toEqual([

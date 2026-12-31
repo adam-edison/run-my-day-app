@@ -18,7 +18,7 @@ export async function openAddWindow(page: Page): Promise<Locator> {
 export async function addTask(page: Page, title: string): Promise<void> {
   const dialog = await openAddWindow(page);
   await dialog.getByLabel('Task title').fill(title);
-  await dialog.getByLabel('Task title').press('Enter');
+  await dialog.getByRole('button', { name: 'Add task' }).click();
   await expect(dialog).toBeHidden();
 }
 

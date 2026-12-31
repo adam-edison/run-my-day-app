@@ -134,6 +134,14 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
 
   await test.step('it colors a match under a moving pointer, and no match while typing', () =>
     expectColorOnlyUnderMovingPointer(page, 'Kitchen'));
+
+  for (const title of ['Shower', 'Pack the bag for the gym '.repeat(8).trim()]) {
+    await checkScreen(page, `the same page after "${title}" was added with Enter`, async () => {
+      await page.getByRole('combobox', { name: 'Task or routine' }).fill(title);
+      await page.keyboard.press('Enter');
+      await expect(page.getByText(`Added "${title}".`)).toBeVisible();
+    });
+  }
   await page.keyboard.press('Escape');
 
   await checkScreen(page, 'the refusal of a routine inside a routine', async () => {

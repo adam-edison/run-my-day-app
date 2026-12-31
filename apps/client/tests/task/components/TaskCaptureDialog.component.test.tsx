@@ -16,9 +16,8 @@ describe('task capture dialog', () => {
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('button', { name: 'Add' }));
-    await user.type(screen.getByLabelText('Task title'), '  Call the dentist  ', {
-      submitEditing: true,
-    });
+    await user.type(screen.getByLabelText('Task title'), '  Call the dentist  ');
+    await user.press(screen.getByRole('button', { name: 'Add task' }));
 
     expect(await screen.findByRole('tab', { name: 'History' })).toBeSelected();
     await waitFor(() => expect(screen.queryByLabelText('Add a task')).toBeNull());
@@ -32,9 +31,8 @@ describe('task capture dialog', () => {
       const user = userEvent.setup();
 
       await user.press(await screen.findByRole('button', { name: 'Add' }));
-      await user.type(screen.getByLabelText('Task title'), 'Water plants', {
-        submitEditing: true,
-      });
+      await user.type(screen.getByLabelText('Task title'), 'Water plants');
+      await user.press(screen.getByRole('button', { name: 'Add task' }));
 
       expect(await screen.findByRole('tab', { name: 'Progress' })).toBeSelected();
       await waitFor(() => expect(screen.queryByLabelText('Add a task')).toBeNull());
@@ -60,9 +58,8 @@ describe('task capture dialog', () => {
 
     await user.press(screen.getByRole('button', { name: 'Add' }));
     const dialog = await screen.findByLabelText('Add a task');
-    await user.type(within(dialog).getByLabelText('Task title'), 'Book car service', {
-      submitEditing: true,
-    });
+    await user.type(within(dialog).getByLabelText('Task title'), 'Book car service');
+    await user.press(within(dialog).getByRole('button', { name: 'Add task' }));
 
     expect(await screen.findByRole('link', { name: 'Book car service' })).toBeOnTheScreen();
     expect(screen.queryByLabelText('Add a task')).toBeNull();
@@ -93,7 +90,7 @@ describe('task capture dialog', () => {
       await screen.findByText('Your session expired, so this task was not added. Add it again.')
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Task title')).toHaveDisplayValue('Pay rent');
-    expect(screen.getByLabelText('Task title')).toBeEnabled();
+    expect(screen.queryByText(/^Added /)).toBeNull();
   });
 
   it('keeps the title and adds one task when the user adds it again after an unconfirmed add', async () => {
@@ -118,7 +115,8 @@ describe('task capture dialog', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/history');
     const user = userEvent.setup();
 
-    await user.type(await openAddWindow(user), 'Pay rent', { submitEditing: true });
+    await user.type(await openAddWindow(user), 'Pay rent');
+    await user.press(screen.getByRole('button', { name: 'Add task' }));
     expect(await screen.findByText('Adding task…')).toBeOnTheScreen();
     await goBackFromAddWindow();
 

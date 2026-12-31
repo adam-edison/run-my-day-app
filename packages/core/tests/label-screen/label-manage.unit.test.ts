@@ -14,7 +14,7 @@ describe('changes to the list of tags', () => {
     actor.send({ type: 'draftOpened', draft: { id: null, kind: 'tag', name: '', color: 'teal' } });
     actor.send({ type: 'draftChanged', changes: { name: 'Garden' } });
     actor.send({ type: 'draftChanged', changes: { color: 'green' } });
-    actor.send({ type: 'saveRequested' });
+    actor.send({ type: 'saveRequested', nextColor: null });
     await waitFor(actor, snapshot => snapshot.context.draft === null);
 
     expect(api.createLabel.mock.calls[0]?.[0]).toEqual({
@@ -27,6 +27,31 @@ describe('changes to the list of tags', () => {
     actor.stop();
   });
 
+  it('opens an empty form with the next color after a tag is added, and keeps the text typed during the save', async () => {
+    const garden = toTag(gardenId, 'Garden', { color: 'teal' });
+    const api = createLabelChangeApi({ createLabel: { type: 'saved', label: garden } });
+    const finishSave = vi.fn();
+    const actor = startManage(api, { finishSave });
+
+    actor.send({
+      type: 'draftOpened',
+      draft: { id: null, kind: 'tag', name: 'Garden', color: 'teal' },
+    });
+    actor.send({ type: 'saveRequested', nextColor: 'green' });
+    actor.send({ type: 'draftChanged', changes: { name: 'GardenHo' } });
+    await waitFor(actor, snapshot => snapshot.value === 'ready');
+
+    expect(actor.getSnapshot().context.draft).toEqual({
+      id: null,
+      kind: 'tag',
+      name: 'Ho',
+      color: 'green',
+    });
+    expect(finishSave).toHaveBeenCalledWith(garden);
+    expect(api.createLabel.mock.calls.map(([request]) => request.name)).toEqual(['Garden']);
+    actor.stop();
+  });
+
   it('keeps the form open with the problem when the name is taken, and drops the problem at the next letter', async () => {
     const api = createLabelChangeApi({ updateLabel: { type: 'rejected', rejection: 'nameTaken' } });
     const actor = startManage(api);
@@ -35,7 +60,7 @@ describe('changes to the list of tags', () => {
       type: 'draftOpened',
       draft: { id: gardenId, kind: 'tag', name: 'Home', color: 'teal' },
     });
-    actor.send({ type: 'saveRequested' });
+    actor.send({ type: 'saveRequested', nextColor: null });
     await waitFor(actor, snapshot => snapshot.context.draftProblem !== null);
     const refused = actor.getSnapshot().context;
     actor.send({ type: 'draftChanged', changes: { name: 'Homes' } });
