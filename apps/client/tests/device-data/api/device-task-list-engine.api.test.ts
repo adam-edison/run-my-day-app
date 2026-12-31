@@ -91,6 +91,7 @@ describe('task list from SQL and from the task view engine', () => {
           playedTracks: [],
           labels: queriedLabels,
           history: [newYorkVersion],
+          defaultSound: { sound: 'correct', volume: 100 },
           loadedAt: now,
         });
         const { signal } = new AbortController();

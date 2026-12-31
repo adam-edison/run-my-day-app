@@ -112,6 +112,7 @@ describe('first read of the device copy', () => {
       playedTracks: [],
       labels: [],
       history: [],
+      defaultSound: { sound: 'correct', volume: 100 },
       loadedAt: '2026-12-17T08:00:00.000Z',
     });
     const taskViews = new DeviceTaskViewClient({

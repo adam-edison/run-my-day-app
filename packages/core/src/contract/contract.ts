@@ -2,6 +2,7 @@ import { activityLogContract } from './activity-log.contract';
 import { blockContract } from './block.contract';
 import { calendarContract } from './calendar.contract';
 import { dayAndTimeContract } from './day-and-time.contract';
+import { defaultSoundContract } from './default-sound.contract';
 import { deviceSyncContract } from './device-sync.contract';
 import { healthContract } from './health.contract';
 import { labelContract } from './label.contract';
@@ -34,6 +35,7 @@ export const contract = {
   activityLog: activityLogContract,
   runningDevice: runningDeviceContract,
   dayAndTime: dayAndTimeContract,
+  defaultSound: defaultSoundContract,
   deviceSync: deviceSyncContract,
   calendar: calendarContract,
 };

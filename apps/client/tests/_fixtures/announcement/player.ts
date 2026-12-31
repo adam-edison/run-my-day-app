@@ -6,13 +6,22 @@ import { AudioContextFake } from '../../_fakes/announcement/audio-context.fake';
 
 const STARTED_AT = new Date('2026-12-16T07:00:00.000Z').getTime();
 
+const fileSeconds: Record<string, number> = {
+  '/sounds/correct.wav': 0.5,
+  '/sounds/toast.wav': 1,
+  '/sounds/magic.wav': 4,
+};
+
 export function openPlayer(speechSeconds: Record<string, number>, readMilliseconds = 0) {
   vi.useFakeTimers({ now: STARTED_AT });
   AudioContextFake.opened = [];
   const page = Object.assign(new EventTarget(), { visibilityState: 'visible' });
   vi.stubGlobal('document', page);
   vi.stubGlobal('AudioContext', AudioContextFake);
-  vi.stubGlobal('fetch', async () => new Response('default sound|0.5'));
+  vi.stubGlobal(
+    'fetch',
+    async (address: string) => new Response(toBytes(address, fileSeconds[address]))
+  );
   onTestFinished(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
@@ -29,7 +38,9 @@ export function openPlayer(speechSeconds: Record<string, number>, readMillisecon
     save: async () => undefined,
     remove: async () => undefined,
   };
-  const player = new AnnouncementPlayerClient({ speechLibrary, clock: { now: () => new Date() } });
+  const ownSounds = { readOwnSound: async (id: string) => toBytes(id, 6) };
+  const clock = { now: () => new Date() };
+  const player = new AnnouncementPlayerClient({ speechLibrary, ownSounds, clock });
   return {
     player,
     tap: () => page.dispatchEvent(new Event('click')),
@@ -45,6 +56,10 @@ export function openPlayer(speechSeconds: Record<string, number>, readMillisecon
 export function toSpeech(text: string, startSeconds: number, endSeconds: number): PlannedSound {
   const startsAt = STARTED_AT + startSeconds * 1000;
   return { key: text, text, sound: 'speech', startsAt, endsAt: STARTED_AT + endSeconds * 1000 };
+}
+
+export function toDefault(text: string, startSeconds: number, endSeconds: number): PlannedSound {
+  return { ...toSpeech(text, startSeconds, endSeconds), sound: 'default' };
 }
 
 function toBytes(text: string, seconds: number | undefined): ArrayBuffer | null {
