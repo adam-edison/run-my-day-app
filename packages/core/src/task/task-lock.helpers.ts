@@ -45,6 +45,7 @@ function toEditedFields(edit: TaskEdit): string {
     labels,
     notes,
     announcesResuming: isAnnouncementOn(edit.announcesResuming),
+    extraCompletions: edit.extraCompletions ?? false,
     groups: groupFields,
     steps: stepFields,
     due,

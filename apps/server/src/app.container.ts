@@ -65,10 +65,10 @@ import type {
   CompletionUndoServiceInterface,
   TaskEditRefusalServiceInterface,
   TaskProgressServiceInterface,
-  TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
   TaskServiceInterface,
 } from './task/task.domain';
+import type { TaskRecurrenceServiceInterface } from './task/task-recurrence.domain';
 import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
 import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
 import { addAppClients } from './app-clients.container';

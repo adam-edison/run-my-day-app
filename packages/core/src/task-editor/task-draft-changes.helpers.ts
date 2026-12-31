@@ -20,7 +20,8 @@ import type { TaskDraftChange, TaskDraftFields } from './task-draft-changes.doma
 import type { TaskDraft } from './task-editor.domain';
 
 export function toTaskDraft(task: Task): TaskDraft {
-  const { title, status, priority, notes, announcesResuming, groups, steps, due, repeat } = task;
+  const { title, status, priority, notes, announcesResuming, extraCompletions } = task;
+  const { groups, steps, due, repeat } = task;
   return {
     title,
     status,
@@ -28,6 +29,7 @@ export function toTaskDraft(task: Task): TaskDraft {
     ...toTaskLabels(task),
     notes,
     announcesResuming,
+    extraCompletions,
     groups: toGroupDrafts(groups),
     steps: toStepDrafts(steps),
     due: toDueDraft(due),
@@ -119,8 +121,11 @@ export function keepTypedText(saved: TaskDraft, typed: TaskDraft): TaskDraft {
 
 function toDraftFields(draft: TaskDraft): TaskDraftFields {
   const { title, status, priority, categoryId, notes, due, repeat } = draft;
-  const announcesResuming = isAnnouncementOn(draft.announcesResuming);
-  return { title, status, priority, categoryId, notes, announcesResuming, due, repeat };
+  const settings = {
+    announcesResuming: isAnnouncementOn(draft.announcesResuming),
+    extraCompletions: draft.extraCompletions ?? false,
+  };
+  return { title, status, priority, categoryId, notes, ...settings, due, repeat };
 }
 
 function toDraftStepList({ groups, steps }: TaskDraft): StepList {

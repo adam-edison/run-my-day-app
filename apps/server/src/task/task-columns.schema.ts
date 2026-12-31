@@ -11,6 +11,7 @@ export const taskColumns = {
   categoryId: task.categoryId,
   notes: task.notes,
   announcesResuming: task.announcesResuming,
+  extraCompletions: task.extraCompletions,
   createdAt: task.createdAt,
   dueDate: task.dueDate,
   dueTime: task.dueTime,

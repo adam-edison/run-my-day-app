@@ -8,7 +8,6 @@ export function mergeTaskEditedChanges(
   const [title] = mergeFieldChange(earlier.title, later.title);
   const [priority] = mergeFieldChange(earlier.priority, later.priority);
   const [notes] = mergeFieldChange(earlier.notes, later.notes);
-  const [announcesResuming] = mergeFieldChange(earlier.announcesResuming, later.announcesResuming);
   const [steps] = mergeFieldChange(earlier.steps, later.steps);
   const [stepOrder] = mergeFieldChange(earlier.stepOrder, later.stepOrder);
   const [stepGroups] = mergeFieldChange(earlier.stepGroups, later.stepGroups);
@@ -20,7 +19,7 @@ export function mergeTaskEditedChanges(
     ...(priority === undefined ? {} : { priority }),
     ...mergeLabelChanges(earlier, later),
     ...(notes === undefined ? {} : { notes }),
-    ...(announcesResuming === undefined ? {} : { announcesResuming }),
+    ...mergeSettingChanges(earlier, later),
     ...(steps === undefined ? {} : { steps }),
     ...(stepOrder === undefined ? {} : { stepOrder }),
     ...(stepGroups === undefined ? {} : { stepGroups }),
@@ -38,6 +37,18 @@ function mergeLabelChanges(
   return {
     ...(category === undefined ? {} : { category }),
     ...(tags === undefined ? {} : { tags }),
+  };
+}
+
+function mergeSettingChanges(
+  earlier: TaskEditedChanges,
+  later: TaskEditedChanges
+): Pick<TaskEditedChanges, 'announcesResuming' | 'extraCompletions'> {
+  const [announcesResuming] = mergeFieldChange(earlier.announcesResuming, later.announcesResuming);
+  const [extraCompletions] = mergeFieldChange(earlier.extraCompletions, later.extraCompletions);
+  return {
+    ...(announcesResuming === undefined ? {} : { announcesResuming }),
+    ...(extraCompletions === undefined ? {} : { extraCompletions }),
   };
 }
 

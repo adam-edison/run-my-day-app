@@ -72,6 +72,7 @@ export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
     'labelsChanged',
     'notesChanged',
     'announcesResumingChanged',
+    'extraCompletionsChanged',
     'dueChanged',
     'stepsChanged',
     'draftReplaced',

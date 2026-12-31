@@ -129,6 +129,7 @@ export const taskSchema = z.strictObject({
   tagIds: tagIdsSchema.optional(),
   notes: taskNotesSchema,
   announcesResuming: z.boolean().optional(),
+  extraCompletions: z.boolean().optional(),
   groups: z.array(stepGroupSchema).default([]),
   steps: z.array(stepSchema).min(1),
   due: optionalDueSchema,

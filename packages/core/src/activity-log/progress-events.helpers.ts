@@ -3,7 +3,7 @@ import { toFinishedLoopTotal, toRoundCounts } from '../task/step-loops.helpers';
 import type { Step, Task } from '../task/task.domain';
 import type { ActivityEvent, UndoneCompletion } from './activity-log.domain';
 
-const progressEventTypes = ['statusChanged', 'loopEnded', 'edited'];
+const progressEventTypes = ['statusChanged', 'loopEnded', 'edited', 'extraCompletion'];
 
 export function toRestoredEventIds(events: ActivityEvent[], before: Task, after: Task): string[] {
   const progressBefore = [before.steps, before.lastCompletedAt];

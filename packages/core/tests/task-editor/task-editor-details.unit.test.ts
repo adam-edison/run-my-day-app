@@ -63,6 +63,22 @@ describe('task details in the editor', () => {
     expect(endless.lastDoneText).toBe('');
   });
 
+  it('says when a task without a repeat was last done only while its extra completions are on', () => {
+    const task = {
+      due: { date: '', time: '', isOptional: false },
+      completedDue: null,
+      status: 'ready' as const,
+      repeat: null,
+      lastCompletedAt: '2026-12-21T14:00:00.000Z',
+      postponeCount: 0,
+    };
+
+    const on = toTaskEditorDetails({ ...task, extraCompletions: true }, moment);
+    const off = toTaskEditorDetails({ ...task, extraCompletions: false }, moment);
+
+    expect([on.lastDoneText, off.lastDoneText]).toEqual(['Today (Mon 21st)', '']);
+  });
+
   it('says how often the task was postponed', () => {
     const task = {
       due: { date: '2026-12-25', time: '', isOptional: false },

@@ -24,9 +24,11 @@ export interface DueFieldsProps {
   isSlidingIn: boolean;
   repeat: Repeat | null;
   dueError: string | null;
+  hasExtraCompletions: boolean;
   canEdit: boolean;
   calendarSettings: DueCalendarSettings;
   onChangeDue: DueChange;
+  onOpenSettings: () => void;
 }
 
 type OpenRowProps = Required<Pick<DetailRowProps, 'arrow' | 'canPress' | 'onPress'>> &
@@ -47,6 +49,8 @@ export interface RepeatRowsProps extends Pick<
   repeatProps: OpenRowProps;
   missedProps: OpenRowProps;
   endsProps: OpenRowProps;
+  extraProps: OpenRowProps;
+  hasExtraCompletions: boolean;
 }
 
 export interface DueTimeZoneDetailProps {

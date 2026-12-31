@@ -22,6 +22,7 @@ export function toTaskEditorDetails(
     completedDue,
     status,
     repeat,
+    extraCompletions,
     lastCompletedAt,
     postponeCount,
   }: TaskEditorDetailsInput['task'],
@@ -30,7 +31,7 @@ export function toTaskEditorDetails(
   const history = toDayAndTimeHistory(moment.dayAndTimeHistory, moment.deviceTimeZone);
   const today = toUserDate(history, moment.now);
   const shownDue = completedDue === null ? due : toDueDraft(completedDue);
-  const doneDate = lastCompletedAt === null ? null : toUserDate(history, lastCompletedAt);
+  const isComingBack = repeat !== null || extraCompletions === true;
   return {
     dueText: toDraftDueText(shownDue, { history, now: moment.now }),
     timeZoneText: toDraftTimeZoneText(shownDue, { history, now: moment.now }),
@@ -38,10 +39,7 @@ export function toTaskEditorDetails(
     repeatText: repeat === null ? '' : toRepeatPatternLabel(repeat),
     repeatEndText: repeat === null ? '' : toRepeatEndLabel(repeat, today),
     missedText: due.date.trim() === '' ? '' : toMissedText(due.isOptional, repeat),
-    lastDoneText:
-      repeat === null || doneDate === null
-        ? ''
-        : toDueText({ due: { date: doneDate, time: null, isOptional: false }, today }),
+    lastDoneText: isComingBack ? toLastDoneText(lastCompletedAt, { history, now: moment.now }) : '',
     postponedText: postponeCount === 0 ? '' : toCountText(postponeCount, 'time'),
   };
 }
@@ -58,6 +56,19 @@ export function isDraftOverdue(
 
   const history = toDayAndTimeHistory(moment.dayAndTimeHistory, moment.deviceTimeZone);
   return toDueStatus({ due: parsed.data, history, now: moment.now }) === 'overdue';
+}
+
+function toLastDoneText(
+  lastCompletedAt: string | null,
+  { history, now }: CompletionMoment
+): string {
+  if (lastCompletedAt === null) {
+    return '';
+  }
+
+  const date = toUserDate(history, lastCompletedAt);
+  const today = toUserDate(history, now);
+  return toDueText({ due: { date, time: null, isOptional: false }, today });
 }
 
 function toDraftDueText(due: DueDraft, moment: CompletionMoment): string {
