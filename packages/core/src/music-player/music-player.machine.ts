@@ -32,7 +32,10 @@ const pauses = {
 
 const runEnded = { guard: 'isHeldByRun', actions: ['releaseFromRun', ...saved] } as const;
 
-const playingSound = { target: 'playing', actions: ['recordPlaying', ...saved] } as const;
+const playingSound = {
+  target: 'playing',
+  actions: ['recordPlaying', 'restoreFile', ...saved],
+} as const;
 
 const pausedSound = { target: 'paused', actions: saved } as const;
 

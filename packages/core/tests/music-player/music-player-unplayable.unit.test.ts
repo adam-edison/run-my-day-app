@@ -113,6 +113,19 @@ describe('music that cannot play', () => {
     expect(forgotten).toEqual([tracks[0]?.path]);
   });
 
+  it('restores the file of a track only when you hear the track', async () => {
+    const { actor, restored, report } = await startMusicPlayer();
+    const tracks = toCatalogOf('Open Road', 'Second Cup');
+    actor.send({ type: 'tracksRequested', tracks, index: 0 });
+
+    report({ type: 'fileGone' });
+    const afterOpenRoad = [...restored];
+    report({ type: 'soundPlaying' });
+
+    expect(afterOpenRoad).toEqual([]);
+    expect(restored).toEqual([tracks[1]?.path]);
+  });
+
   it('plays nothing and names the track when the file of the last track is gone', async () => {
     const { actor, forgotten, report } = await startMusicPlayer();
     const tracks = toCatalogOf('Open Road');

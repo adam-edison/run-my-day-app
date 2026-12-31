@@ -25,4 +25,18 @@ describe('a track of the Library whose file is gone', () => {
     expect(tracks.getByRole('button', missing)).toBeOnTheScreen();
     expect(musicSound.startedPaths).toEqual(['slow-kettle.mp3', 'tide.mp3']);
   });
+
+  it('loses its warning icon without a scan when you play it and its file is back', async () => {
+    const { user, musicSound } = await openLibraryOnDevice([slowKettleFile, tideFile]);
+    await user.press(await screen.findByRole('button', { name: 'Play Slow Kettle' }));
+    await waitFor(() => expect(musicSound.startedPaths).toEqual(['slow-kettle.mp3']));
+    await act(async () => musicSound.report({ type: 'fileGone' }));
+    const tracks = within(screen.getByLabelText('Tracks'));
+    expect(await tracks.findAllByLabelText('File missing')).toHaveLength(1);
+
+    await user.press(tracks.getByRole('button', { name: 'Play Slow Kettle, file missing' }));
+
+    await waitFor(() => expect(tracks.queryByLabelText('File missing')).not.toBeOnTheScreen());
+    expect(tracks.getByRole('button', { name: 'Pause Slow Kettle' })).toBeOnTheScreen();
+  });
 });

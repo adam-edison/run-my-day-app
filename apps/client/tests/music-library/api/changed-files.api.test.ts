@@ -58,6 +58,17 @@ describe('the files that change during a scan, and the files that are gone befor
     ]);
   });
 
+  it('plays a forgotten file again in its playlist and in the library after it is restored without a scan', async () => {
+    const catalog = await openPlaylistCatalog(kitchen);
+    await saveFinishedScan(catalog, [openRoad], '2026-12-21T09:00:00.000Z');
+    await catalog.forgetFile({ folderId: 'music', path: fileName });
+
+    await catalog.restoreFile({ folderId: 'music', path: fileName });
+
+    expect(await catalog.listTracks()).toMatchObject([{ path: fileName, isMissing: false }]);
+    expect(await listPlayedPaths(catalog, kitchen)).toEqual([fileName]);
+  });
+
   it('takes a forgotten file out of the library after a finished scan does not find it', async () => {
     const catalog = await openPlaylistCatalog(kitchen);
     await saveFinishedScan(catalog, [openRoad, liveOpenRoad], '2026-12-21T09:00:00.000Z');

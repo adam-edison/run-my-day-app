@@ -67,6 +67,7 @@ export interface MusicSoundInterface {
 
 export interface PlayableLibraryInterface extends LibraryFilesInterface {
   forgetFile(file: MusicFile): Promise<void>;
+  restoreFile(file: MusicFile): Promise<void>;
 }
 
 export interface MusicPlayerPorts {

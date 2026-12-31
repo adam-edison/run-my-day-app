@@ -3,14 +3,14 @@ import { useEffect } from 'react';
 
 import { useAppClients } from '../../app.context';
 
-export function useForgottenFiles(actor: MusicLibraryActor): void {
+export function useMissingFiles(actor: MusicLibraryActor): void {
   const { deviceData } = useAppClients();
 
   useEffect(
     () =>
       deviceData.subscribe(event => {
-        if (event === 'musicFileForgotten') {
-          actor.send({ type: 'fileForgotten' });
+        if (event === 'missingFilesChanged') {
+          actor.send({ type: 'missingFilesChanged' });
         }
       }),
     [deviceData, actor]

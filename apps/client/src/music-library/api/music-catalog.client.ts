@@ -23,6 +23,7 @@ import { finishFolderScan, startFolderScan } from '../folder-scan-state';
 import { catalogTracks, musicFolders, scannedFiles, unaddedFiles } from '../music-library.schema';
 import {
   markFileMissing,
+  restoreMissingFile,
   removeAllFiles,
   removeFolderFiles,
   removeOtherFiles,
@@ -168,7 +169,18 @@ export class MusicCatalogClient
       startFolderScan(transaction, file.folderId);
       markFileMissing(transaction, file);
     });
-    this.deviceData.notify('musicFileForgotten');
+    this.deviceData.notify('missingFilesChanged');
+  }
+
+  async restoreFile(file: MusicFile): Promise<void> {
+    const { database } = await this.deviceData.whenOpen();
+    const restoredCount = database.transaction(transaction =>
+      restoreMissingFile(transaction, file)
+    );
+
+    if (restoredCount > 0) {
+      this.deviceData.notify('missingFilesChanged');
+    }
   }
 
   async clearTracks(): Promise<void> {

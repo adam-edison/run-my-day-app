@@ -95,6 +95,23 @@ export function markFileMissing(
   removeRow(transaction, scannedFiles, { folderId, path });
 }
 
+export function restoreMissingFile(
+  transaction: DeviceTransaction,
+  { folderId, path }: FilePlace
+): number {
+  const isInFolder = eq(catalogTracks.folderId, folderId);
+  const hasPath = eq(catalogTracks.path, path);
+  const isMissing = eq(catalogTracks.isMissing, true);
+  const isMissingFile = and(isInFolder, hasPath, isMissing);
+  const restored = transaction
+    .update(catalogTracks)
+    .set({ isMissing: false })
+    .where(isMissingFile)
+    .returning({ path: catalogTracks.path })
+    .all();
+  return restored.length;
+}
+
 export function removeFolderFiles(transaction: DeviceTransaction, folderId: string): void {
   for (const table of clearedTables) {
     const isInFolder = eq(table.folderId, folderId);

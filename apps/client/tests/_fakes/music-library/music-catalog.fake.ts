@@ -111,6 +111,12 @@ export class MusicCatalogFake
     );
   }
 
+  async restoreFile({ path }: MusicFile): Promise<void> {
+    this.tracks = this.tracks.map(track =>
+      track.path === path ? { ...track, isMissing: false } : track
+    );
+  }
+
   async clearTracks(): Promise<void> {
     this.removeFiles(() => true);
   }

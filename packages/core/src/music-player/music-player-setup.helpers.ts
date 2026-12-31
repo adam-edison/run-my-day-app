@@ -166,6 +166,10 @@ export function createMusicPlayerSetup(ports: MusicPlayerPorts) {
         const { file } = toCurrentTrack(context.queue);
         writeMusic(() => catalog.forgetFile(file));
       },
+      restoreFile: ({ context }) => {
+        const { file } = toCurrentTrack(context.queue);
+        writeMusic(() => catalog.restoreFile(file));
+      },
       showNoAccess: assign({ message: 'noAccess' }),
       closeMessage: assign({ message: null }),
       reset: assign(noMusic),

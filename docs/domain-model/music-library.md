@@ -103,9 +103,9 @@ Playlists and play history sync between your devices. Each device plays its own 
 
 A playlist track follows its file. After each scan, also one that ends early, the device finds each file that has a new name or new tags, in the way that "Plays" describes. The track then plays that file, and the playlist shows the title, artist, album, and length of the file. The device remembers each file that a track used, and from then on plays only those files, or a file with the same five values as the track. So a track goes back to its file when that file returns. When the app closes during a scan, the next scan does this. Clearing the library leaves the remembered files as they are. All of this stays on that device, so the other devices do not change. A track that you remove from a playlist and add again starts without remembered files.
 
-When the file of a track is gone, its playlist shows the track with a red warning icon, and the music skips it. This also happens when the device has another file with the same title and artist, such as from another album. A track that the device never had a file for looks the same. The track plays again when a scan finds its file again.
+When the file of a track is gone, its playlist shows the track with a red warning icon, and the music skips it. This also happens when the device has another file with the same title and artist, such as from another album. A track that the device never had a file for looks the same. The track plays again when a scan finds its file again, or after you play it in the library.
 
-A file can also be gone before a scan notices. When the app tries to play such a file, it shows a message that names the track. The track gets its warning icon right away, in its playlists and in the library. You see the same message when you play a track that already has the warning icon. In the library, the app first looks for the file again. When the file is back, the track plays, and it keeps its icon until the next scan. The next scan that finishes removes the icon when it finds the file. When it does not find the file, it takes the track out of the library, and the icon stays in the playlists. When the app cannot find the whole music folder, such as on a drive that is not connected, its tracks stay as they are.
+A file can also be gone before a scan notices. When the app tries to play such a file, it shows a message that names the track. The track gets its warning icon right away, in its playlists and in the library. You see the same message when you play a track that already has the warning icon. In the library, the app first looks for the file again. When the file is back, the track plays, and its icon goes away right away, in the library and in its playlists. The next scan that finishes also removes the icon when it finds the file. When it does not find the file, it takes the track out of the library, and the icon stays in the playlists. When the app cannot find the whole music folder, such as on a drive that is not connected, its tracks stay as they are.
 
 The Music library settings list each playlist track whose file is another one, or has other values, since the last scan. The list shows its playlists, and the old and the new value of each difference. You can only read this list. A scan that changes nothing empties it. A track without a file is not in the list.
 
@@ -123,6 +123,8 @@ you move the file away and press Open Road, without a scan
 -> a message says that Open Road can't play
 -> Open Road has a warning icon in "Kitchen" and in the library
 -> the music goes on with the next track
+you put the file back and play Open Road in the library, without a scan
+-> Open Road plays, and has no warning icon in "Kitchen" and in the library
 you change its title to "Long Road" and scan
 -> the device plays the same file, and "Kitchen" shows Long Road
 -> the list shows Long Road, title "Open Road" -> "Long Road"
