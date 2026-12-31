@@ -99,7 +99,7 @@ describe('routines inside routines through the API', () => {
     });
   });
 
-  it('refuses a routine that passes 24 hours through the routine inside it', async () => {
+  it('saves a routine that passes 24 hours through the routine inside it', async () => {
     const client = openRoutineApi(userId);
     const longWork = await addTaskWithEstimate(client, 'Long work', 23 * 3600);
     const read = await addTaskWithEstimate(client, 'Read', 2 * 3600);
@@ -108,33 +108,10 @@ describe('routines inside routines through the API', () => {
     await saveRoutine(client, { id: short, name: 'Short routine', entries: [{ taskId: read }] });
 
     const entries = [{ taskId: longWork }, { routineId: short }];
-    const refused = await saveRoutine(client, { id: long, name: 'Long routine', entries });
+    const saved = await saveRoutine(client, { id: long, name: 'Long routine', entries });
 
-    expect(refused.status).toBe(422);
-    expect(refused.body.json).toMatchObject({
-      code: 'UNPROCESSABLE_CONTENT',
-      message: 'A routine can be at most 24 hours.',
-    });
-  });
-
-  it('refuses an inner routine save that would make a routine holding it longer than 24 hours', async () => {
-    const client = openRoutineApi(userId);
-    const longWork = await addTaskWithEstimate(client, 'Long work', 23 * 3600);
-    const tidy = await addTaskWithEstimate(client, 'Tidy desk', 1800);
-    const read = await addTaskWithEstimate(client, 'Read', 3600);
-    const short = await addRoutine(client, 'Short routine');
-    const long = await addRoutine(client, 'Long routine');
-    const longEntries = [{ taskId: longWork }, { routineId: short }];
-    await saveRoutine(client, { id: short, name: 'Short routine', entries: [{ taskId: tidy }] });
-    await saveRoutine(client, { id: long, name: 'Long routine', entries: longEntries });
-
-    const entries = [{ taskId: tidy }, { taskId: read }];
-    const refused = await saveRoutine(client, { id: short, name: 'Short routine', entries });
-    const get = await client.post('/rpc/routines/get').send({ json: { id: short } });
-
-    expect(refused.status).toBe(422);
-    expect(refused.body.json.message).toBe('Long routine would be longer than 24 hours.');
-    expect(get.body.json.entries).toHaveLength(1);
+    expect(saved.status).toBe(200);
+    expect(saved.body.json.entries).toHaveLength(2);
   });
 
   it('refuses an entry whose routine does not exist', async () => {

@@ -1,9 +1,10 @@
 import { taskStatusLabels } from '@run-my-day/core/task';
-import type { TaskViewProperty, TaskViewSort } from '@run-my-day/core/task-view';
+import type { TaskViewLimit, TaskViewProperty, TaskViewSort } from '@run-my-day/core/task-view';
 import type { TaskViewSaveStatus } from '@run-my-day/core/task-view-picker';
 
 import { toSortCountText } from '../list-query/list-query.messages';
 import { PRIORITY_MENU_LABELS } from '../task/task.messages';
+import type { ViewUses } from './view-uses.domain';
 
 export const FILTER_PROPERTY_LABELS: Record<TaskViewProperty, string> = {
   title: 'Title',
@@ -74,6 +75,17 @@ export const DELETE_FAILED_MESSAGE = 'Your view could not be deleted. Try again.
 
 export const VIEW_DELETED_ELSEWHERE_MESSAGE = 'This view was deleted on another device.';
 
+export const LIMIT_PROBLEM_MESSAGE = 'Use a number from 1 to 9999.';
+
+export const LIMIT_UNIT_CHOICES: readonly {
+  value: TaskViewLimit['unit'] | 'none';
+  label: string;
+}[] = [
+  { value: 'none', label: 'No limit' },
+  { value: 'tasks', label: 'Tasks' },
+  { value: 'minutes', label: 'Minutes' },
+];
+
 export function toSortText(sortCount: number, isManual: boolean): string {
   return isManual ? SORT_PROPERTY_LABELS.manual : toSortCountText(sortCount);
 }
@@ -88,15 +100,19 @@ export function toViewLabel(name: string, count: number): string {
   return count === 1 ? `View, ${name}, 1 task` : `View, ${name}, ${count} tasks`;
 }
 
-export const BLOCKS_NOT_READ_MESSAGE = 'This also takes the view out of every block that has it.';
+export const USES_NOT_READ_MESSAGE = 'This takes it out of every routine and block that has it.';
 
-export function toViewBlocksText(blockNames: string[]): string {
-  if (blockNames.length === 0) {
-    return '';
+export function toViewUsesText({ routineNames, blockNames }: ViewUses): string {
+  const uses = [...listUses('routine', routineNames), ...listUses('block', blockNames)];
+  return uses.length === 0 ? '' : `This also takes the view out of ${uses.join(', and ')}.`;
+}
+
+function listUses(noun: string, names: string[]): string[] {
+  if (names.length === 0) {
+    return [];
   }
 
-  const noun = blockNames.length === 1 ? 'block' : 'blocks';
-  return `This also takes the view out of the ${noun} ${toNameList(blockNames)}.`;
+  return [`the ${names.length === 1 ? noun : `${noun}s`} ${toNameList(names)}`];
 }
 
 function toNameList(names: string[]): string {

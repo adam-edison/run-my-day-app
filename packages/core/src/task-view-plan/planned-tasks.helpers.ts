@@ -2,11 +2,14 @@ import { toDueOnDay } from '../task/due-zone.helpers';
 import { toOccurrenceDates } from '../task/occurrence-dates.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Task } from '../task/task.domain';
+import { toTasksWithinLimit } from '../task-view/task-view-limit.helpers';
 import { toDueDay } from '../task-view/task-view-properties.helpers';
+import type { TaskView, TaskViewContext } from '../task-view/task-view.domain';
 import { toMatchingTasks, toSortedTasks } from '../task-view/task-view-tasks.helpers';
 import { toShiftedDay } from './plan-dates.helpers';
 import { toContextOnDay } from './plan-moment.helpers';
 import type {
+  DayTasks,
   DueDayReader,
   PlanMoment,
   PlannedTask,
@@ -28,10 +31,12 @@ export function toPlannedTasks(
     .flatMap(task => toOccurrences(task, { ...moment, lastDate }, readDueDay))
     .filter(({ day }) => day >= firstDay && day <= lastDay);
   const tasksByDay = toTasksByKey(planned, ({ day }) => day);
+  const everyDay = tasks.filter(task => isPlayedEveryDay(task));
   return [...tasksByDay.keys()].sort().flatMap(day => {
     const context = toContextOnDay(moment, day);
-    const matching = toMatchingTasks(view.filter, tasksByDay.get(day) ?? [], context);
-    return matching.map(task => ({ day, task }));
+    const dayTasks = tasksByDay.get(day) ?? [];
+    const reached = toReachedTasks(view, { dayTasks, everyDay }, context);
+    return reached.map(task => ({ day, task }));
   });
 }
 
@@ -39,7 +44,7 @@ export function toTasksWithoutDay(
   { view, tasks }: Pick<TaskViewPlanInput, 'view' | 'tasks'>,
   moment: PlanMoment
 ): Task[] {
-  const undated = tasks.filter(task => task.due === null && !isLockedStatus(task.status));
+  const undated = listUndatedTasks(tasks);
   const matching = toMatchingTasks(view.filter, undated, moment);
   return toSortedTasks(view, matching, moment);
 }
@@ -67,6 +72,34 @@ export function toTasksByKey(
   }
 
   return tasksByKey;
+}
+
+function listUndatedTasks(tasks: Task[]): Task[] {
+  return tasks.filter(task => task.due === null && !isLockedStatus(task.status));
+}
+
+function isPlayedEveryDay({ due, status, extraCompletions }: Task): boolean {
+  return !isLockedStatus(status) && (due === null || extraCompletions === true);
+}
+
+function toReachedTasks(
+  view: TaskView,
+  { dayTasks, everyDay }: DayTasks,
+  context: TaskViewContext
+): Task[] {
+  const matching = toMatchingTasks(view.filter, dayTasks, context);
+
+  if (view.limit === null) {
+    return matching;
+  }
+
+  const dayTaskIds = dayTasks.map(task => task.id);
+  const dueIds = new Set(dayTaskIds);
+  const others = everyDay.filter(task => !dueIds.has(task.id));
+  const otherMatching = toMatchingTasks(view.filter, others, context);
+  const sorted = toSortedTasks(view, [...matching, ...otherMatching], context);
+  const within = toTasksWithinLimit(sorted, view.limit);
+  return within.filter(task => dueIds.has(task.id));
 }
 
 function toOccurrences(

@@ -5,6 +5,7 @@ import type {
   ManualOrderRequest,
   RenameTaskViewRequest,
   TaskView,
+  TaskViewLimit,
   TaskViewProperty,
   UpdateTaskViewRequest,
 } from '@run-my-day/core/task-view';
@@ -170,9 +171,17 @@ export interface RenameViewDialogProps {
   rename: RenameViewProps;
 }
 
-export interface ViewBlocksText {
-  viewId: string;
-  text: string;
+export interface ViewLimitProps {
+  limit: TaskViewLimit | null;
+  isOffered: boolean;
+  isOpen: boolean;
+  onOpen: () => void;
+  onClose: () => void;
+  onChange: (limit: TaskViewLimit | null) => void;
+}
+
+export interface TaskViewLimitFieldProps extends Pick<ViewLimitProps, 'onChange'> {
+  limit: TaskViewLimit;
 }
 
 export interface DeleteViewProps {
@@ -186,6 +195,7 @@ export interface DeleteViewProps {
 }
 
 export interface TaskListMenuProps extends QueryCounts {
+  viewLimitProps: ViewLimitProps;
   areDoneAndCanceledShown: boolean | null;
   onShowDoneAndCanceled: (areShown: boolean) => void;
   onOpenPlan: (() => void) | null;
@@ -202,6 +212,7 @@ export interface TaskViewLineProps extends TaskListMenuProps {
 
 export interface TaskViewQueryLineProps extends QueryCounts {
   isManual: boolean;
+  viewLimitProps: ViewLimitProps;
   saveViewProps: SaveViewProps;
   viewAutosaveProps: ViewAutosaveProps;
 }

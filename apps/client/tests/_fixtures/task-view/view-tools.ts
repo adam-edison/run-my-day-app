@@ -40,6 +40,12 @@ export async function openSorts(user: User) {
   return screen.getByLabelText('Sorts');
 }
 
+export async function openLimit(user: User) {
+  await user.press(screen.getByRole('button', { name: 'More' }));
+  await user.press(screen.getByRole('menuitem', { name: /^Limit/ }));
+  return screen.getByLabelText('Limit by');
+}
+
 export async function closeSheet(user: User) {
   await user.press(screen.getByRole('button', { name: 'Close' }));
 }

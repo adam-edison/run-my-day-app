@@ -1,8 +1,8 @@
-import type { RunStep } from '../routine-run/run-step.domain';
-import { toSecondsNeeded } from '../routine-run/run-time.helpers';
+import { listMatchingTasks } from '../routine/routine-views.helpers';
 import { toTaskRunSteps } from '../routine-run/run-plan-steps.helpers';
-import { isTaskPlaying, isTaskRunnable } from '../routine-run/run-task.helpers';
-import { toTaskViewTasks } from '../task-view/task-view-tasks.helpers';
+import type { RunStep } from '../routine-run/run-step.domain';
+import { isTaskPlaying } from '../routine-run/run-task.helpers';
+import { toLimitSeconds } from '../task-view/task-view-limit.helpers';
 import type { Task } from '../task/task.domain';
 import type {
   BlockLists,
@@ -10,11 +10,11 @@ import type {
   BlockPlan,
   BlockProgress,
   EntryRun,
+  PlannedEntry,
   PlannedView,
   SkippedLoop,
 } from './block-plan.domain';
-
-const SECONDS_PER_MINUTE = 60;
+import { toEntryRoutines } from './routine-entry.helpers';
 
 export function toBlockMoment({ entries }: BlockPlan, lists: BlockLists): BlockMoment {
   const views = entries.flatMap(entry => ('routine' in entry ? [] : [entry]));
@@ -23,54 +23,58 @@ export function toBlockMoment({ entries }: BlockPlan, lists: BlockLists): BlockM
 }
 
 export function isViewLimitReached({ limit }: PlannedView, entryRun: EntryRun): boolean {
-  if (limit === null || entryRun.stepCount === 0) {
+  if (limit === null) {
     return false;
   }
 
-  const [nextStep] = entryRun.steps;
+  const { steps, stepCount, taskIds, playedSeconds } = entryRun;
+  return limit.unit === 'tasks'
+    ? stepCount > 0 && steps.length === 0 && taskIds.length >= limit.count
+    : toLimitSeconds(limit) <= playedSeconds;
+}
 
-  if (limit.unit === 'tasks') {
-    return nextStep === undefined && entryRun.taskIds.length >= limit.count;
+export function withViewTime(
+  step: RunStep,
+  entry: PlannedEntry,
+  { entryRun }: Pick<BlockProgress, 'entryRun'>
+): RunStep {
+  const limit = 'routine' in entry ? null : entry.limit;
+
+  if (limit?.unit !== 'minutes' || step.runsInBackground === true) {
+    return step;
   }
 
-  if (limit.unit === 'steps') {
-    return entryRun.stepCount >= limit.count;
-  }
-
-  const leftSeconds = limit.count * SECONDS_PER_MINUTE - entryRun.playedSeconds;
-  const neededSeconds = nextStep === undefined ? 0 : toSecondsNeeded(nextStep);
-  return leftSeconds <= 0 || neededSeconds > leftSeconds;
+  const playedSeconds = entryRun?.playedSeconds ?? 0;
+  return { ...step, viewSecondsLeft: toLimitSeconds(limit) - playedSeconds };
 }
 
 export function toNextTaskSteps(
-  { viewKey, name }: PlannedView,
+  entry: PlannedView,
   progress: BlockProgress,
-  { viewTasks }: BlockMoment
+  { viewTasks, tasks: currentTasks }: BlockMoment
 ): RunStep[] {
+  const { viewKey, name } = entry;
   const { completedTaskIds, outTaskIds, stoppedTasks } = progress;
   const passedOver = new Set([...completedTaskIds, ...outTaskIds]);
-  const matching = viewTasks.get(viewKey) ?? [];
-  const tasks = matching.filter(task => !passedOver.has(task.id));
+  const matchingIds = (viewTasks.get(viewKey) ?? []).map(task => task.id);
+  const taskEntries = currentTasks.map(task => [task.id, task] as const);
+  const tasksById = new Map(taskEntries);
+  const openIds = matchingIds.filter(id => !passedOver.has(id));
+  const tasks = openIds.flatMap(id => tasksById.get(id) ?? []);
   const stopped = stoppedTasks.find(task => task.viewKey === viewKey);
   const continued = tasks.filter(task => task.id === stopped?.taskId);
   const later = tasks.filter(task => task.id !== stopped?.taskId);
+  const routines = toEntryRoutines(entry, progress);
 
   for (const task of [...continued, ...later]) {
     const steps = toTaskSteps(task, progress);
 
     if (steps.length > 0) {
-      return steps.map(step => ({ ...step, viewName: name }));
+      return steps.map(step => ({ ...step, routines, viewName: name }));
     }
   }
 
   return [];
-}
-
-export function isTaskOfView(
-  task: Task,
-  { history, now }: Pick<BlockLists, 'history' | 'now'>
-): boolean {
-  return task.repeat === null ? isTaskRunnable(task) : isTaskPlaying(task, history, now);
 }
 
 export function withoutSkippedLoops(steps: RunStep[], skippedLoops: SkippedLoop[]): RunStep[] {
@@ -87,9 +91,10 @@ export function withoutSkippedLoops(steps: RunStep[], skippedLoops: SkippedLoop[
   });
 }
 
-function listViewTasks(view: PlannedView, lists: BlockLists): Task[] {
-  const matching = toTaskViewTasks(view.query, lists.tasks, lists);
-  return matching.filter(task => isTaskOfView(task, lists));
+function listViewTasks({ viewKey, query }: PlannedView, lists: BlockLists): Task[] {
+  const { filter, sorts, manualOrder = [] } = query;
+  const matching = listMatchingTasks({ id: viewKey, filter, sorts, manualOrder }, lists);
+  return matching.filter(task => isTaskPlaying(task, lists.history, lists.now));
 }
 
 function toTaskSteps(

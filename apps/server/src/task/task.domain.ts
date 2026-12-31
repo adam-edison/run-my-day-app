@@ -31,7 +31,6 @@ import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type { LabelServiceInterface } from '../label/label.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
-import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type { api } from '../api/api.domain';
 import type {
   AppliedChangeRepositoryInterface,
@@ -194,11 +193,7 @@ export interface OpenTaskLockServiceInput {
 }
 
 export interface TaskEditRefusalServiceInterface {
-  refuseEdit(before: Task, edit: TaskEdit): Promise<void>;
-}
-
-export interface TaskEditRefusalServiceInput {
-  routineService: RoutineServiceInterface;
+  refuseEdit(before: Task, edit: TaskEdit): void;
 }
 
 export interface TaskControllerInput {

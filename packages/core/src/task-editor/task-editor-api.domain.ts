@@ -29,10 +29,7 @@ export type TaskEditorRefusal = { type: 'rejected'; rejection: TaskEditorRejecti
 
 export type LoadTaskResult = { type: 'loaded'; task: Task } | TaskEditorRefusal;
 
-export type SaveTaskResult =
-  | { type: 'saved'; savedTask: SavedTask }
-  | TaskEditorRefusal
-  | { type: 'routinesTooLong'; routineNames: string[] };
+export type SaveTaskResult = { type: 'saved'; savedTask: SavedTask } | TaskEditorRefusal;
 
 export type MarkStepDoneResult = { type: 'markedDone'; task: Task } | TaskEditorRefusal;
 

@@ -20,6 +20,7 @@ describe('choosing the built-in Recently Added view', () => {
     expect(toShownQuery(context)).toEqual({
       isQueried: true,
       query: {
+        id: 'recentlyAdded',
         filter: {
           type: 'group',
           match: 'all',
@@ -34,6 +35,7 @@ describe('choosing the built-in Recently Added view', () => {
         },
         sorts: [{ property: 'createdAt', direction: 'descending' }],
         manualOrder: [],
+        limit: null,
       },
     });
     expect(isNewViewEdited(context)).toBe(false);
@@ -52,6 +54,7 @@ describe('choosing the built-in Recently Added view', () => {
         { property: 'createdAt', direction: 'descending' },
         { property: 'title', direction: 'ascending' },
       ],
+      limit: null,
     });
     expect(isNewViewEdited(actor.getSnapshot().context)).toBe(true);
     expect(actor.getSnapshot().matches({ ready: { autosave: 'saved' } })).toBe(true);

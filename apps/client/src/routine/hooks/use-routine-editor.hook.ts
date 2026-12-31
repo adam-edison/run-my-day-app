@@ -68,14 +68,14 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     onDone,
     send,
   });
-  const { tasks, routines } = state;
+  const { tasks, routines, views } = state;
   const lastRunAt = routines.find(routine => routine.id === id)?.lastRunAt ?? null;
   const lastRunText = toLastRunText(lastRunAt, {
     dayAndTimeHistory: state.dayAndTimeHistory,
     deviceTimeZone: deviceTimeZone.readTimeZone(),
     now: clock.now().toISOString(),
   });
-  const matches = toMatchingEntries({ tasks, routines, text: taskTitle });
+  const matches = toMatchingEntries({ tasks, routines, views, text: taskTitle });
   const undoControls = toUndoControls(state, send);
   const entryActions = toEntryActions(send);
 
@@ -101,12 +101,9 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     },
     chooseEntry(content: EntryContent): void {
       titleField.submitText();
-      submittedName.current = 'task' in content ? content.task.title : content.routine.name;
-      send(
-        'task' in content
-          ? { type: 'taskChosen', task: content.task }
-          : { type: 'routineChosen', routine: content.routine }
-      );
+      submittedName.current = toEntryName(content);
+      const choice = toEntryChoice(content);
+      send(choice);
     },
     submitTaskTitle(): void {
       const title = titleField.submitText();
@@ -120,4 +117,22 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     },
     ...toArchiveActions(send),
   };
+}
+
+function toEntryName(content: EntryContent): string {
+  if ('task' in content) {
+    return content.task.title;
+  }
+
+  return 'view' in content ? content.view.name : content.routine.name;
+}
+
+function toEntryChoice(content: EntryContent) {
+  if ('task' in content) {
+    return { type: 'taskChosen', task: content.task } as const;
+  }
+
+  return 'view' in content
+    ? ({ type: 'viewChosen', view: content.view } as const)
+    : ({ type: 'routineChosen', routine: content.routine } as const);
 }

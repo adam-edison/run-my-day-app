@@ -1,4 +1,4 @@
-import type { TaskListItem } from '@run-my-day/core/task-screen';
+import type { TaskListItem, TaskListQuery } from '@run-my-day/core/task-screen';
 import {
   isManualSort,
   manualSortProperty,
@@ -56,8 +56,9 @@ export function useManualOrder(
     onEdit(edit) {
       if (edit.type === 'sortChanged' && edit.sort.property === manualSortProperty) {
         const { signal } = new AbortController();
+        const wholeQuery = toWholeQuery(query);
         void taskListApi
-          .listPlacedTasks({ ...query, search: '' }, signal)
+          .listPlacedTasks(wholeQuery, signal)
           .then(shownTasks => {
             if (actorRef.getSnapshot().context.chosenViewId === chosenViewId) {
               send({ type: 'manualChosen', shownTasks });
@@ -86,6 +87,11 @@ export function useManualOrder(
     : null;
 
   return { sortListProps, orderQuestionProps, moveTask };
+}
+
+function toWholeQuery(query: TaskListQuery): TaskListQuery {
+  const view = query.view === null ? null : { ...query.view, limit: null };
+  return { ...query, view, search: '' };
 }
 
 function toTaskMove({ items, item, toIndex }: PageListMove<TaskListItem>): TaskMove {

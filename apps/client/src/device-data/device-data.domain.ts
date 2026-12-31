@@ -5,12 +5,17 @@ import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-scree
 import type { Label, LabelledTask, LabelsAfterChange } from '@run-my-day/core/label';
 import type { ListNumberRange } from '@run-my-day/core/list-query';
 import type { Playlist } from '@run-my-day/core/playlist';
-import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
+import type {
+  MatchingView,
+  RoutineRunStart,
+  SavedEntries,
+  SavedRoutine,
+} from '@run-my-day/core/routine';
 import type {
   CopyReplacement,
+  DeviceMoment,
   OutboxChange,
   OutboxEntry,
-  ProgressMoment,
   StoredOutboxEntry,
 } from '@run-my-day/core/sync';
 import type { MarkStepDoneRequest, Task, TaskChangeRequest } from '@run-my-day/core/task';
@@ -61,12 +66,6 @@ export type SqlOperand = string | number | string[] | ListNumberRange;
 
 export type ConditionTest = (value: SQLWrapper, operand: SqlOperand) => SQL;
 
-export interface TaskQueryMoment {
-  today: string;
-  routineTaskIds: string[];
-  labels: Label[];
-}
-
 export interface ServerCopy extends Omit<DeviceCopy, 'runningDevice'> {
   loadedAt: string;
 }
@@ -93,6 +92,7 @@ export interface DeviceStoreInterface {
   readTask(id: string): Task | null;
   readSavedEntries(): SavedEntries;
   readTaskViews(): TaskView[];
+  readViewTasks<View extends MatchingView>(views: View[]): (View & { tasks: Task[] })[];
   readPlaylists(): Playlist[];
   readBlocks(): Block[];
   readPlayedTracks(): PlayedTrack[];
@@ -154,7 +154,7 @@ export type TimedTaskChange = TaskChangeRequest & Pick<MarkStepDoneRequest, 'don
 
 export type ApplyTaskChange<Result> = (
   before: Task,
-  moment: ProgressMoment,
+  moment: DeviceMoment,
   store: DeviceStoreInterface
 ) => AppliedTaskChange<Result>;
 

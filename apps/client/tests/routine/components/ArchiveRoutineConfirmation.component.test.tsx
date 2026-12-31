@@ -57,13 +57,13 @@ describe('archiving a routine in the routine editor', () => {
     expect(screen.getByText('Archived, read-only')).toBeOnTheScreen();
     expect(screen.queryByDisplayValue('Cleaning routine')).toBeNull();
     expect(screen.getByLabelText('Move Wipe counter')).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Add a task or routine' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add a task, routine, or view' })).toBeNull();
 
     await user.press(screen.getByRole('button', { name: 'Restore' }));
     await screen.findByRole('button', { name: 'Start' });
 
     expect(screen.getByDisplayValue('Cleaning routine')).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Add a task or routine' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Add a task, routine, or view' })).toBeEnabled();
     await openEditorMenu(user);
     expect(screen.getByRole('menuitem', { name: 'Select' })).toBeEnabled();
   });
@@ -82,7 +82,7 @@ describe('archiving a routine in the routine editor', () => {
     await user.press(screen.getByRole('button', { name: 'Back to routines' }));
     await user.press(await screen.findByLabelText('Morning routine, 10 min'));
 
-    const list = await screen.findByLabelText('Tasks and routines in this routine');
+    const list = await screen.findByLabelText('In this routine');
     expect(within(list).getByText('Shower')).toBeOnTheScreen();
     expect(within(list).getByText('Cleaning routine')).toBeOnTheScreen();
   });

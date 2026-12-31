@@ -6,19 +6,10 @@ import { TaskApiClient } from '../../../src/task/api/task-api.client';
 import { startHttpServer } from '../../_fixtures/http-server';
 
 describe('client RPC adapter for task length refusals', () => {
-  it('reports a task too long, the routines a task save would make too long, and no names when the data is malformed', async () => {
-    const replies = [
-      { code: 'TASK_TOO_LONG', message: 'A task can be at most 24 hours.' },
-      {
-        code: 'ROUTINE_TOO_LONG',
-        message: 'Evening routine would be longer than 24 hours.',
-        data: { routineNames: ['Evening routine'] },
-      },
-      { code: 'ROUTINE_TOO_LONG', message: 'Refused', data: { names: 'Evening routine' } },
-    ].values();
+  it('reports a task too long', async () => {
     const origin = await startHttpServer((_request, response) => {
-      const reply = replies.next().value;
-      const error = { defined: false, status: 422, ...reply };
+      const message = 'A task can be at most 24 hours.';
+      const error = { defined: false, status: 422, code: 'TASK_TOO_LONG', message };
       response.writeHead(422, { 'Content-Type': 'application/json' });
       response.end(JSON.stringify({ json: error }));
     });
@@ -43,16 +34,9 @@ describe('client RPC adapter for task length refusals', () => {
       editEventId: null,
     };
 
-    const results = [
-      await taskApi.saveTask(save, signal),
-      await taskApi.saveTask(save, signal),
-      await taskApi.saveTask(save, signal),
-    ];
-
-    expect(results).toEqual([
-      { type: 'rejected', rejection: 'taskTooLong' },
-      { type: 'routinesTooLong', routineNames: ['Evening routine'] },
-      { type: 'routinesTooLong', routineNames: [] },
-    ]);
+    await expect(taskApi.saveTask(save, signal)).resolves.toEqual({
+      type: 'rejected',
+      rejection: 'taskTooLong',
+    });
   });
 });

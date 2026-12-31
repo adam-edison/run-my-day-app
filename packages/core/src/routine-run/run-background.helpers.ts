@@ -21,6 +21,7 @@ export const backgroundStepLeft = {
 } as const;
 
 export const waitingState = {
+  always: { guard: 'hasStepLeft', target: 'advancing', actions: 'endWaiting' },
   on: {
     tasksPlaced: { target: 'advancing', actions: ['placeTasks', 'keepPausePlan', 'saveRun'] },
     resumed: { actions: ['followResume', 'saveRun'] },
@@ -32,12 +33,14 @@ export const backgroundGuards = {
     context.steps[context.currentIndex]?.runsInBackground === true,
   isWaitingForTask: ({ context }: RoutineRunPieceInput) =>
     isAtEndOfOwnRun(context) && context.awayTaskIds.length > 0,
+  hasStepLeft: ({ context }: RoutineRunPieceInput) => context.currentIndex < context.steps.length,
   isTaskStopped: ({ context }: RoutineRunPieceInput) =>
     isAtEndOfOwnRun(context) && context.stoppedTaskIds.length > 0,
 };
 
 export function createBackgroundContents(clock: RoutineRunClock) {
   return {
+    waitingEnded: () => ({ currentStartedAt: readNow(clock) }),
     taskHandedOver: ({ context }: RoutineRunPieceInput) => ({
       type: 'tasksLeft',
       tasks: toLeavingTasks(context),
@@ -81,8 +84,8 @@ export function toEndContents(ends: BackgroundStepEnd[]) {
   };
 }
 
-function isAtEndOfOwnRun({ block, steps, currentIndex }: RoutineRunContext): boolean {
-  return block === null && currentIndex >= steps.length;
+function isAtEndOfOwnRun({ source, steps, currentIndex }: RoutineRunContext): boolean {
+  return source.type !== 'block' && currentIndex >= steps.length;
 }
 
 function countStartedSteps({ currentIndex, isStepStarted }: StartedSteps): number {

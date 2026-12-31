@@ -94,6 +94,7 @@ export interface SelectAllToggleProps {
 export interface EntryRowContentsProps {
   icon: ComponentType<IconProps>;
   name: string;
+  warning?: string | null;
   text: string;
   isQuiet?: boolean;
 }

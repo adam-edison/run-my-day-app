@@ -1,4 +1,3 @@
-import { routineTooLongMessage, toContainerTooLongMessage } from '@run-my-day/core/routine';
 import type { DueCalendarSettings } from '@run-my-day/core/due-dialog';
 import {
   type TaskPriority,
@@ -39,13 +38,12 @@ export const TASK_LIST_MESSAGES: Record<TaskListMessageProps['view'], string> = 
   noMatch: 'No tasks match.',
 };
 
-export function toTaskRowLabel({
-  title,
-  dueText,
-  dueStatus,
-}: Pick<TaskListItem, 'title' | 'dueText' | 'dueStatus'>): string {
+export function toTaskRowLabel(
+  { title, dueText, dueStatus }: Pick<TaskListItem, 'title' | 'dueText' | 'dueStatus'>,
+  timeText: string | null
+): string {
   const overdue = dueStatus === 'overdue' ? 'overdue' : null;
-  return [title, dueText, overdue].filter(part => part !== null).join(', ');
+  return [title, dueText, overdue, timeText].filter(part => part !== null).join(', ');
 }
 
 export const PRIORITY_MENU_LABELS: Record<TaskPriority, string> = {
@@ -64,12 +62,10 @@ export const PRIORITY_SHORT_LABELS: Record<TaskPriority, string> = {
   none: 'Priority',
 };
 
-const SHORTEN_TASK_MESSAGE = 'Shorten the task to save again.';
-
 const repeatedStepMessage =
   'The server rejected these steps because one appears twice. ' + 'Your changes are not saved.';
 
-const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineTooLong'>, string> = {
+const TASK_EDITOR_ERRORS: Record<TaskEditorRejection, string> = {
   invalidTitle: 'This title cannot be saved. Edit it to save again.',
   unauthorized: 'Your session expired, so this change is not saved yet. Sign in again to save it.',
   forbidden: 'You do not have permission to edit this task.',
@@ -94,16 +90,15 @@ const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineTooLong'>,
   groupTooLong: 'A group can be at most 24 hours. Shorten the group to save again.',
   groupNestedTooDeep: 'A group inside a group cannot hold another group. Move one out to save.',
   timeSpentTooLong: 'The server rejected this time spent. Enter a shorter time.',
-  taskTooLong: `A task can be at most 24 hours. ${SHORTEN_TASK_MESSAGE}`,
+  taskTooLong: 'A task can be at most 24 hours. Shorten the task to save again.',
 };
 
 export function isTaskEditorRejection(refusal: string): refusal is TaskEditorRejection {
-  return refusal === 'routineTooLong' || Object.hasOwn(TASK_EDITOR_ERRORS, refusal);
+  return Object.hasOwn(TASK_EDITOR_ERRORS, refusal);
 }
 
 const TASK_MENU_ERRORS = {
   ...TASK_EDITOR_ERRORS,
-  routineTooLong: `${routineTooLongMessage} ${SHORTEN_TASK_MESSAGE}`,
   repeatDoesNotFit: 'The repeat of this task does not allow this date. Your change is not saved.',
 };
 
@@ -172,14 +167,6 @@ export function toStepPageProblem(state: TaskEditorState, isErrorShown: boolean)
   return toTaskSaveProblem(state, isErrorShown) ?? toTaskErrorMessage(state);
 }
 
-function toRejectionMessage({ rejection, tooLongRoutineNames }: TaskEditorState): string | null {
-  if (rejection === 'routineTooLong') {
-    const routineMessage =
-      tooLongRoutineNames.length === 0
-        ? routineTooLongMessage
-        : toContainerTooLongMessage(tooLongRoutineNames);
-    return `${routineMessage} ${SHORTEN_TASK_MESSAGE}`;
-  }
-
+function toRejectionMessage({ rejection }: TaskEditorState): string | null {
   return rejection === null ? null : TASK_EDITOR_ERRORS[rejection];
 }

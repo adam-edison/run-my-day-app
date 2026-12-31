@@ -1,6 +1,11 @@
 import { vi } from 'vitest';
 
-import { type Routine, type SavedRoutine, toRoutineUpdate } from '../../../src/routine/routine';
+import {
+  type Routine,
+  type RoutineView,
+  type SavedRoutine,
+  toRoutineUpdate,
+} from '../../../src/routine/routine';
 import {
   createRoutineEditorMachine,
   type RoutineEditorApiInterface,
@@ -39,24 +44,37 @@ export function toTask(title: string, estimateSeconds: number): Task {
   };
 }
 
-export function toRoutine(name: string, contents: (Task | Routine)[]): Routine {
-  const entries = contents.map(content =>
-    'title' in content
-      ? { id: crypto.randomUUID(), task: content }
-      : { id: crypto.randomUUID(), routine: content }
-  );
+export function toRoutine(name: string, contents: (Task | Routine | RoutineView)[]): Routine {
+  const entries = contents.map(content => {
+    const id = crypto.randomUUID();
+
+    if ('title' in content) {
+      return { id, task: content };
+    }
+
+    return 'filter' in content ? { id, view: content } : { id, routine: content };
+  });
   const createdAt = '2026-12-15T06:00:00.000Z';
   return { id: crypto.randomUUID(), createdAt, name, isArchived: false, lastRunAt: null, entries };
 }
 
-export function toEntryNames(entries: ({ task: Task } | { routine: Routine })[]): string[] {
-  return entries.map(entry => ('task' in entry ? entry.task.title : entry.routine.name));
+export function toEntryNames(
+  entries: ({ task: Task } | { routine: Routine } | { view: RoutineView })[]
+): string[] {
+  return entries.map(entry => {
+    if ('view' in entry) {
+      return entry.view.name;
+    }
+
+    return 'task' in entry ? entry.task.title : entry.routine.name;
+  });
 }
 
 export async function startReadyRoutineEditor({
   routine,
   tasks = [],
   routines = [routine],
+  views,
   saveRoutine = vi
     .fn<RoutineEditorApiInterface['saveRoutine']>()
     .mockResolvedValue({ type: 'saved', routine }),
@@ -74,6 +92,7 @@ export async function startReadyRoutineEditor({
   routine: Routine;
   tasks?: Task[];
   routines?: Routine[];
+  views?: RoutineView[];
   saveRoutine?: RoutineEditorApiInterface['saveRoutine'];
   createTask?: TaskApiInterface['createTask'];
   saveTask?: TaskEditorApiInterface['saveTask'];
@@ -84,6 +103,7 @@ export async function startReadyRoutineEditor({
 }) {
   const routineApi = {
     listRoutines: vi.fn().mockResolvedValue(routines),
+    listRoutineViews: vi.fn().mockResolvedValue(toLoadedViews(views)),
     getRoutine: vi.fn().mockResolvedValue({ type: 'loaded', routine }),
     saveRoutine,
     archiveRoutine,
@@ -125,6 +145,7 @@ export function toSavedTaskTitles(
     const result = toRoutineUpdate(request, {
       tasksById,
       routinesById: new Map([[routine.id, before]]),
+      viewsById: new Map(),
     });
 
     if (result.type === 'refused') {
@@ -142,4 +163,8 @@ export function toSavedTaskTitles(
         'taskId' in entry ? (tasksById.get(entry.taskId)?.title ?? '') : ''
       )
     );
+}
+
+function toLoadedViews(views: RoutineView[] = []): RoutineView[] {
+  return views;
 }

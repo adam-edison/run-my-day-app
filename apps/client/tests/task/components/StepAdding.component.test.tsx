@@ -1,7 +1,7 @@
 import { act, userEvent, within } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
-import { RoutinesTooLongTaskSaveApiFake } from '../../_fakes/task/routines-too-long-task-save-api.fake';
+import { FailingTaskSaveApiFake } from '../../_fakes/task/failing-task-save-api.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
@@ -133,7 +133,7 @@ describe('adding with the + button on the page of a task', () => {
   });
 
   it('says in the window why the app could not save the task after a step was added', async () => {
-    const taskApi = new RoutinesTooLongTaskSaveApiFake(toTabataTask(false), ['Evening routine']);
+    const taskApi = new FailingTaskSaveApiFake(toTabataTask(false), 'taskTooLong');
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByText('Work');
@@ -143,7 +143,7 @@ describe('adding with the + button on the page of a task', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(within(screen.getByLabelText('Add a step')).getByRole('alert')).toHaveTextContent(
-      'Evening routine would be longer than 24 hours. Shorten the task to save again.'
+      'A task can be at most 24 hours. Shorten the task to save again.'
     );
     expect(screen.queryByText(/^Added /)).toBeNull();
   });

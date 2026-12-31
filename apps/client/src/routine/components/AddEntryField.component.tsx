@@ -8,7 +8,7 @@ import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import { cardPadding } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import type { AddEntryFieldProps } from '../routine.domain';
-import { ADD_ENTRY_TEXTS } from '../routine.messages';
+import { ADD_ENTRY_TEXTS } from '../routine-add.messages';
 
 export function AddEntryField({
   title,

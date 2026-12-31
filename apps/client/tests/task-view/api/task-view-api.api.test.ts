@@ -7,7 +7,16 @@ const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 const filter = { type: 'group' as const, match: 'all' as const, conditions: [] };
 const sorts = [{ property: 'due' as const, direction: 'ascending' as const }];
 const createdAt = '2026-12-10T10:00:00.000Z';
-const taskView = { id, createdAt, name: 'Replies', manualOrder: [taskId], filter, sorts: [] };
+const limit = { unit: 'tasks' as const, count: 3 };
+const taskView = {
+  id,
+  createdAt,
+  name: 'Replies',
+  filter,
+  sorts: [],
+  manualOrder: [taskId],
+  limit,
+};
 
 describe('task view RPC adapter', () => {
   it('lists the task views with the CSRF header', async () => {
@@ -23,8 +32,8 @@ describe('task view RPC adapter', () => {
     const receive = vi.fn();
     const taskViewApi = await startTaskViewApi(200, taskView, receive);
     const { signal } = new AbortController();
-    const create = { name: 'Replies', filter, sorts, manualOrder: [], operationId: id };
-    const update = { id, filter, sorts };
+    const create = { name: 'Replies', filter, sorts, manualOrder: [], limit, operationId: id };
+    const update = { id, filter, sorts, limit };
     const rename = { id, name: 'Books' };
     const order = { id, taskIds: [taskId] };
 

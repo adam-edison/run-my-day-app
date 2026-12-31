@@ -3,6 +3,9 @@ import type { RoutineRunState } from './routine-run.domain';
 export type StoppableRun = Pick<
   RoutineRunState,
   | 'name'
+  | 'steps'
+  | 'currentIndex'
+  | 'viewEndsAt'
   | 'blockEndsAt'
   | 'bufferMinutes'
   | 'nextBlock'

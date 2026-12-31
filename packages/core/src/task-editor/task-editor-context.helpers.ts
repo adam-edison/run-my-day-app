@@ -33,7 +33,6 @@ export function createTaskEditorContext({ id, editEventId }: TaskEditorInput): T
     isLeaving: false,
     retryCount: 0,
     rejection: null,
-    tooLongRoutineNames: [],
     unconfirmedChange: null,
     completedDue: null,
     selectedKeys: [],

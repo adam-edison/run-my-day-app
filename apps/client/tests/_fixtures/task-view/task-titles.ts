@@ -7,3 +7,8 @@ export function readTaskTitles(): string[] {
     return String(title?.props.children);
   });
 }
+
+export function readLimitHeadings(): string[] {
+  const headings = within(screen.getByLabelText('Tasks')).queryAllByRole('heading');
+  return headings.map(heading => String(heading.props.children));
+}

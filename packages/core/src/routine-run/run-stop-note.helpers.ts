@@ -13,13 +13,32 @@ export function listRunStopNotes(run: StoppableRun, now: number): RunStopNote[] 
   const nextBlockStartsAt = nextBlock?.startsAt ?? null;
   const nextStop = toNextStop({ blockEndsAt, bufferMinutes, nextBlockStartsAt });
 
-  if (run.isOvertime || now + leftMilliseconds <= nextStop) {
+  const viewStop = toViewStop(run, now);
+
+  if (run.isOvertime || now + leftMilliseconds <= Math.min(nextStop, viewStop)) {
     return [];
   }
 
   const neededMinutes = Math.ceil(leftMilliseconds / MILLISECONDS_PER_MINUTE);
   const needText = `this needs ${formatEstimate(neededMinutes * SECONDS_PER_MINUTE)}`;
-  return [toStopNote(run, needText, now)];
+  const isViewFirst = viewStop <= nextStop;
+  return [isViewFirst ? toViewNote(run, needText, viewStop - now) : toStopNote(run, needText, now)];
+}
+
+function toViewStop({ viewEndsAt, pausedAt }: StoppableRun, now: number): number {
+  return viewEndsAt + now - (pausedAt ?? now);
+}
+
+function toViewNote(
+  { name, steps, currentIndex }: StoppableRun,
+  needText: string,
+  leftMilliseconds: number
+): RunStopNote {
+  return {
+    blockName: steps[currentIndex]?.viewName ?? name,
+    stopText: `ends in ${toWaitText(leftMilliseconds)},`,
+    needText,
+  };
 }
 
 function toStopNote(

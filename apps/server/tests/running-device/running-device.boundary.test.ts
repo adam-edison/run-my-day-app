@@ -26,14 +26,7 @@ describe('the running device with PostgreSQL', () => {
       background: [],
       ...emptyMemory,
     };
-    const laptop = {
-      deviceId: laptopId,
-      takenAt: at0712,
-      savedAt: at0712,
-      runs: [morning],
-      background: [],
-      ...emptyMemory,
-    };
+    const laptop = { ...phone, deviceId: laptopId, takenAt: at0712, savedAt: at0712 };
 
     await client.put('/api/running-device').send(phone);
     const afterPhone = await client.get('/api/running-device');
@@ -124,6 +117,7 @@ describe('the running device with PostgreSQL', () => {
       position: 1,
       hasPassPlayed: true,
       playCount: 1,
+      passCount: 0,
       entryRun: null,
       completedTaskIds: ['4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f'],
       outTaskIds: [],
