@@ -55,7 +55,7 @@ BPM is between no lowest and 130   -> matches "Slow Kettle"
 BPM is between 140 and 120         -> matches no track
 ```
 
-A track in the list also shows each other value that a finished filter or a sort uses, in the order of the filters and then the sorts. A value shows once, and a tag that the track does not have is left out. The details of a track show all its values, with "None" for each one that it does not have.
+A track in the list also shows each other value that a finished filter or a sort uses, in the order of the filters and then the sorts. A value shows once, and a tag that the track does not have is left out. The details of a track show all its values, with "None" for each one that it does not have. They also show how many times the track has played, and the day it last played.
 
 ```text
 "Slow Kettle" by Mara Lindqvist has 88 BPM, the year 2020, and no mood.
@@ -99,23 +99,36 @@ missing metadata is none of artist        -> matches "Slow Kettle"
 
 Run My Day plays only files that are stored on the device. In the browser, the music folders are on the browser's computer. Run My Day ships free music as samples. Run My Day suggests sync and download apps for copying files from cloud storage, such as Google Drive and OneDrive, to each device.
 
-Playlists and play history sync between your devices. Each device matches a playlist track to its own file by title, artist, album, length, and file name without the folder. A file that is the same in all five is the match. Otherwise, the device plays the closest file. Each of the five counts the same, and the file with the smallest total difference is the closest. A track keeps its playlist places and its play history, whichever file plays. A device skips the track only when its catalog is empty.
+Playlists and play history sync between your devices. Each device plays its own file for a playlist track. That is the file with the same title, artist, album, length, and file name without the folder. A device that never had this file plays its own file with the same title and artist. Capital letters make no difference there. When several files have the same title and artist, a file from the same album comes first, and then the file with the closest length. A device never plays a different song in place of a track.
 
-After each scan, also one that ends early, the device finds the closest file for each track of every playlist, and saves the five values of that file. When the app closes during a scan, the next scan does this. Clearing the library leaves these values as they are. The next search for the track uses the saved values. The device also remembers the earlier files of the track. When its files from before are in the catalog, the device plays the one that is closest to the playlist track, so a track goes back to its original file when that file returns. All of this stays on that device, so the playlist and the other devices do not change. This works the same after a file is renamed, gets new tags, or is deleted. A track that you remove from a playlist and add again starts without saved values.
+A playlist track follows its file. After each scan, also one that ends early, the device finds each file that has a new name or new tags, in the way that "Plays" describes. The track then plays that file, and the playlist shows the title, artist, album, and length of the file. The device remembers each file that a track used, and from then on plays only those files, or a file with the same five values as the track. So a track goes back to its file when that file returns. When the app closes during a scan, the next scan does this. Clearing the library leaves the remembered files as they are. All of this stays on that device, so the other devices do not change. A track that you remove from a playlist and add again starts without remembered files.
 
-The Music library settings list each playlist track that the last scan changed, with its playlists, and the old and the new value of each difference. You can only read this list. A scan that changes nothing empties it.
+When the file of a track is gone, its playlist shows the track with a red warning icon, and the music skips it. This also happens when the device has another file with the same title and artist, such as from another album. A track that the device never had a file for looks the same. The track plays again when a scan finds its file again, or after you play it in the library.
+
+A file can also be gone before a scan notices. When the app tries to play such a file, it shows a message that names the track. The track gets its warning icon right away, in its playlists and in the library. You see the same message when you play a track that already has the warning icon. In the library, the app first looks for the file again. When the file is back, the track plays, and its icon goes away right away, in the library and in its playlists. The next scan that finishes also removes the icon when it finds the file. When it does not find the file, it takes the track out of the library, and the icon stays in the playlists. When the app cannot find the whole music folder, such as on a drive that is not connected, its tracks stay as they are.
+
+The Music library settings list each playlist track whose file is another one, or has other values, since the last scan. The list shows its playlists, and the old and the new value of each difference. You can only read this list. A scan that changes nothing empties it. A track without a file is not in the list.
 
 ```text
-"Kitchen" has Open Road, 3:31, from the file "open-road.mp3".
+"Kitchen" has Open Road by Lumen Trio, 3:31, from the file "open-road.mp3".
+The device also has Open Road by Lumen Trio, 4:50, from a live album.
 
 you rename the file to "02 - Open Road.mp3" and scan
 -> the device plays the renamed file
 -> the list shows Open Road, file name "open-road.mp3" -> "02 - Open Road.mp3"
 you scan again                             -> the list is empty
-you delete the file and scan, and the closest file is Open Road (Live), 4:50
--> the device plays Open Road (Live), and the list shows each difference
--> "Kitchen" still shows Open Road, 3:31
-you put the file back and scan             -> the device plays "02 - Open Road.mp3" again, and the list shows it
+you delete the file and scan               -> Open Road has a warning icon, the music skips it, and the list is empty
+you put the file back and scan             -> the device plays "02 - Open Road.mp3" again
+you move the file away and press Open Road, without a scan
+-> a message says that Open Road can't play
+-> Open Road has a warning icon in "Kitchen" and in the library
+-> the music goes on with the next track
+you put the file back and play Open Road in the library, without a scan
+-> Open Road plays, and has no warning icon in "Kitchen" and in the library
+you change its title to "Long Road" and scan
+-> the device plays the same file, and "Kitchen" shows Long Road
+-> the list shows Long Road, title "Open Road" -> "Long Road"
+-> "Kitchen" on your other devices still shows Open Road
 ```
 
 A playlist has a name. A name must contain text, and the app trims it the same way as a task title. Two playlists can have the same name.
@@ -132,12 +145,12 @@ rename "Kitchen" to " Cooking " -> "Cooking"
 rename "Cooking" to "   "      -> refused, it stays "Cooking"
 ```
 
-Each track in a playlist keeps its title, artist, album, length, and file name without the folder. Two files with the same five values are one track. A new scan, a changed tag, or a removed music folder never changes a playlist.
+Each track in a playlist keeps its title, artist, album, length, and file name without the folder. Two files with the same five values are one track. A new scan, a changed tag, or a removed music folder never changes what the playlist keeps. A device can show other values, because it shows those of its own file.
 
 ```text
 "Kitchen" has Second Cup, by Lumen Trio, 3:26, from the file "second-cup.mp3".
 
-you remove the music folder    -> "Kitchen" still shows Second Cup, Lumen Trio, 3:26
+you remove the music folder    -> "Kitchen" still shows Second Cup, Lumen Trio, 3:26, with a warning icon
 you add the same file from a copy in another folder -> it is the same track, twice in "Kitchen"
 ```
 
@@ -167,7 +180,14 @@ shuffle, press play             -> each of the 4 tracks once, in a random order
 shuffle, press First Coffee     -> First Coffee, then each of the other 3 tracks once
 ```
 
-The music skips a file that cannot be opened. When no track can play, nothing plays, and a message says why. When the app cannot open the library, the music that already plays goes on to its next tracks, and an error message says so.
+While a track of a playlist plays, the app shows the title, the artist, and the length of the file that the device plays for it.
+
+```text
+"Kitchen" has Open Road, 3:31. The laptop has Open Road by the same artist, 3:33, from another album.
+you play "Kitchen" on the laptop -> the laptop plays its own Open Road, and shows 3:33
+```
+
+The music skips a file that cannot be opened, and a track without a file. A message names each track whose file is gone. When no track can play, nothing plays, and a message says why. When the app cannot open the library, the music that already plays goes on to its next tracks, and an error message says so.
 
 ```text
 "Kitchen": Sunday Socks, Second Cup, First Coffee. The file of Second Cup cannot be opened.
@@ -193,11 +213,43 @@ music plays, you pause the run, you stop the run         -> the music stays paus
 
 Reloading the app, or closing it and opening it again, keeps the track, the place in it, and the tracks that play next. The music is then paused until you press play. This is kept on the device and does not sync. Signing out stops the music and forgets it.
 
-## Dynamic playlists, plays, and playlist files
+## Plays
+
+A track counts as played once you have heard 30 seconds of it. A track that is shorter than 30 seconds counts once you have heard its entire length. Only the seconds that you hear count. A pause adds nothing, and moving to another place in the track adds nothing. A part that you hear twice counts both times.
+
+A track counts at most once each time it starts from its beginning. When you play it again, or go back to its start with previous, a new count starts from 0 seconds. Reloading the app keeps the seconds that you heard, and whether the track already counted.
+
+```text
+Second Cup is 3:26 long. Door Chime is 0:12 long.
+you hear Second Cup from 0:00 to 0:29, then press next       -> 0 plays
+you hear Second Cup from 0:00 to 0:30                        -> 1 play
+you hear all of Second Cup                                   -> 1 play
+you hear 0:00 to 0:10, move to 2:00, and hear up to 2:19     -> 0 plays
+you hear 0:00 to 0:10, move to 2:00, and hear up to 2:20     -> 1 play
+you hear 0:00 to 0:20, move to 0:00, and hear up to 0:10     -> 1 play
+you hear 0:00 to 0:20, reload the app, and hear 0:20 to 0:30 -> 1 play
+you hear Second Cup to its end, and play it again to its end -> 2 plays
+you hear Door Chime to its end                               -> 1 play
+you hear Door Chime from 0:00 to 0:11, then press next       -> 0 plays
+```
+
+A play belongs to the track with the same title, artist, album, length, and file name without the folder. A play of a playlist track belongs to the track in the playlist, whichever file the device plays. Every playlist with the same track shares its plays. Plays sync between your devices, and a play without a connection is sent later.
+
+The plays of a file are the plays of its own track, and of each playlist track that this device plays with that file. A file also keeps its plays when its name or its tags change, even when it is in no playlist. After each scan, the device compares its files with the files from before the scan. A new file is the same track as a file that is gone when the title, artist, album, and length are the same. Otherwise, a file at the same path with other tags is the same track, when its length differs by at most 2 seconds. When the name and the tags of a file in no playlist both change between two scans, its plays start again at 0. What the device finds in this way stays on that device.
+
+```text
+"Slow Kettle" is in no playlist, and has 4 plays from the file "slow-kettle.mp3".
+you rename the file to "07 Slow Kettle.mp3" and scan        -> 4 plays
+you then change its album from "Tides" to "High Tides", and scan -> 4 plays
+you play it once more                                       -> 5 plays
+you change its name and its title at once, and scan         -> 0 plays
+```
+
+## Dynamic playlists and playlist files
 
 A dynamic playlist is a saved filter with a sort and a limit, and it follows the catalog: its tracks are the matching tracks each time it plays. Filters combine with AND and OR, up to 3 levels deep. The limit is a number of tracks or a number of minutes.
 
-A track counts as played once at least half of it has played, whatever its length. Dynamic playlists can filter and sort by play count and last played time.
+Dynamic playlists can filter and sort by play count and last played time.
 
 You can export a playlist as an M3U file on a device. The file is UTF-8, starts with an `#EXTM3U` line, and lists the device's file path for each track. A device leaves out each track with no matching file.
 

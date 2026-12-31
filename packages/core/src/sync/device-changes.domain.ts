@@ -8,6 +8,7 @@ import type { TaskEditorRejection } from '../task-editor/task-editor-api.domain'
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import type { Task } from '../task/task.domain';
 import type { TaskView } from '../task-view/task-view.domain';
+import type { PlayedTrack } from '../track-play/track-play.domain';
 
 export interface DeviceMoment {
   history: DayAndTimeVersion[];
@@ -42,5 +43,6 @@ export interface DeviceCopy {
   taskViews: TaskView[];
   playlists: Playlist[];
   blocks: Block[];
+  playedTracks: PlayedTrack[];
   labels: Label[];
 }

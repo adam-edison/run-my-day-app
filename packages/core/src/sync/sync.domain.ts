@@ -30,6 +30,7 @@ import type {
   InterruptStepRequest,
   SetStepReadyRequest,
 } from '../task/task-change.domain';
+import type { TrackPlay } from '../track-play/track-play.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import type {
   MarkStepDoneRequest,
@@ -73,6 +74,7 @@ export type OutboxChange =
   | { type: 'deleteLabel'; request: DeleteLabelRequest }
   | { type: 'recordRunStart'; request: LoggedRunStart }
   | { type: 'recordRunEnd'; request: LoggedRunEnd }
+  | { type: 'recordPlay'; request: TrackPlay }
   | { type: 'saveRunningDevice'; request: Pick<RunningDevice, 'deviceId'> };
 
 export type TaskSave = Extract<OutboxChange, { type: 'updateTask' }>;

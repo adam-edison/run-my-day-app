@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { useAppClients } from '../../app.context';
 import { useSignedInUserId } from '../../device-data/hooks/use-signed-in-user-id.hook';
 import { useKeptScreenOn } from '../../screen-wake-lock/hooks/use-kept-screen-on.hook';
+import { useMissingFiles } from './use-missing-files.hook';
 import { useScanPause } from './use-scan-pause.hook';
 
 export function useMusicLibraryActor(isShown: boolean): MusicLibraryActor {
@@ -35,6 +36,7 @@ export function useMusicLibraryActor(isShown: boolean): MusicLibraryActor {
     return () => actor.send({ type: 'closed' });
   }, [isShown, userId, deviceData, actor]);
 
+  useMissingFiles(actor);
   useScanPause(actor);
   const isScanning = useSelector(actor, snapshot => snapshot.matches('scanning'));
   useKeptScreenOn(isScanning);

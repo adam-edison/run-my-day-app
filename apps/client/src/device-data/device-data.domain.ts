@@ -9,6 +9,7 @@ import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/co
 import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/core/sync';
 import type { Task, TaskChangeRequest } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
+import type { PlayedTrack, TrackPlay } from '@run-my-day/core/track-play';
 import type { SQL, SQLWrapper } from 'drizzle-orm';
 import type { drizzle } from 'drizzle-orm/expo-sqlite';
 
@@ -81,6 +82,7 @@ export interface DeviceStoreInterface {
   readTaskViews(): TaskView[];
   readPlaylists(): Playlist[];
   readBlocks(): Block[];
+  readPlayedTracks(): PlayedTrack[];
   readLabels(): Label[];
   readLabelledTasks(): LabelledTask[];
   readHistory(): DayAndTimeVersion[];
@@ -91,6 +93,7 @@ export interface DeviceStoreInterface {
   deleteTaskView(change: DeviceChange): void;
   savePlaylist(playlist: Playlist, change: DeviceChange): void;
   saveBlock(block: Block, change: DeviceChange): void;
+  savePlay(play: TrackPlay, change: DeviceChange): void;
   saveLabels(saved: LabelsAfterChange, change: DeviceChange): void;
   queueChange(change: DeviceChange): void;
   saveHistory(history: DayAndTimeVersion[]): void;
@@ -132,7 +135,8 @@ export type DeviceDataEvent =
   | 'refusalRecorded'
   | 'calendarRead'
   | 'calendarDisconnected'
-  | 'commentsChanged';
+  | 'commentsChanged'
+  | 'missingFilesChanged';
 
 export interface DeviceUserInterface {
   read(): string | null;
@@ -189,17 +193,3 @@ export interface SyncServerClientInput {
 export type DeviceTransaction = Parameters<Parameters<DeviceDatabase['transaction']>[0]>[0];
 
 export type CopyReplacement = 'replaced' | 'keptForQueuedChanges';
-
-export interface RefusalRead {
-  deviceData: DeviceDataInterface;
-  itemId: string;
-  signal: AbortSignal;
-  onRefusal: (refusal: string) => void;
-}
-
-export interface SaveRefusalInput<Rejection extends string> {
-  itemId: string;
-  isOpen: boolean;
-  isRejection: (refusal: string) => refusal is Rejection;
-  send: (event: { type: 'saveRefused'; rejection: Rejection }) => void;
-}

@@ -50,6 +50,10 @@ export class MemoryMusicCatalog implements MusicCatalogInterface {
     this.removeFiles(folderId, () => true);
   }
 
+  async startFolderScan(): Promise<void> {
+    return;
+  }
+
   async readSavedFiles(folderId: string): Promise<SavedFile[]> {
     return this.savedFiles.filter(file => file.folderId === folderId);
   }
@@ -60,7 +64,8 @@ export class MemoryMusicCatalog implements MusicCatalogInterface {
     this.removeFiles(folderId, savedPath => savedPath === path);
 
     if (scannedFile.type === 'track') {
-      this.tracks.push({ ...scannedFile.track, addedAt: older?.addedAt ?? scannedAt });
+      const addedAt = older?.addedAt ?? scannedAt;
+      this.tracks.push({ ...scannedFile.track, addedAt, isMissing: false });
     } else {
       this.unaddedFiles.push(scannedFile.file);
     }

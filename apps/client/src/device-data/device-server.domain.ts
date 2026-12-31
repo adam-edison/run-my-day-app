@@ -13,6 +13,7 @@ import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import type { BlockServerInterface } from '../block/block.domain';
 import type { LabelServerInterface } from '../label/label.domain';
+import type { TrackPlayServerInterface } from '../music-library/track-play.domain';
 import type { PlaylistServerInterface } from '../playlist/playlist.domain';
 import type { RunLogServerInterface } from '../routine-run/run-log.domain';
 import type { RunningDeviceServerInterface } from '../routine-run/running-device.domain';
@@ -37,6 +38,7 @@ export interface DeviceServerApis {
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
   taskViewApi: TaskViewServerInterface;
   playlistApi: PlaylistServerInterface;
+  trackPlayApi: TrackPlayServerInterface;
   blockApi: BlockServerInterface;
   labelApi: LabelServerInterface;
   dayAndTimeApi: DayAndTimeApiInterface;

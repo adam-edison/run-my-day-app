@@ -8,7 +8,7 @@ import { ScreenWakeLockFake } from '../../_fakes/screen-wake-lock/screen-wake-lo
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { watchAppState } from '../../_fixtures/app-state';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
-import { toScannedTrack } from '../../_fixtures/music-library/scanned-track';
+import { toCatalogTrack } from '../../_fixtures/music-library/catalog-track';
 import { passSeconds } from '../../_fixtures/routine-run/timed-run';
 
 const music = { id: 'music', name: 'Music', problem: null };
@@ -106,7 +106,7 @@ describe('a scan and a cleared library on the Music library page', () => {
   });
 
   it('clears the 2 tracks and the file not added after "Clear", and keeps the folder', async () => {
-    const tracks = ['a.mp3', 'b.mp3'].map(path => ({ ...toScannedTrack('music', path), addedAt }));
+    const tracks = [toCatalogTrack('a.mp3', { addedAt }), toCatalogTrack('b.mp3', { addedAt })];
     const unadded = { folderId: 'music', path: 'live.mp3', reason: 'noLength' as const };
     const musicCatalog = new MusicCatalogFake([music], [unadded], tracks);
     await openSettings(createAppClientsFake({ musicCatalog }), '/settings/music-library');
@@ -129,7 +129,7 @@ describe('a scan and a cleared library on the Music library page', () => {
   });
 
   it('keeps the track after "Cancel"', async () => {
-    const tracks = [{ ...toScannedTrack('music', 'a.mp3'), addedAt }];
+    const tracks = [toCatalogTrack('a.mp3', { addedAt })];
     const musicCatalog = new MusicCatalogFake([music], [], tracks);
     await openSettings(createAppClientsFake({ musicCatalog }), '/settings/music-library');
     const user = userEvent.setup();
@@ -143,7 +143,7 @@ describe('a scan and a cleared library on the Music library page', () => {
   });
 
   it('says that the library could not be cleared when the device cannot save', async () => {
-    const tracks = [{ ...toScannedTrack('music', 'a.mp3'), addedAt }];
+    const tracks = [toCatalogTrack('a.mp3', { addedAt })];
     const musicCatalog = new MusicCatalogFake([music], [], tracks);
     jest.spyOn(musicCatalog, 'clearTracks').mockRejectedValue(new Error('The disk is full'));
     await openSettings(createAppClientsFake({ musicCatalog }), '/settings/music-library');

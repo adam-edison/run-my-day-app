@@ -33,6 +33,7 @@ const SUBMITTED_GROUPS: { title: string; progress: (ResultsProgress | undefined)
 ];
 
 const questionViews = new Map<number, QuestionView>();
+const heldViews = new Set<QuestionView>();
 let newestList: PageList | undefined;
 
 export function showList(
@@ -47,6 +48,10 @@ export function showList(
   }
 
   arrangeList(main, pageList);
+}
+
+export function hasReleasedQuestion(): boolean {
+  return [...heldViews].some(view => !view.isInUse);
 }
 
 export function showListProblem(main: HTMLElement, message: string): void {
@@ -67,6 +72,8 @@ async function followAnswer(main: HTMLElement, refresh: () => Promise<void>): Pr
 
 function arrangeList(main: HTMLElement, { pullRequests, tests, streamProblem }: PageList): void {
   const { activeElement } = document;
+  const field = activeElement instanceof HTMLTextAreaElement ? activeElement : undefined;
+  const topBefore = field?.getBoundingClientRect().top ?? 0;
   const waiting = tests.filter(isReadyToTest);
   const others = tests.filter(
     test => !isReadyToTest(test) && !questionViews.has(test.ticketNumber)
@@ -101,8 +108,21 @@ function arrangeList(main: HTMLElement, { pullRequests, tests, streamProblem }: 
   const problems = streamProblem === undefined ? [] : [makeProblem(streamProblem)];
   keepChildren(main, [makeHeader(), ...problems, ...sections]);
 
-  if (activeElement instanceof HTMLTextAreaElement && activeElement !== document.activeElement) {
-    activeElement.focus();
+  main.style.minHeight = '';
+
+  if (field?.isConnected === true) {
+    field.focus({ preventScroll: true });
+    keepInPlace(main, field, topBefore);
+  }
+}
+
+function keepInPlace(main: HTMLElement, field: HTMLElement, top: number): void {
+  scrollBy(0, field.getBoundingClientRect().top - top);
+  const missingHeight = field.getBoundingClientRect().top - top;
+
+  if (missingHeight > 0) {
+    main.style.minHeight = `${main.offsetHeight + missingHeight}px`;
+    scrollBy(0, missingHeight);
   }
 }
 
@@ -114,25 +134,28 @@ function updateQuestions(questions: QuestionInList[], follow: () => Promise<void
   questions.forEach(question => {
     const { ticketNumber } = question;
     const view = questionViews.get(ticketNumber) ?? new QuestionView(ticketNumber, follow);
-    questionViews.delete(ticketNumber);
     questionViews.set(ticketNumber, view);
     view.update(question);
   });
   questionViews.forEach((view, ticketNumber) => {
-    if (questions.some(question => question.ticketNumber === ticketNumber)) {
-      return;
-    }
+    const isListed = questions.some(question => question.ticketNumber === ticketNumber);
 
-    if (view.hasText) {
-      view.pause();
-    } else {
+    if (!isListed && !view.isInUse) {
       questionViews.delete(ticketNumber);
     }
   });
+  heldViews.clear();
+  [...questionViews.values()].filter(view => view.isInUse).forEach(view => heldViews.add(view));
 }
 
 function listQuestionRows(isWanted: (view: QuestionView) => boolean): HTMLElement[] {
-  return [...questionViews.values()].filter(isWanted).map(view => view.element);
+  return [...questionViews]
+    .filter(([, view]) => isWanted(view))
+    .sort(
+      ([firstNumber, first], [secondNumber, second]) =>
+        first.askedAt.localeCompare(second.askedAt) || firstNumber - secondNumber
+    )
+    .map(([, view]) => view.element);
 }
 
 function makeWaitingRow(test: TestInList): HTMLElement {

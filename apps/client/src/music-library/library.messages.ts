@@ -1,13 +1,16 @@
 import {
   type MissingTag,
+  toDayText,
+  type TrackDay,
   type TrackDetailProperty,
   type TrackPage,
   type TrackProperty,
   trackFieldSet,
   type TrackSortProperty,
 } from '@run-my-day/core/library-screen';
+import type { FilePlays } from '@run-my-day/core/track-play';
 
-import type { TrackDetail } from './music-library.domain';
+import type { TrackDetail, TrackDetailValue } from './music-library.domain';
 import type { FilterFields, SortFields } from '../list-query/list-query.domain';
 import { toTrackCountText } from './music-library.messages';
 
@@ -77,6 +80,23 @@ export const trackDetailLines: readonly (readonly TrackDetail[])[] = [
   [toTrackDetail('key'), toTrackDetail('language')],
   [toTrackDetail('length'), toTrackDetail('addedAt')],
 ];
+
+const NOT_LOADED = '\u00A0';
+
+export function toPlayValues(plays: FilePlays | null, day: TrackDay): TrackDetailValue[] {
+  if (plays === null) {
+    return [
+      { label: 'Plays', text: NOT_LOADED },
+      { label: 'Last played', text: NOT_LOADED },
+    ];
+  }
+
+  const { playCount, lastPlayedAt } = plays;
+  return [
+    { label: 'Plays', text: numberFormat.format(playCount) },
+    { label: 'Last played', text: lastPlayedAt === null ? '' : toDayText(lastPlayedAt, day) },
+  ];
+}
 
 export function toFoundCountText(foundCount: number, trackCount: number): string {
   const total = toTrackCountText(trackCount);

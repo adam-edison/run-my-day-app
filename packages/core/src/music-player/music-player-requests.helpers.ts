@@ -1,9 +1,13 @@
 import { fromCallback } from 'xstate';
 
-import { isQueueOver, toPlaylistQueue } from '../music-queue/music-queue.helpers';
+import { isQueueOver, toCurrentTrack, toPlaylistQueue } from '../music-queue/music-queue.helpers';
 import type { PlaylistRequest } from '../music-queue/music-queue.domain';
 import { fromAttempt } from '../screen/attempt.helpers';
+import { toPlaylistTrackTitle } from '../playlist/playlist-track.helpers';
+import type { PlaylistTrack } from '../playlist/playlist.domain';
+import { createEntryFileSearch } from '../track-file/track-file.helpers';
 import type {
+  MusicMessage,
   MusicPlayerContext,
   MusicPlayerEvent,
   MusicPlayerPorts,
@@ -35,13 +39,12 @@ export function toPlaylistRequest({ request }: MusicPlayerContext): PlaylistRequ
 }
 
 export function toSoundRequest({ queue, seconds }: MusicPlayerContext): SoundRequest {
-  const current = queue.tracks[queue.index];
+  const { file } = toCurrentTrack(queue);
+  return { file, seconds };
+}
 
-  if (current === undefined) {
-    throw new Error('Only a track of the queue can play.');
-  }
-
-  return { file: current.file, seconds };
+export function toFileMissingMessage(track: PlaylistTrack): MusicMessage {
+  return { type: 'fileMissing', title: toPlaylistTrackTitle(track) };
 }
 
 export function writeMusic(write: () => Promise<void>): void {
@@ -70,11 +73,27 @@ async function attemptPlaylistMatch(
   request: PlaylistRequest
 ): Promise<MusicPlayerEvent> {
   try {
-    const tracks = await catalog.listTracks();
-    const queue = toPlaylistQueue({ ...request, catalog: tracks, random });
+    const [tracks, savedFiles] = await Promise.all([
+      catalog.listPlayableTracks(),
+      catalog.listTrackFiles(),
+    ]);
+
+    if (tracks.length === 0) {
+      return { type: 'matchFailed', message: 'noMusic' };
+    }
+
+    const findEntryFile = createEntryFileSearch({ savedFiles, tracks });
+    const found = request.places.map(({ key, track }) => {
+      const entryFile = findEntryFile({ id: key, track });
+      return { key, ...entryFile };
+    });
+    const pairs = found.flatMap(({ key, file }) => (file === null ? [] : [[key, file] as const]));
+    const queue = toPlaylistQueue({ ...request, files: new Map(pairs), random });
 
     if (!isQueueOver(queue)) {
-      return { type: 'queueReady', queue };
+      const missing = found.find(({ key, file }) => key === request.startKey && file === null);
+      const skipped = missing === undefined ? null : toFileMissingMessage(missing.shownTrack);
+      return { type: 'queueReady', queue, message: skipped };
     }
 
     const message = queue.tracks.length === 0 ? 'noFiles' : 'noFilesFromHere';

@@ -14,6 +14,7 @@ import { RunningDeviceRepositoryFake } from '../../_fakes/running-device/running
 import { TaskRepositoryFake } from '../../_fakes/task/task-repository.fake';
 import { TaskCommentRepositoryFake } from '../../_fakes/task-comment/task-comment-repository.fake';
 import { TaskViewRepositoryFake } from '../../_fakes/task-view/task-view-repository.fake';
+import { TrackPlayRepositoryFake } from '../../_fakes/track-play/track-play-repository.fake';
 import { createTestAppContainer } from '../test-app.container';
 
 export function openTaskApi(userId: string, currentTime = new Date('2026-12-10T10:00:00.000Z')) {
@@ -35,6 +36,7 @@ export function createTaskApiContainer(userId: string, clockClient: ClockClientF
     routineRepository: asValue(new RoutineRepositoryFake()),
     playlistRepository: asValue(new PlaylistRepositoryFake()),
     blockRepository: asValue(new BlockRepositoryFake()),
+    trackPlayRepository: asValue(new TrackPlayRepositoryFake()),
     labelRepository: asValue(new LabelRepositoryFake()),
     taskViewRepository: asValue(new TaskViewRepositoryFake()),
     activityLogRepository: asValue(new ActivityLogRepositoryFake()),

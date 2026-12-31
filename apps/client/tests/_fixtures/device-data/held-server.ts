@@ -24,6 +24,7 @@ export async function openHeldServer({
     taskViews: [],
     playlists: [],
     blocks: [],
+    playedTracks: [],
     labels: [],
     history: [],
     loadedAt,

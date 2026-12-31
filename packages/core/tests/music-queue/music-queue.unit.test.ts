@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  isQueueOver,
   toLibraryQueue,
   toPlaylistQueue,
   toPreviousIndex,
   withoutCurrentTrack,
 } from '../../src/music-queue/music-queue.helpers';
-import { toCatalogOf, toPlaces, toQueuedTitles } from '../_fixtures/music-queue/kitchen';
+import { toCatalogOf, toFilesOf, toPlaces, toQueuedTitles } from '../_fixtures/music-queue/kitchen';
 
 describe('tracks that play next', () => {
   it('plays the tracks below the pressed track of the library, as in the worked example', () => {
@@ -24,7 +23,7 @@ describe('tracks that play next', () => {
       id: 'kitchen',
       order: 'inOrder' as const,
       places: toPlaces(...titles),
-      catalog: toCatalogOf(...titles),
+      files: toFilesOf(toPlaces(...titles)),
       random: () => 0.5,
     };
 
@@ -45,7 +44,7 @@ describe('tracks that play next', () => {
       order: 'shuffle',
       places: toPlaces(...titles),
       startKey: null,
-      catalog: toCatalogOf(...titles),
+      files: toFilesOf(toPlaces(...titles)),
       random: () => numbers.shift() ?? 0,
     });
 
@@ -66,7 +65,7 @@ describe('tracks that play next', () => {
       order: 'shuffle',
       places: toPlaces(...titles),
       startKey: 'First Coffee',
-      catalog: toCatalogOf(...titles),
+      files: toFilesOf(toPlaces(...titles)),
       random: () => numbers.shift() ?? 0,
     });
 
@@ -77,51 +76,6 @@ describe('tracks that play next', () => {
       'Lindenstrasse',
       'Sunday Socks',
     ]);
-  });
-
-  it('skips Second Cup when the device has no file for it, also when it is pressed', () => {
-    const kitchen = {
-      id: 'kitchen',
-      order: 'inOrder' as const,
-      places: toPlaces('Sunday Socks', 'Second Cup', 'First Coffee'),
-      catalog: toCatalogOf('Sunday Socks', 'First Coffee'),
-      random: () => 0.5,
-    };
-
-    const fromStart = toPlaylistQueue({ ...kitchen, startKey: null });
-    const fromSecondCup = toPlaylistQueue({ ...kitchen, startKey: 'Second Cup' });
-
-    expect(toQueuedTitles(fromStart)).toEqual(['Sunday Socks', 'First Coffee']);
-    expect(toQueuedTitles(fromSecondCup)).toEqual(['First Coffee']);
-  });
-
-  it('has nothing to play when no track after the pressed one has a file', () => {
-    const queue = toPlaylistQueue({
-      id: 'kitchen',
-      order: 'inOrder',
-      places: toPlaces('Sunday Socks', 'Second Cup'),
-      startKey: 'Second Cup',
-      catalog: toCatalogOf('Sunday Socks'),
-      random: () => 0.5,
-    });
-
-    expect(isQueueOver(queue)).toBe(true);
-  });
-
-  it('does not use a file whose length differs from the track in the playlist', () => {
-    const [file] = toCatalogOf('Second Cup');
-    const catalog = file === undefined ? [] : [{ ...file, lengthInSeconds: 181 }];
-
-    const queue = toPlaylistQueue({
-      id: 'kitchen',
-      order: 'inOrder',
-      places: toPlaces('Second Cup'),
-      startKey: null,
-      catalog,
-      random: () => 0.5,
-    });
-
-    expect(isQueueOver(queue)).toBe(true);
   });
 
   it('keeps both places of a track that is twice in a playlist', () => {
@@ -136,7 +90,7 @@ describe('tracks that play next', () => {
       order: 'inOrder',
       places,
       startKey: 'again',
-      catalog: toCatalogOf('Sunday Socks', 'Second Cup'),
+      files: toFilesOf(places),
       random: () => 0.5,
     });
 

@@ -11,7 +11,14 @@ export async function openDeviceTasks(tasks: Task[]) {
   const deviceData = createOpenDeviceData(database);
   const { store, outbox } = await deviceData.whenOpen();
   const loadedAt = '2026-12-27T08:00:00.000Z';
-  const otherLists = { routines: [], taskViews: [], playlists: [], blocks: [], labels: [] };
+  const otherLists = {
+    routines: [],
+    taskViews: [],
+    playlists: [],
+    playedTracks: [],
+    blocks: [],
+    labels: [],
+  };
   store.replaceWithServerCopy({ tasks, ...otherLists, history: [], loadedAt });
   const queueChange = vi.fn();
   const deviceLoader = createOpenDeviceLoader(deviceData, queueChange);

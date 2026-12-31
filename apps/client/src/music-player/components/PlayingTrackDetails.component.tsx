@@ -1,51 +1,22 @@
 import { toFileKey } from '@run-my-day/core/music-player';
-import Pencil from 'lucide-react-native/icons/pencil';
-import { useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { useEffect } from 'react';
 
-import { cardPadding } from '../../layout/layout.domain';
 import { TrackDetailsDialog } from '../../music-library/components/TrackDetailsDialog.component';
 import { useLibraryTracks } from '../../music-library/hooks/use-library-tracks.hook';
-import { ThemedText } from '../../theme/components/ThemedText.component';
-import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
-import { iconStrokeWidth } from '../../theme/theme.domain';
 import type { PlayingTrackDetailsProps } from '../music-player.domain';
 
-export function PlayingTrackDetails({ file }: PlayingTrackDetailsProps) {
-  const { mutedForeground } = useThemeColors();
+export function PlayingTrackDetails({ file, onClose }: PlayingTrackDetailsProps) {
   const { snapshot, trackDay } = useLibraryTracks();
-  const [isOpen, setIsOpen] = useState(false);
   const { tracks } = snapshot.context;
   const fileKey = toFileKey(file);
   const track = tracks.find(candidate => toFileKey(candidate) === fileKey) ?? null;
+  const isMissing = track === null && !snapshot.matches('loading');
 
-  return (
-    <>
-      <Pressable
-        role="button"
-        aria-haspopup="dialog"
-        disabled={track === null}
-        style={styles.row}
-        onPress={() => setIsOpen(true)}
-      >
-        <Pencil size={17} color={mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
-        <ThemedText>Track details</ThemedText>
-      </Pressable>
-      <TrackDetailsDialog
-        track={isOpen ? track : null}
-        day={trackDay}
-        onClose={() => setIsOpen(false)}
-      />
-    </>
-  );
+  useEffect(() => {
+    if (isMissing) {
+      onClose();
+    }
+  }, [isMissing, onClose]);
+
+  return <TrackDetailsDialog track={track} day={trackDay} onClose={onClose} />;
 }
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    height: 46,
-    paddingHorizontal: cardPadding,
-  },
-});

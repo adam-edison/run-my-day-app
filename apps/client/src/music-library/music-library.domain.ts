@@ -1,3 +1,4 @@
+import type { PlaylistEntryDraft } from '@run-my-day/core/playlist-editor';
 import type {
   LibraryList,
   LibraryTrack,
@@ -23,6 +24,13 @@ import type {
   QuerySheetsProps,
 } from '../list-query/list-query.domain';
 import type { catalogTracks, scannedFiles, unaddedFiles } from './music-library.schema';
+
+export type OpenScan = 'started' | 'finished';
+
+export interface FolderScanState {
+  openFolderIds: string[];
+  startedFolderIds: string[];
+}
 
 export interface FilePlace {
   folderId: string;
@@ -62,37 +70,6 @@ export type FolderAccess =
   { type: 'allowed'; handle: FolderHandle } | { type: 'refused' } | { type: 'notFound' };
 
 export type FolderOverlap = 'same' | 'inside' | 'contains' | 'none';
-
-export interface ByteRange {
-  from: number;
-  to: number;
-}
-
-export interface FilePart {
-  start: number;
-  end: number;
-  bytes: ArrayBuffer;
-}
-
-export interface FoundFolder {
-  parentPath: string;
-  folder: FileSystemDirectoryHandle;
-}
-
-export interface FolderContents {
-  files: FolderFile[];
-  folders: FoundFolder[];
-}
-
-export interface ListingProgress {
-  signal: AbortSignal;
-  countFolder(newFolderCount: number): void;
-}
-
-export interface FolderFile {
-  path: string;
-  handle: FileSystemFileHandle;
-}
 
 export type MusicLibraryProviderProps = PropsWithChildren<{ isShown: boolean }>;
 
@@ -221,6 +198,24 @@ export interface TrackRowTextProps extends Pick<TrackRowProps, 'track' | 'queryT
 export interface TrackDetail {
   property: TrackDetailProperty;
   label: string;
+}
+
+export interface TrackDetailValue {
+  label: string;
+  text: string;
+}
+
+export interface TrackDetailLineProps {
+  values: TrackDetailValue[];
+}
+
+export interface TrackPlaysLineProps {
+  track: LibraryTrack;
+  day: TrackDay;
+}
+
+export interface ShownEntry extends PlaylistEntryDraft {
+  isMissing: boolean;
 }
 
 export interface TrackDetailsDialogProps {

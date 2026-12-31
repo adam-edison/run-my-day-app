@@ -39,6 +39,7 @@ describe('task list from SQL and from the task view engine', () => {
           taskViews: [],
           playlists: [],
           blocks: [],
+          playedTracks: [],
           labels: queriedLabels,
           history: [newYorkVersion],
           loadedAt: now,

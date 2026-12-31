@@ -2,8 +2,8 @@ import type { Routine, SavedRoutine } from '@run-my-day/core/routine';
 import { type DeviceCopy, toKeptCopy } from '@run-my-day/core/sync';
 
 import type { CopyArrival, DeviceTransaction, ServerCopy } from './device-data.domain';
-import { deviceLoad } from './device-data.schema';
 import { readLabels, writeLabels } from './device-label-rows.helpers';
+import { readPlayedTracks, writePlayedTracks } from './device-played-track-rows.helpers';
 import {
   readBlockRows,
   readPlaylistRows,
@@ -12,6 +12,7 @@ import {
   readTaskViewRows,
   writeBlocks,
   writeHistory,
+  writeLoad,
   writePlaylists,
   writeRoutines,
   writeTasks,
@@ -30,10 +31,7 @@ export function replaceDeviceCopy(
   writeHistory(transaction, copy.history);
   const replacement = { before: device.tasks, after: kept.tasks };
   replaceTaskValues(transaction, replacement, moment);
-  transaction.delete(deviceLoad).run();
-  const loaded = { hasTaskViews: true, hasPlaylists: true, hasBlocks: true, hasLabels: true };
-  const load = { id: 1, loadedAt: copy.loadedAt, ...loaded };
-  transaction.insert(deviceLoad).values(load).run();
+  writeLoad(transaction, copy.loadedAt);
 }
 
 function toDeviceCopy(copy: ServerCopy): DeviceCopy {
@@ -52,6 +50,7 @@ function readDeviceCopy(transaction: DeviceTransaction): DeviceCopy {
     taskViews: taskViewRows.map(row => row.taskView),
     playlists: playlistRows.map(row => row.playlist),
     blocks: blockRows.map(row => row.block),
+    playedTracks: readPlayedTracks(transaction),
     labels: readLabels(transaction),
   };
 }
@@ -62,6 +61,7 @@ function writeDeviceCopy(transaction: DeviceTransaction, copy: DeviceCopy): void
   writeTaskViews(transaction, copy.taskViews);
   writePlaylists(transaction, copy.playlists);
   writeBlocks(transaction, copy.blocks);
+  writePlayedTracks(transaction, copy.playedTracks);
   writeLabels(transaction, copy.labels);
 }
 

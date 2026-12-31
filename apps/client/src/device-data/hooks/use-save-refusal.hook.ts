@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import type { SaveRefusalInput } from '../device-data.domain';
+import type { SaveRefusalInput } from '../refusal.domain';
 import { useRecordedRefusal } from './use-recorded-refusal.hook';
 
 export function useSaveRefusal<Rejection extends string>({

@@ -5,6 +5,7 @@ import type { Playlist } from '@run-my-day/core/playlist';
 import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
 import { findRefusedEntryIds, findRefusedItemIds, toSendableEntries } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
+import type { PlayedTrack, TrackPlay } from '@run-my-day/core/track-play';
 import type { TaskView } from '@run-my-day/core/task-view';
 import { eq, inArray } from 'drizzle-orm';
 
@@ -20,6 +21,7 @@ import type {
 import { deviceTask, deviceTaskView, outboxEntry } from '../device-data.schema';
 import { replaceDeviceCopy } from '../device-copy-rows.helpers';
 import { readLabelledTasks, readLabels, saveLabelRows } from '../device-label-rows.helpers';
+import { addPlayRow, readPlayedTracks } from '../device-played-track-rows.helpers';
 import {
   saveBlockRow,
   savePlaylistRow,
@@ -79,8 +81,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   readTasks(): Task[] {
-    const rows = readTaskRows(this.database);
-    return rows.map(row => toTaskFields(row.task));
+    return readTaskRows(this.database).map(row => toTaskFields(row.task));
   }
 
   readTask(id: string): Task | null {
@@ -100,18 +101,19 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   readTaskViews(): TaskView[] {
-    const rows = readTaskViewRows(this.database);
-    return rows.map(row => row.taskView);
+    return readTaskViewRows(this.database).map(row => row.taskView);
   }
 
   readPlaylists(): Playlist[] {
-    const rows = readPlaylistRows(this.database);
-    return rows.map(row => row.playlist);
+    return readPlaylistRows(this.database).map(row => row.playlist);
+  }
+
+  readPlayedTracks(): PlayedTrack[] {
+    return readPlayedTracks(this.database);
   }
 
   readBlocks(): Block[] {
-    const rows = readBlockRows(this.database);
-    return rows.map(row => row.block);
+    return readBlockRows(this.database).map(row => row.block);
   }
 
   readLabels(): Label[] {
@@ -169,6 +171,13 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   savePlaylist(playlist: Playlist, change: DeviceChange): void {
     this.database.transaction(transaction => {
       savePlaylistRow(transaction, playlist);
+      queueChange(transaction, change);
+    });
+  }
+
+  savePlay(play: TrackPlay, change: DeviceChange): void {
+    this.database.transaction(transaction => {
+      addPlayRow(transaction, play);
       queueChange(transaction, change);
     });
   }

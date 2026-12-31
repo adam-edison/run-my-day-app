@@ -1,5 +1,6 @@
 import type { ChangedTrackListInterface } from '@run-my-day/core/changed-tracks-screen';
 import type { TrackCatalogInterface } from '@run-my-day/core/library-screen';
+import type { MusicFile, PlayableLibraryInterface } from '@run-my-day/core/music-player';
 import type {
   CatalogTrack,
   MusicLibrarySummary,
@@ -11,25 +12,33 @@ import type {
   MusicCatalogInterface,
   SavedFile,
 } from '@run-my-day/core/music-library-screen';
-import { type ChangedTrack, toChangedTracks } from '@run-my-day/core/track-file';
+import { type ChangedTrack, toChangedTracks, type TrackFile } from '@run-my-day/core/track-file';
 import { asc, count, eq, max } from 'drizzle-orm';
 
 import type { DeviceDataInterface, DeviceTransaction } from '../../device-data/device-data.domain';
 import { readPlaylistRows } from '../../device-data/device-store-rows.helpers';
 import type { MusicCatalogClientInput } from '../music-library.domain';
+import { readPlayableTracks, readTracks } from '../catalog-tracks';
+import { finishFolderScan, startFolderScan } from '../folder-scan-state';
 import { catalogTracks, musicFolders, scannedFiles, unaddedFiles } from '../music-library.schema';
 import {
+  markFileMissing,
+  restoreMissingFile,
   removeAllFiles,
   removeFolderFiles,
   removeOtherFiles,
   saveFileVersion,
   saveScannedFile,
 } from '../saved-files';
-import { readInPages, ROWS_PER_READ } from '../table-pages';
-import { readTrackFiles, readTracks, updateTrackFiles } from '../track-files';
+import { readInPages, ROWS_PER_READ } from '../../device-data/table-pages';
+import { matchTrackFiles, readTrackFiles, updateTrackFilesWithout } from '../track-files';
 
 export class MusicCatalogClient
-  implements MusicCatalogInterface, TrackCatalogInterface, ChangedTrackListInterface
+  implements
+    MusicCatalogInterface,
+    TrackCatalogInterface,
+    ChangedTrackListInterface,
+    PlayableLibraryInterface
 {
   private readonly deviceData: DeviceDataInterface;
 
@@ -71,6 +80,16 @@ export class MusicCatalogClient
     return readTracks(database);
   }
 
+  async listPlayableTracks(): Promise<CatalogTrack[]> {
+    const { database } = await this.deviceData.whenOpen();
+    return readPlayableTracks(database);
+  }
+
+  async listTrackFiles(): Promise<TrackFile[]> {
+    const { database } = await this.deviceData.whenOpen();
+    return readTrackFiles(database);
+  }
+
   async listChangedTracks(): Promise<ChangedTrack[]> {
     const { database } = await this.deviceData.whenOpen();
     const playlists = readPlaylistRows(database).map(row => row.playlist);
@@ -98,6 +117,11 @@ export class MusicCatalogClient
       removeFolderFiles(transaction, folderId);
       transaction.delete(musicFolders).where(isFolder).run();
     });
+  }
+
+  async startFolderScan(folderId: string): Promise<void> {
+    const { database } = await this.deviceData.whenOpen();
+    database.transaction(transaction => startFolderScan(transaction, folderId));
   }
 
   async readSavedFiles(folderId: string): Promise<SavedFile[]> {
@@ -135,7 +159,28 @@ export class MusicCatalogClient
 
   async matchPlaylistTracks(): Promise<void> {
     const { database } = await this.deviceData.whenOpen();
-    await updateTrackFiles(database);
+    database.transaction(matchTrackFiles);
+  }
+
+  async forgetFile(file: MusicFile): Promise<void> {
+    const { database } = await this.deviceData.whenOpen();
+    database.transaction(transaction => {
+      updateTrackFilesWithout(transaction, file);
+      startFolderScan(transaction, file.folderId);
+      markFileMissing(transaction, file);
+    });
+    this.deviceData.notify('missingFilesChanged');
+  }
+
+  async restoreFile(file: MusicFile): Promise<void> {
+    const { database } = await this.deviceData.whenOpen();
+    const restoredCount = database.transaction(transaction =>
+      restoreMissingFile(transaction, file)
+    );
+
+    if (restoredCount > 0) {
+      this.deviceData.notify('missingFilesChanged');
+    }
   }
 
   async clearTracks(): Promise<void> {
@@ -152,5 +197,6 @@ function saveFolderResult(transaction: DeviceTransaction, result: FolderScanResu
 
   if (result.type === 'read') {
     removeOtherFiles(transaction, folderId, new Set(result.paths));
+    finishFolderScan(transaction, folderId);
   }
 }

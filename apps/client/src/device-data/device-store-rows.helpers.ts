@@ -103,6 +103,15 @@ export function readLoads(database: DeviceDatabase | DeviceTransaction) {
   return database.select().from(deviceLoad).all();
 }
 
+export function writeLoad(transaction: DeviceTransaction, loadedAt: string): void {
+  const loaded = { hasTaskViews: true, hasPlaylists: true, hasBlocks: true, hasLabels: true };
+  transaction.delete(deviceLoad).run();
+  transaction
+    .insert(deviceLoad)
+    .values({ id: 1, loadedAt, ...loaded })
+    .run();
+}
+
 export function readTaskRows(database: DeviceDatabase | DeviceTransaction) {
   const rows: (typeof deviceTask.$inferSelect)[] = [];
   const byPosition = asc(deviceTask.position);

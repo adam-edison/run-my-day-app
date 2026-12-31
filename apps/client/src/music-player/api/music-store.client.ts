@@ -23,18 +23,16 @@ export class MusicStoreClient implements MusicStoreInterface {
     const { database } = await this.deviceData.whenOpen();
     const places = database.select().from(musicPlace).all();
     const tracks = places.length === 0 ? [] : readTracks(database);
-    return places.map(({ source, trackIndex, seconds, heldByRun }) => ({
-      source,
+    return places.map(({ id: _id, trackIndex, ...place }) => ({
+      ...place,
       index: trackIndex,
-      seconds,
-      heldByRun,
       tracks,
     }));
   }
 
   async saveTracks({ source, tracks }: Pick<SavedMusic, 'source' | 'tracks'>): Promise<void> {
     const { database } = await this.deviceData.whenOpen();
-    const place = { id: 1, source, trackIndex: 0, seconds: 0, heldByRun: null };
+    const place = { id: 1, source, trackIndex: 0, seconds: 0 };
     database.transaction(transaction => {
       transaction.delete(musicPlace).run();
       transaction.delete(queuedMusic).run();
@@ -49,9 +47,12 @@ export class MusicStoreClient implements MusicStoreInterface {
     });
   }
 
-  async savePlace({ index, seconds, heldByRun }: MusicPlace): Promise<void> {
+  async savePlace({ index, ...place }: MusicPlace): Promise<void> {
     const { database } = await this.deviceData.whenOpen();
-    database.update(musicPlace).set({ trackIndex: index, seconds, heldByRun }).run();
+    database
+      .update(musicPlace)
+      .set({ trackIndex: index, ...place })
+      .run();
   }
 
   async removeMusic(): Promise<void> {
@@ -76,8 +77,12 @@ function readTracks(database: DeviceDatabase): QueuedTrack[] {
       .limit(ROWS_PER_PAGE)
       .offset(tracks.length)
       .all();
-    tracks.push(...page.map(({ queued }) => queued));
+    tracks.push(...page.map(({ queued }) => toQueuedFields(queued)));
   } while (page.length === ROWS_PER_PAGE);
 
   return tracks;
+}
+
+function toQueuedFields(queued: QueuedTrack): QueuedTrack {
+  return { ...queued, playlistTrack: queued.playlistTrack ?? null };
 }

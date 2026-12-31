@@ -155,7 +155,9 @@ describe('music catalog on SQLite', () => {
     await catalog.addFolder({ id: 'music', name: 'Music' });
     await saveTracks(catalog, [track], '2026-12-01T08:00:00.000Z');
 
-    expect(await catalog.listTracks()).toEqual([{ ...track, addedAt: '2026-12-01T08:00:00.000Z' }]);
+    expect(await catalog.listTracks()).toEqual([
+      { ...track, addedAt: '2026-12-01T08:00:00.000Z', isMissing: false },
+    ]);
   });
 
   it('lists the genres "Rock" and "Folk, World" of a scanned track as two genres', async () => {
