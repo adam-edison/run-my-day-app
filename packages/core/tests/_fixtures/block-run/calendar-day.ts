@@ -41,7 +41,10 @@ export class CalendarDay {
     this.actor = openRunActor({
       routineApi: { getRoutine: ({ id }) => this.loadRoutine(id) },
       taskApi: this.toTaskApi(),
-      blockApis: this.toCountedBlockApis(),
+      blockApis: toBlockApis(
+        () => this.lists,
+        () => void (this.taskListReads += 1)
+      ),
       dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
       runLogApi: {
         recordRunStart: async record => void this.starts.push(record),
@@ -156,14 +159,6 @@ export class CalendarDay {
         : entry
     );
     return { ...routine, entries };
-  }
-
-  private toCountedBlockApis(): RoutineRunApis['blockApis'] {
-    const listTasks = async () => {
-      this.taskListReads += 1;
-      return this.lists.tasks;
-    };
-    return { ...toBlockApis(() => this.lists), taskApi: { listTasks } };
   }
 
   private toTaskApi(): TaskApi {
