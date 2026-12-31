@@ -664,7 +664,7 @@ Example: "Walk the dog" unlocks when any one condition is met. Its time windows 
 
 ### Time zone of a task
 
-The time zone of a task is the due time setting that says whose clock the due time follows: "Wherever I am", or a time zone that you choose.
+The time zone of a task is the due time setting that says whose clock the due time follows: "Automatic", or a time zone that you choose.
 
 Example: "Call the New York office" is due 9:00 with the time zone New York, so in London it is due 14:00.
 

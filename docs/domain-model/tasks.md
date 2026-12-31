@@ -197,15 +197,15 @@ Time zone changes to Pacific: it is now Tuesday 19:00 Pacific.
 -> Tuesday ends at 04:00 Wednesday Pacific, 3 hours longer
 ```
 
-A due time has a "Time zone" setting. Each task chooses "Wherever I am", which is the default, or a time zone from the time zone list. With "Wherever I am", a due time keeps its clock time when the time zone in your settings changes. With a chosen time zone, the due time is that clock time in that time zone, so it stays the same moment wherever you are.
+A due time has a "Time zone" setting. Each task chooses "Automatic", which is the default, or a time zone from the time zone list. With "Automatic", a due time follows the time zone in your settings, so it keeps its clock time when that time zone changes. With a chosen time zone, the due time is that clock time in that time zone, so it stays the same moment wherever you are.
 
-Only a due time can have a time zone. A due date with no due time always stays a plain date. It lasts until your day ends in the time zone in your settings, wherever the due date was set. Removing the due time also removes its time zone, and a due time that you add later starts with "Wherever I am".
+Only a due time can have a time zone. A due date with no due time always stays a plain date. It lasts until your day ends in the time zone in your settings, wherever the due date was set. Removing the due time also removes its time zone, and a due time that you add later starts with "Automatic".
 
 A list, a routine, and the due date of a task show the date and time in the time zone in your settings. Where you edit the due date, the date and time are in the task's own time zone, with the time in your time zone next to them. Changing the time zone of a task leaves its date and clock time as they are.
 
 ```text
 Time zone New York. Both tasks are due Tuesday, December 22 at 9:00.
-"Call the bank" has the time zone "Wherever I am".
+"Call the bank" has the time zone "Automatic".
 "Call the New York office" has the time zone New York.
 You fly to London, and the time zone changes to London.
 
@@ -215,7 +215,7 @@ You fly to London, and the time zone changes to London.
 In London, you change the time of "Call the New York office" to 10:00.
 -> due 10:00 in New York, which is 15:00 London time
 
-In London, you change its time zone to "Wherever I am".
+In London, you change its time zone to "Automatic".
 -> the time stays 10:00, so it is due 10:00 London time
 
 "File tax form", due April 15 with no due time, added in New York.
@@ -236,7 +236,7 @@ sort by due date             -> sorts as due December 22
 "Tomorrow" in its menu       -> due December 24 at 1:00 in Tokyo, which is December 23 at 11:00 in New York
 ```
 
-The TickTick import uses "Wherever I am", so every imported task keeps its clock time.
+The TickTick import uses "Automatic", so every imported task keeps its clock time.
 
 A recurring task is one task with a due date that moves forward each time you complete it. A missed recurring task stays overdue until you complete it or move its due date yourself, unless it has "Skip it" or "Move it to the next day".
 

@@ -161,7 +161,7 @@ describe('task details in the editor', () => {
 
     const away = toTaskEditorDetails(inNewYork, inLondon);
     const atHome = toTaskEditorDetails(inNewYork, moment);
-    const wherever = toTaskEditorDetails({ ...task, due }, inLondon);
+    const automatic = toTaskEditorDetails({ ...task, due }, inLondon);
 
     expect([away.dueText, away.timeZoneText]).toEqual([
       'Tomorrow (Tue 22nd) 14:00',
@@ -171,6 +171,6 @@ describe('task details in the editor', () => {
       'Tomorrow (Tue 22nd) 09:00',
       'New York',
     ]);
-    expect([wherever.dueText, wherever.timeZoneText]).toEqual(['Tomorrow (Tue 22nd) 09:00', '']);
+    expect([automatic.dueText, automatic.timeZoneText]).toEqual(['Tomorrow (Tue 22nd) 09:00', '']);
   });
 });

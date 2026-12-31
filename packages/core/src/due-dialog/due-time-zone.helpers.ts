@@ -4,13 +4,13 @@ import type { TimeZoneChoice } from '../day-and-time/day-and-time.domain';
 import { toDueText } from '../task/due-text.helpers';
 import { toDueHere } from '../task/due-zone.helpers';
 import type { CompletionMoment } from '../task/task.domain';
-import { type DialogDueInput, whereverTimeZone } from './due-dialog.domain';
+import { automaticDueTimeZone, type DialogDueInput } from './due-dialog.domain';
 import { parseDialogDue } from './due-dialog.helpers';
 
-const whereverLabel = 'Wherever I am';
+const automaticLabel = 'Automatic';
 
 export function toDueTimeZoneText(timeZone: string | null): string {
-  return timeZone === null ? whereverLabel : toTimeZonePlace(timeZone);
+  return timeZone === null ? automaticLabel : toTimeZonePlace(timeZone);
 }
 
 export function toDueTimeZoneOptions({ history, now }: CompletionMoment): TimeZoneChoice[] {
@@ -19,13 +19,13 @@ export function toDueTimeZoneOptions({ history, now }: CompletionMoment): TimeZo
   const here = choices.filter(({ timeZone }) => timeZone === zoneHere);
   const others = choices.filter(({ timeZone }) => timeZone !== zoneHere);
   const offsetInMinutes = here[0]?.offsetInMinutes ?? Number.NaN;
-  const wherever = {
-    timeZone: whereverTimeZone,
-    label: whereverLabel,
+  const automatic = {
+    timeZone: automaticDueTimeZone,
+    label: automaticLabel,
     offsetInMinutes,
-    searchTerms: [whereverLabel],
+    searchTerms: [automaticLabel],
   };
-  return [wherever, ...here, ...others];
+  return [automatic, ...here, ...others];
 }
 
 export function toDueHereText(input: DialogDueInput, moment: CompletionMoment): string {

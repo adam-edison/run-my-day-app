@@ -17,7 +17,7 @@ import {
   toShadedDialogDates,
   toShownMissedSetting,
   toShownPreset,
-  whereverTimeZone,
+  automaticDueTimeZone,
 } from '@run-my-day/core/due-dialog';
 import {
   type DateShortcut,
@@ -80,11 +80,11 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
   };
   const timeZone: DueTimeZoneControls = {
     valueText: toDueTimeZoneText(snapshot.context.timeZone),
-    selectedValue: snapshot.context.timeZone ?? whereverTimeZone,
+    selectedValue: snapshot.context.timeZone ?? automaticDueTimeZone,
     readOptions: () =>
       toDueTimeZoneOptions(moment).map(choice => ({ ...choice, isChoosable: true })),
     onChoose: (value: string) =>
-      send({ type: 'timeZoneChosen', timeZone: value === whereverTimeZone ? null : value }),
+      send({ type: 'timeZoneChosen', timeZone: value === automaticDueTimeZone ? null : value }),
   };
   const calendar: DueCalendarControls = {
     today,

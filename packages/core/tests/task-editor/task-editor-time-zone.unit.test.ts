@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 describe('time zone of a due time in the task editor machine', () => {
-  it('saves "Wherever I am", brings the time zone back on undo, and removes it again on redo', async () => {
+  it('saves "Automatic", brings the time zone back on undo, and removes it again on redo', async () => {
     const due = { date: '2026-12-22', time: '09:00', isOptional: false };
     const task = toCleanKitchen({ due: { ...due, timeZone: 'America/New_York' } });
     const saveTask = createSavingTask(

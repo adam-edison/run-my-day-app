@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 describe('time zone of a due time', () => {
-  it('shows no time zone without a due time, and "Wherever I am" as soon as a time is typed', async () => {
+  it('shows no time zone without a due time, and "Automatic" as soon as a time is typed', async () => {
     const task = {
       ...toSavableTask('Call Tokyo office', 'ready'),
       due: { date: '2026-12-23', time: null, isOptional: false },
@@ -36,12 +36,10 @@ describe('time zone of a due time', () => {
     expect(within(dialog).queryByRole('button', { name: /^Time zone, / })).toBeNull();
     await user.type(within(dialog).getByLabelText('Time'), '01:00');
 
-    expect(
-      within(dialog).getByRole('button', { name: 'Time zone, Wherever I am' })
-    ).toBeOnTheScreen();
+    expect(within(dialog).getByRole('button', { name: 'Time zone, Automatic' })).toBeOnTheScreen();
   });
 
-  it('lists "Wherever I am" and your time zone first, and saves Tokyo found by search', async () => {
+  it('lists "Automatic" and your time zone first, and saves Tokyo found by search', async () => {
     const task = {
       ...toSavableTask('Call Tokyo office', 'ready'),
       due: { date: '2026-12-23', time: '01:00', isOptional: false },
@@ -53,9 +51,9 @@ describe('time zone of a due time', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.press(await screen.findByRole('button', { name: /^Due, / }));
-    await user.press(screen.getByRole('button', { name: 'Time zone, Wherever I am' }));
+    await user.press(screen.getByRole('button', { name: 'Time zone, Automatic' }));
     const [first, second] = screen.getAllByRole('radio');
-    expect(first).toHaveTextContent('Wherever I am');
+    expect(first).toHaveTextContent('Automatic');
     expect(second).toHaveTextContent('(GMT-5) Eastern Time - New York City');
     await user.type(screen.getByLabelText('Search time zones'), 'tokyo');
     await user.press(screen.getByRole('radio', { name: /Tokyo/ }));
@@ -76,7 +74,7 @@ describe('time zone of a due time', () => {
     expect(screen.getByRole('button', { name: 'Time zone, 01:00, Tokyo' })).toBeOnTheScreen();
   });
 
-  it('opens in London on the time in New York, and keeps the time in the box for "Wherever I am"', async () => {
+  it('opens in London on the time in New York, and keeps the time in the box for "Automatic"', async () => {
     const task = {
       ...toSavableTask('Call the New York office', 'ready'),
       due: {
@@ -97,7 +95,7 @@ describe('time zone of a due time', () => {
     expect(screen.getByText('14:00 in London')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Time zone, New York' }));
-    await user.press(screen.getByRole('radio', { name: 'Wherever I am' }));
+    await user.press(screen.getByRole('radio', { name: 'Automatic' }));
     expect(screen.getByLabelText('Time')).toHaveDisplayValue('09:00');
     expect(screen.queryByText('14:00 in London')).toBeNull();
     await user.press(screen.getByRole('button', { name: 'Set date' }));
@@ -127,7 +125,7 @@ describe('time zone of a due time', () => {
 
     await user.press(await screen.findByRole('button', { name: 'Time zone, 09:00, New York' }));
     await user.press(screen.getByRole('button', { name: 'Time zone, New York' }));
-    await user.press(screen.getByRole('radio', { name: 'Wherever I am' }));
+    await user.press(screen.getByRole('radio', { name: 'Automatic' }));
     await user.press(screen.getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
     expect(taskApi.tasks[0]?.due).toEqual({
@@ -201,7 +199,7 @@ describe('time zone of a due time', () => {
     const dialog = screen.getByLabelText('Choose the due date');
     await user.type(within(dialog).getByLabelText('Date'), '2026-12-23');
     await user.type(within(dialog).getByLabelText('Time'), '01:00');
-    await user.press(screen.getByRole('button', { name: 'Time zone, Wherever I am' }));
+    await user.press(screen.getByRole('button', { name: 'Time zone, Automatic' }));
     await user.type(screen.getByLabelText('Search time zones'), 'tokyo');
     await user.press(screen.getByRole('radio', { name: /Tokyo/ }));
     await user.press(screen.getByRole('button', { name: 'Set date' }));

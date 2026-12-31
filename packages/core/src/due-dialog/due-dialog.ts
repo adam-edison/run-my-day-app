@@ -33,7 +33,7 @@ export {
   toShownMissedSetting,
   toShownPreset,
 } from './due-dialog.helpers';
-export { lastTimeNote, whereverTimeZone } from './due-dialog.domain';
+export { automaticDueTimeZone, lastTimeNote } from './due-dialog.domain';
 export {
   isBeforeFirstEndDate,
   toEditedEnds,

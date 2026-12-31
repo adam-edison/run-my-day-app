@@ -12,8 +12,8 @@ export async function checkTimeZoneInDueDialog(page: Page): Promise<void> {
 
   await checkScreen(page, 'the time zones to choose from', async () => {
     await dialog.getByLabel('Time', { exact: true }).fill('23:45');
-    await dialog.getByRole('button', { name: 'Time zone, Wherever I am' }).click();
-    await expect(timeZoneSheet(page).getByRole('radio', { name: 'Wherever I am' })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Time zone, Automatic' }).click();
+    await expect(timeZoneSheet(page).getByRole('radio', { name: 'Automatic' })).toBeVisible();
   });
 
   await checkScreen(page, 'the due dialog in another time zone, with every row', async () => {

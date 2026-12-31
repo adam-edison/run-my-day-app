@@ -170,7 +170,7 @@ export interface DueCalendarSettings {
   firstDayOfWeek: DayOfTheWeek;
 }
 
-export const whereverTimeZone = 'wherever';
+export const automaticDueTimeZone = 'automatic';
 
 export const lastTimeNote = 'This will be the last time this task comes due.';
 

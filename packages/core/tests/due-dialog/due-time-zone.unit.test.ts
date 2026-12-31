@@ -27,7 +27,7 @@ describe('the time zone in the due date dialog', () => {
     expect(effects.setDue).toHaveBeenCalledWith({ ...due, timeZone: 'Asia/Tokyo' }, null);
   });
 
-  it('sets no time zone after "Wherever I am" is chosen', () => {
+  it('sets no time zone after "Automatic" is chosen', () => {
     const { actor, effects } = startDueDialog();
     const due = { date: '2026-12-22', time: '09:00', isOptional: false };
     const opened = { ...due, timeZone: 'America/New_York' };
@@ -64,14 +64,14 @@ describe('the time zone in the due date dialog', () => {
     );
   });
 
-  it('goes back to "Wherever I am" when the date is cleared', () => {
+  it('goes back to "Automatic" when the date is cleared', () => {
     const { actor } = startDueDialog();
     const due = { date: '2026-12-22', time: '09:00', timeZone: 'Asia/Tokyo', isOptional: false };
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-21' });
     actor.send({ type: 'dateCleared' });
 
-    expect(toDueTimeZoneText(actor.getSnapshot().context.timeZone)).toBe('Wherever I am');
+    expect(toDueTimeZoneText(actor.getSnapshot().context.timeZone)).toBe('Automatic');
   });
 
   it('forgets a chosen time zone when the dialog closes without saving', () => {
@@ -114,7 +114,7 @@ describe('the time where you are', () => {
     expect(toDueHereText({ ...input, timeDraft: '23:30' }, inLondon)).toBe('Wed 04:30 in London');
   });
 
-  it('names nothing in the same time zone, for "Wherever I am", and for a time that is not valid', () => {
+  it('names nothing in the same time zone, for "Automatic", and for a time that is not valid', () => {
     const inNewYork = toZoneMoment('America/New_York', '2026-12-21T12:00:00.000Z');
     const inLondon = toZoneMoment('Europe/London', '2026-12-21T12:00:00.000Z');
     const input = {
@@ -132,23 +132,23 @@ describe('the time where you are', () => {
 });
 
 describe('the time zones to choose from', () => {
-  it('starts with "Wherever I am" and your time zone, and lists every other time zone once', () => {
+  it('starts with "Automatic" and your time zone, and lists every other time zone once', () => {
     const options = toDueTimeZoneOptions(toZoneMoment('Europe/London', '2026-12-21T12:00:00.000Z'));
     const timeZones = options.map(({ timeZone }) => timeZone);
 
     expect(options.slice(0, 2).map(({ label }) => label)).toEqual([
-      'Wherever I am',
+      'Automatic',
       '(GMT+0) United Kingdom Time - London',
     ]);
     expect(timeZones).toContain('Asia/Tokyo');
     expect(new Set(timeZones).size).toBe(timeZones.length);
   });
 
-  it('lists every time zone after "Wherever I am" when your time zone is outside the list', () => {
+  it('lists every time zone after "Automatic" when your time zone is outside the list', () => {
     const options = toDueTimeZoneOptions(toZoneMoment('-11:00', '2026-12-21T12:00:00.000Z'));
 
     expect(options.slice(0, 2).map(({ label }) => label)).toEqual([
-      'Wherever I am',
+      'Automatic',
       '(GMT-11) American Samoa Time - Midway',
     ]);
     expect(options.map(({ timeZone }) => timeZone)).toContain('Europe/London');
