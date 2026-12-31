@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe('a run on the laptop that waits for a task in the background', () => {
-  it('opens on the phone with "Run here", with the time left of Wash', async () => {
+  it('opens on the phone with "Run here", with the time left and the buttons of Wash', async () => {
     const user = userEvent.setup();
     const laundry = toRunnableTask(1, 'Laundry');
     const server = new DeviceServerFake({
@@ -47,10 +47,14 @@ describe('a run on the laptop that waits for a task in the background', () => {
     await openSignedInApp(await openDeviceDatabase(), server, '/routines');
 
     const bar = await screen.findByLabelText('Morning routine on another device');
+    expect(screen.queryByRole('button', { name: 'Done' })).not.toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Skip' })).not.toBeOnTheScreen();
     await user.press(within(bar).getByRole('button', { name: 'Run here' }));
     const waiting = await screen.findByLabelText('Waiting');
 
     expect(within(waiting).getByRole('heading', { name: 'Wash' })).toBeOnTheScreen();
     expect(within(waiting).getByRole('timer')).toHaveTextContent(/^(18:00|17:5\d)$/);
+    expect(within(waiting).getByRole('button', { name: 'Done' })).toBeOnTheScreen();
+    expect(within(waiting).getByRole('button', { name: 'Skip' })).toBeOnTheScreen();
   });
 });

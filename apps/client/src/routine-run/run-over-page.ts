@@ -60,7 +60,7 @@ export function toEndPage({
     return { source, title: name, message: nothingPlayedHints[source.type] };
   }
 
-  if (toRunEnding({ phase, source, skippedIndexes }) === 'ended') {
+  if (toRunEnding({ phase, source, steps, skippedIndexes }) === 'ended') {
     return { source, title: name, message: `${name} ended`, hint: skippedHints[source.type] };
   }
 

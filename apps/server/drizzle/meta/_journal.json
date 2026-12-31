@@ -398,7 +398,14 @@
       "idx": 58,
       "version": "7",
       "when": 1799002700000,
-      "tag": "0061_extra_completions",
+      "tag": "0061_early_step_ends",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1799002800000,
+      "tag": "0062_extra_completions",
       "breakpoints": true
     }
   ]

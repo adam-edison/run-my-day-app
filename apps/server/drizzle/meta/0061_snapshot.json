@@ -1,5 +1,5 @@
 {
-  "id": "5f0a2d0a-b881-4f65-a69f-bfdd9d798b72",
+  "id": "c7bbf2cf-a3ca-4bb6-bd9a-1cf07b84bd11",
   "prevId": "400d27c8-3cb4-4736-89ef-6929244ed327",
   "version": "7",
   "dialect": "postgresql",
@@ -2782,6 +2782,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "early_step_ends": {
+          "name": "early_step_ends",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
         "event_memory": {
           "name": "event_memory",
           "type": "jsonb",
@@ -3985,13 +3992,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": true
-        },
-        "extra_completions": {
-          "name": "extra_completions",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         },
         "operation_id": {
           "name": "operation_id",
