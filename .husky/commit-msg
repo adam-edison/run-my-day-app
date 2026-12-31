@@ -1,1 +1,2 @@
 npm run commit-message:check -- "$1"
+node tools/plain-language/run-commit-message-check.script.ts "$1"
