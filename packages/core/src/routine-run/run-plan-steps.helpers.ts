@@ -85,6 +85,8 @@ function toLoopRunSteps(
     loopNumber: loop + 1,
     loopCount: step.loopCount,
     groups,
+    announcesStart: step.announcesStart,
+    announcesResuming: task.announcesResuming,
   }));
 }
 

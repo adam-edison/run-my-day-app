@@ -17,6 +17,7 @@ export type { BackgroundStep, BackgroundTask } from './background-task.domain';
 export { listNextSteps, toBackgroundSteps, toBackgroundTimeLeft } from './background-step.helpers';
 export type {
   GoingRun,
+  ListedRunState,
   RunElsewhere,
   RunListActor,
   RunListEvent,
@@ -29,6 +30,7 @@ export { toRunEnding } from './routine-run-state.helpers';
 export {
   isGoingPhase,
   listGoingRuns,
+  listRunStates,
   toRoutineRunState,
   toRunListState,
 } from './run-list-state.helpers';

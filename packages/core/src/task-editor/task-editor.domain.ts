@@ -19,6 +19,7 @@ export interface TaskDraft {
   categoryId: string | null;
   tagIds: string[];
   notes: string;
+  announcesResuming?: boolean | undefined;
   groups: StepGroupDraft[];
   steps: StepDraft[];
   due: DueDraft;
@@ -118,6 +119,7 @@ export type TaskEditorEvent =
   | { type: 'priorityChanged'; draft: TaskDraft }
   | { type: 'labelsChanged'; draft: TaskDraft }
   | { type: 'notesChanged'; draft: TaskDraft }
+  | { type: 'announcesResumingChanged'; draft: TaskDraft }
   | { type: 'dueChanged'; draft: TaskDraft; timing: SaveTiming }
   | { type: 'stepsChanged'; draft: TaskDraft; timing: SaveTiming }
   | ({ type: 'draftRestored' } & KeptTaskDraft)

@@ -11,6 +11,7 @@
       ]
     },
     "apps/client": {
+      "entry": ["public/speech-worker.js"],
       "ignoreDependencies": ["babel-preset-expo"],
       "ignoreFiles": ["drizzle/migrations.d.ts"]
     },

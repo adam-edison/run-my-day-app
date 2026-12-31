@@ -124,6 +124,14 @@ export interface SettingChoiceRowProps extends ChoiceMenuContents {
   isDisabled?: boolean;
 }
 
+export interface SettingSwitchProps {
+  label: string;
+  note: string;
+  isOn: boolean;
+  isDisabled: boolean;
+  onChange: (isOn: boolean) => void;
+}
+
 export interface SwitchRowProps {
   label: string;
   isOn: boolean;

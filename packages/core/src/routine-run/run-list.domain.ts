@@ -6,6 +6,7 @@ import type {
   RoutineRunInput,
   RoutineRunPhase,
   RoutineRunSnapshot,
+  RoutineRunState,
   RunCommand,
   RunEnding,
 } from './routine-run.domain';
@@ -38,6 +39,12 @@ export const shownRunCommands = [
 export interface ListedRun {
   actor: ActorRefFrom<ReturnType<typeof createRoutineRunMachine>>;
   snapshot: RoutineRunSnapshot;
+}
+
+export interface ListedRunState {
+  runId: string;
+  isRestored: boolean;
+  state: RoutineRunState;
 }
 
 export type RunActorStart = (input: RoutineRunInput) => ListedRun['actor'];

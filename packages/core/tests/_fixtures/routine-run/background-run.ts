@@ -44,6 +44,17 @@ export function toWashingTask(): Task {
   ]);
 }
 
+export function toSoakTask(): Task {
+  const curtains = toStepTask('Curtains', [
+    ['Soak', 10, 'background'],
+    ['Rinse', 5],
+  ]);
+  const steps = curtains.steps.map(step =>
+    step.title === 'Soak' ? { ...step, loopCount: 2 } : step
+  );
+  return { ...curtains, steps };
+}
+
 export async function openRunAt(
   time: string,
   routines: Record<string, (Task | Routine)[]>,

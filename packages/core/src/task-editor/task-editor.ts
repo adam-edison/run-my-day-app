@@ -45,6 +45,7 @@ export {
   toDurationSeconds,
 } from './duration-entry.helpers';
 export {
+  changeStepAnnouncesStartDraft,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
   changeStepRunsInBackgroundDraft,

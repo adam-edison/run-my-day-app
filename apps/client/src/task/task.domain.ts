@@ -52,6 +52,11 @@ export interface TaskEditorScreenProps {
   onDone: () => void;
   onOpenItem: (key: string) => void;
   onOpenNotes: () => void;
+  onOpenSettings: () => void;
+}
+
+export interface TaskSettingsScreenProps {
+  onBack: () => void;
 }
 
 export interface TaskLoadMessageProps {

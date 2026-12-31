@@ -6,6 +6,7 @@ import type { TaskListQuery } from '@run-my-day/core/task-screen';
 import type { TaskView, TaskViewCondition, TaskViewQuery } from '@run-my-day/core/task-view';
 
 import { DeviceRoutineClient } from '../../../src/device-data/api/device-routine.client';
+import { DeviceSpeechTextClient } from '../../../src/device-data/api/device-speech-text.client';
 import { DeviceStoreClient } from '../../../src/device-data/api/device-store.client';
 import { DeviceTaskViewClient } from '../../../src/device-data/api/device-task-view.client';
 import { DeviceTaskListClient } from '../../../src/device-data/api/device-task-list.client';
@@ -104,13 +105,9 @@ function createDeviceTaskList(database: DeviceDatabase, now: string) {
   const deviceData = createOpenDeviceData(database, momentSource);
   const deviceLoader = createOpenDeviceLoader(deviceData, () => undefined);
   const taskList = new DeviceTaskListClient({ deviceLoader, ...momentSource });
+  const speechTextApi = new DeviceSpeechTextClient({ deviceLoader, ...momentSource });
   const routineApi = new DeviceRoutineClient({ deviceLoader, ids: new IdClientFake(), clock });
   const taskViewApi = new DeviceTaskViewClient({ deviceLoader, ids: new IdClientFake(), clock });
-  return {
-    taskList,
-    routineApi,
-    taskViewApi,
-    store: new DeviceStoreClient(database, momentSource),
-    clock,
-  };
+  const store = new DeviceStoreClient(database, momentSource);
+  return { taskList, speechTextApi, routineApi, taskViewApi, store, clock };
 }

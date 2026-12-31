@@ -377,7 +377,14 @@
       "idx": 55,
       "version": "7",
       "when": 1799002400000,
-      "tag": "0058_task_views_in_routines",
+      "tag": "0058_announcement_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1799002500000,
+      "tag": "0059_task_views_in_routines",
       "breakpoints": true
     }
   ]

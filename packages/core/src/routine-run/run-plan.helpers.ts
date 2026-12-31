@@ -1,6 +1,7 @@
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { toUserDate } from '../day-and-time/user-date.helpers';
-import type { Routine } from '../routine/routine.domain';
+import type { Routine, RoutineAnnouncements } from '../routine/routine.domain';
+import { hasProgress } from '../task/step-loops.helpers';
 import { toCompletionRecord } from '../task/completion-record.helpers';
 import { completeAllSteps, restartRecurringTask } from '../task/task-progress.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
@@ -10,7 +11,7 @@ import type { EntryPlace, PlanMoment, PlayedTask, RunPlan } from './run-plan.dom
 import { isSameRound, toLooplessStepSaves, toOpenRunSteps } from './run-plan-steps.helpers';
 import type { RunContent } from './run-source.domain';
 import { toFittingRunSteps, toStepsWithinLimit } from './run-view-limit.helpers';
-import type { PlannedTask, RunPlace, RunRoutine, StepSave } from './saved-run.domain';
+import type { PlannedTask, RunPlace, RunRoutine, RunStep, StepSave } from './saved-run.domain';
 
 export function toRunName(content: RunContent): string {
   if (content.type === 'routine') {
@@ -18,6 +19,15 @@ export function toRunName(content: RunContent): string {
   }
 
   return content.type === 'task' ? content.task.title : content.step.title;
+}
+
+export function toRunAnnouncements(content: RunContent): RoutineAnnouncements {
+  if (content.type !== 'routine') {
+    return { announcesStart: false, announcesEnd: false };
+  }
+
+  const { announcesStart, announcesEnd } = content.routine;
+  return { announcesStart, announcesEnd };
 }
 
 export function toRunPlan(content: RunContent, history: DayAndTimeHistory, now: string): RunPlan {
@@ -56,6 +66,12 @@ export function toPlanWithoutTasks({ steps, saves, places }: RunPlan, taskIds: s
     steps: steps.filter(({ taskId }) => !taskIds.includes(taskId)),
     saves: saves.filter(({ request }) => !taskIds.includes(request.id)),
   };
+}
+
+function toTaskRunSteps(played: PlayedTask): RunStep[] {
+  const [first, ...later] = toOpenRunSteps(played);
+  const isResumed = played.task.steps.some(hasProgress);
+  return first === undefined ? [] : [{ ...first, isResumed }, ...later];
 }
 
 function toOneStepPlan(task: Task, stepId: string): RunPlan {
@@ -150,14 +166,14 @@ function toPlannedPlay(played: PlayedTask): PlannedTask {
   return {
     entryKey: played.entryKey,
     taskId: played.task.id,
-    steps: toOpenRunSteps(played),
+    steps: toTaskRunSteps(played),
     saves: toLooplessStepSaves(played),
   };
 }
 
 function toPlanOfTasks(playedTasks: PlayedTask[]): RunPlan {
   return {
-    steps: playedTasks.flatMap(toOpenRunSteps),
+    steps: playedTasks.flatMap(toTaskRunSteps),
     saves: playedTasks.flatMap(toLooplessStepSaves),
     places: [],
   };
@@ -173,8 +189,9 @@ function toEntryPlaces(routine: Routine, routines: RunRoutine[]): EntryPlace[] {
       return [{ view: entry.view, routines }];
     }
 
-    const { id: routineId, name, isArchived } = entry.routine;
-    const inner = { key: `${index}:${routineId}`, name, routineId };
+    const { id: routineId, name, isArchived, announcesStart, announcesEnd } = entry.routine;
+    const key = `${index}:${routineId}`;
+    const inner = { key, name, routineId, announcesStart, announcesEnd };
     return isArchived ? [] : toEntryPlaces(entry.routine, [...routines, inner]);
   });
 }

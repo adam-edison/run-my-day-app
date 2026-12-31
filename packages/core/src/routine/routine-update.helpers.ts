@@ -22,7 +22,9 @@ export function toRoutineUpdate<View extends TaskView>(
   }
 
   const { id, name = before.name } = request;
-  const update = { id, name, entries: toRequestedEntries(before, request) };
+  const { announcesStart = before.announcesStart, announcesEnd = before.announcesEnd } = request;
+  const entries = toRequestedEntries(before, request);
+  const update = { id, name, announcesStart, announcesEnd, entries };
   const [refusal] = findRoutineUpdateRefusals(update, saved);
   return refusal === undefined ? { type: 'update', update } : { type: 'refused', refusal };
 }

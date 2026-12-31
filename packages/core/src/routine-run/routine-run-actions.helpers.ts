@@ -19,7 +19,7 @@ import type { RunIdsInterface } from './inner-run.domain';
 import { withPlanRunIds } from './inner-run.helpers';
 import { withViewsPlanned } from './run-joining.helpers';
 import { skipTransitions } from './run-skip.helpers';
-import { toPlanWithoutTasks, toRunName, toRunPlan } from './run-plan.helpers';
+import { toPlanWithoutTasks, toRunAnnouncements, toRunName, toRunPlan } from './run-plan.helpers';
 import { toContextAfterPause, toPausedContents, toResumedContents } from './run-pause.helpers';
 import { toExtendedContents } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
@@ -78,6 +78,7 @@ const emptyRunContents = {
   busyTaskIds: [],
   innerRuns: [],
   innerRunRecords: [],
+  completedInnerRuns: [],
   saves: [],
   notes: [],
   isRestored: false,
@@ -94,7 +95,8 @@ export function toFirstContents(
 
   const now = readNow(clock);
   const { deviceTimeZone } = input;
-  return { deviceTimeZone, isStartRecorded, ...toRestoredContents(savedRun, now) };
+  const restored = toRestoredContents(savedRun, now);
+  return { deviceTimeZone, isStartRecorded, completedInnerRuns: [], ...restored };
 }
 
 export function createRunDelays(clock: RoutineRunClock) {
@@ -193,6 +195,7 @@ function toStartedContents({ context, event }: RoutineRunPieceInput, now: Date) 
     runId: context.runId,
     source: context.source,
     name: toRunName(event.content),
+    ...toRunAnnouncements(event.content),
     timeZone: toTimeZoneAt(history, moment),
     ...toPlanWithoutTasks(plan, context.busyTaskIds),
     busyTaskIds: context.busyTaskIds,

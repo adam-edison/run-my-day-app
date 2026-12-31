@@ -9,6 +9,7 @@ import type {
   CreatedTaskProblem,
   EntryDraft,
   RoutineEditorRejection,
+  RoutineEditorState,
   UnconfirmedRoutineChange,
 } from '@run-my-day/core/routine-editor';
 import {
@@ -21,6 +22,7 @@ import {
 
 import { listTooLongSteps } from '@run-my-day/core/task-view';
 
+import { SAVE_STATUS_TEXTS } from '../form/autosave.messages';
 import type { StartedRunPhase } from '../routine-run/routine-run.domain';
 import { toEntryKind } from './entry-kind.helpers';
 import type { EntryKind } from './routine.domain';
@@ -138,6 +140,18 @@ export function toRoutineEditorError(
   }
 
   return unconfirmedChange === null ? null : UNCONFIRMED_CHANGES[unconfirmedChange];
+}
+
+export function toRoutineSaveProblem(state: RoutineEditorState): string | null {
+  const reason = toRoutineEditorError(state.rejection, state.unconfirmedChange);
+
+  if (state.saveStatus === 'invalid') {
+    return 'Not saved. Fix the errors on the routine page to save.';
+  }
+
+  return state.saveStatus === 'retrying' || state.saveStatus === 'refused'
+    ? (reason ?? SAVE_STATUS_TEXTS[state.saveStatus])
+    : reason;
 }
 
 const CREATED_TASK_RESULTS: Record<CreatedTaskProblem['change'], string> = {

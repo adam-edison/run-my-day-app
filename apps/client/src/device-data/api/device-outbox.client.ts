@@ -106,10 +106,7 @@ export function readStoredEntries(
   return rows.map(({ id, change, refusal }) => ({ id, change, refusal }));
 }
 
-export function queueDeviceChange(
-  transaction: DeviceTransaction,
-  { entry, itemId }: DeviceChange
-): void {
+export function queueChange(transaction: DeviceTransaction, { entry, itemId }: DeviceChange): void {
   const entries = readStoredEntries(transaction);
   const requeued = findRefusedEntryIds(entries, itemId);
   const isRequeued = inArray(outboxEntry.id, requeued);

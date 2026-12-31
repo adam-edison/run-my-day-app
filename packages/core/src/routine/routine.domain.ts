@@ -45,6 +45,8 @@ export const entryChangesSchema = z.strictObject({
 
 export const updateRoutineRequestSchema = routineIdRequestSchema.extend({
   name: routineNameSchema.optional(),
+  announcesStart: z.boolean().optional(),
+  announcesEnd: z.boolean().optional(),
   entries: z.array(routineEntryRequestSchema).optional(),
   entryChanges: entryChangesSchema.optional(),
   ...changeIdShape,
@@ -73,6 +75,8 @@ export const routineSchema = z.strictObject({
   id: z.uuid(),
   createdAt: z.iso.datetime(),
   name: nameSchemas.stored,
+  announcesStart: z.boolean().optional(),
+  announcesEnd: z.boolean().optional(),
   isArchived: z.boolean(),
   lastRunAt: z.iso.datetime().nullable(),
   get entries(): z.ZodArray<typeof routineEntrySchema> {
@@ -104,7 +108,12 @@ export interface RoutineView extends TaskView {
 export type RoutineEntry<View extends TaskView = RoutineView> =
   { id: string; task: Task } | { id: string; routine: Routine<View> } | { id: string; view: View };
 
-export interface Routine<View extends TaskView = RoutineView> {
+export type RoutineAnnouncements = Pick<
+  z.infer<typeof routineSchema>,
+  'announcesStart' | 'announcesEnd'
+>;
+
+export interface Routine<View extends TaskView = RoutineView> extends RoutineAnnouncements {
   id: string;
   createdAt: string;
   name: string;
@@ -154,7 +163,7 @@ export type SavedRoutineEntry = RoutineEntryRequest & { id: string };
 
 export type RoutineEntryUpdate = RoutineEntryRequest & { id?: string };
 
-export interface RoutineUpdate {
+export interface RoutineUpdate extends RoutineAnnouncements {
   id: string;
   name: string;
   entries: RoutineEntryUpdate[];

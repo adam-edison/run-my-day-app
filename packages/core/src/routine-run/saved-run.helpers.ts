@@ -36,10 +36,6 @@ export function isRunWaiting({
 
 export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRun {
   const {
-    runId,
-    source,
-    name,
-    timeZone,
     steps,
     places,
     currentIndex,
@@ -62,10 +58,7 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     saves,
   } = context;
   return {
-    runId,
-    source,
-    name,
-    timeZone,
+    ...toStartFields(context),
     steps,
     places,
     currentIndex,
@@ -113,6 +106,11 @@ export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, now: numb
   const startedAt = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);
   const restored = withDowntime(run, { startedAt, endedAt: now });
   return { ...restored, isRestored: true, notes: [] };
+}
+
+function toStartFields(context: RoutineRunContext) {
+  const { runId, source, name, announcesStart, announcesEnd, timeZone } = context;
+  return { runId, source, name, announcesStart, announcesEnd, timeZone };
 }
 
 function withDowntime<

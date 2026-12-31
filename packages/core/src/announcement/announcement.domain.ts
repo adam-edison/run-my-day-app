@@ -1,0 +1,106 @@
+import type { SavedRoutine } from '../routine/routine.domain';
+import type { BackgroundTask } from '../routine-run/background-task.domain';
+import type { RoutineRunState } from '../routine-run/routine-run.domain';
+import type { RunStep } from '../routine-run/saved-run.domain';
+
+export type AnnouncedRun = Pick<
+  RoutineRunState,
+  | 'phase'
+  | 'runId'
+  | 'name'
+  | 'announcesStart'
+  | 'announcesEnd'
+  | 'steps'
+  | 'currentIndex'
+  | 'currentStartedAt'
+  | 'currentEndsAt'
+  | 'pausedAt'
+  | 'pauseSeconds'
+  | 'openTaskIds'
+  | 'completedInnerRuns'
+  | 'background'
+>;
+
+export type FollowedPlace = Pick<
+  AnnouncedRun,
+  'currentIndex' | 'currentStartedAt' | 'pausedAt' | 'pauseSeconds'
+>;
+
+export interface FollowedRuns {
+  isElsewhere: boolean;
+  runs: { runId: string; isRestored: boolean; state: AnnouncedRun }[];
+  background: BackgroundTask[];
+}
+
+export interface DueAnnouncement {
+  key: string;
+  text: string;
+  dueAt: number;
+}
+
+export type AnnouncementKind = 'end' | 'start' | 'resuming' | 'step';
+
+export interface PlannedAnnouncement extends DueAnnouncement {
+  kind: AnnouncementKind;
+}
+
+export interface StepMoment {
+  index: number;
+  dueAt: number;
+  endedIndex: number | null;
+}
+
+export interface PlayOrder {
+  steps: RunStep[];
+  moments: StepMoment[];
+  openTaskIds: string[];
+}
+
+export interface AnnouncementPlay {
+  sound: 'speech' | 'default';
+  startsAt: number;
+  endsAt: number;
+}
+
+export interface QueuedAnnouncement extends DueAnnouncement {
+  play: AnnouncementPlay | null;
+}
+
+export interface QueuePause {
+  stepIndex: number;
+  startedAt: number;
+  endsAt: number;
+}
+
+export interface AnnouncementQueue {
+  openedAt: number;
+  pause: QueuePause | null;
+  announcements: QueuedAnnouncement[];
+}
+
+export interface AnnouncementSounds {
+  speechMilliseconds: ReadonlyMap<string, number>;
+  defaultSoundMilliseconds: number;
+}
+
+export interface AnnouncementMoment {
+  now: number;
+  sounds: AnnouncementSounds;
+}
+
+export type RunQueues = ReadonlyMap<string, AnnouncementQueue>;
+
+export interface PlannedSound extends AnnouncementPlay {
+  key: string;
+  text: string;
+}
+
+export interface RunnableItems {
+  routines: SavedRoutine[];
+  textsByTask: ReadonlyMap<string, string[]>;
+}
+
+export interface RunnableTextSources {
+  routinesById: ReadonlyMap<string, SavedRoutine>;
+  textsByTask: ReadonlyMap<string, string[]>;
+}

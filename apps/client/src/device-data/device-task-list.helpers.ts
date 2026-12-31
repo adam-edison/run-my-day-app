@@ -27,6 +27,7 @@ import {
 
 const PLACE_PAGE_SIZE = 1000;
 const TITLE_PAGE_SIZE = 100;
+const SPEECH_PAGE_SIZE = 200;
 
 export function readPlacedTasks(
   database: DeviceDatabase,
@@ -119,6 +120,21 @@ export function readTaskTitles(database: DeviceDatabase): TaskTitle[] {
       .offset(start)
       .all()
   );
+}
+
+export function readTaskSpeechTexts(database: DeviceDatabase): Map<string, string[]> {
+  const byId = asc(deviceTaskValues.id);
+  const rows = readAllRows(SPEECH_PAGE_SIZE, ({ start, end }) =>
+    database
+      .select({ id: deviceTaskValues.id, speechTexts: deviceTaskValues.speechTexts })
+      .from(deviceTaskValues)
+      .orderBy(byId)
+      .limit(end - start)
+      .offset(start)
+      .all()
+  );
+  const pairs = rows.map(({ id, speechTexts }) => [id, speechTexts] as const);
+  return new Map(pairs);
 }
 
 function readLimitCounts(

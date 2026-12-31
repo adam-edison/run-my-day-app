@@ -180,6 +180,7 @@ export interface DeviceServerApis {
 export type ServerResult = { type: 'rejected'; rejection: string } | { type: string };
 
 export interface DeviceLoaderInterface {
+  whenPainted(): Promise<void>;
   whenOpen(): Promise<DeviceStores>;
   whenCopied(signal: AbortSignal): Promise<DeviceStores>;
   whenLoaded(signal: AbortSignal): Promise<DeviceStores>;

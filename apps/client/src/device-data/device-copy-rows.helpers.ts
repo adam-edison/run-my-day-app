@@ -9,9 +9,9 @@ import {
   readRoutineRows,
   readTaskRows,
   readTaskViewRows,
+  replaceTasks,
   writePlaylists,
   writeRoutines,
-  writeTasks,
   writeTaskViews,
 } from './device-store-rows.helpers';
 
@@ -38,13 +38,36 @@ export function readDeviceCopy(transaction: DeviceTransaction): DeviceCopy {
   };
 }
 
-export function writeDeviceCopy(transaction: DeviceTransaction, copy: DeviceCopy): void {
-  writeTasks(transaction, copy.tasks);
-  writeRoutines(transaction, copy.routines);
-  writeTaskViews(transaction, copy.taskViews);
-  writePlaylists(transaction, copy.playlists);
-  writePlayedTracks(transaction, copy.playedTracks);
-  writeLabels(transaction, copy.labels);
+export function replaceDeviceCopy(
+  transaction: DeviceTransaction,
+  before: DeviceCopy,
+  after: DeviceCopy
+): void {
+  replaceTasks(transaction, { before: before.tasks, after: after.tasks });
+
+  if (!isSameContent(before.routines, after.routines)) {
+    writeRoutines(transaction, after.routines);
+  }
+
+  if (!isSameContent(before.taskViews, after.taskViews)) {
+    writeTaskViews(transaction, after.taskViews);
+  }
+
+  if (!isSameContent(before.playlists, after.playlists)) {
+    writePlaylists(transaction, after.playlists);
+  }
+
+  if (!isSameContent(before.playedTracks, after.playedTracks)) {
+    writePlayedTracks(transaction, after.playedTracks);
+  }
+
+  if (!isSameContent(before.labels, after.labels)) {
+    writeLabels(transaction, after.labels);
+  }
+}
+
+function isSameContent(before: unknown[], after: unknown[]): boolean {
+  return JSON.stringify(before) === JSON.stringify(after);
 }
 
 function toSavedEntry(entry: SentRoutine['entries'][number]): SavedRoutineEntry {

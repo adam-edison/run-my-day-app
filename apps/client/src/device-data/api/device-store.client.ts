@@ -24,7 +24,7 @@ import type {
   ServerCopy,
 } from '../device-data.domain';
 import { deviceTask } from '../device-data.schema';
-import { readDeviceCopy, toDeviceCopy, writeDeviceCopy } from '../device-copy-rows.helpers';
+import { readDeviceCopy, replaceDeviceCopy, toDeviceCopy } from '../device-copy-rows.helpers';
 import { readViewTaskSource } from '../device-view-source.helpers';
 import { readLabelledTasks, readLabels, saveLabelRows } from '../device-label-rows.helpers';
 import { addPlayRow, readPlayedTracks } from '../device-played-track-rows.helpers';
@@ -38,7 +38,6 @@ import {
 } from '../device-saved-rows.helpers';
 import {
   readHistory,
-  readLoads,
   readPlaylistRows,
   readTaskRows,
   readTaskViewRows,
@@ -51,36 +50,38 @@ import {
   replaceTaskValues,
   writeTaskValues,
 } from '../device-task-values.helpers';
-import { queueDeviceChange, readStoredEntries } from './device-outbox.client';
+import { DeviceLoadsClient } from './device-loads.client';
+import { queueChange, readStoredEntries } from './device-outbox.client';
 
 export class DeviceStoreClient implements DeviceStoreInterface {
   private readonly database: DeviceDatabase;
   private readonly momentSource: DeviceMomentSource;
+  private readonly loads: DeviceLoadsClient;
 
   constructor(database: DeviceDatabase, momentSource: DeviceMomentSource) {
     this.database = database;
     this.momentSource = momentSource;
+    this.loads = new DeviceLoadsClient(database);
   }
 
   hasLoaded(): boolean {
-    return readLoads(this.database).length > 0;
+    return this.loads.readLoad() !== undefined;
   }
 
   hasLoadedTaskViews(): boolean {
-    return readLoads(this.database).some(load => load.hasTaskViews);
+    return this.loads.readLoad()?.hasTaskViews === true;
   }
 
   hasLoadedPlaylists(): boolean {
-    return readLoads(this.database).some(load => load.hasPlaylists);
+    return this.loads.readLoad()?.hasPlaylists === true;
   }
 
   hasLoadedLabels(): boolean {
-    return readLoads(this.database).some(load => load.hasLabels);
+    return this.loads.readLoad()?.hasLabels === true;
   }
 
   hasTasks(): boolean {
-    const row = this.database.select({ id: deviceTask.id }).from(deviceTask).limit(1).get();
-    return row !== undefined;
+    return this.loads.hasTasks();
   }
 
   readTasks(): Task[] {
@@ -133,49 +134,49 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     this.database.transaction(transaction => {
       writeTaskValues(transaction, task, moment);
       saveTaskRow(transaction, task);
-      queueDeviceChange(transaction, change);
+      queueChange(transaction, change);
     });
   }
 
   saveRoutine(routine: SavedRoutine, change: DeviceChange): void {
     this.database.transaction(transaction => {
       saveRoutineRow(transaction, routine);
-      queueDeviceChange(transaction, change);
+      queueChange(transaction, change);
     });
   }
 
   saveRunStart(runStart: RoutineRunStart, change: DeviceChange): void {
     this.database.transaction(transaction => {
       saveRunStartRow(transaction, runStart);
-      queueDeviceChange(transaction, change);
+      queueChange(transaction, change);
     });
   }
 
   saveTaskView(taskView: TaskView, change: DeviceChange): void {
     this.database.transaction(transaction => {
       saveTaskViewRow(transaction, taskView);
-      queueDeviceChange(transaction, change);
+      queueChange(transaction, change);
     });
   }
 
   deleteTaskView(change: DeviceChange): void {
     this.database.transaction(transaction => {
       deleteTaskViewRow(transaction, change.itemId);
-      queueDeviceChange(transaction, change);
+      queueChange(transaction, change);
     });
   }
 
   savePlaylist(playlist: Playlist, change: DeviceChange): void {
     this.database.transaction(transaction => {
       savePlaylistRow(transaction, playlist);
-      queueDeviceChange(transaction, change);
+      queueChange(transaction, change);
     });
   }
 
   savePlay(play: TrackPlay, change: DeviceChange): void {
     this.database.transaction(transaction => {
       addPlayRow(transaction, play);
-      queueDeviceChange(transaction, change);
+      queueChange(transaction, change);
     });
   }
 
@@ -184,12 +185,12 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     const moment = toTaskValuesMoment(history, this.momentSource);
     this.database.transaction(transaction => {
       saveLabelRows(transaction, saved, moment);
-      queueDeviceChange(transaction, change);
+      queueChange(transaction, change);
     });
   }
 
   queueChange(change: DeviceChange): void {
-    this.database.transaction(transaction => queueDeviceChange(transaction, change));
+    this.database.transaction(transaction => queueChange(transaction, change));
   }
 
   saveHistory(history: DayAndTimeVersion[]): void {
@@ -197,6 +198,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement {
+    this.loads.forget();
     return this.database.transaction(transaction => {
       const entries = readStoredEntries(transaction);
       const queuedEntries = toSendableEntries(entries).filter(
@@ -211,7 +213,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       const server = toDeviceCopy(copy);
       const device = readDeviceCopy(transaction);
       const kept = toKeptCopy(server, device, refusedItemIds);
-      writeDeviceCopy(transaction, kept);
+      replaceDeviceCopy(transaction, device, kept);
       writeHistory(transaction, copy.history);
       const moment = toTaskValuesMoment(copy.history, this.momentSource);
       const replacement = { before: device.tasks, after: kept.tasks };

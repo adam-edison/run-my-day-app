@@ -10,7 +10,9 @@ import { listTooLongRunSteps } from './run-too-long.helpers';
 
 export function toRunState(snapshot: RoutineRunSnapshot): Omit<RoutineRunState, 'background'> {
   const { runId, source, name, timeZone, steps, currentIndex, notes } = snapshot.context;
-  const { pausedAt, pauseSeconds, skippedIndexes } = snapshot.context;
+  const { pausedAt, pauseSeconds, skippedIndexes, currentStartedAt } = snapshot.context;
+  const { announcesStart, announcesEnd, completedInnerRuns } = snapshot.context;
+  const { awayTaskIds, stoppedTaskIds } = snapshot.context;
   const currentEndsAt = toCurrentEndsAt(snapshot.context);
   const isPausedInOvertime = pausedAt !== null && pausedAt >= currentEndsAt;
   return {
@@ -18,10 +20,13 @@ export function toRunState(snapshot: RoutineRunSnapshot): Omit<RoutineRunState, 
     runId,
     source,
     name,
+    announcesStart,
+    announcesEnd,
     steps,
     currentIndex,
     skippedIndexes,
     tooLongSteps: listTooLongRunSteps(snapshot.context),
+    currentStartedAt,
     currentCountsFrom: toCurrentCountsFrom(snapshot.context),
     currentEndsAt,
     pausedAt,
@@ -29,6 +34,8 @@ export function toRunState(snapshot: RoutineRunSnapshot): Omit<RoutineRunState, 
     isOvertime: isPausedInOvertime || snapshot.matches({ active: { run: 'overtime' } }),
     timeZone,
     notes,
+    openTaskIds: [...awayTaskIds, ...stoppedTaskIds],
+    completedInnerRuns,
   };
 }
 

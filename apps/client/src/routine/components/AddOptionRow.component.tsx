@@ -10,7 +10,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, rowMinHeight } from '../../theme/theme.domain';
-import type { AddOptionRowProps } from '../routine.domain';
+import type { AddOptionRowProps } from '../add-option.domain';
 import { toAddOptionText } from '../routine-add.messages';
 
 const kindIcons = {

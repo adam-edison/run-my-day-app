@@ -15,7 +15,7 @@ import type {
   RoutineEditorRejection,
 } from '@run-my-day/core/routine-editor';
 import type { SaveStatus } from '@run-my-day/core/task-editor';
-import type { Ref } from 'react';
+import type { PropsWithChildren, Ref } from 'react';
 import type { TextInputKeyPressEvent } from 'react-native';
 
 import type { AddedName } from '../form/quick-add.domain';
@@ -91,9 +91,19 @@ export interface RoutineListRowProps {
   onOpenRun: (id: string) => void;
 }
 
+export interface RoutineEditorProviderProps extends PropsWithChildren {
+  id: string;
+  onDone: () => void;
+}
+
 export interface RoutineEditorScreenProps {
   id: string;
   onDone: () => void;
+  onOpenSettings: () => void;
+}
+
+export interface RoutineSettingsScreenProps {
+  onBack: () => void;
 }
 
 export interface RoutineTitleActionProps {
@@ -202,26 +212,3 @@ export type AddEntryFieldProps = Pick<
   onKeyPress: (event: TextInputKeyPressEvent) => void;
   onSubmit: () => void;
 };
-
-export interface AddOptionGroup {
-  label: string | null;
-  options: AddOption[];
-}
-
-export interface AddOptionListProps {
-  listId: string;
-  options: AddOption[];
-  highlightedId: string | undefined;
-  isHoverShown: boolean;
-  isDisabled: boolean;
-  onPointerMove: () => void;
-  onChoose: (option: AddOption) => void;
-}
-
-export interface AddOptionRowProps {
-  option: AddOption;
-  isHighlighted: boolean;
-  isHoverShown: boolean;
-  isDisabled: boolean;
-  onPress: () => void;
-}

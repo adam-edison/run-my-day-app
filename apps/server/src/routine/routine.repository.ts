@@ -23,6 +23,8 @@ const routineColumns = {
   id: routine.id,
   createdAt: routine.createdAt,
   name: routine.name,
+  announcesStart: routine.announcesStart,
+  announcesEnd: routine.announcesEnd,
   isArchived: routine.isArchived,
 };
 
@@ -86,13 +88,13 @@ export class RoutineRepository implements RoutineRepositoryInterface {
   }
 
   async updateRoutine(
-    { id, name, entries }: RoutineUpdate,
+    { id, entries, ...fields }: RoutineUpdate,
     userId: string
   ): Promise<StoredRoutine> {
     const matchesRoutine = ownedRoutine(id, userId);
     const [row] = await this.transaction
       .update(routine)
-      .set({ name })
+      .set(fields)
       .where(matchesRoutine)
       .returning(routineColumns);
 
@@ -199,11 +201,8 @@ export class RoutineRepository implements RoutineRepositoryInterface {
   }
 }
 
-function toSavedRoutine(
-  { id, createdAt, name, isArchived }: RoutineRow,
-  entries: SavedRoutineEntry[]
-) {
-  return { id, createdAt: createdAt.toISOString(), name, isArchived, entries };
+function toSavedRoutine({ createdAt, ...fields }: RoutineRow, entries: SavedRoutineEntry[]) {
+  return { ...fields, createdAt: createdAt.toISOString(), entries };
 }
 
 function ownedRoutine(id: string, userId: string) {
