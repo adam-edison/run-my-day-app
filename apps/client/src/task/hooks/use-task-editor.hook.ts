@@ -29,9 +29,10 @@ import {
 import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
 import { useRecordedRefusal } from '../../device-data/hooks/use-recorded-refusal.hook';
 import type { TaskLabelValues } from '../../label/label.domain';
+import { useNotice } from '../../layout/hooks/use-notice.hook';
 import type { TaskCommentControls } from '../../task-comment/task-comment.domain';
 import type { CompletionView, OpenStepsChoice } from '../completion.domain';
-import { isTaskEditorRejection } from '../task.messages';
+import { GROUP_DROP_REFUSED, isTaskEditorRejection } from '../task.messages';
 import { useRefreshedTask } from './use-refreshed-task.hook';
 import { useStepActions } from './use-step-actions.hook';
 import { useTaskLeave } from './use-task-leave.hook';
@@ -63,7 +64,8 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
     now: clock.now().toISOString(),
   };
   const calendarSettings = toDueCalendarSettings(moment);
-  const stepActions = useStepActions(actor);
+  const dropNotice = useNotice();
+  const stepActions = useStepActions(actor, () => dropNotice.show(GROUP_DROP_REFUSED));
   const isOpen = snapshot.matches('open');
   const showRefusal = useCallback(
     (refusal: string) => {
@@ -113,6 +115,7 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
   return {
     ...leaveActions,
     stepActions,
+    dropNotice,
     state,
     calendarSettings,
     calendarDate: toCalendarDate(history, moment.now),

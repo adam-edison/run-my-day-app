@@ -52,7 +52,7 @@ interface StepActions {
   changeStepRunsInBackground: (key: string, runsInBackground: boolean) => void;
   moveItem: (key: string, place: StepPlace) => void;
   startDrag: () => void;
-  endDrag: (key: string, rowKeys: string[], groupDrop: StepGroupDrop | null) => void;
+  endDrag: (key: string, rowKeys: string[], groupDrop: StepGroupDrop | null) => boolean;
   startSelecting: () => void;
   stopSelecting: () => void;
   startInserting: () => void;

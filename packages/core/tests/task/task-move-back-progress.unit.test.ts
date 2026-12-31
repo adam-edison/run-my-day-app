@@ -75,8 +75,8 @@ describe('a Done task moves back to another status', () => {
       repeat: null,
     };
 
-    const keptDone = keepStepProgress(cleanKitchen, sameSteps, 'done');
-    const movedBack = keepStepProgress(cleanKitchen, sameSteps, 'ready');
+    const keptDone = keepStepProgress(cleanKitchen, sameSteps, { status: 'done' });
+    const movedBack = keepStepProgress(cleanKitchen, sameSteps, { status: 'ready' });
     const statusAfter = toStatusAfterSteps(movedBack, 'ready');
     const readySteps = cleanKitchen.steps.map(step => ({
       ...step,
@@ -84,7 +84,7 @@ describe('a Done task moves back to another status', () => {
       timeSpentSeconds: null,
     }));
     const readyKitchen = { ...cleanKitchen, status: 'ready' as const, steps: readySteps };
-    const floorSaved = keepStepProgress(readyKitchen, withFloor.steps, 'ready');
+    const floorSaved = keepStepProgress(readyKitchen, withFloor.steps, { status: 'ready' });
 
     expect(keptDone.map(step => [step.title, step.status, step.timeSpentSeconds])).toEqual([
       ['Dishes', 'done', 720],
@@ -138,7 +138,7 @@ describe('a Done task moves back to another status', () => {
       },
     ];
 
-    const canceled = keepStepProgress(payRent, stepRequests, 'canceled');
+    const canceled = keepStepProgress(payRent, stepRequests, { status: 'canceled' });
 
     expect(canceled.map(step => [step.status, step.timeSpentSeconds])).toEqual([['ready', null]]);
     expect(toStatusAfterSteps(canceled, 'canceled')).toBe('canceled');
@@ -172,9 +172,9 @@ describe('a Done task moves back to another status', () => {
     const done = { status: 'done' as const, steps };
     const archived = { status: 'archived' as const, steps };
 
-    const archivedSteps = keepStepProgress(done, stepEdits, 'archived');
-    const undoneSteps = keepStepProgress(archived, stepEdits, 'done');
-    const restoredSteps = keepStepProgress(archived, stepEdits, 'ready');
+    const archivedSteps = keepStepProgress(done, stepEdits, { status: 'archived' });
+    const undoneSteps = keepStepProgress(archived, stepEdits, { status: 'done' });
+    const restoredSteps = keepStepProgress(archived, stepEdits, { status: 'ready' });
 
     expect(archivedSteps.map(step => [step.status, step.timeSpentSeconds])).toEqual([
       ['done', 720],

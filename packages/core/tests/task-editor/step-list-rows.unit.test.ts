@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { toAllKeys } from '../../src/task-editor/step-selection.helpers';
 import {
-  toAllKeys,
   toDefaultOpenGroupKeys,
   toStepInsertRows,
   toStepListRows,

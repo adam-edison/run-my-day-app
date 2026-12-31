@@ -5,14 +5,17 @@ import {
   defaultStepRunsInBackground,
   defaultStepWaitForDone,
 } from './step-limits.domain';
-import type { StepProgress } from './step-loops.domain';
 import {
   finishEveryLoop,
   finishLoop,
   freshProgress,
-  toRoundCount,
+  toMovedProgress,
+  toOuterProgress,
+  toRoundCounts,
   toStepProgress,
 } from './step-loops.helpers';
+import type { NestedGroup } from './step-group.domain';
+import { hasSameOuterGroup } from './step-tree.helpers';
 import type { DoneState, StepEdit, StepUpdate } from './task-edit.domain';
 import type {
   CompletionMoment,
@@ -32,9 +35,9 @@ export function markStepDone(
   { stepId, timeSpentSeconds }: Pick<MarkStepDoneRequest, 'stepId' | 'timeSpentSeconds'>
 ): Step[] {
   return steps.map(step => {
-    const roundCount = toRoundCount(step.groupId, groups);
+    const counts = toRoundCounts(step.groupId, groups);
     const isMarked = step.id === stepId && step.status !== 'done';
-    return isMarked ? finishLoop(step, roundCount, timeSpentSeconds) : step;
+    return isMarked ? finishLoop(step, counts, timeSpentSeconds) : step;
   });
 }
 
@@ -49,8 +52,8 @@ export function isStepDone(steps: Step[], stepId: string): boolean {
 
 export function completeAllSteps(steps: Step[], groups: StepGroup[]): Step[] {
   return steps.map(step => {
-    const roundCount = toRoundCount(step.groupId, groups);
-    return step.status === 'done' ? step : finishEveryLoop(step, roundCount);
+    const counts = toRoundCounts(step.groupId, groups);
+    return step.status === 'done' ? step : finishEveryLoop(step, counts);
   });
 }
 
@@ -67,7 +70,9 @@ export function toCompletedProgress(
 export function applyStepProgress(steps: Step[], progress: TaskProgress['steps']): Step[] {
   return steps.map(step => {
     const restored = progress.find(stepProgress => stepProgress.id === step.id);
-    return restored === undefined ? step : { ...step, ...restored };
+    return restored === undefined
+      ? step
+      : { ...step, ...restored, ...toOuterProgress(restored.finishedOuterRounds ?? 0) };
   });
 }
 
@@ -134,15 +139,26 @@ export function keepStepSettings(savedSteps: Step[], stepRequests: StepRequest[]
 }
 
 export function keepStepProgress(
-  saved: Pick<Task, 'status' | 'steps' | 'statusBeforeDone'>,
+  saved: Pick<Task, 'status' | 'steps' | 'statusBeforeDone'> & { groups?: NestedGroup[] },
   stepEdits: StepEdit[],
-  status: TaskStatus
+  { status, groups = [] }: { status: TaskStatus; groups?: NestedGroup[] }
 ): StepUpdate[] {
   const isMovedBack = isMovingBack(saved, status);
   return stepEdits.map(({ progress = freshProgress, ...stepEdit }) => {
     const savedStep = saved.steps.find(step => step.id === stepEdit.id);
-    const kept = toKeptProgress(savedStep, stepEdit.groupId ?? null, progress);
-    return { ...stepEdit, ...(isMovedBack ? freshProgress : kept) };
+
+    if (isMovedBack || savedStep === undefined) {
+      return { ...stepEdit, ...(isMovedBack ? freshProgress : progress) };
+    }
+
+    const placeBefore = { groupId: savedStep.groupId, groups: saved.groups ?? [] };
+    const kept = toMovedProgress({
+      saved: savedStep,
+      progress,
+      isSameGroup: savedStep.groupId === (stepEdit.groupId ?? null),
+      isSameOuterGroup: hasSameOuterGroup(placeBefore, { groupId: stepEdit.groupId, groups }),
+    });
+    return { ...stepEdit, ...kept };
   });
 }
 
@@ -160,19 +176,6 @@ export function isDoneStepChanged(savedSteps: Step[], stepEdits: StepEdit[]): bo
           (doneStep.runsInBackground ?? defaultStepRunsInBackground));
     return !isSame;
   });
-}
-
-function toKeptProgress(
-  savedStep: Step | undefined,
-  groupId: string | null,
-  progress: StepProgress
-): StepProgress {
-  if (savedStep === undefined) {
-    return progress;
-  }
-
-  const isKept = savedStep.groupId === groupId || savedStep.status === 'done';
-  return isKept ? toStepProgress(savedStep) : { ...progress, status: savedStep.status };
 }
 
 function toNextDueTask(task: Task, moment: CompletionMoment): NextDueTask {

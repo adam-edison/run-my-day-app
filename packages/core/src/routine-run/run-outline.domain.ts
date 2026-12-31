@@ -41,11 +41,15 @@ export interface LoopDetail {
   phase: RunLinePhase;
 }
 
-export interface RunStepParts {
+export interface RunItemParts {
   parts: RunPart[];
   currentIndex: number;
   depth: number;
-  knownPhase?: RunLinePhase;
+  knownPhase?: RunLinePhase | undefined;
+}
+
+export interface RunLevelParts extends RunItemParts {
+  level: number;
 }
 
 export interface RunPlace {
