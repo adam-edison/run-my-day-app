@@ -6,7 +6,10 @@ import { isRunGoing } from './run-going.helpers';
 
 export const runTransitions = {
   tasksPlaced: { guard: isRunGoing, actions: ['placeTasks', 'saveRun'] },
-  calendarFollowed: { guard: isRunGoing, actions: ['followCalendar', 'planSteps', 'saveRun'] },
+  calendarFollowed: {
+    guard: and([isRunGoing, 'isCalendarNews']),
+    actions: ['followCalendar', 'planSteps', 'saveRun'],
+  },
   blockEnded: [
     { guard: and([isRunGoing, 'isStepOverBeforeBlockEnd']), actions: 'followBlockEnd' },
     {

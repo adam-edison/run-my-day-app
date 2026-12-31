@@ -35,7 +35,7 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
           <RunMenu
             key={state.source.id}
             onPauseFor={lengthSeconds => send({ type: 'paused', lengthSeconds })}
-            onSkipTask={() => send({ type: 'taskSkipped' })}
+            onSkipTask={pressedAt => send({ type: 'taskSkipped', pressedAt })}
           />
         ) : (
           <RunMenu

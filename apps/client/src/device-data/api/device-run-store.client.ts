@@ -8,7 +8,7 @@ import {
   toTakenAt,
 } from '@run-my-day/core/running-device';
 import type { OutboxEntry } from '@run-my-day/core/sync';
-import { eq, inArray } from 'drizzle-orm';
+import { inArray } from 'drizzle-orm';
 
 import type { DeviceDatabase, DeviceTransaction } from '../device-data.domain';
 import { deviceRun, deviceRunningDevice, outboxEntry } from '../device-data.schema';
@@ -16,11 +16,11 @@ import type { DeviceRunStoreInterface, FollowedRuns, RunsSave } from '../device-
 import {
   readDevice,
   readMemory,
-  readRun,
   readTasks,
   writeMemory,
   writeTasks,
 } from '../device-run-rows.helpers';
+import { deleteRun, readRun, replaceRuns, writeRun } from '../device-run-items.helpers';
 import { readStoredEntries } from './device-outbox.client';
 
 const emptyContents: Omit<DeviceRuns, 'elsewhere'> = {
@@ -57,11 +57,8 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
         return false;
       }
 
-      transaction
-        .insert(deviceRun)
-        .values({ id: run.runId, run })
-        .onConflictDoUpdate({ target: deviceRun.id, set: { run } })
-        .run();
+      const known = this.knownRuns.get(run.runId);
+      writeRun(transaction, run, known);
 
       if (device.takenAt === 0) {
         transaction.update(deviceRunningDevice).set({ takenAt: save.now }).run();
@@ -82,10 +79,10 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
         return;
       }
 
-      const isRun = eq(deviceRun.id, runId);
-      transaction.delete(deviceRun).where(isRun).run();
+      deleteRun(transaction, runId);
       queueRuns(transaction, save);
     });
+    this.knownRuns.delete(runId);
   }
 
   saveBackgroundTasks(tasks: BackgroundTask[], save: RunsSave): void {
@@ -146,12 +143,7 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
         return { ...joined, isSaved: false };
       }
 
-      transaction.delete(deviceRun).run();
-
-      for (const run of saved.runs) {
-        transaction.insert(deviceRun).values({ id: run.runId, run }).run();
-      }
-
+      replaceRuns(transaction, saved.runs);
       writeTasks(transaction, saved.background);
       writeMemory(transaction, saved.eventMemory);
       transaction

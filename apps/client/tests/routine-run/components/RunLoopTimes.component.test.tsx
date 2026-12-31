@@ -1,6 +1,7 @@
 import { screen, userEvent } from '@testing-library/react-native';
 
 import {
+  finishSteps,
   getCurrentStep,
   openTimedRun,
   passSeconds,
@@ -34,12 +35,12 @@ describe('loops while time passes', () => {
 
     expect(getCurrentStep().getByText('Loop 1 of 2')).toBeOnTheScreen();
 
-    await user.press(screen.getByRole('button', { name: 'Done' }));
+    await finishSteps(user, 1);
 
     expect(getCurrentStep().getByRole('heading', { name: 'Push-ups' })).toBeOnTheScreen();
     expect(getCurrentStep().getByText('Loop 2 of 2')).toBeOnTheScreen();
 
-    await user.press(screen.getByRole('button', { name: 'Done' }));
+    await finishSteps(user, 1);
 
     expect(getCurrentStep().getByRole('heading', { name: 'Plank' })).toBeOnTheScreen();
     expect(getCurrentStep().getByText('Loop 1 of 2')).toBeOnTheScreen();
@@ -93,8 +94,7 @@ describe('loops while time passes', () => {
     expect(getCurrentStep().getByText('1 of 2, Loop 2 of 3')).toBeOnTheScreen();
     expect(screen.getByRole('timer', { name: 'Time left' })).toHaveTextContent('1:00');
 
-    await user.press(screen.getByRole('button', { name: 'Done' }));
-    await user.press(screen.getByRole('button', { name: 'Done' }));
+    await finishSteps(user, 2);
 
     expect(getCurrentStep().getByText('2 of 2, Loop 1 of 3')).toBeOnTheScreen();
   });

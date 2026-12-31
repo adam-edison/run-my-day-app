@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { DeviceDataEvent, DeviceReadInput } from '../device-data.domain';
+import type { DeviceReadInput } from '../device-data.domain';
 import { useSignedInUserId } from './use-signed-in-user-id.hook';
 
 export function useDeviceRead<Value>({
@@ -20,9 +20,9 @@ export function useDeviceRead<Value>({
 
     const controller = new AbortController();
     const readAgain = createReader(read, controller.signal, newest => setValue(() => newest));
-    const stopListening = deviceData.subscribe((event: DeviceDataEvent) => {
+    const stopListening = deviceData.subscribe((event, changedTaskId) => {
       if (changeEvents.includes(event)) {
-        void readAgain();
+        void readAgain(changedTaskId);
       }
     });
     void readAgain();
@@ -41,15 +41,15 @@ function createReader<Value>(
   read: DeviceReadInput<Value>['read'],
   signal: AbortSignal,
   onRead: (value: Value) => void
-): () => Promise<void> {
+): (changedTaskId?: string) => Promise<void> {
   let latestRead = 0;
 
-  return async () => {
+  return async changedTaskId => {
     latestRead += 1;
     const thisRead = latestRead;
 
     try {
-      const value = await read(signal);
+      const value = await read(signal, changedTaskId);
 
       if (!signal.aborted && thisRead === latestRead) {
         onRead(value);
