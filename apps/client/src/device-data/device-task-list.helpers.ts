@@ -10,7 +10,7 @@ import { and, asc, count, not, type SQL, sql } from 'drizzle-orm';
 import type { DeviceDatabase } from './device-data.domain';
 import { deviceTask, deviceTaskValues } from './device-data.schema';
 import { readAllRows, readPlacedRows } from './device-placed-tasks.helpers';
-import type { TaskListMoment } from './device-task-list.domain';
+import type { TaskListMoment, TaskPageRead } from './device-task-list.domain';
 import {
   isUnarchived,
   toAllTasksCondition,
@@ -18,7 +18,11 @@ import {
   toSearchCondition,
   toViewCondition,
 } from './device-task-query.helpers';
-import { readTooLongSteps, toQueryMoment, toShownCondition } from './device-view-tasks.helpers';
+import {
+  listLimitedViews,
+  toQueryMoment,
+  toWithinLimitCondition,
+} from './device-view-tasks.helpers';
 
 const PLACE_PAGE_SIZE = 1000;
 const TITLE_PAGE_SIZE = 100;
@@ -28,41 +32,46 @@ export function readPlacedTasks(
   query: TaskListQuery,
   moment: TaskListMoment
 ): PlacedTask[] {
+  const limitedViews = listLimitedViews(database, query, moment);
   return readAllRows(PLACE_PAGE_SIZE, range =>
-    readPlacedTaskRange(database, { query, moment, range })
+    readPlacedTaskRange(database, { query, moment, limitedViews }, range)
   );
 }
 
 export function readPlacedTaskRange(
   database: DeviceDatabase,
-  { query, moment, range }: { query: TaskListQuery; moment: TaskListMoment; range: TaskListRange }
+  { query, moment, limitedViews }: TaskPageRead,
+  range: TaskListRange
 ): PlacedTask[] {
   const { view } = query;
-  const condition = toMatchCondition(database, query, moment);
   const queryMoment = toQueryMoment(moment, view?.id ?? null);
-  return readPlacedRows(database, { view, moment: queryMoment, condition, range });
+  const isMatch = toMatchCondition(query, moment);
+  const areTooLong = limitedViews.map(limited => {
+    const isTooLong = toIdListCondition(limited.tooLongTaskIds);
+    return not(isTooLong);
+  });
+  const condition = and(isMatch, ...areTooLong);
+  const firstIds = limitedViews[0]?.withinIds;
+  return readPlacedRows(database, { view, moment: queryMoment, condition, range, firstIds });
 }
 
 export function readTaskListCounts(
   database: DeviceDatabase,
-  query: TaskListQuery,
-  moment: TaskListMoment
+  { query, moment, limitedViews }: TaskPageRead
 ): TaskListCounts {
   const isInAllTasks = toAllTasksCondition(query.areDoneAndCanceledShown);
   const isListed = and(isInAllTasks, isUnarchived);
-  const isMatch = toMatchCondition(database, query, moment);
   const savedCount = countTasks(database, undefined);
   const viewPairs = query.countedViews.map(({ sorts = [], ...view }) => {
-    const isShown = toShownCondition(database, { ...view, sorts }, moment);
-    return [view.id, countTasks(database, isShown)] as const;
+    const isWithin = toWithinLimitCondition(database, { ...view, sorts }, moment);
+    return [view.id, countTasks(database, isWithin)] as const;
   });
   return {
     savedCount,
     allTasksCount: countTasks(database, isListed),
     queriedCount: query.view === null ? countTasks(database, isInAllTasks) : savedCount,
-    matchCount: countTasks(database, isMatch),
     viewCounts: Object.fromEntries(viewPairs),
-    tooLongSteps: readTooLongSteps(database, query, moment),
+    ...readLimitCounts(database, { query, moment, limitedViews }),
   };
 }
 
@@ -97,11 +106,27 @@ export function readTaskTitles(database: DeviceDatabase): TaskTitle[] {
   );
 }
 
-function toMatchCondition(
+function readLimitCounts(
   database: DeviceDatabase,
-  query: TaskListQuery,
-  moment: TaskListMoment
-): SQL | undefined {
+  { query, moment, limitedViews }: TaskPageRead
+): Pick<TaskListCounts, 'matchCount' | 'afterLimitCount' | 'tooLongSteps' | 'limitUse'> {
+  const isMatch = toMatchCondition(query, moment);
+  const foundCount = countTasks(database, isMatch);
+  const [limited] = limitedViews;
+
+  if (limited === undefined) {
+    return { matchCount: foundCount, afterLimitCount: 0, tooLongSteps: [], limitUse: null };
+  }
+
+  const { withinIds, tooLongTaskIds, tooLongSteps, limitUse } = limited;
+  const isWithinLimit = toIdListCondition(withinIds);
+  const isWithin = and(isMatch, isWithinLimit);
+  const matchCount = countTasks(database, isWithin);
+  const afterLimitCount = foundCount - matchCount - tooLongTaskIds.length;
+  return { matchCount, afterLimitCount, tooLongSteps, limitUse };
+}
+
+function toMatchCondition(query: TaskListQuery, moment: TaskListMoment): SQL | undefined {
   const { view, search, areDoneAndCanceledShown } = query;
   const isFound = toSearchCondition(search);
 
@@ -110,8 +135,9 @@ function toMatchCondition(
     return and(isInAllTasks, isUnarchived, isFound);
   }
 
-  const isShown = toShownCondition(database, view, moment);
-  return and(isShown, isFound);
+  const queryMoment = toQueryMoment(moment, view.id ?? null);
+  const isInView = toViewCondition(view.filter, queryMoment);
+  return and(isInView, isFound);
 }
 
 function countTasks(database: DeviceDatabase, condition: SQL | undefined): number {

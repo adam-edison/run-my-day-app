@@ -22,7 +22,7 @@ import {
   readTaskTitles,
 } from '../device-task-list.helpers';
 import { refreshTaskValues, toTaskValuesMoment } from '../device-task-values.helpers';
-import { createRoutineTaskRead } from '../device-view-tasks.helpers';
+import { createRoutineTaskRead, listLimitedViews } from '../device-view-tasks.helpers';
 
 export class DeviceTaskListClient implements TaskListApiInterface {
   private readonly deviceLoader: DeviceLoaderInterface;
@@ -40,11 +40,13 @@ export class DeviceTaskListClient implements TaskListApiInterface {
   ): Promise<TaskListPage> {
     const stores = await this.deviceLoader.whenCopied(signal);
     const { database, moment } = this.toCurrentValues(stores);
-    const placedTasks = readPlacedTaskRange(database, { query, moment, range });
+    const limitedViews = listLimitedViews(database, query, moment);
+    const read = { query, moment, limitedViews };
+    const placedTasks = readPlacedTaskRange(database, read, range);
     const ids = placedTasks.map(task => task.id);
     const tasks = readTasksById(database, ids);
     return {
-      ...readTaskListCounts(database, query, moment),
+      ...readTaskListCounts(database, read),
       tasks: tasks.map(task => toCurrentDeviceTask(task, moment)),
       dayAndTimeHistory: moment.versions,
       today: moment.today,

@@ -11,10 +11,11 @@ import { toTaskRowLabel } from '../task.messages';
 import { OverduePill } from './OverduePill.component';
 import { TaskStatusIcon } from './TaskStatusIcon.component';
 
-export function TaskListRow({ task, isStriped, onMove, onHold }: TaskListRowProps) {
+export function TaskListRow({ task, timeText, isStriped, onMove, onHold }: TaskListRowProps) {
   const styles = useStyles();
   const { id, title, status, steps, dueText, dueStatus } = task;
   const isLocked = isLockedStatus(status);
+  const sideText = timeText ?? dueText;
   const stripe = isStriped && styles.stripedRow;
   const rowStyle = StyleSheet.flatten([styles.row, stripe, onMove !== null && styles.movableRow]);
 
@@ -34,7 +35,7 @@ export function TaskListRow({ task, isStriped, onMove, onHold }: TaskListRowProp
       <RowLink
         pathname="/tasks/[id]"
         id={id}
-        label={toTaskRowLabel(task)}
+        label={toTaskRowLabel(task, timeText)}
         isDisabled={false}
         onHold={onHold}
         style={rowStyle}
@@ -45,17 +46,17 @@ export function TaskListRow({ task, isStriped, onMove, onHold }: TaskListRowProp
         <ThemedText numberOfLines={2} style={[styles.title, isLocked && styles.lockedTitle]}>
           {title}
         </ThemedText>
-        {dueText !== null && (
+        {sideText !== null && (
           <View style={styles.due}>
-            {dueStatus === 'overdue' ? (
-              <OverduePill text={dueText} />
+            {dueStatus === 'overdue' && timeText === null ? (
+              <OverduePill text={sideText} />
             ) : (
               <ThemedText
                 variant="muted"
                 numberOfLines={1}
                 style={[styles.dueText, status === 'done' && styles.doneDueText]}
               >
-                {dueText}
+                {sideText}
               </ThemedText>
             )}
           </View>

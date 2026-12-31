@@ -9,7 +9,7 @@ import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, iconStrokeWidth, rowMinHeight } from '../../theme/theme.domain';
 import type { TooLongRowProps } from '../task.domain';
-import { toTooLongRowLabel } from '../task.messages';
+import { toTooLongRowLabel } from '../limit-parts.messages';
 import { OverduePill } from './OverduePill.component';
 
 export function TooLongRow({ step, isStriped }: TooLongRowProps) {

@@ -1,10 +1,13 @@
 import { expect, type Page } from '@playwright/test';
 
 import { checkScreen } from './screen-fit';
-import { addRoutine } from './routine-run';
-import { closeSheet, openLimit, openViews } from './task-view-tools';
+import { addRoutine, addTask } from './routine-run';
+import { chooseView, closeSheet, openLimit, openViews } from './task-view-tools';
 
-export async function checkLimitOfOpenView(page: Page): Promise<void> {
+export async function checkLimitOfOpenView(page: Page, viewName: string): Promise<void> {
+  const withinLimit = page.getByRole('heading', { name: 'Within the limit' });
+  const afterLimit = page.getByRole('heading', { name: 'After the limit' });
+
   await checkScreen(page, 'the Limit sheet without a limit', async () => {
     const limits = await openLimit(page);
     await expect(limits.getByRole('radio', { name: 'No limit' })).toBeChecked();
@@ -19,8 +22,31 @@ export async function checkLimitOfOpenView(page: Page): Promise<void> {
   await checkScreen(page, 'the steps that are longer than the limit', async () => {
     await page.getByRole('textbox', { name: 'Limit', exact: true }).fill('1');
     await closeSheet(page);
-    await expect(page.getByRole('heading', { name: "Won't fit" })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Longer than the limit' })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Raise limit to / })).toBeVisible();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+  });
+
+  await checkScreen(page, 'the tasks within a limit of 1 task and after it', async () => {
+    await openLimit(page);
+    await page.getByRole('radio', { name: 'Tasks' }).click();
+    await closeSheet(page);
+    await expect(withinLimit).toBeVisible();
+    await expect(afterLimit).toBeVisible();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+  });
+
+  await checkScreen(page, 'the longest text beside "After the limit"', async () => {
+    const steps = [{ title: 'Paint the walls', estimateSeconds: 86_399 }];
+    await addTask(page, { title: 'Paint the walls', status: 'ready', steps });
+    await page.reload();
+    await chooseView(page, viewName);
+    await openLimit(page);
+    await page.getByRole('radio', { name: 'Minutes' }).click();
+    await page.getByRole('textbox', { name: 'Limit', exact: true }).fill('1500');
+    await closeSheet(page);
+    await afterLimit.scrollIntoViewIfNeeded();
+    await expect(page.getByText(/ left, next needs 23 h 59 min 59 s$/)).toBeInViewport();
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 

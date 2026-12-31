@@ -100,19 +100,7 @@ export function toCountedSeconds({ runsInBackground, estimateSeconds }: LimitedS
   return runsInBackground === true ? 0 : estimateSeconds;
 }
 
-function toNextStepSeconds(task: Task): number {
-  const { steps, groups, status } = task;
-
-  if (isLockedStatus(status)) {
-    return toTaskEstimateSeconds(steps, groups);
-  }
-
-  const openSteps = listOpenSteps(task);
-  const [next] = listNextStep(openSteps, groups);
-  return next === undefined ? 0 : toCountedSeconds(next);
-}
-
-function toSecondsLeft(task: Task): number {
+export function toSecondsLeft(task: Task): number {
   const { steps, groups, status } = task;
 
   if (isLockedStatus(status)) {
@@ -123,6 +111,18 @@ function toSecondsLeft(task: Task): number {
     const counts = toRoundCounts(step.groupId, groups);
     return total + toCountedSeconds(step) * toLoopsLeft(step, counts);
   }, 0);
+}
+
+function toNextStepSeconds(task: Task): number {
+  const { steps, groups, status } = task;
+
+  if (isLockedStatus(status)) {
+    return toTaskEstimateSeconds(steps, groups);
+  }
+
+  const openSteps = listOpenSteps(task);
+  const [next] = listNextStep(openSteps, groups);
+  return next === undefined ? 0 : toCountedSeconds(next);
 }
 
 function listOpenSteps({ steps, groups }: Task): Step[] {

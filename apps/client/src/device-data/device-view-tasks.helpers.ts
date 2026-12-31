@@ -2,11 +2,12 @@ import { toRoutineMembers, toRoutineTaskIds } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskListQuery, TaskListRange } from '@run-my-day/core/task-screen';
 import {
+  isTooLongTask,
   listTooLongSteps,
   type TaskViewLimit,
   toLimitedTasks,
   toLimitSeconds,
-  type TooLongStep,
+  toLimitUse,
 } from '@run-my-day/core/task-view';
 import { and, type SQL } from 'drizzle-orm';
 
@@ -20,10 +21,13 @@ import {
   toCurrentDeviceTask,
 } from './device-store-rows.helpers';
 import type {
+  LimitedView,
+  LongTasksRead,
   RoutineTaskRead,
   ShownView,
   TaskListMoment,
   TaskQueryMoment,
+  TasksWithinLimit,
   ViewTasksRead,
 } from './device-task-list.domain';
 import {
@@ -73,7 +77,7 @@ export function toQueryMoment(
   return { today, labels, readRoutineTaskIds: () => readRoutineTaskIds(viewId) };
 }
 
-export function toShownCondition(
+export function toWithinLimitCondition(
   database: DeviceDatabase,
   view: ShownView,
   moment: TaskListMoment
@@ -86,21 +90,45 @@ export function toShownCondition(
     return isInView;
   }
 
-  const taskIds = readIdsWithinLimit(limit, range =>
+  const { ids } = readTasksWithinLimit(limit, range =>
     readViewTasks(database, { view, moment, range, extraCondition: undefined })
   );
-  const isWithinLimit = toIdListCondition(taskIds);
+  const isWithinLimit = toIdListCondition(ids);
   return and(isInView, isWithinLimit);
 }
 
-export function readTooLongSteps(
+export function listLimitedViews(
   database: DeviceDatabase,
   { view, search }: Pick<TaskListQuery, 'view' | 'search'>,
   moment: TaskListMoment
-): TooLongStep[] {
+): LimitedView[] {
   const limit = view?.limit ?? null;
 
-  if (view === null || limit?.unit !== 'minutes') {
+  if (view === null || limit === null) {
+    return [];
+  }
+
+  const { ids, use } = readTasksWithinLimit(limit, range =>
+    readViewTasks(database, { view, moment, range, extraCondition: undefined })
+  );
+  const longTasks = readLongTasks(database, { view, limit, search }, moment);
+  const tooLongTasks = longTasks.filter(task => isTooLongTask(task, limit));
+  return [
+    {
+      withinIds: ids,
+      tooLongTaskIds: tooLongTasks.map(task => task.id),
+      tooLongSteps: longTasks.flatMap(task => listTooLongSteps(task, limit)),
+      limitUse: use,
+    },
+  ];
+}
+
+function readLongTasks(
+  database: DeviceDatabase,
+  { view, limit, search }: LongTasksRead,
+  moment: TaskListMoment
+): Task[] {
+  if (limit.unit !== 'minutes') {
     return [];
   }
 
@@ -108,10 +136,9 @@ export function readTooLongSteps(
   const limitSeconds = toLimitSeconds(limit);
   const hasLongStep = toLongStepCondition(limitSeconds);
   const extraCondition = and(isFound, hasLongStep);
-  const tasks = readAllRows(LIMIT_PAGE_SIZE, range =>
+  return readAllRows(LIMIT_PAGE_SIZE, range =>
     readViewTasks(database, { view, moment, range, extraCondition })
   );
-  return tasks.flatMap(task => listTooLongSteps(task, limit));
 }
 
 function readViewTasks(
@@ -127,19 +154,19 @@ function readViewTasks(
   return tasks.map(task => toCurrentDeviceTask(task, moment));
 }
 
-function readIdsWithinLimit(
+function readTasksWithinLimit(
   limit: TaskViewLimit,
   readRange: (range: TaskListRange) => Task[]
-): string[] {
+): TasksWithinLimit {
   const tasks: Task[] = [];
 
   for (;;) {
     const page = readRange({ start: tasks.length, end: tasks.length + LIMIT_PAGE_SIZE });
     tasks.push(...page);
-    const { tasks: shownTasks, isReached } = toLimitedTasks(tasks, limit);
+    const { tasks: withinTasks, isReached } = toLimitedTasks(tasks, limit);
 
     if (page.length < LIMIT_PAGE_SIZE || isReached) {
-      return shownTasks.map(task => task.id);
+      return { ids: withinTasks.map(task => task.id), use: toLimitUse(tasks, limit) };
     }
   }
 }

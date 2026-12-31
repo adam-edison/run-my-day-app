@@ -1,6 +1,7 @@
 import { assertEvent, fromCallback, type SnapshotFrom } from 'xstate';
 
 import {
+  emptyTaskListPage,
   type TaskListApiInterface,
   type TaskListLoad,
   taskListPageSize,
@@ -29,7 +30,8 @@ export function toLongerRowCount({ context }: TaskScreenPieceInput) {
 }
 
 export function hasMoreTasks({ context }: TaskScreenPieceInput): boolean {
-  return toLoadedCount(context) < (context.page?.matchCount ?? 0);
+  const { matchCount, afterLimitCount } = context.page ?? emptyTaskListPage;
+  return toLoadedCount(context) < matchCount + afterLimitCount;
 }
 
 export function toListLoad({ context }: { context: TaskScreenContext }): TaskListLoad {

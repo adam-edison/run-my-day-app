@@ -7,12 +7,13 @@ import type {
   TaskTitle,
 } from '@run-my-day/core/task-screen';
 import type { ManualOrderRequest, PlacedTask, TaskView } from '@run-my-day/core/task-view';
-import { toJoinRequests, toPickedTasks } from '@run-my-day/core/task-view-picker';
+import { toJoinRequests } from '@run-my-day/core/task-view-picker';
 
 import type { AppClients } from '../../../src/app.domain';
 import {
   type EngineTasks,
   toEngineTaskList,
+  toListedTasks,
   toPickedInput,
 } from '../../_fixtures/task/engine-task-list';
 
@@ -48,7 +49,8 @@ export class TaskListApiFake implements TaskListApiInterface {
 
   async listPlacedTasks(query: TaskListQuery, signal: AbortSignal): Promise<PlacedTask[]> {
     const engineTasks = await this.readEngineTasks(signal);
-    return toPickedTasks(toPickedInput(engineTasks, query));
+    const { within, after } = toListedTasks(engineTasks, query);
+    return [...within, ...after];
   }
 
   async listJoinRequests(

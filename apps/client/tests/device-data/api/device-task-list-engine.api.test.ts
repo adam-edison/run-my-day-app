@@ -1,5 +1,5 @@
 import { toCurrentTask } from '@run-my-day/core/task';
-import { toJoinRequests, toPickedTasks } from '@run-my-day/core/task-view-picker';
+import { toJoinRequests } from '@run-my-day/core/task-view-picker';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
@@ -11,7 +11,11 @@ import {
   unlimitedQueries,
 } from '../../_fixtures/device-data/list-query-arbitraries';
 import { taskLists } from '../../_fixtures/device-data/task-query-arbitraries';
-import { toEngineTaskList, toPickedInput } from '../../_fixtures/task/engine-task-list';
+import {
+  toEngineTaskList,
+  toListedTasks,
+  toPickedInput,
+} from '../../_fixtures/task/engine-task-list';
 
 const now = '2026-12-18T15:00:00.000Z';
 const routine = {
@@ -98,10 +102,11 @@ describe('task list from SQL and from the task view engine', () => {
         const placedTasks = await taskList.listPlacedTasks(query, signal);
         const requests = await taskList.listJoinRequests([view], signal);
         const pickedInput = toPickedInput(engineTasks, query);
-        const pickedTasks = toPickedTasks(pickedInput);
+        const { within, after } = toListedTasks(engineTasks, query);
+        const listed = [...within, ...after];
 
         expect(page).toEqual(toEngineTaskList(engineTasks, query, range));
-        expect(placedTasks).toEqual(pickedTasks.map(({ id, createdAt }) => ({ id, createdAt })));
+        expect(placedTasks).toEqual(listed.map(({ id, createdAt }) => ({ id, createdAt })));
         expect(requests).toEqual(
           toJoinRequests([view], { ...pickedInput, tasks: engineTasks.tasks })
         );

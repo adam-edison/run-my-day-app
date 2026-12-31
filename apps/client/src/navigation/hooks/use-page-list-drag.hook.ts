@@ -48,7 +48,8 @@ export function usePageListDrag<Item>({
   const [dragged, setDragged] = useState<DraggedPageListItem<Item> | null>(null);
   const [dropCount, setDropCount] = useState(0);
   const shownItems = toItemsDuringDrag(dragged?.items ?? null, data, keyExtractor);
-  const rows = { headerHeight, itemHeight, itemCount: shownItems.length };
+  const { fixedIndex = noDraggedIndex } = drag;
+  const rows = { headerHeight, itemHeight, itemCount: shownItems.length, fixedIndex };
 
   if (dragged !== null && dragged.items !== shownItems) {
     setDragged({ ...dragged, items: shownItems });

@@ -7,14 +7,14 @@ import { cardPadding } from '../../layout/layout.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, iconStrokeWidth } from '../../theme/theme.domain';
+import { fontFamily, iconStrokeWidth, rowMinHeight } from '../../theme/theme.domain';
 import type { TooLongStepsProps } from '../task.domain';
-import { toRaiseLimitText, WONT_FIT_TITLE } from '../task.messages';
-import { listShownTooLong, moreRowHeight, tooLongHeaderHeight } from '../too-long-steps.helpers';
+import { toRaiseLimitText, TOO_LONG_TITLE } from '../limit-parts.messages';
+import { listShownTooLong, moreRowHeight } from '../too-long-steps.helpers';
 import { TooLongRow } from './TooLongRow.component';
 
 export function TooLongSteps(props: TooLongStepsProps) {
-  const { steps, isListShown, onShowAll, onRaiseLimit } = props;
+  const { steps, onShowAll, onRaiseLimit } = props;
   const styles = useStyles();
   const colors = useThemeColors();
 
@@ -30,7 +30,7 @@ export function TooLongSteps(props: TooLongStepsProps) {
     <>
       <View style={styles.header}>
         <ThemedText role="heading" aria-level={2} style={styles.title}>
-          {WONT_FIT_TITLE}
+          {TOO_LONG_TITLE}
         </ThemedText>
         <Button
           title={toRaiseLimitText(fittingLimit)}
@@ -38,7 +38,7 @@ export function TooLongSteps(props: TooLongStepsProps) {
           onPress={() => onRaiseLimit(fittingLimit)}
         />
       </View>
-      <View role="list" aria-label={WONT_FIT_TITLE}>
+      <View role="list" aria-label={TOO_LONG_TITLE}>
         {shown.map((step, index) => (
           <TooLongRow key={step.stepId} step={step} isStriped={index % 2 === 1} />
         ))}
@@ -49,13 +49,6 @@ export function TooLongSteps(props: TooLongStepsProps) {
           <ThemedText style={styles.moreText}>{`${moreCount} more`}</ThemedText>
         </Pressable>
       )}
-      {isListShown && (
-        <View style={styles.header}>
-          <ThemedText role="heading" aria-level={2} style={styles.title}>
-            Fits
-          </ThemedText>
-        </View>
-      )}
     </>
   );
 }
@@ -64,7 +57,7 @@ const useStyles = themedStyles(colors => ({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: tooLongHeaderHeight,
+    height: rowMinHeight,
     paddingLeft: cardPadding,
     paddingRight: 11,
     borderBottomWidth: 1,

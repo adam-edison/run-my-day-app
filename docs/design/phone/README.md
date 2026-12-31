@@ -79,13 +79,17 @@ mockup are samples.
   Pressing the row opens the Tasks page with that view chosen (#705). The plan of a view waits for its
   own design (#961).
 - The limit belongs to the view, not to its place in a routine or a block. The menu of a view that you
-  made has it below Filter and Sort, and the list shows only the tasks within it (#705).
+  made has it below Filter and Sort (#705).
   - A limit is a number of tasks or minutes, never a number of steps.
   - A step that is longer than the limit never plays. The other steps of its task still count, and the
     other tasks still show below it.
-  - The list starts with "Won't fit". Each such step is a row with its time in red, and pressing the
+  - The page shows every task. "Within the limit" has the tasks that fit, with the part of the limit
+    that they use, such as "10 of 15 min". "After the limit" has the others, in the same colors. Its
+    line gives the reason, such as "5 min left, next needs 10 min".
+  - With a limit of minutes, each task shows its minutes in the place of its date.
+  - The list starts with "Longer than the limit". Each such step is a row with its time in red, and pressing the
     row opens the step. One button raises the limit to the longest of them, such as "Raise limit to
-    15 min". After three steps, a row says how many more there are. The tasks follow below "Fits".
+    15 min". After three steps, a row says how many more there are.
   - Each of these rows has a "Split" button. It opens a sheet that already has as many equal steps as
     the limit needs, each with a name and a length to change. Undo joins them again. The page of every
     step has "Split" too. Until #970, the row has an arrow in its place.

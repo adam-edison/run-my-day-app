@@ -1,9 +1,4 @@
-import {
-  formatEstimate,
-  type TaskPriority,
-  type TaskRejection,
-  toNextDueText,
-} from '@run-my-day/core/task';
+import { type TaskPriority, type TaskRejection, toNextDueText } from '@run-my-day/core/task';
 import type {
   TaskEditorRejection,
   TaskEditorState,
@@ -11,7 +6,6 @@ import type {
 } from '@run-my-day/core/task-editor';
 import type { TaskMenuNotice } from '@run-my-day/core/task-menu';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
-import { type TaskViewLimit, type TooLongStep, toLimitText } from '@run-my-day/core/task-view';
 
 import { SAVE_STATUS_TEXTS } from '../form/autosave.messages';
 import type { TaskListMessageProps } from './task.domain';
@@ -38,21 +32,14 @@ export const TASK_LIST_MESSAGES: Record<TaskListMessageProps['view'], string> = 
   noMatch: 'No tasks match.',
 };
 
-export const WONT_FIT_TITLE = "Won't fit";
+export function toTaskRowLabel(
+  { title, dueText, dueStatus }: Pick<TaskListItem, 'title' | 'dueText' | 'dueStatus'>,
+  timeText: string | null
+): string {
+  if (timeText !== null) {
+    return `${title}, ${timeText}`;
+  }
 
-export function toRaiseLimitText(limit: TaskViewLimit): string {
-  return `Raise limit to ${toLimitText(limit)}`;
-}
-
-export function toTooLongRowLabel({ stepTitle, estimateSeconds }: TooLongStep): string {
-  return `${stepTitle}, ${formatEstimate(estimateSeconds)}, won't fit`;
-}
-
-export function toTaskRowLabel({
-  title,
-  dueText,
-  dueStatus,
-}: Pick<TaskListItem, 'title' | 'dueText' | 'dueStatus'>): string {
   const overdue = dueStatus === 'overdue' ? 'overdue' : null;
   return [title, dueText, overdue].filter(part => part !== null).join(', ');
 }

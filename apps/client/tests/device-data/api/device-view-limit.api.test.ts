@@ -14,7 +14,7 @@ const isHigh = toConditionFilter({ property: 'priority', operator: 'isAnyOf', va
 const isInRoutine = toConditionFilter({ property: 'routine', operator: 'is', value: true });
 
 describe('the limit of a view on the device database', () => {
-  it('lists the first 2 of 4 tasks by the sort, the Done task Clean up included, and counts 2', async () => {
+  it('counts the first 2 of 4 tasks by the sort, the Done task Clean up included, and lists the other 2 after them', async () => {
     const { taskList } = await openDeviceTaskList({
       tasks: [
         toDeviceTask('vacuum', 'Vacuum'),
@@ -28,8 +28,8 @@ describe('the limit of a view on the device database', () => {
 
     const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);
 
-    expect(page.tasks.map(task => task.title)).toEqual(['Clean up', 'Dust']);
-    expect(page.matchCount).toBe(2);
+    expect(page.tasks.map(task => task.title)).toEqual(['Clean up', 'Dust', 'Mop', 'Vacuum']);
+    expect(page).toMatchObject({ matchCount: 2, afterLimitCount: 2, limitUse: { limit, used: 2 } });
   });
 
   it('leaves out only Mop of 20 minutes with a limit of 10 minutes, and names it as too long', async () => {
@@ -66,7 +66,23 @@ describe('the limit of a view on the device database', () => {
     expect(page.tooLongSteps).toHaveLength(100);
   });
 
-  it('searches only the tasks within the limit', async () => {
+  it('puts the Done task Mop of 20 minutes after Water herbs with a limit of 10 minutes', async () => {
+    const mop = toOneStepTask('mop', 'Mop', 'done');
+    const longMop = { ...mop, steps: mop.steps.map(step => ({ ...step, estimateSeconds: 1200 })) };
+    const { taskList } = await openDeviceTaskList({
+      tasks: [longMop, toOneStepTask('water', 'Water herbs', 'ready')],
+    });
+    const limit = { unit: 'minutes' as const, count: 10 };
+    const view = toSavedView(choresId, 'Chores', { limit });
+
+    const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);
+
+    expect(page.tasks.map(task => task.title)).toEqual(['Water herbs', 'Mop']);
+    expect(page).toMatchObject({ matchCount: 1, afterLimitCount: 1 });
+    expect(page.tooLongSteps).toEqual([]);
+  });
+
+  it('finds a task within the limit and one after it, and keeps the used part of the limit', async () => {
     const { taskList } = await openDeviceTaskList({
       tasks: [toDeviceTask('dust', 'Dust'), toDeviceTask('mop', 'Mop')],
     });
@@ -76,8 +92,10 @@ describe('the limit of a view on the device database', () => {
     const outside = await taskList.readTaskList({ ...query, search: 'mop' }, firstPage, signal);
     const inside = await taskList.readTaskList({ ...query, search: 'dust' }, firstPage, signal);
 
-    expect(outside.tasks).toEqual([]);
+    expect(outside.tasks.map(task => task.title)).toEqual(['Mop']);
+    expect(outside).toMatchObject({ matchCount: 0, afterLimitCount: 1, limitUse: { used: 1 } });
     expect(inside.tasks.map(task => task.title)).toEqual(['Dust']);
+    expect(inside).toMatchObject({ matchCount: 1, afterLimitCount: 0, limitUse: { used: 1 } });
   });
 
   it('finds the tasks that a routine reaches only through a view, also the one that its limit leaves out', async () => {

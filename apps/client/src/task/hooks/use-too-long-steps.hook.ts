@@ -12,7 +12,6 @@ export function useTooLongSteps(
   const [openedViewId, setOpenedViewId] = useState<string | null>(null);
   return {
     steps: page?.tooLongSteps ?? [],
-    isListShown: page !== null && page.matchCount > 0,
     areAllShown: openedViewId !== null && openedViewId === viewId,
     onShowAll: () => setOpenedViewId(viewId),
     onRaiseLimit,

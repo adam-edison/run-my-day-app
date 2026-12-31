@@ -27,7 +27,7 @@ import { TaskMenu } from './TaskMenu.component';
 export function TasksScreen({ openedViewId }: TasksScreenProps) {
   const taskViews = useTaskViews(openedViewId);
   const list = useTaskScreen(taskViews.listQuery);
-  const { state, items, areDoneAndCanceledShown, refreshTasks, showDoneAndCanceled } = list;
+  const { state, areDoneAndCanceledShown, refreshTasks, showDoneAndCanceled } = list;
   useLabelChange(taskViews.labelList, refreshTasks);
   const picker = useTaskViewPicker(taskViews, { page: state.page, query: list.query });
   const menu = useTaskMenu(state.page, refreshTasks);
@@ -70,7 +70,8 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
       />
       {view === 'tasks' ? (
         <TaskList
-          tasks={items}
+          parts={list.parts}
+          limitUse={list.limitUse}
           tooLongProps={tooLongProps}
           moveTask={picker.moveTask}
           onEndReached={list.loadMoreTasks}
@@ -108,7 +109,7 @@ function toTaskListView({ phase, page }: TaskScreenState, isNarrowed: boolean): 
     return phase === 'loading' ? 'loading' : 'empty';
   }
 
-  if (page.matchCount > 0 || page.tooLongSteps.length > 0) {
+  if (page.matchCount + page.afterLimitCount + page.tooLongSteps.length > 0) {
     return 'tasks';
   }
 

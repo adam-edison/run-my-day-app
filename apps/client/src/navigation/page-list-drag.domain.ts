@@ -19,6 +19,7 @@ export interface PageListMove<Item> {
 
 interface PageListDrag<Item> {
   handleWidth: number;
+  fixedIndex?: number;
   onMove: (move: PageListMove<Item>) => void;
 }
 
@@ -59,6 +60,7 @@ export interface PageListRows {
   headerHeight: number;
   itemHeight: number;
   itemCount: number;
+  fixedIndex: number;
 }
 
 export interface DraggableRowProps extends PropsWithChildren {
@@ -67,7 +69,7 @@ export interface DraggableRowProps extends PropsWithChildren {
   dragState: RowDragState;
 }
 
-export interface TargetIndexInput extends Omit<PageListRows, 'headerHeight'> {
+export interface TargetIndexInput extends Pick<PageListRows, 'itemHeight' | 'itemCount'> {
   rowTop: number;
 }
 

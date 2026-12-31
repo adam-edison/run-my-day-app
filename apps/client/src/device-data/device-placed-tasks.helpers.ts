@@ -1,20 +1,26 @@
 import type { TaskListRange } from '@run-my-day/core/task-screen';
 import type { PlacedTask } from '@run-my-day/core/task-view';
-import { eq, sql } from 'drizzle-orm';
+import { desc, eq, type SQL, sql } from 'drizzle-orm';
 
 import type { DeviceDatabase } from './device-data.domain';
 import { deviceTask, deviceTaskValues } from './device-data.schema';
 import type { PlacedRead } from './device-task-list.domain';
-import { isInManualPlace, toManualPlaces, toTaskOrder } from './device-task-query.helpers';
+import {
+  isInManualPlace,
+  toIdListCondition,
+  toManualPlaces,
+  toTaskOrder,
+} from './device-task-query.helpers';
 
 const isSameTask = eq(deviceTask.id, deviceTaskValues.id);
 
 export function readPlacedRows(
   database: DeviceDatabase,
-  { view, moment, condition, range }: PlacedRead
+  { view, moment, condition, range, firstIds }: PlacedRead
 ): PlacedTask[] {
   const createdAt = sql<string>`${deviceTaskValues.createdAtOrder}`;
-  const order = toTaskOrder(view, moment);
+  const viewOrder = toTaskOrder(view, moment);
+  const order = firstIds === undefined ? viewOrder : [toFirstOrder(firstIds), ...viewOrder];
   const places = toManualPlaces(view);
   const isInPlace = isInManualPlace();
   return database
@@ -43,4 +49,9 @@ export function readAllRows<Row>(
       return rows;
     }
   }
+}
+
+function toFirstOrder(firstIds: string[]): SQL {
+  const isFirst = toIdListCondition(firstIds);
+  return desc(isFirst);
 }

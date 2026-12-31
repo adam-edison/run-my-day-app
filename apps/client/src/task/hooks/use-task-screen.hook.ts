@@ -6,7 +6,7 @@ import {
   toTaskListItems,
   toTaskScreenState,
 } from '@run-my-day/core/task-screen';
-import { isManualSort, toManuallyOrderedTasks } from '@run-my-day/core/task-view';
+import { isManualSort, toLimitParts, toManuallyOrderedTasks } from '@run-my-day/core/task-view';
 import { useMachine } from '@xstate/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -30,7 +30,7 @@ export function useTaskScreen(viewQuery: Omit<TaskListQuery, 'areDoneAndCanceled
 
   const state = toTaskScreenState(snapshot);
   const { page } = state;
-  const { tasks, dayAndTimeHistory } = page ?? emptyTaskListPage;
+  const { tasks, dayAndTimeHistory, matchCount, limitUse } = page ?? emptyTaskListPage;
   const timeZone = deviceTimeZone.readTimeZone();
   const now = clock.now().toISOString();
   const history = toDayAndTimeHistory(dayAndTimeHistory, timeZone);
@@ -50,11 +50,14 @@ export function useTaskScreen(viewQuery: Omit<TaskListQuery, 'areDoneAndCanceled
   });
   const { view } = viewQuery;
   const isManual = view !== null && isManualSort(view.sorts);
+  const listed = isManual ? toManuallyOrderedTasks(items, view.manualOrder ?? []) : items;
+  const limit = limitUse?.limit ?? null;
 
   return {
     state,
     query,
-    items: isManual ? toManuallyOrderedTasks(items, view.manualOrder ?? []) : items,
+    parts: toLimitParts({ tasks: listed, limit, withinCount: matchCount }),
+    limitUse,
     areDoneAndCanceledShown,
     refreshTasks,
     loadMoreTasks: useCallback(() => send({ type: 'moreRequested' }), [send]),

@@ -8,7 +8,7 @@ import type {
   TaskEditorState,
 } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
-import type { TaskViewLimit, TooLongStep } from '@run-my-day/core/task-view';
+import type { LimitParts, LimitUse, TaskViewLimit, TooLongStep } from '@run-my-day/core/task-view';
 import type { NewTaskValueField, NewTaskValues } from '@run-my-day/core/task-view-picker';
 import type { PropsWithChildren, ReactNode } from 'react';
 
@@ -171,7 +171,6 @@ export interface TaskListMessageProps {
 
 export interface TooLongStepsProps {
   steps: TooLongStep[];
-  isListShown: boolean;
   areAllShown: boolean;
   onShowAll: () => void;
   onRaiseLimit: (limit: TaskViewLimit) => void;
@@ -182,8 +181,17 @@ export interface TooLongRowProps {
   isStriped: boolean;
 }
 
+export interface LimitHeaderProps {
+  title: string;
+  text: string | null;
+}
+
+export type TaskListEntry =
+  { type: 'task'; task: TaskListItem; isStriped: boolean } | { type: 'afterLimit' };
+
 export interface TaskListProps {
-  tasks: TaskListItem[];
+  parts: LimitParts<TaskListItem>;
+  limitUse: LimitUse | null;
   tooLongProps: TooLongStepsProps;
   moveTask: TaskMoveHandler | null;
   onEndReached: () => void;
@@ -192,6 +200,7 @@ export interface TaskListProps {
 
 export interface TaskListRowProps {
   task: TaskListItem;
+  timeText: string | null;
   isStriped: boolean;
   onMove: ((offset: number) => void) | null;
   onHold: () => void;
