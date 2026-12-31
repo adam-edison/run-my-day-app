@@ -17,8 +17,9 @@ import {
 } from '@run-my-day/core/task-view';
 import { and, asc, desc, notInArray, or, type SQL, sql, type SQLWrapper } from 'drizzle-orm';
 
-import type { ConditionTest, SqlOperand, TaskQueryMoment } from './device-data.domain';
+import type { ConditionTest, SqlOperand } from './device-data.domain';
 import { deviceTask, deviceTaskValues } from './device-data.schema';
+import type { TaskQueryMoment } from './device-task-list.domain';
 
 const everyTask = sql`1`;
 
@@ -63,6 +64,14 @@ export function toViewCondition(filter: TaskViewGroup, moment: TaskQueryMoment):
   return sql`(${isShown} and ${isMatch})`;
 }
 
+const isOpen = notInArray(deviceTaskValues.status, ['done', 'canceled', 'archived']);
+
+const hasExtraCompletions = sql`exists (
+  select 1 from ${deviceTask}
+  where ${deviceTask.id} = ${deviceTaskValues.id}
+    and json_extract(${deviceTask.task}, '$.extraCompletions') = 1
+)`;
+
 export const isUnarchived = notInArray(deviceTaskValues.status, ['archived']);
 
 export function toAllTasksCondition(areDoneAndCanceledShown: boolean): SQL {
@@ -104,6 +113,24 @@ export function isInManualPlace(): SQL {
 
 export function toIdListCondition(ids: string[]): SQL {
   return toListTest(deviceTaskValues.id, ids);
+}
+
+export function toPlayedOnCondition(today: string): SQL {
+  const isLater = isDueAfter(today);
+  return sql`(${isOpen} and (${isLater} is not 1 or ${hasExtraCompletions}))`;
+}
+
+export function toNotDueCondition(today: string): SQL {
+  const isLater = isDueAfter(today);
+  return sql`(${isOpen} and ${isLater} is 1 and not ${hasExtraCompletions})`;
+}
+
+export function toLongTaskCondition(limitSeconds: number): SQL {
+  return sql`(${isOpen} and ${deviceTaskValues.estimate} > ${limitSeconds})`;
+}
+
+function isDueAfter(today: string): SQL {
+  return sql`(substr(${deviceTaskValues.dueOrder}, 1, 10) > ${today})`;
 }
 
 function toGroupCondition({ match, conditions }: TaskViewGroup, moment: TaskQueryMoment): SQL {
@@ -154,8 +181,13 @@ function toLabelTest(value: SQLWrapper, operand: SqlOperand): SQL {
   )`;
 }
 
-function toFilterValue(property: TaskViewProperty, { routineTaskIds }: TaskQueryMoment) {
-  return property === 'routine' ? toIdListCondition(routineTaskIds) : deviceTaskValues[property];
+function toFilterValue(property: TaskViewProperty, moment: TaskQueryMoment) {
+  return property === 'routine' ? toRoutineCondition(moment) : deviceTaskValues[property];
+}
+
+function toRoutineCondition({ readRoutineTaskIds }: TaskQueryMoment): SQL {
+  const routineTaskIds = readRoutineTaskIds();
+  return toIdListCondition(routineTaskIds);
 }
 
 function toFieldOrder({ property, direction }: TaskViewSort, moment: TaskQueryMoment): SQL[] {
@@ -169,9 +201,7 @@ function toFieldOrder({ property, direction }: TaskViewSort, moment: TaskQueryMo
 
 function toSortValue(
   property: Exclude<TaskViewSort['property'], typeof manualSortProperty>,
-  { routineTaskIds }: TaskQueryMoment
+  moment: TaskQueryMoment
 ) {
-  return property === 'routine'
-    ? toIdListCondition(routineTaskIds)
-    : deviceTaskValues[`${property}Order`];
+  return property === 'routine' ? toRoutineCondition(moment) : deviceTaskValues[`${property}Order`];
 }

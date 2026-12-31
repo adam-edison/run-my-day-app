@@ -8,8 +8,7 @@ import {
   type TaskEdit,
 } from '@run-my-day/core/task';
 
-import type { RoutineServiceInterface } from '../routine/routine.domain';
-import type { TaskEditRefusalServiceInput, TaskEditRefusalServiceInterface } from './task.domain';
+import type { TaskEditRefusalServiceInterface } from './task.domain';
 import {
   DoneStepChangedError,
   EndCountBelowCompletionsError,
@@ -18,13 +17,7 @@ import {
 } from './task.error';
 
 export class TaskEditRefusalService implements TaskEditRefusalServiceInterface {
-  private readonly routineService: RoutineServiceInterface;
-
-  constructor({ routineService }: TaskEditRefusalServiceInput) {
-    this.routineService = routineService;
-  }
-
-  async refuseEdit(before: Task, edit: TaskEdit): Promise<void> {
+  refuseEdit(before: Task, edit: TaskEdit): void {
     if (isLockedTaskEdited(before, edit)) {
       throw new TaskLockedError();
     }
@@ -47,11 +40,5 @@ export class TaskEditRefusalService implements TaskEditRefusalServiceInterface {
     if (isTaskTooLong(edit.steps, edit.groups)) {
       throw new TaskTooLongError();
     }
-
-    await this.routineService.refuseTooLongRoutinesWithTask({
-      id: before.id,
-      groups: edit.groups,
-      steps: edit.steps,
-    });
   }
 }

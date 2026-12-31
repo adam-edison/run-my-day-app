@@ -6,6 +6,7 @@ import {
   openAddPicker,
   readEntryNames,
   toRoutine,
+  toSavedEntryIds,
   toTask,
 } from '../../_fixtures/routine/routine-editor';
 import { openTasks } from '../../_fixtures/task/task-routes';
@@ -19,7 +20,7 @@ describe('the entry rows of a routine', () => {
     const { clients } = createRoutineClients([cleaning, morning], [wake, water]);
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
-    const list = within(await screen.findByLabelText('Tasks and routines in this routine'));
+    const list = within(await screen.findByLabelText('In this routine'));
 
     await openAddPicker(user);
     await user.press(screen.getByRole('option', { name: 'Add Cleaning routine' }));
@@ -79,7 +80,7 @@ describe('the entry rows of a routine', () => {
 
     await openTasks(clients, '/routines/morning');
 
-    const list = within(await screen.findByLabelText('Tasks and routines in this routine'));
+    const list = within(await screen.findByLabelText('In this routine'));
     const names = list.getAllByRole('link').map(link => link.props.accessibilityLabel);
     expect(names).toEqual([
       'Shower, Done, 5 min',
@@ -89,7 +90,7 @@ describe('the entry rows of a routine', () => {
     ]);
   });
 
-  it('refuses a task that makes a routine around this one longer than 24 hours, until it is removed', async () => {
+  it('saves a task that makes a routine around this one longer than 24 hours', async () => {
     const work = toTask('work', 'Long work', [1380]);
     const tidy = toTask('tidy', 'Tidy desk', [30]);
     const read = toTask('read', 'Read', [60]);
@@ -102,18 +103,9 @@ describe('the entry rows of a routine', () => {
     await user.type(await openAddPicker(user), 'Read');
     await user.press(screen.getByRole('option', { name: 'Add Read' }));
 
-    expect(
-      await screen.findByText('Long routine would be longer than 24 hours.')
-    ).toBeOnTheScreen();
-    expect(readEntryNames()).toEqual(['Tidy desk', 'Read']);
-    expect(routineApi.savedRequests).toEqual([]);
-
-    await user.press(screen.getByRole('button', { name: 'Close' }));
-    await user.press(screen.getByRole('button', { name: 'Undo' }));
-
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
-    expect(screen.queryByText('Long routine would be longer than 24 hours.')).toBeNull();
-    expect(readEntryNames()).toEqual(['Tidy desk']);
+    await waitFor(() => expect(toSavedEntryIds(routineApi)).toEqual(['tidy', 'read']));
+    expect(readEntryNames()).toEqual(['Tidy desk', 'Read']);
   });
 
   it('describes a matching routine by its tasks, steps, and length, and adds that length', async () => {

@@ -1,5 +1,18 @@
-import type { Routine } from '@run-my-day/core/routine';
-import type { EntryContent, EntryDraft, EntryMode } from '@run-my-day/core/routine-editor';
+import type {
+  CreateRoutineRequest,
+  Routine,
+  RoutineChangeRequest,
+  RoutineIdRequest,
+  RoutineRejection,
+  SentRoutine,
+  UpdateRoutineRequest,
+} from '@run-my-day/core/routine';
+import type {
+  EntryContent,
+  EntryDraft,
+  EntryMode,
+  RoutineEditorRejection,
+} from '@run-my-day/core/routine-editor';
 import type { SaveStatus } from '@run-my-day/core/task-editor';
 import type { PropsWithChildren } from 'react';
 import type { TextInputKeyPressEvent } from 'react-native';
@@ -12,6 +25,26 @@ import type { ServerConnectionInterface } from '../server-connection/server-conn
 
 export interface RoutineApiClientInput {
   serverConnection: ServerConnectionInterface;
+}
+
+export type SentRoutineResult<
+  Type extends string,
+  Rejection extends string = RoutineEditorRejection,
+> = { type: Type; routine: SentRoutine } | { type: 'rejected'; rejection: Rejection };
+
+type RoutineSend<
+  Request,
+  Type extends string = 'saved',
+  Rejection extends string = RoutineEditorRejection,
+> = (request: Request, signal: AbortSignal) => Promise<SentRoutineResult<Type, Rejection>>;
+
+export interface RoutineServerInterface {
+  listRoutines(signal: AbortSignal): Promise<SentRoutine[]>;
+  createRoutine: RoutineSend<CreateRoutineRequest, 'created', RoutineRejection>;
+  getRoutine: RoutineSend<RoutineIdRequest, 'loaded'>;
+  saveRoutine: RoutineSend<UpdateRoutineRequest>;
+  archiveRoutine: RoutineSend<RoutineChangeRequest>;
+  restoreRoutine: RoutineSend<RoutineChangeRequest>;
 }
 
 export const pickShownMilliseconds = 400;
@@ -89,8 +122,10 @@ export interface EntryRowLinkProps {
 
 export type AddOption = { create: string } | EntryContent;
 
+export type EntryKind = 'task' | 'routine' | 'view';
+
 export interface AddOptionText {
-  kind: 'create' | 'task' | 'routine';
+  kind: 'create' | EntryKind;
   id: string;
   name: string;
   caption: string;
@@ -147,26 +182,3 @@ export type AddEntryFieldProps = Pick<
   onKeyPress: (event: TextInputKeyPressEvent) => void;
   onSubmit: () => void;
 };
-
-export interface AddOptionGroup {
-  label: string | null;
-  options: AddOption[];
-}
-
-export interface AddOptionListProps {
-  listId: string;
-  options: AddOption[];
-  highlightedId: string | undefined;
-  isHoverShown: boolean;
-  isDisabled: boolean;
-  onPointerMove: () => void;
-  onChoose: (option: AddOption) => void;
-}
-
-export interface AddOptionRowProps {
-  option: AddOption;
-  isHighlighted: boolean;
-  isHoverShown: boolean;
-  isDisabled: boolean;
-  onPress: () => void;
-}

@@ -22,6 +22,7 @@ export function createTaskListApi(titles: string[]) {
         tasks: tasks.slice(range.start, range.end),
         savedCount: tasks.length,
         matchCount: tasks.length,
+        withinCount: tasks.length,
       };
     },
     listPlacedTasks: async () => [],

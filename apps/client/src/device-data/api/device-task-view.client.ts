@@ -48,9 +48,13 @@ export class DeviceTaskViewClient implements TaskViewApiInterface {
   }
 
   updateTaskView(request: UpdateTaskViewRequest, signal: AbortSignal): Promise<TaskViewSaveResult> {
-    const { filter, sorts } = request;
+    const { filter, sorts, limit } = request;
     const change = { type: 'updateTaskView' as const, request };
-    return this.changeTaskView(change, view => ({ ...view, filter, sorts }), signal);
+    return this.changeTaskView(
+      change,
+      view => ({ ...view, filter, sorts, limit: limit === undefined ? view.limit : limit }),
+      signal
+    );
   }
 
   renameTaskView(input: RenameTaskViewRequest, signal: AbortSignal): Promise<TaskViewSaveResult> {

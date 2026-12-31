@@ -23,6 +23,7 @@ export interface PageListProps<Item> {
   data: Item[];
   isSticky?: (item: Item) => boolean;
   header?: ReactNode;
+  headerHeight?: number;
   footer?: ReactNode;
   scrollResetKey?: number | string;
   revealedKey?: string | null;

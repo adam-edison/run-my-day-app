@@ -20,6 +20,7 @@ const tidyView = {
   filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
   sorts: [],
   manualOrder: [],
+  limit: null,
 };
 const readingView = {
   ...tidyView,
@@ -62,12 +63,14 @@ describe('device blocks on SQLite', () => {
     expect(outbox.readQueuedEntries()).toEqual([]);
   });
 
-  it('saves a buffer and two views in a new order, and reads them back', async () => {
+  it('saves a buffer, a warning length, and two views in a new order, and reads them back', async () => {
     const { client, outbox } = await openDeviceBlocks([morning], [tidyView, readingView]);
     const { signal } = new AbortController();
     const add = {
       id: morningId,
       bufferMinutes: 5,
+      announcesEnd: false,
+      warningSeconds: 90,
       entryChanges: { added: [tidyEntry, readingEntry], deletedIds: [] },
     };
     const reorder = {
@@ -88,6 +91,11 @@ describe('device blocks on SQLite', () => {
       block: {
         ...morning,
         bufferMinutes: 5,
+        announcesStart: true,
+        announcesOverbooked: true,
+        announcesWarning: true,
+        announcesEnd: false,
+        warningSeconds: 90,
         entries: [readingEntry, tidyEntry],
       },
     });

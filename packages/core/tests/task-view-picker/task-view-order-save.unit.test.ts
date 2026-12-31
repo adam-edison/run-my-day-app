@@ -28,6 +28,7 @@ describe('saving the manual order of a task view', () => {
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [{ property: 'manual' as const, direction: 'ascending' as const }],
       manualOrder: [payRent.id, buyMilk.id, callBank.id],
+      limit: null,
     };
     const saveManualOrder = vi
       .fn<TaskViewApiInterface['saveManualOrder']>()
@@ -59,6 +60,7 @@ describe('saving the manual order of a task view', () => {
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [{ property: 'manual' as const, direction: 'ascending' as const }],
       manualOrder: [payRent.id, buyMilk.id],
+      limit: null,
     };
     const saveManualOrder = vi
       .fn<TaskViewApiInterface['saveManualOrder']>()
@@ -86,6 +88,7 @@ describe('saving the manual order of a task view', () => {
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [{ property: 'manual' as const, direction: 'ascending' as const }],
       manualOrder: [payRent.id, buyMilk.id],
+      limit: null,
     };
     const addToManualOrder = vi
       .fn<TaskViewApiInterface['addToManualOrder']>()

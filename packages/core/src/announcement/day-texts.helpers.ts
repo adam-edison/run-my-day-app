@@ -6,7 +6,7 @@ import { isReached } from '../day-timeline/timeline-moment.helpers';
 import { toStartedBlock } from '../routine-run/block-start.helpers';
 import type { CalendarDay, CalendarMoment } from '../routine-run/calendar-following.domain';
 import { listFirstStarts, toCalendarDay } from '../routine-run/calendar-following.helpers';
-import { toCurrentEndsAt } from '../routine-run/run-time.helpers';
+import { toCurrentEndsAt, toViewEndsAt } from '../routine-run/run-time.helpers';
 import type { SavedRun } from '../routine-run/saved-run.domain';
 import { toBlockStartText, toFreeTimeText, toRestOfDayText } from './announcement-texts.helpers';
 import type { DayMoment, DayTextSources } from './day-announcements.domain';
@@ -78,6 +78,7 @@ function toBlockTexts(event: BlockEvent, isNext: boolean, moment: CalendarMoment
     announcesEnd: false,
     ...place,
     currentEndsAt: toCurrentEndsAt({ ...place, pausedMilliseconds: 0, extendedMilliseconds: 0 }),
+    viewEndsAt: toViewEndsAt({ ...place, pausedMilliseconds: 0 }),
     pausedAt: null,
     pauseSeconds: null,
     openTaskIds: [],

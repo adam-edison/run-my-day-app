@@ -14,6 +14,7 @@ export type AnnouncedRun = Pick<
   | 'currentIndex'
   | 'currentStartedAt'
   | 'currentEndsAt'
+  | 'viewEndsAt'
   | 'pausedAt'
   | 'pauseSeconds'
   | 'openTaskIds'

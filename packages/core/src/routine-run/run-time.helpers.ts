@@ -26,6 +26,33 @@ export function toSecondsNeeded({
   return Math.max(0, estimateSeconds - elapsedSeconds);
 }
 
+export function toExpectedSeconds(
+  step: Pick<RunStep, 'estimateSeconds' | 'elapsedSeconds' | 'viewSecondsLeft'>
+): number {
+  const { viewSecondsLeft = Number.POSITIVE_INFINITY } = step;
+  const neededSeconds = toSecondsNeeded(step);
+  return Math.min(neededSeconds, viewSecondsLeft);
+}
+
+export function isStoppedByView(
+  step: Pick<RunStep, 'estimateSeconds' | 'elapsedSeconds' | 'viewSecondsLeft'>
+): boolean {
+  return toExpectedSeconds(step) < toSecondsNeeded(step);
+}
+
+export function toViewEndsAt({
+  steps,
+  currentIndex,
+  currentStartedAt,
+  pausedMilliseconds,
+}: Pick<
+  RoutineRunContext,
+  'steps' | 'currentIndex' | 'currentStartedAt' | 'pausedMilliseconds'
+>): number {
+  const { viewSecondsLeft = Number.POSITIVE_INFINITY } = steps[currentIndex] ?? {};
+  return currentStartedAt + pausedMilliseconds + viewSecondsLeft * MILLISECONDS_PER_SECOND;
+}
+
 export function toStepTimeLeft(
   state: Pick<RoutineRunState, 'currentCountsFrom' | 'currentEndsAt' | 'pausedAt'>,
   now: number

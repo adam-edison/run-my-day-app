@@ -19,6 +19,7 @@ import type { createRunListMachine } from './run-list.machine';
 import type { NextBlock } from './run-block.domain';
 import type { DeviceRuns, RunningDevice } from '../running-device/running-device.domain';
 import type { RunSource } from './run-source.domain';
+import type { StoppedStep } from './run-view-stop.domain';
 
 export const emptyRunList = {
   runs: [],
@@ -71,6 +72,7 @@ export type BlockMessage =
 
 export type RunMessage =
   | BlockMessage
+  | ({ type: 'stepStopped' } & StoppedStep)
   | {
       type: 'runEnded';
       name: string;

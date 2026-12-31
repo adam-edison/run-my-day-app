@@ -5,6 +5,7 @@ import { dueDateDialog } from './_fixtures/due';
 import { chooseSortField } from './_fixtures/manual-order';
 import { createManualView } from './_fixtures/manual-views';
 import { expectTallRows } from './_fixtures/parts-fit';
+import { waitForRequestsLeft } from './_fixtures/request-limit';
 import { addTask } from './_fixtures/routine-run';
 import { checkScreen } from './_fixtures/screen-fit';
 import { readTaskViewsLayout, viewsLaidOut } from './_fixtures/task-view-layout';
@@ -19,12 +20,13 @@ import {
 import { createEmptyTaskView } from './_fixtures/task-views';
 import { completeTaskThroughApi, openAddWindow, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { checkViewDeletion, checkLimitOfOpenView } from './_fixtures/view-limit-layout';
 import { checkViewPlan } from './_fixtures/view-plan';
 
 test('nothing on the Tasks page, in its views, or in their dialogs is cut off, overlaps, or lies under a bar', async ({
   page,
 }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   const longTitle = `Call ${'the insurance company about the cracked windshield '.repeat(4)}`
     .slice(0, 200)
     .trim();
@@ -175,14 +177,6 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
   });
   await page.keyboard.press('Escape');
 
-  await checkScreen(page, 'the question before a view is deleted', async () => {
-    await openViews(page);
-    await viewMenu.click();
-    await page.getByRole('menuitem', { name: 'Delete' }).click();
-    await expect(page.getByRole('dialog', { name: 'Delete this view?' })).toBeVisible();
-  });
-  await page.getByRole('button', { name: 'Cancel' }).click();
-
   await checkScreen(page, 'a view in manual order', async () => {
     await chooseView(page, longView);
     await expect(page.getByLabel(`Move ${longTitle}`, { exact: true })).toBeAttached();
@@ -213,6 +207,9 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await expect(page.getByRole('button', { name: 'Reset' })).toBeVisible();
   });
 
+  await waitForRequestsLeft(page, 60);
+  await checkLimitOfOpenView(page, longView);
+
   await checkScreen(page, 'the Sort sheet with Manual', () => openSorts(page));
   await closeSheet(page);
 
@@ -222,4 +219,7 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await page.getByRole('menuitem', { name: 'Manual', exact: true }).click();
     await expect(page.getByRole('dialog', { name: 'Use your last manual order?' })).toBeVisible();
   });
+
+  await waitForRequestsLeft(page, 60);
+  await checkViewDeletion(page, longView, [longView, `B ${longView}`.slice(0, 200)]);
 });

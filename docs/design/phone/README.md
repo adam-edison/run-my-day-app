@@ -119,6 +119,40 @@ mockup are samples.
     values are always text.
 - A track has a red warning icon on the left of its length when its file is missing on this device.
   A playlist and the Library both show it. The title keeps its normal color.
+- A task view in a routine is one row, with the time of its tasks up to the limit of the view.
+  Pressing the row opens the Tasks page with that view chosen (#705). The plan of a view waits for its
+  own design (#961).
+- The limit belongs to the view, not to its place in a routine or a block. The menu of a view that you
+  made has it below Filter and Sort (#705).
+  - A limit is a number of tasks or minutes, never a number of steps.
+  - The limit counts for one run. The page shows every task once, in the same colors, in up to four
+    parts. "Longer than the limit" has the tasks that need more time than the whole limit. "Within the
+    limit" has the tasks that fit now, with the part of the limit that they use, such as "10 of 15
+    min". "After the limit" has the other tasks of now. "Not due yet" has the other tasks that are due
+    after today.
+  - With a limit of minutes, each task shows its minutes below its due date. A task without a due date
+    shows only its minutes.
+  - The list starts with "Longer than the limit". Below such a task is a row for each step that is
+    longer than the limit, with its time in red. Pressing the row opens the step. A step with the same
+    name as its task has no row. One button raises the limit to the longest of these tasks, such as
+    "Raise limit to 23 min".
+  - Each row of a step has a "Split" button. It opens a sheet that already has as many equal steps as
+    the limit needs, each with a name and a length to change. Undo joins them again. The page of every
+    step has "Split" too. Until #970, the row has an arrow in its place.
+  - A routine marks the row of such a view in red, such as "1 step won't fit" (#705).
+- Starting a routine by hand asks first when a step won't fit, with "Start anyway" and "Fix it"
+  (#971). The question has only the step, its time, and the limit, such as "Run the cleaner": 15 min,
+  limit 10 min. "Fix it" opens the view. A run that the calendar starts never asks.
+- A step can need more time than its view has left. The run screen then says so above the countdown,
+  such as "Kitchen care ends in 10 min, this needs 15 min". "Open the step" is below the buttons (#705).
+  A block shows the same line.
+- When the time of the view is up, the step stops. A message above the row of the next step says so,
+  such as: Stopped "Run the cleaner" after 10 min, 5 min left.
+- The list of steps shows such a step with a pause icon and the word "stopped".
+- The last page of a run says "Run completed". Below the button, "Not finished" lists each step that a
+  view stopped, with the time that it has left (#705). "Did not play" lists each skipped step (#940).
+- "Skipped" is a built-in view (#972). Each row shows the reason in the place of the date: "Skipped by
+  you", "The view's time was up", or "The block ended". You never put a task in it or take one out.
 - Steps move by dragging. They have no up and down buttons.
 - A step dropped anywhere on a group goes into the group. The group has an outline during the drag.
 - A row of the step list only shows its step. Pressing the row opens the step editor, which is a page

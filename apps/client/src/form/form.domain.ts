@@ -23,6 +23,19 @@ export interface FormErrorMessageProps {
 
 export const inputPaddingHorizontal = 12;
 
+export interface SegmentedChoiceProps<Value extends string> {
+  label: string;
+  choices: readonly { value: Value; label: string }[];
+  chosenValue: Value;
+  onChoose: (value: Value) => void;
+}
+
+export interface ChoiceSegmentProps {
+  label: string;
+  isChosen: boolean;
+  onChoose: () => void;
+}
+
 export interface FormFieldProps extends TextInputProps {
   ref?: Ref<ComponentRef<typeof TextInput>>;
   label: string;

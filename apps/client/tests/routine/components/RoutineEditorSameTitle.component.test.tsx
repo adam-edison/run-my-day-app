@@ -36,7 +36,7 @@ describe('sending the tasks that are added in the routine editor', () => {
 
     await screen.unmount();
     await openSignedInScreens(createDeviceAppClients(database, server), `/routines/${routineId}`);
-    await screen.findByLabelText('Tasks and routines in this routine');
+    await screen.findByLabelText('In this routine');
 
     expect(readEntryNames()).toEqual(['Pack gym bag']);
 

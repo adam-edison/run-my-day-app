@@ -20,8 +20,8 @@ const runBlockAnnouncementsSchema = z.strictObject({
 });
 
 export const runBlockSchema = z.strictObject({
-  eventId: z.string(),
-  endsAt: momentSchema,
+  eventId: z.string().nullable(),
+  endsAt: momentSchema.nullable(),
   bufferMinutes: z.int().nonnegative(),
   isRestart: z.boolean(),
   announcements: runBlockAnnouncementsSchema.optional(),
@@ -44,6 +44,11 @@ export interface CalendarOutlook {
   nextBlock: NextBlock | null;
   endsAt: number | null;
   lists: PlayableLists | null;
+}
+
+export interface BlockStepEnd {
+  realSeconds: number;
+  endedAt: number;
 }
 
 export interface BlockContents {

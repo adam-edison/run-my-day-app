@@ -29,8 +29,12 @@ export function toPickedTasks<PickedTask extends Task>(
 }
 
 export function toDraftQuery(context: TaskViewPickerContext): TaskViewQuery {
-  const { filter, sorts } = context.draft ?? toBaseQuery(context);
-  return { filter, sorts };
+  const query = context.draft ?? toBaseQuery(context);
+  return toQueryOfView(query);
+}
+
+export function toQueryOfView({ filter, sorts, limit = null }: TaskViewQuery): TaskViewQuery {
+  return { filter, sorts, limit };
 }
 
 export function toKnownViews({ taskViews, labels }: KnownViewsInput): BuiltInTaskView[] {
@@ -45,7 +49,7 @@ export function isKnownView(input: KnownViewsInput, id: string | null): boolean 
 export function toChosenView({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'viewChosen');
   const view = toKnownViews(context).find(item => item.id === event.id);
-  const openedQuery = view === undefined ? null : { filter: view.filter, sorts: view.sorts };
+  const openedQuery = view === undefined ? null : toQueryOfView(view);
   return {
     chosenViewId: event.id,
     draft: null,
@@ -73,9 +77,7 @@ export function toOpenedOrder({ openedQuery, openedOrder }: TaskViewPickerContex
 
 export function toBaseQuery(context: TaskViewPickerContext): TaskViewQuery {
   const view = toKnownViews(context).find(item => item.id === context.chosenViewId);
-  return view === undefined
-    ? { filter: emptyTaskViewFilter, sorts: [] }
-    : { filter: view.filter, sorts: view.sorts };
+  return toQueryOfView(view ?? { filter: emptyTaskViewFilter, sorts: [] });
 }
 
 export function isChosenViewSaved({ taskViews, chosenViewId }: TaskViewPickerContext): boolean {
@@ -83,15 +85,22 @@ export function isChosenViewSaved({ taskViews, chosenViewId }: TaskViewPickerCon
 }
 
 export function isSameQuery(first: TaskViewQuery, second: TaskViewQuery): boolean {
-  return toQueryText(first) === toQueryText(second);
+  const [firstQuery, secondQuery] = [first, second].map(toQueryOfView);
+  return toQueryText(firstQuery) === toQueryText(secondQuery);
 }
 
 export function toShownQuery(context: TaskViewPickerContext): ShownTaskViewQuery {
-  const { filter, sorts } = toDraftQuery(context);
+  const { filter, sorts, limit } = toDraftQuery(context);
   const finishedFilter = toFinishedFilter(filter);
   const isChosen = isKnownView(context, context.chosenViewId);
   const isEmpty = finishedFilter.conditions.length === 0 && sorts.length === 0;
-  const query = { filter: finishedFilter, sorts, manualOrder: toManualOrder(context) };
+  const query = {
+    id: context.chosenViewId,
+    filter: finishedFilter,
+    sorts,
+    limit,
+    manualOrder: toManualOrder(context),
+  };
   return { isQueried: isChosen || !isEmpty, query };
 }
 
@@ -139,7 +148,7 @@ function toSearchedTasks<SearchedTask extends Task>(
   });
 }
 
-function toQueryText(query: TaskViewQuery): string {
+function toQueryText(query: TaskViewQuery | undefined): string {
   return JSON.stringify(query, toSortedKeys);
 }
 

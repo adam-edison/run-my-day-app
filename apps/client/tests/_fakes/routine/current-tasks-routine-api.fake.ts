@@ -1,4 +1,4 @@
-import type { Routine, RoutineIdRequest } from '@run-my-day/core/routine';
+import type { Routine, RoutineIdRequest, RoutineView } from '@run-my-day/core/routine';
 import type { LoadRoutineResult } from '@run-my-day/core/routine-editor';
 import type { Task } from '@run-my-day/core/task';
 
@@ -8,8 +8,8 @@ import { RoutineApiFake } from './routine-api.fake';
 export class CurrentTasksRoutineApiFake extends RoutineApiFake {
   private readonly currentTaskApi: TaskApiFake;
 
-  constructor(routines: Routine[], taskApi: TaskApiFake) {
-    super(routines, taskApi);
+  constructor(routines: Routine[], taskApi: TaskApiFake, views: RoutineView[] = []) {
+    super(routines, taskApi, views);
     this.currentTaskApi = taskApi;
   }
 
@@ -22,10 +22,14 @@ export class CurrentTasksRoutineApiFake extends RoutineApiFake {
 }
 
 function withCurrentTasks(routine: Routine, tasks: Task[]): Routine {
-  const entries = routine.entries.map(entry =>
-    'task' in entry
+  const entries = routine.entries.map(entry => {
+    if ('view' in entry) {
+      return entry;
+    }
+
+    return 'task' in entry
       ? { ...entry, task: tasks.find(task => task.id === entry.task.id) ?? entry.task }
-      : { ...entry, routine: withCurrentTasks(entry.routine, tasks) }
-  );
+      : { ...entry, routine: withCurrentTasks(entry.routine, tasks) };
+  });
   return { ...routine, entries };
 }

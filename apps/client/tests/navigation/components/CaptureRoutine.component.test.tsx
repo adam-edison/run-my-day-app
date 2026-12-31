@@ -78,7 +78,7 @@ describe('adding a routine from the add window', () => {
     await user.press(screen.getByRole('button', { name: 'Add and open' }));
 
     expect(await screen.findByDisplayValue('Morning routine')).toBeOnTheScreen();
-    expect(screen.getByText('No tasks or routines yet.')).toBeOnTheScreen();
+    expect(screen.getByText('Nothing in this routine yet.')).toBeOnTheScreen();
   });
 
   it('keeps the task title and the routine name apart, also after the window closes', async () => {

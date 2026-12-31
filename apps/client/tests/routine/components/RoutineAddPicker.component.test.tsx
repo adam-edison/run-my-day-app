@@ -23,9 +23,9 @@ describe('the picker of the routine editor', () => {
     const field = await openAddPicker(user);
 
     expect(field).toHaveDisplayValue('');
-    expect(field).toHaveProp('placeholder', 'Search tasks and routines');
+    expect(field).toHaveProp('placeholder', 'Search tasks, routines, and views');
     expect(screen.getByText('Add to Morning routine')).toBeOnTheScreen();
-    const options = within(screen.getByLabelText('Matching tasks and routines'));
+    const options = within(screen.getByLabelText('Matching tasks, routines, and views'));
     const tasks = within(options.getByLabelText('Tasks')).getAllByRole('option');
     const routines = within(options.getByLabelText('Routines')).getAllByRole('option');
     expect(tasks.map(option => option.props.accessibilityLabel)).toEqual([
@@ -134,7 +134,7 @@ describe('the picker of the routine editor', () => {
 
     await user.press(screen.getByRole('option', { name: 'Add Shower' }));
 
-    await waitFor(() => expect(screen.queryByLabelText('Task or routine')).toBeNull());
+    await waitFor(() => expect(screen.queryByLabelText('Task, routine, or view')).toBeNull());
     expect(readEntryNames()).toEqual(['Shower']);
   });
 
@@ -148,7 +148,7 @@ describe('the picker of the routine editor', () => {
     await user.press(screen.getByRole('option', { name: 'Add Morning routine' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('A routine cannot contain itself');
-    expect(screen.getByLabelText('Task or routine')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Task, routine, or view')).toBeOnTheScreen();
     expect(routineApi.savedRequests).toEqual([]);
   });
 
@@ -163,8 +163,10 @@ describe('the picker of the routine editor', () => {
 
       await pressEscape();
 
-      expect(screen.queryByLabelText('Task or routine')).toBeNull();
-      expect(screen.getByRole('button', { name: 'Add a task or routine' })).toBeOnTheScreen();
+      expect(screen.queryByLabelText('Task, routine, or view')).toBeNull();
+      expect(
+        screen.getByRole('button', { name: 'Add a task, routine, or view' })
+      ).toBeOnTheScreen();
       expect(await openAddPicker(user)).toHaveDisplayValue('');
     });
   });

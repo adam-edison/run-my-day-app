@@ -10,7 +10,7 @@ import {
 import { toRunLoop } from './run-loop.helpers';
 import { toPauseEndsAt } from './run-pause.helpers';
 import type { StepSave } from './run-save.domain';
-import { toCurrentEndsAt, toRealSeconds } from './run-time.helpers';
+import { toCurrentEndsAt, toRealSeconds, toViewEndsAt } from './run-time.helpers';
 import { toPlaceInRun } from './step-run-place.helpers';
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -22,6 +22,11 @@ export function readNow(clock: RoutineRunClock): number {
 
 export function toTimeLeft(context: RoutineRunContext, clock: RoutineRunClock): number {
   const endsAt = toCurrentEndsAt(context);
+  return Math.max(0, endsAt - readNow(clock));
+}
+
+export function toViewTimeLeft(context: RoutineRunContext, clock: RoutineRunClock): number {
+  const endsAt = toViewEndsAt(context);
   return Math.max(0, endsAt - readNow(clock));
 }
 

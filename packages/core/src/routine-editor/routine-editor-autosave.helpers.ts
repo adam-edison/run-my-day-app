@@ -41,8 +41,8 @@ export function toLoadedContents({ event }: RoutineEditorPieceInput) {
   assertEvent(event, 'loaded');
   const { isArchived } = event.routine;
   const draft = toRoutineDraft(event.routine);
-  const { tasks, routines, dayAndTimeHistory } = event;
-  return { draft, savedDraft: draft, isArchived, tasks, routines, dayAndTimeHistory };
+  const { tasks, routines, views, dayAndTimeHistory } = event;
+  return { draft, savedDraft: draft, isArchived, tasks, routines, views, dayAndTimeHistory };
 }
 
 export function toArchiveSavedContents({ event }: RoutineEditorPieceInput) {
@@ -80,8 +80,8 @@ function hasDraftErrors(context: RoutineEditorContext, draft: RoutineDraft): boo
 function toEntriesErrors(
   routineId: string,
   routines: RoutineEditorContext['routines'],
-  { name, entries }: RoutineDraft
+  { entries }: RoutineDraft
 ): string[] {
-  const problems = findSaveProblems({ id: routineId, name, entries }, routines);
+  const problems = findSaveProblems({ id: routineId, entries }, routines);
   return problems.map(problem => problem.message);
 }

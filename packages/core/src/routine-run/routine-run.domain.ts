@@ -12,7 +12,12 @@ import type { DeviceRuns } from '../running-device/running-device.domain';
 import type { BackgroundTask } from './background-task.domain';
 import type { EventMemory } from './event-memory.domain';
 import type { CompletedInnerRun, InnerRun, RunIdsInterface } from './inner-run.domain';
-import type { BlockContents, NextBlock, RunBlockAnnouncements } from './run-block.domain';
+import type {
+  BlockContents,
+  BlockStepEnd,
+  NextBlock,
+  RunBlockAnnouncements,
+} from './run-block.domain';
 import type { RoutineRunEvent } from './routine-run-event.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type {
@@ -27,10 +32,8 @@ import type { RunSource } from './run-source.domain';
 import type { RunStep } from './run-step.domain';
 import type { SavedRun } from './saved-run.domain';
 
-export interface StepEnd {
+export interface StepEnd extends BlockStepEnd {
   outcome: StepRunRecord['outcome'];
-  realSeconds: number;
-  endedAt: number;
 }
 
 export type OwnedByRoutine<Item> = Item & { routineRunId?: string };
@@ -128,6 +131,7 @@ export interface RoutineRunState extends RoutineAnnouncements {
   currentStartedAt: number;
   currentCountsFrom: number;
   currentEndsAt: number;
+  viewEndsAt: number;
   pausedAt: number | null;
   pauseSeconds: number | null;
   isOvertime: boolean;

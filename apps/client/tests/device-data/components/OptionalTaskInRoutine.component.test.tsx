@@ -91,7 +91,7 @@ describe('an optional task in a routine, without a connection', () => {
     };
     await openOfflineApp([lecture], `/routines/${morningId}`);
 
-    const list = await screen.findByLabelText('Tasks and routines in this routine');
+    const list = await screen.findByLabelText('In this routine');
 
     expect(
       await within(list).findByRole('link', { name: 'Watch the lecture, Canceled, 5 min' })

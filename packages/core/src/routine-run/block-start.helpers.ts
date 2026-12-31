@@ -4,7 +4,7 @@ import { listFirstSaves } from '../block-run/block-saves.helpers';
 import { listStepsAhead, toEndedProgress, toNextStep } from '../block-run/block-steps.helpers';
 import { toBlockMoment } from '../block-run/view-entry.helpers';
 import type { BlockScreenLists } from '../block-screen/block-screen.domain';
-import { toRoutineTaskIds } from '../block-run/block-plan.helpers';
+import { listRoutineMembers } from '../block-run/block-plan.helpers';
 import { toDayAndTimeHistory, toTimeZoneAt } from '../day-and-time/user-date.helpers';
 import type { BlockStart, CalendarMoment, StartedBlock } from './calendar-following.domain';
 import type { RunIdsInterface } from './inner-run.domain';
@@ -21,7 +21,7 @@ export function toPlayableLists(
 ): PlayableLists {
   return {
     tasks: tasks.filter(({ id }) => !busyTaskIds.includes(id)),
-    routineTaskIds: toRoutineTaskIds(routines),
+    members: listRoutineMembers(routines),
     labels,
     history: toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone),
   };

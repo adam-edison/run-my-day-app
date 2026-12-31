@@ -30,13 +30,7 @@ import type {
 } from '../task/task-request.domain';
 import { parseWholeTaskRequest } from '../task/whole-task-request.helpers';
 import { findTaskLengthRefusals } from './task-length.helpers';
-import type {
-  DeviceMoment,
-  DeviceTaskChange,
-  DeviceTaskSave,
-  NewDeviceTask,
-  ProgressMoment,
-} from './device-changes.domain';
+import type { DeviceMoment, DeviceTaskChange, NewDeviceTask } from './device-changes.domain';
 
 export function toNewDeviceTask({ request, createdAt }: NewDeviceTask): Task {
   const { operationId, stepId, title, status, priority, categoryId, tagIds, due, repeat } = request;
@@ -59,7 +53,7 @@ export function applyTaskSave(
   before: Task,
   request: UpdateTaskRequest,
   moment: DeviceMoment
-): DeviceTaskSave {
+): DeviceTaskChange {
   const parsed = parseWholeTaskRequest(before, request);
 
   if (!parsed.success) {
@@ -77,7 +71,7 @@ export function applyTaskSave(
     return { type: 'rejected', rejection: result.refusal };
   }
 
-  const [lengthRefusal] = findTaskLengthRefusals(before, result.edit, moment.routines);
+  const [lengthRefusal] = findTaskLengthRefusals(before, result.edit);
 
   if (lengthRefusal !== undefined) {
     return lengthRefusal;
@@ -94,7 +88,7 @@ export function applyTaskSave(
 export function applyStepDone(
   before: Task,
   request: MarkStepDoneRequest,
-  moment: ProgressMoment
+  moment: DeviceMoment
 ): DeviceTaskChange {
   const result = toStepDone(before, request);
   return applyStepResult(before, result, moment);
@@ -103,7 +97,7 @@ export function applyStepDone(
 export function applyStepReady(
   before: Task,
   request: SetStepReadyRequest,
-  moment: ProgressMoment
+  moment: DeviceMoment
 ): DeviceTaskChange {
   const result = toStepReady(before, request);
   return applyStepResult(before, result, moment);
@@ -112,7 +106,7 @@ export function applyStepReady(
 export function applyStepInterruption(
   before: Task,
   request: InterruptStepRequest,
-  moment: ProgressMoment
+  moment: DeviceMoment
 ): DeviceTaskChange {
   const result = toStepInterrupted(before, request);
   return applyStepResult(before, result, moment);
@@ -121,7 +115,7 @@ export function applyStepInterruption(
 export function applyTaskCompletion(
   before: Task,
   request: CompleteTaskRequest,
-  moment: ProgressMoment
+  moment: DeviceMoment
 ): DeviceTaskChange {
   const completed = toCompletedProgress(before, request);
   return applyProgress(before, completed, moment);
@@ -173,7 +167,7 @@ export function toCreateTaskRequest(request: CreateTaskRequest, createId: () => 
 function applyStepResult(
   before: Task,
   result: StepDoneResult,
-  moment: ProgressMoment
+  moment: DeviceMoment
 ): DeviceTaskChange {
   if (result.type === 'refused') {
     return { type: 'rejected', rejection: result.refusal };
@@ -187,7 +181,7 @@ function applyStepResult(
 function applyProgress(
   before: Task,
   { steps, status }: Pick<Task, 'steps' | 'status'>,
-  moment: ProgressMoment
+  moment: DeviceMoment
 ): DeviceTaskChange {
   const completion = toCompletionRecord(before, status, moment.now);
   const completed = { ...before, steps, status, ...completion };

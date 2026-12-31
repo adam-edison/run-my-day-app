@@ -1,25 +1,25 @@
 import { toRoutineArchiveEvent } from '@run-my-day/core/activity-log';
 import {
   type CreateRoutineRequest,
-  findRoutinesTooLongWithTask,
-  type EstimatedTask,
-  type Routine,
-  toContainerTooLongMessage,
   type RoutineEntryRequest,
   type RoutineIdRequest,
   type RoutineUpdateRefusal,
   type SavedEntries,
   type SavedRoutine,
+  type SentRoutine,
   toRoutine,
   toRoutines,
   toRoutineUpdate,
+  toSavedEntries,
   type UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
+import type { TaskView } from '@run-my-day/core/task-view';
 
 import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { TaskRepositoryInterface } from '../task/task.domain';
 import type { TaskRecurrenceServiceInterface } from '../task/task-recurrence.domain';
+import type { TaskViewRepositoryInterface } from '../task-view/task-view.domain';
 import type {
   RoutineRepositoryInterface,
   RoutineServiceInput,
@@ -32,13 +32,12 @@ import {
   RoutineEntryMissingError,
   RoutineNotFoundError,
   RoutineTooDeepError,
-  RoutinesWithTaskTooLongError,
-  RoutineTooLongError,
 } from './routine.error';
 
 export class RoutineService implements RoutineServiceInterface {
   private readonly routineRepository: RoutineRepositoryInterface;
   private readonly taskRepository: TaskRepositoryInterface;
+  private readonly taskViewRepository: TaskViewRepositoryInterface;
   private readonly taskRecurrenceService: TaskRecurrenceServiceInterface;
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
   private readonly clockClient: ClockClientInterface;
@@ -48,23 +47,24 @@ export class RoutineService implements RoutineServiceInterface {
     this.userId = input.signedInUser.id;
     this.routineRepository = input.routineRepository;
     this.taskRepository = input.taskRepository;
+    this.taskViewRepository = input.taskViewRepository;
     this.taskRecurrenceService = input.taskRecurrenceService;
     this.activityLogRepository = input.activityLogRepository;
     this.clockClient = input.clockClient;
   }
 
-  async createRoutine(request: CreateRoutineRequest): Promise<Routine> {
+  async createRoutine(request: CreateRoutineRequest): Promise<SentRoutine> {
     const created = await this.routineRepository.createRoutine({ ...request, userId: this.userId });
     const [routine] = await this.withLastRuns([created]);
     return { ...created, lastRunAt: routine?.lastRunAt ?? null, entries: [] };
   }
 
-  async findRoutines(): Promise<Routine[]> {
+  async findRoutines(): Promise<SentRoutine[]> {
     const saved = await this.findSavedRoutines([]);
     return toRoutines(saved);
   }
 
-  async getRoutine({ id }: RoutineIdRequest): Promise<Routine> {
+  async getRoutine({ id }: RoutineIdRequest): Promise<SentRoutine> {
     const saved = await this.findSavedRoutines([]);
     const routine = saved.routinesById.get(id);
 
@@ -75,7 +75,7 @@ export class RoutineService implements RoutineServiceInterface {
     return toRoutine(routine, saved);
   }
 
-  async updateRoutine(request: UpdateRoutineRequest): Promise<Routine> {
+  async updateRoutine(request: UpdateRoutineRequest): Promise<SentRoutine> {
     await this.routineRepository.lockRoutines(this.userId);
     const requested = request.entries ?? request.entryChanges?.added ?? [];
     const saved = await this.findSavedRoutines(requested);
@@ -90,7 +90,7 @@ export class RoutineService implements RoutineServiceInterface {
     return toRoutine({ ...updated, lastRunAt }, saved);
   }
 
-  async setArchived(request: RoutineIdRequest, isArchived: boolean): Promise<Routine> {
+  async setArchived(request: RoutineIdRequest, isArchived: boolean): Promise<SentRoutine> {
     const { isChanged } = await this.routineRepository.setArchived(
       request,
       isArchived,
@@ -106,20 +106,6 @@ export class RoutineService implements RoutineServiceInterface {
     return this.getRoutine(request);
   }
 
-  async refuseTooLongRoutinesWithTask(task: EstimatedTask): Promise<void> {
-    await this.routineRepository.lockRoutines(this.userId);
-    const stored = await this.routineRepository.findRoutines(this.userId);
-    const unread = stored.map(routine => ({ ...routine, lastRunAt: null }));
-    const saved = await this.toSavedEntries(unread, []);
-    const routines = toRoutines(saved);
-    const routineNames = findRoutinesTooLongWithTask(routines, task);
-
-    if (routineNames.length > 0) {
-      const message = toContainerTooLongMessage(routineNames);
-      throw new RoutinesWithTaskTooLongError(message, routineNames);
-    }
-  }
-
   private async withLastRuns(routines: StoredRoutine[]): Promise<SavedRoutine[]> {
     const runStarts = await this.activityLogRepository.findLatestRunStarts(this.userId);
     const startPairs = runStarts.map(({ routineId, startedAt }) => [routineId, startedAt] as const);
@@ -130,24 +116,25 @@ export class RoutineService implements RoutineServiceInterface {
     }));
   }
 
-  private async findSavedRoutines(requested: RoutineEntryRequest[]): Promise<SavedEntries> {
+  private async findSavedRoutines(
+    requested: RoutineEntryRequest[]
+  ): Promise<SavedEntries<TaskView>> {
     const stored = await this.routineRepository.findRoutines(this.userId);
     const routines = await this.withLastRuns(stored);
-    return this.toSavedEntries(routines, requested);
+    return this.withEntryContents(routines, requested);
   }
 
-  private async toSavedEntries(
+  private async withEntryContents(
     routines: SavedRoutine[],
     requested: RoutineEntryRequest[]
-  ): Promise<SavedEntries> {
+  ): Promise<SavedEntries<TaskView>> {
     const entries = [...routines.flatMap(routine => routine.entries), ...requested];
     const taskIds = entries.flatMap(entry => ('taskId' in entry ? [entry.taskId] : []));
     const uniqueTaskIds = [...new Set(taskIds)];
     const savedTasks = await this.taskRepository.findTasksByIds(uniqueTaskIds, this.userId);
     const tasks = await this.taskRecurrenceService.toCurrentTasks(savedTasks);
-    const taskPairs = tasks.map(task => [task.id, task] as const);
-    const routinePairs = routines.map(routine => [routine.id, routine] as const);
-    return { tasksById: new Map(taskPairs), routinesById: new Map(routinePairs) };
+    const views = await this.taskViewRepository.findTaskViews(this.userId);
+    return toSavedEntries({ tasks, routines, views });
   }
 }
 
@@ -166,7 +153,5 @@ function toRefusalError(refusal: RoutineUpdateRefusal): Error {
     return new RoutineContainsItselfError(refusal.message);
   }
 
-  return refusal.rejection === 'tooDeep'
-    ? new RoutineTooDeepError(refusal.message)
-    : new RoutineTooLongError(refusal.message);
+  return new RoutineTooDeepError(refusal.message);
 }

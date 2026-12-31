@@ -6,6 +6,7 @@ The app is down while no device runs your day, such as when the phone's battery 
 
 - The current step keeps counting. When its time runs out and it does not wait for done, it is done at that moment, and the next step starts at the same moment.
 - A step with "wait for done" goes into overtime at the moment its time runs out. It stays current until you confirm it done.
+- A view with a limit of minutes keeps counting too. When its time is up, it stops the current step at that moment, and the next step starts.
 - A run whose last step ends during downtime is complete at that moment.
 - A step that ended during downtime is recorded with the time at which it ended. A repeating task that it completes also counts from that time.
 - A background step keeps running through downtime. When it ends, its task returns to the run at the same moment as with the app open.
@@ -31,6 +32,12 @@ Morning routine: Shower 10 min, Dishes 10 min, Pack gym bag 5 min, which waits f
 Morning routine: Shower 10 min, Dress 10 min
 07:00  Shower starts; the app stops
 07:40  the app runs again -> Morning routine was complete at 07:20
+
+Morning routine: Errands view (limit 10 min) with Clean car 30 min, then Shower 10 min
+09:00  Clean car starts
+09:04  the app stops
+09:15  the app runs again -> the view stopped Clean car at 09:10 with 10 min elapsed;
+       Shower runs since 09:10, with 5 min left
 ```
 
 ```text

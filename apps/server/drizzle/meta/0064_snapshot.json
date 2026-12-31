@@ -1,5 +1,5 @@
 {
-  "id": "dfc76106-4fc1-4084-8254-7c348190c142",
+  "id": "ad02ba0f-efa7-4c24-8978-b11c99df8b58",
   "prevId": "5f0a2d0a-b881-4f65-a69f-bfdd9d798b72",
   "version": "7",
   "dialect": "postgresql",
@@ -179,86 +179,6 @@
           ],
           "using": "\"activity_log\".\"user_id\" = signed_in_user_id()",
           "withCheck": "\"activity_log\".\"user_id\" = signed_in_user_id()"
-        }
-      },
-      "checkConstraints": {},
-      "isRLSEnabled": true
-    },
-    "public.announcement_settings": {
-      "name": "announcement_settings",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "announces_free_time": {
-          "name": "announces_free_time",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "announcement_settings_user_id_user_id_fk": {
-          "name": "announcement_settings_user_id_user_id_fk",
-          "tableFrom": "announcement_settings",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "announcement_settings_user_id_unique": {
-          "name": "announcement_settings_user_id_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "user_id"
-          ]
-        }
-      },
-      "policies": {
-        "row_of_signed_in_user": {
-          "name": "row_of_signed_in_user",
-          "as": "PERMISSIVE",
-          "for": "ALL",
-          "to": [
-            "public"
-          ],
-          "using": "\"announcement_settings\".\"user_id\" = signed_in_user_id()",
-          "withCheck": "\"announcement_settings\".\"user_id\" = signed_in_user_id()"
         }
       },
       "checkConstraints": {},
@@ -643,41 +563,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
-        },
-        "announces_start": {
-          "name": "announces_start",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "announces_overbooked": {
-          "name": "announces_overbooked",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "announces_warning": {
-          "name": "announces_warning",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "announces_end": {
-          "name": "announces_end",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "warning_seconds": {
-          "name": "warning_seconds",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 300
         }
       },
       "indexes": {
@@ -768,10 +653,6 @@
         "block_buffer_minutes_is_in_range": {
           "name": "block_buffer_minutes_is_in_range",
           "value": "\"block\".\"buffer_minutes\" between 0 and 240"
-        },
-        "block_warning_seconds_is_positive": {
-          "name": "block_warning_seconds_is_positive",
-          "value": "\"block\".\"warning_seconds\" > 0"
         }
       },
       "isRLSEnabled": true
@@ -2660,6 +2541,12 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
+        },
+        "task_view_id": {
+          "name": "task_view_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -2683,6 +2570,21 @@
           "columns": [
             {
               "expression": "inner_routine_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "routine_entry_task_view_id_index": {
+          "name": "routine_entry_task_view_id_index",
+          "columns": [
+            {
+              "expression": "task_view_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2761,6 +2663,19 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        },
+        "routine_entry_task_view_id_task_view_id_fk": {
+          "name": "routine_entry_task_view_id_task_view_id_fk",
+          "tableFrom": "routine_entry",
+          "tableTo": "task_view",
+          "columnsFrom": [
+            "task_view_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2787,9 +2702,9 @@
         }
       },
       "checkConstraints": {
-        "routine_entry_is_task_or_routine": {
-          "name": "routine_entry_is_task_or_routine",
-          "value": "num_nonnulls(\"routine_entry\".\"task_id\", \"routine_entry\".\"inner_routine_id\") = 1"
+        "routine_entry_is_task_routine_or_view": {
+          "name": "routine_entry_is_task_routine_or_view",
+          "value": "num_nonnulls(\"routine_entry\".\"task_id\", \"routine_entry\".\"inner_routine_id\", \"routine_entry\".\"task_view_id\") = 1"
         }
       },
       "isRLSEnabled": true
@@ -3435,6 +3350,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'[]'::jsonb"
+        },
+        "limit": {
+          "name": "limit",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {

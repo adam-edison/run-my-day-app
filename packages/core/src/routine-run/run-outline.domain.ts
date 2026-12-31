@@ -7,7 +7,7 @@ export type RunProgress = Pick<
   'runId' | 'steps' | 'currentIndex' | 'skippedIndexes' | 'background'
 >;
 
-export type RunLinePhase = 'done' | 'skipped' | 'current' | 'background' | 'left';
+export type RunLinePhase = 'done' | 'skipped' | 'stopped' | 'current' | 'background' | 'left';
 
 export interface RunPart {
   step: RunStep;
