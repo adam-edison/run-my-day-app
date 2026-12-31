@@ -16,13 +16,12 @@ Write no code in this piece. Work on the ticket's branch, which the `pick-ticket
 5. Settle every open point from steps 2 to 4 with the `decide` skill, without asking the developer.
 6. Write the plan in the "Plan" section of the working comment. Then write the hand test and the automated steps in the same comment, by following the `hand-test-steps` skill.
 7. Check the list of assumptions, as section 2 of the `decide` skill describes.
-8. Show the developer everything in one last message, so that they can judge the plan without reading an earlier one:
-   - as the first sentence, "Correct each choice below that is wrong, or tell me to build #<number>." When there is no assumption, write "Tell me to build #<number>, or what is wrong with this plan."
-   - what the ticket builds, in one or two everyday sentences. Put the picture of each screen that the ticket adds or changes directly under the sentence about that screen, in the form that section 1 of the `decide` skill describes. When a picture belongs to a choice, show it only under that choice.
-   - the numbered list of assumptions, with the ones that change the most for the developer first. Give them the same numbers in the working comment. When there are none, say so.
+8. Show the developer the assumptions one at a time, as section 1 of the `decide` skill describes. Say in the first message what the ticket builds, in one or two everyday sentences. After the last assumption, show the plan in one message:
+   - as the first sentence, "Tell me to build #<number>, or what is wrong with this plan."
+   - what the ticket builds, in one or two everyday sentences. Send the picture of the screen that the ticket adds or changes the most with `SendUserFile` right before the message.
    - a link to the ticket, which holds the full plan and the steps
-   - as the last line, the question "Should I build this?". The page then shows a "Build it" button, so the developer types nothing when the plan is right. It also keeps an unanswered question while you work
+   - as the last line, the question "Should I build this?"
 
    Leave out the files you read, the rules you followed, and the steps. Never use the `AskUserQuestion` tool, because its card covers the text that the developer needs to read.
-9. Wait for the developer's reply before building. "Build" confirms the plan. Corrections alone also confirm everything that they do not mention, so apply them as section 3 of the `decide` skill describes, and build without showing the plan again. When the reply asks for another design or for an explanation, give it, and wait again. Only the developer confirms a plan. A coordinator that starts a builder brings the plan to the developer and never confirms it on the developer's behalf.
+9. Wait for the developer's reply before building. "Build" confirms the plan. Corrections of the plan alone also confirm everything that they do not mention, so apply them as section 3 of the `decide` skill describes, and build without showing the plan again. When the reply asks for another design or for an explanation, give it, and wait again. Only the developer confirms a plan. A coordinator that starts a builder brings the plan to the developer and never confirms it on the developer's behalf.
 10. Rename the "Plan" section of the working comment to "Confirmed plan", and add the date of the developer's confirmation.

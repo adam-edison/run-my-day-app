@@ -27,6 +27,10 @@ export class HandTestPage {
     return `http://localhost:${this.harness.page.port}`;
   }
 
+  get testAddress(): string {
+    return `${this.address}/#${TICKET_NUMBER}`;
+  }
+
   async start(): Promise<void> {
     this.server = await startPageServer(this.harness);
     const { port } = this.server.address() as AddressInfo;
@@ -80,15 +84,8 @@ export const test = base.extend<{ handTestPage: HandTestPage }>({
   handTestPage: async ({ browser: _browser }, provide) => {
     const folder = await mkdtemp(join(tmpdir(), 'run-my-day-hand-tests-'));
     const page = { path: '', scriptPath: '', logPath: '', port: 0, httpsPort: 4142 };
-    const claude = { path: 'false', timeoutMilliseconds: 5000 };
     const databasePath = join(folder, '.harness', 'progress.sqlite');
-    const handTestPage = new HandTestPage({
-      databasePath,
-      page,
-      claude,
-      sessionRecordsFolder: folder,
-      transcriptsFolder: folder,
-    });
+    const handTestPage = new HandTestPage({ databasePath, page });
     await handTestPage.start();
     await provide(handTestPage);
     await handTestPage.stop();

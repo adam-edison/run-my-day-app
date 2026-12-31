@@ -19,21 +19,19 @@ Never ask the developer a question while you work on a ticket. Settle each open 
 3. Otherwise, choose the simplest behavior that fits the other rules and the design. Never add a special rule for a rare case when a general rule can cover it. When the choice is about technology or how people use such a feature, research it first.
 4. Add the choice to the "Assumptions" section of the ticket's working comment right away, as the `next-ticket` skill describes. List a choice only when it changes how the app looks or works, what it saves, or which technology it uses. Also list each new ticket that you propose, and each other ticket that you want to build together with this one.
 
-Write each assumption as one numbered item, so that the developer understands it in one quick reading. Start with what the app will do, in bold, in one everyday sentence. Then add a sentence only when it helps the developer to judge the choice: what they do to see it, how the app works today, or which earlier decision of theirs it changes. Leave out file names, other options, research, and what the documentation does or does not say. Keep this form in every message to the developer, because the hand test page puts a text box under each numbered item that starts in bold.
+Write each assumption as one numbered item, so that the developer understands it in one quick reading. Start with what the app will do, in bold, in one everyday sentence. Then add a sentence only when it helps the developer to judge the choice: what they do to see it, how the app works today, or which earlier decision of theirs it changes. Leave out file names, other options, research, and what the documentation does or does not say.
 
 ```markdown
 1. **When you skip a task, it stays skipped until its block ends.** The task stays due.
-
-   ![You see "Skipped" on the task](skipped-task.png)
 ```
 
-When a choice changes what a screen shows, put its picture directly under it, as in the example. Send the picture first with `SendUserFile`, and use its file name in the message. The hand test page then shows it large in that place, with your words below it. It moves a picture that your message does not name to the end, far from its choice. When the design does not draw the choice yet, draw it first. For a choice that only changes what the developer hears, or when something happens, use no picture. Never list the pictures in words, and never tell the developer to look for them.
+The developer reads and answers in this chat. Show them one assumption in each message, the one that changes the most for them first. Tell the whole situation in that message, so that they can judge the choice without opening or remembering anything. Send a picture of it with `SendUserFile` right before the message, so that it stands directly above your words. When the design does not draw the choice yet, draw it first. For a choice about what the developer hears, or about when something happens, draw each step in its order. End the message with "Is this right?", and send the next assumption after their reply.
 
-Two things still need the developer: an action that only they can do, such as a sign-in or a merge, and the confirmation of the plan. For an action, ask for it in one question, such as "Can you sign in to Google on the Mac mini?". The hand test page keeps an unanswered question until the developer answers it. When the question no longer applies, start a line of your next message with "I take my question back." The page then removes the question.
+Two things still need the developer: an action that only they can do, such as a sign-in or a merge, and the confirmation of the plan. For an action, ask for it in one question, such as "Can you sign in to Google on the Mac mini?". When you must write another message before the developer answers, ask the question again at the end of that message.
 
 ## 2. Check the list
 
-Before you show the list to the developer, start one fresh subagent that checks all new assumptions, and wait for its report. Give it the text below, with the ticket number, what the ticket builds, and each assumption. Leave out why you chose them, and which files you read.
+Before you show the first assumption to the developer, start one fresh subagent that checks all new assumptions, and wait for its report. Give it the text below, with the ticket number, what the ticket builds, and each assumption. Leave out why you chose them, and which files you read.
 
 ```markdown
 Find out whether each assumption below is already settled. Change nothing, and do not use your own opinion.
@@ -59,10 +57,10 @@ Read each quote in its place. When it settles the point, follow it, change the p
 
 ## 3. Use the corrections
 
-The developer corrects only what is wrong. Every assumption that they do not mention is right.
+The developer corrects only what is wrong. When their reply to an assumption corrects nothing, the assumption is right.
 
 1. When the reply also asks you something, answer each question first in your next message, before anything else.
-2. After each reply, add "Seen" and the date to every assumption that your message listed. The next message lists only the ones without that mark.
+2. After each reply, add "Seen" and the date to the assumption that your message showed. The next message shows one without that mark.
 3. Save each correction right away in the "Answers" section of the working comment, as one bullet. Start with the decision as a short question in bold. Then give the decision in one or two sentences, with only the context needed to understand it. End with the developer and the date. Then take the assumption off the list.
 
    ```markdown

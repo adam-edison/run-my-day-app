@@ -10,36 +10,10 @@ const FONT_FOLDER = resolve(import.meta.dirname, '../../../node_modules/@expo-go
 const HTML = 'text/html; charset=utf-8';
 const SCRIPT = 'text/javascript; charset=utf-8';
 const FONT = 'font/ttf';
-const BROWSER_SCRIPTS = [
-  'page',
-  'list-view',
-  'pull-request-row',
-  'question-view',
-  'question-links',
-  'question-body',
-  'assumption-boxes',
-  'answer-draft',
-  'answer-view',
-  'message-pictures',
-  'message-view',
-  'test-view',
-  'case-view',
-  'entries',
-  'elements',
-  'times',
-];
-
-const DOMAIN_SCRIPTS = [
-  'hand-test.domain',
-  'message-text.domain',
-  'assumption-notes.domain',
-  'quick-answer.domain',
-];
+const BROWSER_SCRIPTS = ['page', 'test-view', 'case-view', 'entries', 'elements', 'times'];
 
 const PAGE_FILES = new Map([
-  ...DOMAIN_SCRIPTS.map(
-    name => [`/${name}`, { path: join(import.meta.dirname, `${name}.ts`), type: SCRIPT }] as const
-  ),
+  ['/hand-test.domain', { path: join(import.meta.dirname, 'hand-test.domain.ts'), type: SCRIPT }],
   ['/', { path: join(BROWSER_FOLDER, 'index.html'), type: HTML }],
   ['/page.css', { path: join(BROWSER_FOLDER, 'page.css'), type: 'text/css; charset=utf-8' }],
   ...BROWSER_SCRIPTS.map(
