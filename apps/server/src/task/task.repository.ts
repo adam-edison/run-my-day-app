@@ -5,6 +5,7 @@ import {
   type StepUpdate,
   type Task,
   type TaskIdRequest,
+  toStartSounds,
 } from '@run-my-day/core/task';
 import { and, eq, isNotNull, type SQL } from 'drizzle-orm';
 
@@ -15,6 +16,7 @@ import type {
   TaskRepositoryInput,
   TaskCreation,
   StepGroupRepositoryInterface,
+  StepSoundRepositoryInterface,
   TaskRepositoryInterface,
   TaskTagRepositoryInterface,
   TaskUpdate,
@@ -29,15 +31,18 @@ import { toStep, toTask } from './task-rows.schema';
 export class TaskRepository implements TaskRepositoryInterface {
   private readonly transaction: DatabaseTransaction;
   private readonly stepGroups: StepGroupRepositoryInterface;
+  private readonly stepSounds: StepSoundRepositoryInterface;
   private readonly taskTags: TaskTagRepositoryInterface;
 
   constructor({
     databaseTransaction,
     stepGroupRepository,
+    stepSoundRepository,
     taskTagRepository,
   }: TaskRepositoryInput) {
     this.transaction = databaseTransaction;
     this.stepGroups = stepGroupRepository;
+    this.stepSounds = stepSoundRepository;
     this.taskTags = taskTagRepository;
   }
 
@@ -167,7 +172,12 @@ export class TaskRepository implements TaskRepositoryInterface {
     const newRows = takenRows.length === 0 ? [] : await this.insertFreeSteps(rowsWithNewIds);
     const savedRows = [...keptRows, ...newRows];
     const orderedRows = savedRows.sort((first, second) => first.position - second.position);
-    return orderedRows.map(toStep);
+    const savedSteps = orderedRows.map(row => {
+      const startSounds = toStartSounds({ ...steps[row.position], id: row.id });
+      return { ...toStep(row), startSounds };
+    });
+    await this.stepSounds.insertStartSounds(savedSteps, userId);
+    return savedSteps;
   }
 
   private insertFreeSteps(rows: (typeof step.$inferInsert)[]) {
@@ -195,11 +205,18 @@ export class TaskRepository implements TaskRepositoryInterface {
       }
     }
 
+    const stepIds = rows.flatMap(row => (row.step === null ? [] : [row.step.id]));
+    const soundsByStep = await this.stepSounds.findStartSounds(stepIds, userId);
     const groupsByTask = await this.stepGroups.findGroups([...found.keys()], userId);
     const tagIdsByTask = await this.taskTags.findTagIds([...found.keys()], userId);
     return [...found].map(([id, { row, steps }]) => {
       const groups = groupsByTask.get(id) ?? [];
-      return toTask(row, { groups, steps, tagIds: tagIdsByTask.get(id) ?? [] });
+      const stepsWithSounds = steps.map(savedStep => {
+        const startSounds = soundsByStep.get(savedStep.id) ?? [];
+        return { ...savedStep, startSounds };
+      });
+      const tagIds = tagIdsByTask.get(id) ?? [];
+      return toTask(row, { groups, steps: stepsWithSounds, tagIds });
     });
   }
 }

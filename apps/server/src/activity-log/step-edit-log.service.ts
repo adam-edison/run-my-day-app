@@ -14,8 +14,8 @@ export class StepEditLogService implements StepEditLogServiceInterface {
     this.itemEditLogService = itemEditLogService;
   }
 
-  async recordStepEdits({ before, after, editEventId, occurredAt }: StepEditRecord): Promise<void> {
-    const changes = toStepChanges(before, after);
+  async recordStepEdits({ editEventId, occurredAt, ...save }: StepEditRecord): Promise<void> {
+    const changes = toStepChanges(save);
 
     for (const change of changes) {
       await this.itemEditLogService.recordItemEdit({

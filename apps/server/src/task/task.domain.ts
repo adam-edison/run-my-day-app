@@ -6,6 +6,8 @@ import type {
   Repeat,
   RestoreProgressRequest,
   SavedTask,
+  StartSound,
+  Step,
   StepGroup,
   StepUpdate,
   Task,
@@ -30,6 +32,8 @@ import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type { LabelServiceInterface } from '../label/label.domain';
+import type { OwnSoundServiceInterface } from '../own-sound/own-sound.domain';
+import type { TrackRepositoryInterface } from '../playlist/playlist.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { api } from '../api/api.domain';
 import type {
@@ -162,8 +166,19 @@ export interface TaskTagRepositoryInterface {
   findTagIds(taskIds: string[], userId: string): Promise<Map<string, string[]>>;
 }
 
+export interface StepSoundRepositoryInput {
+  databaseTransaction: DatabaseTransaction;
+  trackRepository: TrackRepositoryInterface;
+}
+
+export interface StepSoundRepositoryInterface {
+  insertStartSounds(steps: Step[], userId: string): Promise<void>;
+  findStartSounds(stepIds: string[], userId: string): Promise<Map<string, StartSound[]>>;
+}
+
 export interface TaskRepositoryInput {
   databaseTransaction: DatabaseTransaction;
+  stepSoundRepository: StepSoundRepositoryInterface;
   stepGroupRepository: StepGroupRepositoryInterface;
   taskTagRepository: TaskTagRepositoryInterface;
 }
@@ -180,6 +195,7 @@ export interface TaskServiceInput {
   clockClient: ClockClientInterface;
   taskEditRefusalService: TaskEditRefusalServiceInterface;
   labelService: LabelServiceInterface;
+  ownSoundService: OwnSoundServiceInterface;
   dayAndTimeRepository: DayAndTimeRepositoryInterface;
 }
 
