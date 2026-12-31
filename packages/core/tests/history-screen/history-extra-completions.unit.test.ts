@@ -27,6 +27,38 @@ describe('extra completions in History', () => {
     ]);
   });
 
+  it('shows one entry for a completion that changed its step, and keeps the row of a step checked off earlier', () => {
+    const step = {
+      itemType: 'step' as const,
+      itemId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e01',
+      eventType: 'statusChanged' as const,
+    };
+    const earlier: ActivityEvent = {
+      ...step,
+      id: '3d9e4f5a-6b7c-4d8e-9f9a-0b1c2d3e4f5a',
+      occurredAt: '2026-12-18T09:00:00.000Z',
+      changes: { status: { old: 'ready', new: 'done' } },
+    };
+    const stepDone: ActivityEvent = {
+      ...step,
+      id: '4e0f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b',
+      occurredAt: extraCompletion.occurredAt,
+      changes: { status: { old: 'ready', new: 'done' } },
+    };
+    const stepReady: ActivityEvent = {
+      ...stepDone,
+      id: '5f1a6b7c-8d9e-4f0a-9b1c-2d3e4f5a6b7c',
+      changes: { status: { old: 'done', new: 'ready' } },
+    };
+
+    const entries = toTaskHistoryEntries(meditate, [earlier, stepDone, stepReady, extraCompletion]);
+
+    expect(entries.map(({ title, change }) => [title, change])).toEqual([
+      ['Meditate', 'Extra completion'],
+      ['Sit', 'Done'],
+    ]);
+  });
+
   it('finds the entry by "extra", and not by "done"', () => {
     const found = toTaskHistoryEntries(meditate, [extraCompletion], 'extra');
     const notFound = toTaskHistoryEntries(meditate, [extraCompletion], 'done');
