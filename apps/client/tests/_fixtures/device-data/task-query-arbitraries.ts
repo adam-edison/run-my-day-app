@@ -1,12 +1,8 @@
 import type { Repeat, Task } from '@run-my-day/core/task';
-import type { TaskListQuery } from '@run-my-day/core/task-screen';
 import type {
-  TaskView,
   TaskViewCondition,
   TaskViewGroup,
-  TaskViewLimit,
   TaskViewProperty,
-  TaskViewSort,
 } from '@run-my-day/core/task-view';
 import { taskViewFieldSet } from '@run-my-day/core/task-view-builder';
 import type { ListOperatorChoice, ListValueKind } from '@run-my-day/core/list-query';
@@ -14,7 +10,7 @@ import fc from 'fast-check';
 
 import { categoryIds, tagIds } from './label-arbitraries';
 
-const taskIds = Array.from(
+export const taskIds = Array.from(
   { length: 12 },
   (_, index) => `5d8c6b0e-8d3a-4a43-8d2e-${String(index).padStart(12, '0')}`
 );
@@ -139,61 +135,7 @@ const thirdGroups = toGroups(conditions);
 
 const secondGroups = toGroups(fc.oneof(conditions, thirdGroups));
 
-const filters = toGroups(fc.oneof(conditions, secondGroups));
-
-const sortProperties: fc.Arbitrary<TaskViewSort['property']> = fc.constantFrom(
-  'title',
-  'status',
-  'priority',
-  'due',
-  'repeat',
-  'estimate',
-  'steps',
-  'createdAt',
-  'routine'
-);
-
-const directions = fc.constantFrom('ascending' as const, 'descending' as const);
-
-const fieldSorts: fc.Arbitrary<TaskViewSort[]> = fc.uniqueArray(
-  fc.record({ property: sortProperties, direction: directions }),
-  { maxLength: 3, selector: sort => sort.property }
-);
-
-const sorts: fc.Arbitrary<TaskViewSort[]> = fc.oneof(
-  fieldSorts,
-  fc.constant<TaskViewSort[]>([{ property: 'manual', direction: 'ascending' }])
-);
-
-const manualOrders = fc.uniqueArray(fc.constantFrom(...taskIds), { maxLength: 8 });
-
-const limits: fc.Arbitrary<TaskViewLimit | null> = fc.option(
-  fc.record({
-    unit: fc.constantFrom('tasks' as const, 'minutes' as const),
-    count: fc.integer({ min: 1, max: 20 }),
-  })
-);
-
-export const manualViews: fc.Arbitrary<TaskView> = fc.record({
-  id: fc.constant('7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f'),
-  createdAt: fc.constant('2026-12-01T15:00:00.000Z'),
-  name: fc.constant('My order'),
-  filter: filters,
-  sorts: fc.constant<TaskViewSort[]>([{ property: 'manual', direction: 'ascending' }]),
-  manualOrder: manualOrders,
-  limit: limits,
-});
-
-export const listQueries: fc.Arbitrary<TaskListQuery> = fc.record({
-  view: fc.option(fc.record({ filter: filters, sorts, manualOrder: manualOrders, limit: limits })),
-  search: fc.constantFrom('', '', '  ', 'ÉCOLE', 'pay', '%', '_', ' zebra ', 'nothing'),
-  areDoneAndCanceledShown: fc.boolean(),
-  countedViews: fc
-    .array(fc.record({ filter: filters, sorts, manualOrder: manualOrders, limit: limits }), {
-      maxLength: 2,
-    })
-    .map(views => views.map((view, index) => ({ id: `view-${index}`, ...view }))),
-});
+export const filters = toGroups(fc.oneof(conditions, secondGroups));
 
 function toGroups(items: fc.Arbitrary<TaskViewGroup['conditions'][number]>) {
   return fc.record({

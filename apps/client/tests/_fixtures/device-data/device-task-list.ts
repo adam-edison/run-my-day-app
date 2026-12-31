@@ -1,4 +1,5 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
+import type { Label } from '@run-my-day/core/label';
 import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskListQuery } from '@run-my-day/core/task-screen';
@@ -46,12 +47,14 @@ export async function openDeviceTaskList({
   tasks = [],
   routines = [],
   taskViews = [],
+  labels = [],
   now = '2026-12-18T15:00:00.000Z',
   onStatement,
 }: {
   tasks?: Task[];
   routines?: Routine[];
   taskViews?: TaskView[];
+  labels?: Label[];
   now?: string;
   onStatement?: StatementListener;
 }) {
@@ -63,7 +66,7 @@ export async function openDeviceTaskList({
     routines,
     taskViews,
     playlists: [],
-    labels: [],
+    labels,
     history,
     loadedAt: now,
   });
