@@ -8,6 +8,7 @@ import { StepStartButton } from '../../routine-run/components/StepStartButton.co
 import type { StepDigitEntry } from '../step-dialog.domain';
 import type { StepSettingsProps } from '../task.domain';
 import { StepDigitDialogs } from './StepDigitDialogs.component';
+import { StepMusicRow } from './StepMusicRow.component';
 import { StepNameField } from './StepNameField.component';
 import { StepStatusRow } from './StepStatusRow.component';
 import { StepValueRow } from './StepValueRow.component';
@@ -20,6 +21,7 @@ export function StepSettings({
   canEdit,
   statusAccess,
   saveStatus,
+  onOpenMusic,
 }: StepSettingsProps) {
   const [openEntry, setOpenEntry] = useState<StepDigitEntry | null>(null);
   const { key, title, estimateSeconds, loopCount, waitForDone, announcesStart } = step;
@@ -71,6 +73,7 @@ export function StepSettings({
         isDisabled={!canEdit}
         onChange={isOn => stepActions.changeStepAnnouncesStart(key, isOn)}
       />
+      <StepMusicRow music={step.music} canEdit={canEdit} onPress={onOpenMusic} />
       <StepStartButton
         source={{ type: 'step', id: key, taskId }}
         canStart={canEdit}

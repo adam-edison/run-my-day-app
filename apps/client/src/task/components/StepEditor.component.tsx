@@ -16,6 +16,7 @@ export function StepEditor({
   statusAccess,
   saveStatus,
   onBack,
+  onOpenMusic,
 }: StepEditorProps) {
   const [isUngrouped, setIsUngrouped] = useState(false);
 
@@ -34,6 +35,7 @@ export function StepEditor({
           canEdit={isTaskOpen && step.status !== 'done'}
           statusAccess={statusAccess}
           saveStatus={saveStatus}
+          onOpenMusic={onOpenMusic}
         />
       </View>
     );

@@ -1,6 +1,6 @@
 import type { StepMusic } from './music-setting.domain';
 
-export type OwnMusic = Exclude<StepMusic, { type: 'alreadyPlaying' }>;
+type OwnMusic = Exclude<StepMusic, { type: 'alreadyPlaying' }>;
 
 export interface MusicLayer {
   key: string;

@@ -1,3 +1,4 @@
+import type { RoutineMusic } from '@run-my-day/core/run-music';
 import type { Routine } from '@run-my-day/core/routine';
 import type { EntryContent, EntryDraft, EntryMode } from '@run-my-day/core/routine-editor';
 import type { SaveStatus } from '@run-my-day/core/task-editor';
@@ -45,6 +46,25 @@ export interface RoutineEditorScreenProps {
   id: string;
   onDone: () => void;
   onOpenSettings: () => void;
+  onOpenMusic: () => void;
+}
+
+export interface RoutineMusicRowProps {
+  music: RoutineMusic | undefined;
+  canEdit: boolean;
+  onPress: () => void;
+}
+
+export interface RoutineMusicScreenProps {
+  onBack: () => void;
+  onOpenChoice: () => void;
+}
+
+export interface RoutinePlaylistProps {
+  id: string;
+  name: string;
+  canEdit: boolean;
+  onRemove: () => void;
 }
 
 export interface RoutineSettingsScreenProps {

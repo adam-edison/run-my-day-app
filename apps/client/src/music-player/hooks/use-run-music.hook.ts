@@ -19,7 +19,7 @@ export function useRunMusic(actor: MusicPlayerActor): void {
 
     const now = clock.now().getTime();
     const startsEndAt = toStartsEndAt(followed.queues, now);
-    const isWaiting = startsEndAt > now;
+    const isWaiting = startsEndAt > Math.max(now, heardStartsUntil);
     const run = toRunMusic(followed.snapshot, isWaiting);
 
     if (!isSameRunMusic(lastRun.current, run)) {

@@ -4,10 +4,9 @@ import type { Routine } from '../../../src/routine/routine';
 import type { RoutineRunApis, RunListActor } from '../../../src/routine-run/routine-run';
 import { toRunMusic } from '../../../src/run-music/run-music';
 import type { Task } from '../../../src/task/task';
-import { toBlockApis } from '../block-run/block-apis';
 import { toRoutine } from '../routine-editor/ready-routine-editor';
 import { type StepLine, toStepTask } from '../routine-run/background-run';
-import { openRunActor, toRunLogApi, toRunStore } from '../routine-run/routine-run';
+import { openRunActor, toApis } from '../routine-run/routine-run';
 
 type MusicStepLine = [title: string, minutes: number, music?: string, kind?: 'background'];
 
@@ -32,18 +31,9 @@ export async function openMusicRun(routines: Routine[]): Promise<RunListActor> {
       ? { type: 'rejected', rejection: 'notFound' }
       : { type: 'loaded', routine };
   });
-  const markStepDone = vi
-    .fn<RoutineRunApis['taskApi']['markStepDone']>()
-    .mockResolvedValue({ type: 'rejected', rejection: 'notFound' });
-  const actor = openRunActor({
-    routineApi: { getRoutine },
-    taskApi: { getTask: vi.fn(), markStepDone, interruptStep: vi.fn(), setStepReady: vi.fn() },
-    blockApis: toBlockApis(),
-    dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
-    runLogApi: toRunLogApi(),
-    runStore: toRunStore(),
-    ids: { createId: () => crypto.randomUUID() },
-  });
+  const markStepDone = vi.fn().mockResolvedValue({ type: 'rejected', rejection: 'notFound' });
+  const apis = toApis({ getRoutine, markStepDone });
+  const actor = openRunActor(apis);
   await vi.advanceTimersByTimeAsync(0);
   return actor;
 }

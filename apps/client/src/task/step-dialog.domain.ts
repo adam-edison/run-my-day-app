@@ -1,5 +1,7 @@
-import type { RefObject } from 'react';
+import type { ComponentType, RefObject } from 'react';
 import type { GestureResponderEvent, TextInputInstance } from 'react-native';
+
+import type { IconProps } from '../form/form.domain';
 
 export interface KeptDigits {
   keptDigits: string | null;
@@ -22,6 +24,7 @@ export interface StepValueRowProps {
   value: string;
   canEdit: boolean;
   popup?: 'dialog' | 'menu';
+  arrow?: ComponentType<IconProps>;
   onPress: (event: GestureResponderEvent) => void;
 }
 

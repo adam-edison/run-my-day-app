@@ -1,5 +1,5 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { SettingRow } from '../../layout/components/SettingRow.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -12,22 +12,22 @@ export function StepValueRow({
   value,
   canEdit,
   popup = 'dialog',
+  arrow: Arrow = ChevronDown,
   onPress,
 }: StepValueRowProps) {
   const colors = useThemeColors();
   const name = `${label}, ${value}`;
-  const shownValue = <ThemedText variant="muted">{value}</ThemedText>;
+  const shownValue = (
+    <ThemedText variant="muted" numberOfLines={1} style={styles.value}>
+      {value}
+    </ThemedText>
+  );
 
   return canEdit ? (
     <Pressable role="button" aria-label={name} aria-haspopup={popup} onPress={onPress}>
       <SettingRow label={label}>
         {shownValue}
-        <ChevronDown
-          size={16}
-          color={colors.mutedForeground}
-          strokeWidth={iconStrokeWidth}
-          aria-hidden
-        />
+        <Arrow size={16} color={colors.mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
       </SettingRow>
     </Pressable>
   ) : (
@@ -36,3 +36,7 @@ export function StepValueRow({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  value: { flexShrink: 1, maxWidth: '65%' },
+});
