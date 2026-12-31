@@ -104,7 +104,8 @@ mockup are samples.
   - Each row of the list moves by dragging, and has an X that removes it. A sound also has a play button.
   - "Add a sound" opens a window with your own sounds, a row that opens a search of the tracks in the
     Library, and the "Built-in sounds".
-  - "Add the voice" shows only while the list has no voice.
+  - The row "Announcement" is the spoken name of the step. "Add the announcement" shows only while the
+    list has no announcement.
 - Each row on the Sounds page has a play button and a menu with "Rename", "Choose another file", and
   "Remove". A sound whose file is not on this device shows "Not on this device" and "Choose a file".
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and

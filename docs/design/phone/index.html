@@ -1709,13 +1709,13 @@ function openCondition(key, index = null) {
 const stepAt = (id) => { const [taskId, path] = id.split('|'), task = tasks.find((one) => one.id === Number(taskId)) ?? sessionTasks.find((one) => one.id === Number(taskId)); return { task, item: findStep(path, task) }; };
 const APP_SOUNDS = ['Correct', 'Toast', 'Success', 'Phone', 'Wine glass', 'Game chime', 'Chime', 'Swift gesture', 'Emergence', 'Magic'];
 const HEARD_ICONS = { sound: 'volume', voice: 'voice', vibration: 'vibrate' };
-const heardOf = (key) => (prefs[key + '/heard'] ??= [{ kind: 'voice', name: 'Voice' }]);
+const heardOf = (key) => (prefs[key + '/heard'] ??= [{ kind: 'voice', name: 'Announcement' }]);
 const heardText = (key) => heardOf(key).map((one) => one.name).join(', ') || 'Nothing';
 PAGES.StepSounds = () => {
   const { task, item } = stepAt(top().id), heard = heardOf('step/' + top().id);
   const row = (one, index) => `<div class="r row plain" style="padding:0 4px 0 2px;gap:6px" data-row="${index}"><span class="grip m tall" data-grip="${index}" title="Drag to move">${icon('grip', 15)}</span>${icon(HEARD_ICONS[one.kind], 17, SOFT)}<span class="g t e" style="padding-left:3px">${esc(one.name)}${one.kind === 'voice' ? `<span class="m" style="font-weight:400">&nbsp; "${esc(stepName(item, task))}"</span>` : ''}${one.kind === 'sound' && isMissingSound(one.name) ? missingNote : ''}</span>${one.kind === 'sound' && !isMissingSound(one.name) ? button('play', 'Play ' + one.name, 'soundPlay', one.name) : ''}<button class="b" aria-label="Remove ${esc(one.name)}" title="Remove" ${act('heardRemove', index)}>${icon('close', 16)}</button></div>`;
   const add = (text, press) => `<button class="r addrow" ${press}>${icon('plus', 17, DEEP)}${text}</button>`;
-  return subHeader(esc(stepName(item, task)), 'When it starts') + list(`<h3>Sounds and vibrations</h3>${heard.map(row).join('') || empty('Nothing plays when this step starts.')}${add('Add a sound', act('sheet', 'stepSound'))}${add('Add a vibration', act('heardAdd', 'vibration|Vibration'))}${heard.some((one) => one.kind === 'voice') ? '' : add('Add the voice', act('heardAdd', 'voice|Voice'))}`);
+  return subHeader(esc(stepName(item, task)), 'When it starts') + list(`<h3>Sounds and vibrations</h3>${heard.map(row).join('') || empty('Nothing plays when this step starts.')}${add('Add a sound', act('sheet', 'stepSound'))}${add('Add a vibration', act('heardAdd', 'vibration|Vibration'))}${heard.some((one) => one.kind === 'voice') ? '' : add('Add the announcement', act('heardAdd', 'voice|Announcement'))}`);
 };
 const ownSounds = [{ name: 'Whistle' }, { name: 'Ticking clock' }, { name: 'Boxing bell', isMissing: true }];
 const isMissingSound = (name) => ownSounds.some((one) => one.name === name && one.isMissing);
