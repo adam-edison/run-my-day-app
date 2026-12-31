@@ -5,6 +5,7 @@ import type { BlockScreenLists } from '../../../src/block-screen/block-screen';
 import type { CalendarEvent } from '../../../src/calendar/calendar';
 import type { Routine } from '../../../src/routine/routine';
 import {
+  listGoingStepRuns,
   type LoggedRunEnd,
   type LoggedRunStart,
   type RoutineRunApis,
@@ -92,6 +93,10 @@ export class CalendarDay {
 
   get state() {
     return toRoutineRunState(this.requireActor().getSnapshot());
+  }
+
+  get goingStepRuns() {
+    return listGoingStepRuns(this.requireActor().getSnapshot());
   }
 
   get message() {

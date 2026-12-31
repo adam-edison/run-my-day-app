@@ -1,5 +1,6 @@
 import {
   type NewActivityEvent,
+  toEventsOfRun,
   toExtraCompletionEvents,
   toStatusChangedEvents,
   toTaskEditedEvents,
@@ -57,7 +58,7 @@ export class TaskRecurrenceService implements TaskRecurrenceServiceInterface {
   }
 
   async recordProgress(
-    { before, after, events, isExtra }: RecordedProgress,
+    { before, after, events, isExtra, runId }: RecordedProgress,
     occurredAt: string
   ): Promise<Task> {
     const completion: CompletedTask = { before, completed: after, isExtra };
@@ -67,7 +68,8 @@ export class TaskRecurrenceService implements TaskRecurrenceServiceInterface {
     const isRepeatCompleted = isCompleted(completion) && after.repeat !== null;
 
     if (!isExtraCompleted && !isRepeatCompleted) {
-      await this.activityLogRepository.addEvents(events, this.userId);
+      const eventsOfRun = toEventsOfRun(events, runId);
+      await this.activityLogRepository.addEvents(eventsOfRun, this.userId);
       return after;
     }
 
@@ -83,7 +85,8 @@ export class TaskRecurrenceService implements TaskRecurrenceServiceInterface {
     const allEvents = isExtraCompleted
       ? toExtraCompletionEvents(events, change, occurredAt)
       : [...events, ...toRestartEvents(change, occurredAt)];
-    await this.activityLogRepository.addEvents(allEvents, this.userId);
+    const eventsOfRun = toEventsOfRun(allEvents, runId);
+    await this.activityLogRepository.addEvents(eventsOfRun, this.userId);
     return restarted;
   }
 }

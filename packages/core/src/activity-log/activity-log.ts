@@ -1,9 +1,10 @@
 export * from './activity-log.domain';
 export type { CommentState } from './comment-events.domain';
 export { toCommentEditAction } from './comment-events.helpers';
+export { toExtraCompletionEvents } from './extra-completion-events.helpers';
 export { toEditEventAction, toOpenEditEvents, toOpenItemEvents } from './edit-merging.helpers';
 export {
-  toExtraCompletionEvents,
+  toEventsOfRun,
   toStatusChangedEvents,
   toStepsFinishedEvents,
   toTaskAddedEvent,

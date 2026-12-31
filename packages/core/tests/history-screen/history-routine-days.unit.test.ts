@@ -29,10 +29,11 @@ describe('routine archives and restores in History', () => {
       events,
       tasks: [],
       routines: [cleaning],
+      goingStepRuns: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',
       now: '2026-12-16T16:00:00.000Z',
-      filter: { search: '', kind: 'routine', range: 'today' },
+      filter: { search: '', range: 'today' },
     });
 
     expect(days.flatMap(day => day.entries)).toEqual([

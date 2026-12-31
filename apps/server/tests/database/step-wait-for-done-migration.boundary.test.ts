@@ -73,11 +73,12 @@ describe('step wait for done migration', () => {
         eventType: 'added',
         changes: taskAdded,
       });
-      await migrateTestDatabase(settings);
+      await migrateBefore(settings, '0060_run_tree');
 
-      const saved = await tasks.findTasks(userId);
       const stepChanges = await migratedTasks.findEventChanges(stepId);
       const taskChanges = await migratedTasks.findEventChanges(taskId);
+      await migrateTestDatabase(settings);
+      const saved = await tasks.findTasks(userId);
 
       expect(saved.flatMap(({ steps }) => steps.map(({ waitForDone }) => waitForDone))).toEqual([
         false,

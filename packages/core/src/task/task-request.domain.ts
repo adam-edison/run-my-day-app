@@ -154,6 +154,7 @@ const runLoopSchema = z.strictObject({
   loopCount: stepLoopCountSchema,
   isLastOfStep: z.boolean(),
   isLastOfTask: z.boolean(),
+  runId: z.uuid().optional(),
 });
 
 export const markStepDoneRequestSchema = taskIdRequestSchema.extend({

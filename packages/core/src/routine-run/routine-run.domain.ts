@@ -92,6 +92,8 @@ export interface RoutineRunContext
   notes: SaveNote[];
 }
 
+export type RunWithSteps = Pick<RoutineRunContext, 'runId' | 'steps' | 'currentIndex'>;
+
 export interface RoutineRunMachineTypes {
   context: RoutineRunContext;
   events: RoutineRunEvent;

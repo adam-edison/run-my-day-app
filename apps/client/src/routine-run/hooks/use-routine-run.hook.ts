@@ -2,6 +2,7 @@ import {
   type GoingRun,
   isGoingPhase,
   listGoingRuns,
+  listGoingStepRuns,
   type RoutineRunState,
   type RunListActor,
   type RunListEvent,
@@ -104,6 +105,12 @@ export function useGoingRuns(): GoingRun[] {
   const actor = useRunListActor();
   const snapshot = useSelector(actor, current => current);
   return useMemo(() => listGoingRuns(snapshot), [snapshot]);
+}
+
+export function useGoingStepRuns() {
+  const actor = useRunListActor();
+  const snapshot = useSelector(actor, current => current);
+  return useMemo(() => listGoingStepRuns(snapshot), [snapshot]);
 }
 
 export function useRunMessage() {

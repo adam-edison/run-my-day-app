@@ -5,12 +5,14 @@ import type { Task } from '../../../src/task/task';
 export function toTaskHistoryEntries(task: Task, events: ActivityEvent[], search = '') {
   const days = toHistoryDays({
     events,
+    goingStepRuns: [],
     routines: [],
     tasks: [task],
     dayAndTimeHistory: [],
     deviceTimeZone: 'UTC',
     now: '2026-12-18T12:00:00.000Z',
-    filter: { search, kind: 'all', range: 'allTime' },
+    filter: { search, range: 'allTime' },
   });
-  return days.flatMap(day => day.entries);
+  const entries = days.flatMap(day => day.entries);
+  return entries.filter(entry => 'details' in entry);
 }

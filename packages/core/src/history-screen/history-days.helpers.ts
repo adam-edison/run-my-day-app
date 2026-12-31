@@ -1,6 +1,5 @@
 import { Temporal } from 'temporal-polyfill';
 
-import type { ActivityEvent } from '../activity-log/activity-log.domain';
 import {
   toClockText,
   toDayAndTimeHistory,
@@ -11,19 +10,33 @@ import {
 import { toMonthDayText } from '../task/due-text.helpers';
 import { toChangeSearchTexts, toChangeText } from './history-change-text.helpers';
 import { toEntryDetails } from './history-entry-details.helpers';
-import { isShown } from './history-filter.helpers';
-import { toDoneStepCounts, toRunStarts } from './history-run-text.helpers';
-import type {
-  HistoryDay,
-  HistoryDaysInput,
-  HistoryEntry,
-  HistoryMoment,
-  HistoryRunFacts,
+import { hasFoundText, isInRange, toFoundRuns } from './history-filter.helpers';
+import {
+  isRunEvent,
+  toCompletions,
+  toRunRecords,
+  withGoingStepRuns,
+} from './history-run-records.helpers';
+import { toStepRunText } from './history-run-text.helpers';
+import { toHistoryRun } from './history-run-tree.helpers';
+import {
+  type HistoryCompletion,
+  type HistoryDay,
+  type HistoryDaysInput,
+  type HistoryEntry,
+  type HistoryEntryEvent,
+  type HistoryFilter,
+  historyKindLabels,
+  type HistoryMoment,
+  type HistoryRun,
+  type HistoryRunRecord,
+  type HistoryStepRunEvent,
 } from './history-screen.domain';
 import { toEventTitles } from './history-titles.helpers';
 
 export function toHistoryDays({
   events,
+  goingStepRuns,
   tasks,
   routines,
   dayAndTimeHistory,
@@ -33,77 +46,92 @@ export function toHistoryDays({
 }: HistoryDaysInput): HistoryDay[] {
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
   const today = toUserDate(history, now);
-  const newestFirst = [...events].reverse();
-  const { titles, relatedTitles } = toEventTitles(newestFirst, tasks, routines);
-  const runStarts = toRunStarts(events);
-  const doneStepCounts = toDoneStepCounts(events);
-  const moment = { history, today, runStarts, doneStepCounts };
+  const allEvents = withGoingStepRuns(events, goingStepRuns);
+  const records = toRunRecords(allEvents, goingStepRuns);
+  const newestFirst = [...allEvents].reverse();
+  const eventTitles = toEventTitles(newestFirst, tasks, routines);
+  const moment = { history, today, eventTitles };
   const days: HistoryDay[] = [];
 
   for (const event of newestFirst) {
-    const title = titles.get(event.id) ?? '';
-    const related = relatedTitles.get(event.id) ?? new Map<string, string>();
     const date = toUserDate(history, event.occurredAt);
-    const texts = [title, ...toChangeSearchTexts(event, doneStepCounts)];
-    const lastDay = days.at(-1);
 
-    if (!isShown({ kind: event.itemType, texts }, date, { filter, today })) {
+    if (!isInRange(date, filter.range, today)) {
       continue;
     }
 
-    const dayLabel = toDayLabel(date, today);
-    const entry = toEntry(event, { title, related, date, dayLabel }, moment);
+    const record = isRunEvent(event) ? records.get(event.changes.runId) : undefined;
+    const rows = isRunEvent(event)
+      ? toRunRows(record, event.id, { filter, moment })
+      : toEntryRows(event, { filter, moment });
+    const lastDay = days.at(-1);
 
-    if (lastDay?.date === date) {
-      lastDay.entries.push(entry);
-    } else {
-      days.push({ date, label: dayLabel, entries: [entry] });
+    if (rows.length > 0 && lastDay?.date === date) {
+      lastDay.entries.push(...rows);
+    } else if (rows.length > 0) {
+      days.push({ date, label: toDayLabel(date, today), entries: rows });
     }
   }
 
   return days;
 }
 
-function toEntry(
-  event: ActivityEvent,
-  {
-    title,
-    related,
-    date,
-    dayLabel,
-  }: { title: string; related: Map<string, string>; date: string; dayLabel: string },
-  moment: HistoryMoment
-): HistoryEntry {
-  const time = toTimeText(event.occurredAt, moment);
-  const details = toEntryDetails(event, {
-    today: moment.today,
-    dayLabel,
-    time,
-    title,
-    relatedTitles: related,
-    runFacts: toRunFacts(event, date, moment),
+function toRunRows(
+  record: HistoryRunRecord | undefined,
+  eventId: string,
+  { filter, moment }: { filter: HistoryFilter; moment: HistoryMoment }
+): HistoryRun[] {
+  if (record?.first.id !== eventId) {
+    return [];
+  }
+
+  const { titles, relatedTitles } = moment.eventTitles;
+  const completions = toCompletions(record);
+  const run = toHistoryRun(record.first.changes.runId, record, {
+    time: toTimeText(record.first.occurredAt, moment),
+    titleOf: ({ id }) => titles.get(id) ?? '',
+    taskTitleOf: ({ id, changes }) => relatedTitles.get(id)?.get(changes.taskId) ?? '',
+    toStepEntry: stepRun => {
+      const completion = completions.get(stepRun.id);
+      return toEntry(stepRun, moment, completion);
+    },
   });
-  return { id: event.id, time, title, kind: event.itemType, change: toChangeText(event), details };
+  return toFoundRuns(run, filter);
 }
 
-function toRunFacts(event: ActivityEvent, date: string, moment: HistoryMoment): HistoryRunFacts {
-  if (event.eventType !== 'runEnded') {
-    return { startedText: null, doneStepCount: 0 };
+function toEntryRows(
+  event: HistoryEntryEvent,
+  { filter, moment }: { filter: HistoryFilter; moment: HistoryMoment }
+): HistoryEntry[] {
+  if ('runId' in event && event.runId !== undefined) {
+    return [];
   }
 
-  const { runId } = event.changes;
-  const doneStepCount = moment.doneStepCounts.get(runId) ?? 0;
-  const startedAt = moment.runStarts.get(runId);
+  const title = moment.eventTitles.titles.get(event.id) ?? '';
+  const texts = [title, ...toChangeSearchTexts(event), historyKindLabels[event.itemType]];
+  return hasFoundText(texts, filter) ? [toEntry(event, moment)] : [];
+}
 
-  if (startedAt === undefined) {
-    return { startedText: null, doneStepCount };
-  }
-
-  const startDate = toUserDate(moment.history, startedAt);
-  const startTime = toTimeText(startedAt, moment);
-  const startedText =
-    startDate === date ? startTime : `${toDayLabel(startDate, moment.today)}, ${startTime}`;
-  return { startedText, doneStepCount };
+function toEntry(
+  event: HistoryEntryEvent | HistoryStepRunEvent,
+  moment: HistoryMoment,
+  completion: HistoryCompletion | null = null
+): HistoryEntry {
+  const { id, itemType: kind, occurredAt } = event;
+  const { history, today, eventTitles } = moment;
+  const time = toTimeText(occurredAt, moment);
+  const title = eventTitles.titles.get(id) ?? '';
+  const date = toUserDate(history, occurredAt);
+  const details = toEntryDetails(event, {
+    today,
+    dayLabel: toDayLabel(date, today),
+    time,
+    title,
+    relatedTitles: eventTitles.relatedTitles.get(id) ?? new Map<string, string>(),
+    completion,
+  });
+  const change = event.eventType === 'run' ? toStepRunText(event) : toChangeText(event);
+  return { id, time, title, kind, change, details };
 }
 
 function toTimeText(occurredAt: string, { history }: HistoryMoment): string {

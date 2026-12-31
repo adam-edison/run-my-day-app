@@ -114,7 +114,8 @@ export interface TaskServiceInterface {
   updateTask(request: UpdateTaskRequest): Promise<SavedTask>;
 }
 
-type CompletionMarks = Pick<CompleteTaskRequest, 'changeId' | 'isExtra'>;
+type CompletionMarks = Pick<CompleteTaskRequest, 'changeId' | 'isExtra'> &
+  Pick<SetStepReadyRequest, 'runId'>;
 
 export interface StepSave extends CompletionMarks {
   result: StepDoneResult;

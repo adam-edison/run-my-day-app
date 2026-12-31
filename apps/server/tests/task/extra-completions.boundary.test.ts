@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { sendRpc, toEventRuns } from '../_fixtures/activity-log/run-changes';
 import { signUpAgent } from '../_fixtures/authentication/authentication-app';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
 
@@ -65,5 +66,33 @@ describe('extra completions with PostgreSQL', () => {
     );
     expect(undone.body).toMatchObject({ due, repeat, postponeCount: 1, completionCount: 0 });
     expect(logAfterUndo.body).toEqual(logBefore.body);
+  });
+
+  it('holds the run in each event of an extra completion that a run caused', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.230');
+    const runId = '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5b';
+    const created = await sendRpc(client, 'tasks/create', { title: 'Meditate' });
+    const { id, steps } = created.body.json;
+    await sendRpc(client, 'tasks/update', { id, extraCompletions: true });
+    const logBefore = await client.get('/api/activity-log');
+    const run = {
+      runId,
+      completionCount: 0,
+      roundCount: 1,
+      loopCount: 1,
+      isLastOfStep: true,
+      isLastOfTask: true,
+    };
+
+    const save = { id, stepId: steps[0].id, timeSpentSeconds: 60, run, isExtra: true };
+    await sendRpc(client, 'tasks/markStepDone', save);
+    const log = await client.get('/api/activity-log');
+
+    expect(toEventRuns(log.body.slice(logBefore.body.length))).toEqual([
+      ['step', 'statusChanged', runId],
+      ['step', 'statusChanged', runId],
+      ['task', 'extraCompletion', runId],
+    ]);
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toHistoryDays } from '../../src/history-screen/history-days.helpers';
+import { listHistoryEntries, toHistoryDays } from '../../src/history-screen/history-screen';
 
 describe('priority changes on the History page', () => {
   it('opens a priority edit to the old and new priority, including No priority', () => {
@@ -58,13 +58,14 @@ describe('priority changes on the History page', () => {
           repeat: null,
         },
       ],
+      goingStepRuns: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',
       now: '2026-12-12T15:00:00.000Z',
-      filter: { search: '', kind: 'all', range: 'allTime' },
+      filter: { search: '', range: 'allTime' },
     });
 
-    expect(days[0]?.entries.map(({ details }) => details.fields)).toEqual([
+    expect(listHistoryEntries(days).map(({ details }) => details.fields)).toEqual([
       [
         {
           label: 'Title',

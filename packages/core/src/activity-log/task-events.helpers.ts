@@ -94,6 +94,23 @@ export function toStatusChangedEvents(
   return toProgressEvents({ before, after, occurredAt }, toStepStatusChangedEvents);
 }
 
+export function toEventsOfRun(
+  events: NewActivityEvent[],
+  runId: string | undefined
+): NewActivityEvent[] {
+  if (runId === undefined) {
+    return events;
+  }
+
+  return events.map(event =>
+    event.eventType === 'statusChanged' ||
+    event.eventType === 'extraCompletion' ||
+    (event.itemType === 'task' && event.eventType === 'edited')
+      ? { ...event, runId }
+      : event
+  );
+}
+
 export function toStepsFinishedEvents(
   before: Task,
   after: Task,
@@ -106,23 +123,6 @@ export function toStepsFinishedEvents(
       ? toStepStatusChangedEvents(savedStep, step, occurredAt)
       : loopEvents;
   });
-}
-
-export function toExtraCompletionEvents(
-  completionEvents: NewActivityEvent[],
-  { completed, restarted }: { completed: Task; restarted: Task },
-  occurredAt: string
-): NewActivityEvent[] {
-  const restartEvents = toStatusChangedEvents(completed, restarted, occurredAt);
-  const events = [...completionEvents, ...restartEvents];
-  const taskEvent = {
-    occurredAt,
-    itemType: 'task' as const,
-    itemId: restarted.id,
-    eventType: 'extraCompletion' as const,
-    changes: { due: restarted.due },
-  };
-  return [...events.filter(event => event.itemType === 'step'), taskEvent];
 }
 
 function toProgressEvents(

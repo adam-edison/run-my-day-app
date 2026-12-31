@@ -2,12 +2,12 @@
 
 The activity log records each event with its time, the item it is about, and the old and new values of each field that changed. It records these events:
 
-- Steps: each add and delete, each edit of a step's title, estimate, loop count, wait for done setting, runs in the background setting, or step start announcement setting, each step run with its estimate at the time it ran, its real time, and whether it ended Done, Skipped, or Interrupted, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
+- Steps: each add and delete, each edit of a step's title, estimate, loop count, wait for done setting, runs in the background setting, or step start announcement setting, each step run with its estimate at the time it ran, its real time, the time it was paused, the time added to it, its place in the run, and whether it ended Done, Skipped, or Interrupted, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
 - Step groups: each add and delete, and each edit of a group's name or loop count.
 - Tasks: every task status change, archives and restores included, each add, each extra completion with the due date that it left unchanged, each missed step, each due date move, each edit of a task field such as its title, each move of its steps into a new order, and each unscheduling with its reason, such as Overbooked.
 - Categories and tags: each add, each rename, and each delete. A delete is one event, not one for each task that had it.
-- Blocks and routines: each archive and restore of a routine, each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete. The run of a routine inside another routine is recorded with its own start and end.
-- Runs that you start by hand: the start of the run of a task or a step, and the end of the run of a task as complete or incomplete. The run of a step ends with its step run.
+- Blocks and routines: each archive and restore of a routine, each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete. The run of a routine inside another routine or inside a block is recorded with its own start and end. Both name the outer run, which is the run of the block when a block plays the routine.
+- Runs that you start by hand: the start of the run of a task or a step, and the end of the run of a task as complete or incomplete. The run of a step ends with its step run. When you start a step of a task that is in the background, nothing plays, and no run is recorded.
 - Progressions and habits: each session skip, and each level move up or down.
 - Goals and achievements: each goal reached and each achievement earned.
 - Definitions: each edit to a condition, a level, a habit, or a goal.
@@ -41,7 +41,28 @@ Stretch, estimate 60 s
        Stretch's real time: 60 s
 ```
 
-Each finished loop is an event of its own with its own time, however it finished: in a run, by a check in the task editor, or by completing the task by hand. The History shows one row for each finished loop.
+The place of a step run says where in the run the step was played. It holds the routines around the task, the task's place in the run, each group with its round, and the loop of the step. It also holds the position of the step among the steps of the run, so that a step that ran in the background keeps its place in the order.
+
+```text
+Task "Tabata" in the routine "Workout"
+  group "Set" x 2
+    group "Round" x 8: Work, Rest
+    Set break
+08:00  Work ends for the first time -> step run: Work
+                                       Workout, Tabata, Set 1 of 2, Round 1 of 8, loop 1 of 1
+08:04  Work ends in the second set  -> step run: Work
+                                       Workout, Tabata, Set 2 of 2, Round 1 of 8, loop 1 of 1
+```
+
+A run can change the status of a task and its steps, and it can move the due date of a recurring task. Each of these events names the run that caused it.
+
+```text
+"Water plants" repeats every day and is due Mar 3
+07:10  its last step ends in the run of "Morning" -> task "Water plants": Ready -> Done, by that run
+                                                  -> task "Water plants": due Mar 3 -> Mar 4, by that run
+```
+
+Each finished loop is an event of its own with its own time, however it finished: in a run, by a check in the task editor, or by completing the task by hand.
 
 ```text
 Step "10 push-ups", estimate 2 min, x 3 loops
@@ -105,7 +126,8 @@ An extra completion is one event on the task. It takes the place of the task's s
 
 ```text
 "Meditate", due Dec 19, extra completions on
-Dec 18 19:20  you complete it -> event: extra completion, due Dec 19
+Dec 18 19:20  you complete it              -> event: extra completion, due Dec 19
+Dec 18 21:00  its last step ends in a run  -> event: extra completion, due Dec 19, by that run
 ```
 
 An undo removes the events it reverses, so the log keeps only what still stands. Undoing the completion of a recurring task removes its status changes and its due date move together. A redo records the change again as a new event.
@@ -128,16 +150,6 @@ Some values are fields on their item, updated by the item's own events:
 | Progression, habit | highest level reached    | each level move, including a move that is undone when a daily result changes                                 |
 
 Every other value that a feature shows is computed when it is read, from the activity log, the metric entries, and the definition versions. Such values include a streak, the percentage of passing days, a progression's run count toward a level, and an average or a total over any window.
-
-History lists the activity log's events by day, newest first. Each event shows its time, the item it is about, and what happened. A search filters the events by their item's title, what happened, and the kind of item. Filters narrow the events by kind of item and by date range. The kinds of item are routines, blocks, steps, tasks, and metrics. The row of a step run shows its start time, its name, and its real time, or Skipped or Interrupted instead of the real time. Its details show its task, its routine and its block when it has them, its estimate at the time, its real time, and its result. A Group by run switch groups the step runs under each run, with the run's total real time.
-
-```text
-Search "stretch", Group by run on
-Morning routine, Mar 3, 07:00, total 24 min
-  Stretch    est 10 min   real 12 min   Done
-Morning routine, Mar 2, 07:05, total 20 min
-  Stretch    est 10 min   real 0 min    Skipped
-```
 
 A device keeps the latest 90 days of the activity log and of metric entries. A value that needs older data is computed on the server and sent to the device. A device can cache a computed value together with the inputs it was computed from. A cached value is computed again only when one of its inputs changes.
 

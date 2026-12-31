@@ -11,6 +11,7 @@ export interface RecordedProgress extends Pick<CompletedTask, 'isExtra'> {
   before: Task;
   after: Task;
   events: NewActivityEvent[];
+  runId?: string | undefined;
 }
 
 export interface TaskRecurrenceServiceInterface {

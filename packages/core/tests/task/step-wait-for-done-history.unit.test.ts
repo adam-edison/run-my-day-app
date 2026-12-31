@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toHistoryDays } from '../../src/history-screen/history-screen';
+import { listHistoryEntries, toHistoryDays } from '../../src/history-screen/history-screen';
 
 describe('wait for done in History', () => {
   it('shows the setting turned on and off in History', () => {
@@ -64,6 +64,7 @@ describe('wait for done in History', () => {
           ],
         },
       ],
+      goingStepRuns: [],
       dayAndTimeHistory: [
         {
           effectiveFrom: '2026-01-01T00:00:00.000Z',
@@ -75,10 +76,10 @@ describe('wait for done in History', () => {
       ],
       deviceTimeZone: 'UTC',
       now: '2026-12-12T12:00:00.000Z',
-      filter: { search: '', kind: 'all', range: 'allTime' },
+      filter: { search: '', range: 'allTime' },
     });
 
-    const rows = days[0]?.entries.map(({ title, change, details }) => [
+    const rows = listHistoryEntries(days).map(({ title, change, details }) => [
       title,
       change,
       details.fields,

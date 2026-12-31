@@ -59,18 +59,21 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     const result = toStepDone(before, request);
     const toEvents = request.run === undefined ? toStepsFinishedEvents : toStatusChangedEvents;
     const { changeId, isExtra } = request;
-    return this.saveStepResult(before, { result, changeId, isExtra }, toEvents);
+    const save = { result, changeId, isExtra, runId: request.run?.runId };
+    return this.saveStepResult(before, save, toEvents);
   }
 
   async setStepReady(request: SetStepReadyRequest): Promise<Task> {
     const before = await this.lockCurrentTask(request.id);
-    const save = { result: toStepReady(before, request), changeId: request.changeId };
+    const { changeId, runId } = request;
+    const save = { result: toStepReady(before, request), changeId, runId };
     return this.saveStepResult(before, save, toStatusChangedEvents);
   }
 
   async interruptStep(request: InterruptStepRequest): Promise<Task> {
     const before = await this.lockCurrentTask(request.id);
-    const save = { result: toStepInterrupted(before, request), changeId: request.changeId };
+    const { changeId, runId } = request;
+    const save = { result: toStepInterrupted(before, request), changeId, runId };
     return this.saveStepResult(before, save, toStatusChangedEvents);
   }
 
@@ -154,7 +157,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
 
   private async saveStepResult(
     before: Task,
-    { result, changeId, isExtra }: StepSave,
+    { result, ...marks }: StepSave,
     toEvents: typeof toStatusChangedEvents
   ): Promise<Task> {
     if (result.type === 'refused') {
@@ -163,12 +166,12 @@ export class TaskProgressService implements TaskProgressServiceInterface {
 
     return result.type === 'unchanged'
       ? before
-      : this.saveProgress(before, { ...result, changeId, isExtra }, toEvents);
+      : this.saveProgress(before, { ...result, ...marks }, toEvents);
   }
 
   private async saveProgress(
     before: Task,
-    { steps, status, changeId, isExtra }: ProgressSave,
+    { steps, status, changeId, isExtra, runId }: ProgressSave,
     toEvents: typeof toStatusChangedEvents
   ): Promise<Task> {
     const { id, title, priority, notes, due, repeat } = before;
@@ -187,7 +190,8 @@ export class TaskProgressService implements TaskProgressServiceInterface {
       ...completion,
     };
     const after = await this.taskRepository.updateTask(update, this.userId);
-    const progress = { before, after, events: toEvents(before, after, occurredAt), isExtra };
+    const events = toEvents(before, after, occurredAt);
+    const progress = { before, after, events, isExtra, runId };
     const current = await this.taskRecurrenceService.recordProgress(progress, occurredAt);
     await this.appliedChangeService.recordTaskChange(changeId, {
       before,

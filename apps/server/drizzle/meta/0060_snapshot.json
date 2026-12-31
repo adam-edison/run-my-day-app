@@ -1,5 +1,5 @@
 {
-  "id": "e0f9eade-79d0-4496-98e0-4a4c65230245",
+  "id": "400d27c8-3cb4-4736-89ef-6929244ed327",
   "prevId": "07ab993f-02e1-4701-8043-e1cfd05b7374",
   "version": "7",
   "dialect": "postgresql",
@@ -72,6 +72,12 @@
         },
         "task_id": {
           "name": "task_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "run_id": {
+          "name": "run_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -3979,13 +3985,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": true
-        },
-        "extra_completions": {
-          "name": "extra_completions",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         },
         "operation_id": {
           "name": "operation_id",

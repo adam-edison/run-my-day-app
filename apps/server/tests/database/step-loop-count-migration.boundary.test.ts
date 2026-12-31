@@ -67,11 +67,12 @@ describe('step loop count migration', () => {
         eventType: 'edited',
         changes: { estimateSeconds: { old: 60, new: 90 } },
       });
-      await migrateTestDatabase(settings);
+      await migrateBefore(settings, '0060_run_tree');
 
-      const saved = await tasks.findTasks(userId);
       const taskChanges = await migratedTasks.findEventChanges(taskId);
       const stepChanges = await migratedTasks.findEventChanges(stepId);
+      await migrateTestDatabase(settings);
+      const saved = await tasks.findTasks(userId);
 
       expect(saved.flatMap(({ steps }) => steps.map(({ loopCount }) => loopCount))).toEqual([1]);
       expect(taskChanges).toEqual([
