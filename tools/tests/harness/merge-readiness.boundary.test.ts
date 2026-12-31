@@ -21,7 +21,7 @@ import { answerGitHub, changeFakeSession } from '../_fixtures/harness/harness';
 
 const SESSION = '#38 Scan folders';
 const PULL_URL = 'https://github.com/o/r/pull/801';
-const WOKEN = ['Stream 1: woken with a hand test message'];
+const WOKEN = ['Stream 1: woken with a harness message'];
 
 describe('whether an open pull request can merge', { timeout: 15_000 }, () => {
   it.each([

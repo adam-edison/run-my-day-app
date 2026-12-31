@@ -45,7 +45,7 @@ describe('sending the results of a hand test', () => {
     const laterLines = await checkStreams(harness);
 
     const folder = join(dirname(harness.databasePath), 'hand-tests/38');
-    expect(lines).toEqual(['Stream 1: woken with a hand test message']);
+    expect(lines).toEqual(['Stream 1: woken with a harness message']);
     expect(await readLastMessage(harness)).toContain(
       'The developer sent the results of the hand test for #38:\n\n' +
         '1. Scan a folder: passed\n' +
@@ -70,7 +70,7 @@ describe('sending the results of a hand test', () => {
     const idleLines = await checkStreams(harness);
 
     expect(busyLines).toEqual([]);
-    expect(idleLines).toEqual(['Stream 1: woken with a hand test message']);
+    expect(idleLines).toEqual(['Stream 1: woken with a harness message']);
   });
 
   it('keeps the results when the session does not stop, and sends them once later', async () => {
@@ -89,7 +89,7 @@ describe('sending the results of a hand test', () => {
     await checkStreams(harness);
 
     expect(failedLines[0]).toMatch(/^Stream 1: its session did not stop/);
-    expect(retriedLines).toEqual(['Stream 1: woken with a hand test message']);
+    expect(retriedLines).toEqual(['Stream 1: woken with a harness message']);
     expect(await listClaudeCalls(harness, '--bg')).toEqual(callsAfterRetry);
   });
 
@@ -106,7 +106,7 @@ describe('sending the results of a hand test', () => {
     const lines = await checkStreams(harness);
 
     const message = await readLastMessage(harness);
-    expect(lines).toEqual(['Stream 1: woken with a hand test message and new posts from GitHub']);
+    expect(lines).toEqual(['Stream 1: woken with a harness message and new posts from GitHub']);
     expect(message).toContain('1. Scan a folder: passed');
     expect(message).toContain('Please rename it.');
   });
@@ -121,7 +121,7 @@ describe('sending the results of a hand test', () => {
 
     const lines = await checkStreams(harness);
 
-    expect(lines).toEqual(['Stream 1: woken with a hand test message']);
+    expect(lines).toEqual(['Stream 1: woken with a harness message']);
     expect(await listClaudeCalls(harness, 'stop')).toHaveLength(1);
   });
 

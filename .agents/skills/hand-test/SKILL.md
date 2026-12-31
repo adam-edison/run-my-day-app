@@ -19,10 +19,11 @@ Ask the developer to test only after this section has run for that branch, every
    node_modules/.bin/tsx tools/harness/run-harness-prepare.script.ts
    ```
 
-   It merges the newest `main`, installs the packages, and runs the static checks and the tests of the branch, which are the files that it added or changed and the ones that failed. It pushes only when everything passes, and then says whether the pull request can merge. Main moves while a branch waits, so this run catches a test that the newest main breaks before the developer meets it.
+   It installs the packages, and runs the static checks and the tests of the branch, which are the files that it added or changed and the ones that failed. It pushes only when everything passes, and then says whether the pull request can merge.
+
+   It does not merge `main`, and you never merge `main` here either, not even when the pull request conflicts with it. Main moves many times while a ticket waits, so section 4 merges it once, after the developer passed the test. While the pull request has a conflict, GitHub runs no checks for it, so never wait for them here.
 
    - It can run for longer than 10 minutes, so run it in the background and wait for its end.
-   - When it names files with a conflict, resolve them, commit, and run it again.
    - When it names a check that did not pass, read the file with the full output, fix the cause, commit, and run it again. When that file says that the tests did not finish, no test failed, so only run it again.
 
 2. Publish the screenshots with section 2 of the `pr-screenshots` skill. When a fix changed a screen, take them again first. When the branch has no screen, say so in the pull request description instead.
@@ -58,7 +59,7 @@ Ask nothing else. When you wonder whether another part of the app should change 
 
 The developer marks each test case on the page. When they submit the test, the page stays open, and the harness wakes this chat with every result, note, and screenshot path. Read each screenshot before handling its test case.
 
-A branch that waits for its hand test stays as it is when `main` moves, so the developer can always test it. Only when the newest `main` conflicts with the branch does the harness run the script of section 1 again. When that fails, or when the app copy does not start, the harness wakes this chat with the reason.
+A branch that waits for its hand test stays as it is when `main` moves, also when the newest `main` conflicts with it, so the developer can always test it. When the branch has a commit that is not on GitHub, the harness runs the script of section 1 again. When that fails, or when the app copy does not start, the harness wakes this chat with the reason.
 
 ## 3. Handle each finding
 
@@ -73,12 +74,23 @@ Never restart the plan for a finding.
 
 ## 4. Ask for the merge
 
-When the developer has no more findings, check that the pull request can merge before asking them to merge:
+When the developer has no more findings, merge the newest `main` once. In the branch's worktree, run this script:
+
+```bash
+node_modules/.bin/tsx tools/harness/run-harness-prepare.script.ts --merge-main
+```
+
+It merges the newest `main`, and then does the same as in section 1. Run it in the background too.
+
+- When it names files with a conflict, resolve them, commit, and run it again.
+- When the solution of a conflict changes what the developer tested, return to section 1, and ask for those test cases again.
+
+Then wait for the checks with `checks wait <pull request> --minutes 25`, and check that the pull request can merge:
 
 ```bash
 node_modules/.bin/tsx tools/github/run-github.script.ts pulls can-merge <pull request>
 ```
 
-When it conflicts with main, run the script from section 1 again. When it says that a check or a review is missing, wait for the checks with `checks wait <pull request> --minutes 25`, and ask for the merge only when every check passed. Ask with the sentence "Can you approve and merge pull request #<number>?", with the address of the pull request, and ask nothing else in that message. Until the merge, the harness wakes this chat when a check fails, or when a newer main conflicts with the branch. The rules of `main` ask for an approving review, and only the developer decides about that.
+Never run the script again only because `main` moved. Run it again when the pull request conflicts with `main`. Ask for the merge only when every check passed. Ask with the sentence "Can you approve and merge pull request #<number>?", with the address of the pull request, and ask nothing else in that message. Until the merge, the harness wakes this chat when a check fails, or when a newer main conflicts with the branch. The rules of `main` ask for an approving review, and only the developer decides about that.
 
 The developer reviews and merges the pull request. Never merge a pull request. After the merge, follow the "Finish the ticket" section of the `next-ticket` skill.

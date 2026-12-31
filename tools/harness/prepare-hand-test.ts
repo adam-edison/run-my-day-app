@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describeMerge, listPullRequests } from '../github/pull-requests';
 import { readTicketNumber } from '../github/ticket-branch.domain';
 import { listGitLines, listUncommittedFiles, runGit } from './git-folder';
+import { changeApp } from './hand-tests/hand-test-changes';
 import type { Harness } from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
 import { hasPassed } from './logged-run';
@@ -18,7 +19,13 @@ const STATIC_CHECKS = [
   'duplicates:check',
 ];
 
+export interface PrepareOptions {
+  mergesMain: boolean;
+  environment?: NodeJS.ProcessEnv;
+}
+
 interface Branch {
+  ticketNumber: number;
   name: string;
   folder: string;
   logFolder: string;
@@ -34,11 +41,15 @@ interface Check {
 export async function prepareHandTest(
   harness: Harness,
   folder: string,
-  environment?: NodeJS.ProcessEnv
+  { mergesMain, environment }: PrepareOptions
 ): Promise<string> {
   const branch = { ...(await readBranch(harness, folder)), environment };
   await requireNoUncommittedFiles(harness, branch);
-  await mergeMain(harness, branch);
+
+  if (mergesMain) {
+    await mergeMain(harness, branch);
+  }
+
   await runOutsideProgram(harness.npm, ['install'], branch.folder);
   const staticChecks = STATIC_CHECKS.map(name => ({
     name,
@@ -51,10 +62,15 @@ export async function prepareHandTest(
   await requireNoUncommittedFiles(harness, branch);
   const pushArgs = ['push', '--quiet', '--set-upstream', 'origin', branch.name];
   await runGit(harness, branch.folder, pushArgs);
+
+  if (mergesMain) {
+    changeApp(harness, branch.ticketNumber, { isMainMerged: true, refusedMain: null });
+  }
+
   const commit = await runGit(harness, branch.folder, ['rev-parse', '--short', 'HEAD']);
   const passed = [...staticChecks, tests].map(check => check.name).join(', ');
   return [
-    `Pushed ${branch.name} at ${commit}, with the newest main.`,
+    `Pushed ${branch.name} at ${commit}${mergesMain ? ', with the newest main' : ''}.`,
     `Passed: ${passed}`,
     await describePullRequest(harness, branch),
   ].join('\n');
@@ -69,7 +85,8 @@ async function readBranch(harness: Harness, startFolder: string): Promise<Branch
     throw new HarnessError(`${folder} is not on the branch of a ticket`);
   }
 
-  return { name, folder, logFolder: join(folder, 'working-files', String(ticketNumber)) };
+  const logFolder = join(folder, 'working-files', String(ticketNumber));
+  return { ticketNumber, name, folder, logFolder };
 }
 
 async function requireNoUncommittedFiles(harness: Harness, { folder }: Branch): Promise<void> {

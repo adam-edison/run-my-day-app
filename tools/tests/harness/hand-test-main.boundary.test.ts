@@ -1,5 +1,4 @@
 import { writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
@@ -41,13 +40,14 @@ describe('a waiting hand test when main moves', { timeout: TIMEOUT_MILLISECONDS 
 
     await updateHandTest(harness, 38);
 
+    runGit(started.folder, ['fetch', '--quiet', 'origin']);
     expect(runGit(started.folder, ['rev-list', '--count', 'HEAD..origin/main']).trim()).toBe('1');
     expect(openApp.state).toBe('ready');
     expect(readApp(harness)).toEqual(openApp);
     expect(await listLoggedChecks(harness)).toEqual([]);
   });
 
-  it('merges main, checks a branch with a new commit, and opens the app again with its data', async () => {
+  it('checks a branch with a new commit without merging main, and opens the app again with its data', async () => {
     const started = await startWithTicketBranch();
     const harness = await runWithLoggedChecks(started.harness);
     await publishText(harness, TWO_CASES);
@@ -60,7 +60,8 @@ describe('a waiting hand test when main moves', { timeout: TIMEOUT_MILLISECONDS 
 
     const calls = await listContainerCalls(harness);
     const app = readApp(harness);
-    expect(runGit(started.folder, ['log', '--format=%s', 'HEAD..origin/main'])).toBe('');
+    runGit(started.folder, ['fetch', '--quiet', 'origin']);
+    expect(runGit(started.folder, ['rev-list', '--count', 'HEAD..origin/main']).trim()).toBe('1');
     expect(await listLoggedChecks(harness)).toContain('run lint:check');
     expect(app.state).toBe('ready');
     expect(app.commit).not.toBe(firstCommit);
@@ -104,27 +105,20 @@ describe('a waiting hand test when main moves', { timeout: TIMEOUT_MILLISECONDS 
     expect(listTestedTickets(harness)).toEqual([]);
   });
 
-  it('gives a conflict to the stream once for each commit of main', async () => {
+  it('leaves the stream and the open app alone when main conflicts with the branch', async () => {
     const { harness, folder } = await startWithTicketBranch();
     await commitFile(folder, 'scan.ts', 'branch');
     runGit(folder, ['push', '--quiet']);
-    await publishText(harness, TWO_CASES, { needsApp: false });
+    await publishText(harness, TWO_CASES);
+    await updateHandTest(harness, 38);
+    const openApp = readApp(harness);
     await commitFile(harness.repositoryFolder, 'scan.ts', 'main');
 
     await updateHandTest(harness, 38);
-    const state = readApp(harness).state;
-    await updateHandTest(harness, 38);
-    await checkStreams(harness);
-    const message = await readLastMessage(harness);
-    await writeFile(join(folder, 'scan.ts'), 'both');
-    await commitFile(harness.repositoryFolder, 'other.ts', 'main');
-    await changeFakeSession(harness, '#38 Scan folders', { state: 'done', startedAt: 0 });
-    await updateHandTest(harness, 38);
 
-    expect(state).toBe('fixing');
-    expect(message?.match(/The newest main conflicts with this branch/g)).toHaveLength(1);
-    expect(message).toContain('scan.ts');
-    expect(await checkStreams(harness)).toEqual(['Stream 1: woken with a hand test message']);
+    expect(openApp.state).toBe('ready');
+    expect(readApp(harness)).toEqual(openApp);
+    expect(await checkStreams(harness)).toEqual([]);
   });
 
   it('stays with the stream after a failed check, until the hand test is on the page again', async () => {
