@@ -26,7 +26,10 @@ export class TaskRecurrenceService implements TaskRecurrenceServiceInterface {
     this.clockClient = input.clockClient;
   }
 
-  async toCurrentTasks(tasks: Task[]): Promise<Task[]> {
+  async toCurrentTasks(
+    tasks: Task[],
+    now: string = this.clockClient.now().toISOString()
+  ): Promise<Task[]> {
     const [first, ...later] = await this.dayAndTimeRepository.findHistory(this.userId);
 
     if (first === undefined) {
@@ -34,12 +37,11 @@ export class TaskRecurrenceService implements TaskRecurrenceServiceInterface {
     }
 
     const history: DayAndTimeHistory = [first, ...later];
-    const now = this.clockClient.now().toISOString();
     return tasks.map(task => toCurrentTask(task, { history, now }));
   }
 
-  async toCurrentTask(task: Task): Promise<Task> {
-    const [current = task] = await this.toCurrentTasks([task]);
+  async toCurrentTask(task: Task, now?: string): Promise<Task> {
+    const [current = task] = await this.toCurrentTasks([task], now);
     return current;
   }
 

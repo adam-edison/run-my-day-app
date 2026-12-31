@@ -7,7 +7,7 @@ import type { ListNumberRange } from '@run-my-day/core/list-query';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
 import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/core/sync';
-import type { Task, TaskChangeRequest } from '@run-my-day/core/task';
+import type { MarkStepDoneRequest, Task, TaskChangeRequest } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
 import type { PlayedTrack, TrackPlay } from '@run-my-day/core/track-play';
 import type { SQL, SQLWrapper } from 'drizzle-orm';
@@ -142,6 +142,8 @@ export interface DeviceUserInterface {
   read(): string | null;
   remember(userId: string): void;
 }
+
+export type TimedTaskChange = TaskChangeRequest & Pick<MarkStepDoneRequest, 'doneAt'>;
 
 export interface AppliedTaskChange<Result> {
   change: Extract<OutboxChange, { request: TaskChangeRequest }> | null;

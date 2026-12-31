@@ -154,6 +154,7 @@ const runLoopSchema = z.strictObject({
 export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   stepId: z.uuid(),
   timeSpentSeconds: timeSpentSecondsSchema,
+  doneAt: z.iso.datetime().optional(),
   run: runLoopSchema.optional(),
   ...changeIdShape,
 });

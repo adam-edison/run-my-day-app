@@ -39,7 +39,7 @@ export {
 export { isAnnouncementOn } from './announcement-setting.helpers';
 export { toTaskStepsText } from './task-steps-text.helpers';
 export type { StepDoneRefusal, StepDoneResult } from './step-done.domain';
-export { toStepDone } from './step-done.helpers';
+export { toDoneMoment, toStepDone } from './step-done.helpers';
 export { toStepInterrupted } from './step-interrupt.helpers';
 export { toStepReady } from './step-ready.helpers';
 export { toPlacedGroups } from './step-tree.helpers';

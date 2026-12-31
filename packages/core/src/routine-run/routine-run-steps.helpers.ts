@@ -48,7 +48,8 @@ export function toEndedStepContents(
   const { taskId, stepId, stepTitle, elapsedSeconds = 0 } = step;
   const run = toCurrentLoop(step, context);
   const timeSpentSeconds = elapsedSeconds + realSeconds;
-  const request = { id: taskId, stepId, timeSpentSeconds, run };
+  const doneAt = new Date(endedAt).toISOString();
+  const request = { id: taskId, stepId, timeSpentSeconds, doneAt, run };
   return {
     ...toStepRunContents(context, { outcome: 'done', realSeconds, endedAt }),
     ...toBlockAfterStep(context, { outcome: 'done', playedSeconds: realSeconds }, endedAt),
