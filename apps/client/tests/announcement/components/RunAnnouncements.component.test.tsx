@@ -57,7 +57,9 @@ describe('announcements of a run', () => {
 
     await stopRun(user, 'Morning routine');
 
-    await waitFor(() => expect(announcementPlayer.plan).toEqual({ sounds: [], isRunGoing: false }));
+    await waitFor(() =>
+      expect(announcementPlayer.plan).toEqual({ sounds: [], nextTexts: [], isRunGoing: false })
+    );
   });
 
   it('says only what is still to come after you sign in again during a run', async () => {
