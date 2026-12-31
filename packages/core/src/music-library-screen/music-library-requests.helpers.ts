@@ -1,21 +1,12 @@
 import { fromCallback } from 'xstate';
 
-import type {
-  FilesRead,
-  MusicFolder,
-  PickedMusicFolder,
-} from '../music-library/music-library.domain';
-import { toTimeLeft } from '../music-library/music-library.helpers';
-import { countFiles, readFolder, toFolderScans } from './folder-scan.helpers';
+import type { MusicFolder, PickedMusicFolder } from '../music-library/music-library.domain';
 import type {
   FolderAccessAnswer,
-  FolderScanResult,
   MusicFolderChange,
   MusicFolderPick,
-  MusicLibraryClock,
   MusicLibraryPorts,
   MusicLibraryRequestEvent,
-  ScanReport,
 } from './music-library-screen.domain';
 
 export function createLibraryLoadRequest({ catalog }: MusicLibraryPorts) {
@@ -55,23 +46,6 @@ export function createFolderChangeRequest(ports: MusicLibraryPorts) {
   });
 }
 
-export function createScanRequest(ports: MusicLibraryPorts) {
-  return fromCallback<MusicLibraryRequestEvent, MusicFolder[]>(({ input, sendBack }) => {
-    const controller = new AbortController();
-    const report = createScanReport(ports.clock, controller.signal, sendBack);
-    const answer = scanFolders(ports, input, report).catch((): MusicLibraryRequestEvent => ({
-      type: 'scanFailed',
-    }));
-    void answer.then(event => {
-      if (!controller.signal.aborted) {
-        sendBack(event);
-      }
-    });
-
-    return () => controller.abort();
-  });
-}
-
 function toPickEvent(pick: MusicFolderPick): MusicLibraryRequestEvent {
   if (pick.type === 'picked') {
     return { type: 'picked', folder: pick.folder };
@@ -92,6 +66,8 @@ async function changeFolders(
 ) {
   if (change.type === 'add') {
     await addPickedFolder({ catalog, folderAccess }, change.folder);
+  } else if (change.type === 'clear') {
+    await catalog.clearTracks();
   } else {
     await catalog.removeFolder(change.folderId);
     await folderAccess.forgetFolder(change.folderId).catch(() => undefined);
@@ -110,60 +86,4 @@ async function addPickedFolder(
     await folderAccess.forgetFolder(folder.id);
     throw error;
   }
-}
-
-function createScanReport(
-  clock: MusicLibraryClock,
-  signal: AbortSignal,
-  sendBack: (event: MusicLibraryRequestEvent) => void
-): ScanReport {
-  let startedAt = 0;
-  let files = { readCount: 0, fileCount: 0 };
-
-  return {
-    signal,
-    startFiles(fileCount) {
-      startedAt = clock.now().getTime();
-      files = { readCount: 0, fileCount };
-      const event = toProgressEvent(files, 0);
-      sendBack(event);
-    },
-    countFile() {
-      signal.throwIfAborted();
-      files = { ...files, readCount: files.readCount + 1 };
-      const elapsedMilliseconds = clock.now().getTime() - startedAt;
-      const event = toProgressEvent(files, elapsedMilliseconds);
-      sendBack(event);
-    },
-  };
-}
-
-function toProgressEvent(files: FilesRead, elapsedMilliseconds: number): MusicLibraryRequestEvent {
-  const timeLeft = toTimeLeft(files, elapsedMilliseconds);
-  return { type: 'progressed', progress: { ...files, timeLeft } };
-}
-
-async function scanFolders(
-  { catalog, folderAccess, clock }: MusicLibraryPorts,
-  folders: MusicFolder[],
-  report: ScanReport
-): Promise<MusicLibraryRequestEvent> {
-  const folderIds = folders.map(folder => folder.id);
-  const openedFolders = await folderAccess.openFolders(folderIds);
-  report.signal.throwIfAborted();
-  const scans = toFolderScans(folderIds, openedFolders);
-  const fileCount = countFiles(scans);
-  report.startFiles(fileCount);
-  const results: FolderScanResult[] = [];
-
-  for (const scan of scans) {
-    const result = await readFolder(scan, report);
-    results.push(result);
-  }
-
-  report.signal.throwIfAborted();
-  const scannedAt = clock.now().toISOString();
-  await catalog.saveScan(results, scannedAt);
-  const summary = await catalog.readSummary();
-  return { type: 'scanned', summary };
 }

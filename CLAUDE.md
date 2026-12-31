@@ -21,3 +21,13 @@
 - Never add code comments
 - Each commit body explains why the change was made
 - Once the reference feature exists, build each new feature the same way
+
+# Writing
+
+Follow ISO 24495-1:2023, plain language, in everything you write: messages, tickets, comments, pull requests, commit messages, documentation, and the text in the app. A check sends back each text that breaks these rules.
+
+- The developer understands each sentence in one reading, without opening a file or a ticket
+- Say who does what, in the order that it happens. Write "When you open a routine in History, you see its tasks", not "The run of a routine opens to its tasks"
+- Put what the reader needs first, and leave out what does not help them to decide or to act
+- Give one fact per sentence, in short and common words
+- Use the names that the app shows. Explain every other name, or leave it out
