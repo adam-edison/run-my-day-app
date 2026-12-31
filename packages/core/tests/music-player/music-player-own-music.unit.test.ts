@@ -95,6 +95,20 @@ describe('your own music before and after a routine', () => {
     expect(commands).toEqual([]);
   });
 
+  it('goes on at once when you resume a routine while the app still says its name', async () => {
+    const { actor, report } = await startMusicPlayer({ catalog });
+    actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Sunday Socks'), index: 0 });
+    report({ type: 'soundPlaying' });
+    actor.send(toRun('running', ['morning'], { isWaiting: true }));
+    actor.send(toRun('paused', ['morning']));
+    const inPause = readMusic(actor);
+
+    actor.send(toRun('running', ['morning'], { isWaiting: true }));
+
+    expect(inPause.isPlaying).toBe(false);
+    expect(readMusic(actor)).toMatchObject({ title: 'Sunday Socks', isPlaying: true });
+  });
+
   it('goes on after a routine that you paused and resumed at a step with Calm', async () => {
     const { actor, report } = await startMusicPlayer({ catalog, playlists: [calm] });
     actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Sunday Socks'), index: 0 });

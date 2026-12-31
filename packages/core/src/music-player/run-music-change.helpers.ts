@@ -115,7 +115,7 @@ function toLayerPlace(context: MusicPlayerContext, run: RunMusic): LayerPlace {
   }
 
   const isAlreadyHeard = key === context.layerKey && context.isAudible;
-  const isHeldBack = run.isWaiting && !isAlreadyHeard;
+  const isHeldBack = run.isWaiting && key !== null && !isAlreadyHeard;
   return { key, topKey, isAudible: key === topKey && !isHeldBack };
 }
 
