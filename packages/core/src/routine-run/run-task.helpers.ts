@@ -3,6 +3,7 @@ import { Temporal } from 'temporal-polyfill';
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { toUserDate } from '../day-and-time/user-date.helpers';
 import { toCompletionRecord } from '../task/completion-record.helpers';
+import { toDueHere } from '../task/due-zone.helpers';
 import type { StepTreeItem } from '../task/step-group.domain';
 import { toNextLoop } from '../task/step-loops.helpers';
 import { toStepTree } from '../task/step-tree.helpers';
@@ -28,7 +29,8 @@ export function isTaskPlaying(task: Task, history: DayAndTimeHistory, now: strin
   }
 
   const today = toUserDate(history, now);
-  return Temporal.PlainDate.compare(task.due.date, today) <= 0;
+  const { date } = toDueHere(task.due, { history, now });
+  return Temporal.PlainDate.compare(date, today) <= 0;
 }
 
 export function toCompletedTask(task: Task, history: DayAndTimeHistory, now: string): Task {

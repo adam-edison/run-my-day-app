@@ -200,37 +200,46 @@ Time zone changes to Pacific: it is now Tuesday 19:00 Pacific.
 -> Tuesday ends at 04:00 Wednesday Pacific, 3 hours longer
 ```
 
-A due time has a "keep the moment" setting, off by default. Each task chooses. With the setting off, a due time keeps its clock time when the time zone in your settings changes. With the setting on, the due time keeps its moment instead. The task stores the time zone its due time was set in, and the due time is that clock time in that time zone.
+A due time has a "Time zone" setting. Each task chooses "Automatic", which is the default, or a time zone from the time zone list. With "Automatic", a due time follows the time zone in your settings, so it keeps its clock time when that time zone changes. With a chosen time zone, the due time is that clock time in that time zone, so it stays the same moment wherever you are.
 
-Only a due time can keep its moment. A due date with no due time always stays a plain date. It lasts until your day ends in the time zone in your settings, wherever the due date was set.
+Only a due time can have a time zone. A due date with no due time always stays a plain date. It lasts until your day ends in the time zone in your settings, wherever the due date was set. Removing the due time also removes its time zone, and a due time that you add later starts with "Automatic".
+
+A list, a routine, and the due date of a task show the date and time in the time zone in your settings. Where you edit the due date, the date and time are in the task's own time zone, with the time in your time zone next to them. Changing the time zone of a task leaves its date and clock time as they are.
 
 ```text
 Time zone New York. Both tasks are due Tuesday, December 22 at 9:00.
-"Call the bank" has keep the moment off.
-"Call the New York office" has keep the moment on, set in New York.
+"Call the bank" has the time zone "Automatic".
+"Call the New York office" has the time zone New York.
 You fly to London, and the time zone changes to London.
 
 "Call the bank"             -> due Tuesday 9:00 London time
 "Call the New York office"  -> due Tuesday 14:00 London time, which is 9:00 in New York
 
-"File tax form", due April 15 with no due time, set in New York.
+In London, you change the time of "Call the New York office" to 10:00.
+-> due 10:00 in New York, which is 15:00 London time
+
+In London, you change its time zone to "Automatic".
+-> the time stays 10:00, so it is due 10:00 London time
+
+"File tax form", due April 15 with no due time, added in New York.
 You fly to London on April 14.
--> due until 04:00 April 16 London time; a date with no due time cannot keep its moment
+-> due until 04:00 April 16 London time; a date with no due time has no time zone
 ```
 
-Due today and overdue compare a kept moment with your day, in the time zone in your settings. Task view filters and the sort by due date use the date the kept moment falls on in the time zone in your settings, so a filter agrees with due today.
+Due today and overdue compare the moment of a due time with your day, in the time zone in your settings. Task view filters and the sort by due date use the date that moment falls on in the time zone in your settings, so a filter agrees with due today. The date choices in the menu of a task mean your days too: "Tomorrow" makes the task due tomorrow in the time zone in your settings. Moving a due date counts as postponing it when it moves from your today or earlier to a later day of yours.
 
 ```text
 Time zone New York. "Call Tokyo office" is due Wednesday, December 23 at 1:00,
-set in Tokyo with keep the moment on. In New York, that moment is Tuesday, December 22 at 11:00.
+with the time zone Tokyo. In New York, that moment is Tuesday, December 22 at 11:00.
 
 on Tuesday                   -> due today
 filter "due is December 22"  -> matches "Call Tokyo office"
 filter "due is December 23"  -> does not match
 sort by due date             -> sorts as due December 22
+"Tomorrow" in its menu       -> due December 24 at 1:00 in Tokyo, which is December 23 at 11:00 in New York
 ```
 
-The TickTick import leaves keep the moment off, so every imported task keeps its clock time.
+The TickTick import uses "Automatic", so every imported task keeps its clock time.
 
 A recurring task is one task with a due date that moves forward each time you complete it. A missed recurring task stays overdue until you complete it or move its due date yourself, unless it has "Skip it" or "Move it to the next day".
 
@@ -261,14 +270,18 @@ Completing a recurring task keeps the same task: no copy is made, its steps go b
 - **By completion date:** N days, weeks, months, or years after the day you complete the task.
 - **By specific dates:** to the next listed date after the old due date.
 
-A move to the next due date keeps the due time. Every repeat of a task that keeps its moment keeps the time zone the task was set in: each next due date has the same clock time in that time zone. A repeat by completion date in months ends on the last day of a month that is too short: completing on January 31 with 1 month after gives February 28, or February 29 in a leap year. A repeat by completion date in years that lands on February 29 in a year without one comes due on February 28: completing on February 29, 2028 with 1 year after gives February 28, 2029.
+A move to the next due date keeps the due time and its time zone: each next due date has the same clock time in that time zone. By due dates and by specific dates, a repeat counts its dates in the time zone of the task. By completion date, it counts from your day, and the next due date falls on that day of yours. A repeat by completion date in months ends on the last day of a month that is too short: completing on January 31 with 1 month after gives February 28, or February 29 in a leap year. A repeat by completion date in years that lands on February 29 in a year without one comes due on February 28: completing on February 29, 2028 with 1 year after gives February 28, 2029.
 
 ```text
-"Standup call", daily at 9:00, set in New York with keep the moment on.
+"Standup call", daily at 9:00, with the time zone New York.
 You are in London, and the time zone in your settings is London.
 
 each day                      -> due 14:00 London time, 9:00 in New York
 March 14 to March 27, 2027    -> due 13:00 London time; the US changes clocks 2 weeks before the UK
+
+Time zone New York. "Water the plants of the Tokyo office", 7 days after you complete it,
+is due 1:00 with the time zone Tokyo. You complete it on Tuesday, December 22.
+-> due December 30 at 1:00 in Tokyo, which is Tuesday, December 29 at 11:00 in New York
 ```
 
 Moving the due date moves only this due date; the chosen days and the gap count on from the new due date.

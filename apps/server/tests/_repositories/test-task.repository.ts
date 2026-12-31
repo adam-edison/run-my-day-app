@@ -28,6 +28,21 @@ export class TestTaskRepository {
     });
   }
 
+  async createTaskWithTimeZoneOnly(userId: string): Promise<void> {
+    const values = {
+      userId,
+      title: 'Submit form',
+      status: 'ready' as const,
+      priority: 'none' as const,
+      dueDate: '2026-12-18',
+      dueTimeZone: 'Asia/Tokyo',
+    };
+    await this.databaseClient.runAsUser({
+      userId,
+      run: transaction => transaction.insert(task).values(values),
+    });
+  }
+
   async createTaskWithRepeatOnly(userId: string): Promise<void> {
     const repeat = {
       type: 'dueDates' as const,

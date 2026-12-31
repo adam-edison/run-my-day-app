@@ -11,7 +11,7 @@ export function saveStatus(before: Task, status: 'ready' | 'archived'): Task {
   }));
   const labels = { categoryId: null, tagIds: [] };
   const request = { id, title, status, ...labels, groups, steps, due, repeat, editEventId: null };
-  const moment = { previousRepeat: repeat, now: '2026-12-17T09:00:00.000Z' };
+  const moment = { previousRepeat: repeat, history: [], now: '2026-12-17T09:00:00.000Z' };
   const result = toTaskUpdate(before, request, moment);
 
   if (result.type === 'refused') {

@@ -74,7 +74,7 @@ describe('a repeat that ends after a number of times', () => {
     actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-17' });
     actor.send({ type: 'endCountChanged', count: '10' });
     actor.send({ type: 'endCountSet' });
-    actor.send({ type: 'setPressed', repeat, today: '2026-12-17', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat });
     const [, savedRepeat] = effects.setDue.mock.lastCall ?? [];
 
     expect(savedRepeat).toEqual({
@@ -117,7 +117,7 @@ describe('a repeat that ends after a number of times', () => {
 
     actor.send({ type: 'opened', due, repeat, today: '2026-12-17' });
     actor.send({ type: 'presetChosen', preset: 'weekly' });
-    actor.send({ type: 'setPressed', repeat, today: '2026-12-17', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat });
     const [, savedRepeat] = effects.setDue.mock.lastCall ?? [];
 
     expect(toRepeatText(savedRepeat)).toBe('weekly on Thursday, 10 times · 1 done, 9 left');

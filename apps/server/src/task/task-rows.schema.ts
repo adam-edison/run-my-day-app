@@ -32,6 +32,7 @@ export function toTask(
     createdAt,
     dueDate,
     dueTime,
+    dueTimeZone,
     isDueOptional,
     repeat,
     lastCompletedAt,
@@ -41,7 +42,9 @@ export function toTask(
   parts: Pick<Task, 'groups' | 'steps' | 'tagIds'>
 ): Task {
   const time = dueTime?.slice(0, 5) ?? null;
-  const due = dueDate === null ? null : { date: dueDate, time, isOptional: isDueOptional };
+  const zoneFields = dueTimeZone === null ? {} : { timeZone: dueTimeZone };
+  const due =
+    dueDate === null ? null : { date: dueDate, time, ...zoneFields, isOptional: isDueOptional };
   return {
     ...fields,
     createdAt: createdAt.toISOString(),

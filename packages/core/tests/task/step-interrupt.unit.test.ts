@@ -47,7 +47,7 @@ describe('an interrupted step', () => {
     const result = toTaskUpdate(
       before,
       { id, title, ...labels, priority, notes, groups, steps, due, repeat, editEventId: null },
-      { previousRepeat: null, now }
+      { previousRepeat: null, history: newYorkHistory, now }
     );
 
     expect(result).toMatchObject({
@@ -75,7 +75,7 @@ describe('an interrupted step', () => {
     const result = toTaskUpdate(
       before,
       { id, title, ...labels, priority, notes, groups, steps, due, repeat, editEventId: null },
-      { previousRepeat: null, now }
+      { previousRepeat: null, history: newYorkHistory, now }
     );
 
     expect(result).toMatchObject({

@@ -198,6 +198,7 @@ export interface TaskServiceInput {
   clockClient: ClockClientInterface;
   taskEditRefusalService: TaskEditRefusalServiceInterface;
   labelService: LabelServiceInterface;
+  dayAndTimeRepository: DayAndTimeRepositoryInterface;
 }
 
 export interface OpenTaskLockServiceInterface {
