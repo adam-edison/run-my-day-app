@@ -23,7 +23,7 @@ export async function checkExtraCompletions(page: Page): Promise<void> {
   });
 
   await checkScreen(page, 'the task while its extra completions are on', async () => {
-    await setting.click();
+    await setting.press('Enter');
     await expect(setting).toBeChecked();
     await page.getByRole('button', { name: 'Back to the task' }).click();
     await expect(row).toBeVisible();

@@ -5,6 +5,7 @@ import { openTaskApi, openTaskApiWithClock } from '../_fixtures/task/task-api';
 
 const userId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 const changeId = '11111111-1111-4111-8111-111111111111';
+const redoId = '22222222-2222-4222-8222-222222222222';
 const dayAndTime = {
   dayStartsAt: '04:00',
   timeZoneMode: 'fixed',
@@ -57,7 +58,7 @@ describe('extra completions API', () => {
     expect([wrongValue.status, locked.status]).toEqual([400, 423]);
   });
 
-  it('counts an early completion once when it is sent twice, logs one extra completion, and removes it with an undo', async () => {
+  it('counts an early completion once when it is sent twice, logs one extra completion, removes it with an undo, and logs it again when it is redone', async () => {
     const clock = new ClockClientFake(new Date('2026-12-18T19:20:00.000Z'));
     const client = openTaskApiWithClock(userId, clock).set('X-CSRF-Token', 'orpc');
     await client.post('/rpc/dayAndTime/save').send({ json: dayAndTime });
@@ -76,6 +77,8 @@ describe('extra completions API', () => {
       .post('/rpc/tasks/undoCompletion')
       .send({ json: { id, completionId: changeId } });
     const logAfterUndo = await client.post('/rpc/activityLog/list').send({ json: {} });
+    await client.post('/rpc/tasks/complete').send({ json: { id, changeId: redoId } });
+    const logAfterRedo = await client.post('/rpc/activityLog/list').send({ json: {} });
 
     expect(again.body.json).toMatchObject({ status: 'ready', due: dueDec19, completionCount: 1 });
     const newTaskEvents = log.body.json
@@ -86,6 +89,7 @@ describe('extra completions API', () => {
     ]);
     expect(undone.body.json).toMatchObject({ due: dueDec19, completionCount: 0 });
     expect(logAfterUndo.body.json).toEqual(logBefore.body.json);
+    expect(logAfterRedo.body.json.at(-1)).toMatchObject({ eventType: 'extraCompletion' });
   });
 
   it('keeps the due date for an early completion that arrives after midnight, and moves it for one made on the due date', async () => {

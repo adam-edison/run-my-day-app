@@ -32,7 +32,7 @@ describe('extra completions of a task', () => {
     expect(await screen.findByRole('switch', { name: 'Extra completions' })).toBeChecked();
   });
 
-  it('says that the task is still due after an early completion, and takes the completion back with Undo', async () => {
+  it('says that the task is still due after an early completion, takes the completion back with Undo, and repeats it with Redo', async () => {
     const task = { ...toGymTask('ready'), due: dueTomorrow, extraCompletions: true };
     const taskApi = new TaskApiFake([task], now);
     const clock = new ClockClientFake(new Date(now));
@@ -56,6 +56,26 @@ describe('extra completions of a task', () => {
       expect(taskApi.tasks[0]).toMatchObject({ due: dueTomorrow, completionCount: 0 })
     );
     expect(screen.queryByText('Completed. Still due Tomorrow (Thu 24th).')).toBeNull();
+
+    await user.press(screen.getByRole('button', { name: 'Redo' }));
+
+    await waitFor(() =>
+      expect(taskApi.tasks[0]).toMatchObject({
+        status: 'ready',
+        due: dueTomorrow,
+        completionCount: 1,
+      })
+    );
+  });
+
+  it('shows the row of a Done task without letting it open "Task settings"', async () => {
+    const task = { ...toGymTask('ready'), status: 'done' as const, extraCompletions: true };
+    const taskApi = new TaskApiFake([task]);
+
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+
+    expect(await screen.findByText('Extra completions')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Extra completions, On' })).toBeNull();
   });
 
   it('says that a task without a due date is Ready again', async () => {
