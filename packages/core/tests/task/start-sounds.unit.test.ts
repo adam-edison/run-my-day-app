@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { toStepChanges, toStepEditAction } from '../../src/activity-log/activity-log';
 import { toTaskTexts } from '../../src/announcement/announcement';
-import { pasteItems } from '../../src/task-editor/step-paste.helpers';
+import { pasteItems, toCopiedItems } from '../../src/task-editor/step-paste.helpers';
 import {
   isDoneStepChanged,
   isLockedTaskEdited,
@@ -58,6 +58,26 @@ describe('the list of sounds of a step', () => {
         { id: 'pasted-0', type: 'announcement' },
       ],
     });
+  });
+
+  it('pastes a copied group with the sounds of each step', () => {
+    const plank = { ...toGroupedStep('Plank', 'round'), startSounds: [whistle] };
+    const rest = { ...toGroupedStep('Rest', 'round'), startSounds: [] };
+    const draft = toTaskDraft(
+      [plank, rest],
+      [{ key: 'round', name: 'Round', loopCount: 8, position: 0 }]
+    );
+
+    const { steps } = pasteItems(draft, {
+      position: { type: 'end' },
+      copiedItems: toCopiedItems(draft, ['round']),
+      toKey: toKeyMaker('new'),
+    });
+
+    expect(steps.slice(2).map(({ title, startSounds }) => [title, startSounds])).toEqual([
+      ['Plank', [{ id: expect.any(String), type: 'ownSound', ownSoundId: whistleId }]],
+      ['Rest', []],
+    ]);
   });
 
   it('cannot change on a done step', () => {
