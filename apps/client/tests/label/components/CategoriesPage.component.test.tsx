@@ -36,6 +36,20 @@ describe('the Categories page', () => {
     expect(actions.map(({ name }) => name)).toEqual(['moveUp', 'moveDown']);
   });
 
+  it('adds two categories in a row with Enter', async () => {
+    const { user } = await openWithLabels({}, '/settings/categories');
+    await user.press(await screen.findByRole('button', { name: 'Add a category' }));
+    const name = screen.getByLabelText('Name');
+
+    await user.type(name, 'Work', { submitEditing: true });
+    await screen.findByText('Added "Work".');
+    await user.type(name, 'Home', { submitEditing: true });
+
+    expect(await screen.findByText('Added "Home".')).toBeOnTheScreen();
+    expect(name).toHaveDisplayValue('');
+    expect(readLabelRows('Categories')).toEqual(['Work', 'Home']);
+  });
+
   it('changes the order of the categories, and sends it to the server', async () => {
     const labels = [toCategory(homeId, 'Home'), toCategory(workId, 'Work')];
     const { server } = await openWithLabels({ labels }, '/settings/categories');

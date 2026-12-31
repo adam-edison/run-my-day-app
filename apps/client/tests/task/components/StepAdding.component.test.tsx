@@ -1,11 +1,12 @@
-import { userEvent } from '@testing-library/react-native';
+import { act, userEvent, within } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
+import { RoutinesTooLongTaskSaveApiFake } from '../../_fakes/task/routines-too-long-task-save-api.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { withPhoneScreen } from '../../_fixtures/phone-screen';
-import { fillNewStep, openStep } from '../../_fixtures/task/step-list';
+import { fillNewStep, openStep, readRowTitles } from '../../_fixtures/task/step-list';
 import { toTabataTask } from '../../_fixtures/task/tabata-task';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
@@ -100,6 +101,51 @@ describe('adding with the + button on the page of a task', () => {
       'Rest',
       'Set break',
     ]);
+  });
+
+  it('keeps the name of a step that makes the task longer than 24 hours, and says why', async () => {
+    const tabata = toTabataTask(false);
+    const steps = tabata.steps.map(step => ({ ...step, estimateSeconds: 28_790 }));
+    const taskApi = new TaskApiFake([{ ...tabata, steps }]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await screen.findByText('Work');
+    await user.press(screen.getByRole('button', { name: 'Add' }));
+    const name = await screen.findByLabelText('Step name');
+
+    await user.type(name, 'Stretch', { submitEditing: true });
+
+    expect(within(screen.getByLabelText('Add a step')).getByRole('alert')).toHaveTextContent(
+      'A task can be at most 24 hours.'
+    );
+    expect(name).toHaveDisplayValue('Stretch');
+    expect(screen.queryByText(/^Added /)).toBeNull();
+
+    await user.press(screen.getByRole('button', { name: 'Length, 5 min' }));
+    await user.press(screen.getByRole('button', { name: '2' }));
+    await user.press(screen.getByRole('button', { name: '0' }));
+    await user.press(screen.getByRole('button', { name: 'OK' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    await user.type(name, '', { submitEditing: true });
+
+    expect(screen.getByText('Added "Stretch".')).toBeOnTheScreen();
+    expect(readRowTitles()).toEqual(['Work', 'Rest', 'Set break', 'Stretch']);
+  });
+
+  it('says in the window why the app could not save the task after a step was added', async () => {
+    const taskApi = new RoutinesTooLongTaskSaveApiFake(toTabataTask(false), ['Evening routine']);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await screen.findByText('Work');
+    await user.press(screen.getByRole('button', { name: 'Add' }));
+
+    await user.type(await screen.findByLabelText('Step name'), 'Stretch', { submitEditing: true });
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+
+    expect(within(screen.getByLabelText('Add a step')).getByRole('alert')).toHaveTextContent(
+      'Evening routine would be longer than 24 hours. Shorten the task to save again.'
+    );
+    expect(screen.queryByText(/^Added /)).toBeNull();
   });
 
   it('offers a task and a routine, and no step, on the page of a step', async () => {

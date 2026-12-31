@@ -4,7 +4,8 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius } from '../../theme/theme.domain';
 import { useFocusAfterSave } from '../hooks/use-focus-after-save.hook';
-import type { AddFormFrameProps } from '../quick-add.domain';
+import type { AddedMessageProps, AddFormFrameProps } from '../quick-add.domain';
+import { AddedMessage } from './AddedMessage.component';
 import { AddFormTitle } from './AddFormTitle.component';
 
 export function AddFormFrame({
@@ -12,9 +13,11 @@ export function AddFormFrame({
   isShown,
   title,
   isSaving = false,
+  addedName,
   canAddWithoutTitle = false,
   footer,
   onAdd,
+  onEnter = onAdd,
   onAddAndOpen,
   children,
   ...titleProps
@@ -36,7 +39,7 @@ export function AddFormFrame({
         ref={fieldRef}
         title={title}
         isSaving={isSaving}
-        onSubmit={onAdd}
+        onSubmit={onEnter}
       />
       {children !== undefined && (
         <ScrollView
@@ -48,6 +51,7 @@ export function AddFormFrame({
         </ScrollView>
       )}
       <View style={styles.messages}>{footer}</View>
+      <AddedMessage name={addedName} look={toAddedLook(children)} />
       <View style={styles.actions}>
         {onAddAndOpen !== undefined && (
           <Pressable
@@ -64,13 +68,20 @@ export function AddFormFrame({
           aria-label={addLabel}
           disabled={!canAdd}
           style={[styles.add, !canAdd && styles.disabled]}
-          onPress={onAdd}
+          onPress={() => {
+            onAdd();
+            fieldRef.current?.focus();
+          }}
         >
           <Text style={styles.addText}>Add</Text>
         </Pressable>
       </View>
     </View>
   );
+}
+
+function toAddedLook(values: AddFormFrameProps['children']): AddedMessageProps['look'] {
+  return values === undefined ? 'belowTitle' : 'belowValues';
 }
 
 const useStyles = themedStyles(colors => ({

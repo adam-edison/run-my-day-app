@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { AddedMessage } from '../../form/components/AddedMessage.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
 import { SaveStatus } from '../../form/components/SaveStatus.component';
@@ -16,6 +17,7 @@ export function AddEntryField({
   editorError,
   canAdd,
   isAdding,
+  addedName,
   listId,
   highlightedId,
   onKeyPress,
@@ -61,6 +63,7 @@ export function AddEntryField({
         saveError={saveError}
       />
       <FormErrorMessage message={editorError} />
+      <AddedMessage name={editorError === null ? addedName : null} />
     </View>
   );
 }

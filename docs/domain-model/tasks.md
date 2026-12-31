@@ -417,6 +417,19 @@ Every new task starts with the Ready status and can run right away. This include
 
 Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Ready status. The routine keeps going while you capture.
 
+You can add several items in a row. You type a name and press Enter. The app adds the item, and the window stays open with an empty field. You then type the next name. The "Add" button does the same for a task, a routine, a step, and a step group. For a playlist, a category, and a tag, the button adds the item and closes the window. You can always close the window with the X, or press outside it. The X also drops the name that you typed. When you press outside, the app keeps a name that you typed for a task, a routine, a step, or a step group. This works the same in the windows that add tasks, routines, steps, step groups, playlists, categories, and tags. The next item starts without the values that you chose for the item before. For example, you add the step "Work" with a length of 20 seconds, and the next step starts at 5 minutes again. When you press "Add and open", the window closes, and you see the page of the new item.
+
+When you choose the tags of a task, you can add a new tag there too. You type its name and press Create. The app adds the tag to the task, and the list of tags stays open with an empty search field.
+
+Steps stay in the order that you type them. When you choose a place for a new step, the next step goes right below it. When a new step would make the task longer than 24 hours, the app does not add the step. The window stays open with the name that you typed, and it says why. The window also says why when the app cannot save the task after it added the step.
+
+```text
+Steps: Work, Set break
+You choose the place below Work
+  you type Rest, and press Enter     -> Work, Rest, Set break
+  you type Stretch, and press Enter  -> Work, Rest, Stretch, Set break
+```
+
 Nothing about a task is ever deleted. Archiving a task gives it the Archived status, and its title, steps, notes, comments, and history stay. Choosing another status restores it. An archive can be undone right away. An archived task cannot be edited, except its status, the same as a Done task. Archiving a task that another task's unlock condition points at is refused, as in conditions.md. Archived tasks are hidden from All tasks and from task views unless a status condition anywhere in the filter names the Archived status. A status condition names Archived only when it asks for Archived, as "is Archived" or "is any of" a list with Archived. A condition that matches an archived task by its ID does not show it. An archived task stays in every routine that holds it, and a run passes it over, as in routines.md.
 
 The built-in Archived view shows only archived tasks. Like All tasks, it cannot be deleted, renamed, or have its filter edited.

@@ -106,7 +106,7 @@ function toRequestContents({ context, event }: TaskCapturePieceInput) {
   const request = toCreateTaskRequest(event.draft, event.operationId);
   return {
     request: toRetryRequest(context.unconfirmedRequest, request),
-    isEditorWanted: event.isEditorWanted,
+    afterAdd: event.afterAdd,
   };
 }
 
@@ -116,7 +116,7 @@ function toUnconfirmedContents({ context }: TaskCapturePieceInput) {
 
 function toCapturedTask({ context, event }: TaskCapturePieceInput): CapturedTask {
   assertEvent(event, 'saved');
-  return { id: event.task.id, isEditorWanted: context.isEditorWanted };
+  return { id: event.task.id, name: event.task.title, afterAdd: context.afterAdd };
 }
 
 function toSaveRefusalContents({ event }: TaskCapturePieceInput) {

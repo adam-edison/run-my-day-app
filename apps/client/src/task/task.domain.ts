@@ -11,6 +11,7 @@ import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { NewTaskValueField, NewTaskValues } from '@run-my-day/core/task-view-picker';
 import type { PropsWithChildren, ReactNode } from 'react';
 
+import type { AddedName } from '../form/quick-add.domain';
 import type { TaskLabelValues } from '../label/label.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { TaskCommentControls } from '../task-comment/task-comment.domain';
@@ -102,7 +103,7 @@ export interface TaskNotesScreenProps {
 
 export interface TaskEditorFormProps
   extends
-    StepListProps,
+    Omit<StepListProps, 'saveError'>,
     Omit<StatusMenuProps, 'canEdit' | 'isRepeating'>,
     PriorityMenuProps,
     TaskLabelValues,
@@ -154,6 +155,7 @@ export interface CompleteTaskConfirmationProps {
 
 export interface TaskCaptureInput {
   isOpen: boolean;
+  added: AddedName;
   viewValues: NewTaskValues | null;
   onCaptured: (task: CapturedTask) => void;
   onUnconfirmed: () => void;

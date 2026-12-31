@@ -5,6 +5,7 @@ import type { SaveStatus } from '@run-my-day/core/task-editor';
 import type { Ref } from 'react';
 import type { TextInputKeyPressEvent } from 'react-native';
 
+import type { AddedName } from '../form/quick-add.domain';
 import type { UndoControls } from '../form/editor.domain';
 import type { EntryActions } from '../form/row-controls.domain';
 import type { ViewElement } from '../layout/layout.domain';
@@ -19,6 +20,7 @@ export interface RoutineApiClientInput {
 export const pickShownMilliseconds = 400;
 
 export interface RoutineCaptureInput {
+  added: AddedName;
   onCaptured: (routine: CapturedRoutine) => void;
   onUnconfirmed: () => void;
 }
@@ -29,8 +31,9 @@ export interface RoutineAddFormProps {
   nameError: string | null;
   saveError: string | null;
   isSaving: boolean;
+  addedName: string | null;
   onChangeName: (name: string) => void;
-  onClear: () => void;
+  onClose: () => void;
   onAdd: () => void;
   onAddAndOpen: () => void;
 }
@@ -135,6 +138,7 @@ export interface AddEntryPickerProps {
   matches: EntryContent[];
   canAdd: boolean;
   isAdding: boolean;
+  addedName: string | null;
   onChangeTitle: (title: string) => void;
   onChooseEntry: (content: EntryContent) => void;
   onSubmitTitle: () => void;
@@ -149,7 +153,14 @@ export interface AddEntryFormProps extends Omit<AddEntryPickerProps, 'onClose'> 
 
 export type AddEntryFieldProps = Pick<
   AddEntryPickerProps,
-  'title' | 'titleError' | 'saveError' | 'editorError' | 'canAdd' | 'isAdding' | 'onChangeTitle'
+  | 'title'
+  | 'titleError'
+  | 'saveError'
+  | 'editorError'
+  | 'canAdd'
+  | 'isAdding'
+  | 'addedName'
+  | 'onChangeTitle'
 > & {
   listId: string;
   highlightedId: string | undefined;

@@ -1,39 +1,44 @@
-import { act, fireEvent, screen, userEvent, waitFor, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, userEvent, within } from '@testing-library/react-native';
 
 import { RoutineApiFake } from '../../_fakes/routine/routine-api.fake';
 import { PendingTaskSaveApiFake } from '../../_fakes/task/pending-task-save-api.fake';
 import { UnconfirmedTaskSaveApiFake } from '../../_fakes/task/unconfirmed-task-save-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { withPhoneScreen } from '../../_fixtures/phone-screen';
-import { openAddPicker, toRoutine } from '../../_fixtures/routine/routine-editor';
+import {
+  createRoutineClients,
+  openAddPicker,
+  readEntryNames,
+  toRoutine,
+  toTask,
+} from '../../_fixtures/routine/routine-editor';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import { withWebDocument } from '../../_fixtures/web-platform';
 
 describe('adding tasks in the routine editor', () => {
-  it('creates a task with Enter, closes the picker during the save, and lists the task once it is saved', async () => {
-    const taskApi = new PendingTaskSaveApiFake();
-    const routineApi = new RoutineApiFake([toRoutine('morning', 'Morning routine', [])], taskApi);
-    await openTasks(createAppClientsFake({ taskApi, routineApi }), '/routines/morning');
+  it('adds three new tasks in a row with Enter, and keeps the picker open with an empty field', async () => {
+    const routine = toRoutine('morning', 'Morning routine', []);
+    const { clients, taskApi } = createRoutineClients([routine], []);
+    await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
     const field = await openAddPicker(user);
 
     expect(field).toHaveProp('submitBehavior', 'submit');
 
-    await user.type(field, 'Stretch', { submitEditing: true, skipBlur: true });
+    await user.type(field, 'Shower', { submitEditing: true, skipBlur: true });
+    expect(await screen.findByText('Added "Shower".')).toBeOnTheScreen();
+    expect(field).toHaveDisplayValue('');
+    await user.type(field, 'Pack gym bag', { submitEditing: true, skipBlur: true });
+    expect(await screen.findByText('Added "Pack gym bag".')).toBeOnTheScreen();
+    await user.type(field, 'Vitamins', { submitEditing: true, skipBlur: true });
 
-    expect(screen.getByRole('option', { name: 'Create "Stretch"' })).toBeSelected();
-    await waitFor(() => expect(screen.queryByLabelText('Task or routine')).toBeNull());
-    expect(screen.getByText('Adding task…')).toBeOnTheScreen();
-
-    await act(() => taskApi.finishSave());
-
-    const list = await screen.findByLabelText('Tasks and routines in this routine');
-    expect(await within(list).findByText('Stretch')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Add a task or routine' })).toBeOnTheScreen();
-    expect(taskApi.tasks.map(task => task.title)).toEqual(['Stretch']);
+    expect(await screen.findByText('Added "Vitamins".')).toBeOnTheScreen();
+    expect(field).toHaveDisplayValue('');
+    expect(readEntryNames()).toEqual(['Shower', 'Pack gym bag', 'Vitamins']);
+    expect(taskApi.tasks.map(task => task.title)).toEqual(['Shower', 'Pack gym bag', 'Vitamins']);
   });
 
-  it('makes the field read-only on the web while the pick shows, so a second Enter adds nothing', async () => {
+  it('keeps the text typed while a new task saves, and adds nothing for a second Enter on the web', async () => {
     await withWebDocument(async () => {
       const taskApi = new PendingTaskSaveApiFake();
       const routineApi = new RoutineApiFake([toRoutine('morning', 'Morning routine', [])], taskApi);
@@ -45,20 +50,61 @@ describe('adding tasks in the routine editor', () => {
 
       await user.type(field, 'Stretch', { skipBlur: true });
       await act(() => fireEvent(field, 'keyPress', firstEnter));
-
-      expect(field).toBeDisabled();
-
+      expect(screen.getByText('Adding task…')).toBeOnTheScreen();
+      await user.type(field, 'Vita', { skipBlur: true });
       await act(() => fireEvent(field, 'keyPress', secondEnter));
-
-      await waitFor(() => expect(screen.queryByLabelText('Task or routine')).toBeNull());
       await act(() => taskApi.finishSave());
 
-      const list = await screen.findByLabelText('Tasks and routines in this routine');
-      expect(await within(list).findByText('Stretch')).toBeOnTheScreen();
-      expect(within(list).getAllByText('Stretch')).toHaveLength(1);
+      expect(await screen.findByText('Added "Stretch".')).toBeOnTheScreen();
+      expect(field).toHaveDisplayValue('Vita');
+      expect(readEntryNames()).toEqual(['Stretch']);
       expect(firstEnter.preventDefault).toHaveBeenCalled();
       expect(taskApi.tasks.map(task => task.title)).toEqual(['Stretch']);
     });
+  });
+
+  it('adds a task and a routine with the arrow keys and Enter, and takes back one with each Undo', async () => {
+    const shower = toTask('shower', 'Shower', [5]);
+    const windDown = toRoutine('wind-down', 'Wind down', []);
+    const morning = toRoutine('morning', 'Morning routine', []);
+    const { clients } = createRoutineClients([windDown, morning], [shower]);
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup();
+    const field = await openAddPicker(user);
+    const down = { nativeEvent: { key: 'ArrowDown' }, preventDefault: jest.fn() };
+
+    await user.type(field, 'Show', { skipBlur: true });
+    await act(() => fireEvent(field, 'keyPress', down));
+    await user.type(field, '', { submitEditing: true, skipBlur: true });
+    await user.type(field, 'Wind', { skipBlur: true });
+    await act(() => fireEvent(field, 'keyPress', down));
+    await user.type(field, '', { submitEditing: true, skipBlur: true });
+
+    expect(screen.getByText('Added "Wind down".')).toBeOnTheScreen();
+    expect(readEntryNames()).toEqual(['Shower', 'Wind down']);
+
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+    await user.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(readEntryNames()).toEqual(['Shower']);
+    await user.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByText('No tasks or routines yet.')).toBeOnTheScreen();
+  });
+
+  it('shows the refusal, and not that it was added, when Enter adds the open routine to itself', async () => {
+    const morning = toRoutine('morning', 'Morning routine', []);
+    const { clients } = createRoutineClients([morning], []);
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup();
+    const field = await openAddPicker(user);
+    const down = { nativeEvent: { key: 'ArrowDown' }, preventDefault: jest.fn() };
+
+    await user.type(field, 'Morn', { skipBlur: true });
+    await act(() => fireEvent(field, 'keyPress', down));
+    await user.type(field, '', { submitEditing: true, skipBlur: true });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('A routine cannot contain itself');
+    expect(screen.getByLabelText('Task or routine')).toBeOnTheScreen();
+    expect(screen.queryByText(/^Added /)).toBeNull();
   });
 
   it('adds nothing on the web when Enter confirms an input method conversion or comes with Shift', async () => {
@@ -98,8 +144,10 @@ describe('adding tasks in the routine editor', () => {
 
       await user.press(screen.getByRole('button', { name: 'Add' }));
       await user.press(screen.getByRole('tab', { name: 'Routine' }));
-      await user.type(screen.getByLabelText('Routine name'), 'Gym', { submitEditing: true });
-      await waitFor(() => expect(screen.queryByLabelText('Routine name')).toBeNull());
+      await user.type(screen.getByLabelText('Routine name'), 'Gym');
+      await user.press(screen.getByRole('button', { name: 'Add routine' }));
+      await screen.findByText('Added "Gym".');
+      await user.press(screen.getByRole('button', { name: 'Close' }));
       await openAddPicker(user);
 
       const gym = await screen.findByRole('option', { name: 'Add Gym' });
@@ -107,7 +155,7 @@ describe('adding tasks in the routine editor', () => {
     });
   });
 
-  it('says how to try again when the server does not confirm the new task', async () => {
+  it('says how to try again in the picker, and on the page after the picker closes, when the server does not confirm the new task', async () => {
     const taskApi = new UnconfirmedTaskSaveApiFake(new Error('Connection lost'));
     const routineApi = new RoutineApiFake([toRoutine('morning', 'Morning routine', [])], taskApi);
     await openTasks(createAppClientsFake({ taskApi, routineApi }), '/routines/morning');
@@ -116,7 +164,15 @@ describe('adding tasks in the routine editor', () => {
     await user.type(await openAddPicker(user), 'Stretch', { submitEditing: true });
 
     expect(
-      await screen.findByText(
+      await screen.findByText('The server did not confirm the new task. Press Enter to try again.')
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText('Task or routine')).toHaveDisplayValue('Stretch');
+    expect(screen.queryByText(/^Added /)).toBeNull();
+
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+
+    expect(
+      screen.getByText(
         'The server did not confirm the new task. ' +
           'Press "Add a task or routine", and then press Enter to try again.'
       )

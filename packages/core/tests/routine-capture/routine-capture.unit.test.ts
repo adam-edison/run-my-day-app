@@ -5,7 +5,7 @@ import { createRoutineCaptureMachine } from '../../src/routine-capture/routine-c
 import { toRoutine } from '../_fixtures/routine-editor/ready-routine-editor';
 
 describe('adding a routine from the add window', () => {
-  it('trims the name, and says that the editor is wanted only after the add that asked for it', async () => {
+  it('trims the name, and gives it with what happens after the add', async () => {
     const routine = toRoutine('Morning routine', []);
     const createRoutine = vi.fn().mockResolvedValue({ type: 'created', routine });
     const finishCapture = vi.fn();
@@ -19,14 +19,14 @@ describe('adding a routine from the add window', () => {
       type: 'submitted',
       name: '  Morning routine ',
       operationId: 'first',
-      isEditorWanted: true,
+      afterAdd: 'open',
     });
     await vi.waitFor(() => expect(finishCapture).toHaveBeenCalledTimes(1));
     actor.send({
       type: 'submitted',
       name: 'Morning routine',
       operationId: 'second',
-      isEditorWanted: false,
+      afterAdd: 'stay',
     });
     await vi.waitFor(() => expect(finishCapture).toHaveBeenCalledTimes(2));
 
@@ -35,8 +35,8 @@ describe('adding a routine from the add window', () => {
       { name: 'Morning routine', operationId: 'second' },
     ]);
     expect(finishCapture.mock.calls).toEqual([
-      [{ id: routine.id, isEditorWanted: true }],
-      [{ id: routine.id, isEditorWanted: false }],
+      [{ id: routine.id, name: 'Morning routine', afterAdd: 'open' }],
+      [{ id: routine.id, name: 'Morning routine', afterAdd: 'stay' }],
     ]);
   });
 
@@ -49,7 +49,7 @@ describe('adding a routine from the add window', () => {
       { finishCapture, refreshRoutines }
     );
     const actor = createActor(machine).start();
-    const submit = { type: 'submitted' as const, isEditorWanted: false };
+    const submit = { type: 'submitted' as const, afterAdd: 'stay' as const };
 
     actor.send({ ...submit, name: 'Morning routine', operationId: 'first' });
     await vi.waitFor(() => expect(refreshRoutines).toHaveBeenCalledTimes(1));
@@ -75,7 +75,7 @@ describe('adding a routine from the add window', () => {
     );
     const actor = createActor(machine).start();
 
-    actor.send({ type: 'submitted', name: '   ', operationId: 'first', isEditorWanted: false });
+    actor.send({ type: 'submitted', name: '   ', operationId: 'first', afterAdd: 'stay' });
     expect(actor.getSnapshot().context.nameError).toBe('Enter a name.');
     actor.send({ type: 'nameChanged' });
 

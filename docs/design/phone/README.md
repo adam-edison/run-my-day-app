@@ -63,9 +63,15 @@ mockup are samples.
   - Each level is 15 pixels further to the right, and has a thin vertical line like a step group. A row inside a run has no time of day.
   - Pressing a step opens its details, with the total time paused and added.
   - A search shows only the matching steps of a run, with the rows around them.
-- The + button adds a task, a routine, or a block from any page. The app then opens that list and
-  highlights the new item.
+- The + button adds a task, a routine, or a block from any page. When you close the window, the app
+  opens the list with the last item that you added, and highlights that item.
   - On the page of one task, it adds a step, a step group, or a task.
+- In a window that adds an item, Enter adds it and keeps the window open. The field is then empty and
+  has the cursor, and a line says what was added last. The X closes the window and drops what you
+  typed. Pressing outside the window also closes it.
+  - The "Add" button of the + window does the same as Enter. In the windows for a new playlist, a new
+    category, and a new tag, the button adds the item and closes the window.
+  - Enter does the same in the picker of a routine. Pressing a row there adds it and closes the picker.
 - A page's less common actions are in its three-dot menu.
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
   every other bar. It never covers a field.

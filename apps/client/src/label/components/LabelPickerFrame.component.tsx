@@ -1,9 +1,10 @@
 import { hasLabelName, toFoundLabels } from '@run-my-day/core/label';
-import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { type ComponentRef, useRef } from 'react';
+import { ScrollView, type TextInput, View } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { SearchField } from '../../form/components/SearchField.component';
+import { useAddFieldText } from '../../form/hooks/use-add-field-text.hook';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { PageMessage } from '../../layout/components/PageMessage.component';
 import { cardPadding } from '../../layout/layout.domain';
@@ -26,11 +27,12 @@ export function LabelPickerFrame({
 }: LabelPickerFrameProps) {
   const styles = useStyles();
   const isPhone = useScreenSizeName() === 'phone';
-  const [search, setSearch] = useState('');
+  const searchRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const { text: search, setText, submitText, clearSubmittedText } = useAddFieldText('');
   const manage = useLabelManage({
     labelledTasks,
     onSaved: label => {
-      setSearch('');
+      clearSubmittedText();
       onCreated(label);
     },
   });
@@ -43,11 +45,12 @@ export function LabelPickerFrame({
     <Dialog title={field} isOpen isFullScreenOnPhone hasHeaderBar onClose={onClose}>
       <View style={styles.search}>
         <SearchField
+          ref={searchRef}
           label={`Search ${many}`}
           isIconShown={false}
           autoFocus={!isPhone}
           value={search}
-          onChangeText={setSearch}
+          onChangeText={setText}
         />
         <FormErrorMessage message={manage.problem} />
       </View>
@@ -65,7 +68,14 @@ export function LabelPickerFrame({
             kind={kind}
             name={name}
             isDisabled={manage.isSaving}
-            onPress={() => manage.create(kind, name)}
+            onPress={() => {
+              submitText();
+              manage.create(kind, name);
+
+              if (kind === 'tag') {
+                searchRef.current?.focus();
+              }
+            }}
           />
         )}
         {name === '' ? children : <LabelPickerHeading title={title} />}

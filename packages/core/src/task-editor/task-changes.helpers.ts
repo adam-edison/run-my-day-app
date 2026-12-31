@@ -1,8 +1,10 @@
 import type { z } from 'zod';
 
+import { taskTooLongMessage } from '../task/step-limits.domain';
+import { isTaskTooLong } from '../task/task-estimate.helpers';
 import { type Due, type DueDraft } from '../task/task.domain';
 import { taskDraftSchema } from '../task/task-request.domain';
-import { toGroupRequests, toStepRequests } from './step-draft.helpers';
+import { toEstimatedGroups, toGroupRequests, toStepRequests } from './step-draft.helpers';
 import type { TaskDraft } from './task-editor.domain';
 
 export function parseTaskChanges({ steps, groups, ...fields }: TaskDraft) {
@@ -40,6 +42,14 @@ export function toTaskChangeErrors(issues: z.core.$ZodIssue[]) {
     dueDateError: dueDateIssue?.message ?? null,
     dueTimeError: dueTimeIssue?.message ?? null,
   };
+}
+
+export function toStepAddErrors(draft: TaskDraft): string[] {
+  const issues = parseTaskChanges(draft).error?.issues ?? [];
+  const { stepsError } = toTaskChangeErrors(issues);
+  const errors = stepsError === null ? [] : [stepsError];
+  const groups = toEstimatedGroups(draft.groups);
+  return isTaskTooLong(draft.steps, groups) ? [...errors, taskTooLongMessage] : errors;
 }
 
 function isDueIssue({ path }: z.core.$ZodIssue, field: keyof DueDraft): boolean {
