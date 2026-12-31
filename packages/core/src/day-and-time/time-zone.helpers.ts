@@ -9,6 +9,8 @@ const MINUTES_PER_HOUR = 60;
 
 const utcTimeZone = 'UTC';
 
+const offsetTimeZone = /^[+-]/;
+
 const gmtOffsetTimeZone = /^Etc\/GMT([+-])(\d{1,2})$/;
 
 const utcZone: RawTimeZone = {
@@ -60,6 +62,10 @@ const primaryTimeZoneNames = listedTimeZones.map(zone => zone.name);
 
 const primaryTimeZones = new Set(primaryTimeZoneNames);
 
+const mainCityEntries = listedTimeZones.map(zone => [zone.name, zone.mainCities[0]] as const);
+
+const mainCityByName = new Map(mainCityEntries);
+
 export function isKnownTimeZone(timeZone: string): boolean {
   return primaryTimeZoneByName.has(timeZone);
 }
@@ -98,6 +104,16 @@ export function toDeviceRuleTimeZone(deviceTimeZone: string): string {
   const [, sign, hours = ''] = match;
   const offsetSign = sign === '+' ? '-' : '+';
   return `${offsetSign}${hours.padStart(2, '0')}:00`;
+}
+
+export function toTimeZonePlace(timeZone: string): string {
+  if (offsetTimeZone.test(timeZone)) {
+    return `GMT${timeZone}`;
+  }
+
+  const placeName = toPlaceName(timeZone);
+  const mainCity = mainCityByName.get(timeZone) ?? placeName;
+  return mainCity.includes(placeName) ? placeName : mainCity;
 }
 
 export function listTimeZoneChoices(

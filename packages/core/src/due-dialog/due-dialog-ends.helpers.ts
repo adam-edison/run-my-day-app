@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-import { toNextOccurrence } from '../task/next-occurrence.helpers';
+import { toNextDue } from '../task/next-due.helpers';
 import {
   endCountSchema,
   type Repeat,
@@ -8,13 +8,14 @@ import {
   type RepeatEndsDraft,
   repeatEndsSchema,
   repeatSchema,
+  type RuleRepeat,
 } from '../task/repeat.domain';
 import { isEndOnOrAfterDue, isRepeatComingDue } from '../task/repeat-coming-due.helpers';
 import { toMonthDayText } from '../task/due-text.helpers';
 import { toCountText } from '../task/task-estimate.helpers';
 import { dueDateSchema } from '../task/task.domain';
 import { endBeforeDueMessage } from '../task/task-request.domain';
-import type { EndsIssueInput, RuleEndsIssueInput, ShownEndsInput } from './due-dialog.domain';
+import type { EndsIssueInput, LastTimeInput, ShownEndsInput } from './due-dialog.domain';
 
 export const endlessDraft: RepeatEndsDraft = { choice: 'never', date: '', count: '' };
 
@@ -92,15 +93,16 @@ export function readEndsIssues(input: EndsIssueInput): string[] {
   return isEndOnOrAfterDue({ due, repeat: input.repeat }) ? [] : [endBeforeDueMessage];
 }
 
-export function isLastTime(input: EndsIssueInput): boolean {
-  if (!isRuleInput(input) || !repeatSchema.safeParse(input.repeat).success) {
+export function isLastTime({ repeat, due, moment }: LastTimeInput): boolean {
+  const input = { repeat, dueDate: due.date };
+
+  if (!isRuleInput(input) || !repeatSchema.safeParse(repeat).success) {
     return false;
   }
 
-  const { repeat, dueDate } = input;
-  const due = { date: dueDate };
-  const isValid = isEndOnOrAfterDue({ due, repeat }) && isRepeatComingDue({ due, repeat });
-  return isValid && toNextOccurrence(input).type === 'ended';
+  const schedule = { due, repeat: input.repeat };
+  const isValid = isEndOnOrAfterDue(schedule) && isRepeatComingDue(schedule);
+  return isValid && toNextDue(due, input.repeat, moment).type === 'ended';
 }
 
 function toEndDateBoxText(date: string, today: string): string {
@@ -126,7 +128,7 @@ function toEndCountBoxText(count: string, completedCount: number): string {
   return `After ${timesText}, ${times - completedCount} left`;
 }
 
-function isRuleInput(input: EndsIssueInput): input is RuleEndsIssueInput {
+function isRuleInput(input: EndsIssueInput): input is EndsIssueInput & { repeat: RuleRepeat } {
   const { repeat, dueDate } = input;
   const isDueDate = dueDateSchema.safeParse(dueDate).success;
   return repeat !== null && repeat.type !== 'specificDates' && isDueDate;

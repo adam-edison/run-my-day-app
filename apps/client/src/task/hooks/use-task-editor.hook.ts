@@ -1,10 +1,11 @@
-import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
+import { type DueCalendarSettings, toDueCalendarSettings } from '@run-my-day/core/due-dialog';
 import {
   type ChosenTaskStatus,
   type DueDraft,
   type Repeat,
   type Task,
   type TaskPriority,
+  toDueHere,
   toNextDueText,
 } from '@run-my-day/core/task';
 import {
@@ -108,7 +109,7 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
     onDone,
   });
 
-  const completion = toCompletionView(state, calendarSettings.today);
+  const completion = toCompletionView(state, calendarSettings);
   const history = toDayAndTimeHistory(dayAndTimeHistory, timeZone);
 
   return {
@@ -177,10 +178,13 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
   };
 }
 
-function toCompletionView(state: TaskEditorState, today: string): CompletionView {
+function toCompletionView(
+  state: TaskEditorState,
+  { moment, today }: DueCalendarSettings
+): CompletionView {
   const { completionPhase, due } = state;
   const isMoving = completionPhase === 'moving';
-  const nextDue = { ...due, time: due.time === '' ? null : due.time };
+  const nextDue = toDueHere({ ...due, time: due.time === '' ? null : due.time }, moment);
   const nextDueText = completionPhase === 'hidden' ? null : toNextDueText({ due: nextDue, today });
   return {
     status: isMoving ? 'done' : state.status,

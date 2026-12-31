@@ -3,6 +3,7 @@ import { Temporal } from 'temporal-polyfill';
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { toUserDate } from '../day-and-time/user-date.helpers';
 import type { Routine } from '../routine/routine.domain';
+import { toDueHere } from '../task/due-zone.helpers';
 import type { StepTreeItem } from '../task/step-group.domain';
 import type { RoundCounts } from '../task/step-loops.domain';
 import { toLoopsLeft, toNextLoop, toRoundCounts } from '../task/step-loops.helpers';
@@ -222,5 +223,6 @@ function isTaskPlaying(task: Task, history: DayAndTimeHistory, now: string): boo
   }
 
   const today = toUserDate(history, now);
-  return Temporal.PlainDate.compare(task.due.date, today) <= 0;
+  const { date } = toDueHere(task.due, { history, now });
+  return Temporal.PlainDate.compare(date, today) <= 0;
 }

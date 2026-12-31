@@ -3,6 +3,7 @@ import type { DueFormProps } from '../due.domain';
 import { DueCalendar } from './DueCalendar.component';
 import { DueDateFields } from './DueDateFields.component';
 import { DueShortcuts } from './DueShortcuts.component';
+import { DueTimeZoneRow } from './DueTimeZoneRow.component';
 import { RepeatEndsField } from './RepeatEndsField.component';
 
 export function DueForm({
@@ -12,9 +13,12 @@ export function DueForm({
   missed,
   calendar,
   time,
+  timeZone,
+  hereText,
   repeat,
   repeatEnds,
   dateRef,
+  timeZoneRef,
   repeatRef,
   missedRef,
   endsRef,
@@ -30,6 +34,7 @@ export function DueForm({
         draft={draft}
         error={error}
         time={time}
+        hereText={hereText}
         canEdit={canEdit}
         dateRef={dateRef}
         onChangeDraft={onChangeDraft}
@@ -44,6 +49,9 @@ export function DueForm({
         isInPage
         onPressDate={onChangeDraft}
       />
+      {timeZone !== null && (
+        <DueTimeZoneRow {...timeZone} buttonRef={timeZoneRef} canEdit={canEdit} />
+      )}
       <ChoiceRow
         label="Repeat"
         valueText={repeat.valueText}

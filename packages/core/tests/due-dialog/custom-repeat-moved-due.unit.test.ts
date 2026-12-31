@@ -18,7 +18,7 @@ describe('a custom repeat after the due date moves', () => {
     page?.send({ type: 'monthlyOnChosen', monthlyOn: 'position' });
     page?.send({ type: 'repeatSet' });
     actor.send({ type: 'draftChanged', draft: '2027-01-29' });
-    actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat: null });
 
     expect(effects.setDue).toHaveBeenCalledWith(
       { date: '2027-01-29', time: '', isOptional: false },
@@ -50,7 +50,7 @@ describe('a custom repeat after the due date moves', () => {
     page?.send({ type: 'monthlyOnChosen', monthlyOn: 'lastPosition' });
     page?.send({ type: 'repeatSet' });
     actor.send({ type: 'draftChanged', draft: '2027-01-11' });
-    actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat: null });
 
     expect(effects.setDue).toHaveBeenCalledWith(
       { date: '2027-01-11', time: '', isOptional: false },
