@@ -42,7 +42,6 @@ export interface DueAnnouncement {
   key: string;
   text: string;
   dueAt: number;
-  waitsForSpeechUntil?: number;
 }
 
 export type AnnouncementKind =
@@ -109,7 +108,8 @@ export interface PlannedSound extends AnnouncementPlay {
 }
 
 export interface SpeechTextSources {
-  otherRuns: AnnouncedRun[];
+  run: AnnouncedRun;
+  pausedRuns: AnnouncedRun[];
   dayTexts: string[];
   runnableTexts: string[];
 }

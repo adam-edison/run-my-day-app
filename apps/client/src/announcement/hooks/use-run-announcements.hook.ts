@@ -1,6 +1,6 @@
 import {
   type AnnouncedDay,
-  closedDay,
+  openingDay,
   followDay,
   followRuns,
   isSoundAhead,
@@ -68,7 +68,7 @@ function createRunFollower({
   readAnnouncesFreeTime,
 }: RunFollowerInput): () => void {
   const openedAt = clock.now().getTime();
-  let day: AnnouncedDay = closedDay;
+  let day: AnnouncedDay = openingDay;
   let queues: RunQueues = new Map();
 
   return () => {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { closedDay, isSoundAhead, toFollowedRuns } from '../../src/announcement/announcement';
+import { openingDay, isSoundAhead, toFollowedRuns } from '../../src/announcement/announcement';
 import { BackgroundListener } from '../_fixtures/announcement/background-listener';
 import { toRoutine } from '../_fixtures/routine-editor/ready-routine-editor';
 import {
@@ -100,7 +100,7 @@ describe('what a run says about tasks in the background', () => {
     await playUntil('09:31');
     const whileWaiting = listener.readHeard();
     const isAwake = isSoundAhead({
-      ...toFollowedRuns(actor.getSnapshot(), closedDay),
+      ...toFollowedRuns(actor.getSnapshot(), openingDay),
       background: [],
     });
     await playUntil('09:56');

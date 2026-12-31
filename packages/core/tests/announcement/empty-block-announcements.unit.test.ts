@@ -59,6 +59,31 @@ describe('the announcements of a block with nothing to run', () => {
     day.close();
   });
 
+  it('says the name once when you open the app during a block with nothing to run', async () => {
+    const day = new CalendarDay(
+      {
+        blocks: [toTestBlock('Morning')],
+        calendarRead: toCalendarRead([toTimedEvent('event', 'Morning', ['07:00', '07:30'])]),
+      },
+      'UTC'
+    );
+    await day.openAt('07:05');
+    const listener = day.listen({ announcesFreeTime: true });
+    await day.playUntil('07:10');
+    day.close();
+    await day.openAt('07:15');
+    const listenerAfterReopening = day.listen({ announcesFreeTime: true });
+
+    await day.playUntil('07:20');
+
+    expect(listener.readHeard()).toEqual([
+      '07:05:00 Morning',
+      '07:05:01 Free time for the rest of the day',
+    ]);
+    expect(listenerAfterReopening.readHeard()).toEqual([]);
+    day.close();
+  });
+
   it('says the block again when it gets work after an empty start', async () => {
     const mirror = toTaskWithSteps('Wipe mirror', [{ title: 'Wipe mirror', estimateSeconds: 60 }]);
     const home = toViewOf('Home', ['Wipe']);

@@ -17,10 +17,12 @@ import type {
   DayMoment,
   EmptyBlockStart,
   FreeTimeChange,
+  OpenedDay,
 } from './day-announcements.domain';
 import { toFreeTimeEnd } from './free-time.helpers';
 
-export const closedDay: AnnouncedDay = {
+const closedDay: AnnouncedDay = {
+  isOpening: false,
   outlook: null,
   isFree: false,
   blockRunIds: [],
@@ -28,7 +30,7 @@ export const closedDay: AnnouncedDay = {
   freeTime: [],
 };
 
-const LONGEST_SPEECH_WAIT_MILLISECONDS = 10_000;
+export const openingDay: AnnouncedDay = { ...closedDay, isOpening: true };
 
 const placeOutsideRuns: FollowedPlace = {
   currentIndex: 0,
@@ -45,11 +47,11 @@ export function followDay(
   const { now } = moment;
   const { dayOutlook: outlook, elsewhere, eventMemory, runs, background } = context;
 
-  if (outlook === null || elsewhere !== null) {
+  if (elsewhere !== null) {
     return closedDay;
   }
 
-  if (!isDaySettled(context, outlook, now)) {
+  if (outlook === null || !isDaySettled(context, outlook, now)) {
     return day;
   }
 
@@ -57,16 +59,13 @@ export function followDay(
   const blockRunIds = eventMemory.blocks.map(({ runId }) => runId);
   const followed = { ...closedDay, outlook, isFree, blockRunIds };
 
-  if (day.outlook === null) {
+  if (day.outlook === null && !day.isOpening) {
     return followed;
   }
 
-  const { blockStarts, hasNewStart } = followBlockStarts(day, context, outlook);
-  const freeTime = followFreeTime(
-    { ...day, outlook: day.outlook },
-    { outlook, background, hasNewStart },
-    moment
-  );
+  const before = toDayBefore(day, context, outlook);
+  const { blockStarts, hasNewStart } = followBlockStarts(before, context, { outlook, now });
+  const freeTime = followFreeTime(before, { outlook, background, hasNewStart }, moment);
   return isFree ? { ...followed, blockStarts, freeTime } : { ...followed, blockStarts };
 }
 
@@ -83,34 +82,43 @@ export function followDayAnnouncements(
   return followAnnouncements(current, { announced, place: placeOutsideRuns }, moment);
 }
 
+function toDayBefore(
+  day: AnnouncedDay,
+  { restoredBlockRunIds }: RunListContext,
+  outlook: DayOutlook
+): OpenedDay {
+  return day.outlook === null
+    ? { ...day, outlook, isFree: true, blockRunIds: restoredBlockRunIds }
+    : { ...day, outlook: day.outlook };
+}
+
 function followFreeTime(
-  day: AnnouncedDay & { outlook: DayOutlook },
+  day: OpenedDay,
   { outlook, background, hasNewStart }: FreeTimeChange,
   { now, announcesFreeTime }: DayMoment
 ): DueAnnouncement[] {
   const end = toFreeTimeEnd(outlook, background, now);
   const endBefore = toFreeTimeEnd({ ...day.outlook, today: outlook.today }, background, now);
-  const isStart = !day.isFree || hasNewStart;
 
-  if (!isStart && end.endsAt === endBefore.endsAt) {
+  if (day.isFree && !hasNewStart && end.endsAt === endBefore.endsAt) {
     return day.freeTime;
   }
 
-  const waitsForSpeechUntil = isStart ? now : now + LONGEST_SPEECH_WAIT_MILLISECONDS;
-  const news = { key: `free:${now}`, text: end.text, dueAt: now, waitsForSpeechUntil };
-  return announcesFreeTime ? [news] : [];
+  return announcesFreeTime ? [{ key: `free:${now}`, text: end.text, dueAt: now }] : [];
 }
 
 function followBlockStarts(
   day: AnnouncedDay,
   context: RunListContext,
-  outlook: DayOutlook
+  { outlook, now }: { outlook: DayOutlook; now: number }
 ): { blockStarts: DueAnnouncement[]; hasNewStart: boolean } {
-  const saidKeys = day.blockStarts.map(({ key }) => key);
   const starts = listEmptyBlockStarts(context, outlook);
-  const said = starts.filter(({ key }) => saidKeys.includes(key));
+  const startKeys = starts.map(({ key }) => key);
+  const said = day.blockStarts.filter(({ key }) => startKeys.includes(key));
   const fresh = starts.filter(({ key }) => !day.blockRunIds.includes(key));
-  const announced = fresh.filter(({ isAnnounced }) => isAnnounced);
+  const announced = fresh
+    .filter(({ isAnnounced }) => isAnnounced)
+    .map(({ key, text }) => ({ key, text, dueAt: now }));
   return { blockStarts: [...said, ...announced], hasNewStart: fresh.length > 0 };
 }
 
@@ -136,6 +144,6 @@ function listEmptyBlockStarts(
     const block = blockLists?.blocks.find(({ id }) => id === event.blockId);
     const { announcesStart: isAnnounced } = toBlockAnnouncements(block ?? {});
     const text = toBlockStartText(event.blockName);
-    return kept.map(({ runId }) => ({ key: runId, text, dueAt: event.startsAt, isAnnounced }));
+    return kept.map(({ runId }) => ({ key: runId, text, isAnnounced }));
   });
 }

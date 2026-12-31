@@ -34,6 +34,7 @@ export const emptyRunList = {
   blockLists: null,
   itemsToRead: [],
   eventMemory: emptyEventMemory,
+  restoredBlockRunIds: [],
   nextBlock: null,
   dayOutlook: null,
   blockMessages: [],
@@ -146,6 +147,7 @@ export interface RunListContext extends RunListInput {
   blockLists: BlockScreenLists | null;
   itemsToRead: ItemsToRead;
   eventMemory: EventMemory;
+  restoredBlockRunIds: string[];
   nextBlock: NextBlock | null;
   dayOutlook: DayOutlook | null;
   blockMessages: BlockMessage[];

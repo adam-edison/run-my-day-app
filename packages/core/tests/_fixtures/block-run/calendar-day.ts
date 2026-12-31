@@ -1,6 +1,5 @@
 import { vi } from 'vitest';
 
-import { toDayTexts } from '../../../src/announcement/announcement';
 import type { BlockEntry } from '../../../src/block/block';
 import type { BlockScreenLists } from '../../../src/block-screen/block-screen';
 import type { CalendarEvent } from '../../../src/calendar/calendar';
@@ -107,11 +106,6 @@ export class CalendarDay {
     const step = steps[currentIndex];
     const isOver = phase === 'complete' || phase === 'stopped' || phase === 'idle';
     return isOver ? 'nothing runs' : `${name}: ${step?.taskTitle ?? 'nothing'}, ${phase}`;
-  }
-
-  readDayTexts({ announcesFreeTime }: { announcesFreeTime: boolean }): string[] {
-    const { context } = this.requireActor().getSnapshot();
-    return toDayTexts(context, { now: Date.now(), announcesFreeTime });
   }
 
   get state() {

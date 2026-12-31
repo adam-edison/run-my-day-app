@@ -1,23 +1,32 @@
 import type { BlockEvent } from '../block-run/block-schedule.domain';
+import { listStepsAhead } from '../block-run/block-steps.helpers';
+import { toBlockMoment } from '../block-run/view-entry.helpers';
 import { toBlockAnnouncements } from '../block/block-announcements.helpers';
 import { toClockText } from '../day-and-time/user-date.helpers';
 import type { TimelineEvent } from '../day-timeline/day-timeline.domain';
 import { isReached } from '../day-timeline/timeline-moment.helpers';
-import { toStartedBlock } from '../routine-run/block-start.helpers';
-import type { CalendarDay, CalendarMoment } from '../routine-run/calendar-following.domain';
+import { toPlayableLists, toStartedBlock } from '../routine-run/block-start.helpers';
+import type {
+  BlockStart,
+  CalendarDay,
+  CalendarMoment,
+} from '../routine-run/calendar-following.domain';
 import { listFirstStarts, toCalendarDay } from '../routine-run/calendar-following.helpers';
 import { isSameEvent } from '../routine-run/event-memory.helpers';
 import { toCurrentEndsAt, toViewEndsAt } from '../routine-run/run-time.helpers';
+import type { RunStep } from '../routine-run/run-step.domain';
 import type { SavedRun } from '../routine-run/saved-run.domain';
 import { toBlockStartText, toFreeTimeText, toRestOfDayText } from './announcement-texts.helpers';
 import type { DayMoment, DayTextSources } from './day-announcements.domain';
 import { toFreeTimeEnd } from './free-time.helpers';
 import { toPlannedAnnouncements } from './run-announcements.helpers';
 
-export function toDayTexts(
+const MILLISECONDS_PER_SECOND = 1000;
+
+export function listDayTexts(
   { blockLists: lists, dayOutlook, eventMemory, deviceTimeZone, background }: DayTextSources,
   { now, announcesFreeTime }: DayMoment
-): string[] {
+): (() => string[])[] {
   if (lists === null || dayOutlook === null) {
     return [];
   }
@@ -31,14 +40,16 @@ export function toDayTexts(
   const awaited = day.schedule.eventsOnNow.filter(event =>
     eventMemory.blocks.every(kept => !isSameEvent(kept, event))
   );
-  const texts = [
-    ...awaited.flatMap(event => toBlockTexts(event, true, moment)),
-    ...(announcesFreeTime ? [toFreeTimeEnd(dayOutlook, background, now).text] : []),
-    ...eventsToday.flatMap(event => toEventTexts(event, day, { moment, announcesFreeTime })),
-    ...(announcesFreeTime ? [toRestOfDayText()] : []),
-    ...eventsAfterToday.flatMap(event => toEventTexts(event, day, { moment, announcesFreeTime })),
+  const settings = { moment, announcesFreeTime };
+  const freeTimeTexts = announcesFreeTime ? [toFreeTimeEnd(dayOutlook, background, now).text] : [];
+  const restOfDayTexts = announcesFreeTime ? [toRestOfDayText()] : [];
+  return [
+    ...awaited.map(event => () => toBlockTexts(event, moment)),
+    () => freeTimeTexts,
+    ...eventsToday.map(event => () => toEventTexts(event, day, settings)),
+    () => restOfDayTexts,
+    ...eventsAfterToday.map(event => () => toEventTexts(event, day, settings)),
   ];
-  return [...new Set(texts)];
 }
 
 function toEventTexts(
@@ -54,26 +65,27 @@ function toEventTexts(
 
 function listEventBlockTexts(
   { id }: TimelineEvent,
-  { schedule: { events, nextStartsAt } }: CalendarDay,
+  { schedule: { events } }: CalendarDay,
   moment: CalendarMoment
 ): string[] {
   const blockEvents = events.filter(({ eventId }) => eventId === id);
-  return blockEvents.flatMap(event => toBlockTexts(event, event.startsAt === nextStartsAt, moment));
+  return blockEvents.flatMap(event => toBlockTexts(event, moment));
 }
 
-function toBlockTexts(event: BlockEvent, isNext: boolean, moment: CalendarMoment): string[] {
+function toBlockTexts(event: BlockEvent, moment: CalendarMoment): string[] {
   const { blockId, blockName, startsAt, endsAt } = event;
   const block = moment.lists.blocks.find(({ id }) => id === blockId);
   const settings = toBlockAnnouncements(block ?? {});
-  const started = isNext ? listRunsAtStart(event, moment) : [];
+  const atStart = { ...moment, now: startsAt };
+  const starts = listFirstStarts(event, atStart);
+  const [first] = starts.flatMap(start => listRunsAtStart(start, atStart));
 
-  if (isNext && started.length === 0) {
+  if (first === undefined) {
     return settings.announcesStart ? [toBlockStartText(blockName)] : [];
   }
 
-  const steps = started.flatMap(run => run.steps);
-  const [first] = started;
-  const overbookedMinutes = first?.block?.announcements?.overbookedMinutes ?? 0;
+  const steps = starts.flatMap(start => listStepsThatFit(start, atStart));
+  const overbookedMinutes = first.block?.announcements?.overbookedMinutes ?? 0;
   const place = { steps, currentIndex: 0, currentStartedAt: startsAt };
   const planned = toPlannedAnnouncements({
     phase: 'running',
@@ -97,10 +109,16 @@ function toBlockTexts(event: BlockEvent, isNext: boolean, moment: CalendarMoment
   return planned.map(({ text }) => text);
 }
 
-function listRunsAtStart(event: BlockEvent, moment: CalendarMoment): SavedRun[] {
-  const atStart = { ...moment, now: event.startsAt };
+function listStepsThatFit({ event, play }: BlockStart, atStart: CalendarMoment): RunStep[] {
+  const { startsAt, endsAt } = event;
+  const lists = toPlayableLists(atStart.lists, atStart);
+  const now = new Date(startsAt).toISOString();
+  const availableSeconds = (endsAt - startsAt) / MILLISECONDS_PER_SECOND;
+  const blockMoment = toBlockMoment(play.plan, { ...lists, now });
+  return listStepsAhead(play, blockMoment, availableSeconds);
+}
+
+function listRunsAtStart(start: BlockStart, atStart: CalendarMoment): SavedRun[] {
   const ids = { createId: () => crypto.randomUUID() };
-  return listFirstStarts(event, atStart).flatMap(
-    start => toStartedBlock(start, atStart, ids).startedRuns
-  );
+  return toStartedBlock(start, atStart, ids).startedRuns;
 }

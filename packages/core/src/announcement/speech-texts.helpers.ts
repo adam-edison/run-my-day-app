@@ -19,18 +19,16 @@ import {
 import { listLateWarningTexts } from './block-announcements.helpers';
 import { toPlannedAnnouncements, toStepAnnouncements } from './run-announcements.helpers';
 
-export function toSpeechTexts(
-  run: AnnouncedRun,
-  { otherRuns, dayTexts, runnableTexts }: SpeechTextSources
-): string[] {
+export function toSpeechTexts({
+  run,
+  pausedRuns,
+  dayTexts,
+  runnableTexts,
+}: SpeechTextSources): string[] {
   const texts = [
-    ...toPlannedAnnouncements(run).map(({ text }) => text),
-    ...listLateWarningTexts(run),
+    ...toPlannedTexts(run),
     ...run.background.flatMap(toReturningTexts),
-    ...otherRuns.flatMap(other => [
-      ...toPlannedAnnouncements(other).map(({ text }) => text),
-      ...listLateWarningTexts(other),
-    ]),
+    ...pausedRuns.flatMap(toPlannedTexts),
     ...dayTexts,
     ...runnableTexts,
   ];
@@ -57,6 +55,11 @@ export function toTaskTexts(task: Task): string[] {
     ...announcedSteps.map(step => toStepStartText(step.title)),
     ...(isAnnouncementOn(task.announcesResuming) ? [toResumingText(task.title)] : []),
   ];
+}
+
+function toPlannedTexts(run: AnnouncedRun): string[] {
+  const planned = toPlannedAnnouncements(run).map(({ text }) => text);
+  return [...planned, ...listLateWarningTexts(run)];
 }
 
 function toReturningTexts(task: BackgroundTask): string[] {

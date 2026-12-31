@@ -144,13 +144,37 @@ Morning routine, whose first step is Make bed
 07:00:02.0  "Make bed"          half a second after "Morning routine" ends
 ```
 
-When the speech of an announcement is not ready at the moment the announcement starts, a default sound plays in its place. The speech is never said late. Only a new end of free time waits for its speech, as free-time.md describes.
+When the speech of an announcement is not ready at the moment the announcement starts, a default sound plays in its place. The speech is never said late.
 
 ```text
 Dishes starts at 07:00:00, and its speech is ready at 07:00:03
 
 07:00:00  the default sound   <- in place of "Dishes"
 07:00:03  nothing             <- the speech came too late
+```
+
+Each device makes the speech of announcements ahead of time and saves it. It also saves the voice that makes the speech, which takes 350 MB. You set a limit for the space that both take together. Each device has its own limit. You set it in steps of 100 MB. It is 600 MB until you change it. The lowest limit is 400 MB, and the highest limit is the space that the browser allows. The saved speech and the voice never take more space than the limit. Sizes of 1,000 MB or more show in GB, such as "1.2 GB".
+
+The app first makes the speech that you need first, in this order:
+
+1. the current run and the tasks in the background
+2. the paused runs
+3. the events and blocks on your calendar, the earliest first. For each block, that is what you hear about the block itself and the steps that fit in it. For each event, it is the end of the free time before it.
+4. the other routines
+5. the other tasks
+
+During a run, you see the row "Announcements" while the app prepares speech. When the space is full, you no longer see this row.
+
+When the space is full, the app keeps the speech that you need first. It removes the speech that you need last, and makes it again before you need it. When a text no longer exists, such as after you archive its task, the app removes its speech right away. When you lower the limit, the app removes speech right away, until the rest fits. When you raise the limit, the app makes the missing speech.
+
+```text
+The space is full. "Water the plants" belongs to a weekly routine.
+
+Monday    no block with the routine is on the calendar that the app read
+          -> the app removes the speech of "Water the plants"
+Thursday  the app reads a block with the routine, on Saturday
+          -> the app makes the speech of "Water the plants" again
+Saturday  the block starts, and you hear "Water the plants"
 ```
 
 You pick the default sound from ten sounds: Correct, Toast, Success, Phone, Wine glass, Game chime, Chime, Swift gesture, Emergence, and Magic. The default sound is Correct until you pick another one. You also set its volume, from 0% to 100%. The volume is 100% until you change it. It never changes how loud the speech and the music are.

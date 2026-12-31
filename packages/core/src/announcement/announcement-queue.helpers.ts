@@ -153,10 +153,9 @@ function lineUp(
   { speechMilliseconds, defaultSoundMilliseconds }: AnnouncementSounds
 ): QueuedAnnouncement[] {
   let nextFreeAt = freeAt;
-  return announcements.map(({ key, text, dueAt, waitsForSpeechUntil = dueAt }) => {
+  return announcements.map(({ key, text, dueAt }) => {
+    const startsAt = Math.max(dueAt, nextFreeAt);
     const speechLength = speechMilliseconds.get(text);
-    const readyAt = speechLength === undefined ? waitsForSpeechUntil : dueAt;
-    const startsAt = Math.max(readyAt, nextFreeAt);
 
     if (!Number.isFinite(startsAt)) {
       return { key, text, dueAt, play: null };

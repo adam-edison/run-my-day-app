@@ -64,6 +64,14 @@ export function listRunStates({ context }: RunListSnapshot): ListedRunState[] {
   }));
 }
 
+export function listPausedRunStates({ context }: RunListSnapshot): RoutineRunState[] {
+  const newestFirst = toWaitingRuns(context.runs).reverse();
+  return newestFirst.map(({ snapshot }) => ({
+    ...toRunState(snapshot),
+    background: context.background,
+  }));
+}
+
 export function toRunListState(snapshot: RunListSnapshot): RunListState {
   const { context } = snapshot;
   const waiting = toWaitingRuns(context.runs).filter(run => toRunPhase(run.snapshot) === 'paused');

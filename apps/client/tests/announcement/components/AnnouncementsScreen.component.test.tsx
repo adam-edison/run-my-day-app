@@ -1,4 +1,4 @@
-import { screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent, waitFor } from '@testing-library/react-native';
 
 import { SpeechTextApiFake } from '../../_fakes/announcement/speech-text-api.fake';
 import { VoiceFake } from '../../_fakes/announcement/voice.fake';
@@ -6,13 +6,14 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
 
 describe('announcements page', () => {
-  it('shows "130 / 326 MB" while the voice downloads', async () => {
+  it('shows "140 / 350 MB" while the voice downloads', async () => {
     const { promise } = Promise.withResolvers<void>();
-    const voice = new VoiceFake([promise], { loadedBytes: 130_200_000, totalBytes: 325_532_232 });
+    const voice = new VoiceFake([promise], { loadedBytes: 140_200_000, totalBytes: 349_833_775 });
     await openSettings(createAppClientsFake({ voice }), '/settings/announcements');
 
-    expect(await screen.findByText('130 / 326 MB')).toBeOnTheScreen();
+    expect(await screen.findByText('140 / 350 MB')).toBeOnTheScreen();
     expect(screen.getByLabelText('Voice download')).toBeOnTheScreen();
+    expect(screen.getByText('140 MB')).toBeOnTheScreen();
   });
 
   it('shows "0 / 3" prepared announcements while the voice downloads', async () => {
@@ -42,7 +43,7 @@ describe('announcements page', () => {
 
     await user.press(screen.getByRole('button', { name: 'Download the voice again' }));
 
-    expect(await screen.findByText('Ready')).toBeOnTheScreen();
+    expect(await screen.findByText('Ready, 350 MB')).toBeOnTheScreen();
     expect(screen.queryByText('Could not download')).not.toBeOnTheScreen();
   });
 
@@ -58,7 +59,7 @@ describe('announcements page', () => {
     voice.isStartRefused = false;
     await user.press(screen.getByRole('button', { name: 'Start the voice again' }));
 
-    expect(await screen.findByText('3 announcements')).toBeOnTheScreen();
+    expect(await screen.findByText('3 announcements, under 1 MB')).toBeOnTheScreen();
     expect(screen.queryByText('Could not start')).not.toBeOnTheScreen();
   });
 
@@ -70,12 +71,13 @@ describe('announcements page', () => {
     ]);
     await openSettings(createAppClientsFake({ speechTextApi }), '/settings/announcements');
 
-    expect(await screen.findByText('4 announcements')).toBeOnTheScreen();
+    expect(await screen.findByText('4 announcements, under 1 MB')).toBeOnTheScreen();
   });
 
   it('is listed in the settings as "Announcements" with the state "Ready"', async () => {
     await openSettings(createAppClientsFake());
 
-    expect(await screen.findByRole('link', { name: /Announcements/ })).toHaveTextContent(/Ready/);
+    const link = await screen.findByRole('link', { name: /Announcements/ });
+    await waitFor(() => expect(link).toHaveTextContent(/Ready/));
   });
 });

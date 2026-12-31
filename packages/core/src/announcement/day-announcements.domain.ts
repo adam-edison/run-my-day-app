@@ -3,6 +3,7 @@ import type { RunListContext } from '../routine-run/run-list.domain';
 import type { DueAnnouncement } from './announcement.domain';
 
 export interface AnnouncedDay {
+  isOpening: boolean;
   outlook: DayOutlook | null;
   isFree: boolean;
   blockRunIds: string[];
@@ -20,9 +21,13 @@ export type DayTextSources = Pick<
   'blockLists' | 'dayOutlook' | 'eventMemory' | 'deviceTimeZone' | 'background'
 >;
 
-export interface EmptyBlockStart extends DueAnnouncement {
+export interface EmptyBlockStart {
+  key: string;
+  text: string;
   isAnnounced: boolean;
 }
+
+export type OpenedDay = AnnouncedDay & { outlook: DayOutlook };
 
 export interface FreeTimeEnd {
   endsAt: number | null;

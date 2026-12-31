@@ -1,9 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { toSpeechTexts } from '../../src/announcement/announcement';
 import { toTaskWithSteps } from '../_fixtures/announcement/announced-run';
 import { toMorningDay } from '../_fixtures/announcement/morning-day';
-import { readSpeechTexts } from '../_fixtures/announcement/speech-texts';
+import { listSpeechTexts, readDayTexts } from '../_fixtures/announcement/speech-order';
 import { toTestBlock } from '../_fixtures/block/test-block';
 import {
   CalendarDay,
@@ -38,7 +37,7 @@ describe('the speech of a block', () => {
     await day.playUntil('07:00:01');
 
     expect(day.now).toBe('nothing runs');
-    expect(day.readDayTexts({ announcesFreeTime: false })).toEqual([
+    expect(readDayTexts(day, { announcesFreeTime: false })).toEqual([
       'Morning',
       'Morning is overbooked by 15 minutes',
       'Shower',
@@ -53,7 +52,7 @@ describe('the speech of a block', () => {
     await day.openAt('06:59');
     await day.playUntil('07:20');
 
-    const texts = toSpeechTexts(day.state, { otherRuns: [], dayTexts: [], runnableTexts: [] });
+    const texts = listSpeechTexts(day, []);
 
     expect(texts).toEqual([
       'Morning',
@@ -80,7 +79,7 @@ describe('the speech of a block', () => {
     await day.playUntil('07:10');
 
     await day.startRoutine('chores');
-    const texts = readSpeechTexts(day);
+    const texts = listSpeechTexts(day, []);
 
     expect(day.waitingNames).toEqual(['Morning']);
     expect(texts).toContain('Chores');

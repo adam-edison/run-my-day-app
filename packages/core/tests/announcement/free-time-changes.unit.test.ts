@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 describe('the free time announcement when you change your calendar', () => {
-  it('says the new end as soon as its speech is ready, when an event you add ends the free time sooner', async () => {
+  it('says the new end at once when an event you add ends the free time sooner', async () => {
     const work = toTimedEvent('work', 'Work', ['08:00', '09:00']);
     const day = new CalendarDay(
       {
@@ -25,28 +25,12 @@ describe('the free time announcement when you change your calendar', () => {
     await day.playUntil('07:20');
 
     await day.changeEvents([toTimedEvent('dentist', 'Dentist', ['07:45', '07:50']), work]);
-    await day.playUntil('07:20:02');
-    listener.addSpeech('Free time until 07:45, then Dentist');
     await day.playUntil('07:30');
 
     expect(listener.readHeard()).toEqual([
       '07:15:00 Free time until 08:00, then Work',
-      '07:20:02 Free time until 07:45, then Dentist',
+      '07:20:00 Free time until 07:45, then Dentist',
     ]);
-    day.close();
-  });
-
-  it('plays the default sound after 10 seconds when the speech of the new end is still not ready', async () => {
-    const work = toTimedEvent('work', 'Work', ['08:00', '09:00']);
-    const day = new CalendarDay({ calendarRead: toCalendarRead([work]) }, 'UTC');
-    await day.openAt('07:00');
-    const listener = day.listen({ announcesFreeTime: true });
-    await day.playUntil('07:20');
-
-    await day.changeEvents([toTimedEvent('dentist', 'Dentist', ['07:45', '07:50']), work]);
-    await day.playUntil('07:30');
-
-    expect(listener.readHeard()).toEqual(['07:20:10 Free time until 07:45, then Dentist']);
     day.close();
   });
 

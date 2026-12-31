@@ -39,7 +39,7 @@ export {
   openAnnouncementQueue,
 } from './announcement-queue.helpers';
 export type { AnnouncedDay } from './day-announcements.domain';
-export { closedDay, followDay } from './day-announcements.helpers';
+export { openingDay, followDay } from './day-announcements.helpers';
 export {
   followRuns,
   isSoundAhead,
@@ -48,5 +48,5 @@ export {
   toFollowedRuns,
 } from './run-queues.helpers';
 export { toRunAnnouncements } from './run-announcements.helpers';
-export { toDayTexts } from './day-texts.helpers';
+export { listDayTexts } from './day-texts.helpers';
 export { toRunnableTexts, toSpeechTexts, toTaskTexts } from './speech-texts.helpers';

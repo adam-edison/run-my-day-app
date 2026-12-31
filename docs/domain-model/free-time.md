@@ -2,7 +2,7 @@
 
 Free time is time with no block running, no appointment, no unmatched block event, and no on-demand run. Run My Day announces each stretch of free time with its end and the next event, or as "for the rest of the day" when nothing else is on the calendar. No task starts in free time by schedule, not even a due or overdue task. The only work that runs in free time is a task in the background returning to run its next step, or something you start on demand.
 
-You hear the free time announcement when the free time starts. When you change your calendar during free time, so that the free time ends at another time, you hear the new end as soon as its speech is ready. When the speech is not ready after 10 seconds, you hear the default sound. A block with nothing to run leaves its time free. When you open the app during free time, you hear nothing.
+You hear the free time announcement when the free time starts. When you change your calendar during free time, so that the free time ends at another time, you hear the new end at once. When its speech is not ready yet, you hear the default sound, as steps.md describes. A block with nothing to run leaves its time free. When you open the app during free time, you hear nothing. A block with nothing to run can also start when you open the app. You then hear its name, and then the free time.
 
 ```text
 07:18  "Free time until 08:00, then Work"

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { toSpeechTexts } from '../../src/announcement/announcement';
 import { toTaskWithSteps } from '../_fixtures/announcement/announced-run';
+import { listSpeechTexts, readDayTexts } from '../_fixtures/announcement/speech-order';
 import { toTestBlock } from '../_fixtures/block/test-block';
 import {
   CalendarDay,
@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 describe('the announcements of the day that are prepared ahead', () => {
-  it('lists the next block first, with its steps, then the later blocks and the titles of the events', async () => {
+  it('lists the blocks by their start, each with its steps, and the titles of the events', async () => {
     const shower = toTaskWithSteps('Shower', [{ title: 'Shower', estimateSeconds: 2700 }]);
     const report = toTaskWithSteps('Report', [{ title: 'Report', estimateSeconds: 600 }]);
     const routine = toRoutine('Morning routine', [shower]);
@@ -45,7 +45,7 @@ describe('the announcements of the day that are prepared ahead', () => {
     );
     await day.openAt('06:00');
 
-    const texts = day.readDayTexts({ announcesFreeTime: true });
+    const texts = readDayTexts(day, { announcesFreeTime: true });
 
     expect(texts).toEqual([
       'Free time until 07:00, then Morning',
@@ -58,6 +58,7 @@ describe('the announcements of the day that are prepared ahead', () => {
       'Morning ended',
       'Free time until 08:00, then Work',
       'Work',
+      'Report',
       'Work ends in 1 minute 30 seconds',
       'Work ended',
       'Free time until 10:00, then Dentist',
@@ -79,7 +80,7 @@ describe('the announcements of the day that are prepared ahead', () => {
     );
     await day.openAt('06:00');
 
-    const texts = day.readDayTexts({ announcesFreeTime: false });
+    const texts = readDayTexts(day, { announcesFreeTime: false });
 
     expect(texts).toEqual(['Morning']);
     day.close();
@@ -105,7 +106,7 @@ describe('the announcements of the day that are prepared ahead', () => {
     );
     await day.openAt('06:00');
 
-    const texts = day.readDayTexts({ announcesFreeTime: false });
+    const texts = readDayTexts(day, { announcesFreeTime: false });
 
     expect(texts).toEqual(['Shower']);
     day.close();
@@ -121,12 +122,11 @@ describe('the announcements of the day that are prepared ahead', () => {
       calendarRead: toCalendarRead([toTimedEvent('morning', 'Morning', ['07:00', '07:30'])]),
     });
     await day.openAt('07:00');
-    const nothingElse = { otherRuns: [], dayTexts: [], runnableTexts: [] };
-    const running = toSpeechTexts(day.state, nothingElse);
+    const running = listSpeechTexts(day, []);
     await day.playUntil('07:10');
     await day.send({ type: 'paused' });
 
-    const paused = toSpeechTexts(day.state, nothingElse);
+    const paused = listSpeechTexts(day, []);
 
     expect(running).toContain('Morning ends in 3 minutes');
     expect(paused).toEqual([
