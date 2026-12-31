@@ -1,4 +1,11 @@
-import { readConversation, type Conversation, type SentPicture } from '../claude-conversation';
+import { basename } from 'node:path';
+
+import {
+  readConversation,
+  type ChatMessage,
+  type Conversation,
+  type SentPicture,
+} from '../claude-conversation';
 import type { PageHarness } from '../harness.domain';
 import { listHeldTickets, withProgressStore } from '../progress-store';
 import { listStreamSessions } from '../session-store';
@@ -34,18 +41,23 @@ export async function readStreamWords(
   }
 
   const conversation = await readConversation(harness, session.sessionId);
-  const isAsking = isAskingWhileWorking(session, conversation);
-  const isWorking = session.isWorking && !isAsking;
-  const isBusy = session.isWorking || session.hasBackgroundWork;
-  const state = answer && chooseAnswerState(answer, { isWorking, isBusy }, conversation);
+  const question = isAnswerUnread(answer, conversation)
+    ? undefined
+    : findOpenQuestion(ticket, conversation);
+
+  if (question !== undefined) {
+    return { question, answer: undefined };
+  }
+
+  const state = answer && chooseAnswerState(answer, session, conversation);
 
   if (answer !== undefined && state !== undefined) {
     return { question: undefined, answer: { text: answer.text, state } };
   }
 
-  return isWorking || hasMessageOnItsWay(ticket, conversation)
+  return session.isWorking || hasMessageOnItsWay(ticket, conversation)
     ? NOTHING
-    : { question: chooseQuestion(ticket, conversation), answer: undefined };
+    : { question: chooseReport(ticket, conversation), answer: undefined };
 }
 
 export async function findSentPicture(
@@ -62,17 +74,27 @@ export async function findSentPicture(
   return conversation?.pictures.find(({ id }) => id === pictureId);
 }
 
-function isAskingWhileWorking(
-  { startedAt }: ClaudeSession,
-  { messages, hasEndedTurn }: Conversation
-): boolean {
-  const newest = messages.at(-1);
+function isAnswerUnread(answer: StreamAnswer | undefined, { prompt }: Conversation): boolean {
   return (
-    hasEndedTurn &&
-    newest !== undefined &&
-    Date.parse(newest.writtenAt) > startedAt &&
-    hasQuestion(newest.text)
+    answer !== undefined &&
+    (!answer.isDelivered || prompt === undefined || prompt.writtenAt < answer.answeredAt)
   );
+}
+
+function findOpenQuestion(
+  ticket: WaitingTicket,
+  conversation: Conversation
+): StreamQuestion | undefined {
+  const newest = conversation.messages.filter(message => isOpenQuestion(ticket, message)).at(-1);
+  return newest && toQuestion(ticket, conversation, newest);
+}
+
+function isOpenQuestion(
+  { session, submittedAt = '' }: WaitingTicket,
+  { text, writtenAt, isChecked }: ChatMessage
+): boolean {
+  const isFinal = isChecked || session?.isWorking !== true;
+  return isFinal && hasQuestion(text) && writtenAt > submittedAt;
 }
 
 function hasMessageOnItsWay(
@@ -86,11 +108,11 @@ function hasMessageOnItsWay(
 
 function chooseAnswerState(
   answer: StreamAnswer,
-  { isWorking, isBusy }: { isWorking: boolean; isBusy: boolean },
+  { isWorking, hasBackgroundWork }: ClaudeSession,
   conversation: Conversation
 ): AnswerState | undefined {
   if (!answer.isDelivered) {
-    return isBusy ? 'undeliveredWhileBusy' : 'undelivered';
+    return isWorking || hasBackgroundWork ? 'undeliveredWhileBusy' : 'undelivered';
   }
 
   if (!isUnanswered(answer, conversation, isWorking)) {
@@ -102,32 +124,40 @@ function chooseAnswerState(
 
 function isUnanswered(
   answer: StreamAnswer,
-  { prompt, messages }: Conversation,
+  conversation: Conversation,
   isWorking: boolean
 ): boolean {
-  const isUnread = prompt === undefined || prompt.writtenAt < answer.answeredAt;
+  const { prompt, messages } = conversation;
+  const isNewestPrompt = prompt?.text.includes(writeAnswerMessage(answer)) === true;
   return (
-    isUnread ||
-    (prompt.text.includes(writeAnswerMessage(answer)) && (isWorking || messages.length === 0))
+    isAnswerUnread(answer, conversation) || (isNewestPrompt && (isWorking || messages.length === 0))
   );
 }
 
-function chooseQuestion(
-  { ticketNumber, mayOnlyReport }: WaitingTicket,
-  { messages, pictures }: Conversation
+function chooseReport(
+  ticket: WaitingTicket,
+  conversation: Conversation
 ): StreamQuestion | undefined {
-  const newest = messages.at(-1);
+  const newest = conversation.messages.at(-1);
+  return newest === undefined || ticket.mayOnlyReport
+    ? undefined
+    : toQuestion(ticket, conversation, newest);
+}
 
-  if (newest === undefined || (mayOnlyReport && !hasQuestion(newest.text))) {
-    return undefined;
-  }
-
+function toQuestion(
+  { ticketNumber }: WaitingTicket,
+  { messages, pictures }: Conversation,
+  { id, text, writtenAt }: ChatMessage
+): StreamQuestion {
   return {
-    ...newest,
-    earlier: messages.slice(0, -1).map(({ text }) => text),
-    pictures: pictures.map(({ id, caption }) => ({
-      address: `/questions/${ticketNumber}/pictures/${id}`,
-      caption,
+    id,
+    text,
+    writtenAt,
+    others: messages.filter(message => message.id !== id).map(message => message.text),
+    pictures: pictures.map(picture => ({
+      address: `/questions/${ticketNumber}/pictures/${picture.id}`,
+      caption: picture.caption,
+      name: basename(picture.path),
     })),
   };
 }

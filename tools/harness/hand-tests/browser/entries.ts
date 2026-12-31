@@ -68,10 +68,10 @@ export async function submitResults(test: OpenTest): Promise<void> {
 
 export async function sendAnswer(
   ticketNumber: number,
-  questionId: string,
+  question: string,
   text: string
 ): Promise<void> {
-  const body = JSON.stringify({ questionId, text });
+  const body = JSON.stringify({ question, text });
   await send('POST', `/api/questions/${ticketNumber}/answer`, body);
 }
 

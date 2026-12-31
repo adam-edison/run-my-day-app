@@ -59,7 +59,7 @@ describe('the hand tests that the developer can do right now', () => {
 
   it('lists a hand test in repair with the questions only once its stream asks about the problem', async () => {
     const { harness, address } = await startWithQuestion([
-      writeByStream('first', 'Is the hand test clear?'),
+      writeByStream('first', 'The hand test is ready.'),
     ]);
     await publishText(harness, TWO_CASES);
     changeApp(harness, 38, { state: 'fixing' });

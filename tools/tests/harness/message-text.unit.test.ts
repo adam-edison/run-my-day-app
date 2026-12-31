@@ -42,6 +42,27 @@ describe('the text of a stream on the hand test page', () => {
     ]);
   });
 
+  it('keeps an indented picture with the choice above it, also after an empty line', () => {
+    const text = '1. **One.** Yes.\n\n   ![The page](page.png)\n\n2. **Two.**\n\nIs it right?';
+
+    const blocks = readMessageBlocks(text);
+
+    expect(blocks).toEqual([
+      { kind: 'numbers', items: ['**One.** Yes.\n![The page](page.png)'], start: 1 },
+      { kind: 'numbers', items: ['**Two.**'], start: 2 },
+      { kind: 'paragraph', text: 'Is it right?' },
+    ]);
+  });
+
+  it('finds a picture by its file name', () => {
+    const parts = readMessageParts('Look: ![The page](working-files/41/page.png)');
+
+    expect(parts).toEqual([
+      { kind: 'text', text: 'Look: ' },
+      { kind: 'picture', text: 'The page', address: 'working-files/41/page.png' },
+    ]);
+  });
+
   it('marks bold text, code, and web links inside a line, and keeps every other link as text', () => {
     const text = [
       'Use **A**, `b`, [the page](https://example.com/a),',

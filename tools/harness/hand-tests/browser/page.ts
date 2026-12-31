@@ -1,6 +1,6 @@
 import type { PageList } from '../hand-test.domain';
 import { loadJson, type OpenTest } from './entries';
-import { showList, showListProblem } from './list-view';
+import { hasReleasedQuestion, showList, showListProblem } from './list-view';
 import { OpenTestView, showTestProblem } from './test-view';
 
 const REFRESH_TIME = 5000;
@@ -28,6 +28,7 @@ async function openPage(): Promise<void> {
 
   openView = undefined;
   shownList = undefined;
+  main.style.minHeight = '';
   await saveLeftViews();
 
   if (isTestOpen()) {
@@ -97,7 +98,7 @@ async function refreshList(): Promise<void> {
 
     answeredRequest = request;
 
-    if (!isTestOpen() && list !== shownList) {
+    if (!isTestOpen() && (list !== shownList || hasReleasedQuestion())) {
       const focused = document.activeElement?.getAttribute('href');
       shownList = list;
       document.title = 'Hand tests';
