@@ -237,6 +237,28 @@ Step "Plank", step start announcement
 2.1 s  sound "ticking clock"
 ```
 
+The block-end warning gives the time that is left. Its length can be any positive length, with no upper limit. When the block has less time than that length from the start, the warning plays at the start of the block, with the time that the block has. When you change the calendar during the block, so that less time is left than the length of the warning, the warning plays at once. A warning that plays late gives whole minutes, rounded down. With less than a minute left, it is "Morning ends in less than 1 minute".
+
+```text
+Morning block 07:00-07:30, warning 5 minutes before the end
+07:25  "Morning ends in 5 minutes"
+
+Morning block 07:00-07:03, warning 5 minutes before the end
+07:00  "Morning", then the routine and the step, then "Morning ends in 3 minutes"
+
+Morning block 07:00-07:30, warning 5 minutes before the end
+07:20  you move the end of the event to 07:23  -> "Morning ends in 3 minutes"
+```
+
+You hear the name of a block at each start, also when the block has nothing to run. A block with nothing to run does not end, so it has no block end announcement. Its time is free time, as free-time.md describes. When a block starts again within the same event, you hear its name again. The overbooked announcement plays only at the first start.
+
+```text
+Morning block 07:00-07:30, with nothing to run
+07:00  "Morning", then "Free time until 08:00, then Work"
+```
+
+A block keeps the announcement settings that it had when it started. A change of these settings counts from the next start. The running device announces only what falls due while the app is open.
+
 A new block starts with block start, overbooked, and block end on, and with the block-end warning on, 5 minutes before the end. The free time announcement is on by default. A new routine starts with routine start and routine complete on. A new task starts with resuming on. A new step starts with its step start announcement on.
 
 When a task returns to the foreground partway through, its resuming announcement plays, then its next step's start announcement, each by its own setting. This happens when a view's next run continues the task, when a task in the background returns, and when an interrupted step resumes.
