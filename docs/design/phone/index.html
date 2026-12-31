@@ -1690,7 +1690,7 @@ function openCondition(key, index = null) {
 const stepAt = (id) => { const [taskId, path] = id.split('|'), task = tasks.find((one) => one.id === Number(taskId)) ?? sessionTasks.find((one) => one.id === Number(taskId)); return { task, item: findStep(path, task) }; };
 PAGES.StepSettings = () => {
   const id = top().id, key = 'step/' + id, { task, item } = stepAt(id), count = conditionsAt(key).length;
-  return subHeader(esc(task.title), 'Step') + list(`<h3>Say</h3>${sayRow(key + '/start', 'When it starts', stepName(item, task), true)}${sayRow(key + '/half', 'Halfway', `Halfway through ${stepName(item, task)}`)}${sayRow(key + '/left', 'Before the time is up', '1 minute left')}${pref(key + '/left', false) ? countRow(key + '/leftTime', 'How long before', 's', 60, 1, 3600) : ''}${sayRow(key + '/next', 'What comes next', 'Next: {next step name}')}${pref(key + '/next', false) ? countRow(key + '/nextTime', 'How long before', 's', 30, 1, 3600) : ''}
+  return subHeader(esc(task.title), 'Step') + list(`<h3>Announce</h3>${sayRow(key + '/start', 'When it starts', stepName(item, task), true)}${sayRow(key + '/half', 'Halfway', `Halfway through ${stepName(item, task)}`)}${sayRow(key + '/left', 'Before the time is up', '1 minute left')}${pref(key + '/left', false) ? countRow(key + '/leftTime', 'How long before', 's', 60, 1, 3600) : ''}${sayRow(key + '/next', 'What comes next', 'Next: {next step name}')}${pref(key + '/next', false) ? countRow(key + '/nextTime', 'How long before', 's', 30, 1, 3600) : ''}
     <h3>While it waits for you</h3>${flipRow(key + '/nag', 'Repeat a reminder', 'Until you press Done or answer.')}${pref(key + '/nag', false) ? countRow(key + '/nagTime', 'Every', 's', 30, 30, 3600) : ''}
     <h3>Music and metrics</h3>${goRow('Music', pref(key + '/music', "The routine's music"), act('musicChoice', key + '/music'))}${goRow('Metrics', item.metrics?.length ? item.metrics.map((one) => esc(one.name)).join(', ') : 'None', act('stepSettingMetrics'))}
     <h3>Play it only when</h3>${count > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}`);
@@ -2100,7 +2100,7 @@ MENUS.task = () => taskMenu() + item('sliders', 'Task settings', act('taskSettin
 MENUS.routine = () => routineMenu() + (current().archived ? '' : item('sliders', 'Routine settings', act('routineSays')));
 MENUS.musicLibrary = () => item('trash', 'Clear library', act('clearLibrary'));
 MENUS.notes = () => item('archive', 'Archived notes', act('sheet', 'archivedNotes'));
-PAGES.RoutineSays = () => { const routine = routines[top().id], key = 'routine/' + routine.id; return subHeader(esc(routine.name), 'Routine settings') + list(`<h3>Say</h3>${sayRow(key + '/begin', 'When it starts', routine.name, true)}${sayRow(key + '/finish', 'When it ends', `${routine.name} complete`, true)}${pickRow(key + '/voice', 'Voice', ['Samantha', 'Daniel', 'Karen', 'Moira'])}<h3>Steps</h3>${flipRow(key + '/learn', "Learn every step's length", 'Uses the real time of past runs.')}${wideButton(`${icon('copy', 17)}Duplicate this routine`, act('duplicateRoutine', routine.id))}`); };
+PAGES.RoutineSays = () => { const routine = routines[top().id], key = 'routine/' + routine.id; return subHeader(esc(routine.name), 'Routine settings') + list(`<h3>Announce</h3>${sayRow(key + '/begin', 'When it starts', routine.name, true)}${sayRow(key + '/finish', 'When it ends', `${routine.name} complete`, true)}${pickRow(key + '/voice', 'Voice', ['Samantha', 'Daniel', 'Karen', 'Moira'])}<h3>Steps</h3>${flipRow(key + '/learn', "Learn every step's length", 'Uses the real time of past runs.')}${wideButton(`${icon('copy', 17)}Duplicate this routine`, act('duplicateRoutine', routine.id))}`); };
 const drawStepSettings = PAGES.StepSettings;
 PAGES.StepSettings = () => {
   const id = top().id, key = 'step/' + id, { task, item: one } = stepAt(id), page = drawStepSettings(), status = one.done ? 'Done' : 'Ready';
@@ -2108,7 +2108,7 @@ PAGES.StepSettings = () => {
   const loops = setRow('Loops', '', `<span class="m">${one.loops ?? 1}</span>${icon('down', 16, SOFT)}`, act('stepLoops', id));
   if (one.c) return subHeader(esc(task.title), 'Step group') + list(name + loops + wideButton(`${icon('group', 17)}Ungroup`, act('stepUngroup', id)));
   const first = name + `${task.status === 'Session' ? '' : setRow('Status', '', `<span class="m">${status}</span>${icon('down', 16, SOFT)}`, act('stepStatus', id))}${setRow('Length', '', `<span class="m">${mins(one.t)}</span>${icon('down', 16, SOFT)}`, act('stepLength', id))}${loops}${flipRow(key + '/learn', 'Learn the length', 'Uses the real time of past runs.')}${setRow('Wait for done', 'The timer goes on until you press Done.', toggle(one.wait), act('stepWait', id))}${flipRow(key + '/own', 'Runs in the background', 'Do other tasks while it runs.')}${wideButton(`${icon('play', 16)}Start this step now`, act('stepStart', id))}`;
-  return page.replace('<h3>Say</h3>', first + '<h3>Say</h3>');
+  return page.replace('<h3>Announce</h3>', first + '<h3>Announce</h3>');
 };
 const TRACK_FIELDS = [['Title', 0], ['Artist', 1], ['Album', 5], ['Genre', 6], ['Mood', 2], ['Year', 7], ['BPM', 3], ['Key', 8], ['Language', 9]];
 Object.assign(FIELDS.tracks, { key: ['Key', 'text', (track) => track[8] ?? ''], language: ['Language', 'text', (track) => track[9] ?? ''] });
