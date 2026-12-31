@@ -124,8 +124,15 @@
     {
       "idx": 17,
       "version": "6",
-      "when": 1798574784931,
-      "tag": "0017_blocks",
+      "when": 1798574216839,
+      "tag": "0017_scanned_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798707977219,
+      "tag": "0018_blocks",
       "breakpoints": true
     }
   ]

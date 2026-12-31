@@ -7,6 +7,7 @@ import {
   openDeviceDatabase,
 } from '../../_fixtures/device-data/device-database';
 import { openDeviceMusic } from '../../_fixtures/device-data/device-music';
+import { saveFinishedScan, saveTracks } from '../../_fixtures/music-library/saved-tracks';
 import { toScannedTrack } from '../../_fixtures/music-library/scanned-track';
 import { toTestPlaylist, toTestTrack } from '../../_fixtures/playlist/device-playlist';
 
@@ -23,10 +24,7 @@ describe('the files that a device plays for its playlist tracks', () => {
     };
     await catalog.addFolder({ id: 'music', name: 'Music' });
 
-    await catalog.saveScan(
-      [{ type: 'read', folderId: 'music', tracks: [renamed], unaddedFiles: [] }],
-      '2026-12-21T09:00:00.000Z'
-    );
+    await saveFinishedScan(catalog, [renamed], '2026-12-21T09:00:00.000Z');
     const reopened = await openDeviceMusic(database);
 
     expect(await reopened.catalog.listChangedTracks()).toMatchObject([
@@ -44,19 +42,27 @@ describe('the files that a device plays for its playlist tracks', () => {
     savePlaylists([toTestPlaylist('Kitchen', [toTestTrack('Open Road')])]);
     const tracks = [{ ...toScannedTrack('music', 'other.mp3'), title: 'Open Road (Live)' }];
     await catalog.addFolder({ id: 'music', name: 'Music' });
-    await catalog.saveScan(
-      [{ type: 'read', folderId: 'music', tracks, unaddedFiles: [] }],
-      '2026-12-21T09:00:00.000Z'
-    );
+    await saveFinishedScan(catalog, tracks, '2026-12-21T09:00:00.000Z');
     const afterFirstScan = await catalog.listChangedTracks();
 
-    await catalog.saveScan(
-      [{ type: 'notOpened', folderId: 'music', problem: 'noAccess' }],
-      '2026-12-22T09:00:00.000Z'
-    );
+    await catalog.finishScan([{ type: 'notOpened', folderId: 'music', problem: 'noAccess' }]);
+    await catalog.matchPlaylistTracks();
 
     expect(afterFirstScan.map(changed => changed.title)).toEqual(['Open Road']);
     expect(await catalog.listChangedTracks()).toEqual([]);
+  });
+
+  it('matches a playlist track to a file that a stopped scan has saved', async () => {
+    const { catalog, savePlaylists } = await openDeviceMusic(await openDeviceDatabase());
+    savePlaylists([toTestPlaylist('Kitchen', [toTestTrack('Open Road')])]);
+    const live = { ...toScannedTrack('music', 'live.mp3'), title: 'Open Road (Live)' };
+    await catalog.addFolder({ id: 'music', name: 'Music' });
+
+    await saveTracks(catalog, [live], '2026-12-21T09:00:00.000Z');
+    await catalog.matchPlaylistTracks();
+
+    const changedTracks = await catalog.listChangedTracks();
+    expect(changedTracks.map(changed => changed.title)).toEqual(['Open Road']);
   });
 
   it('lists the renamed file of a track in an archived playlist', async () => {
@@ -68,10 +74,7 @@ describe('the files that a device plays for its playlist tracks', () => {
     const tracks = [{ ...toScannedTrack('music', 'new-name.mp3'), ...tags }];
     await catalog.addFolder({ id: 'music', name: 'Music' });
 
-    await catalog.saveScan(
-      [{ type: 'read', folderId: 'music', tracks, unaddedFiles: [] }],
-      '2026-12-21T09:00:00.000Z'
-    );
+    await saveFinishedScan(catalog, tracks, '2026-12-21T09:00:00.000Z');
 
     const changedTracks = await catalog.listChangedTracks();
     expect(changedTracks.map(changed => changed.playlistNames)).toEqual([['Old mix']]);
@@ -85,10 +88,7 @@ describe('the files that a device plays for its playlist tracks', () => {
     const onlyFile = { ...toScannedTrack('music', 'only.mp3'), title: 'Only' };
     await catalog.addFolder({ id: 'music', name: 'Music' });
 
-    await catalog.saveScan(
-      [{ type: 'read', folderId: 'music', tracks: [onlyFile], unaddedFiles: [] }],
-      '2026-12-21T09:00:00.000Z'
-    );
+    await saveFinishedScan(catalog, [onlyFile], '2026-12-21T09:00:00.000Z');
 
     const changedTracks = await catalog.listChangedTracks();
     expect(changedTracks.map(changed => changed.title)).toEqual(titles);
@@ -108,7 +108,8 @@ describe('the files that a device plays for its playlist tracks', () => {
     savePlaylists([toTestPlaylist('Focus', []), toTestPlaylist('Kitchen', [])]);
     playlistReads.length = 0;
 
-    await catalog.saveScan([], '2026-12-21T09:00:00.000Z');
+    await catalog.finishScan([]);
+    await catalog.matchPlaylistTracks();
 
     expect(playlistReads).toEqual([1, 1]);
   });
@@ -119,20 +120,14 @@ describe('the files that a device plays for its playlist tracks', () => {
     const kitchen = toTestPlaylist('Kitchen', [toTestTrack('Open Road')]);
     savePlaylists([kitchen]);
     const only = { ...toScannedTrack('music', 'only.mp3'), title: 'Only' };
-    const scan = {
-      type: 'read' as const,
-      folderId: 'music',
-      tracks: [only],
-      unaddedFiles: [],
-    };
     await catalog.addFolder({ id: 'music', name: 'Music' });
-    await catalog.saveScan([scan], '2026-12-21T09:00:00.000Z');
+    await saveFinishedScan(catalog, [only], '2026-12-21T09:00:00.000Z');
     database.run(sql`delete from device_load`);
     database.run(sql`delete from playlist`);
-    await catalog.saveScan([scan], '2026-12-22T09:00:00.000Z');
+    await saveFinishedScan(catalog, [only], '2026-12-22T09:00:00.000Z');
 
     savePlaylists([kitchen]);
-    await catalog.saveScan([scan], '2026-12-23T09:00:00.000Z');
+    await saveFinishedScan(catalog, [only], '2026-12-23T09:00:00.000Z');
 
     expect(await catalog.listChangedTracks()).toEqual([]);
   });

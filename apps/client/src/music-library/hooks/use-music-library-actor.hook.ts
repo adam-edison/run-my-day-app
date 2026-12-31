@@ -2,11 +2,13 @@ import {
   createMusicLibraryScreenMachine,
   type MusicLibraryActor,
 } from '@run-my-day/core/music-library-screen';
-import { useActorRef } from '@xstate/react';
+import { useActorRef, useSelector } from '@xstate/react';
 import { useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useSignedInUserId } from '../../device-data/hooks/use-signed-in-user-id.hook';
+import { useKeptScreenOn } from '../../screen-wake-lock/hooks/use-kept-screen-on.hook';
+import { useScanPause } from './use-scan-pause.hook';
 
 export function useMusicLibraryActor(isShown: boolean): MusicLibraryActor {
   const { musicCatalog, musicFolderAccess, clock, deviceData } = useAppClients();
@@ -32,6 +34,10 @@ export function useMusicLibraryActor(isShown: boolean): MusicLibraryActor {
     actor.send({ type: 'opened' });
     return () => actor.send({ type: 'closed' });
   }, [isShown, userId, deviceData, actor]);
+
+  useScanPause(actor);
+  const isScanning = useSelector(actor, snapshot => snapshot.matches('scanning'));
+  useKeptScreenOn(isScanning);
 
   return actor;
 }

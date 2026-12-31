@@ -1,12 +1,14 @@
+import { writeAnswerText } from '../assumption-notes.domain';
 import type {
   AnswerInList,
   AnswerState,
   QuestionInList,
   StreamQuestion,
 } from '../hand-test.domain';
-import { make, makeButton, makeIcon, makePictureButton, writeTestTitle } from './elements';
+import { readDraft, removeDraft, saveDraft } from './answer-draft';
+import { AssumptionBoxes } from './assumption-boxes';
+import { make, makeButton, makeIcon, writeTestTitle } from './elements';
 import { sendAnswer } from './entries';
-import { formatMessage } from './message-view';
 
 const ANSWER_LINES: Record<AnswerState, string> = {
   undelivered: 'Sent. The work stream gets it soon.',
@@ -16,11 +18,6 @@ const ANSWER_LINES: Record<AnswerState, string> = {
 };
 const NOT_WAITING = 'This question is not open right now. Your text stays here.';
 const CHANGED = 'The work stream wrote something new. Read it before you send.';
-
-interface Draft {
-  text: string;
-  questionId: string | undefined;
-}
 
 export class QuestionView {
   readonly element: HTMLElement;
@@ -35,6 +32,7 @@ export class QuestionView {
     ['Send', make('span', { 'aria-hidden': 'true' }, '⌘ Enter')],
     () => void this.sendText()
   );
+  private readonly boxes: AssumptionBoxes;
   private shown = '';
   private question: StreamQuestion | undefined;
   private draftQuestionId: string | undefined;
@@ -47,19 +45,9 @@ export class QuestionView {
     const label = `Answer to #${ticketNumber}`;
     const placeholder = 'Answer, or ask for simpler words or designs.';
     this.field = make('textarea', { 'aria-label': label, placeholder });
-    this.readDraft();
-    this.field.addEventListener('input', () => {
-      this.draftQuestionId = this.question?.id;
-      const draft: Draft = { text: this.field.value, questionId: this.draftQuestionId };
-      localStorage.setItem(this.key, JSON.stringify(draft));
-      this.problem.textContent = '';
-    });
-    this.field.addEventListener('keydown', event => {
-      if (event.key === 'Enter' && event.metaKey) {
-        event.preventDefault();
-        this.send.click();
-      }
-    });
+    this.boxes = new AssumptionBoxes(ticketNumber, (box, onInput) => this.watchField(box, onInput));
+    this.showDraft();
+    this.watchField(this.field, () => {});
     this.form = make('div', { class: 'notes' }, this.field);
     this.element = make(
       'div',
@@ -77,7 +65,7 @@ export class QuestionView {
   }
 
   get hasText(): boolean {
-    return this.field.value.trim() !== '';
+    return this.answerText !== '';
   }
 
   update(listed: QuestionInList): void {
@@ -108,27 +96,53 @@ export class QuestionView {
     this.question = undefined;
     this.showBox();
     this.problem.textContent = '';
-    this.body.replaceChildren(make('p', { class: 'soft', role: 'status' }, NOT_WAITING));
+    const line = make('p', { class: 'soft', role: 'status' }, NOT_WAITING);
+    this.body.replaceChildren(line, ...this.boxes.makeUnsentNotes());
   }
 
-  private get key(): string {
-    return `answer-${this.ticketNumber}`;
+  private get answerText(): string {
+    return writeAnswerText(this.boxes.notes, this.field.value);
   }
 
   private showAnswer({ text, state }: AnswerInList): void {
-    if (text === this.field.value.trim()) {
+    if (text === this.answerText) {
       this.clearText();
     }
 
     const line = make('p', { class: 'soft', role: 'status' }, ANSWER_LINES[state]);
     this.problem.textContent = '';
-    this.body.replaceChildren(make('h3', {}, 'You wrote'), make('p', {}, text), line);
+    this.body.replaceChildren(
+      make('h3', {}, 'You wrote'),
+      make('p', {}, text),
+      line,
+      ...this.boxes.makeUnsentNotes()
+    );
   }
 
   private showQuestion(question: StreamQuestion): void {
     const isNewer = this.hasText && this.draftQuestionId !== question.id;
     this.problem.textContent = isNewer ? CHANGED : '';
-    this.body.replaceChildren(...makeQuestion(question));
+    const otherNotes = this.boxes.showIn(this.body, question);
+
+    if (writeAnswerText(otherNotes, '') !== '') {
+      this.field.value = writeAnswerText(otherNotes, this.field.value);
+      this.saveDraft();
+    }
+  }
+
+  private watchField(field: HTMLTextAreaElement, onInput: () => void): void {
+    field.addEventListener('input', () => {
+      onInput();
+      this.draftQuestionId = this.question?.id;
+      this.saveDraft();
+      this.problem.textContent = '';
+    });
+    field.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && event.metaKey) {
+        event.preventDefault();
+        this.send.click();
+      }
+    });
   }
 
   private showControls({ ticketNumber, chatAddress, test }: QuestionInList): void {
@@ -159,8 +173,7 @@ export class QuestionView {
   }
 
   private async sendText(): Promise<void> {
-    const { question } = this;
-    const text = this.field.value.trim();
+    const { question, answerText: text } = this;
 
     if (question === undefined || text === '') {
       this.field.focus();
@@ -185,38 +198,24 @@ export class QuestionView {
     await this.followAnswer();
   }
 
-  private readDraft(): void {
-    const saved = localStorage.getItem(this.key);
+  private showDraft(): void {
+    const { text = '', questionId, notes = [] } = readDraft(this.ticketNumber) ?? {};
+    this.field.value = text;
+    this.draftQuestionId = questionId;
+    this.boxes.notes = notes;
+  }
 
-    if (saved !== null) {
-      const { text, questionId } = JSON.parse(saved) as Draft;
-      this.field.value = text;
-      this.draftQuestionId = questionId;
-    }
+  private saveDraft(): void {
+    saveDraft(this.ticketNumber, {
+      text: this.field.value,
+      questionId: this.draftQuestionId,
+      notes: this.boxes.notes,
+    });
   }
 
   private clearText(): void {
     this.field.value = '';
-    localStorage.removeItem(this.key);
+    this.boxes.notes = [];
+    removeDraft(this.ticketNumber);
   }
-}
-
-function makeQuestion({ text, earlier, pictures }: StreamQuestion): HTMLElement[] {
-  const shots = pictures.map(({ address, caption }) =>
-    make('div', { class: 'shot' }, makePictureButton(address, caption || 'picture'))
-  );
-  const captions = [...new Set(pictures.map(({ caption }) => caption))].filter(Boolean);
-  return [
-    ...(earlier.length === 0 ? [] : [makeEarlier(earlier)]),
-    ...formatMessage(text),
-    ...(shots.length === 0 ? [] : [make('div', { class: 'shots' }, ...shots)]),
-    ...captions.map(caption => make('p', { class: 'soft' }, caption)),
-  ];
-}
-
-function makeEarlier(messages: string[]): HTMLElement {
-  const texts = messages.map(message =>
-    make('div', { class: 'earlier' }, ...formatMessage(message))
-  );
-  return make('details', {}, make('summary', {}, 'Earlier messages'), ...texts);
 }
