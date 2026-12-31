@@ -1494,7 +1494,7 @@ function goTo(page, id) {
   state.area = { Metrics: 'Progress', Reports: 'Progress', Playlists: 'Music' }[page] ?? 'Plan';
   state.tab[state.area] = page;
   state.stack = []; state.query = null; state.overlay = null; state.selecting = null; state.inserting = false;
-  if (page === 'Tasks') setView('All tasks');
+  if (page === 'Tasks' && !matchingTasks().some((task) => task.id === id)) setView('All tasks');
   if (page === 'Metrics') { state.metricList = 'My metrics'; delete state.chip.Kind; }
   state.fresh = page + '|' + id;
   showRow('.fresh');
@@ -2228,7 +2228,7 @@ SETTING_PAGES['Sign-in and security'][2] = () => goRow('Passkeys', String(passke
 const drawSettings = PAGES.Settings;
 PAGES.Settings = () => drawSettings().replace('<p class="m"', `${plain('', '', act('importOpen'), 'Import tasks', '', { lead: icon('paste', 18, SOFT), end: icon('right', 16, SOFT) })}<p class="m"`);
 const LOADING = { Notes: 'your notes', Task: 'this task', Routine: 'this routine', Settings: 'your settings', Setting: 'your settings', TaskNotes: 'the comments', Library: 'your tracks', Playlist: 'this playlist', Run: 'the routine', RunSteps: 'the routine', Home: 'your day', Day: 'this day', Blocks: 'your blocks', Block: 'this block', History: 'your history', Trophies: 'your trophies', Progress: 'your progress', Reports: 'your reports', Metrics: 'your metrics', Playlists: 'your playlists', Tasks: 'your tasks', Routines: 'your routines' };
-const NOTHING = { Tasks: ['No tasks yet.', 'Add a task'], Routines: ['No routines yet.', 'Add a routine'], Blocks: ['No blocks yet.', 'Add a block'], Progress: ['No goals, habits, or progressions yet.', 'Add one', act('progressNew')], Reports: ['No reports yet.', 'Build a report', act('addNew', 'Reports')], Trophies: ['No trophies yet.'], History: ['Nothing has happened yet.'], Metrics: ['No metrics yet.', 'Add a metric', act('addNew', 'Metrics')], Library: ['No tracks yet. Add a music folder and scan it.', 'Open music folders', act('settingPage', 'Music library')], Playlists: ['No playlists yet.', 'Add a playlist', act('addNew', 'Playlists')], Home: ['Nothing is planned today.', 'Add a block'], Notes: ['No notes yet.', 'Write a note', act('jotNew')] };
+const NOTHING = { Tasks: ['No tasks yet.', 'Add a task'], Routines: ['No routines yet.', 'Add a routine'], Blocks: ['No blocks yet.', 'Add a block'], Progress: ['No goals, habits, or progressions yet.', 'Add one', act('progressNew')], Reports: ['No reports yet.', 'Build a report', act('addNew', 'Reports')], Trophies: ['No trophies yet.'], History: ['Nothing has happened yet.'], Metrics: ['No metrics yet.', 'Add a metric', act('addNew', 'Metrics')], Library: ['No tracks yet. Add a music folder and scan it.', 'Open music folders', act('settingPage', 'Music library')], Playlists: ['No playlists yet.', 'Add a playlist', act('addNew', 'Playlists')], Home: ['Nothing is planned today.', 'Add a block', act('addNew', 'Blocks')], Notes: ['No notes yet.', 'Write a note', act('jotNew')] };
 const RUN_NOTES = '"Take vitamins" was not saved, because it or its task was deleted.';
 function pageHtml() {
   const html = PAGES[here()]();
