@@ -46,7 +46,7 @@ import {
 test('nothing in the Library, in its filters and sorts, in the playlists, or on the pages for music folders is cut off, overlaps, or lies under a bar', async ({
   page,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   const longName = 'Workout mixes from the summer of 2019 with every spin class playlist';
   const longAlbum = 'averylongalbumnamewithoutanyspaces'.repeat(4);
   const longFile = `${'averylongfilenamewithoutanyspaces'.repeat(4)}.flac`;

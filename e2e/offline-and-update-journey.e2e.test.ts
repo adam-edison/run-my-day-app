@@ -92,6 +92,7 @@ test('the device keeps a run for its account, opens the app without a network, a
   await test.step('a change after the session ends is saved after signing in again', async () => {
     const title = page.getByLabel('Title', { exact: true });
     await expect(badge).toBeHidden({ timeout: 10_000 });
+    await page.route('**/rpc/calendar/readEvents', route => route.abort());
     await page.getByRole('link', { name: 'Cold shower', exact: true }).click();
     await expect(title).toHaveValue('Cold shower');
     const refusedSave = page.waitForResponse('**/rpc/tasks/update');
