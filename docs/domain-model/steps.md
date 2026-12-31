@@ -144,7 +144,7 @@ Morning routine, whose first step is Make bed
 07:00:02.0  "Make bed"          half a second after "Morning routine" ends
 ```
 
-When the speech of an announcement is not ready at the moment the announcement starts, a default sound plays in its place. The speech is never said late.
+When the speech of an announcement is not ready at the moment the announcement starts, a default sound plays in its place. The speech is never said late. Only a new end of free time waits for its speech, as free-time.md describes.
 
 ```text
 Dishes starts at 07:00:00, and its speech is ready at 07:00:03
