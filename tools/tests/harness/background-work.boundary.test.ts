@@ -23,7 +23,7 @@ describe('results for a stream whose program still runs in the background', () =
     const lines = await checkStreams(harness);
 
     const message = await readLastMessage(harness);
-    expect(lines).toEqual(['Stream 1: woken with a hand test message']);
+    expect(lines).toEqual(['Stream 1: woken with a harness message']);
     expect(await listClaudeCalls(harness, 'stop')).toHaveLength(1);
     expect(message).toContain('1. Scan a folder: failed');
     expect(message).toMatch(

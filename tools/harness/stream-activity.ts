@@ -98,7 +98,7 @@ export function describeNews(
   harness: Harness,
   { outcome, finished, messages }: StreamActivity
 ): { news: string; text: string } {
-  const parts = messages.map(message => ({ news: 'a hand test message', text: message.text }));
+  const parts = messages.map(message => ({ news: 'a harness message', text: message.text }));
 
   if (outcome.kind === 'posts') {
     const text = writePostsMessage(outcome.posts, writeReplyCommand(harness));

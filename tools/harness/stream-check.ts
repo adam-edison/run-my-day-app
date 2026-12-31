@@ -5,6 +5,7 @@ import type { Harness } from './harness.domain';
 import { describeHarnessError } from './harness.error';
 import { withProgressStore } from './progress-store';
 import { listStreamSessions } from './session-store';
+import { startWaitingBuilds } from './start-build';
 import { startFreeStreams } from './start-harness';
 import { stopTaggedPrograms } from './stop-streams';
 import {
@@ -38,6 +39,7 @@ export async function checkStreams(harness: Harness): Promise<string[]> {
   const doneLines = await endDoneSessions(harness);
   const streams = await readPlacedStreams(harness);
   const overview = await readOverview(harness);
+  startWaitingBuilds(harness);
   const lines: string[] = [...doneLines, ...overview.lines];
 
   for (const stream of streams) {
