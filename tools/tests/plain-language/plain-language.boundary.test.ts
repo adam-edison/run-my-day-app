@@ -8,7 +8,7 @@ import {
 
 const PROBLEM = {
   quote: 'The run of a routine opens to its tasks.',
-  severity: 'stops the reader' as const,
+  kind: 'needs a second reading' as const,
   rewrite: 'When you open a routine, you see its tasks.',
 };
 
