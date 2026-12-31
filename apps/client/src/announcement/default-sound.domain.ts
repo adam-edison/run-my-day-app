@@ -20,6 +20,13 @@ interface DeviceSound {
 
 export type ChosenSound = AppSound | DeviceSound;
 
+export interface TestSentence {
+  type: 'testSentence';
+  address: string;
+}
+
+export type TryableSound = ChosenSound | TestSentence;
+
 export interface NewOwnSound extends SpeechFile {
   name: string;
 }
@@ -42,7 +49,6 @@ export interface OwnSoundStoreInterface {
 export interface DefaultSoundApiInterface extends OwnSoundStoreInterface {
   readChoice(): Promise<DefaultSoundChoice>;
   pickSound(sound: DefaultSoundName): Promise<void>;
-  saveVolume(volume: number): Promise<void>;
   saveOwnSound(sound: NewOwnSound): Promise<void>;
   pickOwnSound(): Promise<void>;
 }
@@ -58,11 +64,6 @@ export interface SoundRowProps {
   isPicked: boolean;
   onPick: () => void;
   onPlay: () => void;
-}
-
-export interface VolumeRowProps {
-  volume: number;
-  onChange: (volume: number) => void;
 }
 
 export interface DefaultSoundApiClientInput {

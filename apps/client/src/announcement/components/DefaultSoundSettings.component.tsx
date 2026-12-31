@@ -8,6 +8,7 @@ import { SectionHeader } from '../../layout/components/SectionHeader.component';
 import { cardPadding } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { toAppSound, toDeviceSound } from '../default-sound.helpers';
+import { useAnnouncementVolumes } from '../hooks/use-announcement-volumes.hook';
 import { useDefaultSound } from '../hooks/use-default-sound.hook';
 import { useOwnSoundFile } from '../hooks/use-own-sound-file.hook';
 import { SoundRow } from './SoundRow.component';
@@ -15,21 +16,27 @@ import { VolumeRow } from './VolumeRow.component';
 
 export function DefaultSoundSettings() {
   const styles = useStyles();
-  const { defaultSoundApi, announcementPlayer } = useAppClients();
+  const { defaultSoundApi, announcementVolumeApi, announcementPlayer } = useAppClients();
   const choice = useDefaultSound();
+  const volumes = useAnnouncementVolumes();
   const chooseFile = useOwnSoundFile();
 
-  if (choice === null) {
+  if (choice === null || volumes === null) {
     return null;
   }
 
-  const { sound, volume, ownSound } = choice;
+  const { sound, ownSound } = choice;
   const isOwnPicked = ownSound?.isUsed === true;
 
   return (
     <>
       <SectionHeader title="Default sound" detail="plays when the voice is unavailable" />
-      <VolumeRow volume={volume} onChange={value => void defaultSoundApi.saveVolume(value)} />
+      <VolumeRow
+        label="Volume"
+        sliderLabel="Volume of the default sound"
+        volume={volumes.defaultSound}
+        onChange={defaultSound => void announcementVolumeApi.saveVolumes({ defaultSound })}
+      />
       <View role="radiogroup" aria-label="Default sound">
         {defaultSounds.map(({ name, label }) => (
           <SoundRow

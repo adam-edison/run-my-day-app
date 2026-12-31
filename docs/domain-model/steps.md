@@ -153,9 +153,27 @@ Dishes starts at 07:00:00, and its speech is ready at 07:00:03
 07:00:03  nothing             <- the speech came too late
 ```
 
-You pick the default sound from ten sounds: Correct, Toast, Success, Phone, Wine glass, Game chime, Chime, Swift gesture, Emergence, and Magic. The default sound is Correct until you pick another one. You also set its volume, from 0% to 100%. The volume is 100% until you change it. It never changes how loud the speech and the music are.
+You pick the default sound from ten sounds: Correct, Toast, Success, Phone, Wine glass, Game chime, Chime, Swift gesture, Emergence, and Magic. The default sound is Correct until you pick another one. The picked sound is the same on all your devices.
 
-The picked sound and the volume are the same on all your devices. They are two separate settings: when one device changes the sound and another device changes the volume, both changes are kept.
+You set two volumes, from 0% to 100%: the volume of the voice, and the volume of the default sound. Each one is 100% until you change it. The volume of the voice changes only the speech, and the volume of the default sound changes only the default sound. Neither one changes how loud the music is.
+
+Each device has its own two volumes. When you change a volume on one device, your other devices keep theirs.
+
+```text
+You set the voice to 60% on the phone          -> the phone speaks at 60%, the laptop at 100%
+You set the default sound to 30% on the phone  -> the phone plays it at 30%, the laptop at 100%
+You pick "Toast" on the phone                  -> the phone and the laptop play "Toast"
+```
+
+When the app creates speech, it makes each sentence as loud as possible without crackling. At 100%, you hear the speech as loud as the app created it.
+
+```text
+The loudest moment of a sentence is at 45% of the highest level   -> the app raises it to 95%
+The loudest moment of a sentence is at 120% of the highest level  -> the app lowers it to 95%
+A sentence is silent                                              -> it stays silent
+```
+
+In the settings, you can play a test sentence, "This is how loud the voice is.", at the volume of the voice. You can also play each default sound there. Both also work while a run is paused, and the run stays paused. A sound that you try out never plays at the same time as an announcement. It starts half a second after the announcement that plays.
 
 You can also choose a sound file of your own as the default sound. The device keeps a copy of it, and only that device plays it. Your other devices keep the sound that you picked from the ten. Each device has at most one sound of your own, and a new file replaces it. When you pick one of the ten sounds again, your own sound stays in the list. When a device loses its copy of your own sound, it plays the sound that you picked from the ten.
 
@@ -172,7 +190,7 @@ You pick "Phone" on the phone          -> the phone and the laptop play "Phone"
 5 s to 6 s  it fades out
 ```
 
-You can change the sound and the volume during a run. You hear the change the next time the default sound plays.
+You can change the sound and the volumes during a run. You hear another sound the next time the default sound plays. You hear another volume right away, also in the middle of an announcement.
 
 You can try out each sound in the settings, also while a run is paused. The run then stays paused. A sound that you try out never overlaps an announcement: it starts half a second after the announcement ends, and an announcement that falls due waits until half a second after the sound ends. When you try out another sound, the first one stops.
 

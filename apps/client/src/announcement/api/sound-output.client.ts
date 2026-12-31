@@ -1,4 +1,4 @@
-import { LARGEST_VOLUME } from '@run-my-day/core/announcement';
+import { type AnnouncementVolumes, LARGEST_VOLUME } from '@run-my-day/core/announcement';
 
 import type { ClockClientInterface } from '../../clock/clock.domain';
 import type {
@@ -14,8 +14,8 @@ export class SoundOutputClient {
   private readonly onRunning: () => void;
   private readonly onEnded: () => void;
   private context: AudioContext | null = null;
-  private defaultSounds: GainNode | null = null;
-  private loudness = 1;
+  private outputs: Record<keyof AnnouncementVolumes, GainNode> | null = null;
+  private volumes: AnnouncementVolumes = { voice: LARGEST_VOLUME, defaultSound: LARGEST_VOLUME };
 
   constructor({ clock, onRunning, onEnded }: SoundOutputInput) {
     this.clock = clock;
@@ -38,17 +38,18 @@ export class SoundOutputClient {
     return { now, currentTime, clockOffset: now - currentTime * MILLISECONDS_PER_SECOND };
   }
 
-  changeVolume(volume: number): void {
-    this.loudness = volume / LARGEST_VOLUME;
+  changeVolumes(volumes: AnnouncementVolumes): void {
+    this.volumes = volumes;
 
-    if (this.defaultSounds !== null) {
-      this.defaultSounds.gain.value = this.loudness;
+    if (this.outputs !== null) {
+      this.outputs.voice.gain.value = toGain(volumes.voice);
+      this.outputs.defaultSound.gain.value = toGain(volumes.defaultSound);
     }
   }
 
   place(placed: PlacedSound, { buffer, isSpeech }: ReadySound, startsAt: number): void {
     const context = this.open();
-    const output = isSpeech ? null : this.defaultSounds;
+    const output = isSpeech ? this.outputs?.voice : this.outputs?.defaultSound;
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.connect(output ?? context.destination);
@@ -71,9 +72,10 @@ export class SoundOutputClient {
 
   private createContext(): AudioContext {
     const context = new AudioContext();
-    this.defaultSounds = context.createGain();
-    this.defaultSounds.gain.value = this.loudness;
-    this.defaultSounds.connect(context.destination);
+    this.outputs = {
+      voice: createOutput(context, this.volumes.voice),
+      defaultSound: createOutput(context, this.volumes.defaultSound),
+    };
     context.addEventListener('statechange', () => {
       if (context.state === 'running') {
         this.onRunning();
@@ -81,4 +83,15 @@ export class SoundOutputClient {
     });
     return context;
   }
+}
+
+function createOutput(context: AudioContext, volume: number): GainNode {
+  const output = context.createGain();
+  output.gain.value = toGain(volume);
+  output.connect(context.destination);
+  return output;
+}
+
+function toGain(volume: number): number {
+  return volume / LARGEST_VOLUME;
 }

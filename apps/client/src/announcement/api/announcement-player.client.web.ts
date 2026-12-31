@@ -1,4 +1,8 @@
-import { ANNOUNCEMENT_GAP_MILLISECONDS, type PlannedSound } from '@run-my-day/core/announcement';
+import {
+  ANNOUNCEMENT_GAP_MILLISECONDS,
+  type AnnouncementVolumes,
+  type PlannedSound,
+} from '@run-my-day/core/announcement';
 
 import type {
   AnnouncementPlayerInterface,
@@ -7,7 +11,7 @@ import type {
   ReadySound,
   SoundSource,
 } from '../announcement.domain';
-import type { ChosenSound } from '../default-sound.domain';
+import type { ChosenSound, TryableSound } from '../default-sound.domain';
 import { firstDefaultSound } from '../default-sound.helpers';
 import {
   LATEST_SOUND_MILLISECONDS,
@@ -71,10 +75,9 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     this.wakeOrRest();
   }
 
-  changeDefaultSound(sound: ChosenSound, volume: number): void {
+  changeDefaultSound(sound: ChosenSound): void {
     const isOtherSound = toBufferKey(sound) !== toBufferKey(this.defaultSound);
     this.defaultSound = sound;
-    this.output.changeVolume(volume);
 
     if (isOtherSound) {
       this.takeBackNext();
@@ -82,7 +85,11 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     }
   }
 
-  tryOut(sound: ChosenSound): void {
+  changeVolumes(volumes: AnnouncementVolumes): void {
+    this.output.changeVolumes(volumes);
+  }
+
+  tryOut(sound: TryableSound): void {
     const moment = this.output.readMoment();
     this.tried.press(sound, moment);
     this.lineUp();
@@ -96,14 +103,7 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
 
   private loadNextSounds(): void {
     const { now, currentTime } = this.output.readMoment();
-    const next = this.queue
-      .listSounds()
-      .filter(
-        ({ planned, source, startsAt }) =>
-          planned.startsAt <= now + PLAN_AHEAD_MILLISECONDS &&
-          (source === null || startsAt > currentTime)
-      );
-    const planned = next.map(({ planned }) => planned);
+    const planned = this.queue.listNext(currentTime, now + PLAN_AHEAD_MILLISECONDS);
     const speech = toSpeechSources(planned);
     const tried = this.tried.listSounds().map(({ sound }) => sound);
     const context = this.output.open();
@@ -130,7 +130,8 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
       if (buffer !== null) {
         this.takeBackNext();
         const startsAt = this.toStart(moment.currentTime);
-        this.output.place(tried, { buffer, isSpeech: false }, startsAt);
+        const isSpeech = tried.sound.type === 'testSentence';
+        this.output.place(tried, { buffer, isSpeech }, startsAt);
         tried.busyUntil =
           moment.clockOffset + (tried.endsAt + GAP_SECONDS) * MILLISECONDS_PER_SECOND;
       }

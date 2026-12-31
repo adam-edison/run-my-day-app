@@ -15,7 +15,9 @@ export type {
   DefaultSoundSettings,
   SaveDefaultSoundRequest,
 } from './default-sound.domain';
-export { LARGEST_VOLUME } from './default-sound.domain';
+export type { AnnouncementVolumes } from './announcement-volume.domain';
+export { LARGEST_VOLUME } from './announcement-volume.domain';
+export { toAnnouncementVolumes } from './announcement-volume.helpers';
 export { defaultSounds, findDefaultSound, toDefaultSoundSettings } from './default-sound.helpers';
 export { toOwnSoundFile } from './own-sound.helpers';
 export {

@@ -117,6 +117,12 @@ export const deviceDefaultSound = sqliteTable('default_sound', {
   settings: text('settings', { mode: 'json' }).$type<DefaultSoundSettings>().notNull(),
 });
 
+export const deviceAnnouncementVolume = sqliteTable('announcement_volume', {
+  id: integer('id').primaryKey(),
+  voice: integer('voice').notNull().default(100),
+  defaultSound: integer('default_sound').notNull().default(100),
+});
+
 export const deviceOwnSound = sqliteTable('own_sound', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),

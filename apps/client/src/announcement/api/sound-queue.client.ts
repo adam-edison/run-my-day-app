@@ -50,6 +50,14 @@ export class SoundQueueClient {
     return [...this.queue.values()];
   }
 
+  listNext(currentTime: number, latest: number): PlannedSound[] {
+    const next = this.listSounds().filter(
+      ({ planned, source, startsAt }) =>
+        planned.startsAt <= latest && (source === null || startsAt > currentTime)
+    );
+    return next.map(({ planned }) => planned);
+  }
+
   listWaiting(): QueuedSound[] {
     const waiting = this.listSounds().filter(({ source }) => source === null);
     return waiting.sort((one, other) => one.planned.startsAt - other.planned.startsAt);

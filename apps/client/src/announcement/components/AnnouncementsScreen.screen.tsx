@@ -16,6 +16,7 @@ import {
 import type { PreparedStateProps, VoiceStateProps } from '../announcement.domain';
 import { useSpeechPreparation } from '../hooks/use-speech-preparation.hook';
 import { DefaultSoundSettings } from './DefaultSoundSettings.component';
+import { VoiceVolume } from './VoiceVolume.component';
 
 export function AnnouncementsScreen() {
   const { state, tryAgain } = useSpeechPreparation();
@@ -24,6 +25,7 @@ export function AnnouncementsScreen() {
   return (
     <ScrollView style={styles.settings}>
       <VoiceState state={state} onTryAgain={tryAgain} />
+      <VoiceVolume />
       <PreparedState state={state} />
       <DefaultSoundSettings />
     </ScrollView>

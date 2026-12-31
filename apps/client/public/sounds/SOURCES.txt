@@ -28,3 +28,9 @@ emergence.wav      "Emergence" by Notification Sounds
                    https://notificationsounds.com/free-jingles-and-logos/emergence-ringtone
 magic.wav          "Magic" by Notification Sounds
                    https://notificationsounds.com/free-jingles-and-logos/message-ringtone-magic
+
+Apache 2.0, https://www.apache.org/licenses/LICENSE-2.0
+
+voice-volume.wav   "This is how loud the voice is.", spoken by the voice of this app,
+                   which is the voice "Heart" of Kokoro-82M by hexgrad
+                   https://huggingface.co/hexgrad/Kokoro-82M

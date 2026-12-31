@@ -1,11 +1,11 @@
 import type { AudioMoment, TriedSound } from '../announcement.domain';
-import type { ChosenSound } from '../default-sound.domain';
+import type { TryableSound } from '../default-sound.domain';
 import { LATEST_SOUND_MILLISECONDS } from './player-sound.helpers';
 
 export class TriedSoundClient {
   private tried: TriedSound | null = null;
 
-  press(sound: ChosenSound, moment: AudioMoment): void {
+  press(sound: TryableSound, moment: AudioMoment): void {
     const busySince = this.readBusySince(moment);
     this.tried?.source?.stop();
     const pressedAt = moment.now;

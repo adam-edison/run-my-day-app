@@ -10,6 +10,7 @@ const fileSeconds: Record<string, number> = {
   '/sounds/correct.wav': 0.5,
   '/sounds/toast.wav': 1,
   '/sounds/magic.wav': 4,
+  '/sounds/voice-volume.wav': 2,
 };
 
 export function openPlayer(speechSeconds: Record<string, number>, readMilliseconds = 0) {
