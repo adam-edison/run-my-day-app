@@ -404,6 +404,17 @@ Every new task starts with the Ready status and can run right away. This include
 
 Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Ready status. The routine keeps going while you capture.
 
+You can add several items in a row. You type a name and press Enter. The app adds the item, and the window stays open with an empty field. You then type the next name. This works the same for tasks, routines, steps, step groups, playlists, categories, and tags. The next item starts without the values that you chose for the item before. For example, you add the step "Work" with a length of 20 seconds, and the next step starts at 5 minutes again. When you use the button instead of Enter, the app adds the item and closes the window.
+
+Steps stay in the order that you type them. When you choose a place for a new step, the next step goes right below it.
+
+```text
+Steps: Work, Set break
+You choose the place below Work
+  you type Rest, and press Enter     -> Work, Rest, Set break
+  you type Stretch, and press Enter  -> Work, Rest, Stretch, Set break
+```
+
 Nothing about a task is ever deleted. Archiving a task gives it the Archived status, and its title, steps, notes, comments, and history stay. Choosing another status restores it. An archive can be undone right away. An archived task cannot be edited, except its status, the same as a Done task. Archiving a task that another task's unlock condition points at is refused, as in conditions.md. Archived tasks are hidden from All tasks and from task views unless a status condition anywhere in the filter names the Archived status. A status condition names Archived only when it asks for Archived, as "is Archived" or "is any of" a list with Archived. A condition that matches an archived task by its ID does not show it. An archived task stays in every routine that holds it, and a run passes it over, as in routines.md.
 
 The built-in Archived view shows only archived tasks. Like All tasks, it cannot be deleted, renamed, or have its filter edited.
