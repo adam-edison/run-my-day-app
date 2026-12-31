@@ -39,4 +39,5 @@ export {
 } from './run-queues.helpers';
 export { toRunAnnouncements } from './run-announcements.helpers';
 export { toVoiceMoment } from './voice-moment.helpers';
+export { listComingBlockTexts } from './block-texts.helpers';
 export { toRunnableTexts, toSpeechTexts, toTaskTexts } from './speech-texts.helpers';

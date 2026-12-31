@@ -1,20 +1,21 @@
-import type { SpeechFile } from '@run-my-day/core/speech-preparation';
+import type { SavedSpeech, SpeechFile } from '@run-my-day/core/speech-preparation';
 
 import type { SpeechLibraryInterface } from '../announcement.domain';
 import speechFiles from '../speech-files.json';
 
 const CACHE_NAME = 'run-my-day-announcements';
 const LENGTH_HEADER = 'X-Speech-Milliseconds';
+const SIZE_HEADER = 'X-Speech-Bytes';
 const VOICE_PATH = `/announcements/${speechFiles.modelFolder}/${speechFiles.voice}`;
 
 export class SpeechLibraryClient implements SpeechLibraryInterface {
-  async readLengths(): Promise<Map<string, number>> {
+  async readSavedSpeech(): Promise<Map<string, SavedSpeech>> {
     const cache = await caches.open(CACHE_NAME);
     const requests = await cache.keys();
-    const reads = requests.map(request => readLength(cache, request));
-    const lengths = await Promise.all(reads);
-    const knownLengths = lengths.flat();
-    return new Map(knownLengths);
+    const reads = requests.map(request => readSaved(cache, request));
+    const saved = await Promise.all(reads);
+    const knownSpeech = saved.flat();
+    return new Map(knownSpeech);
   }
 
   async read(text: string): Promise<ArrayBuffer | null> {
@@ -27,7 +28,11 @@ export class SpeechLibraryClient implements SpeechLibraryInterface {
   async save(text: string, { bytes, milliseconds }: SpeechFile): Promise<void> {
     const cache = await caches.open(CACHE_NAME);
     const address = toAddress(text);
-    const headers = { 'Content-Type': 'audio/wav', [LENGTH_HEADER]: String(milliseconds) };
+    const headers = {
+      'Content-Type': 'audio/wav',
+      [LENGTH_HEADER]: String(milliseconds),
+      [SIZE_HEADER]: String(bytes.byteLength),
+    };
     await cache.put(address, new Response(bytes, { headers }));
   }
 
@@ -43,7 +48,7 @@ function toAddress(text: string): string {
   return `${VOICE_PATH}?${query}`;
 }
 
-async function readLength(cache: Cache, request: Request): Promise<[string, number][]> {
+async function readSaved(cache: Cache, request: Request): Promise<[string, SavedSpeech][]> {
   const { pathname, searchParams } = new URL(request.url);
   const file = await cache.match(request);
 
@@ -54,5 +59,17 @@ async function readLength(cache: Cache, request: Request): Promise<[string, numb
 
   const text = searchParams.get('text') ?? '';
   const milliseconds = file.headers.get(LENGTH_HEADER);
-  return [[text, Number(milliseconds)]];
+  const byteCount = await readByteCount(file);
+  return [[text, { milliseconds: Number(milliseconds), byteCount }]];
+}
+
+async function readByteCount(file: Response): Promise<number> {
+  const savedSize = file.headers.get(SIZE_HEADER);
+
+  if (savedSize !== null) {
+    return Number(savedSize);
+  }
+
+  const { size } = await file.blob();
+  return size;
 }

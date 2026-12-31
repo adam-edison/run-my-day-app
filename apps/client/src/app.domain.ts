@@ -32,6 +32,7 @@ import type { FilePlaysInterface, TrackPlayRecorderInterface } from '@run-my-day
 
 import type {
   AnnouncementPlayerInterface,
+  SpaceLimitClientInterface,
   SpeechLibraryInterface,
   SpeechTextApiInterface,
 } from './announcement/announcement.domain';
@@ -113,6 +114,7 @@ export interface AppClients {
   appUpdate: AppUpdateInterface;
   passwordStrength: PasswordStrengthInterface;
   themeChoice: ThemeChoiceInterface;
+  spaceLimit: SpaceLimitClientInterface;
   voice: VoiceInterface;
   speechLibrary: SpeechLibraryInterface;
   speechTextApi: SpeechTextApiInterface;

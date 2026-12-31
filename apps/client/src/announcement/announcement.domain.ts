@@ -21,6 +21,18 @@ export interface SpeechLibraryInterface extends SpeechStoreInterface {
   read(text: string): Promise<ArrayBuffer | null>;
 }
 
+export interface SpaceLimitClientInterface {
+  read(): number;
+  save(megabytes: number): void;
+  readAllowedBytes(): Promise<number | null>;
+}
+
+export interface SpaceLimitState {
+  spaceLimit: number;
+  highestSpaceLimit: number;
+  chooseSpaceLimit: (megabytes: number) => void;
+}
+
 export interface PreparedStateProps {
   state: SpeechPreparationState;
 }

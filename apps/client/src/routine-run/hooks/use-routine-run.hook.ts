@@ -3,7 +3,6 @@ import {
   isGoingPhase,
   listGoingRuns,
   listGoingStepRuns,
-  type RoutineRunState,
   type RunListActor,
   type RunListEvent,
   type RunSource,
@@ -29,11 +28,6 @@ export function useRunListActor(): RunListActor {
   }
 
   return actor;
-}
-
-export function useCurrentRunState(): RoutineRunState {
-  const actor = useRunListActor();
-  return useRunningRoutineState(actor);
 }
 
 export function useRunPages(): RunPage {

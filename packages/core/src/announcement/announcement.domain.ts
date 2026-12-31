@@ -105,6 +105,13 @@ export interface PlannedSound extends AnnouncementPlay {
   text: string;
 }
 
+export interface SpeechTextSources {
+  run: AnnouncedRun;
+  pausedRuns: AnnouncedRun[];
+  blockTexts: string[];
+  runnableTexts: string[];
+}
+
 export interface RunnableItems {
   routines: SavedRoutine[];
   textsByTask: ReadonlyMap<string, string[]>;
