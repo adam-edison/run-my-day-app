@@ -65,7 +65,7 @@ describe('announcement switches', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
 
     await openStep(user, 'Pack gym bag');
-    expect(await screen.findByText('"Pack gym bag, 5 minutes"')).toBeOnTheScreen();
+    expect(await screen.findByText('"Pack gym bag"')).toBeOnTheScreen();
     await user.press(screen.getByRole('switch', { name: 'When it starts' }));
 
     expect(screen.getByRole('switch', { name: 'When it starts' })).not.toBeChecked();

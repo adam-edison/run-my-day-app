@@ -111,7 +111,7 @@ Each announcement's setting is stored on the item it announces:
 ```text
 07:00  "Morning block"               block start, set on the block
 07:00  "Morning routine"             routine start, set on the routine
-07:00  "Shower, 10 minutes"          step start, set on the step
+07:00  "Shower"                      step start, set on the step
 07:15  "Morning routine complete"    routine complete, set on the routine
 08:00  "Free time until 09:00"       set in app settings
 ```
@@ -131,7 +131,7 @@ When the speech of an announcement is not ready at the moment the announcement s
 ```text
 Dishes starts at 07:00:00, and its speech is ready at 07:00:03
 
-07:00:00  the default sound   <- in place of "Dishes, 10 minutes"
+07:00:00  the default sound   <- in place of "Dishes"
 07:00:03  nothing             <- the speech came too late
 ```
 
@@ -146,7 +146,7 @@ Every announcement's text is a template you can edit. A template is limited to 2
 | Routine start     | routine name, estimate                                  | "{routine name}"                                                                                             |
 | Routine complete  | routine name                                            | "{routine name} complete"                                                                                    |
 | Resuming          | task name                                               | "Resuming {task name}"                                                                                       |
-| Step start        | step name, estimate, task name, loop number, loop total | "{step name}, {estimate}"                                                                                    |
+| Step start        | step name, estimate, task name, loop number, loop total | "{step name}"                                                                                                |
 | Halfway           | step name                                               | "Halfway through {step name}"                                                                                |
 | Time-left warning | step name, time left                                    | "{time left} left"                                                                                           |
 | Next up           | next step name                                          | "Next: {next step name}"                                                                                     |
@@ -165,8 +165,8 @@ Circuit task
     Lunges   step, 1 min
 
 07:00:00  "Round 1 of 3"
-07:00:02  "Squats, 1 minute"
-07:01:02  "Lunges, 1 minute"
+07:00:02  "Squats"
+07:01:02  "Lunges"
 07:02:02  "Round 2 of 3"
 ```
 
@@ -192,7 +192,7 @@ Each of a step's announcements plays an ordered list that you build on that step
 ```text
 Step "Plank", step start announcement
 0.0 s  sound "whistle"         <- first item, on the start mark
-0.8 s  "Plank, 1 minute"
+0.8 s  "Plank"
 2.1 s  sound "ticking clock"
 ```
 
@@ -204,16 +204,16 @@ When a task returns to the foreground partway through, its resuming announcement
 Work block list: 1. Deep work view (limit 3 steps)  2. Email view (limit 1 task)  3. Deep work view
 09:00  Deep work: Write report steps 1-3, then the limit is reached
 09:30  Email: "Reply to Sam"
-09:35  Deep work again: "Resuming Write report", then "Draft, 30 minutes"
+09:35  Deep work again: "Resuming Write report", then "Draft"
 ```
 
 A step with step start, all warnings, and nagging off is silent: no announcement plays for it.
 
 ```text
 Workout routine
-  Squats            step start on    "Squats, 5 minutes"
+  Squats            step start on    "Squats"
   Put weights down  step start off   (silent 30-second filler step)
-  Lunges            step start on    "Lunges, 5 minutes"
+  Lunges            step start on    "Lunges"
 ```
 
 Confirming done before a step's time runs out ends the step early, records its real time, and starts the next step.
@@ -451,7 +451,7 @@ Morning routine, whose first step is Shower
 
 07:00:00  "Morning rou..."       you pause at 07:00:01
 07:05:00  you resume          -> 1. "Morning routine"
-                                 2. "Shower, 10 minutes"
+                                 2. "Shower"
 ```
 
 Confirming done or skipping while paused drops the announcement that the pause cut off, and those that waited behind it. Only the announcements that fall due at that moment play.
@@ -562,7 +562,7 @@ Laundry task
 09:05  Load washer done -> Wash starts, Laundry goes to the background
        the block runs its next item: Tidy view, "Wipe counters"
 09:50  Wash ends while "Wipe counters" is running
-09:52  "Wipe counters" ends -> "Resuming Laundry", "Load dryer, 5 minutes"
+09:52  "Wipe counters" ends -> "Resuming Laundry", "Load dryer"
        Load dryer becomes the current step
 09:57  Load dryer done -> Dry starts, dryer done at 11:27
 10:10  you pause
@@ -619,7 +619,7 @@ Housework block 09:00-11:00: Laundry task, Tidy view
 09:05  Wash starts, ends 09:50
 09:30  you start the Stretch routine yourself -> Housework pauses
 09:50  Wash ends while "Hamstrings" runs in Stretch
-09:52  "Hamstrings" ends -> "Resuming Laundry", "Load dryer, 5 minutes"
+09:52  "Hamstrings" ends -> "Resuming Laundry", "Load dryer"
 09:57  Load dryer done -> Dry starts; Stretch continues with its next step
 ```
 

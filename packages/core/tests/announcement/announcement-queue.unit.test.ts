@@ -23,31 +23,31 @@ describe('announcements that wait for each other', () => {
     ]);
     const { actor, listener } = await startAnnouncedRun(toRoutine('Workout', [circuit]), {
       Workout: 3,
-      'Breathe in, 2 seconds': 3,
-      'Breathe out, 2 seconds': 3,
-      'Rest, 1 minute': 3,
+      'Breathe in': 3,
+      'Breathe out': 3,
+      Rest: 3,
     });
 
     await vi.advanceTimersByTimeAsync(30 * SECOND);
 
     expect(listener.readPlayed()).toEqual([
       '07:00:00 Workout',
-      '07:00:03 Breathe in, 2 seconds',
-      '07:00:06 Breathe out, 2 seconds',
-      '07:00:09 Rest, 1 minute',
+      '07:00:03 Breathe in',
+      '07:00:06 Breathe out',
+      '07:00:09 Rest',
     ]);
     actor.stop();
   });
 });
 
 describe('speech that is not ready', () => {
-  it('plays the default sound in place of "Dishes, 10 minutes", and nothing when the speech is ready 3 seconds later', async () => {
+  it('plays the default sound in place of "Dishes", and nothing when the speech is ready 3 seconds later', async () => {
     const dishes = toTaskWithSteps('Dishes', [{ title: 'Dishes', estimateSeconds: 600 }]);
     const routine = { ...toRoutine('Cleaning', [dishes]), announcesStart: false };
     const { actor, listener } = await startAnnouncedRun(routine, {});
 
     await vi.advanceTimersByTimeAsync(3 * SECOND);
-    listener.addSpeech('Dishes, 10 minutes', 2);
+    listener.addSpeech('Dishes', 2);
     await vi.advanceTimersByTimeAsync(MINUTE);
 
     expect(listener.readPlayed()).toEqual(['07:00:00 default sound']);
@@ -62,24 +62,24 @@ describe('speech that is not ready', () => {
     const { actor, listener } = await startAnnouncedRun(toRoutine('Cleaning', [chores]), {});
 
     await vi.advanceTimersByTimeAsync(30 * SECOND);
-    listener.addSpeech('Floor, 1 minute', 2);
+    listener.addSpeech('Floor', 2);
     await vi.advanceTimersByTimeAsync(MINUTE);
 
     expect(listener.readPlayed()).toEqual([
       '07:00:00 default sound',
       '07:00:01 default sound',
-      '07:01:00 Floor, 1 minute',
+      '07:01:00 Floor',
     ]);
     actor.stop();
   });
 });
 
 describe('announcements around a pause', () => {
-  it('says "Morning routine" again from its beginning when you resume, then "Shower, 10 minutes"', async () => {
+  it('says "Morning routine" again from its beginning when you resume, then "Shower"', async () => {
     const shower = toTaskWithSteps('Shower', [{ title: 'Shower', estimateSeconds: 600 }]);
     const { actor, listener } = await startAnnouncedRun(toRoutine('Morning routine', [shower]), {
       'Morning routine': 2,
-      'Shower, 10 minutes': 2,
+      Shower: 2,
       'Morning routine complete': 2,
     });
 
@@ -91,10 +91,10 @@ describe('announcements around a pause', () => {
     actor.send({ type: 'resumed' });
 
     expect(playedBefore).toEqual(['07:00:00 Morning routine']);
-    expect(plannedDuring).toEqual(['waits: Morning routine', 'waits: Shower, 10 minutes']);
+    expect(plannedDuring).toEqual(['waits: Morning routine', 'waits: Shower']);
     expect(listener.readPlanned()).toEqual([
       '07:05:00 Morning routine',
-      '07:05:02 Shower, 10 minutes',
+      '07:05:02 Shower',
       '07:14:59 Morning routine complete',
     ]);
     actor.stop();
@@ -107,8 +107,8 @@ describe('announcements around a pause', () => {
     ]);
     const { actor, listener } = await startAnnouncedRun(toRoutine('Cleaning', [chores]), {
       Cleaning: 1,
-      'Dishes, 1 minute': 3,
-      'Floor, 1 minute': 1,
+      Dishes: 3,
+      Floor: 1,
     });
 
     await vi.advanceTimersByTimeAsync(2 * SECOND);
@@ -116,11 +116,7 @@ describe('announcements around a pause', () => {
     const plannedDuring = listener.readPlanned();
     await vi.advanceTimersByTimeAsync(7 * MINUTE);
 
-    expect(plannedDuring).toEqual([
-      '07:00:00 Cleaning',
-      '07:05:02 Dishes, 1 minute',
-      '07:06:00 Floor, 1 minute',
-    ]);
+    expect(plannedDuring).toEqual(['07:00:00 Cleaning', '07:05:02 Dishes', '07:06:00 Floor']);
     expect(listener.readPlayed()).toEqual(plannedDuring);
     actor.stop();
   });
@@ -132,8 +128,8 @@ describe('announcements around a pause', () => {
     ]);
     const { actor, listener } = await startAnnouncedRun(toRoutine('Cleaning', [chores]), {
       Cleaning: 2,
-      'Dishes, 1 minute': 2,
-      'Floor, 1 minute': 2,
+      Dishes: 2,
+      Floor: 2,
     });
 
     await vi.advanceTimersByTimeAsync(SECOND);
@@ -141,7 +137,7 @@ describe('announcements around a pause', () => {
     await vi.advanceTimersByTimeAsync(MINUTE);
     actor.send({ type: 'doneConfirmed' });
 
-    expect(listener.readPlanned()).toEqual(['07:01:01 Floor, 1 minute']);
+    expect(listener.readPlanned()).toEqual(['07:01:01 Floor']);
     actor.stop();
   });
 
@@ -149,7 +145,7 @@ describe('announcements around a pause', () => {
     const chores = toTaskWithSteps('Chores', [{ title: 'Dishes', estimateSeconds: 60 }]);
     const { actor, listener } = await startAnnouncedRun(toRoutine('Cleaning', [chores]), {
       Cleaning: 2,
-      'Dishes, 1 minute': 2,
+      Dishes: 2,
       'Cleaning complete': 2,
     });
 

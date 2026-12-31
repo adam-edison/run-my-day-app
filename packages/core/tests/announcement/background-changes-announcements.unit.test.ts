@@ -31,11 +31,11 @@ describe('what a run says when a background step meets loops, a pause, or a stop
 
     expect(listener.readHeard()).toEqual([
       '09:00:00 Housework',
-      '09:00:01 Soak, 10 minutes',
-      '09:00:02 Vacuum, 25 minutes',
-      '09:10:00 Soak, 10 minutes',
+      '09:00:01 Soak',
+      '09:00:02 Vacuum',
+      '09:10:00 Soak',
       '09:25:00 Resuming Curtains',
-      '09:25:01 Rinse, 5 minutes',
+      '09:25:01 Rinse',
       '09:30:00 Housework complete',
     ]);
     actor.stop();
@@ -54,10 +54,10 @@ describe('what a run says when a background step meets loops, a pause, or a stop
     await playUntil('09:56');
 
     expect(listener.readHeard().slice(4)).toEqual([
-      '09:25:00 Sweep, 25 minutes',
+      '09:25:00 Sweep',
       '09:50:00 Resuming Laundry',
-      '09:50:01 Load dryer, 5 minutes',
-      '09:55:00 Mop, 10 minutes',
+      '09:50:01 Load dryer',
+      '09:55:00 Mop',
     ]);
     actor.stop();
   });
@@ -81,7 +81,7 @@ describe('what a run says when a background step meets loops, a pause, or a stop
     expect(duringPause).toHaveLength(4);
     expect(listener.readHeard().slice(4)).toEqual([
       '10:10:00 Resuming Laundry',
-      '10:10:01 Load dryer, 5 minutes',
+      '10:10:01 Load dryer',
     ]);
     actor.stop();
   });
@@ -101,7 +101,7 @@ describe('what a run says when a background step meets loops, a pause, or a stop
     expect(isAwake).toBe(true);
     expect(listener.readHeard().slice(3)).toEqual([
       '09:50:00 Resuming Laundry',
-      '09:50:01 Load dryer, 5 minutes',
+      '09:50:01 Load dryer',
     ]);
     actor.stop();
   });
@@ -115,9 +115,9 @@ describe('what a run says when a background step meets loops, a pause, or a stop
     await playUntil('09:56');
 
     expect(listener.readHeard()).toEqual([
-      '09:00:00 Load washer, 5 minutes',
-      '09:05:00 Wash, 45 minutes',
-      '09:50:00 Load dryer, 5 minutes',
+      '09:00:00 Load washer',
+      '09:05:00 Wash',
+      '09:50:00 Load dryer',
     ]);
     actor.stop();
   });

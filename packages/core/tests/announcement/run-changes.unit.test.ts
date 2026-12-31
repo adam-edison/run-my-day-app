@@ -28,25 +28,21 @@ describe('the announcements of a run that changes', () => {
     ]);
     const { actor, listener } = await startAnnouncedRun(toRoutine('Cleaning', [chores]), {
       Cleaning: 1,
-      'Dishes, 1 minute': 1,
-      'Counters, 1 minute': 1,
-      'Floor, 1 minute': 1,
+      Dishes: 1,
+      Counters: 1,
+      Floor: 1,
     });
 
     const planned = listener.readPlanned();
     await vi.advanceTimersByTimeAsync(5 * MINUTE);
     actor.send({ type: 'doneConfirmed' });
 
-    expect(planned).toEqual([
-      '07:00:00 Cleaning',
-      '07:00:01 Dishes, 1 minute',
-      '07:01:00 Counters, 1 minute',
-    ]);
+    expect(planned).toEqual(['07:00:00 Cleaning', '07:00:01 Dishes', '07:01:00 Counters']);
     expect(listener.readPlayed()).toEqual([
       '07:00:00 Cleaning',
-      '07:00:01 Dishes, 1 minute',
-      '07:01:00 Counters, 1 minute',
-      '07:05:00 Floor, 1 minute',
+      '07:00:01 Dishes',
+      '07:01:00 Counters',
+      '07:05:00 Floor',
     ]);
     actor.stop();
   });
@@ -58,8 +54,8 @@ describe('the announcements of a run that changes', () => {
     ]);
     const { actor, listener } = await startAnnouncedRun(toRoutine('Cleaning', [chores]), {
       Cleaning: 1,
-      'Dishes, 1 minute': 1,
-      'Floor, 1 minute': 1,
+      Dishes: 1,
+      Floor: 1,
       'Cleaning complete': 1,
     });
 
@@ -68,8 +64,8 @@ describe('the announcements of a run that changes', () => {
 
     expect(listener.readPlanned()).toEqual([
       '07:00:00 Cleaning',
-      '07:00:01 Dishes, 1 minute',
-      '07:03:00 Floor, 1 minute',
+      '07:00:01 Dishes',
+      '07:03:00 Floor',
       '07:04:00 Cleaning complete',
     ]);
     actor.stop();
@@ -79,7 +75,7 @@ describe('the announcements of a run that changes', () => {
     const chores = toTaskWithSteps('Chores', [{ title: 'Dishes', estimateSeconds: 600 }]);
     const { actor, listener } = await startAnnouncedRun(toRoutine('Cleaning', [chores]), {
       Cleaning: 1,
-      'Dishes, 10 minutes': 1,
+      Dishes: 1,
       'Cleaning complete': 1,
     });
 
@@ -88,7 +84,7 @@ describe('the announcements of a run that changes', () => {
 
     expect(listener.readPlayed()).toEqual([
       '07:00:00 Cleaning',
-      '07:00:01 Dishes, 10 minutes',
+      '07:00:01 Dishes',
       '07:01:00 Cleaning complete',
     ]);
     actor.stop();
@@ -98,7 +94,7 @@ describe('the announcements of a run that changes', () => {
     const chores = toTaskWithSteps('Chores', [{ title: 'Dishes', estimateSeconds: 600 }]);
     const { actor, listener } = await startAnnouncedRun(toRoutine('Cleaning', [chores]), {
       Cleaning: 2,
-      'Dishes, 10 minutes': 2,
+      Dishes: 2,
       'Cleaning complete': 2,
     });
 
@@ -122,16 +118,13 @@ describe('the announcements of a run that changes', () => {
     await vi.advanceTimersByTimeAsync(10 * MINUTE);
     const { actor: reopened } = reopenKeptRun(runStore);
     const listener = new RunListener(reopened, {
-      'Dishes, 2 minutes': 1,
-      'Floor, 1 minute': 1,
+      Dishes: 1,
+      Floor: 1,
       'Cleaning complete': 1,
     });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(listener.readPlanned()).toEqual([
-      '07:12:00 Floor, 1 minute',
-      '07:13:00 Cleaning complete',
-    ]);
+    expect(listener.readPlanned()).toEqual(['07:12:00 Floor', '07:13:00 Cleaning complete']);
     reopened.stop();
   });
 
@@ -147,10 +140,10 @@ describe('the announcements of a run that changes', () => {
     actor.stop();
 
     const { actor: reopened } = reopenKeptRun(runStore);
-    const listener = new RunListener(reopened, { 'Floor, 1 minute': 1, 'Cleaning complete': 1 });
+    const listener = new RunListener(reopened, { Floor: 1, 'Cleaning complete': 1 });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(listener.readPlanned()).toEqual(['07:02:00 Floor, 1 minute']);
+    expect(listener.readPlanned()).toEqual(['07:02:00 Floor']);
     reopened.stop();
   });
 });

@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 describe('what a run says about tasks in the background', () => {
-  it('says "Resuming Laundry" and "Load dryer, 5 minutes" at 09:52, when "Wipe counters" ends', async () => {
+  it('says "Resuming Laundry" and "Load dryer" at 09:52, when "Wipe counters" ends', async () => {
     const tidy = toStepTask('Tidy', [
       ['Sweep', 20],
       ['Wipe counters', 27],
@@ -35,14 +35,14 @@ describe('what a run says about tasks in the background', () => {
 
     expect(listener.readHeard()).toEqual([
       '09:00:00 Housework',
-      '09:00:01 Load washer, 5 minutes',
-      '09:05:00 Wash, 45 minutes',
-      '09:05:01 Sweep, 20 minutes',
-      '09:25:00 Wipe counters, 27 minutes',
+      '09:00:01 Load washer',
+      '09:05:00 Wash',
+      '09:05:01 Sweep',
+      '09:25:00 Wipe counters',
       '09:52:00 Resuming Laundry',
-      '09:52:01 Load dryer, 5 minutes',
-      '09:57:00 Dry, 1 hour 30 minutes',
-      '09:57:01 Dust, 1 hour',
+      '09:52:01 Load dryer',
+      '09:57:00 Dry',
+      '09:57:01 Dust',
     ]);
     actor.stop();
   });
@@ -56,9 +56,9 @@ describe('what a run says about tasks in the background', () => {
 
     expect(listener.readPlanned()).toEqual([
       '09:00:00 Housework',
-      '09:00:01 Load washer, 5 minutes',
-      '09:05:00 Wash, 45 minutes',
-      '09:05:01 Vacuum, 1 hour',
+      '09:00:01 Load washer',
+      '09:05:00 Wash',
+      '09:05:01 Vacuum',
     ]);
     actor.stop();
   });
@@ -82,11 +82,11 @@ describe('what a run says about tasks in the background', () => {
 
     expect(listener.readHeard().slice(4)).toEqual([
       '09:30:00 Stretch',
-      '09:30:01 Hamstrings, 22 minutes',
+      '09:30:01 Hamstrings',
       '09:52:00 Resuming Laundry',
-      '09:52:01 Load dryer, 5 minutes',
-      '09:57:00 Dry, 1 hour 30 minutes',
-      '09:57:01 Shoulders, 10 minutes',
+      '09:52:01 Load dryer',
+      '09:57:00 Dry',
+      '09:57:01 Shoulders',
     ]);
     actor.stop();
   });
@@ -104,14 +104,14 @@ describe('what a run says about tasks in the background', () => {
 
     expect(whileWaiting).toEqual([
       '09:00:00 Housework',
-      '09:00:01 Load washer, 5 minutes',
-      '09:05:00 Wash, 45 minutes',
-      '09:05:01 Vacuum, 25 minutes',
+      '09:00:01 Load washer',
+      '09:05:00 Wash',
+      '09:05:01 Vacuum',
     ]);
     expect(isAwake).toBe(true);
     expect(listener.readHeard().slice(4)).toEqual([
       '09:50:00 Resuming Laundry',
-      '09:50:01 Load dryer, 5 minutes',
+      '09:50:01 Load dryer',
       '09:55:00 Housework complete',
     ]);
     actor.stop();
@@ -130,8 +130,8 @@ describe('what a run says about tasks in the background', () => {
 
     expect(listener.readHeard()).toEqual([
       '19:00:00 Evening',
-      '19:00:01 Load it, 10 minutes',
-      '19:10:00 Run it, 1 hour 30 minutes',
+      '19:00:01 Load it',
+      '19:10:00 Run it',
       '20:40:00 Evening complete',
     ]);
     actor.stop();
@@ -156,9 +156,9 @@ describe('what a run says about tasks in the background', () => {
     expect(listener.readHeard()).toEqual([
       '08:00:00 Morning routine',
       '08:00:01 Dishes',
-      '08:00:02 Load it, 5 minutes',
-      '08:05:00 Run it, 20 minutes',
-      '08:05:01 Shower, 30 minutes',
+      '08:00:02 Load it',
+      '08:05:00 Run it',
+      '08:05:01 Shower',
       '08:25:00 Dishes complete',
       '08:35:00 Morning routine complete',
     ]);
@@ -182,14 +182,14 @@ describe('what a run says about tasks in the background', () => {
     expect(listener.readHeard()).toEqual([
       '08:00:00 Morning routine',
       '08:00:01 Housework',
-      '08:00:02 Load washer, 5 minutes',
-      '08:05:00 Wash, 45 minutes',
-      '08:05:01 Vacuum, 10 minutes',
-      '08:15:00 Shower, 40 minutes',
+      '08:00:02 Load washer',
+      '08:05:00 Wash',
+      '08:05:01 Vacuum',
+      '08:15:00 Shower',
       '08:55:00 Resuming Laundry',
-      '08:55:01 Load dryer, 5 minutes',
+      '08:55:01 Load dryer',
       '09:00:00 Housework complete',
-      '09:00:01 Breakfast, 15 minutes',
+      '09:00:01 Breakfast',
       '09:15:00 Morning routine complete',
     ]);
     actor.stop();

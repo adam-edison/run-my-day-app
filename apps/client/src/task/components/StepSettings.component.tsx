@@ -66,7 +66,7 @@ export function StepSettings({
       <SectionHeader title="Say" />
       <SettingSwitch
         label="When it starts"
-        note={`"${toStepStartText(title, estimateSeconds)}"`}
+        note={`"${toStepStartText(title)}"`}
         isOn={isAnnouncementOn(announcesStart)}
         isDisabled={!canEdit}
         onChange={isOn => stepActions.changeStepAnnouncesStart(key, isOn)}

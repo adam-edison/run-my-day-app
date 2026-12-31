@@ -8,9 +8,9 @@ import {
 const sounds = {
   speechMilliseconds: new Map([
     ['Cleaning', 1000],
-    ['Dishes, 1 minute', 1000],
+    ['Dishes', 1000],
     ['Stretching', 1000],
-    ['Squats, 1 minute', 1000],
+    ['Squats', 1000],
     ['Stretching complete', 2000],
   ]),
   defaultSoundMilliseconds: 500,

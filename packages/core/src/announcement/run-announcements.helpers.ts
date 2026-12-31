@@ -70,9 +70,9 @@ export function toStepAnnouncements(
   step: RunStep,
   { index, dueAt }: Pick<StepMoment, 'index' | 'dueAt'>
 ): PlannedAnnouncement[] {
-  const { entryKey, taskTitle, stepTitle, estimateSeconds, isResumed } = step;
+  const { entryKey, taskTitle, stepTitle, isResumed } = step;
   const key = `${index}:${entryKey}`;
-  const startText = toStepStartText(stepTitle, estimateSeconds);
+  const startText = toStepStartText(stepTitle);
   const resuming = {
     kind: 'resuming' as const,
     key: `${key}:resuming`,

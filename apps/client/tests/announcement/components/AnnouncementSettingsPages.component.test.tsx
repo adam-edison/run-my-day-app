@@ -59,8 +59,6 @@ describe('settings pages of a routine and a task', () => {
 
     await user.press(await screen.findByRole('button', { name: 'Start this step now' }));
 
-    await waitFor(() =>
-      expect(announcementPlayer.readTexts()).toEqual(['Pack gym bag, 5 minutes'])
-    );
+    await waitFor(() => expect(announcementPlayer.readTexts()).toEqual(['Pack gym bag']));
   });
 });

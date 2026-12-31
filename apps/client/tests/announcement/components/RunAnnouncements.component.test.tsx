@@ -21,7 +21,7 @@ describe('announcements of a run', () => {
     await waitFor(() =>
       expect(announcementPlayer.readTexts()).toEqual([
         'Morning routine',
-        'Step 1, 10 minutes',
+        'Step 1',
         'Morning routine complete',
       ])
     );

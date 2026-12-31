@@ -29,9 +29,9 @@ describe('the second loop of "Soak" in the background', () => {
     await playUntil('09:21');
 
     expect(listener.readHeard().slice(3)).toEqual([
-      '09:10:00 Soak, 10 minutes',
+      '09:10:00 Soak',
       '09:20:00 Resuming Curtains',
-      '09:20:01 Rinse, 5 minutes',
+      '09:20:01 Rinse',
     ]);
     actor.stop();
   });
@@ -52,8 +52,8 @@ describe('the second loop of "Soak" in the background', () => {
 
     expect(listener.readHeard().slice(3)).toEqual([
       '09:05:00 Morning',
-      '09:05:01 Stretch, 9 minutes',
-      '09:10:00 Soak, 10 minutes',
+      '09:05:01 Stretch',
+      '09:10:00 Soak',
     ]);
     actor.stop();
   });
@@ -72,8 +72,8 @@ describe('the second loop of "Soak" in the background', () => {
 
     expect(listener.readHeard()).toEqual([
       '09:00:00 Housework',
-      '09:00:01 Soak, 10 minutes',
-      '09:00:02 Vacuum, 25 minutes',
+      '09:00:01 Soak',
+      '09:00:02 Vacuum',
     ]);
     actor.stop();
   });
@@ -90,11 +90,8 @@ describe('the second loop of "Soak" in the background', () => {
     const planned = listener.readPlanned();
     await playUntil('09:11');
 
-    expect(planned).toContain('09:10:01 Soak, 10 minutes');
-    expect(listener.readHeard().slice(3)).toEqual([
-      '09:10:00 Sweep, 25 minutes',
-      '09:10:01 Soak, 10 minutes',
-    ]);
+    expect(planned).toContain('09:10:01 Soak');
+    expect(listener.readHeard().slice(3)).toEqual(['09:10:00 Sweep', '09:10:01 Soak']);
     actor.stop();
   });
 });

@@ -30,7 +30,7 @@ describe('announcements page', () => {
   it('says that a voice on the device could not start, and prepares after "Try again"', async () => {
     const voice = new VoiceFake();
     voice.isStartRefused = true;
-    const speechTextApi = new SpeechTextApiFake(['Resuming Dishes', 'Dishes, 5 minutes']);
+    const speechTextApi = new SpeechTextApiFake(['Resuming Dishes', 'Dishes']);
     await openSettings(createAppClientsFake({ voice, speechTextApi }), '/settings/announcements');
     const user = userEvent.setup();
     expect(await screen.findByText('Could not start')).toBeOnTheScreen();
@@ -46,7 +46,7 @@ describe('announcements page', () => {
   it('counts the prepared announcements', async () => {
     const speechTextApi = new SpeechTextApiFake([
       'Morning routine',
-      'Shower, 10 minutes',
+      'Shower',
       'Morning routine complete',
     ]);
     await openSettings(createAppClientsFake({ speechTextApi }), '/settings/announcements');

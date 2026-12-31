@@ -25,8 +25,8 @@ describe('announcements of a run that you start by hand', () => {
 
     const run = toRoutineRunState(actor.getSnapshot());
     expect(toPlannedAnnouncements(run).map(({ text }) => text)).toEqual([
-      'Buy stamps, 1 minute',
-      'Mail the letter, 2 minutes',
+      'Buy stamps',
+      'Mail the letter',
     ]);
     actor.stop();
   });
@@ -44,7 +44,7 @@ describe('announcements of a run that you start by hand', () => {
     const run = toRoutineRunState(actor.getSnapshot());
     expect(toPlannedAnnouncements(run).map(({ text }) => text)).toEqual([
       'Resuming Post office',
-      'Mail the letter, 2 minutes',
+      'Mail the letter',
     ]);
     actor.stop();
   });
@@ -60,9 +60,7 @@ describe('announcements of a run that you start by hand', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     const run = toRoutineRunState(actor.getSnapshot());
-    expect(toPlannedAnnouncements(run).map(({ text }) => text)).toEqual([
-      'Mail the letter, 2 minutes',
-    ]);
+    expect(toPlannedAnnouncements(run).map(({ text }) => text)).toEqual(['Mail the letter']);
     actor.stop();
   });
 });

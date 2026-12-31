@@ -33,17 +33,13 @@ describe('the announcements of several runs', () => {
     );
     const fourth = followAt(third, [{ runId: 'cleaning', state: resumed }], 61_000);
 
-    expect(toLines(second)).toEqual([
-      '500 Stretching',
-      '1500 Squats, 1 minute',
-      '60500 Stretching complete',
-    ]);
+    expect(toLines(second)).toEqual(['500 Stretching', '1500 Squats', '60500 Stretching complete']);
     expect(toLines(fourth)).toEqual([
       '500 Stretching',
-      '1500 Squats, 1 minute',
+      '1500 Squats',
       '60500 Stretching complete',
       '62500 Cleaning',
-      '63500 Dishes, 1 minute',
+      '63500 Dishes',
       '120500 default sound',
     ]);
   });
@@ -68,10 +64,10 @@ describe('the announcements of several runs', () => {
 
     const lines = [
       '0 Cleaning',
-      '1000 Dishes, 1 minute',
+      '1000 Dishes',
       '2000 default sound',
       '2500 Stretching',
-      '3500 Squats, 1 minute',
+      '3500 Squats',
       '61800 Stretching complete',
     ];
     expect(toLines(third)).toEqual(lines);
@@ -84,8 +80,8 @@ describe('the announcements of several runs', () => {
 
     const left = followAt(queues, [], 500);
 
-    expect(toLines(queues)).toEqual(['0 Cleaning', '1000 Dishes, 1 minute', '60000 default sound']);
-    expect(toLines(left)).toEqual(['0 Cleaning', '1000 Dishes, 1 minute']);
+    expect(toLines(queues)).toEqual(['0 Cleaning', '1000 Dishes', '60000 default sound']);
+    expect(toLines(left)).toEqual(['0 Cleaning', '1000 Dishes']);
   });
 
   it('forgets a run that left the list, once its last sentence ended', () => {

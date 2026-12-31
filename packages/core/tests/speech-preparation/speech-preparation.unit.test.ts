@@ -67,7 +67,7 @@ describe('preparation of speech', () => {
     const voice = new FakeVoice();
     voice.isOnThisDevice = true;
     const speechStore = new MemorySpeechStore();
-    const texts = ['Morning routine', 'Make bed, 1 minute', 'Shower, 10 minutes'];
+    const texts = ['Morning routine', 'Make bed', 'Shower'];
     const { readState } = startPreparation({ voice, speechStore }, texts);
 
     await vi.waitFor(() => expect(readState().preparedCount).toBe(3));
@@ -109,15 +109,15 @@ describe('preparation of speech', () => {
   it('removes the speech of a text that no longer exists, and prepares its new text', async () => {
     const voice = new FakeVoice();
     voice.isOnThisDevice = true;
-    const speechStore = new MemorySpeechStore({ 'Shower, 10 minutes': 1200 });
+    const speechStore = new MemorySpeechStore({ Shower: 1200 });
     const ports = { voice, speechStore };
-    const { actor, readState } = startPreparation(ports, ['Shower, 10 minutes']);
+    const { actor, readState } = startPreparation(ports, ['Shower']);
     await vi.waitFor(() => expect(readState().preparedCount).toBe(1));
 
-    actor.send({ type: 'textsChanged', texts: ['Bath, 10 minutes'] });
+    actor.send({ type: 'textsChanged', texts: ['Bath'] });
 
-    await vi.waitFor(() => expect([...speechStore.lengths.keys()]).toEqual(['Bath, 10 minutes']));
-    await vi.waitFor(() => expect([...readState().lengths.keys()]).toEqual(['Bath, 10 minutes']));
+    await vi.waitFor(() => expect([...speechStore.lengths.keys()]).toEqual(['Bath']));
+    await vi.waitFor(() => expect([...readState().lengths.keys()]).toEqual(['Bath']));
   });
 
   it('goes on with the next text when one cannot be spoken', async () => {

@@ -25,7 +25,7 @@ describe('what the phone and the laptop say when a run moves', () => {
 
     expect(onPhone.readHeard()).toEqual([
       '09:00:00 Housework',
-      '09:00:01 Vacuum, 10 minutes',
+      '09:00:01 Vacuum',
       '09:10:00 Housework complete',
     ]);
     expect(onLaptop.readHeard()).toEqual([]);
@@ -53,15 +53,15 @@ describe('what the phone and the laptop say when a run moves', () => {
 
     expect(onLaptopAfterMove).toEqual([]);
     expect(onLaptop.readHeard()).toEqual([
-      '09:45:00 Dust, 10 minutes',
+      '09:45:00 Dust',
       '09:55:00 Resuming Laundry',
-      '09:55:01 Load dryer, 5 minutes',
+      '09:55:01 Load dryer',
     ]);
     expect(onPhone.readHeard()).toEqual([
       '09:00:00 Housework',
-      '09:00:01 Load washer, 5 minutes',
-      '09:05:00 Wash, 45 minutes',
-      '09:05:01 Vacuum, 40 minutes',
+      '09:00:01 Load washer',
+      '09:05:00 Wash',
+      '09:05:01 Vacuum',
     ]);
   });
 
@@ -81,6 +81,6 @@ describe('what the phone and the laptop say when a run moves', () => {
     await playUntil('09:04');
 
     expect(plannedOnPhone).toEqual([]);
-    expect(onLaptop.readHeard()).toEqual(['09:00:00 Stretch', '09:00:01 Hamstrings, 5 minutes']);
+    expect(onLaptop.readHeard()).toEqual(['09:00:00 Stretch', '09:00:01 Hamstrings']);
   });
 });

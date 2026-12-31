@@ -226,7 +226,6 @@ const flagIcon = (p, size = 14) => p ? `<svg width="${size}" height="${size}" vi
 const BARS = `<svg width="14" height="14" viewBox="0 0 14 14" style="flex:none;fill:${DEEP}"><rect x="1" y="5" width="2.5" height="8" rx="1"/><rect x="5.75" y="1" width="2.5" height="12" rx="1"/><rect x="10.5" y="7" width="2.5" height="6" rx="1"/></svg>`;
 const clock = (s) => (s < 0 ? '+' : '') + Math.floor(Math.abs(s) / 60) + ':' + String(Math.abs(s) % 60).padStart(2, '0');
 const mins = (s) => (s < 60 ? `${s} s` : `${Math.round(s / 60)} min`);
-const spoken = (s) => [[Math.floor(s / 3600), 'hour'], [Math.floor((s % 3600) / 60), 'minute'], [s % 60, 'second']].filter(([n]) => n).map(([n, unit]) => `${n} ${unit}${n === 1 ? '' : 's'}`).join(' ');
 const hours = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -1645,7 +1644,7 @@ function openCondition(key, index = null) {
 const stepAt = (id) => { const [taskId, path] = id.split('|'), task = tasks.find((one) => one.id === Number(taskId)) ?? sessionTasks.find((one) => one.id === Number(taskId)); return { task, item: findStep(path, task) }; };
 PAGES.StepSettings = () => {
   const id = top().id, key = 'step/' + id, { task, item } = stepAt(id), count = conditionsAt(key).length;
-  return subHeader(esc(task.title), 'Step') + list(`<h3>Say</h3>${sayRow(key + '/start', 'When it starts', `${stepName(item, task)}, ${spoken(item.t)}`, true)}${sayRow(key + '/half', 'Halfway', `Halfway through ${stepName(item, task)}`)}${sayRow(key + '/left', 'Before the time is up', '1 minute left')}${pref(key + '/left', false) ? countRow(key + '/leftTime', 'How long before', 's', 60, 1, 3600) : ''}${sayRow(key + '/next', 'What comes next', 'Next: {next step name}')}${pref(key + '/next', false) ? countRow(key + '/nextTime', 'How long before', 's', 30, 1, 3600) : ''}
+  return subHeader(esc(task.title), 'Step') + list(`<h3>Say</h3>${sayRow(key + '/start', 'When it starts', stepName(item, task), true)}${sayRow(key + '/half', 'Halfway', `Halfway through ${stepName(item, task)}`)}${sayRow(key + '/left', 'Before the time is up', '1 minute left')}${pref(key + '/left', false) ? countRow(key + '/leftTime', 'How long before', 's', 60, 1, 3600) : ''}${sayRow(key + '/next', 'What comes next', 'Next: {next step name}')}${pref(key + '/next', false) ? countRow(key + '/nextTime', 'How long before', 's', 30, 1, 3600) : ''}
     <h3>While it waits for you</h3>${flipRow(key + '/nag', 'Repeat a reminder', 'Until you press Done or answer.')}${pref(key + '/nag', false) ? countRow(key + '/nagTime', 'Every', 's', 30, 30, 3600) : ''}
     <h3>Music and metrics</h3>${goRow('Music', pref(key + '/music', "The routine's music"), act('musicChoice', key + '/music'))}${goRow('Metrics', item.metrics?.length ? item.metrics.map((one) => esc(one.name)).join(', ') : 'None', act('stepSettingMetrics'))}
     <h3>Play it only when</h3>${count > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}`);

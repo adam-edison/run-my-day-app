@@ -37,17 +37,17 @@ describe('the order in which speech is prepared', () => {
     const texts = toSpeechTexts(run, runnableTexts);
 
     expect(texts).toEqual([
-      'Counters, 1 minute',
-      'Floor, 1 minute',
+      'Counters',
+      'Floor',
       'Cleaning complete',
       'Morning',
-      'Wash, 10 minutes',
+      'Wash',
       'Resuming Shower',
       'Morning complete',
       'Cleaning',
-      'Dishes, 1 minute',
+      'Dishes',
       'Resuming Chores',
-      'Pay, 5 minutes',
+      'Pay',
       'Resuming Pay rent',
     ]);
     actor.stop();
@@ -73,6 +73,6 @@ describe('the order in which speech is prepared', () => {
       textsByTask: toTextsByTask([quiet, canceled]),
     });
 
-    expect(texts).toEqual(['Write, 1 minute', 'Evening complete']);
+    expect(texts).toEqual(['Write', 'Evening complete']);
   });
 });

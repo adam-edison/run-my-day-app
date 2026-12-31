@@ -39,7 +39,7 @@ export function toTaskTexts(task: Task): string[] {
 
   const announcedSteps = task.steps.filter(step => isAnnouncementOn(step.announcesStart));
   return [
-    ...announcedSteps.map(step => toStepStartText(step.title, step.estimateSeconds)),
+    ...announcedSteps.map(step => toStepStartText(step.title)),
     ...(isAnnouncementOn(task.announcesResuming) ? [toResumingText(task.title)] : []),
   ];
 }

@@ -16,15 +16,15 @@ afterEach(() => {
 });
 
 describe('what a run announces', () => {
-  it('says "Morning routine" and "Shower, 10 minutes" at 07:00, and "Morning routine complete" at 07:15', async () => {
+  it('says "Morning routine" and "Shower" at 07:00, and "Morning routine complete" at 07:15', async () => {
     const shower = toTaskWithSteps('Shower', [{ title: 'Shower', estimateSeconds: 600 }]);
     const dress = toTaskWithSteps('Get dressed', [{ title: 'Dress', estimateSeconds: 300 }]);
     const { actor, listener } = await startAnnouncedRun(
       toRoutine('Morning routine', [shower, dress]),
       {
         'Morning routine': 2,
-        'Shower, 10 minutes': 2,
-        'Dress, 5 minutes': 2,
+        Shower: 2,
+        Dress: 2,
         'Morning routine complete': 2,
       }
     );
@@ -33,8 +33,8 @@ describe('what a run announces', () => {
 
     expect(listener.readPlayed()).toEqual([
       '07:00:00 Morning routine',
-      '07:00:02 Shower, 10 minutes',
-      '07:10:00 Dress, 5 minutes',
+      '07:00:02 Shower',
+      '07:10:00 Dress',
       '07:15:00 Morning routine complete',
     ]);
     actor.stop();
@@ -52,16 +52,13 @@ describe('what a run announces', () => {
       announcesEnd: false,
     };
     const { actor, listener } = await startAnnouncedRun(routine, {
-      'Squats, 5 minutes': 2,
-      'Lunges, 5 minutes': 2,
+      Squats: 2,
+      Lunges: 2,
     });
 
     await vi.advanceTimersByTimeAsync(11 * MINUTE);
 
-    expect(listener.readPlayed()).toEqual([
-      '07:00:00 Squats, 5 minutes',
-      '07:05:30 Lunges, 5 minutes',
-    ]);
+    expect(listener.readPlayed()).toEqual(['07:00:00 Squats', '07:05:30 Lunges']);
     actor.stop();
   });
 
@@ -69,9 +66,9 @@ describe('what a run announces', () => {
     const routine = toRoutine('Workout', [toTabata(2, { work: 0, rest: 0 })]);
     const { actor, listener } = await startAnnouncedRun(routine, {
       Workout: 1,
-      'Work, 20 seconds': 1,
-      'Rest, 10 seconds': 1,
-      'Set break, 1 minute': 1,
+      Work: 1,
+      Rest: 1,
+      'Set break': 1,
       'Workout complete': 1,
     });
 
@@ -79,11 +76,11 @@ describe('what a run announces', () => {
 
     expect(listener.readPlayed()).toEqual([
       '07:00:00 Workout',
-      '07:00:01 Work, 20 seconds',
-      '07:00:20 Rest, 10 seconds',
-      '07:00:30 Work, 20 seconds',
-      '07:00:50 Rest, 10 seconds',
-      '07:01:00 Set break, 1 minute',
+      '07:00:01 Work',
+      '07:00:20 Rest',
+      '07:00:30 Work',
+      '07:00:50 Rest',
+      '07:01:00 Set break',
       '07:02:00 Workout complete',
     ]);
     actor.stop();
@@ -101,12 +98,12 @@ describe('what a run announces', () => {
       {
         Morning: 1,
         Cleaning: 1,
-        'Wipe, 1 minute': 1,
+        Wipe: 1,
         'Cleaning complete': 1,
         Work: 1,
         'Resuming Write report': 1,
-        'Draft, 1 hour 30 minutes': 1,
-        'Review, 1 minute 30 seconds': 1,
+        Draft: 1,
+        Review: 1,
         'Work complete': 1,
         'Morning complete': 1,
       }
@@ -115,12 +112,12 @@ describe('what a run announces', () => {
     expect(listener.readPlanned()).toEqual([
       '07:00:00 Morning',
       '07:00:01 Cleaning',
-      '07:00:02 Wipe, 1 minute',
+      '07:00:02 Wipe',
       '07:01:00 Cleaning complete',
       '07:01:01 Work',
       '07:01:02 Resuming Write report',
-      '07:01:03 Draft, 1 hour 30 minutes',
-      '08:31:00 Review, 1 minute 30 seconds',
+      '07:01:03 Draft',
+      '08:31:00 Review',
       '08:32:30 Work complete',
       '08:32:31 Morning complete',
     ]);
@@ -135,10 +132,10 @@ describe('what a run announces', () => {
     const routine = toRoutine('Work', [{ ...report, announcesResuming: false }]);
     const { actor, listener } = await startAnnouncedRun(
       { ...routine, announcesEnd: false },
-      { Work: 1, 'Draft, 1 minute': 1 }
+      { Work: 1, Draft: 1 }
     );
 
-    expect(listener.readPlanned()).toEqual(['07:00:00 Work', '07:00:01 Draft, 1 minute']);
+    expect(listener.readPlanned()).toEqual(['07:00:00 Work', '07:00:01 Draft']);
     actor.stop();
   });
 
