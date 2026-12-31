@@ -9,7 +9,7 @@ import { View } from 'react-native';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { iconStrokeWidth } from '../../theme/theme.domain';
-import type { RunOutlineIconProps } from '../routine-run.domain';
+import type { RunOutlineIconProps } from '../run-steps.domain';
 
 const ICON_SIZE = 16;
 const ENDED_STROKE_WIDTH = 2.25;

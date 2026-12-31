@@ -18,7 +18,7 @@ export interface PlaylistDraft extends ListDraft<PlaylistEntryDraft> {
   order: PlaylistOrder;
 }
 
-export interface KeptPlaylistDraft {
+interface KeptPlaylistDraft {
   saved: PlaylistDraft;
   draft: PlaylistDraft;
 }

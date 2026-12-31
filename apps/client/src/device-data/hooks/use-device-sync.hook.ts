@@ -8,13 +8,18 @@ import { useChangeStream } from './use-change-stream.hook';
 import { useSignedInUserId } from './use-signed-in-user-id.hook';
 
 export function useDeviceSync(isShown: boolean): void {
-  const { syncApis, deviceData, connectionEvents } = useAppClients();
+  const { syncApis, deviceData, connectionEvents, calendarApi } = useAppClients();
   const [machine] = useState(() => createSyncMachine(syncApis));
   const actor = useActorRef(machine);
   const userId = useSignedInUserId();
   useChangeStream(isShown ? userId : null, area => {
     if (area === 'comments') {
       deviceData.notify('commentsChanged');
+      return;
+    }
+
+    if (area === 'calendar') {
+      void calendarApi.readEvents().catch(() => undefined);
       return;
     }
 

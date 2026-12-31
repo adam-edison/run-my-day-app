@@ -12,12 +12,12 @@ import type { MarkStepDoneResult } from '@run-my-day/core/task-editor';
 import type { ClockClientInterface } from '../../clock/clock.domain';
 import type {
   DeviceDataInterface,
-  DeviceServerApis,
   DeviceStoreInterface,
   ServerResult,
   SyncServerClientInput,
 } from '../device-data.domain';
 import type { DeviceDataEvent } from '../device-data-event.domain';
+import type { DeviceServerApis } from '../device-server.domain';
 import type { DeviceRunStoreInterface } from '../device-run.domain';
 import { sendChange } from '../send-change.helpers';
 

@@ -1,4 +1,4 @@
-import type { RunEndRecord, RunStartRecord } from '@run-my-day/core/routine-run';
+import type { LoggedRunEnd, LoggedRunStart } from '@run-my-day/core/routine-run';
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
 import { toRejection } from '../../server-connection/server-connection.error';
@@ -22,7 +22,7 @@ export class RunLogApiClient implements RunLogServerInterface {
     this.serverConnection = serverConnection;
   }
 
-  async recordRunStart(record: RunStartRecord, signal: AbortSignal): Promise<RunRecordResult> {
+  async recordRunStart(record: LoggedRunStart, signal: AbortSignal): Promise<RunRecordResult> {
     try {
       await this.serverConnection.rpc.activityLog.recordRunStart(record, { signal });
       return { type: 'recorded' };
@@ -31,7 +31,7 @@ export class RunLogApiClient implements RunLogServerInterface {
     }
   }
 
-  async recordRunEnd(record: RunEndRecord, signal: AbortSignal): Promise<RunRecordResult> {
+  async recordRunEnd(record: LoggedRunEnd, signal: AbortSignal): Promise<RunRecordResult> {
     try {
       await this.serverConnection.rpc.activityLog.recordRunEnd(record, { signal });
       return { type: 'recorded' };

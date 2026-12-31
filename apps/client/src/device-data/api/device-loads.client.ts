@@ -1,7 +1,7 @@
 import type { DeviceDatabase } from '../device-data.domain';
 import { deviceTask } from '../device-data.schema';
 import type { DeviceLoad } from '../device-load.domain';
-import { readLoads } from '../device-store-rows.helpers';
+import { readLoads } from '../device-load-rows.helpers';
 
 export class DeviceLoadsClient {
   private readonly database: DeviceDatabase;

@@ -1,4 +1,5 @@
 import type { AppClients } from '../../../src/app.domain';
+import { DeviceBlockClient } from '../../../src/device-data/api/device-block.client';
 import { DeviceDayAndTimeClient } from '../../../src/device-data/api/device-day-and-time.client';
 import { DeviceLabelClient } from '../../../src/device-data/api/device-label.client';
 import { DeviceLoaderClient } from '../../../src/device-data/api/device-loader.client';
@@ -34,6 +35,7 @@ export function createDeviceAppClients(
   return {
     ...clients,
     deviceData,
+    blockApi: new DeviceBlockClient({ deviceLoader, ids, clock }),
     syncApis: { outbox: new SyncOutboxClient(deviceData), syncServer },
     taskApi: new DeviceTaskClient(changeInput),
     taskListApi: new DeviceTaskListClient({ deviceLoader, clock, deviceTimeZone }),

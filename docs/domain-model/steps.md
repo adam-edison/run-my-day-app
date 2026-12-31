@@ -35,6 +35,8 @@ A pasted step joins the group of the step it is pasted next to. A step pasted at
 
 Exactly one step is current at a time. It stays current until you confirm it done, its time runs out without "wait for done", you skip it, you send its task to the background, a view limit ends at its boundary, or an interruption stops it.
 
+The run screen of every running step has a button that opens the page of that step. The run goes on while you look at the page.
+
 Each step has a "wait for done" setting, off for a new step. With it off, the next step starts when the step's time runs out. With it on, the step counts into overtime until you confirm it is done. Confirming sets the step's real end time. The last step of a task follows its own setting too. When the last step has wait for done off, the task completes when that step's time runs out.
 
 ```text

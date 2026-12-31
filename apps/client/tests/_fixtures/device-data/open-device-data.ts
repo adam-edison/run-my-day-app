@@ -10,6 +10,8 @@ import type {
 import { DeviceTimeZoneFake } from '../../_fakes/day-and-time/device-time-zone.fake';
 import { DeviceDataFake } from '../../_fakes/device-data/device-data.fake';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+
 export const deviceMomentSource: DeviceMomentSource = {
   clock: { now: () => new Date('2026-12-17T08:00:00.000Z') },
   deviceTimeZone: new DeviceTimeZoneFake('America/New_York'),
@@ -36,7 +38,7 @@ export function createOpenDeviceLoader(
     whenOpen: () => deviceData.whenOpen(),
     whenCopied: () => deviceData.whenOpen(),
     whenLoaded: () => deviceData.whenOpen(),
-    refreshRuns: async () => ({ runs: [], background: [], elsewhere: null }),
+    refreshRuns: async () => ({ runs: [], background: [], eventMemory, elsewhere: null }),
     queueChange,
     queueRuns: queueChange,
     noticeTakenRuns: () => undefined,

@@ -1,5 +1,7 @@
 import type { SyncApis } from '@run-my-day/core/sync';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+
 export function createSyncApisFake(): SyncApis {
   return {
     outbox: {
@@ -9,7 +11,8 @@ export function createSyncApisFake(): SyncApis {
     },
     syncServer: {
       sendEntry: () => Promise.resolve({ type: 'sent' }),
-      refreshRuns: () => Promise.resolve({ runs: [], background: [], elsewhere: null }),
+      refreshRuns: () =>
+        Promise.resolve({ runs: [], background: [], eventMemory, elsewhere: null }),
       refresh: () => Promise.resolve('replaced'),
     },
   };

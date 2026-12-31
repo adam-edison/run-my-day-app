@@ -3,9 +3,9 @@ import type {
   RoutineRunState,
   RunBarTime,
   RunListEvent,
-  RunOutlineLine,
   RunSource,
   RunStep,
+  RunStopNote,
   SaveNote,
   WaitingRun,
 } from '@run-my-day/core/routine-run';
@@ -92,6 +92,18 @@ export interface RunMenuProps {
   onSkipTask: (pressedAt: number) => void;
 }
 
+export interface CurrentRunPanelProps extends RunStepPanelProps {
+  awaited: BackgroundStep | undefined;
+}
+
+export interface RunStopLineProps {
+  note: RunStopNote;
+}
+
+export interface OpenStepButtonProps {
+  step: Pick<RunStep, 'taskId' | 'stepId'>;
+}
+
 export interface StopRunDialogProps {
   name: string;
   isOpen: boolean;
@@ -121,6 +133,7 @@ export interface RunLengthEntryProps {
 
 export interface RunStepNameProps {
   step: RunStep;
+  stopNotes: RunStopNote[];
 }
 
 export type RunStepHeadingProps = PropsWithChildren<{
@@ -167,37 +180,6 @@ export interface WaitingRunLineProps {
   onResume: (runId: string) => void;
 }
 
-export interface RunStepsProps {
-  state: RoutineRunState;
-  now: number;
-}
-
-export interface RunStepRowsProps extends RunStepsProps {
-  onCurrentRowLayout: (top: number) => void;
-}
-
-export interface RunOutlineRowContentsProps {
-  line: RunOutlineLine;
-  timeText: string;
-}
-
-export interface RunOutlineRowProps extends RunOutlineRowContentsProps {
-  index: number;
-  onPress: () => void;
-  onLayoutTop?: (top: number) => void;
-}
-
-export interface RunOutlineIconProps {
-  line: Pick<RunOutlineLine, 'kind' | 'phase'>;
-}
-
-export interface FirstScroll {
-  rowTop: number | null;
-  viewHeight: number;
-  contentHeight: number;
-  isDone: boolean;
-}
-
 export interface RunOverProps {
   page: RunOverPage;
 }
@@ -226,6 +208,7 @@ export interface RunControlsProps {
   name: string;
   currentIndex: number;
   isPaused: boolean;
+  canStop: boolean;
   onExtend: (addedSeconds: number) => void;
   onPause: () => void;
   onResume: () => void;

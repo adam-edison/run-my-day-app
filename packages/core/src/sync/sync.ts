@@ -11,6 +11,7 @@ export {
   applyNextDate,
   applyProgressRestore,
   applyStepDone,
+  applyStepInterruption,
   applyStepReady,
   applyTaskCompletion,
   applyTaskSave,
@@ -19,6 +20,7 @@ export {
   withStepIds,
 } from './task-device-changes.helpers';
 export { toNextDateRequest, withPostponeChange } from './task-postpone.helpers';
+export { applyBlockSave } from './block-device-changes.helpers';
 export { applyPlaylistSave } from './playlist-device-changes.helpers';
 export { applyRoutineArchive, applyRoutineSave } from './routine-device-changes.helpers';
 export {

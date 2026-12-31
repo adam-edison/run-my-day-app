@@ -62,7 +62,7 @@ export function isReadBeforeMove({ context, event }: RunListPieceInput): boolean
 }
 
 export function isRequestElsewhere({ context, event }: RunListPieceInput): boolean {
-  const { request } = context;
+  const { blocksElsewhere, request } = context;
 
   if (event.type !== 'runsRead' || request === null) {
     return false;
@@ -70,7 +70,7 @@ export function isRequestElsewhere({ context, event }: RunListPieceInput): boole
 
   const runs = event.elsewhere?.runs ?? [];
   return request.type === 'runHere'
-    ? runs.some(run => run.runId === request.runId)
+    ? [...runs, ...blocksElsewhere.waiting].some(run => run.runId === request.runId)
     : runs.some(run => run.source.id === request.source.id);
 }
 
@@ -78,8 +78,10 @@ export function toMovedRequests(context: RunListContext): RunListEvent[] {
   const { request } = context;
 
   if (request?.type === 'runHere') {
-    const resumed = { type: 'runResumed', runId: request.runId } as const;
-    return listRequestedRun({ context, event: resumed }).map(() => resumed);
+    const { runId } = request;
+    const going = context.runs.filter(isGoing).map(run => run.snapshot.context);
+    const requested = going.filter(run => run.runId === runId || run.block?.eventId === runId);
+    return requested.map(run => ({ type: 'runResumed', runId: run.runId }));
   }
 
   if (request?.type !== 'runRequested') {

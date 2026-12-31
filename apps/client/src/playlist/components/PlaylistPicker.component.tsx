@@ -2,12 +2,12 @@ import { StyleSheet, View } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { PageMessage } from '../../layout/components/PageMessage.component';
+import { SheetChoiceRow } from '../../layout/components/SheetChoiceRow.component';
 import { useNewPlaylist } from '../hooks/use-new-playlist.hook';
 import { usePlaylistPicker } from '../hooks/use-playlist-picker.hook';
 import type { PlaylistPickerProps } from '../playlist.domain';
-import { toPickerError } from '../playlist.messages';
+import { toPickerError, toTrackCountText } from '../playlist.messages';
 import { NewPlaylistDialog } from './NewPlaylistDialog.component';
-import { PlaylistChoiceRow } from './PlaylistChoiceRow.component';
 import { PlaylistLoadMessage } from './PlaylistLoadMessage.component';
 
 export function PlaylistPicker(props: PlaylistPickerProps) {
@@ -32,9 +32,10 @@ export function PlaylistPicker(props: PlaylistPickerProps) {
       ) : (
         <View role="list" aria-label="Playlists to choose">
           {playlists.map(playlist => (
-            <PlaylistChoiceRow
+            <SheetChoiceRow
               key={playlist.id}
-              playlist={playlist}
+              name={playlist.name}
+              text={toTrackCountText(playlist.entries)}
               isDisabled={phase !== 'ready'}
               onPress={() => choose(playlist.id)}
             />

@@ -17,8 +17,8 @@ import type {
   TaskValuesMoment,
 } from './device-data.domain';
 import {
+  deviceBlock,
   deviceDayAndTimeVersion,
-  deviceLoad,
   devicePlaylist,
   deviceRoutine,
   deviceTask,
@@ -30,7 +30,12 @@ export const WRITE_PAGE_SIZE = 100;
 
 export function toNextPosition(
   transaction: DeviceTransaction,
-  table: typeof deviceTask | typeof deviceRoutine | typeof deviceTaskView | typeof devicePlaylist
+  table:
+    | typeof deviceTask
+    | typeof deviceRoutine
+    | typeof deviceTaskView
+    | typeof devicePlaylist
+    | typeof deviceBlock
 ): number {
   const last = max(table.position);
   const row = transaction.select({ last }).from(table).get();
@@ -93,19 +98,6 @@ export function readHistory(database: DeviceDatabase | DeviceTransaction): DayAn
   const byPosition = asc(deviceDayAndTimeVersion.position);
   const rows = database.select().from(deviceDayAndTimeVersion).orderBy(byPosition).all();
   return rows.map(row => row.version);
-}
-
-export function readLoads(database: DeviceDatabase | DeviceTransaction) {
-  return database.select().from(deviceLoad).all();
-}
-
-export function writeLoad(transaction: DeviceTransaction, loadedAt: string): void {
-  const loaded = { hasTaskViews: true, hasPlaylists: true, hasLabels: true };
-  transaction.delete(deviceLoad).run();
-  transaction
-    .insert(deviceLoad)
-    .values({ id: 1, loadedAt, ...loaded })
-    .run();
 }
 
 export function readTaskRows(database: DeviceDatabase | DeviceTransaction) {

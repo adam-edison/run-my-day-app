@@ -1,3 +1,4 @@
+import type { Block } from '@run-my-day/core/block';
 import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { DayAndTimeHistory, DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
@@ -5,23 +6,14 @@ import type { Label, LabelledTask, LabelsAfterChange } from '@run-my-day/core/la
 import type { ListNumberRange } from '@run-my-day/core/list-query';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
-import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
-import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type {
   CopyReplacement,
   OutboxChange,
   OutboxEntry,
+  ProgressMoment,
   StoredOutboxEntry,
 } from '@run-my-day/core/sync';
-import type {
-  NextDateRequest,
-  Task,
-  TaskChangeRequest,
-  UndoCompletionRequest,
-} from '@run-my-day/core/task';
-import type { RestoreProgressResult, TaskEditorApiInterface } from '@run-my-day/core/task-editor';
-import type { MoveToNextDateResult } from '@run-my-day/core/task-menu';
-import type { TaskApiInterface } from '@run-my-day/core/task-screen';
+import type { Task, TaskChangeRequest } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
 import type { PlayedTrack, TrackPlay } from '@run-my-day/core/track-play';
 import type { SQL, SQLWrapper } from 'drizzle-orm';
@@ -30,14 +22,9 @@ import type { drizzle } from 'drizzle-orm/expo-sqlite';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../id/id.domain';
-import type { LabelServerInterface } from '../label/label.domain';
-import type { TrackPlayServerInterface } from '../music-library/track-play.domain';
-import type { PlaylistServerInterface } from '../playlist/playlist.domain';
-import type { RunLogServerInterface } from '../routine-run/run-log.domain';
-import type { RunningDeviceServerInterface } from '../routine-run/running-device.domain';
-import type { TaskViewServerInterface } from '../task-view/task-view.domain';
 import type { DeviceRuns } from '@run-my-day/core/running-device';
 import type { DeviceDataEvent, DeviceDataListener } from './device-data-event.domain';
+import type { DeviceServerApis } from './device-server.domain';
 import type { DeviceRunStoreInterface } from './device-run.domain';
 import type { TaskReplacementResult } from './server-task.domain';
 
@@ -84,6 +71,12 @@ export interface ServerCopy extends Omit<DeviceCopy, 'runningDevice'> {
   loadedAt: string;
 }
 
+export interface CopyArrival {
+  copy: ServerCopy;
+  refusedItemIds: string[];
+  moment: TaskValuesMoment;
+}
+
 export interface DeviceChange {
   entry: OutboxEntry;
   itemId: string;
@@ -93,6 +86,7 @@ export interface DeviceStoreInterface {
   hasLoaded(): boolean;
   hasLoadedTaskViews(): boolean;
   hasLoadedPlaylists(): boolean;
+  hasLoadedBlocks(): boolean;
   hasLoadedLabels(): boolean;
   hasTasks(): boolean;
   readTasks(): Task[];
@@ -100,6 +94,7 @@ export interface DeviceStoreInterface {
   readSavedEntries(): SavedEntries;
   readTaskViews(): TaskView[];
   readPlaylists(): Playlist[];
+  readBlocks(): Block[];
   readPlayedTracks(): PlayedTrack[];
   readLabels(): Label[];
   readLabelledTasks(): LabelledTask[];
@@ -110,6 +105,7 @@ export interface DeviceStoreInterface {
   saveTaskView(taskView: TaskView, change: DeviceChange): void;
   deleteTaskView(change: DeviceChange): void;
   savePlaylist(playlist: Playlist, change: DeviceChange): void;
+  saveBlock(block: Block, change: DeviceChange): void;
   savePlay(play: TrackPlay, change: DeviceChange): void;
   saveLabels(saved: LabelsAfterChange, change: DeviceChange): void;
   queueChange(change: DeviceChange): void;
@@ -148,35 +144,15 @@ export interface DeviceUserInterface {
   remember(userId: string): void;
 }
 
-export interface AppliedTaskChange<Result> {
+export type ApplyTaskChange<Result> = (
+  before: Task,
+  moment: ProgressMoment,
+  store: DeviceStoreInterface
+) => AppliedTaskChange<Result>;
+
+interface AppliedTaskChange<Result> {
   change: Extract<OutboxChange, { request: TaskChangeRequest }> | null;
   result: Result;
-}
-
-interface TaskServerInterface
-  extends TaskApiInterface, Omit<TaskEditorApiInterface, 'undoCompletion'> {
-  moveToNextDate(request: NextDateRequest, signal: AbortSignal): Promise<MoveToNextDateResult>;
-  undoCompletion(
-    request: UndoCompletionRequest,
-    signal: AbortSignal
-  ): Promise<RestoreProgressResult>;
-}
-
-export interface DeviceCopyApiInterface {
-  readCopy(signal: AbortSignal): Promise<DeviceCopy>;
-}
-
-export interface DeviceServerApis {
-  deviceCopyApi: DeviceCopyApiInterface;
-  taskApi: TaskServerInterface;
-  routineApi: RoutineApiInterface & RoutineEditorApiInterface;
-  taskViewApi: TaskViewServerInterface;
-  playlistApi: PlaylistServerInterface;
-  trackPlayApi: TrackPlayServerInterface;
-  labelApi: LabelServerInterface;
-  dayAndTimeApi: DayAndTimeApiInterface;
-  runLogApi: RunLogServerInterface;
-  runningDeviceApi: RunningDeviceServerInterface;
 }
 
 export type ServerResult = { type: 'rejected'; rejection: string } | { type: string };

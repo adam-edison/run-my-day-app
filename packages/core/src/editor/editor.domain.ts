@@ -1,3 +1,5 @@
+import type { SaveTiming } from '../task-editor/task-editor.domain';
+
 export type EditorPhase =
   | 'loading'
   | 'loadFailed'
@@ -24,6 +26,31 @@ export type EntryListEvent =
   | { type: 'noneSelected' }
   | { type: 'selectedRemoved' }
   | { type: 'selectEnded' };
+
+export type ArchivableEditorEvent =
+  | { type: 'leaveRequested' }
+  | { type: 'leaveCanceled' }
+  | { type: 'changesDiscarded' }
+  | { type: 'archiveRequested' }
+  | { type: 'archiveCanceled' }
+  | { type: 'archiveConfirmed' }
+  | { type: 'restoreRequested' };
+
+export interface ArchiveRegionInput<Archive, Restore, Input, Answers> {
+  archive: Archive;
+  restore: Restore;
+  input: Input;
+  on: Answers;
+}
+
+export interface DraftGuardInput<Draft> {
+  context: { draft: Draft };
+  event: { type: string; draft?: Draft; timing?: SaveTiming };
+}
+
+export interface NamedHistoryEntry {
+  redo: { name?: string };
+}
 
 export interface EditorDrafts<Draft> {
   savedDraft: Draft;

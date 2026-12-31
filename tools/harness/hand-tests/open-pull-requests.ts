@@ -2,20 +2,17 @@ import type { DatabaseSync } from 'node:sqlite';
 
 import type { MergeReadiness, PullReadiness } from '../../github/merge-readiness';
 import type { PullRequestSummary } from '../github-posts.domain';
-import type { OpenPullRequest } from './hand-test.domain';
 
 export interface SavedPullRequest {
-  pull: OpenPullRequest;
-  wasSessionDone: boolean;
+  ticketNumber: number;
+  number: number;
+  readiness: MergeReadiness;
   isReadinessTold: boolean;
 }
 
-interface OpenPullRequestRow {
+interface SavedPullRequestRow {
   ticket_number: number;
-  ticket_title: string;
   number: number;
-  address: string;
-  was_session_done: number;
   readiness: MergeReadiness | null;
   is_told: number | null;
 }
@@ -23,31 +20,18 @@ interface OpenPullRequestRow {
 export function saveOpenPullRequest(
   database: DatabaseSync,
   ticketNumber: number,
-  {
-    pullRequest,
-    isSessionDone,
-  }: { pullRequest: PullRequestSummary | undefined; isSessionDone: boolean | undefined }
+  pullRequest: PullRequestSummary | undefined
 ): void {
   if (pullRequest?.isOpen !== true) {
-    const remove = database.prepare('DELETE FROM open_pull_requests WHERE ticket_number = ?');
+    const remove = database.prepare('DELETE FROM ticket_pull_requests WHERE ticket_number = ?');
     remove.run(ticketNumber);
     return;
   }
 
   const save = database.prepare(
-    `INSERT INTO open_pull_requests (ticket_number, number, address, was_session_done)
-    VALUES (?, ?, ?, 0)
-    ON CONFLICT (ticket_number) DO UPDATE SET
-      number = excluded.number, address = excluded.address`
+    'INSERT OR REPLACE INTO ticket_pull_requests (ticket_number, number) VALUES (?, ?)'
   );
-  save.run(ticketNumber, pullRequest.number, pullRequest.url);
-
-  if (isSessionDone !== undefined) {
-    const update = database.prepare(
-      'UPDATE open_pull_requests SET was_session_done = ? WHERE ticket_number = ?'
-    );
-    update.run(Number(isSessionDone), ticketNumber);
-  }
+  save.run(ticketNumber, pullRequest.number);
 }
 
 export function savePullReadiness(
@@ -71,22 +55,17 @@ export function markReadinessTold(database: DatabaseSync, number: number): void 
 
 export function listOpenPullRequests(database: DatabaseSync): SavedPullRequest[] {
   const query = database.prepare(
-    `SELECT ticket_number, ticket_title, number, address, was_session_done, readiness, is_told
-    FROM open_pull_requests JOIN held_tickets USING (ticket_number)
+    `SELECT ticket_number, number, readiness, is_told
+    FROM ticket_pull_requests JOIN held_tickets USING (ticket_number)
       LEFT JOIN pull_request_readiness USING (number)
     WHERE ticket_number NOT IN (SELECT ticket_number FROM finished_tickets)
     ORDER BY ticket_number`
   );
-  const rows = query.all() as unknown as OpenPullRequestRow[];
+  const rows = query.all() as unknown as SavedPullRequestRow[];
   return rows.map(row => ({
-    pull: {
-      ticketNumber: row.ticket_number,
-      title: row.ticket_title,
-      number: row.number,
-      address: row.address,
-      readiness: row.readiness ?? 'checking',
-    },
-    wasSessionDone: row.was_session_done === 1,
+    ticketNumber: row.ticket_number,
+    number: row.number,
+    readiness: row.readiness ?? 'checking',
     isReadinessTold: row.is_told === 1,
   }));
 }

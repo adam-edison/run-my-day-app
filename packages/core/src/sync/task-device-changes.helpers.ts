@@ -5,8 +5,13 @@ import type { CreateTaskRequest } from '../task/task-create.domain';
 import { freshProgress } from '../task/step-loops.helpers';
 import type { StepDoneResult } from '../task/step-done.domain';
 import { toStepDone } from '../task/step-done.helpers';
+import { toStepInterrupted } from '../task/step-interrupt.helpers';
 import { toStepReady } from '../task/step-ready.helpers';
-import type { CompleteTaskRequest, SetStepReadyRequest } from '../task/task-change.domain';
+import type {
+  CompleteTaskRequest,
+  InterruptStepRequest,
+  SetStepReadyRequest,
+} from '../task/task-change.domain';
 import type { StepUpdate } from '../task/task-edit.domain';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import { toCompletionRecord, toRestoredRecord } from '../task/completion-record.helpers';
@@ -102,6 +107,15 @@ export function applyStepReady(
   moment: ProgressMoment
 ): DeviceTaskChange {
   const result = toStepReady(before, request);
+  return applyStepResult(before, result, moment);
+}
+
+export function applyStepInterruption(
+  before: Task,
+  request: InterruptStepRequest,
+  moment: ProgressMoment
+): DeviceTaskChange {
+  const result = toStepInterrupted(before, request);
   return applyStepResult(before, result, moment);
 }
 

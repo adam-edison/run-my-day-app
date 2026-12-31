@@ -1,4 +1,4 @@
-import type { RunEndRecord, RunStartRecord } from '@run-my-day/core/routine-run';
+import type { LoggedRunEnd, LoggedRunStart } from '@run-my-day/core/routine-run';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
@@ -12,6 +12,6 @@ export type RunRecordResult =
   { type: 'recorded' } | { type: 'rejected'; rejection: RunRecordRejection };
 
 export interface RunLogServerInterface {
-  recordRunStart(record: RunStartRecord, signal: AbortSignal): Promise<RunRecordResult>;
-  recordRunEnd(record: RunEndRecord, signal: AbortSignal): Promise<RunRecordResult>;
+  recordRunStart(record: LoggedRunStart, signal: AbortSignal): Promise<RunRecordResult>;
+  recordRunEnd(record: LoggedRunEnd, signal: AbortSignal): Promise<RunRecordResult>;
 }

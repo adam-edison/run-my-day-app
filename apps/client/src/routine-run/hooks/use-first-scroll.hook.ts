@@ -1,7 +1,7 @@
 import { type ComponentRef, useRef } from 'react';
 import type { ScrollView } from 'react-native';
 
-import type { FirstScroll } from '../routine-run.domain';
+import type { FirstScroll } from '../run-steps.domain';
 
 const ROOM_ABOVE_ROW = 33;
 

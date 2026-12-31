@@ -60,6 +60,7 @@ describe('adding a task on the task screen', () => {
 
     const user = userEvent.setup();
     const title = await openAddWindow(user);
+    const listReadsBefore = taskApi.listSignals.length;
     await user.type(title, '  Pay rent  ', { submitEditing: true });
 
     const savedTitle = await screen.findByText('Pay rent');
@@ -67,7 +68,7 @@ describe('adding a task on the task screen', () => {
     expect(savedTitle).toBeOnTheScreen();
     expect(storedTitles).toEqual(['Pay rent']);
     expect(taskApi.createSignals).toContainEqual(expect.any(AbortSignal));
-    expect(taskApi.listSignals).toHaveLength(2);
+    expect(taskApi.listSignals).toHaveLength(listReadsBefore + 1);
     expect(await openAddWindow(user)).toHaveDisplayValue('');
   });
 
@@ -80,6 +81,7 @@ describe('adding a task on the task screen', () => {
 
     const user = userEvent.setup();
     const title = await openAddWindow(user);
+    const listReadsBefore = taskApi.listSignals.length;
     await user.type(title, 'Pay rent', { submitEditing: true });
 
     expect(
@@ -90,7 +92,7 @@ describe('adding a task on the task screen', () => {
     await user.type(title, ' on Friday');
 
     expect(title).toHaveDisplayValue('Pay rent on Friday');
-    expect(taskApi.listSignals).toHaveLength(1);
+    expect(taskApi.listSignals).toHaveLength(listReadsBefore);
   });
 
   it('refreshes the list and keeps the title when the server does not confirm the task', async () => {

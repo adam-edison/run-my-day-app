@@ -186,6 +186,11 @@ describe('the rows of the whole day', () => {
       isRunGoing: false,
       dayRead: null,
       daysFromToday: 0,
+      blocks: [],
+      routines: [],
+      tasks: [],
+      taskViews: [],
+      labels: [],
     });
 
     expect(title).toBe('Today, Dec 23');

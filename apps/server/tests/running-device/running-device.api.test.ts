@@ -4,6 +4,8 @@ import { openDevice, startListeningServer } from '../_fixtures/device-sync/liste
 import { toSavedRun } from '../_fixtures/running-device/saved-run';
 import { openTaskApi } from '../_fixtures/task/task-api';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+
 const userId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 const phoneId = 'd1b2c3d4-0000-4000-8000-000000000001';
 const laptopId = 'd1b2c3d4-0000-4000-8000-000000000002';
@@ -32,6 +34,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [laundry],
       background: [],
+      eventMemory,
     };
     const phone = {
       deviceId: phoneId,
@@ -39,6 +42,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [stretch],
       background: [],
+      eventMemory,
     };
 
     await client.post('/rpc/runningDevice/save').send({ json: laptop });
@@ -62,6 +66,7 @@ describe('running device API', () => {
       savedAt: at0905,
       runs: [stretch],
       background: [],
+      eventMemory,
     };
 
     await client.post('/rpc/runningDevice/save').send({ json: phone });
@@ -88,6 +93,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [],
       background: [],
+      eventMemory,
     };
     const phone = {
       deviceId: phoneId,
@@ -95,6 +101,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [stretch],
       background: [],
+      eventMemory,
     };
 
     await client.post('/rpc/activityLog/recordRunEnd').send({ json: end });
@@ -136,6 +143,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [],
       background: [],
+      eventMemory,
     };
     const phone = {
       deviceId: phoneId,
@@ -143,6 +151,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [stamps],
       background: [],
+      eventMemory,
     };
 
     const recorded = await client.post('/rpc/activityLog/recordRunEnd').send({ json: end });
@@ -159,7 +168,7 @@ describe('running device API', () => {
 
     const save = await client
       .post('/rpc/runningDevice/save')
-      .send({ json: { takenAt: at0900, savedAt: at0900, runs: [], background: [] } });
+      .send({ json: { takenAt: at0900, savedAt: at0900, runs: [], background: [], eventMemory } });
 
     expect(save.status).toBe(400);
   });
@@ -176,6 +185,7 @@ describe('running device API', () => {
       savedAt: at0900,
       runs: [],
       background: [],
+      eventMemory,
     });
 
     await vi.waitFor(() =>

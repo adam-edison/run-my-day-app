@@ -1,10 +1,11 @@
 import type { RoutineRunApis, RoutineRunClock } from './routine-run.domain';
 import { emptyRunList } from './run-list.domain';
+import { changedBackground, placedTasks } from './run-list-background-setup.helpers';
 import {
-  changedBackground,
-  createBackgroundListSetup,
-  placedTasks,
-} from './run-list-background-setup.helpers';
+  createBlockListSetup,
+  endedBlocks,
+  followedCalendar,
+} from './run-list-blocks-setup.helpers';
 
 const forwardedToShownRun = { actions: 'forwardToShownRun' } as const;
 
@@ -12,15 +13,18 @@ const endedStep = [
   { guard: 'isPressedAgain' },
   { actions: ['recordStepEnd', 'forwardToShownRun'] },
 ] as const;
+const calendarFollowing = [...followedCalendar, 'holdWaitingRuns', ...placedTasks] as const;
 
 const resumedRun = ['takeRuns', 'resumeRun', 'holdWaitingRuns', ...placedTasks] as const;
 
 const followedDevice = [
   'followDevice',
+  'recordBlocksElsewhere',
   'holdWaitingRuns',
   'endBackgroundSteps',
   'startBackgroundTimer',
   ...placedTasks,
+  'confirmBlocks',
 ] as const;
 
 const movedHere = [
@@ -28,6 +32,7 @@ const movedHere = [
   'dropEndedRuns',
   'takeRuns',
   'moveRunsHere',
+  ...followedCalendar,
   'holdWaitingRuns',
   'endBackgroundSteps',
   ...changedBackground,
@@ -53,14 +58,14 @@ const movingState = {
 } as const;
 
 export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunClock) {
-  return createBackgroundListSetup(apis, clock).createMachine({
+  return createBlockListSetup(apis, clock).createMachine({
     id: 'runList',
     context: ({ input }) => ({ ...input, ...emptyRunList }),
     initial: 'closed',
     states: {
       closed: {
         on: {
-          opened: 'restoring',
+          opened: { target: 'restoring', actions: 'recordOpening' },
           runRequested: { actions: 'keepRequest' },
           runOpened: { actions: 'keepRequest' },
         },
@@ -75,6 +80,7 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
             target: 'open',
             actions: [
               'listSavedRuns',
+              ...endedBlocks,
               'holdWaitingRuns',
               'endBackgroundSteps',
               ...changedBackground,
@@ -85,12 +91,20 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
         },
       },
       open: {
+        entry: 'readItems',
         initial: 'settled',
         states: { settled: {}, moving: movingState },
         on: {
-          closed: { target: 'closed', actions: ['stopBackgroundTimer', 'closeRuns'] },
+          closed: {
+            target: 'closed',
+            actions: ['stopBackgroundTimer', 'stopBlockTimer', 'stopItemsRead', 'closeRuns'],
+          },
+          itemsChanged: { actions: 'readItems' },
+          itemsRead: { actions: ['recordItems', ...calendarFollowing] },
+          blocksConfirmed: { actions: calendarFollowing },
+          calendarDue: { actions: calendarFollowing },
           runsRead: [{ guard: 'isReadBeforeMove' }, { actions: followedDevice }],
-          runHere: { guard: 'hasRunsElsewhere', target: '.moving', actions: 'keepRequest' },
+          runHere: { guard: 'isShownElsewhere', target: '.moving', actions: 'keepRequest' },
           runRequested: [
             { guard: 'isRunListed', actions: resumedRun },
             { guard: 'isStarting' },
@@ -121,7 +135,13 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
             },
             {
               guard: 'isRunChanged',
-              actions: ['recordRunChange', 'joinRunsElsewhere', 'holdWaitingRuns', ...placedTasks],
+              actions: [
+                'recordRunChange',
+                ...endedBlocks,
+                'joinRunsElsewhere',
+                'holdWaitingRuns',
+                ...placedTasks,
+              ],
             },
           ],
           messageClosed: { actions: 'closeMessage' },

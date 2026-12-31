@@ -16,11 +16,15 @@ export const freshProgress: StepProgress = {
   ...freshLoops,
   status: 'ready',
   timeSpentSeconds: null,
+  elapsedSeconds: undefined,
 };
 
 export function toStepProgress(step: StepProgress): StepProgress {
-  const { status, timeSpentSeconds, finishedOuterRounds, finishedRounds, finishedLoops } = step;
-  return { status, timeSpentSeconds, finishedOuterRounds, finishedRounds, finishedLoops };
+  const { status, timeSpentSeconds, elapsedSeconds } = step;
+  const { finishedOuterRounds, finishedRounds, finishedLoops } = step;
+  const elapsed = elapsedSeconds === undefined ? {} : { elapsedSeconds };
+  const loops = { finishedOuterRounds, finishedRounds, finishedLoops };
+  return { status, timeSpentSeconds, ...elapsed, ...loops };
 }
 
 export function toMovedProgress({
@@ -34,7 +38,8 @@ export function toMovedProgress({
   }
 
   const timeSpentSeconds = isSameGroup ? saved.timeSpentSeconds : progress.timeSpentSeconds;
-  return { ...toStepProgress(progress), status: saved.status, timeSpentSeconds };
+  const { status, elapsedSeconds } = saved;
+  return { ...toStepProgress(progress), status, timeSpentSeconds, elapsedSeconds };
 }
 
 export function hasProgress(step: StepProgress): boolean {
@@ -76,7 +81,7 @@ export function toLoopProgressText(
   counts: RoundCounts
 ): string {
   const finished = toFinishedLoopTotal(step, counts);
-  const isStarted = finished > 0 && step.status === 'ready';
+  const isStarted = finished > 0 && step.status !== 'done';
   return isStarted ? `${finished} of ${toLoopTotal(step, counts)}` : '';
 }
 
@@ -98,8 +103,8 @@ export function finishLoop(step: Step, counts: RoundCounts, timeSpentSeconds: nu
   const isNothingLeft = toLoopsLeft(step, counts) === 0;
   const after = isNothingLeft ? step : { ...step, ...toLoopsAfterNext(step, counts) };
   const isDone = toLoopsLeft(after, counts) === 0;
-  const status = isDone ? ('done' as const) : step.status;
-  return withAddedTime({ ...after, status }, timeSpentSeconds);
+  const status = isDone ? ('done' as const) : ('ready' as const);
+  return withAddedTime({ ...after, status, elapsedSeconds: undefined }, timeSpentSeconds);
 }
 
 export function finishEveryLoop(step: Step, counts: RoundCounts): Step {
@@ -110,6 +115,7 @@ export function finishEveryLoop(step: Step, counts: RoundCounts): Step {
   const finished = {
     ...step,
     status: 'done' as const,
+    elapsedSeconds: undefined,
     ...toOuterProgress(outerRounds),
     finishedRounds: Math.max(roundCount, step.finishedRounds),
     finishedLoops: 0,

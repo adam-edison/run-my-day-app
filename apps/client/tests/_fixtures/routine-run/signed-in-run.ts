@@ -16,6 +16,11 @@ export function toRunnableTask(number: number, title: string): Task {
   return toOneStepTask(`5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c1${number}`, title, 'ready');
 }
 
+export function toOneMinuteTask(number: number, title: string): Task {
+  const task = toRunnableTask(number, title);
+  return { ...task, steps: task.steps.map(step => ({ ...step, estimateSeconds: 60 })) };
+}
+
 export function toMorningRoutine(tasks: Task[]): Routine {
   return toRoutine(morningId, 'Morning routine', tasks);
 }

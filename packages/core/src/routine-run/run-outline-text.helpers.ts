@@ -1,5 +1,5 @@
 import { toCountText } from '../task/task-estimate.helpers';
-import type { RunStep } from './saved-run.domain';
+import type { RunStep } from './run-step.domain';
 import type { LoopDetail, RunLinePhase, RunPart, RunPlace } from './run-outline.domain';
 
 const SKIPPED_TEXT = 'skipped';

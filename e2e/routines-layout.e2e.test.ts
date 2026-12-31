@@ -1,11 +1,13 @@
 import { copyTaskAsNumberedTasks } from '../apps/server/tests/_fixtures/task/many-tasks';
 import { createAccount } from './_fixtures/account';
+import { checkBlockPages } from './_fixtures/block-layout';
 import { addInARow } from './_fixtures/add-in-a-row-keyboard';
 import { readBox } from './_fixtures/boxes';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 import { keptRunControls } from './_fixtures/kept-run';
 import { bottomEdge } from './_fixtures/layout';
+import { waitForRequestsLeft } from './_fixtures/request-limit';
 import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
 import {
   expectColorOnlyUnderMovingPointer,
@@ -18,11 +20,11 @@ import { checkScreen } from './_fixtures/screen-fit';
 import { openTask } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
 
-test('nothing on the Routines page, in the routine editor, or around the bar of a running routine is cut off, overlaps, or lies under a bar', async ({
+test('nothing on the Routines and Blocks pages, in their editors, or around the bar of a running routine is cut off, overlaps, or lies under a bar', async ({
   page,
   testPostgres,
 }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);
   const longEnd = 'on gym days with a long meeting and the early train to the city '.repeat(4);
   const longTitle = `Get dressed ${longEnd}`.slice(0, 200).trim();
   const kitchen = `Kitchen routine ${longEnd}`.slice(0, 200).trim();
@@ -174,6 +176,9 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
     await page.getByRole('button', { name: /^Back to / }).click();
     await expect(page.getByRole('button', { name: 'Leave without them' })).toBeVisible();
   });
+
+  await checkBlockPages(page, { longName: morning, routineId: morningId });
+  await waitForRequestsLeft(page, 110);
 
   await checkScreen(page, 'the bar of a run in overtime on the Tasks page', async () => {
     await startRoutine(page, morning);

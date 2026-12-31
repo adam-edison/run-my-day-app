@@ -24,6 +24,10 @@ export class DeviceSpeechTextClient implements SpeechTextApiInterface {
   }
 
   async listRunnableTexts(signal: AbortSignal, changedTaskId?: string): Promise<string[]> {
+    if (changedTaskId !== undefined) {
+      await this.deviceLoader.whenPainted();
+    }
+
     const { database, store } = await this.deviceLoader.whenLoaded(signal);
     const versions = store.readHistory();
     const moment = toTaskValuesMoment(versions, this.momentSource);

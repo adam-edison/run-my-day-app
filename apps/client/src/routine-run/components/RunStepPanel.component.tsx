@@ -1,4 +1,4 @@
-import { toPauseText, toStepTimeLeft } from '@run-my-day/core/routine-run';
+import { listRunStopNotes, toPauseText, toStepTimeLeft } from '@run-my-day/core/routine-run';
 import Check from 'lucide-react-native/icons/check';
 import { View } from 'react-native';
 
@@ -6,6 +6,7 @@ import { Button } from '../../form/components/Button.component';
 import { usePressTime } from '../hooks/use-press-time.hook';
 import type { RunStepPanelProps } from '../routine-run.domain';
 import { Countdown } from './Countdown.component';
+import { OpenStepButton } from './OpenStepButton.component';
 import { RunControls } from './RunControls.component';
 import { RunStepName } from './RunStepName.component';
 
@@ -21,10 +22,11 @@ export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
   }
 
   const isPaused = pausedAt !== null;
+  const stopNotes = listRunStopNotes(state, now);
 
   return (
     <View role="region" aria-label="Current step">
-      <RunStepName step={step} />
+      <RunStepName step={step} stopNotes={stopNotes} />
       <Countdown
         leftMilliseconds={toStepTimeLeft(state, now)}
         totalMilliseconds={step.estimateSeconds * MILLISECONDS_PER_SECOND}
@@ -36,12 +38,14 @@ export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
         name={name}
         currentIndex={currentIndex}
         isPaused={isPaused}
+        canStop={state.source.type !== 'block'}
         onExtend={addedSeconds => send({ type: 'extended', addedSeconds })}
         onPause={() => send({ type: 'paused' })}
         onResume={() => send({ type: 'resumed' })}
         onSkip={pressedAt => send({ type: 'stepSkipped', pressedAt })}
         onStop={() => send({ type: 'stopConfirmed' })}
       />
+      <OpenStepButton step={step} />
     </View>
   );
 }

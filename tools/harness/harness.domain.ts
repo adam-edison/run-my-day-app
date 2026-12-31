@@ -65,10 +65,7 @@ export interface BuildOrderTicket {
   openBlockers?: number;
 }
 
-export type PageHarness = Pick<
-  Harness,
-  'databasePath' | 'page' | 'claude' | 'sessionRecordsFolder' | 'transcriptsFolder'
->;
+export type PageHarness = Pick<Harness, 'databasePath' | 'page'>;
 
 export interface HeldTicket {
   stream: number;

@@ -1,8 +1,9 @@
 import type {
   BackgroundTask,
-  RunEndRecord,
+  EventMemory,
+  LoggedRunEnd,
   RunLogApiInterface,
-  RunStartRecord,
+  LoggedRunStart,
   RunStoreInterface,
   SavedRun,
 } from '@run-my-day/core/routine-run';
@@ -70,7 +71,14 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
     this.deviceLoader.queueRuns();
   }
 
-  async recordRunStart(request: RunStartRecord): Promise<void> {
+  async saveEventMemory(memory: EventMemory): Promise<void> {
+    const { runs } = await this.openAfterPaint();
+    const save = this.toRunsSave();
+    runs.saveEventMemory(memory, save);
+    this.deviceLoader.queueRuns();
+  }
+
+  async recordRunStart(request: LoggedRunStart): Promise<void> {
     const { store } = await this.openAfterPaint();
     const change = this.toDeviceChange({ type: 'recordRunStart', request });
 
@@ -80,14 +88,14 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
       store.queueChange(change);
     }
 
-    this.deviceLoader.queueChange();
+    this.deviceLoader.queueRuns();
   }
 
-  async recordRunEnd(request: RunEndRecord): Promise<void> {
+  async recordRunEnd(request: LoggedRunEnd): Promise<void> {
     const { store } = await this.openAfterPaint();
     const change = this.toDeviceChange({ type: 'recordRunEnd', request });
     store.queueChange(change);
-    this.deviceLoader.queueChange();
+    this.deviceLoader.queueRuns();
   }
 
   private async openAfterPaint(): Promise<DeviceStores> {

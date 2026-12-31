@@ -1,13 +1,9 @@
+import type { Block } from '@run-my-day/core/block';
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Label, LabelledTask, LabelsAfterChange } from '@run-my-day/core/label';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
-import {
-  type CopyReplacement,
-  findRefusedItemIds,
-  toKeptCopy,
-  hasWaitingChange,
-} from '@run-my-day/core/sync';
+import { type CopyReplacement, findRefusedItemIds, hasWaitingChange } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
 import type { PlayedTrack, TrackPlay } from '@run-my-day/core/track-play';
 import type { TaskView } from '@run-my-day/core/task-view';
@@ -22,11 +18,13 @@ import type {
 } from '../device-data.domain';
 import type { TaskReplacementResult } from '../server-task.domain';
 import { deviceTask, deviceTaskView } from '../device-data.schema';
-import { readDeviceCopy, replaceDeviceCopy, toDeviceCopy } from '../device-copy-rows.helpers';
+import { readBlockRows, takeViewFromBlocks } from '../device-block-rows.helpers';
+import { replaceDeviceCopy } from '../device-copy-rows.helpers';
 import { readLabelledTasks, readLabels, saveLabelRows } from '../device-label-rows.helpers';
 import { addPlayRow, readPlayedTracks } from '../device-played-track-rows.helpers';
 import {
   replaceTaskRow,
+  saveBlockRow,
   savePlaylistRow,
   saveRoutineRow,
   saveRunStartRow,
@@ -42,13 +40,8 @@ import {
   toCurrentDeviceTask,
   toTaskFields,
   writeHistory,
-  writeLoad,
 } from '../device-store-rows.helpers';
-import {
-  toTaskValuesMoment,
-  replaceTaskValues,
-  writeTaskValues,
-} from '../device-task-values.helpers';
+import { toTaskValuesMoment, writeTaskValues } from '../device-task-values.helpers';
 import { DeviceLoadsClient } from './device-loads.client';
 import { queueChange, readStoredEntries } from './device-outbox.client';
 
@@ -77,6 +70,10 @@ export class DeviceStoreClient implements DeviceStoreInterface {
 
   hasLoadedLabels(): boolean {
     return this.loads.readLoad()?.hasLabels === true;
+  }
+
+  hasLoadedBlocks(): boolean {
+    return this.loads.readLoad()?.hasBlocks === true;
   }
 
   hasTasks(): boolean {
@@ -113,6 +110,10 @@ export class DeviceStoreClient implements DeviceStoreInterface {
 
   readPlayedTracks(): PlayedTrack[] {
     return readPlayedTracks(this.database);
+  }
+
+  readBlocks(): Block[] {
+    return readBlockRows(this.database).map(row => row.block);
   }
 
   readLabels(): Label[] {
@@ -162,6 +163,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     this.database.transaction(transaction => {
       const matchesTaskView = eq(deviceTaskView.id, change.itemId);
       transaction.delete(deviceTaskView).where(matchesTaskView).run();
+      takeViewFromBlocks(transaction, change.itemId);
       queueChange(transaction, change);
     });
   }
@@ -185,6 +187,13 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     const moment = toTaskValuesMoment(history, this.momentSource);
     this.database.transaction(transaction => {
       saveLabelRows(transaction, saved, moment);
+      queueChange(transaction, change);
+    });
+  }
+
+  saveBlock(block: Block, change: DeviceChange): void {
+    this.database.transaction(transaction => {
+      saveBlockRow(transaction, block);
       queueChange(transaction, change);
     });
   }
@@ -216,14 +225,8 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       }
 
       const refusedItemIds = findRefusedItemIds(entries);
-      const server = toDeviceCopy(copy);
-      const device = readDeviceCopy(transaction);
-      const kept = toKeptCopy(server, device, refusedItemIds);
-      replaceDeviceCopy(transaction, device, kept);
-      writeHistory(transaction, copy.history);
       const moment = toTaskValuesMoment(copy.history, this.momentSource);
-      replaceTaskValues(transaction, { before: device.tasks, after: kept.tasks }, moment);
-      writeLoad(transaction, copy.loadedAt);
+      replaceDeviceCopy(transaction, { copy, refusedItemIds, moment });
       return 'replaced';
     });
   }

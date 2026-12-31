@@ -45,6 +45,7 @@ export const stepColumns = {
   runsInBackground: step.runsInBackground,
   status: step.status,
   timeSpentSeconds: step.timeSpentSeconds,
+  elapsedSeconds: step.elapsedSeconds,
   finishedOuterRounds: step.finishedOuterRounds,
   finishedRounds: step.finishedRounds,
   finishedLoops: step.finishedLoops,
