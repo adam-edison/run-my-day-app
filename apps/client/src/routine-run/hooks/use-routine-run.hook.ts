@@ -93,12 +93,8 @@ export function useBackgroundSteps() {
   const state = useRunningRoutineState(actor);
   const steps = toBackgroundSteps(state);
   const now = useRunTicker(steps.length > 0);
-  const onExtend = useCallback(
-    (id: string, addedSeconds: number) =>
-      actor.send({ type: 'backgroundExtended', id, addedSeconds }),
-    [actor]
-  );
-  return { steps, now, onExtend };
+  const send = useCallback((event: RunListEvent) => actor.send(event), [actor]);
+  return { steps, now, send };
 }
 
 export function useGoingRuns(): GoingRun[] {

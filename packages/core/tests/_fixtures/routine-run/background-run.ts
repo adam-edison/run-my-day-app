@@ -6,6 +6,7 @@ import {
   type RunStoreInterface,
   toBackgroundSteps,
   toRoutineRunState,
+  toRunOutline,
 } from '../../../src/routine-run/routine-run';
 import type { Routine } from '../../../src/routine/routine';
 import type { Task } from '../../../src/task/task';
@@ -89,6 +90,26 @@ export function readBackground(actor: RunListActor): string[] {
   const state = toRoutineRunState(actor.getSnapshot());
   return toBackgroundSteps(state).map(
     ({ stepTitle, endsAt }) => `${stepTitle}, ${Math.round((endsAt - Date.now()) / MINUTE)} min`
+  );
+}
+
+export function readOpenedLines(actor: RunListActor): string[] {
+  const state = toRoutineRunState(actor.getSnapshot());
+  const closed = toRunOutline(state, new Set()).filter(({ fold }) => fold === 'closed');
+  const closedKeys = new Set(closed.map(({ key }) => key));
+  return toRunOutline(state, closedKeys).map(line => `${line.name}, ${line.phase}`);
+}
+
+export function endByHand(
+  actor: RunListActor,
+  type: 'backgroundDone' | 'backgroundSkipped' | 'backgroundTaskSkipped'
+): void {
+  const [task] = actor.getSnapshot().context.background;
+  const id = task?.id ?? '';
+  actor.send(
+    type === 'backgroundTaskSkipped'
+      ? { type, id }
+      : { type, id, stepIndex: task?.currentIndex ?? 0 }
   );
 }
 

@@ -6,11 +6,6 @@ export function CurrentRunPanel({ state, awaited, now, send }: CurrentRunPanelPr
   return awaited === undefined ? (
     <RunStepPanel state={state} now={now} send={send} />
   ) : (
-    <RunWaitPanel
-      key={awaited.id}
-      step={awaited}
-      now={now}
-      onExtend={addedSeconds => send({ type: 'backgroundExtended', id: awaited.id, addedSeconds })}
-    />
+    <RunWaitPanel key={awaited.id} step={awaited} now={now} send={send} />
   );
 }

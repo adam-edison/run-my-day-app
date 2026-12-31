@@ -16,7 +16,9 @@ export function toRunParts(progress: RunProgress): RunPart[] {
     }
 
     const { task, firstIndex, lastIndex } = own;
-    const part = toSentPart(task, step, { stepIndex: index - firstIndex, runIndex: index });
+    const isSkipped = skippedIndexes.includes(index);
+    const place = { stepIndex: index - firstIndex, runIndex: index, isSkipped };
+    const part = toSentPart(task, step, place);
     return index === lastIndex ? [part, ...listLaterParts(task)] : [part];
   });
 }
@@ -74,13 +76,13 @@ function listSentTasks({
 function toSentPart(
   task: BackgroundTask,
   step: RunStep,
-  { stepIndex, runIndex }: { stepIndex: number; runIndex: number }
+  { stepIndex, runIndex, isSkipped }: { stepIndex: number; runIndex: number; isSkipped: boolean }
 ): RunPart {
   const isCounting = task.endedAt === null && stepIndex === task.currentIndex;
   return {
     step,
     index: stepIndex < task.currentIndex ? runIndex : Number.POSITIVE_INFINITY,
-    isSkipped: false,
+    isSkipped,
     backgroundEndsAt: isCounting ? toBackgroundEndsAt(task) : null,
   };
 }
