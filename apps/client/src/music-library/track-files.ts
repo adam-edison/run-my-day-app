@@ -1,5 +1,7 @@
 import type { CatalogTrack } from '@run-my-day/core/music-library';
+import { toFileKey } from '@run-my-day/core/music-player';
 import {
+  findFilesWithoutTrack,
   findTrackFiles,
   toOpenChanges,
   toTracksBefore,
@@ -13,6 +15,7 @@ import { readLoads, readPlaylistRows } from '../device-data/device-store-rows.he
 import { readInPages, ROWS_PER_READ, toPages } from '../device-data/table-pages';
 import { saveEarlierDetails } from './earlier-details';
 import { readFileChanges, replaceFileChanges } from './file-changes';
+import type { FilePlace } from './music-library.domain';
 import { catalogTracks, trackFiles } from './music-library.schema';
 
 export function matchTrackFiles(transaction: DeviceTransaction): void {
@@ -23,6 +26,13 @@ export function matchTrackFiles(transaction: DeviceTransaction): void {
   updateTrackFiles(transaction, { before, after }, findTrackFiles);
   const openChanges = toOpenChanges(after, changes);
   replaceFileChanges(transaction, openChanges);
+}
+
+export function updateTrackFilesWithout(transaction: DeviceTransaction, file: FilePlace): void {
+  const before = readTracks(transaction);
+  const goneKey = toFileKey(file);
+  const after = before.filter(track => toFileKey(track) !== goneKey);
+  updateTrackFiles(transaction, { before, after }, findFilesWithoutTrack);
 }
 
 export function readTrackFiles(database: DeviceDatabase | DeviceTransaction): TrackFile[] {

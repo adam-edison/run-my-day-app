@@ -81,6 +81,10 @@ export function removeOtherFiles(
   }
 }
 
+export function removeFile(transaction: DeviceTransaction, place: FilePlace): void {
+  fileTables.forEach(table => removeRow(transaction, table, place));
+}
+
 export function removeFolderFiles(transaction: DeviceTransaction, folderId: string): void {
   for (const table of clearedTables) {
     const isInFolder = eq(table.folderId, folderId);

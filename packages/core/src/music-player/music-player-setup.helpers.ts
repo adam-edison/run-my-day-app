@@ -3,6 +3,7 @@ import { assertEvent, assign, sendTo, setup } from 'xstate';
 import {
   hasNextTrack,
   isQueueOver,
+  toCurrentTrack,
   toLibraryQueue,
   toPreviousIndex,
   withoutCurrentTrack,
@@ -14,7 +15,11 @@ import {
   toPlayedTrack,
   withHeardUntil,
 } from './heard-part.helpers';
-import { createMusicPlayerRequests, writeMusic } from './music-player-requests.helpers';
+import {
+  createMusicPlayerRequests,
+  toFileMissingMessage,
+  writeMusic,
+} from './music-player-requests.helpers';
 import type {
   MusicPlayerContext,
   MusicPlayerMachineTypes,
@@ -35,7 +40,7 @@ export const noMusic: MusicPlayerContext = {
 };
 
 export function createMusicPlayerSetup(ports: MusicPlayerPorts) {
-  const { store, trackPlays } = ports;
+  const { catalog, store, trackPlays } = ports;
   return setup({
     types: {} as MusicPlayerMachineTypes,
     actors: createMusicPlayerRequests(ports),
@@ -85,7 +90,7 @@ export function createMusicPlayerSetup(ports: MusicPlayerPorts) {
       }),
       recordPlaylistTracks: assign(({ event }) => {
         assertEvent(event, 'queueReady');
-        return { ...noMusic, queue: event.queue };
+        return { ...noMusic, queue: event.queue, message: event.message };
       }),
       recordRequest: assign(({ event }) => {
         assertEvent(event, 'playlistRequested');
@@ -153,6 +158,14 @@ export function createMusicPlayerSetup(ports: MusicPlayerPorts) {
         return { message: event.message };
       }),
       showNothingPlays: assign({ message: 'nothingPlays' }),
+      showFileMissing: assign(({ context }) => {
+        const { track } = toCurrentTrack(context.queue);
+        return { message: toFileMissingMessage(track) };
+      }),
+      forgetFile: ({ context }) => {
+        const { file } = toCurrentTrack(context.queue);
+        writeMusic(() => catalog.forgetFile(file));
+      },
       showNoAccess: assign({ message: 'noAccess' }),
       closeMessage: assign({ message: null }),
       reset: assign(noMusic),

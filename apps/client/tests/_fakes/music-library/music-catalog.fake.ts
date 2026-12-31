@@ -13,14 +13,15 @@ import type {
   MusicCatalogInterface,
   SavedFile,
 } from '@run-my-day/core/music-library-screen';
-import type { ChangedTrack, LibraryFilesInterface, TrackFile } from '@run-my-day/core/track-file';
+import type { MusicFile, PlayableLibraryInterface } from '@run-my-day/core/music-player';
+import type { ChangedTrack, TrackFile } from '@run-my-day/core/track-file';
 
 export class MusicCatalogFake
   implements
     MusicCatalogInterface,
     TrackCatalogInterface,
     ChangedTrackListInterface,
-    LibraryFilesInterface
+    PlayableLibraryInterface
 {
   private summary: MusicLibrarySummary;
   private tracks: CatalogTrack[];
@@ -91,6 +92,10 @@ export class MusicCatalogFake
 
   async matchPlaylistTracks(): Promise<void> {
     return;
+  }
+
+  async forgetFile({ path }: MusicFile): Promise<void> {
+    this.removeFiles(savedPath => savedPath === path);
   }
 
   async clearTracks(): Promise<void> {

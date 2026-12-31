@@ -159,6 +159,7 @@ type MusicLibraryScreenEvent =
   | { type: 'accessRequested'; folderId: string }
   | { type: 'removeRequested'; folderId: string }
   | { type: 'scanRequested' }
+  | { type: 'fileForgotten' }
   | { type: 'stopRequested' }
   | { type: 'clearRequested' }
   | { type: 'pageHidden' }

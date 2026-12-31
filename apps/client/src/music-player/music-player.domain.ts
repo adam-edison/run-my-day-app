@@ -15,7 +15,7 @@ export interface MusicStoreClientInput {
 }
 
 export type OpenedMusicFile =
-  { type: 'opened'; file: Blob } | { type: 'refused' } | { type: 'notFound' };
+  { type: 'opened'; file: Blob } | { type: 'refused' } | { type: 'notFound' } | { type: 'gone' };
 
 export interface MusicFilesInterface {
   openFile(file: MusicFile): Promise<OpenedMusicFile>;

@@ -1,4 +1,4 @@
-import type { MusicFolder, MusicFolderProblem } from '@run-my-day/core/music-library';
+import type { MusicFolder } from '@run-my-day/core/music-library';
 import type { MusicFile } from '@run-my-day/core/music-player';
 import type {
   FolderAccessAnswer,
@@ -11,9 +11,15 @@ import type {
 } from '@run-my-day/core/music-library-screen';
 
 import type { MusicFilesInterface, OpenedMusicFile } from '../../music-player/music-player.domain';
+import {
+  checkFolderAccess,
+  hasName,
+  isNotFound,
+  toFolderProblem,
+  toMissingFile,
+} from '../folder-access';
 import { findFolderFile, listFolderFiles } from '../folder-files';
 import { findFolderOverlap } from '../folder-overlap';
-import type { ListingProgress } from '../folder-files.domain';
 import type {
   FolderAccess,
   FolderHandle,
@@ -23,6 +29,7 @@ import type {
   MusicFolderAccessClientInput,
   MusicTagsInterface,
 } from '../music-library.domain';
+import type { ListingProgress } from '../folder-files.domain';
 import { FolderHandleStoreClient } from './folder-handle-store.client.web';
 import { MusicTagsClient } from './music-tags.client.web';
 
@@ -117,6 +124,10 @@ export class MusicFolderAccessClient implements MusicFolderAccessInterface, Musi
       const file = await handle.getFile();
       return { type: 'opened', file };
     } catch (error) {
+      if (isNotFound(error)) {
+        return toMissingFile(access.handle);
+      }
+
       return { type: hasName(error, 'NotAllowedError') ? 'refused' : 'notFound' };
     }
   }
@@ -211,27 +222,4 @@ async function readOverlap(picked: FolderHandle, listed: FolderHandle): Promise<
 
     throw error;
   }
-}
-
-async function checkFolderAccess(
-  folder: FileSystemDirectoryHandle
-): Promise<MusicFolderProblem | 'open'> {
-  try {
-    await folder.keys().next();
-    return 'open';
-  } catch (error) {
-    return toFolderProblem(error);
-  }
-}
-
-function toFolderProblem(error: unknown): MusicFolderProblem {
-  return hasName(error, 'NotAllowedError') ? 'noAccess' : 'notFound';
-}
-
-function isNotFound(error: unknown): boolean {
-  return hasName(error, 'NotFoundError');
-}
-
-function hasName(error: unknown, name: string): boolean {
-  return error instanceof Error && error.name === name;
 }

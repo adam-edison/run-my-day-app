@@ -139,7 +139,8 @@ export type DeviceDataEvent =
   | 'refusalRecorded'
   | 'calendarRead'
   | 'calendarDisconnected'
-  | 'commentsChanged';
+  | 'commentsChanged'
+  | 'musicFileForgotten';
 
 export interface DeviceUserInterface {
   read(): string | null;

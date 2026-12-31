@@ -38,6 +38,14 @@ export function findTrackFiles({ entries, savedFiles, before, after }: TrackFile
   });
 }
 
+export function findFilesWithoutTrack(scan: TrackFileScan): TrackFile[] {
+  const savedByEntry = toFilesByEntry(scan.savedFiles);
+  return findTrackFiles(scan).map(file => {
+    const saved = savedByEntry.get(file.entryId);
+    return saved === undefined ? file : { ...saved, knownDetails: file.knownDetails };
+  });
+}
+
 export function createEntryFileSearch({
   savedFiles,
   tracks,

@@ -50,6 +50,7 @@ export type SoundReport =
   | { type: 'soundJumped'; seconds: number }
   | { type: 'soundEnded' }
   | { type: 'fileUnplayable' }
+  | { type: 'fileGone' }
   | { type: 'accessRefused' };
 
 export type SoundCommand =
@@ -64,15 +65,19 @@ export interface MusicSoundInterface {
   start(request: SoundRequest, report: (event: SoundReport) => void): StartedSound;
 }
 
+export interface PlayableLibraryInterface extends LibraryFilesInterface {
+  forgetFile(file: MusicFile): Promise<void>;
+}
+
 export interface MusicPlayerPorts {
-  catalog: LibraryFilesInterface;
+  catalog: PlayableLibraryInterface;
   trackPlays: TrackPlayRecorderInterface;
   sound: MusicSoundInterface;
   store: MusicStoreInterface;
   random: () => number;
 }
 
-export type MusicMessage =
+export type FixedMusicMessage =
   | 'emptyPlaylist'
   | 'noMusic'
   | 'noFiles'
@@ -80,6 +85,8 @@ export type MusicMessage =
   | 'catalogUnread'
   | 'nothingPlays'
   | 'noAccess';
+
+export type MusicMessage = FixedMusicMessage | { type: 'fileMissing'; title: string };
 
 export interface MusicPlayerContext extends HeardPart {
   queue: MusicQueue;
@@ -97,7 +104,7 @@ export type MusicPlayerEvent =
   | { type: 'musicRead'; music: SavedMusic[] }
   | { type: 'tracksRequested'; tracks: CatalogTrack[]; index: number }
   | { type: 'playlistRequested'; playlist: PlaylistRequest }
-  | { type: 'queueReady'; queue: MusicQueue }
+  | { type: 'queueReady'; queue: MusicQueue; message: MusicMessage | null }
   | { type: 'matchFailed'; message: MusicMessage }
   | { type: 'playRequested' }
   | { type: 'pauseRequested' }

@@ -101,7 +101,57 @@ describe('music that cannot play', () => {
     expect(readMusic(actor)).toMatchObject({ title: null, message: 'nothingPlays' });
   });
 
-  it('stays paused on the next track when the paused file turns out to be gone', async () => {
+  it('names a track whose file is gone, forgets the file, and goes on to the next track', async () => {
+    const { actor, forgotten, report } = await startMusicPlayer();
+    const tracks = toCatalogOf('Open Road', 'Second Cup');
+    actor.send({ type: 'tracksRequested', tracks, index: 0 });
+
+    report({ type: 'fileGone' });
+
+    const message = { type: 'fileMissing', title: 'Open Road' };
+    expect(readMusic(actor)).toMatchObject({ title: 'Second Cup', isPlaying: true, message });
+    expect(forgotten).toEqual([tracks[0]?.path]);
+  });
+
+  it('plays nothing and names the track when the file of the last track is gone', async () => {
+    const { actor, forgotten, report } = await startMusicPlayer();
+    const tracks = toCatalogOf('Open Road');
+    actor.send({ type: 'tracksRequested', tracks, index: 0 });
+
+    report({ type: 'fileGone' });
+
+    const message = { type: 'fileMissing', title: 'Open Road' };
+    expect(readMusic(actor)).toMatchObject({ title: null, isPlaying: false, message });
+    expect(forgotten).toEqual([tracks[0]?.path]);
+  });
+
+  it('names a pressed track without a file, and plays the track after it', async () => {
+    const { actor } = await startMusicPlayer({ catalog: toCatalogOf('First Coffee') });
+    const places = toPlaces('Second Cup', 'First Coffee');
+    const kitchen = { id: 'kitchen', order: 'inOrder' as const, places };
+
+    actor.send({ type: 'playlistRequested', playlist: { ...kitchen, startKey: 'Second Cup' } });
+    await vi.waitFor(() => expect(readMusic(actor).title).toBe('First Coffee'));
+    const pressed = readMusic(actor);
+    actor.send({ type: 'playlistRequested', playlist: { ...kitchen, startKey: null } });
+
+    expect(pressed.message).toEqual({ type: 'fileMissing', title: 'Second Cup' });
+    await vi.waitFor(() => expect(readMusic(actor).message).toBeNull());
+  });
+
+  it('stays paused on the next track when the file of a paused track is gone', async () => {
+    const { actor, report } = await startMusicPlayer();
+    const tracks = toCatalogOf('Open Road', 'Second Cup');
+    actor.send({ type: 'tracksRequested', tracks, index: 0 });
+    actor.send({ type: 'pauseRequested' });
+
+    report({ type: 'fileGone' });
+
+    const message = { type: 'fileMissing', title: 'Open Road' };
+    expect(readMusic(actor)).toMatchObject({ title: 'Second Cup', isPlaying: false, message });
+  });
+
+  it('stays paused on the next track when the paused file cannot be opened', async () => {
     const { actor, report } = await startMusicPlayer();
     const tracks = toCatalogOf('Sunday Socks', 'Second Cup');
     actor.send({ type: 'tracksRequested', tracks, index: 0 });

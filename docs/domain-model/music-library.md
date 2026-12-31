@@ -103,7 +103,9 @@ Playlists and play history sync between your devices. Each device plays its own 
 
 A playlist track follows its file. After each scan, also one that ends early, the device finds each file that has a new name or new tags, in the way that "Plays" describes. The track then plays that file, and the playlist shows the title, artist, album, and length of the file. The device remembers each file that a track used, and from then on plays only those files, or a file with the same five values as the track. So a track goes back to its file when that file returns. When the app closes during a scan, the next scan does this. Clearing the library leaves the remembered files as they are. All of this stays on that device, so the other devices do not change. A track that you remove from a playlist and add again starts without remembered files.
 
-When the file of a track is gone, its playlist shows the track in gray with a warning icon, and the music skips it. This also happens when the device has another file with the same title and artist, such as from another album. A track that the device never had a file for looks the same. The track plays again when its file is back.
+When the file of a track is gone, its playlist shows the track in gray with a warning icon, and the music skips it. This also happens when the device has another file with the same title and artist, such as from another album. A track that the device never had a file for looks the same. The track plays again when a scan finds its file again.
+
+A file can also be gone before a scan notices. When the app tries to play such a file, the track gets its warning icon right away, and leaves the library until a scan finds the file again. The app shows a message that names the track. It shows the same message when you press a track that already has the warning icon. When the app cannot find the whole music folder, such as on a drive that is not connected, its tracks stay as they are.
 
 The Music library settings list each playlist track whose file is another one, or has other values, since the last scan. The list shows its playlists, and the old and the new value of each difference. You can only read this list. A scan that changes nothing empties it. A track without a file is not in the list.
 
@@ -117,6 +119,9 @@ you rename the file to "02 - Open Road.mp3" and scan
 you scan again                             -> the list is empty
 you delete the file and scan               -> Open Road is gray with a warning icon, the music skips it, and the list is empty
 you put the file back and scan             -> the device plays "02 - Open Road.mp3" again
+you move the file away and press Open Road, without a scan
+-> a message says that Open Road can't play, and Open Road is gray with a warning icon
+-> the music goes on with the next track
 you change its title to "Long Road" and scan
 -> the device plays the same file, and "Kitchen" shows Long Road
 -> the list shows Long Road, title "Open Road" -> "Long Road"
@@ -179,7 +184,7 @@ While a track of a playlist plays, the app shows the title, the artist, and the 
 you play "Kitchen" on the laptop -> the laptop plays its own Open Road, and shows 3:33
 ```
 
-The music skips a file that cannot be opened, and a track without a file. When no track can play, nothing plays, and a message says why. When the app cannot open the library, the music that already plays goes on to its next tracks, and an error message says so.
+The music skips a file that cannot be opened, and a track without a file. A message names each track whose file is gone. When no track can play, nothing plays, and a message says why. When the app cannot open the library, the music that already plays goes on to its next tracks, and an error message says so.
 
 ```text
 "Kitchen": Sunday Socks, Second Cup, First Coffee. The file of Second Cup cannot be opened.

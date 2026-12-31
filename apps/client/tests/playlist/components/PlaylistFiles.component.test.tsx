@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react-native';
+import { act, screen, waitFor, within } from '@testing-library/react-native';
 
 import { themeColors } from '../../../src/theme/theme.domain';
 import { openLibraryOnDevice } from '../../_fixtures/music-library/open-track-plays';
@@ -51,5 +51,26 @@ describe('the files of a playlist', () => {
     expect(tracks.getAllByLabelText('File missing')).toHaveLength(1);
     await user.press(tracks.getByRole('button', { name: 'Play Slow Kettle, file missing' }));
     await waitFor(() => expect(musicSound.startedPaths).toEqual(['slow-kettle.mp3', 'tide.mp3']));
+  });
+
+  it('names a track whose file is gone when it plays, and marks the track without a scan', async () => {
+    const slowKettleTrack = { ...slowKettle, fileName: 'slow-kettle.mp3' };
+    const kitchen = toPlaylist('Kitchen', [slowKettleTrack, toTrack('Tide')]);
+    const { fileName: tideFileName, ...tide } = toTrack('Tide');
+    const tideFile = { ...toScannedTrack('music', tideFileName), ...tide };
+    const { user, musicSound } = await openLibraryOnDevice([slowKettleFile, tideFile], [kitchen]);
+    await user.press(screen.getByRole('tab', { name: 'Playlists' }));
+    await user.press(await screen.findByRole('link', { name: /^Kitchen/ }));
+    await user.press(await screen.findByRole('button', { name: 'Play Slow Kettle' }));
+    await waitFor(() => expect(musicSound.startedPaths).toEqual(['slow-kettle.mp3']));
+
+    await act(async () => musicSound.report({ type: 'fileGone' }));
+
+    expect(await screen.findByText(/^"Slow Kettle" can't play/)).toBeOnTheScreen();
+    const tracks = within(screen.getByLabelText('Tracks in this playlist'));
+    expect(await tracks.findByLabelText('File missing')).toBeOnTheScreen();
+    const missing = { name: 'Play Slow Kettle, file missing' };
+    expect(tracks.getByRole('button', missing)).toBeOnTheScreen();
+    expect(musicSound.startedPaths).toEqual(['slow-kettle.mp3', tideFileName]);
   });
 });

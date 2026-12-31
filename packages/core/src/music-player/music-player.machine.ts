@@ -4,6 +4,8 @@ import type { MusicPlayerPorts } from './music-player.domain';
 
 const silenced = { target: 'silent', actions: ['clearQueue', 'removeMusic'] } as const;
 
+const fileGone = ['forgetFile', 'showFileMissing'] as const;
+
 const saved = ['saveTracks', 'recordSavedTracks', 'savePlace'] as const;
 
 const trackChoices = {
@@ -120,6 +122,15 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
                     },
                     silenced,
                   ],
+                  fileGone: [
+                    {
+                      guard: 'hasNext',
+                      target: 'sounding',
+                      reenter: true,
+                      actions: [...fileGone, 'dropTrack'],
+                    },
+                    { ...silenced, actions: [...fileGone, ...silenced.actions] },
+                  ],
                   accessRefused: [
                     { guard: 'isKept', target: 'held', actions: ['showNoAccess', ...saved] },
                     { target: 'silent', actions: ['showNoAccess', 'clearQueue', 'removeMusic'] },
@@ -141,6 +152,11 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
                         guard: 'hasNext',
                         target: '#held',
                         actions: ['dropTrack', ...saved],
+                      },
+                      fileGone: {
+                        guard: 'hasNext',
+                        target: '#held',
+                        actions: [...fileGone, 'dropTrack', ...saved],
                       },
                       playRequested: {
                         target: 'starting',

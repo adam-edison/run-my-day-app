@@ -93,6 +93,7 @@ describe('the sound of a music file in the browser', () => {
   it.each([
     [{ type: 'refused' }, 'accessRefused'],
     [{ type: 'notFound' }, 'fileUnplayable'],
+    [{ type: 'gone' }, 'fileGone'],
   ] as const)('answers the opened file %o with the report %s', async (opened, report) => {
     const { reports } = startSound(opened);
 

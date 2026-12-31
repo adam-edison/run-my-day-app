@@ -51,10 +51,17 @@ export async function startMusicPlayer({
 } = {}) {
   const started: SoundRequest[] = [];
   const commands: string[] = [];
+  const forgotten: string[] = [];
   const plays: PlaylistTrack[] = [];
   const reports: ((event: SoundReport) => void)[] = [];
   const machine = createMusicPlayerMachine({
-    catalog: { listTracks, listTrackFiles: async () => savedFiles },
+    catalog: {
+      listTracks,
+      listTrackFiles: async () => savedFiles,
+      async forgetFile(file) {
+        forgotten.push(file.path);
+      },
+    },
     trackPlays: {
       async recordPlay(track) {
         plays.push(track);
@@ -81,6 +88,7 @@ export async function startMusicPlayer({
     store,
     started,
     commands,
+    forgotten,
     plays,
     report: (event: SoundReport) => reports.at(-1)?.(event),
   };
