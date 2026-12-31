@@ -243,22 +243,24 @@ the routine starts -> your own music stops, and Calm plays
 the routine ends   -> your own music goes on from where it stopped
 ```
 
-While an announcement plays, the background music ducks or pauses, by a setting on each routine, duck by default. Ducking fades the music down to a set level, 40% of its volume by default, and fades it back up when the announcement ends. Pausing fades the music out, and when the announcement ends, the music rewinds 2 seconds and fades back in.
+While an announcement plays, the background music ducks or pauses, by a setting on each routine, duck by default. Ducking fades the music down to a set level, 40% of its volume by default, before the announcement starts, and fades it back up when the announcement ends. Pausing fades the music out before the announcement starts, and when the announcement ends, the music rewinds 2 seconds and fades back in.
 
-When the music changes while the app speaks, the music from before fades out to silence. The new music then starts under the announcement and fades in to the lower level. When the announcement ends, it fades up to its volume. The music that comes back after a task or an inner routine does the same. Your own music ducks too while a routine runs. Only the opening announcement of a routine plays before the music of that routine starts, as "Start" below describes.
+When a new step changes the music, the music from before fades out to silence before the announcement starts. The new music starts together with the announcement, and fades in to the lower level. When the announcement ends, it fades up to its volume. The music that comes back after a task or an inner routine does the same. Your own music ducks too while a routine runs. Only the opening announcement of a routine plays before the music of that routine starts, as "Start" below describes.
 
-The music fades down, or out, in 0.1 seconds. It fades up, or in, in half a second. A song that follows the end of another song in the same playlist starts at its volume, without a fade-in.
+The music fades down, or out, in the 0.1 seconds before the announcement. It fades up, or in, in half a second. When the time of a step runs out, the app knows the end in advance, so the fade starts 0.1 seconds before it, and the announcement plays on time. When you press "Done" or skip a step while music plays, the fade starts at once, and the announcement plays 0.1 seconds later. A song that follows the end of another song in the same playlist starts at its volume, without a fade-in.
 
 ```text
 Step "Stretch", music "Rock", 60%, then step "Brush teeth", music "What is already playing", in a routine with "Calm", 60%
-0.0 s  the app starts to say "Brush teeth" -> Rock fades out
-0.1 s  Rock is silent                      -> Calm goes on from where it stopped, and fades in to 24%
-0.9 s  the app is done                     -> Calm fades up to 60%
+the time of "Stretch" runs out at 5:00.0
+4:59.9  "Stretch" has 0.1 seconds left -> Rock fades out
+5:00.0  the app says "Brush teeth"     -> Rock is silent, and Calm goes on from where it stopped and fades in to 24%
+5:00.8  the app is done                -> Calm fades up to 60%
 ```
 
 ```text
 Workout routine, music "Rock", during-announcement setting: pause
-1:20.0  "10 seconds left" starts -> Rock fades out, pauses at 1:20.0
+1:19.9  the announcement is near -> Rock fades out
+1:20.0  "10 seconds left" starts -> Rock is silent, and pauses at 1:20.0
 1:22.5  the announcement ends    -> Rock resumes at 1:18.0 and fades in
 ```
 

@@ -5,7 +5,12 @@ import {
   listNextTexts,
   toStartsEndAt,
 } from '../../src/announcement/announcement';
-import { followAt, toLines, toOneStepRun } from '../_fixtures/announcement/one-step-run';
+import {
+  followAt,
+  followDuringMusic,
+  toLines,
+  toOneStepRun,
+} from '../_fixtures/announcement/one-step-run';
 
 describe('the time when the names of the started routines are said', () => {
   it('is the end of the name while the app says it, and now after that', () => {
@@ -15,6 +20,45 @@ describe('the time when the names of the started routines are said', () => {
     expect(toStartsEndAt(queues, 400)).toBe(1000);
     expect(toStartsEndAt(queues, 1200)).toBe(1200);
     expect(toStartsEndAt(new Map(), 400)).toBe(400);
+  });
+});
+
+describe('an announcement that waits 0.1 seconds until the music is silent', () => {
+  it('starts 0.1 seconds after a step that you start by hand, and keeps that time', () => {
+    const state = toOneStepRun({ routineName: 'Cleaning', stepTitle: 'Dishes', startedAt: 0 });
+    const quiet: AnnouncedRun = { ...state, announcesStart: false };
+
+    const pressed = followDuringMusic(new Map(), [{ runId: 'cleaning', state: quiet }], 0);
+    const later = followDuringMusic(pressed, [{ runId: 'cleaning', state: quiet }], 50);
+
+    expect(toLines(pressed)[0]).toBe('100 Dishes');
+    expect(toLines(later)[0]).toBe('100 Dishes');
+  });
+
+  it('keeps the 0.1 seconds when the routine takes 300 milliseconds to load', () => {
+    const state = toOneStepRun({ routineName: 'Cleaning', stepTitle: 'Dishes', startedAt: 0 });
+
+    const queues = followDuringMusic(new Map(), [{ runId: 'cleaning', state }], 300);
+
+    expect(toLines(queues)[0]).toBe('400 Cleaning');
+  });
+
+  it('starts exactly on time when the time of the step before it runs out', () => {
+    const state = toOneStepRun({ routineName: 'Cleaning', stepTitle: 'Dishes', startedAt: 0 });
+    const steps = [...state.steps, { ...state.steps[0]!, entryKey: 'next', stepTitle: 'Squats' }];
+    const first: AnnouncedRun = { ...state, steps };
+    const second = {
+      ...first,
+      currentIndex: 1,
+      currentStartedAt: 60_000,
+      currentEndsAt: 120_000,
+    };
+
+    const planned = followDuringMusic(new Map(), [{ runId: 'cleaning', state: first }], 0);
+    const started = followDuringMusic(planned, [{ runId: 'cleaning', state: second }], 60_000);
+
+    expect(toLines(planned)).toContain('60000 Squats');
+    expect(toLines(started)).toContain('60000 Squats');
   });
 });
 

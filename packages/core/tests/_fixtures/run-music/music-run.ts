@@ -2,7 +2,7 @@ import { vi } from 'vitest';
 
 import type { Routine } from '../../../src/routine/routine';
 import type { RoutineRunApis, RunListActor } from '../../../src/routine-run/routine-run';
-import { toRunMusic } from '../../../src/run-music/run-music';
+import { toMusicChangeAt, toRunMusic } from '../../../src/run-music/run-music';
 import type { Task } from '../../../src/task/task';
 import { toRoutine } from '../routine-editor/ready-routine-editor';
 import { type StepLine, toStepTask } from '../routine-run/background-run';
@@ -43,6 +43,31 @@ export function readRunMusic(actor: RunListActor) {
   return toRunMusic(snapshot, false);
 }
 
+export async function watchMusicChanges(actor: RunListActor, minutes: number): Promise<string[]> {
+  const endsAt = Date.now() + minutes * 60 * 1000;
+  const changes: string[] = [];
+  let expectedAt = toMusicChangeAt(actor.getSnapshot());
+  let last = readTopMusic(actor);
+
+  while (Date.now() < endsAt) {
+    await vi.advanceTimersByTimeAsync(1000);
+    const top = readTopMusic(actor);
+
+    if (top.key !== last.key) {
+      const clock = new Date().toISOString().slice(11, 19);
+      const isExpected = expectedAt === Date.now() ? 'expected' : 'not expected';
+      changes.push(`${clock} ${last.name} -> ${top.name}, ${isExpected}`);
+    } else if (expectedAt === Date.now()) {
+      changes.push(`expected a change that did not come, during ${top.name}`);
+    }
+
+    last = top;
+    expectedAt = toMusicChangeAt(actor.getSnapshot());
+  }
+
+  return changes;
+}
+
 export function readMusicNames(actor: RunListActor): string[] {
   return readRunMusic(actor).layers.map(({ music }) => {
     if (music.type === 'silence') {
@@ -51,6 +76,11 @@ export function readMusicNames(actor: RunListActor): string[] {
 
     return music.type === 'playlist' ? music.playlistId : (music.track.title ?? '');
   });
+}
+
+function readTopMusic(actor: RunListActor) {
+  const key = readRunMusic(actor).layers.at(-1)?.key;
+  return { key, name: readMusicNames(actor).at(-1) ?? 'nothing' };
 }
 
 function toMusic(name = 'What is already playing') {

@@ -9,6 +9,7 @@ import type {
 import type { PropsWithChildren } from 'react';
 
 import type { ClockClientInterface } from '../clock/clock.domain';
+import type { LeveledSoundInterface } from '../music-player/music-player.domain';
 import type { ChosenSound, OwnSoundStoreInterface } from './default-sound.domain';
 
 export interface AnnouncementProviderProps extends PropsWithChildren {
@@ -44,6 +45,7 @@ export interface FollowedSounds {
 export interface RunFollowerInput {
   announcementPlayer: AnnouncementPlayerInterface;
   clock: ClockClientInterface;
+  musicSound: LeveledSoundInterface;
   runList: RunListActor;
   speech: SpeechPreparationActor;
 }

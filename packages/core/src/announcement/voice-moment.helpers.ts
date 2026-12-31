@@ -1,6 +1,9 @@
 import type { RunQueues, VoiceMoment } from './announcement.domain';
 
-export function toVoiceMoment(queues: RunQueues, now: number): VoiceMoment {
+export function toVoiceMoment(
+  queues: RunQueues,
+  { now, leadMilliseconds }: { now: number; leadMilliseconds: number }
+): VoiceMoment {
   const announcements = [...queues.values()].flatMap(queue => queue.announcements);
   const plays = announcements.flatMap(({ play }) => (play === null ? [] : [play]));
   const left = plays.filter(({ endsAt }) => endsAt > now);
@@ -10,7 +13,8 @@ export function toVoiceMoment(queues: RunQueues, now: number): VoiceMoment {
     return { isSpeaking: false, changesAt: null };
   }
 
-  return first.startsAt > now
-    ? { isSpeaking: false, changesAt: first.startsAt }
+  const speaksFrom = first.startsAt - leadMilliseconds;
+  return speaksFrom > now
+    ? { isSpeaking: false, changesAt: speaksFrom }
     : { isSpeaking: true, changesAt: first.endsAt };
 }

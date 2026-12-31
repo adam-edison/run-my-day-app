@@ -5,3 +5,6 @@ export { toRoutineMusicChoices, toStepMusicChoices } from './music-choices.helpe
 export { routineMusicSchema, stepMusicSchema } from './music-setting.domain';
 export type { RunMusic } from './run-music.domain';
 export { isSameRunMusic, noRunMusic, toRunMusic } from './run-music.helpers';
+export type { MusicLevel, MusicMoment } from './run-music.domain';
+export { FADE_OUT_MILLISECONDS, toMusicMoment } from './music-level.helpers';
+export { toMusicChangeAt } from './next-music.helpers';

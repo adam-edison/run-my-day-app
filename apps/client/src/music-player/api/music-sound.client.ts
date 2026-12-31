@@ -1,8 +1,11 @@
 import type { SoundReport, SoundRequest, StartedSound } from '@run-my-day/core/music-player';
+import type { MusicLevel } from '@run-my-day/core/run-music';
 
-import type { LoweredSoundInterface, MusicSoundClientInput } from '../music-player.domain';
+import type { LeveledSoundInterface, MusicSoundClientInput } from '../music-player.domain';
 
-export class MusicSoundClient implements LoweredSoundInterface {
+export class MusicSoundClient implements LeveledSoundInterface {
+  readonly isSounding = false;
+
   constructor(_input: MusicSoundClientInput) {}
 
   start(_request: SoundRequest, report: (event: SoundReport) => void): StartedSound {
@@ -10,7 +13,7 @@ export class MusicSoundClient implements LoweredSoundInterface {
     return { send: () => undefined, stop: () => clearTimeout(refusal) };
   }
 
-  setLowered(_isLowered: boolean): void {
+  setLevel(_level: MusicLevel): void {
     return;
   }
 }

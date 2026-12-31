@@ -58,7 +58,7 @@ import type { DeviceDataInterface } from './device-data/device-data.domain';
 import type { PageReturnInterface } from './device-data/page-return.domain';
 import type { TabLockInterface } from './device-data/tab-lock.domain';
 import type { IdClientInterface } from './id/id.domain';
-import type { LoweredSoundInterface } from './music-player/music-player.domain';
+import type { LeveledSoundInterface } from './music-player/music-player.domain';
 import type { ScreenWakeLockInterface } from './screen-wake-lock/screen-wake-lock.domain';
 import type { CopiedStepsInterface } from './task/step.domain';
 import type { ImagePickerInterface } from './task-image/task-image.domain';
@@ -90,7 +90,7 @@ export interface AppClients {
   trackPlays: TrackPlayRecorderInterface & FilePlaysInterface;
   tracksPerPage: TracksPerPageInterface;
   musicFolderAccess: MusicFolderAccessInterface;
-  musicSound: LoweredSoundInterface;
+  musicSound: LeveledSoundInterface;
   musicStore: MusicStoreInterface;
   calendarApi: CalendarApiInterface & CalendarEventsApiInterface;
   authorizationPage: AuthorizationPageInterface;

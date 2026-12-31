@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+
+import { toMusicMoment } from '../../src/run-music/run-music';
+import { toQueues } from '../_fixtures/announcement/played-queues';
+
+describe('how loud the music is at a moment of a run', () => {
+  it('is lowered from 0.1 seconds before the app speaks until it is done', () => {
+    const queues = toQueues([{ sound: 'speech', startsAt: 1000, endsAt: 1600 }]);
+    const input = { queues, musicChangesAt: Number.POSITIVE_INFINITY };
+
+    expect(toMusicMoment(input, 0)).toEqual({ level: 'full', changesAt: 900 });
+    expect(toMusicMoment(input, 900)).toEqual({ level: 'lowered', changesAt: 1600 });
+    expect(toMusicMoment(input, 1600)).toEqual({ level: 'full', changesAt: null });
+  });
+
+  it('is silent from 0.1 seconds before other music starts', () => {
+    const queues = toQueues([{ sound: 'speech', startsAt: 1000, endsAt: 1600 }]);
+    const input = { queues, musicChangesAt: 1000 };
+
+    expect(toMusicMoment(input, 0)).toEqual({ level: 'full', changesAt: 900 });
+    expect(toMusicMoment(input, 900)).toEqual({ level: 'silent', changesAt: 2000 });
+  });
+
+  it('comes back when the expected change does not come within a second', () => {
+    const input = { queues: toQueues([null]), musicChangesAt: 1000 };
+
+    expect(toMusicMoment(input, 1999)).toEqual({ level: 'silent', changesAt: 2000 });
+    expect(toMusicMoment(input, 2000)).toEqual({ level: 'full', changesAt: null });
+  });
+});

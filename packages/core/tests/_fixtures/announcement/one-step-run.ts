@@ -55,21 +55,31 @@ export function toOneStepRun({ routineName, stepTitle, startedAt }: OneStepRun):
   };
 }
 
-export function followAt(
-  queues: RunQueues,
-  runs: { runId: string; state: AnnouncedRun }[],
-  now: number
-) {
-  const listed = runs.map(run => ({ ...run, isContinued: false }));
-  return followRuns(
-    queues,
-    { runs: listed, background: [], isElsewhere: false },
-    { openedAt: 0, now, sounds }
-  );
+type StartedRuns = { runId: string; state: AnnouncedRun }[];
+
+export function followAt(queues: RunQueues, runs: StartedRuns, now: number): RunQueues {
+  return follow(queues, runs, { now, leadMilliseconds: 0 });
+}
+
+export function followDuringMusic(queues: RunQueues, runs: StartedRuns, now: number): RunQueues {
+  return follow(queues, runs, { now, leadMilliseconds: 100 });
 }
 
 export function toLines(queues: RunQueues): string[] {
   return listPlannedSounds(queues).map(
     ({ startsAt, sound, text }) => `${startsAt} ${sound === 'speech' ? text : 'default sound'}`
+  );
+}
+
+function follow(
+  queues: RunQueues,
+  runs: StartedRuns,
+  moment: { now: number; leadMilliseconds: number }
+): RunQueues {
+  const listed = runs.map(run => ({ ...run, isContinued: false }));
+  return followRuns(
+    queues,
+    { runs: listed, background: [], isElsewhere: false },
+    { openedAt: 0, sounds, ...moment }
   );
 }

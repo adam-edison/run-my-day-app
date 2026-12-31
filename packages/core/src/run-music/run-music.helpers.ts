@@ -1,5 +1,4 @@
 import { isSameValue } from '../change/item-changes.helpers';
-import type { BackgroundTask } from '../routine-run/background-task.domain';
 import { toSentPlace } from '../routine-run/background-task.helpers';
 import { listRoutines } from '../routine-run/inner-run.helpers';
 import type { RoutineRunState } from '../routine-run/routine-run.domain';
@@ -7,7 +6,7 @@ import type { ListedRunState, RunListSnapshot } from '../routine-run/run-list.do
 import { isGoingPhase, listRunStates } from '../routine-run/run-list-state.helpers';
 import type { RunStep } from '../routine-run/run-step.domain';
 import type { StepMusic } from './music-setting.domain';
-import type { PlacedLayer, RunMusic } from './run-music.domain';
+import type { PlacedLayer, RunMusic, SentTask } from './run-music.domain';
 
 export const noRunMusic: RunMusic = {
   phase: 'none',
@@ -19,14 +18,14 @@ export const noRunMusic: RunMusic = {
 
 export function toRunMusic(snapshot: RunListSnapshot, isWaiting: boolean): RunMusic {
   const { background } = snapshot.context;
-  const going = listRunStates(snapshot).filter(({ state }) => isGoingPhase(state.phase));
+  const going = listGoingRuns(snapshot);
   const shown = going.at(-1);
 
   if (shown === undefined) {
     return noRunMusic;
   }
 
-  const placed = going.flatMap(run => toRunLayers(run, background));
+  const placed = going.flatMap(({ state }) => toRunLayers(state, background));
   return {
     phase: shown.state.phase === 'paused' ? 'paused' : 'running',
     runIds: going.map(({ runId }) => runId),
@@ -40,7 +39,11 @@ export function isSameRunMusic(one: RunMusic, other: RunMusic): boolean {
   return isSameValue(one, other);
 }
 
-function toRunLayers({ state }: ListedRunState, background: BackgroundTask[]): PlacedLayer[] {
+export function listGoingRuns(snapshot: RunListSnapshot): ListedRunState[] {
+  return listRunStates(snapshot).filter(({ state }) => isGoingPhase(state.phase));
+}
+
+export function toRunLayers(state: RoutineRunState, background: SentTask[]): PlacedLayer[] {
   const root = toLayer({ key: state.runId, music: state.music, startIndex: -1 });
   const layers = [...root, ...toInnerLayers(state), ...toTaskLayers(state, background)];
   return layers.sort((one, other) => one.startIndex - other.startIndex);
@@ -61,7 +64,7 @@ function toInnerLayers(run: RoutineRunState): PlacedLayer[] {
   });
 }
 
-function toTaskLayers(run: RoutineRunState, background: BackgroundTask[]): PlacedLayer[] {
+function toTaskLayers(run: RoutineRunState, background: SentTask[]): PlacedLayer[] {
   const { runId, steps, currentIndex } = run;
   const sent = background
     .filter(task => task.hostRunId === runId)

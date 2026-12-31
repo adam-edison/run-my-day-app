@@ -29,7 +29,7 @@ export function toFollowedRuns(snapshot: RunListSnapshot): FollowedRuns {
 export function followRuns(
   queues: RunQueues,
   { runs, background, isElsewhere }: FollowedRuns,
-  { openedAt, now, sounds }: AnnouncementMoment & { openedAt: number }
+  { openedAt, now, sounds, leadMilliseconds }: AnnouncementMoment & { openedAt: number }
 ): RunQueues {
   if (isElsewhere) {
     return new Map();
@@ -51,7 +51,7 @@ export function followRuns(
     const isContinued = 'run' in source && source.run.isContinued;
     const queue = queues.get(id) ?? openAnnouncementQueue(isContinued ? now : openedAt);
     const othersFreeAt = toOthersFreeAt({ id, queues, followed }, now);
-    const moment = { now, sounds, freeAt: Math.max(now, othersFreeAt) };
+    const moment = { now, sounds, leadMilliseconds, freeAt: Math.max(now, othersFreeAt) };
     const next =
       'run' in source
         ? followRun(queue, source.run.state, moment)

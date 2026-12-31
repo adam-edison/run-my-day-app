@@ -1,13 +1,16 @@
-const LOWERED_SHARE = 0.4;
-const LOWER_MILLISECONDS = 100;
-const RAISE_MILLISECONDS = 500;
+import { FADE_OUT_MILLISECONDS, type MusicLevel } from '@run-my-day/core/run-music';
+
+const shares: Record<MusicLevel, number> = { full: 1, lowered: 0.4, silent: 0 };
+
+const FADE_IN_MILLISECONDS = 500;
 const STEP_MILLISECONDS = 20;
 
 export class FadingVolume {
   private readonly element: HTMLAudioElement;
   private fullVolume = 1;
   private share = 1;
-  private isLowered = false;
+  private target = 1;
+  private level: MusicLevel = 'full';
   private isEnding = false;
   private isNextFadedIn = false;
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -20,40 +23,43 @@ export class FadingVolume {
     this.endFade();
     this.fullVolume = fullVolume;
     this.isEnding = false;
-    const share = this.toShare();
-
-    if (this.isNextFadedIn || this.isLowered) {
-      this.show(0);
-      this.fade(share, RAISE_MILLISECONDS);
-    } else {
-      this.show(share);
-    }
-
+    const isFadedIn = this.isNextFadedIn || this.level !== 'full';
     this.isNextFadedIn = false;
+    this.target = isFadedIn ? 0 : 1;
+    this.show(this.target);
+    this.fadeToLevel();
   }
 
-  fadeOut(): Promise<void> {
+  async fadeOut(): Promise<void> {
     this.isEnding = true;
     this.isNextFadedIn = true;
-    return new Promise(resolve => this.fade(0, LOWER_MILLISECONDS, resolve));
+
+    if (this.share > 0) {
+      await new Promise<void>(resolve => this.fade(0, resolve));
+    }
   }
 
-  setLowered(isLowered: boolean): void {
-    if (this.isLowered === isLowered) {
-      return;
-    }
-
-    this.isLowered = isLowered;
+  setLevel(level: MusicLevel): void {
+    this.level = level;
 
     if (!this.isEnding) {
-      const share = this.toShare();
-      this.fade(share, isLowered ? LOWER_MILLISECONDS : RAISE_MILLISECONDS);
+      this.fadeToLevel();
     }
   }
 
-  private fade(to: number, milliseconds: number, onEnd?: () => void): void {
+  private fadeToLevel(): void {
+    const share = shares[this.level];
+
+    if (share !== this.target) {
+      this.fade(share);
+    }
+  }
+
+  private fade(to: number, onEnd?: () => void): void {
     this.endFade();
+    this.target = to;
     const from = this.share;
+    const milliseconds = to < from ? FADE_OUT_MILLISECONDS : FADE_IN_MILLISECONDS;
     const startedAt = performance.now();
     this.timer = setInterval(() => {
       const part = Math.min(1, (performance.now() - startedAt) / milliseconds);
@@ -69,10 +75,6 @@ export class FadingVolume {
   private show(share: number): void {
     this.share = share;
     this.element.volume = this.fullVolume * share;
-  }
-
-  private toShare(): number {
-    return this.isLowered ? LOWERED_SHARE : 1;
   }
 
   private endFade(): void {

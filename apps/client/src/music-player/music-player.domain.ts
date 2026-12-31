@@ -7,6 +7,7 @@ import type {
   PlaylistPlace,
   QueuedTrack,
 } from '@run-my-day/core/music-player';
+import type { MusicLevel } from '@run-my-day/core/run-music';
 import type { PropsWithChildren } from 'react';
 
 import type { DeviceDataInterface } from '../device-data/device-data.domain';
@@ -23,8 +24,9 @@ export interface MusicFilesInterface {
   openFile(file: MusicFile): Promise<OpenedMusicFile>;
 }
 
-export interface LoweredSoundInterface extends MusicSoundInterface {
-  setLowered(isLowered: boolean): void;
+export interface LeveledSoundInterface extends MusicSoundInterface {
+  readonly isSounding: boolean;
+  setLevel(level: MusicLevel): void;
 }
 
 export interface SoundOutput {

@@ -13,6 +13,7 @@ import {
   toRoutineRunState,
   toRunListState,
 } from '../../../src/routine-run/routine-run';
+import { toMusicChangeAt } from '../../../src/run-music/run-music';
 import { applyStepDone, applyStepInterruption, applyStepReady } from '../../../src/sync/sync';
 import type { Task } from '../../../src/task/task';
 import type { TaskView } from '../../../src/task-view/task-view.domain';
@@ -82,6 +83,10 @@ export class CalendarDay {
 
   listen(): BackgroundListener {
     return new BackgroundListener(this.requireActor());
+  }
+
+  readMusicChange(): number {
+    return toMusicChangeAt(this.requireActor().getSnapshot());
   }
 
   get now(): string {

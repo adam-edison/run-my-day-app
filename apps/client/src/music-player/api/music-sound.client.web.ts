@@ -1,24 +1,29 @@
 import type { SoundReport, SoundRequest, StartedSound } from '@run-my-day/core/music-player';
+import type { MusicLevel } from '@run-my-day/core/run-music';
 
 import { FadingVolume } from '../fading-volume';
 import { FileSound } from '../file-sound';
 import type {
-  LoweredSoundInterface,
+  LeveledSoundInterface,
   MusicFilesInterface,
   MusicSoundClientInput,
   OpenedMusicFile,
   SoundOutput,
 } from '../music-player.domain';
 
-export class MusicSoundClient implements LoweredSoundInterface {
+export class MusicSoundClient implements LeveledSoundInterface {
   private readonly musicFiles: MusicFilesInterface;
   private readonly createElement: () => HTMLAudioElement;
   private output: SoundOutput | null = null;
-  private isLowered = false;
+  private level: MusicLevel = 'full';
 
   constructor({ musicFiles, createElement = () => new Audio() }: MusicSoundClientInput) {
     this.musicFiles = musicFiles;
     this.createElement = createElement;
+  }
+
+  get isSounding(): boolean {
+    return this.output !== null && !this.output.element.paused;
   }
 
   start({ file, ...place }: SoundRequest, report: (event: SoundReport) => void): StartedSound {
@@ -29,15 +34,15 @@ export class MusicSoundClient implements LoweredSoundInterface {
     return sound;
   }
 
-  setLowered(isLowered: boolean): void {
-    this.isLowered = isLowered;
-    this.output?.volume.setLowered(isLowered);
+  setLevel(level: MusicLevel): void {
+    this.level = level;
+    this.output?.volume.setLevel(level);
   }
 
   private createOutput(): SoundOutput {
     const element = this.createElement();
     const volume = new FadingVolume(element);
-    volume.setLowered(this.isLowered);
+    volume.setLevel(this.level);
     return { element, volume, freed: Promise.resolve() };
   }
 

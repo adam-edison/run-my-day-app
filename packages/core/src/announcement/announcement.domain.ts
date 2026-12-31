@@ -65,6 +65,7 @@ export interface AnnouncementPlay {
 }
 
 export interface QueuedAnnouncement extends DueAnnouncement {
+  playsFrom: number;
   play: AnnouncementPlay | null;
 }
 
@@ -87,6 +88,7 @@ export interface AnnouncementSounds {
 
 export interface AnnouncementMoment {
   now: number;
+  leadMilliseconds?: number;
   sounds: AnnouncementSounds;
 }
 
