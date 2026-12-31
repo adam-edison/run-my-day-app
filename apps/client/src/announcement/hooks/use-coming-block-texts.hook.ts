@@ -3,6 +3,8 @@ import type { RunListActor } from '@run-my-day/core/routine-run';
 import { useSelector } from '@xstate/react';
 import { useEffect, useState } from 'react';
 
+const LONGEST_LISTS_WAIT_MILLISECONDS = 2000;
+
 export function useComingBlockTexts(actor: RunListActor): string[] | null {
   const blockLists = useSelector(actor, ({ context }) => context.blockLists);
   const deviceTimeZone = useSelector(actor, ({ context }) => context.deviceTimeZone);
@@ -16,7 +18,11 @@ export function useComingBlockTexts(actor: RunListActor): string[] | null {
 
   useEffect(() => {
     if (blockLists === null) {
-      return;
+      const deadline = setTimeout(
+        () => setTexts(current => current ?? []),
+        LONGEST_LISTS_WAIT_MILLISECONDS
+      );
+      return () => clearTimeout(deadline);
     }
 
     const controller = new AbortController();

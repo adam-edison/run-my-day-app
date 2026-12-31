@@ -23,12 +23,14 @@ export function createVoiceRequest({ voice }: SpeechPorts) {
   return fromCallback<SpeechRequestEvent>(({ sendBack }) => {
     const answer = voice
       .open(download => sendBack({ type: 'downloaded', download }))
-      .then(() => readVoiceBytes(voice))
       .then(
-        (voiceBytes): SpeechRequestEvent => ({ type: 'voiceOpened', voiceBytes }),
-        (): SpeechRequestEvent => ({ type: 'voiceFailed' })
+        () => 'voiceOpened' as const,
+        () => 'voiceFailed' as const
       );
-    void answer.then(sendBack);
+    void answer.then(async type => {
+      const voiceBytes = await readVoiceBytes(voice);
+      sendBack({ type, voiceBytes });
+    });
   });
 }
 

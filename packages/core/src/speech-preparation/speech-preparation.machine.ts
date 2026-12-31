@@ -1,4 +1,4 @@
-import { assertEvent, assign, enqueueActions, setup } from 'xstate';
+import { assign, enqueueActions, setup } from 'xstate';
 
 import {
   hasRoom,
@@ -100,7 +100,7 @@ export function createSpeechPreparationMachine(ports: SpeechPorts) {
         on: {
           downloaded: { actions: 'recordDownload' },
           voiceOpened: { target: 'speaking', actions: 'recordVoice' },
-          voiceFailed: 'failed',
+          voiceFailed: { target: 'failed', actions: 'recordVoice' },
         },
       },
       failed: { on: { retried: 'downloading' } },
@@ -113,7 +113,7 @@ export function createSpeechPreparationMachine(ports: SpeechPorts) {
         invoke: { src: 'openVoice' },
         on: {
           voiceOpened: { target: 'speaking', actions: 'recordVoice' },
-          voiceFailed: 'startFailed',
+          voiceFailed: { target: 'startFailed', actions: 'recordVoice' },
         },
       },
       speaking: {
@@ -143,7 +143,10 @@ function toNextText({ context }: SpeechPreparationPieceInput): string {
   return text;
 }
 
-function toSaveInput({ context, event }: SpeechPreparationPieceInput): SaveRequestInput {
-  assertEvent(event, 'spoken');
-  return context.made ?? { ...event, textsToRemove: [] };
+function toSaveInput({ context }: SpeechPreparationPieceInput): SaveRequestInput {
+  if (context.made === null) {
+    throw new Error('There is no speech to save');
+  }
+
+  return context.made;
 }

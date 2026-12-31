@@ -75,8 +75,7 @@ export type SpeechRequestEvent =
       voiceBytes: number;
     }
   | { type: 'downloaded'; download: VoiceDownload }
-  | { type: 'voiceOpened'; voiceBytes: number }
-  | { type: 'voiceFailed' }
+  | { type: 'voiceOpened' | 'voiceFailed'; voiceBytes: number }
   | ({ type: 'spoken' } & MadeSpeech)
   | { type: 'saved' }
   | { type: 'speechRefused'; text: string };

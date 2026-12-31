@@ -22,13 +22,8 @@ export class VoiceClient implements VoiceInterface {
     return model !== undefined;
   }
 
-  async readSavedBytes(): Promise<number> {
-    const reads = files.map(async ({ path, bytes }) => {
-      const file = await caches.match(`/speech/${path}`, { ignoreSearch: true });
-      return file === undefined ? 0 : bytes;
-    });
-    const sizes = await Promise.all(reads);
-    return sizes.reduce((sum, bytes) => sum + bytes, 0);
+  readSavedBytes(): Promise<number> {
+    return readCachedBytes(files);
   }
 
   async open(onProgress: (download: VoiceDownload) => void): Promise<void> {
@@ -38,12 +33,13 @@ export class VoiceClient implements VoiceInterface {
 
     const worker = new Worker(WORKER_ADDRESS, { type: 'module' });
     this.worker = worker;
-    let savedBytes = 0;
-    void this.readSavedBytes()
-      .then(bytes => (savedBytes = bytes))
+    let otherBytes = 0;
+    const otherFiles = files.filter(({ path }) => `/speech/${path}` !== MODEL_ADDRESS);
+    void readCachedBytes(otherFiles)
+      .then(bytes => (otherBytes = bytes))
       .catch(() => undefined);
     const reportAllFiles = ({ loadedBytes }: VoiceDownload) =>
-      onProgress({ loadedBytes: savedBytes + loadedBytes, totalBytes: this.fullBytes });
+      onProgress({ loadedBytes: otherBytes + loadedBytes, totalBytes: this.fullBytes });
 
     try {
       const request: VoiceRequest = { type: 'open', modelFolder, runtimeFolder, voice };
@@ -105,4 +101,13 @@ export class VoiceClient implements VoiceInterface {
       worker.postMessage(request);
     });
   }
+}
+
+async function readCachedBytes(listed: typeof files): Promise<number> {
+  const reads = listed.map(async ({ path, bytes }) => {
+    const file = await caches.match(`/speech/${path}`, { ignoreSearch: true });
+    return file === undefined ? 0 : bytes;
+  });
+  const sizes = await Promise.all(reads);
+  return sizes.reduce((sum, bytes) => sum + bytes, 0);
 }

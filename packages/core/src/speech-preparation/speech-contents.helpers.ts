@@ -47,7 +47,7 @@ export function toDownloadContents({ event }: SpeechPreparationPieceInput) {
 }
 
 export function toVoiceContents({ event }: SpeechPreparationPieceInput) {
-  assertEvent(event, 'voiceOpened');
+  assertEvent(event, ['voiceOpened', 'voiceFailed']);
   return { voiceBytes: event.voiceBytes };
 }
 

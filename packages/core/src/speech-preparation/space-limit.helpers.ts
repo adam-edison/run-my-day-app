@@ -7,7 +7,7 @@ import {
   SPACE_LIMIT_STEP,
 } from './space-limit.domain';
 
-const amountPattern = /^\d+(\.\d+)?$/;
+const amountPattern = /^\d+([.,]\d+)?$/;
 
 export function toSavedSpaceLimit(savedText: string | null): number {
   const megabytes = Number(savedText);
@@ -52,7 +52,8 @@ export function toMegabytes({ text, unit }: SizeAmount): number {
     return Number.NaN;
   }
 
-  const amount = Number(typed);
+  const withPoint = typed.replace(',', '.');
+  const amount = Number(withPoint);
   return unit === 'MB' ? amount : Math.round(amount * MEGABYTES_PER_GIGABYTE);
 }
 

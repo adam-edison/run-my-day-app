@@ -73,6 +73,32 @@ describe('the announcements that you need first', () => {
     day.close();
   });
 
+  it('takes only the steps that fit in the time of a block before the next block', async () => {
+    const titles = ['Dishes', 'Laundry', 'Vacuum', 'Windows', 'Trash'];
+    const chores = titles.map(title => toTaskWithSteps(title, [{ title, estimateSeconds: 600 }]));
+    const read = toTaskWithSteps('Read', [{ title: 'Read', estimateSeconds: 600 }]);
+    const home = toViewOf('Home view', titles);
+    const study = toViewOf('Study view', ['Read']);
+    const day = new CalendarDay({
+      tasks: [...chores, read],
+      taskViews: [home, study],
+      blocks: [
+        toTestBlock('Chores', { entries: toEntries([home]) }),
+        toTestBlock('Study', { entries: toEntries([study]) }),
+      ],
+      calendarRead: toCalendarRead([
+        toTimedEvent('chores', 'Chores', ['09:00', '09:30']),
+        toTimedEvent('study', 'Study', ['14:00', '14:30']),
+      ]),
+    });
+    await day.openAt('07:00');
+
+    const texts = listSpeechTexts(day, ['Windows', 'Trash']);
+
+    expect(texts).toEqual(['Dishes', 'Laundry', 'Vacuum', 'Read', 'Windows', 'Trash']);
+    day.close();
+  });
+
   it('moves a weekly routine to the front once its block is on the calendar', async () => {
     const plants = toTaskWithSteps('Plants', [{ title: 'Plants', estimateSeconds: 600 }]);
     const rent = toTaskWithSteps('Rent', [{ title: 'Rent', estimateSeconds: 600 }]);

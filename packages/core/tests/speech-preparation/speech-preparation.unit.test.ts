@@ -32,6 +32,19 @@ describe('preparation of speech', () => {
     expect(readState()).toMatchObject({ voiceBytes: 140_000_000, usedBytes: 140_001_244 });
   });
 
+  it('counts the files that a failed download left on the device in the used space', async () => {
+    const voice = new FakeVoice();
+    const speechStore = new MemorySpeechStore();
+    const { readState } = startPreparation({ voice, speechStore }, []);
+    await vi.waitFor(() => expect(voice.openings).toHaveLength(1));
+    voice.isOnThisDevice = true;
+
+    voice.openings[0]?.reject(new Error('No connection'));
+
+    await vi.waitFor(() => expect(readState().voice).toBe('failed'));
+    expect(readState().usedBytes).toBe(350_000_000);
+  });
+
   it('is not prepared while the voice downloads, and counts the announcements to prepare', async () => {
     const voice = new FakeVoice();
     const speechStore = new MemorySpeechStore();

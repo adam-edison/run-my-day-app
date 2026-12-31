@@ -34,6 +34,24 @@ describe('the space limit of the prepared announcements', () => {
     expect(speechStore.mostBytes).toBeLessThanOrEqual(2500);
   });
 
+  it('makes the removed speech of a weekly routine again once you need it first', async () => {
+    const voice = toVoiceThatLeaves(5000);
+    const speechStore = new MemorySpeechStore({ Dishes: 600, 'Water the plants': 1600 });
+    const ports = { voice, speechStore };
+    const { actor, readState } = startPreparation(ports, ['Dishes', 'Water the plants'], 400);
+    await vi.waitFor(() => expect(readState().isPrepared).toBe(true));
+    actor.send({ type: 'textsChanged', texts: ['Shower', 'Dishes', 'Water the plants'] });
+    await vi.waitFor(() => expect(readState().isSpaceFull).toBe(true));
+    const keptWithoutBlock = [...speechStore.lengths.keys()];
+
+    actor.send({ type: 'textsChanged', texts: ['Water the plants', 'Dishes', 'Shower'] });
+
+    await vi.waitFor(() => expect(readState().isSpaceFull).toBe(true));
+    expect(keptWithoutBlock).toEqual(['Dishes', 'Shower']);
+    expect([...speechStore.lengths.keys()]).toEqual(['Dishes', 'Water the plants']);
+    expect(speechStore.mostBytes).toBeLessThanOrEqual(5000);
+  });
+
   it('does not make the speech that did not fit again when another text changes', async () => {
     const voice = toVoiceThatLeaves(2500);
     const speechStore = new MemorySpeechStore();

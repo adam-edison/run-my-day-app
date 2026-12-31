@@ -48,7 +48,7 @@ describe('the choice of the space limit', () => {
 
   it('takes a typed number only when it is a step of 100 MB within the range', () => {
     const inMegabytes = ['500', '1200', '650', '300', '9000', 'five', ''];
-    const inGigabytes = ['1.1', '0.6', '2.3', '1.15', '0.3'];
+    const inGigabytes = ['1.1', '1,2', '0.6', '2.3', '1.15', '0.3'];
 
     const typed = [
       ...inMegabytes.map(text => toMegabytes({ text, unit: 'MB' })),
@@ -56,7 +56,7 @@ describe('the choice of the space limit', () => {
     ];
 
     expect(typed.filter(megabytes => isSpaceLimit(megabytes, 2300))).toEqual([
-      500, 1200, 1100, 600, 2300,
+      500, 1200, 1100, 1200, 600, 2300,
     ]);
   });
 });

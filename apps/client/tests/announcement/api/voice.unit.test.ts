@@ -22,8 +22,9 @@ describe('voice in the browser', () => {
     expect(worker.requests.at(-1)).toEqual({ type: 'speak', text: 'Dishes' });
   });
 
-  it('counts the files that the browser already holds in the download', async () => {
+  it('counts each file once in the download, also when the browser holds the largest file', async () => {
     const storage = new CacheStorageFake();
+    await storage.put('/speech/kokoro-1939ad2/resolve/main/onnx/model.onnx', new Response('model'));
     await storage.put('/speech/kokoro-1939ad2/voices/af_heart.bin', new Response('voice'));
     vi.stubGlobal('caches', storage);
     const onProgress = vi.fn();

@@ -3,6 +3,7 @@ import { screen, userEvent } from '@testing-library/react-native';
 import { SpaceLimitFake } from '../../_fakes/announcement/space-limit.fake';
 import { SpeechTextApiFake } from '../../_fakes/announcement/speech-text-api.fake';
 import { VoiceFake } from '../../_fakes/announcement/voice.fake';
+import { CalendarApiFake } from '../../_fakes/calendar/calendar-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
 
@@ -67,6 +68,18 @@ describe('space of the announcements', () => {
     await openSettings(createAppClientsFake({ spaceLimit }), '/settings/announcements');
 
     expect(await screen.findByRole('button', { name: 'Space limit, 1.2 GB' })).toBeOnTheScreen();
+  });
+
+  it('prepares the announcements also when the calendar cannot be read', async () => {
+    const calendarApi = new CalendarApiFake();
+    calendarApi.failsRead = true;
+    const speechTextApi = new SpeechTextApiFake(['Dishes', 'Shower']);
+    const clients = createAppClientsFake({ calendarApi, speechTextApi });
+    await openSettings(clients, '/settings/announcements');
+
+    expect(
+      await screen.findByText('2 announcements, under 1 MB', {}, { timeout: 4000 })
+    ).toBeOnTheScreen();
   });
 
   it('says that the space is full, and prepares the rest after you raise the limit', async () => {
