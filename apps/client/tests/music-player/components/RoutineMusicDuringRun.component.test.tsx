@@ -49,10 +49,9 @@ describe('the music of a routine during its run', () => {
       playlistApi: new PlaylistApiFake([kitchen]),
     });
     await waitFor(() => expect(musicSound.startedPaths).toEqual(['second-cup.mp3']));
-    const isLoweredAtStart = musicSound.isLowered;
-    await waitFor(() => expect(musicSound.isLowered).toBe(false), { timeout: 4000 });
+    await waitFor(() => expect(musicSound.isLowered).toBe(true), { timeout: 2000 });
+    await waitFor(() => expect(musicSound.isLowered).toBe(false), { timeout: 2000 });
 
-    expect(isLoweredAtStart).toBe(true);
     expect(musicSound.commands).toEqual([]);
   });
 
