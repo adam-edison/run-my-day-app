@@ -4,11 +4,14 @@ import type { CatalogTrack } from '../../../src/music-library/music-library';
 import {
   createMusicPlayerMachine,
   type MusicPlayerActor,
+  type MusicPlace,
   type SavedMusic,
   type SoundReport,
   type SoundRequest,
   toMusicPlayerState,
 } from '../../../src/music-player/music-player';
+import type { PlaylistTrack } from '../../../src/playlist/playlist';
+import type { TrackFile } from '../../../src/track-file/track-file';
 
 export class MusicStoreFake {
   saved: SavedMusic | null;
@@ -22,10 +25,11 @@ export class MusicStoreFake {
   }
 
   async saveTracks({ source, tracks }: Pick<SavedMusic, 'source' | 'tracks'>): Promise<void> {
-    this.saved = { index: 0, seconds: 0, heldByRun: null, source, tracks };
+    const nothingHeard = { seconds: 0, heardSeconds: 0, isPlayRecorded: false };
+    this.saved = { index: 0, ...nothingHeard, heldByRun: null, source, tracks };
   }
 
-  async savePlace(place: Pick<SavedMusic, 'index' | 'seconds' | 'heldByRun'>): Promise<void> {
+  async savePlace(place: MusicPlace): Promise<void> {
     this.saved = this.saved === null ? null : { ...this.saved, ...place };
   }
 
@@ -37,17 +41,36 @@ export class MusicStoreFake {
 export async function startMusicPlayer({
   catalog = [],
   listTracks = async () => catalog,
+  savedFiles = [],
   store = new MusicStoreFake(),
 }: {
   catalog?: CatalogTrack[];
   listTracks?: () => Promise<CatalogTrack[]>;
+  savedFiles?: TrackFile[];
   store?: MusicStoreFake;
 } = {}) {
   const started: SoundRequest[] = [];
   const commands: string[] = [];
+  const forgotten: string[] = [];
+  const restored: string[] = [];
+  const plays: PlaylistTrack[] = [];
   const reports: ((event: SoundReport) => void)[] = [];
   const machine = createMusicPlayerMachine({
-    catalog: { listTracks },
+    catalog: {
+      listPlayableTracks: listTracks,
+      listTrackFiles: async () => savedFiles,
+      async forgetFile(file) {
+        forgotten.push(file.path);
+      },
+      async restoreFile(file) {
+        restored.push(file.path);
+      },
+    },
+    trackPlays: {
+      async recordPlay(track) {
+        plays.push(track);
+      },
+    },
     sound: {
       start(request, report) {
         started.push(request);
@@ -69,6 +92,9 @@ export async function startMusicPlayer({
     store,
     started,
     commands,
+    forgotten,
+    restored,
+    plays,
     report: (event: SoundReport) => reports.at(-1)?.(event),
   };
 }

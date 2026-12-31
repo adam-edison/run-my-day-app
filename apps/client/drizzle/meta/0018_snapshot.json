@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "be4c1f05-1cbb-4322-8e7c-41ec257d27b5",
+  "id": "74bb8e97-a926-44aa-946a-cdd76079c268",
   "prevId": "b687f078-5828-4c12-a28f-2ef9a0548519",
   "tables": {
     "app_version": {
@@ -179,6 +179,44 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "played_track": {
+      "name": "played_track",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "track": {
+          "name": "track",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "play_count": {
+          "name": "play_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "last_played_at": {
+          "name": "last_played_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "playlist": {
       "name": "playlist",
       "columns": {
@@ -335,15 +373,7 @@
           "autoincrement": false
         }
       },
-      "indexes": {
-        "task_position": {
-          "name": "task_position",
-          "columns": [
-            "position"
-          ],
-          "isUnique": false
-        }
-      },
+      "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
@@ -372,14 +402,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "speech_texts": {
-          "name": "speech_texts",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'[]'"
         },
         "title": {
           "name": "title",
@@ -775,6 +797,37 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "earlier_track_details": {
+      "name": "earlier_track_details",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "details": {
+          "name": "details",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "earlier_details": {
+          "name": "earlier_details",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "music_folders": {
       "name": "music_folders",
       "columns": {
@@ -810,66 +863,6 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "scanned_files": {
-      "name": "scanned_files",
-      "columns": {
-        "folder_id": {
-          "name": "folder_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "path": {
-          "name": "path",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "size": {
-          "name": "size",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "modified_at": {
-          "name": "modified_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "scanned_files_folder_id_music_folders_id_fk": {
-          "name": "scanned_files_folder_id_music_folders_id_fk",
-          "tableFrom": "scanned_files",
-          "tableTo": "music_folders",
-          "columnsFrom": [
-            "folder_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "scanned_files_folder_id_path_pk": {
-          "columns": [
-            "folder_id",
-            "path"
-          ],
-          "name": "scanned_files_folder_id_path_pk"
-        }
-      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
@@ -995,6 +988,22 @@
           "notNull": true,
           "autoincrement": false
         },
+        "heard_seconds": {
+          "name": "heard_seconds",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "is_play_recorded": {
+          "name": "is_play_recorded",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
         "held_by_run": {
           "name": "held_by_run",
           "type": "text",
@@ -1030,6 +1039,66 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "scanned_files": {
+      "name": "scanned_files",
+      "columns": {
+        "folder_id": {
+          "name": "folder_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "path": {
+          "name": "path",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "size": {
+          "name": "size",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "modified_at": {
+          "name": "modified_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "scanned_files_folder_id_music_folders_id_fk": {
+          "name": "scanned_files_folder_id_music_folders_id_fk",
+          "tableFrom": "scanned_files",
+          "tableTo": "music_folders",
+          "columnsFrom": [
+            "folder_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "scanned_files_folder_id_path_pk": {
+          "columns": [
+            "folder_id",
+            "path"
+          ],
+          "name": "scanned_files_folder_id_path_pk"
+        }
+      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     }

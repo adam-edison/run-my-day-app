@@ -52,7 +52,8 @@ import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
 import { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
 import { addLabelServices, type LabelServices } from './label/label.container';
-import { addPlaylistServices, type PlaylistServices } from './playlist/playlist.container';
+import { addPlaylistServices } from './playlist/playlist.container';
+import { addTrackPlayServices, type MusicServices } from './track-play/track-play.container';
 import { RoutineController } from './routine/routine.controller';
 import type { RoutineRepositoryInterface, RoutineServiceInterface } from './routine/routine.domain';
 import { TaskController } from './task/task.controller';
@@ -85,7 +86,7 @@ import type {
   AppliedChangeServiceInterface,
 } from './applied-change/applied-change.domain';
 
-type ItemServices = TaskCommentServices & TaskViewServices & PlaylistServices & LabelServices;
+type ItemServices = TaskCommentServices & TaskViewServices & MusicServices & LabelServices;
 
 interface AppServices extends CalendarServices, ItemServices, DeviceSyncServices {
   appContainer: AppContainer;
@@ -170,6 +171,7 @@ export function createAppContainer(config: AppConfig): AppContainer {
   addTaskCommentServices(container);
   addTaskViewServices(container);
   addPlaylistServices(container);
+  addTrackPlayServices(container);
   addLabelServices(container);
   addDeviceSyncServices(container);
   addMiddlewares(container);

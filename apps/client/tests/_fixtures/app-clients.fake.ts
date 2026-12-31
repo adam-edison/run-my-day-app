@@ -42,6 +42,7 @@ import { createRunClientsFake } from '../_fakes/routine-run/run-clients.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
 import { MusicCatalogFake } from '../_fakes/music-library/music-catalog.fake';
 import { MusicFolderAccessFake } from '../_fakes/music-library/music-folder-access.fake';
+import { TrackPlaysFake } from '../_fakes/music-library/track-plays.fake';
 import { MusicSoundFake } from '../_fakes/music-player/music-sound.fake';
 import { MusicStoreFake } from '../_fakes/music-player/music-store.fake';
 import { TracksPerPageFake } from '../_fakes/music-library/tracks-per-page.fake';
@@ -59,12 +60,7 @@ import { TaskImageApiFake } from '../_fakes/task-image/task-image-api.fake';
 import type { ImagePickerInterface } from '../../src/task-image/task-image.domain';
 import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
 import { ThemeChoiceFake } from '../_fakes/theme/theme-choice.fake';
-import type { ThemeChoiceInterface } from '../../src/theme/theme.domain';
 import { ContractVersionCheckClient } from '../../src/app-update/api/contract-version-check.client';
-import type {
-  AppUpdateInterface,
-  ContractVersionCheckInterface,
-} from '../../src/app-update/app-update.domain';
 
 interface AppClientFakes extends Partial<AnnouncementClients> {
   taskApi?: AppClients['taskApi'];
@@ -84,6 +80,7 @@ interface AppClientFakes extends Partial<AnnouncementClients> {
   dayAndTimeApi?: DayAndTimeApiInterface;
   musicCatalog?: AppClients['musicCatalog'];
   musicFolderAccess?: AppClients['musicFolderAccess'];
+  trackPlays?: AppClients['trackPlays'];
   musicSound?: AppClients['musicSound'];
   musicStore?: AppClients['musicStore'];
   calendarApi?: AppClients['calendarApi'];
@@ -97,10 +94,10 @@ interface AppClientFakes extends Partial<AnnouncementClients> {
   session?: SessionStateInterface;
   rememberedSignIn?: RememberedSignInInterface;
   signInReload?: SignInReloadInterface;
-  contractVersionCheck?: ContractVersionCheckInterface;
-  appUpdate?: AppUpdateInterface;
+  contractVersionCheck?: AppClients['contractVersionCheck'];
+  appUpdate?: AppClients['appUpdate'];
   passwordStrength?: PasswordStrengthInterface;
-  themeChoice?: ThemeChoiceInterface;
+  themeChoice?: AppClients['themeChoice'];
   changeStream?: AppClients['changeStream'];
 }
 
@@ -138,11 +135,12 @@ function createCalendarClientsFake({
 function createMusicClientsFake({
   musicCatalog = new MusicCatalogFake(),
   musicFolderAccess = new MusicFolderAccessFake(),
+  trackPlays = new TrackPlaysFake(),
   musicSound = new MusicSoundFake(),
   musicStore = new MusicStoreFake(),
 }: AppClientFakes) {
   const tracksPerPage = new TracksPerPageFake();
-  return { musicCatalog, musicFolderAccess, musicSound, musicStore, tracksPerPage };
+  return { musicCatalog, musicFolderAccess, trackPlays, musicSound, musicStore, tracksPerPage };
 }
 
 function createAppUpdateClientsFake({

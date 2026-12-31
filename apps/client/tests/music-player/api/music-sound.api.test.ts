@@ -18,6 +18,23 @@ describe('the sound of a music file in the browser', () => {
     expect(reports.slice(1)).toEqual([{ type: 'soundMoved', seconds: 64 }, { type: 'soundEnded' }]);
   });
 
+  it('reports a move with the controls of the browser as a jump, and not as heard sound', async () => {
+    const { audio, reports } = startSound({ type: 'opened', file: new Blob(['a']) });
+    await vi.waitFor(() => expect(audio.paused).toBe(false));
+
+    audio.playTo(10);
+    audio.jumpTo(120);
+    audio.playTo(121);
+
+    expect(reports.slice(1)).toEqual([
+      { type: 'soundMoved', seconds: 10 },
+      { type: 'soundJumped', seconds: 120 },
+      { type: 'soundJumped', seconds: 120 },
+      { type: 'soundMoved', seconds: 120 },
+      { type: 'soundMoved', seconds: 121 },
+    ]);
+  });
+
   it('pauses, moves to another place, and resumes', async () => {
     const { audio, sound, reports } = startSound({ type: 'opened', file: new Blob(['a']) });
     await vi.waitFor(() => expect(audio.paused).toBe(false));
@@ -76,6 +93,7 @@ describe('the sound of a music file in the browser', () => {
   it.each([
     [{ type: 'refused' }, 'accessRefused'],
     [{ type: 'notFound' }, 'fileUnplayable'],
+    [{ type: 'gone' }, 'fileGone'],
   ] as const)('answers the opened file %o with the report %s', async (opened, report) => {
     const { reports } = startSound(opened);
 

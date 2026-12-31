@@ -92,6 +92,7 @@ describe('first read of the device copy', () => {
       routines: [],
       taskViews: [view],
       playlists: [],
+      playedTracks: [],
       labels: [],
       history: [],
       loadedAt: '2026-12-17T08:00:00.000Z',

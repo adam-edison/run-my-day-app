@@ -11,6 +11,7 @@ import { taskContract } from './task.contract';
 import { taskCommentContract } from './task-comment.contract';
 import { taskImageContract } from './task-image.contract';
 import { taskViewContract } from './task-view.contract';
+import { trackPlayContract } from './track-play.contract';
 
 export type { HealthReport } from './health.domain';
 export type { ChangedArea, ChangeSignal, DeviceCopy } from './device-sync.domain';
@@ -26,6 +27,7 @@ export const contract = {
   routines: routineContract,
   taskViews: taskViewContract,
   playlists: playlistContract,
+  trackPlays: trackPlayContract,
   labels: labelContract,
   activityLog: activityLogContract,
   runningDevice: runningDeviceContract,

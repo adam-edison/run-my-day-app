@@ -13,6 +13,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { rowMinHeight } from '../../theme/theme.domain';
 import type { TrackRowProps } from '../music-library.domain';
+import { MissingFileIcon } from './MissingFileIcon.component';
 import { TrackRowText } from './TrackRowText.component';
 
 export function TrackRow({
@@ -24,7 +25,7 @@ export function TrackRow({
   onPickPlaylist,
 }: TrackRowProps) {
   const styles = useStyles();
-  const { shownTitle, lengthInSeconds } = track;
+  const { shownTitle, lengthInSeconds, isMissing } = track;
   const holdProps = useRowHold(() => onOpen(track));
   const isCurrent = toFileKey(track) === player.currentKey;
   const isPlaying = isCurrent && player.isPlaying;
@@ -43,12 +44,13 @@ export function TrackRow({
       />
       <Pressable role="button" {...holdProps} style={styles.track} onPress={() => onOpen(track)}>
         <TrackRowText track={track} queryText={queryText} isCurrent={isCurrent} />
+        {isMissing && <MissingFileIcon />}
         <ThemedText variant="muted" style={styles.length}>
           {toTrackLengthText(lengthInSeconds)}
         </ThemedText>
       </Pressable>
       <IconButton
-        label={`${isPlaying ? 'Pause' : 'Play'} ${shownTitle}`}
+        label={`${isPlaying ? 'Pause' : 'Play'} ${shownTitle}${isMissing ? ', file missing' : ''}`}
         icon={isPlaying ? Pause : Play}
         isInBar
         onPress={() => player.toggleTrack(track)}

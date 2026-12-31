@@ -13,7 +13,7 @@ export function AddTrackRow({ track, index, onAdd }: AddTrackRowProps) {
 
   return (
     <RowListItem index={index} style={styles.row}>
-      <TrackText track={shownTrack} />
+      <TrackText track={shownTrack} isMissing={track.isMissing} />
       <IconButton
         label={`Add ${toPlaylistTrackTitle(shownTrack)}`}
         icon={Plus}

@@ -31,6 +31,7 @@ import { DeviceTaskClient } from './device-data/api/device-task.client';
 import { DeviceSpeechTextClient } from './device-data/api/device-speech-text.client';
 import { DeviceTaskListClient } from './device-data/api/device-task-list.client';
 import { DeviceTaskViewClient } from './device-data/api/device-task-view.client';
+import { DeviceTrackPlayClient } from './device-data/api/device-track-play.client';
 import { DeviceUserClient } from './device-data/api/device-user.client';
 import { createDeviceServerApis } from './device-data/device-server-apis';
 import { readAppVersion } from './device-data/app-version.config';
@@ -125,6 +126,7 @@ export function createAppClients(): AppClients {
     }),
     authorizationPage: new AuthorizationPageClient(),
     musicCatalog: new MusicCatalogClient({ deviceData }),
+    trackPlays: new DeviceTrackPlayClient({ deviceLoader, ids, clock }),
     musicFolderAccess,
     musicSound: new MusicSoundClient({ musicFiles: musicFolderAccess }),
     musicStore,

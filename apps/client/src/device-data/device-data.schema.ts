@@ -1,7 +1,7 @@
 import type { CalendarEventsRead } from '@run-my-day/core/calendar';
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Label } from '@run-my-day/core/label';
-import type { Playlist } from '@run-my-day/core/playlist';
+import type { Playlist, PlaylistTrack } from '@run-my-day/core/playlist';
 import type { SavedRoutine } from '@run-my-day/core/routine';
 import type { StoredBackgroundTask, StoredRun } from '@run-my-day/core/routine-run';
 import type { OutboxChange } from '@run-my-day/core/sync';
@@ -77,6 +77,13 @@ export const devicePlaylist = sqliteTable('playlist', {
   id: text('id').primaryKey(),
   position: integer('position').notNull(),
   playlist: text('playlist', { mode: 'json' }).$type<Playlist>().notNull(),
+});
+
+export const devicePlayedTrack = sqliteTable('played_track', {
+  key: text('key').primaryKey(),
+  track: text('track', { mode: 'json' }).$type<PlaylistTrack>().notNull(),
+  playCount: integer('play_count').notNull(),
+  lastPlayedAt: text('last_played_at').notNull(),
 });
 
 export const deviceLabel = sqliteTable('label', {

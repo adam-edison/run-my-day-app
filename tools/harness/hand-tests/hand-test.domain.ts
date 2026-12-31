@@ -89,16 +89,17 @@ export interface PullRequestInList extends OpenPullRequest {
   test: TestInList | undefined;
 }
 
-interface QuestionPicture {
+export interface QuestionPicture {
   address: string;
   caption: string;
+  name: string;
 }
 
 export interface StreamQuestion {
   id: string;
   text: string;
   writtenAt: string;
-  earlier: string[];
+  others: string[];
   pictures: QuestionPicture[];
 }
 

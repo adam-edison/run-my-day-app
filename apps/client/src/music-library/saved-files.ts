@@ -4,10 +4,17 @@ import { and, asc, eq } from 'drizzle-orm';
 
 import type { DeviceTransaction } from '../device-data/device-data.domain';
 import type { FilePlace, FileTable } from './music-library.domain';
-import { catalogTracks, scannedFiles, unaddedFiles } from './music-library.schema';
-import { readInPages, ROWS_PER_READ } from './table-pages';
+import { readInPages, ROWS_PER_READ } from '../device-data/table-pages';
+import {
+  catalogTracks,
+  tracksBeforeScan,
+  scannedFiles,
+  unaddedFiles,
+} from './music-library.schema';
 
 const fileTables = [catalogTracks, unaddedFiles, scannedFiles] as const;
+
+const clearedTables = [...fileTables, tracksBeforeScan] as const;
 
 export function saveScannedFile(
   transaction: DeviceTransaction,
@@ -16,17 +23,20 @@ export function saveScannedFile(
 ): void {
   if (scannedFile.type === 'track') {
     const { folderId, path, ...tags } = scannedFile.track;
-    removeFile(transaction, unaddedFiles, { folderId, path });
+    removeRow(transaction, unaddedFiles, { folderId, path });
     transaction
       .insert(catalogTracks)
       .values({ folderId, path, ...tags, addedAt: scannedAt })
-      .onConflictDoUpdate({ target: [catalogTracks.folderId, catalogTracks.path], set: tags })
+      .onConflictDoUpdate({
+        target: [catalogTracks.folderId, catalogTracks.path],
+        set: { ...tags, isMissing: false },
+      })
       .run();
     return;
   }
 
   const { reason, ...place } = scannedFile.file;
-  removeFile(transaction, catalogTracks, place);
+  removeRow(transaction, catalogTracks, place);
   transaction
     .insert(unaddedFiles)
     .values({ ...place, reason })
@@ -40,7 +50,7 @@ export function saveFileVersion(
   version: FileVersion | null
 ): void {
   if (version === null) {
-    removeFile(transaction, scannedFiles, place);
+    removeRow(transaction, scannedFiles, place);
     return;
   }
 
@@ -70,22 +80,50 @@ export function removeOtherFiles(
         .all()
     );
     const otherRows = rows.filter(({ path }) => !keptPaths.has(path));
-    otherRows.forEach(({ path }) => removeFile(transaction, table, { folderId, path }));
+    otherRows.forEach(({ path }) => removeRow(transaction, table, { folderId, path }));
   }
 }
 
+export function markFileMissing(
+  transaction: DeviceTransaction,
+  { folderId, path }: FilePlace
+): void {
+  const isInFolder = eq(catalogTracks.folderId, folderId);
+  const hasPath = eq(catalogTracks.path, path);
+  const isFile = and(isInFolder, hasPath);
+  transaction.update(catalogTracks).set({ isMissing: true }).where(isFile).run();
+  removeRow(transaction, scannedFiles, { folderId, path });
+}
+
+export function restoreMissingFile(
+  transaction: DeviceTransaction,
+  { folderId, path }: FilePlace
+): number {
+  const isInFolder = eq(catalogTracks.folderId, folderId);
+  const hasPath = eq(catalogTracks.path, path);
+  const isMissing = eq(catalogTracks.isMissing, true);
+  const isMissingFile = and(isInFolder, hasPath, isMissing);
+  const restored = transaction
+    .update(catalogTracks)
+    .set({ isMissing: false })
+    .where(isMissingFile)
+    .returning({ path: catalogTracks.path })
+    .all();
+  return restored.length;
+}
+
 export function removeFolderFiles(transaction: DeviceTransaction, folderId: string): void {
-  for (const table of fileTables) {
+  for (const table of clearedTables) {
     const isInFolder = eq(table.folderId, folderId);
     transaction.delete(table).where(isInFolder).run();
   }
 }
 
 export function removeAllFiles(transaction: DeviceTransaction): void {
-  fileTables.forEach(table => transaction.delete(table).run());
+  clearedTables.forEach(table => transaction.delete(table).run());
 }
 
-function removeFile(
+function removeRow(
   transaction: DeviceTransaction,
   table: FileTable,
   { folderId, path }: FilePlace

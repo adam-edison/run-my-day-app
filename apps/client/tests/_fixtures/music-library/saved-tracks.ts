@@ -18,6 +18,7 @@ export async function saveFinishedScan(
   tracks: ScannedTrack[],
   scannedAt: string
 ): Promise<void> {
+  await catalog.startFolderScan('music');
   await saveTracks(catalog, tracks, scannedAt);
   await catalog.finishScan([
     { type: 'read', folderId: 'music', paths: tracks.map(track => track.path) },

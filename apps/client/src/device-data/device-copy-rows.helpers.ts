@@ -3,6 +3,7 @@ import type { DeviceCopy } from '@run-my-day/core/sync';
 
 import type { DeviceTransaction, ServerCopy } from './device-data.domain';
 import { readLabels, writeLabels } from './device-label-rows.helpers';
+import { readPlayedTracks, writePlayedTracks } from './device-played-track-rows.helpers';
 import {
   readPlaylistRows,
   readRoutineRows,
@@ -28,6 +29,7 @@ export function readDeviceCopy(transaction: DeviceTransaction): DeviceCopy {
     routines: routineRows.map(row => row.routine),
     taskViews: taskViewRows.map(row => row.taskView),
     playlists: playlistRows.map(row => row.playlist),
+    playedTracks: readPlayedTracks(transaction),
     labels: readLabels(transaction),
   };
 }
@@ -49,6 +51,10 @@ export function replaceDeviceCopy(
 
   if (!isSameContent(before.playlists, after.playlists)) {
     writePlaylists(transaction, after.playlists);
+  }
+
+  if (!isSameContent(before.playedTracks, after.playedTracks)) {
+    writePlayedTracks(transaction, after.playedTracks);
   }
 
   if (!isSameContent(before.labels, after.labels)) {

@@ -22,6 +22,7 @@ describe('device store on SQLite', () => {
       routines: [],
       taskViews: [],
       playlists: [],
+      playedTracks: [],
       labels: [],
       history: [],
       loadedAt,
@@ -45,6 +46,7 @@ describe('device store on SQLite', () => {
       routines: [],
       taskViews: [],
       playlists: [],
+      playedTracks: [],
       labels: [],
       history: [],
       loadedAt,
@@ -89,6 +91,7 @@ describe('device store on SQLite', () => {
       routines: [],
       taskViews: [],
       playlists: [],
+      playedTracks: [],
       labels: [],
       history: [],
       loadedAt,
@@ -105,7 +108,15 @@ describe('device store on SQLite', () => {
     const tasks = Array.from({ length: 500 }, (_, index) =>
       toDeviceTask(`task-${String(index).padStart(4, '0')}`, `Task ${index + 1}`)
     );
-    const rest = { routines: [], taskViews: [], playlists: [], labels: [], history: [], loadedAt };
+    const rest = {
+      routines: [],
+      taskViews: [],
+      playlists: [],
+      playedTracks: [],
+      labels: [],
+      history: [],
+      loadedAt,
+    };
     store.replaceWithServerCopy({ ...rest, tasks });
     statements.length = 0;
 
@@ -125,7 +136,15 @@ describe('device store on SQLite', () => {
       executed += 1;
     });
     const store = new DeviceStoreClient(database, deviceMomentSource);
-    const rest = { routines: [], taskViews: [], playlists: [], labels: [], history: [], loadedAt };
+    const rest = {
+      routines: [],
+      taskViews: [],
+      playlists: [],
+      playedTracks: [],
+      labels: [],
+      history: [],
+      loadedAt,
+    };
     store.replaceWithServerCopy({ ...rest, tasks: [toDeviceTask(vitaminsId, 'Vitamins')] });
     executed = 0;
 
@@ -138,7 +157,15 @@ describe('device store on SQLite', () => {
   it('has no tasks after the server copy lost its last task', async () => {
     const database = await openDeviceDatabase();
     const store = new DeviceStoreClient(database, deviceMomentSource);
-    const rest = { routines: [], taskViews: [], playlists: [], labels: [], history: [], loadedAt };
+    const rest = {
+      routines: [],
+      taskViews: [],
+      playlists: [],
+      playedTracks: [],
+      labels: [],
+      history: [],
+      loadedAt,
+    };
     store.replaceWithServerCopy({ ...rest, tasks: [toDeviceTask(vitaminsId, 'Vitamins')] });
     const hadTasks = store.hasTasks();
 
@@ -151,7 +178,15 @@ describe('device store on SQLite', () => {
   it('follows the order of the server copy when a task moved, came, or went', async () => {
     const database = await openDeviceDatabase();
     const store = new DeviceStoreClient(database, deviceMomentSource);
-    const rest = { routines: [], taskViews: [], playlists: [], labels: [], history: [], loadedAt };
+    const rest = {
+      routines: [],
+      taskViews: [],
+      playlists: [],
+      playedTracks: [],
+      labels: [],
+      history: [],
+      loadedAt,
+    };
     const vitamins = toDeviceTask(vitaminsId, 'Vitamins');
     const rent = toDeviceTask(rentId, 'Pay rent');
     const dishes = toDeviceTask('task-dishes', 'Dishes');
@@ -181,6 +216,7 @@ describe('device store on SQLite', () => {
       routines: [],
       taskViews: [],
       playlists: [],
+      playedTracks: [],
       labels: [],
       history: [],
       loadedAt,
