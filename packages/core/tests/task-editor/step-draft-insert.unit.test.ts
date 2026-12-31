@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { StepDraft } from '../../src/task-editor/step-draft.domain';
-import { addStepItem } from '../../src/task-editor/step-group-draft.helpers';
+import { addStepItem, toPlaceBelow } from '../../src/task-editor/step-group-draft.helpers';
 import { toGroupedStep } from '../_fixtures/task-editor/grouped-step';
 import { toOutline, toTaskDraft } from '../_fixtures/task-editor/task-draft';
 
@@ -128,6 +128,43 @@ describe('inserting a step draft', () => {
         finishedLoops: 0,
       },
     ]);
+  });
+});
+
+describe('inserting several steps in a row', () => {
+  it('puts Rest below Work, and then Stretch below Rest', () => {
+    const draft = toTaskDraft([toGroupedStep('Work', null), toGroupedStep('Set break', null)]);
+    const rest = { key: 'rest', title: 'Rest', estimateSeconds: 300, loopCount: 1 };
+    const stretch = { key: 'stretch', title: 'Stretch', estimateSeconds: 300, loopCount: 1 };
+
+    const withRest = addStepItem(draft, { type: 'step', ...rest }, toPlaceBelow(draft, 'Work'));
+    const withBoth = addStepItem(
+      withRest,
+      { type: 'step', ...stretch },
+      toPlaceBelow(withRest, 'rest')
+    );
+
+    expect(toOutline(withRest)).toEqual(['Work', 'Rest', 'Set break']);
+    expect(toOutline(withBoth)).toEqual(['Work', 'Rest', 'Stretch', 'Set break']);
+  });
+
+  it('gives the end of the task as the place below a step that is no longer in the task', () => {
+    const draft = toTaskDraft([toGroupedStep('Work', null)]);
+
+    expect(toPlaceBelow(draft, 'rest')).toEqual({ groupKey: null, index: 1 });
+  });
+
+  it('adds a step at the end when its step group is no longer in the task', () => {
+    const draft = toTaskDraft([toGroupedStep('Work', null), toGroupedStep('Set break', null)]);
+    const added = { key: 'rest', title: 'Rest', estimateSeconds: 300, loopCount: 1 };
+
+    const inserted = addStepItem(
+      draft,
+      { type: 'step', ...added },
+      { groupKey: 'round', index: 0 }
+    );
+
+    expect(toOutline(inserted)).toEqual(['Work', 'Set break', 'Rest']);
   });
 });
 

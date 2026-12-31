@@ -88,6 +88,42 @@ describe('the choices of the add window', () => {
     expect(screen.getByRole('button', { name: 'Date' })).toBeOnTheScreen();
   });
 
+  it('gives two tasks added in a row the status of the open view', async () => {
+    const taskViewApi = new TaskViewApiFake([
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        createdAt: '2026-12-01T15:00:00.000Z',
+        name: 'In work',
+        manualOrder: [],
+        filter: {
+          type: 'group',
+          match: 'all',
+          conditions: [
+            { type: 'condition', property: 'status', operator: 'isAnyOf', value: ['started'] },
+          ],
+        },
+        sorts: [],
+      },
+    ]);
+    const taskApi = new TaskApiFake([toOneStepTask('a', 'Prep slides', 'ready')]);
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
+    const user = userEvent.setup();
+    await user.press(within(await openViews(user)).getByRole('button', { name: 'In work' }));
+    const title = await openAddWindow(user);
+
+    await user.type(title, 'Shower', { submitEditing: true });
+    await screen.findByText('Added "Shower".');
+    expect(screen.getByRole('button', { name: 'Status, Started' })).toBeOnTheScreen();
+    await user.type(title, 'Vitamins', { submitEditing: true });
+    await screen.findByText('Added "Vitamins".');
+
+    expect(taskApi.tasks.map(task => [task.title, task.status])).toEqual([
+      ['Prep slides', 'ready'],
+      ['Shower', 'started'],
+      ['Vitamins', 'started'],
+    ]);
+  });
+
   it('keeps the title and the status after the window closes without adding', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }));

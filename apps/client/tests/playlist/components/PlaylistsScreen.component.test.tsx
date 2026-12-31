@@ -60,6 +60,26 @@ describe('playlists page', () => {
     expect(readPlaylistNames()).toEqual(['Kitchen, 0 tracks', 'Kitchen, 0 tracks']);
   });
 
+  it('adds three playlists in a row with Enter, and keeps the window open', async () => {
+    const playlistApi = new PlaylistApiFake();
+    await openMusicScreens('/playlists', { playlistApi });
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'New playlist' }));
+    const name = screen.getByLabelText('Playlist name');
+
+    await user.type(name, 'Kitchen', { submitEditing: true });
+    expect(await screen.findByText('Added "Kitchen".')).toBeOnTheScreen();
+    expect(name).toHaveDisplayValue('');
+    await user.type(name, 'Focus', { submitEditing: true });
+    expect(await screen.findByText('Added "Focus".')).toBeOnTheScreen();
+    await user.type(name, 'Gym', { submitEditing: true });
+
+    expect(await screen.findByText('Added "Gym".')).toBeOnTheScreen();
+    expect(name).toHaveDisplayValue('');
+    await screen.findByLabelText('3 playlists');
+    expect(readPlaylistNames()).toEqual(['Focus, 0 tracks', 'Gym, 0 tracks', 'Kitchen, 0 tracks']);
+  });
+
   it('finds playlists by their name, and hides the archived playlists during a search', async () => {
     const focus = { ...toPlaylist('Focus'), isArchived: true };
     const playlistApi = new PlaylistApiFake([

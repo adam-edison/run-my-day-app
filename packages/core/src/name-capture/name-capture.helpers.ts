@@ -12,6 +12,10 @@ export function toNameCaptureRequest(name: string, operationId: string): NameCap
   return { name: nameSchema.parse(name), operationId };
 }
 
+export function withoutAddedText(text: string, addedText: string): string {
+  return text.startsWith(addedText) ? text.slice(addedText.length) : text;
+}
+
 export function readNameError(name: string): string {
   const parsed = nameSchema.safeParse(name);
   return parsed.error?.issues[0]?.message ?? 'Enter a valid name.';

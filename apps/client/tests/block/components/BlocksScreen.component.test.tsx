@@ -78,6 +78,22 @@ describe('blocks page', () => {
     expect(screen.getByText('No calendar events yet')).toBeOnTheScreen();
   });
 
+  it('adds two blocks in a row with Enter, and keeps the add window open with an empty field', async () => {
+    await openBlockPages('/blocks', { blocks: [toBlock('Morning')] });
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'Add' }));
+    await user.press(screen.getByRole('tab', { name: 'Block' }));
+
+    await user.type(screen.getByLabelText('Block name'), 'Evening', { submitEditing: true });
+    expect(await screen.findByText('Added "Evening".')).toBeOnTheScreen();
+    await user.type(screen.getByLabelText('Block name'), 'Lunch', { submitEditing: true });
+
+    expect(await screen.findByText('Added "Lunch".')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Block name')).toHaveDisplayValue('');
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+    expect(readBlockRows()).toEqual(['Evening', 'Lunch', 'Morning']);
+  });
+
   it('shows a load failure, and the blocks after Try again', async () => {
     const user = userEvent.setup();
     const blockApi = new BlockApiFake([toBlock('Morning')]);

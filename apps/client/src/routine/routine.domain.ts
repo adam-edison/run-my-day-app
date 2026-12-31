@@ -107,6 +107,7 @@ export interface AddEntryPickerProps {
   matches: EntryContent[];
   canAdd: boolean;
   isAdding: boolean;
+  addedName: string | null;
   onChangeTitle: (title: string) => void;
   onChooseEntry: (content: EntryContent) => void;
   onSubmitTitle: () => void;
@@ -121,7 +122,14 @@ export interface AddEntryFormProps extends Omit<AddEntryPickerProps, 'onClose'> 
 
 export type AddEntryFieldProps = Pick<
   AddEntryPickerProps,
-  'title' | 'titleError' | 'saveError' | 'editorError' | 'canAdd' | 'isAdding' | 'onChangeTitle'
+  | 'title'
+  | 'titleError'
+  | 'saveError'
+  | 'editorError'
+  | 'canAdd'
+  | 'isAdding'
+  | 'addedName'
+  | 'onChangeTitle'
 > & {
   listId: string;
   highlightedId: string | undefined;

@@ -6,7 +6,7 @@ import {
   toRoutineEditorState,
 } from '@run-my-day/core/routine-editor';
 import { useMachine } from '@xstate/react';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useKeptDraft } from '../../authentication/hooks/use-kept-draft.hook';
@@ -17,6 +17,7 @@ import {
 } from '../../authentication/hooks/use-kept-input.hook';
 import { toArchiveActions, toEntryActions, toUndoControls } from '../../form/entry-actions.helpers';
 import { useAddFieldText } from '../../form/hooks/use-add-field-text.hook';
+import { useAddedName } from '../../form/hooks/use-added-name.hook';
 import { useSaveRefusal } from '../../device-data/hooks/use-save-refusal.hook';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
 import { useRefreshOnCapture } from '../../navigation/hooks/use-refresh-on-capture.hook';
@@ -29,12 +30,17 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   const titleField = useAddFieldText(useKeptInput<string>(taskTitleKey) ?? '');
   const taskTitle = titleField.text;
   const [isPickerOpen, setPickerOpen] = useState(false);
+  const added = useAddedName(isPickerOpen);
+  const submittedName = useRef('');
   const [machine] = useState(() =>
     createRoutineEditorMachine(
       { routineApi, taskApi, dayAndTimeApi },
       {
         createKey: () => ids.createId(),
-        clearTaskTitle: titleField.clearSubmittedText,
+        clearTaskTitle: () => {
+          titleField.clearSubmittedText();
+          added.show(submittedName.current);
+        },
         readNow: () => clock.now().toISOString(),
         readDeviceTimeZone: () => deviceTimeZone.readTimeZone(),
       },
@@ -79,6 +85,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     lastRunText,
     taskTitle,
     matches,
+    addedName: added.name,
     entryActions,
     isPickerOpen: isPickerOpen && !state.isArchived,
     openPicker: () => setPickerOpen(true),
@@ -92,6 +99,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     },
     chooseEntry(content: EntryContent): void {
       titleField.submitText();
+      submittedName.current = 'task' in content ? content.task.title : content.routine.name;
       send(
         'task' in content
           ? { type: 'taskChosen', task: content.task }
@@ -99,9 +107,12 @@ export function useRoutineEditor(id: string, onDone: () => void) {
       );
     },
     submitTaskTitle(): void {
+      const title = titleField.submitText();
+      submittedName.current = title.trim();
+      added.hide();
       send({
         type: 'newTaskRequested',
-        title: titleField.submitText(),
+        title,
         operationId: ids.createId(),
       });
     },

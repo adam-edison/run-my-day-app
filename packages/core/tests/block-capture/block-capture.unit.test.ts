@@ -19,7 +19,7 @@ describe('adding a block from the add window', () => {
       type: 'submitted',
       name: 'morning',
       operationId: 'first',
-      isEditorWanted: false,
+      afterAdd: 'stay',
     });
     await vi.waitFor(() =>
       expect(actor.getSnapshot().context.nameError).toBe('You already have a block named Morning.')

@@ -1,3 +1,4 @@
+import { withoutAddedText } from '@run-my-day/core/name-capture';
 import { useRef, useState } from 'react';
 
 export function useAddFieldText(initialText: string) {
@@ -13,9 +14,7 @@ export function useAddFieldText(initialText: string) {
     },
     clearSubmittedText(): void {
       const submitted = submittedText.current;
-      setText(current =>
-        current.startsWith(submitted) ? current.slice(submitted.length) : current
-      );
+      setText(current => withoutAddedText(current, submitted));
     },
   };
 }

@@ -8,11 +8,12 @@ import { BLOCK_UNCONFIRMED_MESSAGE, toBlockSaveError } from '../block.messages';
 
 const CAPTURE_NAME_KEY = 'capture-block-name';
 
-export function useBlockCapture({ onCaptured, onUnconfirmed }: NameCaptureCallbacks) {
+export function useBlockCapture({ added, onCaptured, onUnconfirmed }: NameCaptureCallbacks) {
   const { blockApi } = useAppClients();
   const keptName = useKeptInput<string>(CAPTURE_NAME_KEY);
 
   return useNameCapture({
+    added,
     keptName,
     keptNameKey: CAPTURE_NAME_KEY,
     unconfirmedMessage: BLOCK_UNCONFIRMED_MESSAGE,

@@ -85,7 +85,7 @@ function toRequestContents({ context, event }: NameCapturePieceInput) {
   const isSameItem = unconfirmedRequest !== null && unconfirmedRequest.name === request.name;
   return {
     request: isSameItem ? unconfirmedRequest : request,
-    isEditorWanted: event.isEditorWanted,
+    afterAdd: event.afterAdd,
   };
 }
 
@@ -95,7 +95,7 @@ function toUnconfirmedContents({ context }: NameCapturePieceInput) {
 
 function toCapturedItem({ context, event }: NameCapturePieceInput): CapturedItem {
   assertEvent(event, 'saved');
-  return { id: event.id, isEditorWanted: context.isEditorWanted };
+  return { id: event.id, name: context.request.name, afterAdd: context.afterAdd };
 }
 
 function toSaveRefusalContents({ event }: NameCapturePieceInput) {

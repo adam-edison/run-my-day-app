@@ -5,6 +5,8 @@ import {
   toChangedDraft,
   toDeleteChange,
   toMoveChange,
+  toNextColor,
+  toNextDraft,
   toOpenedDelete,
   toOpenedDraft,
   toRequestedDraft,
@@ -26,6 +28,7 @@ export function createLabelManageMachine(
     guards: {
       isDraftOpen: ({ context }) => context.draft !== null,
       isDeleteOpen: ({ context }) => context.deletedLabel !== null,
+      isNextWanted: ({ context }) => context.nextColor !== null,
     },
     actions: {
       openDraft: assign(toOpenedDraft),
@@ -34,6 +37,8 @@ export function createLabelManageMachine(
       openDelete: assign(toOpenedDelete),
       closeDelete: assign({ deletedLabel: null, deleteProblem: null }),
       recordRequestedDraft: assign(toRequestedDraft),
+      recordNextColor: assign(toNextColor),
+      openNextDraft: assign(toNextDraft),
       recordSave: assign(toSaveChange),
       recordMove: assign(toMoveChange),
       recordDelete: assign(toDeleteChange),
@@ -63,6 +68,7 @@ export function createLabelManageMachine(
       draftProblem: null,
       deletedLabel: null,
       deleteProblem: null,
+      nextColor: null,
       change: null,
     },
     initial: 'ready',
@@ -75,7 +81,11 @@ export function createLabelManageMachine(
           deleteOpened: { actions: 'openDelete' },
           deleteClosed: { actions: 'closeDelete' },
           createRequested: { target: 'saving', actions: ['recordRequestedDraft', 'recordSave'] },
-          saveRequested: { guard: 'isDraftOpen', target: 'saving', actions: 'recordSave' },
+          saveRequested: {
+            guard: 'isDraftOpen',
+            target: 'saving',
+            actions: ['recordNextColor', 'recordSave'],
+          },
           moveRequested: { target: 'moving', actions: 'recordMove' },
           deleteConfirmed: { guard: 'isDeleteOpen', target: 'deleting', actions: 'recordDelete' },
         },
@@ -83,7 +93,8 @@ export function createLabelManageMachine(
       saving: {
         invoke: { src: 'changeLabels', input: ({ context }) => context.change },
         on: {
-          labelSaved: { target: 'ready', actions: ['closeDraft', 'finishSave'] },
+          labelSaved: { target: 'ready', actions: ['openNextDraft', 'finishSave'] },
+          draftChanged: { guard: 'isNextWanted', actions: 'changeDraft' },
           changeRefused: { target: 'ready', actions: 'recordDraftProblem' },
         },
       },

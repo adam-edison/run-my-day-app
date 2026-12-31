@@ -5,7 +5,10 @@ import type {
   NameCaptureRejection,
 } from '@run-my-day/core/name-capture';
 
+import type { AddedName } from './quick-add.domain';
+
 export interface NameCaptureCallbacks {
+  added: AddedName;
   onCaptured: (item: CapturedItem) => void;
   onUnconfirmed: () => void;
 }
@@ -16,8 +19,9 @@ export interface NameAddFormProps {
   nameError: string | null;
   saveError: string | null;
   isSaving: boolean;
+  addedName: string | null;
   onChangeName: (name: string) => void;
-  onClear: () => void;
+  onClose: () => void;
   onAdd: () => void;
   onAddAndOpen: () => void;
 }

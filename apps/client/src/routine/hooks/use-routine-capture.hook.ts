@@ -8,11 +8,12 @@ import { ROUTINE_UNCONFIRMED_MESSAGE, toRoutineSaveError } from '../routine.mess
 
 const CAPTURE_NAME_KEY = 'capture-routine-name';
 
-export function useRoutineCapture({ onCaptured, onUnconfirmed }: NameCaptureCallbacks) {
+export function useRoutineCapture({ added, onCaptured, onUnconfirmed }: NameCaptureCallbacks) {
   const { routineApi } = useAppClients();
   const keptName = useKeptInput<string>(CAPTURE_NAME_KEY);
 
   return useNameCapture({
+    added,
     keptName,
     keptNameKey: CAPTURE_NAME_KEY,
     unconfirmedMessage: ROUTINE_UNCONFIRMED_MESSAGE,

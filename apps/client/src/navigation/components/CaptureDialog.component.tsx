@@ -1,5 +1,6 @@
 import { BlockAddForm } from '../../block/components/BlockAddForm.component';
 import { useBlockCapture } from '../../block/hooks/use-block-capture.hook';
+import { useAddedName } from '../../form/hooks/use-added-name.hook';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { RoutineAddForm } from '../../routine/components/RoutineAddForm.component';
 import { useRoutineCapture } from '../../routine/hooks/use-routine-capture.hook';
@@ -30,21 +31,25 @@ export function CaptureDialog({
   onCaptured,
   onUnconfirmed,
 }: CaptureDialogProps) {
+  const added = useAddedName(isOpen);
   const task = useTaskCapture({
     isOpen,
+    added,
     viewValues,
     onCaptured: item => onCaptured('task', item),
     onUnconfirmed,
   });
   const routine = useRoutineCapture({
+    added,
     onCaptured: item => onCaptured('routine', item),
     onUnconfirmed,
   });
   const block = useBlockCapture({
+    added,
     onCaptured: item => onCaptured('block', item),
     onUnconfirmed,
   });
-  const newStep = useNewStepDraft();
+  const newStep = useNewStepDraft({ isOpen, added, stepAdder, onClose });
   const kinds = toCaptureKinds(stepAdder);
   const kind = kinds.find(candidate => candidate === chosenKind) ?? kinds[0] ?? 'task';
   const isSaving = task.isSaving || routine.isSaving || block.isSaving;
@@ -83,6 +88,7 @@ export function CaptureDialog({
           dueError={task.dueError}
           saveError={task.saveError}
           isSaving={task.isSaving}
+          addedName={added.name}
           calendarSettings={task.calendarSettings}
           onChangeTitle={task.newTask.changeTitle}
           onChangeStatus={task.newTask.changeStatus}
@@ -90,9 +96,12 @@ export function CaptureDialog({
           onChangeDue={task.newTask.changeDue}
           onChangeCategory={task.newTask.changeCategory}
           onChangeTags={task.newTask.changeTags}
-          onClear={task.newTask.discard}
-          onAdd={() => task.submitTask(false)}
-          onAddAndOpen={() => task.submitTask(true)}
+          onClose={() => {
+            task.newTask.discard();
+            onClose();
+          }}
+          onAdd={() => task.submitTask('stay')}
+          onAddAndOpen={() => task.submitTask('open')}
         />
       )}
       {kind === 'routine' && (
@@ -102,10 +111,14 @@ export function CaptureDialog({
           nameError={routine.nameError}
           saveError={routine.saveError}
           isSaving={routine.isSaving}
+          addedName={added.name}
           onChangeName={routine.changeName}
-          onClear={() => routine.changeName('')}
-          onAdd={() => routine.submit(false)}
-          onAddAndOpen={() => routine.submit(true)}
+          onClose={() => {
+            routine.changeName('');
+            onClose();
+          }}
+          onAdd={() => routine.submit('stay')}
+          onAddAndOpen={() => routine.submit('open')}
         />
       )}
       {kind === 'block' && (
@@ -115,10 +128,14 @@ export function CaptureDialog({
           nameError={block.nameError}
           saveError={block.saveError}
           isSaving={block.isSaving}
+          addedName={added.name}
           onChangeName={block.changeName}
-          onClear={() => block.changeName('')}
-          onAdd={() => block.submit(false)}
-          onAddAndOpen={() => block.submit(true)}
+          onClose={() => {
+            block.changeName('');
+            onClose();
+          }}
+          onAdd={() => block.submit('stay')}
+          onAddAndOpen={() => block.submit('open')}
         />
       )}
       {isStepKind(kind) && (
@@ -127,13 +144,14 @@ export function CaptureDialog({
           kind={kind}
           isShown={isOpen}
           draft={newStep.draft}
+          addError={newStep.addError}
+          addedName={added.name}
           onChange={newStep.change}
-          onClear={newStep.discard}
-          onAdd={isEditorWanted => {
-            stepAdder?.onAdd({ kind, ...newStep.draft }, isEditorWanted);
+          onClose={() => {
             newStep.discard();
             onClose();
           }}
+          onAdd={afterAdd => newStep.add(kind, afterAdd)}
         />
       )}
     </Dialog>
