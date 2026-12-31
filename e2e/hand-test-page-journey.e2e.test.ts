@@ -44,17 +44,13 @@ test('the hand test page fits a phone, keeps results, notes, and screenshots whi
   const pictures = firstCase.getByRole('button', { name: 'Open the screenshot' });
   const submit = page.getByRole('button', { name: 'Submit results' });
 
-  await test.step('the list shows a new test by itself, and waits once its app is ready', async () => {
-    await page.goto(handTestPage.address);
-    await expect(page.getByText('Nothing waits for you.')).toBeVisible();
+  await test.step('the link of the test opens it while its app still starts', async () => {
     handTestPage.publish(HAND_TEST);
-    const unready = page.getByRole('region', { name: 'Working' }).getByRole('link').first();
-    await expect(unready).toContainText('Its app is starting', { timeout: 8000 });
-    handTestPage.changeApp({ state: 'ready', address: `${handTestPage.address}/page.css` });
-    const row = page.getByRole('region', { name: 'Waiting for you' }).getByRole('link').first();
-    await expect(row).toContainText('2 test cases', { timeout: 8000 });
+    await page.goto(handTestPage.testAddress);
+    await expect(page.getByText('The app is starting.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Open the app of #140' })).toBeDisabled();
     expect(await readHandTestPageLayout(page)).toEqual(WHOLE);
-    await row.click();
+    handTestPage.changeApp({ state: 'ready', address: `${handTestPage.address}/page.css` });
   });
 
   await test.step('the setup is the first steps of the first test case', async () => {
@@ -83,8 +79,8 @@ test('the hand test page fits a phone, keeps results, notes, and screenshots whi
 
   await test.step('notes stay when the page is left or reloaded right after typing', async () => {
     await firstNotes.fill('Left at once');
-    await page.getByRole('link', { name: 'All hand tests' }).click();
-    await page.getByRole('link', { name: 'Test steps of #140' }).click();
+    await page.goto(`${handTestPage.address}/page.css`);
+    await page.goto(handTestPage.testAddress);
     await expect(firstNotes).toHaveValue('Left at once');
     await firstNotes.fill(`${LONG_WORD}\n${LONG_WORD} ${LONG_WORD}`);
     await page.reload();
@@ -119,25 +115,19 @@ test('the hand test page fits a phone, keeps results, notes, and screenshots whi
     expect(await hasSubmitBarInside(page)).toBe(true);
   });
 
-  await test.step('sending the results goes back to the list once the harness answers', async () => {
+  await test.step('the page says that the results are sent once the harness answers', async () => {
     await handTestPage.start();
     await submit.click();
-    await expect(page.getByRole('heading', { name: 'Hand tests', level: 1 })).toBeVisible();
+    await expect(status).toHaveText('Sent to the work stream');
+    await expect(submit).toBeDisabled();
     expect(handTestPage.listMessages()).toHaveLength(1);
     expect(handTestPage.listMessages()[0]).toContain('2. Add notes to a task: passed');
   });
 
-  await test.step('the list shows the test under Working until its results are delivered', async () => {
-    const row = page.getByRole('region', { name: 'Working' }).getByRole('link').first();
-    await expect(row).toContainText('Not delivered yet');
-    expect(await readHandTestPageLayout(page)).toEqual(WHOLE);
-    await row.click();
-  });
-
-  await test.step('a changed case comes back with its last notes above an empty box', async () => {
+  await test.step('a changed case comes back by itself with its last notes above an empty box', async () => {
     handTestPage.publish(REVISED_HAND_TEST);
-    await page.reload();
-    await expect(firstCase.getByRole('heading', { name: 'Your last notes' })).toBeVisible();
+    const lastNotes = firstCase.getByRole('heading', { name: 'Your last notes' });
+    await expect(lastNotes).toBeVisible({ timeout: 8000 });
     await expect(firstNotes).toHaveValue('');
     await expect(page.getByRole('button', { name: /2\. Add notes to a task/ })).toHaveAttribute(
       'aria-expanded',

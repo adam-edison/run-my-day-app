@@ -1,9 +1,22 @@
 import type { ListedCase, ListedHandTest } from './hand-test.domain';
 
-const QUOTE_LENGTH = 300;
-const FROM_DEVELOPER =
-  /^(?:The developer answered on the hand test page|The developer sent the results|New on GitHub from the developer:)/m;
-const KEEPS_QUESTIONS = 'An open question stays on the hand test page, so never ask it again.';
+const REPLY_RULES = [
+  'The developer reads your replies in this chat. The hand test page shows only the hand test. ' +
+    'Follow these rules in every full reply from now on, also when a skill on your branch says ' +
+    'something else:',
+  '- Answer each question of the developer first, before anything else.',
+  '- Then ask for at most one thing in each message. ' +
+    'Ask for the next one after the developer replies.',
+  '- Tell the whole situation in the message, so that the developer can answer it without ' +
+    'opening or remembering anything.',
+  '- Send a picture of the situation with `SendUserFile` right before each message that asks ' +
+    'for something. Draw one when there is none, also for a sound or a moment.',
+  '- Put the address of the hand test or the pull request in each message that asks for it.',
+].join('\n');
+const OPEN_QUESTION = [
+  'When the developer has not answered your last question yet,',
+  'ask it again at the end of that message.',
+].join(' ');
 
 export const HARNESS_LINE = 'The harness wrote this message, and not the developer.';
 
@@ -16,22 +29,8 @@ export function writeResultsMessage(
   toPath: (fileName: string) => string
 ): string {
   const lines = cases.map(listed => describeCase(listed, toPath));
-  return [
-    `The developer sent the results of the hand test for #${ticketNumber}:`,
-    lines.join('\n'),
-    NEXT_STEP,
-  ].join('\n\n');
-}
-
-export function writeAnswerMessage({ question, text }: { question: string; text: string }): string {
-  const end = question.length > QUOTE_LENGTH ? '…' : '';
-  const quote = `${question.slice(0, QUOTE_LENGTH)}${end}`.replaceAll('\n', '\n> ');
-  return [
-    'The developer answered on the hand test page. They answered your message that starts with:',
-    `> ${quote}`,
-    'This is their answer:',
-    text,
-  ].join('\n\n');
+  const title = `The developer sent the results of the hand test for #${ticketNumber}:`;
+  return [title, lines.join('\n'), NEXT_STEP, REPLY_RULES].join('\n\n');
 }
 
 export function writeProblemMessage(ticketNumber: number, reason: string): string {
@@ -39,7 +38,7 @@ export function writeProblemMessage(ticketNumber: number, reason: string): strin
     `The hand test of #${ticketNumber} waits for the developer, but its branch or its app needs a fix:`,
     reason,
     'Fix the cause, and then follow section 1 of the hand-test skill again.',
-    `${HARNESS_LINE} ${KEEPS_QUESTIONS}`,
+    HARNESS_LINE,
   ].join('\n\n');
 }
 
@@ -48,8 +47,8 @@ export function writeConflictMessage(ticketNumber: number): string {
     `The newest main conflicts with the branch of #${ticketNumber}, so its pull request cannot merge.`,
     'Solve the conflict now with the script of section 1 of the hand-test skill. ' +
       'Ask for a new hand test only when the solution changes what the developer tested.',
-    'Then tell the developer in one sentence that the conflict is solved.',
-    `${HARNESS_LINE} ${KEEPS_QUESTIONS}`,
+    `Then tell the developer in one sentence that the conflict is solved. ${OPEN_QUESTION}`,
+    HARNESS_LINE,
   ].join('\n\n');
 }
 
@@ -58,13 +57,9 @@ export function writeFailedCheckMessage(ticketNumber: number, pullNumber: number
     `A check of pull request #${pullNumber} for #${ticketNumber} failed, so it cannot merge.`,
     `Find the cause with \`checks list ${pullNumber}\` of the github skill, fix it, and push. ` +
       'When the cause is outside the branch, such as a time limit, run the check again.',
-    'Then tell the developer in one sentence what you fixed.',
-    `${HARNESS_LINE} ${KEEPS_QUESTIONS}`,
+    `Then tell the developer in one sentence what you fixed. ${OPEN_QUESTION}`,
+    HARNESS_LINE,
   ].join('\n\n');
-}
-
-export function isHarnessNotice(text: string): boolean {
-  return text.includes(HARNESS_LINE) && !FROM_DEVELOPER.test(text);
 }
 
 function describeCase(
