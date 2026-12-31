@@ -70,6 +70,22 @@ describe('the search of History inside a run', () => {
     ]);
   });
 
+  it('opens the run at a task that matches, and keeps everything inside the task', async () => {
+    const history = await playEvening();
+
+    expect(readHistory({ ...history, search: 'workout', pressed: ['Workout'] })).toEqual([
+      '10:00 Evening: Complete, 9 min',
+      '  Workout: 4 min',
+      '    Legs 1 of 2: 2 min',
+      '      Squats: 1 min',
+      '      Rest: 1 min',
+      '    Legs 2 of 2: 2 min',
+      '      Squats: 1 min',
+      '      Rest: 1 min',
+      '    Stretch: Skipped',
+    ]);
+  });
+
   it('shows nothing for text that nothing has', async () => {
     const history = await playEvening();
 

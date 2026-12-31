@@ -1,6 +1,7 @@
 import type { ActivityEvent } from '../../../src/activity-log/activity-log';
 import {
   type HistoryListItem,
+  type HistoryRange,
   type HistoryStepRunEvent,
   listHistoryEntries,
   toHistoryDays,
@@ -16,6 +17,11 @@ interface PlayedHistory {
   goingStepRuns?: HistoryStepRunEvent[];
   search?: string;
   pressed?: string[];
+  range?: HistoryRange;
+}
+
+export function readHistoryDays(history: PlayedHistory): string[] {
+  return toPlayedItems(history).days.map(({ label }) => label);
 }
 
 export function toLoggedEvents({
@@ -66,8 +72,9 @@ function toPlayedItems({
   goingStepRuns = [],
   search = '',
   pressed = [],
+  range = 'allTime',
 }: PlayedHistory) {
-  const filter = { search, range: 'allTime' as const };
+  const filter = { search, range };
   const days = toHistoryDays({
     events,
     goingStepRuns,

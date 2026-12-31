@@ -1,6 +1,6 @@
 import type { CreatedTask } from './routine-run.domain';
 
-export interface LoggedPlace {
+interface LoggedPlace {
   entryKey: string;
   routines?: { key: string; name: string }[];
   groups?: { id: string; name: string; roundNumber: number; roundCount: number }[];
@@ -8,7 +8,7 @@ export interface LoggedPlace {
   loopCount?: number;
 }
 
-export interface LoggedStep {
+interface LoggedStep {
   task: CreatedTask;
   place: LoggedPlace;
   realSeconds: number;

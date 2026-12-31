@@ -116,13 +116,14 @@ describe('the details of a step of a run in History', () => {
 
   it('show Done and the new due date at the last step of a daily task, until you undo it, and add no other row', async () => {
     const plants = toTaskOf('Water plants', [{ title: 'Kitchen' }, { title: 'Balcony' }]);
-    const { actor, runLogApi } = await openRunAt('10:00', { Morning: [plants] });
+    const { actor, runLogApi } = await openRunAt('07:08', { Morning: [plants] });
+    vi.setSystemTime(new Date('2027-03-03T07:08:00.000Z'));
     await startRoutine(actor, 'Morning');
-    await playUntil('10:03');
+    await vi.advanceTimersByTimeAsync(3 * 60_000);
     const runEvents = toLoggedEvents(runLogApi);
     const runId = runLogApi.recordRunStart.mock.calls[0]?.[0].runId ?? '';
     const change = {
-      occurredAt: '2026-12-16T10:02:00.000Z',
+      occurredAt: '2027-03-03T07:10:00.000Z',
       itemType: 'task' as const,
       itemId: plants.id,
       runId,
@@ -146,8 +147,8 @@ describe('the details of a step of a run in History', () => {
         eventType: 'edited',
         changes: {
           due: {
-            old: { date: '2026-12-16', time: null, isOptional: false },
-            new: { date: '2026-12-17', time: null, isOptional: false },
+            old: { date: '2027-03-03', time: null, isOptional: false },
+            new: { date: '2027-03-04', time: null, isOptional: false },
           },
         },
       },
@@ -157,7 +158,7 @@ describe('the details of a step of a run in History', () => {
     const undone = { events: runEvents, tasks: [plants], pressed };
 
     expect(readHistory(done)).toEqual([
-      '10:00 Morning: Complete, 2 min',
+      '07:08 Morning: Complete, 2 min',
       '  Water plants: 2 min',
       '    Kitchen: 1 min',
       '    Balcony: 1 min',
@@ -165,7 +166,7 @@ describe('the details of a step of a run in History', () => {
     expect(readStepDetails(done, 'Balcony').slice(-3)).toEqual([
       'Result: Done',
       'Status: Done',
-      'Due: Dec 17',
+      'Due: Mar 4',
     ]);
     expect(readStepDetails(done, 'Kitchen').at(-1)).toBe('Result: Done');
     expect(readStepDetails(undone, 'Balcony').at(-1)).toBe('Result: Done');

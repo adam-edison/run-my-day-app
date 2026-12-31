@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ActivityEvent } from '../../src/activity-log/activity-log';
-import { readHistory, toLoggedEvents } from '../_fixtures/history-screen/played-history';
+import {
+  readHistory,
+  readHistoryDays,
+  toLoggedEvents,
+} from '../_fixtures/history-screen/played-history';
 import { toTabataSets } from '../_fixtures/history-screen/tabata-sets';
 import { toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 import {
@@ -145,16 +149,57 @@ describe('the order, the names, and the day of a run in History', () => {
     actor.stop();
   });
 
-  it('is on the day that it started, when it ends after "day starts at"', async () => {
+  it('is only on the day that it started, when it goes on past the start of the next day', async () => {
     const read = toTask('Read', 60);
     vi.setSystemTime(new Date('2026-12-15T23:59:30.000Z'));
     const { actor, runLogApi, start } = openRunsByHand(read);
     start({ type: 'task', id: read.id });
     await vi.advanceTimersByTimeAsync(60_000);
 
-    const rows = readHistory({ events: toLoggedEvents(runLogApi), tasks: [read] });
+    vi.setSystemTime(new Date('2026-12-16T12:00:00.000Z'));
+    const history = { events: toLoggedEvents(runLogApi), tasks: [read] };
 
-    expect(rows).toEqual(['23:59 Read: Complete, 1 min']);
+    expect(readHistory(history)).toEqual(['23:59 Read: Complete, 1 min']);
+    expect(readHistoryDays(history)).toEqual(['Yesterday, Tue, Dec 15']);
+    expect(readHistory({ ...history, range: 'today' })).toEqual([]);
+    actor.stop();
+  });
+
+  it('keeps the name and the time of a step that you delete after the run', async () => {
+    const chores = toStepTask('Chores', [
+      ['Sweep', 5],
+      ['Mop', 10],
+    ]);
+    const { actor, runLogApi } = await openRunAt('10:00', { Housework: [chores] });
+    await startByHand(actor, { type: 'task', id: chores.id });
+    await playUntil('10:16');
+    const [sweep, mop] = chores.steps;
+    const deleted: ActivityEvent = {
+      id: 'mop-deleted',
+      occurredAt: '2026-12-16T10:16:00.000Z',
+      itemType: 'step',
+      itemId: mop!.id,
+      eventType: 'deleted',
+      changes: {
+        title: { old: 'Mop', new: null },
+        estimateSeconds: { old: 600, new: null },
+        loopCount: { old: 1, new: null },
+        waitForDone: { old: false, new: null },
+      },
+    };
+
+    const rows = readHistory({
+      events: [...toLoggedEvents(runLogApi), deleted],
+      tasks: [{ ...chores, steps: [sweep!] }],
+      pressed: ['Chores'],
+    });
+
+    expect(rows).toEqual([
+      '10:16 Mop: Deleted',
+      '10:00 Chores: Complete, 15 min',
+      '  Sweep: 5 min',
+      '  Mop: 10 min',
+    ]);
     actor.stop();
   });
 });

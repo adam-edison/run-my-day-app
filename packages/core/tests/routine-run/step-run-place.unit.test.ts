@@ -7,7 +7,7 @@ import {
   startRoutine,
   toStepTask,
 } from '../_fixtures/routine-run/background-run';
-import { openRunsByHand } from '../_fixtures/routine-run/run-by-hand';
+import { openRunsByHand, toTaskOf } from '../_fixtures/routine-run/run-by-hand';
 import { toTabataSets } from '../_fixtures/history-screen/tabata-sets';
 
 beforeEach(() => {
@@ -41,6 +41,37 @@ describe('the place that a run saves with each step run', () => {
       loopNumber: 1,
       loopCount: 1,
     });
+    actor.stop();
+  });
+
+  it('says the set and the round of "Work" in both sets of "Tabata" in the routine "Workout"', async () => {
+    const inRound = { groupId: 'round' };
+    const steps = [
+      { ...inRound, title: 'Work', estimateSeconds: 20 },
+      { ...inRound, title: 'Rest', estimateSeconds: 10 },
+      { title: 'Set break', estimateSeconds: 10, groupId: 'set' },
+    ];
+    const set = { id: 'set', name: 'Set', loopCount: 2, position: 0 };
+    const round = { id: 'round', name: 'Round', loopCount: 8, position: 0, parentGroupId: 'set' };
+    const tabata = toTaskOf('Tabata', steps, { groups: [set, round] });
+    const { actor, runLogApi } = await openRunAt('08:00', { Workout: [tabata] });
+    await startRoutine(actor, 'Workout');
+    await playUntil('08:10');
+
+    const end = runLogApi.recordRunEnd.mock.calls[0]?.[0];
+    const stepRuns = end?.stepRuns ?? [];
+    const texts = stepRuns.map(({ startedAt, realSeconds, place }) => {
+      const endsAt = new Date(Date.parse(startedAt) + realSeconds * 1000).toISOString();
+      const groups = place.groups.map(
+        ({ name, roundNumber, roundCount }) => `${name} ${roundNumber} of ${roundCount}`
+      );
+      const loop = `loop ${place.loopNumber} of ${place.loopCount}`;
+      return [endsAt.slice(11, 16), ...groups, loop].join(', ');
+    });
+
+    expect(end).toHaveProperty('routineName', 'Workout');
+    expect(texts[0]).toBe('08:00, Set 1 of 2, Round 1 of 8, loop 1 of 1');
+    expect(texts[17]).toBe('08:04, Set 2 of 2, Round 1 of 8, loop 1 of 1');
     actor.stop();
   });
 
