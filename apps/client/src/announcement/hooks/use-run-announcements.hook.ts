@@ -14,12 +14,14 @@ import { useAppClients } from '../../app.context';
 import type { AppClients } from '../../app.domain';
 import { useRunListActor } from '../../routine-run/hooks/use-routine-run.hook';
 import { toChosenSound } from '../default-sound.helpers';
+import { useAnnouncementVolumes } from './use-announcement-volumes.hook';
 import { useDefaultSound } from './use-default-sound.hook';
 
 export function useRunAnnouncements(speech: SpeechPreparationActor): void {
   const { announcementPlayer, clock } = useAppClients();
   const runList = useRunListActor();
   const defaultSound = useDefaultSound();
+  const volumes = useAnnouncementVolumes();
   const followRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -39,10 +41,16 @@ export function useRunAnnouncements(speech: SpeechPreparationActor): void {
   useEffect(() => {
     if (defaultSound !== null) {
       const sound = toChosenSound(defaultSound);
-      announcementPlayer.changeDefaultSound(sound, defaultSound.volume);
+      announcementPlayer.changeDefaultSound(sound);
       followRef.current?.();
     }
   }, [defaultSound, announcementPlayer]);
+
+  useEffect(() => {
+    if (volumes !== null) {
+      announcementPlayer.changeVolumes(volumes);
+    }
+  }, [volumes, announcementPlayer]);
 }
 
 function createRunFollower(

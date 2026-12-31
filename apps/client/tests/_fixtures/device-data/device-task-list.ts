@@ -71,7 +71,7 @@ export async function openDeviceTaskList({
     labels,
     playedTracks: [],
     history,
-    defaultSound: { sound: 'correct', volume: 100 },
+    defaultSound: { sound: 'correct' },
     loadedAt: now,
   });
   return device;

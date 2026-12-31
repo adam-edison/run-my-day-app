@@ -8,11 +8,11 @@ import { OptionLine } from '../../layout/components/OptionLine.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { fontSize, iconStrokeWidth } from '../../theme/theme.domain';
-import type { VolumeRowProps } from '../default-sound.domain';
+import type { VolumeRowProps } from '../announcement-volume.domain';
 
 const SLIDER_HEIGHT = 44;
 
-export function VolumeRow({ volume, onChange }: VolumeRowProps) {
+export function VolumeRow({ label, sliderLabel, volume, onChange, children }: VolumeRowProps) {
   const { mutedForeground } = useThemeColors();
   const slider = {
     value: volume,
@@ -29,10 +29,10 @@ export function VolumeRow({ volume, onChange }: VolumeRowProps) {
   return (
     <OptionLine isTall>
       <Volume2 size={16} color={mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
-      <ThemedText style={styles.label}>Volume</ThemedText>
+      <ThemedText style={styles.label}>{label}</ThemedText>
       <Slider
         {...slider}
-        label="Volume of the default sound"
+        label={sliderLabel}
         value={shownVolume}
         valueText={volumeText}
         height={SLIDER_HEIGHT}
@@ -41,6 +41,7 @@ export function VolumeRow({ volume, onChange }: VolumeRowProps) {
       <ThemedText variant="muted" style={styles.value}>
         {volumeText}
       </ThemedText>
+      {children}
     </OptionLine>
   );
 }

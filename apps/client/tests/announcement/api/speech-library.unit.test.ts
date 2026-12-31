@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { SpeechLibraryClient } from '../../../src/announcement/api/speech-library.client.web';
+import speechFiles from '../../../src/announcement/speech-files.json';
 import { CacheStorageFake } from '../../_fakes/announcement/cache-storage.fake';
 
 describe('speech library in the browser', () => {
@@ -27,7 +28,7 @@ describe('speech library in the browser', () => {
     vi.stubGlobal('caches', storage);
     const headers = { 'X-Speech-Milliseconds': '900' };
     await storage.put(
-      '/announcements/kokoro-1939ad2/af_heart?text=Dishes',
+      '/announcements/kokoro-1939ad2/af_heart/loud?text=Dishes',
       new Response('older speech', { headers })
     );
 
@@ -45,6 +46,23 @@ describe('speech library in the browser', () => {
 
     await expect(library.read('Dishes')).resolves.toBeNull();
     await expect(library.readSavedSpeech()).resolves.toEqual(new Map());
+  });
+
+  it('deletes the quiet speech from before the voice got louder', async () => {
+    const storage = new CacheStorageFake();
+    const folder = `/announcements/${speechFiles.modelFolder}/${speechFiles.voice}`;
+    await storage.put(`${folder}?text=Dishes`, new Response('quiet speech'));
+    vi.stubGlobal('caches', storage);
+    const library = new SpeechLibraryClient();
+
+    const saved = await library.readSavedSpeech();
+    await library.save('Dishes', { bytes: new ArrayBuffer(2), milliseconds: 100 });
+
+    expect(saved.size).toBe(0);
+    expect(storage.files.size).toBe(1);
+    await expect(library.readSavedSpeech()).resolves.toEqual(
+      new Map([['Dishes', { milliseconds: 100, byteCount: 2 }]])
+    );
   });
 
   it('deletes the speech of an earlier voice', async () => {
