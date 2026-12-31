@@ -2,6 +2,7 @@ import { screen, userEvent } from '@testing-library/react-native';
 
 import {
   changeOnOtherDevice,
+  noticeChangeOnOtherDevice,
   openServerRun,
   readFinishedRounds,
   readServerTask,
@@ -50,6 +51,7 @@ describe('a group whose rounds go on in the next run', () => {
       groups: groups.map(group => ({ ...group, loopCount: 3 })),
       steps: [steps[0]!, steps[1]!, { ...steps[1]!, ...shake }, steps[2]!],
     }));
+    await noticeChangeOnOtherDevice(server);
     await passSeconds(1);
     await startAgain(user, 'Morning routine');
 
@@ -86,6 +88,7 @@ describe('a group whose rounds go on in the next run', () => {
     await changeOnOtherDevice(server, 'Tabata', ({ groups }) => ({
       groups: groups.map(group => ({ ...group, loopCount: 2 })),
     }));
+    await noticeChangeOnOtherDevice(server);
     await passSeconds(1);
     await startAgain(user, 'Morning routine');
 
@@ -146,6 +149,7 @@ describe('a group whose rounds go on in the next run', () => {
       stepId: tabata.steps[1]!.id,
       timeSpentSeconds: 10,
     });
+    await noticeChangeOnOtherDevice(server);
     await passSeconds(1);
 
     expect(readFinishedRounds(server, 'Tabata')).toEqual([3, 3, 0]);

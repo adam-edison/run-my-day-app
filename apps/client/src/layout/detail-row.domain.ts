@@ -10,6 +10,7 @@ interface DetailRowContent {
   badge?: ReactNode;
   note?: string;
   isOneLine?: boolean;
+  isLabelWide?: boolean;
   arrow?: 'menu' | 'dialog';
   isEmpty?: boolean;
   isCrossedOut?: boolean;
@@ -23,7 +24,7 @@ export interface DetailRowContentsProps extends DetailRowContent {
 
 export type DetailRowValueProps = Omit<
   DetailRowContentsProps,
-  'label' | 'icon' | 'arrow' | 'canPress' | 'hasTrailing'
+  'label' | 'isLabelWide' | 'icon' | 'arrow' | 'canPress' | 'hasTrailing'
 >;
 
 export interface DetailRowProps extends DetailRowContent {

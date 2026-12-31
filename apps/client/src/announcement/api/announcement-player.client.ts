@@ -1,12 +1,21 @@
 import type { AnnouncementPlayerInterface, PlayerClients } from '../announcement.domain';
-import { DEFAULT_SOUND_MILLISECONDS } from '../default-sound';
+import type { ChosenSound } from '../default-sound.domain';
+import { firstDefaultSound } from '../default-sound.helpers';
 
 export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
-  readonly defaultSoundMilliseconds = DEFAULT_SOUND_MILLISECONDS;
+  defaultSoundMilliseconds = firstDefaultSound.milliseconds;
 
   constructor(_clients: PlayerClients) {}
 
   follow(): void {
+    return undefined;
+  }
+
+  changeDefaultSound({ milliseconds }: ChosenSound): void {
+    this.defaultSoundMilliseconds = milliseconds;
+  }
+
+  tryOut(): void {
     return undefined;
   }
 }

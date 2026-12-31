@@ -12,7 +12,7 @@ const dialogPhases = ['confirmingLeave', 'confirmingArchive'] as const;
 
 const stepModes: StepMode[] = ['editing', 'dragging', 'selecting', 'inserting'];
 
-const completionPhases: CompletionPhase[] = ['moving', 'moved'];
+const completionPhases: CompletionPhase[] = ['moving', 'moved', 'stayed'];
 
 export function toTaskEditorStatus(snapshot: TaskEditorSnapshot): TaskEditorStatus {
   const phase = toPhase(snapshot);

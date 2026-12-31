@@ -1,20 +1,25 @@
-import type { SoundSource, SpeechLibraryInterface } from '../announcement.domain';
-import { DEFAULT_SOUND_ADDRESS } from '../default-sound';
+import type { SoundFiles, SoundSource } from '../announcement.domain';
 import { toBufferKey } from './player-sound.helpers';
 
 export class SoundBuffersClient {
-  private readonly speechLibrary: SpeechLibraryInterface;
-  private readonly onLoaded: (context: AudioContext) => void;
-  private readonly buffers = new Map<string, AudioBuffer | null>();
+  private readonly files: SoundFiles;
+  private readonly onLoaded: () => void;
+  private readonly buffers = new Map<string, AudioBuffer | 'loading' | 'missing'>();
 
-  constructor(speechLibrary: SpeechLibraryInterface, onLoaded: (context: AudioContext) => void) {
-    this.speechLibrary = speechLibrary;
+  constructor(files: SoundFiles, onLoaded: () => void) {
+    this.files = files;
     this.onLoaded = onLoaded;
   }
 
   read(source: SoundSource): AudioBuffer | null {
     const key = toBufferKey(source);
-    return this.buffers.get(key) ?? null;
+    const buffer = this.buffers.get(key);
+    return typeof buffer === 'object' ? buffer : null;
+  }
+
+  isMissing(source: SoundSource): boolean {
+    const key = toBufferKey(source);
+    return this.buffers.get(key) === 'missing';
   }
 
   keepOnly(context: AudioContext, sources: SoundSource[]): void {
@@ -32,29 +37,31 @@ export class SoundBuffersClient {
       return;
     }
 
-    this.buffers.set(key, null);
+    this.buffers.set(key, 'loading');
 
     try {
       const bytes = await this.readBytes(source);
-      const buffer = await context.decodeAudioData(bytes);
+      const loaded = bytes === null ? 'missing' : await context.decodeAudioData(bytes);
 
       if (this.buffers.has(key)) {
-        this.buffers.set(key, buffer);
-        this.onLoaded(context);
+        this.buffers.set(key, loaded);
+        this.onLoaded();
       }
     } catch {
       this.buffers.delete(key);
     }
   }
 
-  private async readBytes({ sound, text }: SoundSource): Promise<ArrayBuffer> {
-    const speech = sound === 'speech' ? await this.speechLibrary.read(text) : null;
-
-    if (speech !== null) {
-      return speech;
+  private async readBytes(source: SoundSource): Promise<ArrayBuffer | null> {
+    if (source.type === 'speech') {
+      return this.files.speechLibrary.read(source.text);
     }
 
-    const response = await fetch(DEFAULT_SOUND_ADDRESS);
+    if (source.type === 'own') {
+      return this.files.ownSounds.readOwnSound(source.id);
+    }
+
+    const response = await fetch(source.address);
     return response.arrayBuffer();
   }
 }

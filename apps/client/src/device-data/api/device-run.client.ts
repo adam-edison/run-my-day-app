@@ -34,11 +34,13 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
   }
 
   async readRuns(): Promise<DeviceRuns> {
+    await this.deviceLoader.whenSaved();
     const { runs } = await this.deviceLoader.whenOpen();
     return runs.readRuns();
   }
 
   async readNewestRuns(): Promise<DeviceRuns> {
+    await this.deviceLoader.whenSaved();
     const deadline = AbortSignal.timeout(LONGEST_NEWEST_READ_MILLISECONDS);
     return this.deviceLoader.refreshRuns(deadline).catch(() => this.readRuns());
   }
@@ -88,14 +90,14 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
       store.queueChange(change);
     }
 
-    this.deviceLoader.queueChange();
+    this.deviceLoader.queueRuns();
   }
 
   async recordRunEnd(request: LoggedRunEnd): Promise<void> {
     const { store } = await this.openAfterPaint();
     const change = this.toDeviceChange({ type: 'recordRunEnd', request });
     store.queueChange(change);
-    this.deviceLoader.queueChange();
+    this.deviceLoader.queueRuns();
   }
 
   private async openAfterPaint(): Promise<DeviceStores> {

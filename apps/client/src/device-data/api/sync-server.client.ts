@@ -1,28 +1,31 @@
 import type { DeviceRuns, RunningDevice } from '@run-my-day/core/running-device';
 import {
-  isSentWithoutChangeId,
+  type CopyReplacement,
   type OutboxChange,
   type OutboxEntry,
   type SendResult,
   type SyncServerInterface,
 } from '@run-my-day/core/sync';
+import type { Task } from '@run-my-day/core/task';
+import type { MarkStepDoneResult } from '@run-my-day/core/task-editor';
 
 import type { ClockClientInterface } from '../../clock/clock.domain';
 import type {
-  ChangeSenders,
-  DeviceDataEvent,
   DeviceDataInterface,
   DeviceStoreInterface,
-  RequestChange,
   ServerResult,
   SyncServerClientInput,
 } from '../device-data.domain';
+import type { DeviceDataEvent } from '../device-data-event.domain';
 import type { DeviceServerApis } from '../device-server.domain';
 import type { DeviceRunStoreInterface } from '../device-run.domain';
+import { sendChange } from '../send-change.helpers';
 
 const SESSION_REJECTIONS = new Set(['unauthorized', 'forbidden']);
 
 const OUTDATING_EVENTS = new Set<DeviceDataEvent>(['changeSent', 'changeNoticed']);
+
+const RUN_RECORDS = new Set<OutboxChange['type']>(['recordRunStart', 'recordRunEnd']);
 
 const SETTLED_REJECTIONS: Partial<Record<OutboxChange['type'], string[]>> = {
   markStepDone: ['alreadyDone'],
@@ -41,7 +44,7 @@ export class SyncServerClient implements SyncServerInterface {
   private readonly deviceData: DeviceDataInterface;
   private readonly serverApis: DeviceServerApis;
   private readonly clock: ClockClientInterface;
-  private sharedRead: { store: DeviceStoreInterface; done: Promise<void> } | null = null;
+  private sharedRead: { store: DeviceStoreInterface; done: Promise<CopyReplacement> } | null = null;
   private startedReads = 0;
   private newestSavedRead = 0;
 
@@ -53,15 +56,20 @@ export class SyncServerClient implements SyncServerInterface {
 
   async sendEntry(entry: OutboxEntry, signal: AbortSignal): Promise<SendResult> {
     const { change } = entry;
+    const { store } = await this.deviceData.whenOpen();
     const result =
       change.type === 'saveRunningDevice'
         ? await this.sendRuns(signal)
         : await sendChange(this.serverApis, { id: entry.id, change }, signal);
 
+    if (change.type === 'markStepDone' && isTaskMarkedDone(result)) {
+      return this.saveMarkedTask(store, result.task, entry.id);
+    }
+
     const settled = SETTLED_REJECTIONS[change.type] ?? [];
 
     if (!('rejection' in result) || settled.includes(result.rejection)) {
-      return { type: 'sent' };
+      return { type: RUN_RECORDS.has(change.type) ? 'copyCurrent' : 'sent' };
     }
 
     if (SESSION_REJECTIONS.has(result.rejection)) {
@@ -78,7 +86,7 @@ export class SyncServerClient implements SyncServerInterface {
     return openRuns === runs ? this.followServer(runs, runningDevice) : openRuns.readRuns();
   }
 
-  async refresh(signal: AbortSignal): Promise<void> {
+  async refresh(signal: AbortSignal): Promise<CopyReplacement> {
     const { store } = await this.deviceData.whenOpen();
 
     if (this.sharedRead?.store === store) {
@@ -104,6 +112,26 @@ export class SyncServerClient implements SyncServerInterface {
     return done;
   }
 
+  private async saveMarkedTask(
+    store: DeviceStoreInterface,
+    task: Task,
+    entryId: string
+  ): Promise<SendResult> {
+    const { store: openStore } = await this.deviceData.whenOpen();
+
+    if (openStore !== store) {
+      return { type: 'sent' };
+    }
+
+    const replacement = store.saveServerTask(task, entryId);
+
+    if (replacement === 'replaced') {
+      this.deviceData.notify('copyReplaced', task.id);
+    }
+
+    return { type: replacement === 'keptForQueuedChanges' ? 'sent' : 'copyCurrent' };
+  }
+
   private async sendRuns(signal: AbortSignal): Promise<ServerResult> {
     const { runs } = await this.deviceData.whenOpen();
     const runningDevice = runs.readRunningDevice();
@@ -120,7 +148,10 @@ export class SyncServerClient implements SyncServerInterface {
     return followed;
   }
 
-  private async replaceCopy(store: DeviceStoreInterface, signal: AbortSignal): Promise<void> {
+  private async replaceCopy(
+    store: DeviceStoreInterface,
+    signal: AbortSignal
+  ): Promise<CopyReplacement> {
     this.startedReads += 1;
     const readNumber = this.startedReads;
     let isChangeSent = false;
@@ -137,8 +168,12 @@ export class SyncServerClient implements SyncServerInterface {
 
     this.followServer(runs, runningDevice);
 
-    if (isChangeSent || readNumber < this.newestSavedRead) {
-      return;
+    if (readNumber < this.newestSavedRead) {
+      return 'replaced';
+    }
+
+    if (isChangeSent) {
+      return 'keptForQueuedChanges';
     }
 
     const loadedAt = this.clock.now().toISOString();
@@ -148,52 +183,13 @@ export class SyncServerClient implements SyncServerInterface {
       this.newestSavedRead = readNumber;
       this.deviceData.notify('copyReplaced');
     }
+
+    return replacement;
   }
 }
 
-function sendChange(
-  serverApis: DeviceServerApis,
-  { id, change }: { id: string; change: RequestChange },
-  signal: AbortSignal
-): Promise<ServerResult> {
-  const { taskApi, routineApi, taskViewApi, blockApi, labelApi } = serverApis;
-  const { playlistApi, runLogApi, trackPlayApi } = serverApis;
-  const senders: ChangeSenders = {
-    createTask: request => taskApi.createTask(request, signal),
-    updateTask: request => taskApi.saveTask(request, signal),
-    markStepDone: request => taskApi.markStepDone(request, signal),
-    setStepReady: request => taskApi.setStepReady(request, signal),
-    interruptStep: request => taskApi.interruptStep(request, signal),
-    completeTask: request => taskApi.completeTask(request, signal),
-    restoreProgress: request => taskApi.restoreProgress(request, signal),
-    moveToNextDate: request => taskApi.moveToNextDate(request, signal),
-    undoCompletion: request => taskApi.undoCompletion(request, signal),
-    createRoutine: request => routineApi.createRoutine(request, signal),
-    updateRoutine: request => routineApi.saveRoutine(request, signal),
-    archiveRoutine: request => routineApi.archiveRoutine(request, signal),
-    restoreRoutine: request => routineApi.restoreRoutine(request, signal),
-    createTaskView: request => taskViewApi.createTaskView(request, signal),
-    updateTaskView: request => taskViewApi.updateTaskView(request, signal),
-    renameTaskView: request => taskViewApi.renameTaskView(request, signal),
-    saveManualOrder: request => taskViewApi.saveManualOrder(request, signal),
-    addToManualOrder: request => taskViewApi.addToManualOrder(request, signal),
-    deleteTaskView: request => taskViewApi.deleteTaskView(request, signal),
-    createPlaylist: request => playlistApi.createPlaylist(request, signal),
-    updatePlaylist: request => playlistApi.savePlaylist(request, signal),
-    archivePlaylist: request => playlistApi.archivePlaylist(request, signal),
-    restorePlaylist: request => playlistApi.restorePlaylist(request, signal),
-    createBlock: request => blockApi.createBlock(request, signal),
-    updateBlock: request => blockApi.saveBlock(request, signal),
-    archiveBlock: request => blockApi.archiveBlock(request, signal),
-    restoreBlock: request => blockApi.restoreBlock(request, signal),
-    createLabel: request => labelApi.createLabel(request, signal),
-    updateLabel: request => labelApi.updateLabel(request, signal),
-    moveLabel: request => labelApi.moveLabel(request, signal),
-    deleteLabel: request => labelApi.deleteLabel(request, signal),
-    recordRunStart: request => runLogApi.recordRunStart(request, signal),
-    recordRunEnd: request => runLogApi.recordRunEnd(request, signal),
-    recordPlay: request => trackPlayApi.recordPlay(request, signal),
-  };
-  const send = senders[change.type] as (request: RequestChange['request']) => Promise<ServerResult>;
-  return send(isSentWithoutChangeId(change) ? change.request : { ...change.request, changeId: id });
+function isTaskMarkedDone(
+  result: ServerResult | MarkStepDoneResult
+): result is Extract<MarkStepDoneResult, { type: 'markedDone' }> {
+  return result.type === 'markedDone';
 }

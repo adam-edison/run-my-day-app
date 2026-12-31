@@ -176,6 +176,7 @@ test('nothing on the screens of a running routine, step, or task or in their dia
     }
   });
 
+  await page.waitForTimeout(300);
   await checkScreen(page, 'the message that the longest routine is waiting', async () => {
     await done.click();
     await expect(message).toHaveText(/^Bedtime complete\. Routine .+… is waiting\.$/);

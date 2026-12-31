@@ -15,11 +15,8 @@ import type {
 import type { StepUpdate } from '../task/task-edit.domain';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import { toCompletionRecord, toRestoredRecord } from '../task/completion-record.helpers';
-import {
-  applyStepProgress,
-  restartRecurringTask,
-  toCompletedProgress,
-} from '../task/task-progress.helpers';
+import { restartCompletedTask } from '../task/extra-completion.helpers';
+import { applyStepProgress, toCompletedProgress } from '../task/task-progress.helpers';
 import { toTaskUpdate } from '../task/task-update.helpers';
 import type { Completion } from '../task/completion-undo.domain';
 import { toCompletionUndo } from '../task/completion-undo.helpers';
@@ -38,6 +35,7 @@ import type {
   DeviceTaskChange,
   DeviceTaskSave,
   NewDeviceTask,
+  ProgressMoment,
 } from './device-changes.domain';
 
 export function toNewDeviceTask({ request, createdAt }: NewDeviceTask): Task {
@@ -88,13 +86,15 @@ export function applyTaskSave(
   const { removedRepeat: _removedRepeat, ...update } = result.update;
   const task = { ...before, ...update, steps: toSteps(update.steps) };
   const isOpen = before.status !== 'done';
-  return { type: 'changed', task: isOpen ? restartIfRecurring(task, moment) : task };
+  const counted = { ...before, postponeCount: result.postponeCount };
+  const completion = { before: counted, completed: task };
+  return { type: 'changed', task: isOpen ? restartCompletedTask(completion, moment) : task };
 }
 
 export function applyStepDone(
   before: Task,
   request: MarkStepDoneRequest,
-  moment: DeviceMoment
+  moment: ProgressMoment
 ): DeviceTaskChange {
   const result = toStepDone(before, request);
   return applyStepResult(before, result, moment);
@@ -103,7 +103,7 @@ export function applyStepDone(
 export function applyStepReady(
   before: Task,
   request: SetStepReadyRequest,
-  moment: DeviceMoment
+  moment: ProgressMoment
 ): DeviceTaskChange {
   const result = toStepReady(before, request);
   return applyStepResult(before, result, moment);
@@ -112,7 +112,7 @@ export function applyStepReady(
 export function applyStepInterruption(
   before: Task,
   request: InterruptStepRequest,
-  moment: DeviceMoment
+  moment: ProgressMoment
 ): DeviceTaskChange {
   const result = toStepInterrupted(before, request);
   return applyStepResult(before, result, moment);
@@ -121,7 +121,7 @@ export function applyStepInterruption(
 export function applyTaskCompletion(
   before: Task,
   request: CompleteTaskRequest,
-  moment: DeviceMoment
+  moment: ProgressMoment
 ): DeviceTaskChange {
   const completed = toCompletedProgress(before, request);
   return applyProgress(before, completed, moment);
@@ -173,7 +173,7 @@ export function toCreateTaskRequest(request: CreateTaskRequest, createId: () => 
 function applyStepResult(
   before: Task,
   result: StepDoneResult,
-  moment: DeviceMoment
+  moment: ProgressMoment
 ): DeviceTaskChange {
   if (result.type === 'refused') {
     return { type: 'rejected', rejection: result.refusal };
@@ -187,21 +187,12 @@ function applyStepResult(
 function applyProgress(
   before: Task,
   { steps, status }: Pick<Task, 'steps' | 'status'>,
-  moment: DeviceMoment
+  moment: ProgressMoment
 ): DeviceTaskChange {
   const completion = toCompletionRecord(before, status, moment.now);
-  const task = restartIfRecurring({ ...before, steps, status, ...completion }, moment);
+  const completed = { ...before, steps, status, ...completion };
+  const task = restartCompletedTask({ before, completed }, moment);
   return { type: 'changed', task };
-}
-
-function restartIfRecurring(task: Task, { history, now }: DeviceMoment): Task {
-  const [first, ...later] = history;
-
-  if (first === undefined) {
-    return task;
-  }
-
-  return restartRecurringTask(task, { history: [first, ...later], now });
 }
 
 function toSteps(updates: StepUpdate[]): Step[] {

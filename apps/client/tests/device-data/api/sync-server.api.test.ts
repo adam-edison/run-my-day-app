@@ -135,7 +135,7 @@ describe('sync server RPC adapter', () => {
 
     const result = await syncServer.sendEntry(runStartEntry, new AbortController().signal);
 
-    expect(result).toEqual({ type: 'sent' });
+    expect(result).toEqual({ type: 'copyCurrent' });
     expect(receive).toHaveBeenCalledWith('/rpc/activityLog/recordRunStart', {
       json: runStartEntry.change.request,
     });

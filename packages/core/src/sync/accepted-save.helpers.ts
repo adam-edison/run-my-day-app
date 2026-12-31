@@ -30,7 +30,14 @@ const replacedWholeTypes: OutboxChange['type'][] = [
 
 const listSaveTypes: ListSave['type'][] = ['updateRoutine', 'updatePlaylist', 'updateBlock'];
 
-const saveDetails = ['id', 'editEventId', 'changeId', 'undoRepeatRemoval', 'postponeChange'];
+const saveDetails = [
+  'id',
+  'editEventId',
+  'changeId',
+  'undoRepeatRemoval',
+  'postponeChange',
+  'isExtra',
+];
 
 const dueFields = ['due', 'postponeChange'];
 
@@ -78,6 +85,11 @@ function toChangesLeft(refused: OutboxChange, accepted: OutboxChange): OutboxCha
   if (isListSave(refused) && isListSave(accepted)) {
     const request = toListFieldsLeft(refused.request, accepted.request);
     return hasSavedFields(request) ? [{ ...refused, request } as ListSave] : [];
+  }
+
+  if (refused.type === 'saveDefaultSound' && accepted.type === 'saveDefaultSound') {
+    const isSameField = 'sound' in refused.request === 'sound' in accepted.request;
+    return isSameField ? [] : [refused];
   }
 
   return replacedWholeTypes.includes(refused.type) ? [] : [refused];

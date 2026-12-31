@@ -29,6 +29,7 @@ export class CalendarDay {
   readonly runStore = toRunStore();
   readonly starts: LoggedRunStart[] = [];
   readonly ends: LoggedRunEnd[] = [];
+  taskListReads = 0;
   private actor: RunListActor | null = null;
 
   constructor(lists: Partial<BlockScreenLists>) {
@@ -40,7 +41,10 @@ export class CalendarDay {
     this.actor = openRunActor({
       routineApi: { getRoutine: ({ id }) => this.loadRoutine(id) },
       taskApi: this.toTaskApi(),
-      blockApis: toBlockApis(() => this.lists),
+      blockApis: toBlockApis(
+        () => this.lists,
+        () => void (this.taskListReads += 1)
+      ),
       dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
       runLogApi: {
         recordRunStart: async record => void this.starts.push(record),
@@ -74,6 +78,12 @@ export class CalendarDay {
   async change(lists: Partial<BlockScreenLists>): Promise<void> {
     this.lists = { ...this.lists, ...lists };
     await this.send({ type: 'itemsChanged' });
+  }
+
+  async replaceTask(task: Task): Promise<void> {
+    const tasks = this.lists.tasks.map(saved => (saved.id === task.id ? task : saved));
+    this.lists = { ...this.lists, tasks };
+    await this.send({ type: 'itemsChanged', changedTaskId: task.id });
   }
 
   async changeEvents(events: CalendarEvent[]): Promise<void> {
@@ -153,7 +163,12 @@ export class CalendarDay {
 
   private toTaskApi(): TaskApi {
     return {
-      getTask: vi.fn<TaskApi['getTask']>(),
+      getTask: async ({ id }) => {
+        const task = this.lists.tasks.find(saved => saved.id === id);
+        return task === undefined
+          ? { type: 'rejected', rejection: 'notFound' }
+          : { type: 'loaded', task };
+      },
       markStepDone: async request => {
         const task = this.changeTask(request.id, saved =>
           applyStepDone(saved, request, this.readMoment())
@@ -189,7 +204,7 @@ export class CalendarDay {
     const changed = apply(saved).task ?? saved;
     const tasks = this.lists.tasks.map(task => (task.id === id ? changed : task));
     this.lists = { ...this.lists, tasks };
-    this.actor?.send({ type: 'itemsChanged' });
+    this.actor?.send({ type: 'itemsChanged', changedTaskId: id });
     return changed;
   }
 }

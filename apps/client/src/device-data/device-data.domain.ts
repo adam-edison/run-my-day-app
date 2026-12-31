@@ -6,7 +6,13 @@ import type { Label, LabelledTask, LabelsAfterChange } from '@run-my-day/core/la
 import type { ListNumberRange } from '@run-my-day/core/list-query';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
-import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/core/sync';
+import type {
+  CopyReplacement,
+  OutboxChange,
+  OutboxEntry,
+  ProgressMoment,
+  StoredOutboxEntry,
+} from '@run-my-day/core/sync';
 import type { MarkStepDoneRequest, Task, TaskChangeRequest } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
 import type { PlayedTrack, TrackPlay } from '@run-my-day/core/track-play';
@@ -17,8 +23,10 @@ import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../id/id.domain';
 import type { DeviceRuns } from '@run-my-day/core/running-device';
+import type { DeviceDataEvent, DeviceDataListener } from './device-data-event.domain';
 import type { DeviceServerApis } from './device-server.domain';
 import type { DeviceRunStoreInterface } from './device-run.domain';
+import type { TaskReplacementResult } from './server-task.domain';
 
 export type DeviceDatabase = ReturnType<typeof drizzle>;
 
@@ -37,6 +45,11 @@ export interface TaskValuesMoment {
   now: string;
   today: string;
   settings: string;
+}
+
+export interface DeviceSpeechTexts extends Pick<TaskValuesMoment, 'settings' | 'today'> {
+  database: DeviceDatabase;
+  textsByTask: ReadonlyMap<string, string[]>;
 }
 
 export interface TaskReplacement {
@@ -98,6 +111,7 @@ export interface DeviceStoreInterface {
   queueChange(change: DeviceChange): void;
   saveHistory(history: DayAndTimeVersion[]): void;
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement;
+  saveServerTask(task: Task, sentEntryId: string): TaskReplacementResult;
 }
 
 export interface DeviceOutboxInterface {
@@ -121,22 +135,15 @@ export interface DeviceDataInterface {
   readRememberedUser(): string | null;
   whenOpen(): Promise<DeviceStores>;
   openFor(userId: string): Promise<DeviceStores>;
-  subscribe(listener: (event: DeviceDataEvent) => void): () => void;
-  notify(event: DeviceDataEvent): void;
+  subscribe(listener: DeviceDataListener): () => void;
+  notify(event: DeviceDataEvent, changedTaskId?: string): void;
 }
 
-export type DeviceDataEvent =
-  | 'changeQueued'
-  | 'runsQueued'
-  | 'changeSent'
-  | 'changeNoticed'
-  | 'copyReplaced'
-  | 'runsChanged'
-  | 'refusalRecorded'
-  | 'calendarRead'
-  | 'calendarDisconnected'
-  | 'commentsChanged'
-  | 'missingFilesChanged';
+export interface DeviceReadInput<Value> {
+  read: (signal: AbortSignal, changedTaskId?: string) => Promise<Value>;
+  changeEvents: DeviceDataEvent[];
+  isShown?: boolean;
+}
 
 export interface DeviceUserInterface {
   read(): string | null;
@@ -145,7 +152,13 @@ export interface DeviceUserInterface {
 
 export type TimedTaskChange = TaskChangeRequest & Pick<MarkStepDoneRequest, 'doneAt'>;
 
-export interface AppliedTaskChange<Result> {
+export type ApplyTaskChange<Result> = (
+  before: Task,
+  moment: ProgressMoment,
+  store: DeviceStoreInterface
+) => AppliedTaskChange<Result>;
+
+interface AppliedTaskChange<Result> {
   change: Extract<OutboxChange, { request: TaskChangeRequest }> | null;
   result: Result;
 }
@@ -154,11 +167,12 @@ export type ServerResult = { type: 'rejected'; rejection: string } | { type: str
 
 export interface DeviceLoaderInterface {
   whenPainted(): Promise<void>;
+  whenSaved(): Promise<void>;
   whenOpen(): Promise<DeviceStores>;
   whenCopied(signal: AbortSignal): Promise<DeviceStores>;
   whenLoaded(signal: AbortSignal): Promise<DeviceStores>;
   refreshRuns(signal: AbortSignal): Promise<DeviceRuns>;
-  queueChange(): void;
+  queueChange(changedTaskId?: string): void;
   queueRuns(): void;
   noticeTakenRuns(): void;
 }
@@ -194,5 +208,3 @@ export interface SyncServerClientInput {
 }
 
 export type DeviceTransaction = Parameters<Parameters<DeviceDatabase['transaction']>[0]>[0];
-
-export type CopyReplacement = 'replaced' | 'keptForQueuedChanges';

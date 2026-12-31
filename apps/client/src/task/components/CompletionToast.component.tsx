@@ -5,14 +5,11 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily } from '../../theme/theme.domain';
 import type { CompletionToastProps } from '../completion.domain';
 
-export function CompletionToast({ nextDueText, canUndo, onUndo, onClose }: CompletionToastProps) {
+export function CompletionToast({ message, canUndo, onUndo, onClose }: CompletionToastProps) {
   const styles = useStyles();
 
   return (
-    <ClosableToast
-      message={nextDueText === null ? null : `Completed. Next due ${nextDueText}.`}
-      onClose={onClose}
-    >
+    <ClosableToast message={message} onClose={onClose}>
       <Pressable
         role="button"
         aria-label="Undo the completion"

@@ -31,7 +31,15 @@ export type DoneState = Pick<Task, 'status' | 'statusBeforeDone'> & {
 
 export type TaskEdit = Pick<
   Task,
-  'title' | 'priority' | 'categoryId' | 'tagIds' | 'notes' | 'announcesResuming' | 'due' | 'repeat'
+  | 'title'
+  | 'priority'
+  | 'categoryId'
+  | 'tagIds'
+  | 'notes'
+  | 'announcesResuming'
+  | 'extraCompletions'
+  | 'due'
+  | 'repeat'
 > & {
   groups: StepGroupRequest[];
   steps: StepEdit[];
@@ -47,6 +55,7 @@ export type TaskUpdate = Pick<
   | 'tagIds'
   | 'notes'
   | 'announcesResuming'
+  | 'extraCompletions'
   | 'due'
   | 'repeat'
 > &
@@ -59,7 +68,12 @@ export type TaskUpdate = Pick<
 export type TaskEditRefusal = 'taskLocked' | 'doneStepLocked' | 'endCountBelowCompletions';
 
 export type TaskUpdateResult =
-  | { type: 'update'; update: TaskUpdate; edit: TaskEdit }
+  | {
+      type: 'update';
+      update: TaskUpdate;
+      edit: TaskEdit;
+      postponeCount: Task['postponeCount'];
+    }
   | { type: 'refused'; refusal: TaskEditRefusal };
 
 export interface TaskUpdateMoment {

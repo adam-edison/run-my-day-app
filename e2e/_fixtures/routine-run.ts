@@ -44,6 +44,7 @@ export async function saveTask(
       ...(setup.status === undefined ? {} : { status: setup.status }),
       ...(setup.priority === undefined ? {} : { priority: setup.priority }),
       ...(setup.notes === undefined ? {} : { notes: setup.notes }),
+      extraCompletions: setup.extraCompletions,
     },
     headers: CSRF_HEADERS,
     failOnStatusCode: true,

@@ -27,6 +27,8 @@ import m0022 from './0022_task_speech_texts.sql';
 import m0023 from './0023_blocks.sql';
 import m0024 from './0024_drop_older_runs.sql';
 import m0025 from './0025_early_step_ends.sql';
+import m0026 from './0026_default_sound.sql';
+import m0027 from './0027_run_items.sql';
 
 export default {
   journal,
@@ -57,5 +59,7 @@ export default {
     m0023,
     m0024,
     m0025,
+    m0026,
+    m0027,
   },
 };

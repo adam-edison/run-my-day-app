@@ -23,7 +23,7 @@ import { toRunPlan } from '../../../src/routine-run/run-plan.helpers';
 import type { DeviceRuns } from '../../../src/running-device/running-device';
 import {
   markStepDone,
-  restartRecurringTask,
+  restartCompletedTask,
   type Task,
   toStatusAfterSteps,
 } from '../../../src/task/task';
@@ -57,7 +57,8 @@ export function completeAt(task: Task, now: string): Task {
     timeSpentSeconds: 60,
   });
   const status = toStatusAfterSteps(steps, task.status);
-  return restartRecurringTask({ ...task, steps, status }, { history: newYorkHistory, now });
+  const completed = { ...task, steps, status };
+  return restartCompletedTask({ before: task, completed }, { history: newYorkHistory, now });
 }
 
 export function startRun(

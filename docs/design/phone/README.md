@@ -89,7 +89,16 @@ mockup are samples.
     announcements are prepared.
 - Settings has the page "Announcements". It shows the download of the voice, and how many
   announcements are prepared, with the same progress bar as the scan of the music library. It always
-  shows both, also when no announcement is prepared yet. Below them is the switch "When free time starts".
+  shows both, also when no announcement is prepared yet.
+  - Below them is the switch "When free time starts".
+  - Below that is the default sound, which plays when the voice is unavailable. Its slider sets the volume,
+    from 0% to 100%.
+  - Then come the ten sounds of the app. Pressing a name picks that sound, and a check mark shows it.
+    The play button only plays the sound.
+  - The last part is "Your own sound, only on this device". "Choose a file" opens the files of the
+    device. The chosen file then has a row like the other sounds, and is picked.
+  - Only the first 6 seconds of a longer file play, with a fade-out in the last second.
+  - A message says when the file is not a sound. The sound that was picked before stays.
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
   every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.

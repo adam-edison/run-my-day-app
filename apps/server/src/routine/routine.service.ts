@@ -18,7 +18,8 @@ import {
 
 import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
-import type { TaskRecurrenceServiceInterface, TaskRepositoryInterface } from '../task/task.domain';
+import type { TaskRepositoryInterface } from '../task/task.domain';
+import type { TaskRecurrenceServiceInterface } from '../task/task-recurrence.domain';
 import type {
   RoutineRepositoryInterface,
   RoutineServiceInput,
