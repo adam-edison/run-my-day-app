@@ -1,4 +1,4 @@
-import type { OwnSound } from '@run-my-day/core/own-sound';
+import { type OwnSound, toOrderedOwnSounds } from '@run-my-day/core/own-sound';
 import type { SpeechFile } from '@run-my-day/core/speech-preparation';
 import { withoutOwnSounds } from '@run-my-day/core/task';
 import { and, asc, eq, notInArray } from 'drizzle-orm';
@@ -30,7 +30,7 @@ export function readListedOwnSounds(database: DeviceDatabase): ListedOwnSound[] 
 
 export function writeOwnSounds(transaction: DeviceTransaction, ownSounds: OwnSound[]): void {
   transaction.delete(deviceSound).run();
-  ownSounds.forEach((sound, position) =>
+  toOrderedOwnSounds(ownSounds).forEach((sound, position) =>
     transaction.insert(deviceSound).values({ id: sound.id, position, sound }).run()
   );
   const ids = ownSounds.map(({ id }) => id);

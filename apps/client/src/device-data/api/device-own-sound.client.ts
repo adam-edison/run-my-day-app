@@ -4,7 +4,6 @@ import {
   type OwnSound,
   renameOwnSoundRequestSchema,
   type SaveOwnSoundResult,
-  toOrderedOwnSounds,
   toOwnSoundName,
 } from '@run-my-day/core/own-sound';
 import type { SpeechFile } from '@run-my-day/core/speech-preparation';
@@ -59,8 +58,8 @@ export class DeviceOwnSoundClient implements OwnSoundApiInterface {
     const { database } = await this.openStores(signal);
     const change = { type: 'createOwnSound' as const, request: parsed.data };
     database.transaction(transaction => {
-      const ownSounds = toOrderedOwnSounds([...readOwnSounds(transaction), ownSound]);
-      writeOwnSounds(transaction, ownSounds);
+      const others = readOwnSounds(transaction);
+      writeOwnSounds(transaction, [...others, ownSound]);
       replaceSoundFile(transaction, operationId, sound);
       queueChange(transaction, { entry: { id: operationId, change }, itemId: operationId });
     });
@@ -91,8 +90,7 @@ export class DeviceOwnSoundClient implements OwnSoundApiInterface {
     const entry = { id: this.device.ids.createId(), change };
     database.transaction(transaction => {
       const others = readOwnSounds(transaction).filter(other => other.id !== id);
-      const ownSounds = toOrderedOwnSounds([...others, ownSound]);
-      writeOwnSounds(transaction, ownSounds);
+      writeOwnSounds(transaction, [...others, ownSound]);
       queueChange(transaction, { entry, itemId: id });
     });
     this.device.deviceLoader.queueChange();

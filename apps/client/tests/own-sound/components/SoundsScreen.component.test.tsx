@@ -48,6 +48,15 @@ describe('the tab "Sounds" in Music', () => {
     expect(screen.queryByLabelText('Sounds')).toBeNull();
   });
 
+  it('lists the sounds in the order of their names', async () => {
+    await openSoundPage('/sounds', { names: ['Whistle', 'Boxing bell'] });
+
+    const menus = screen.getAllByRole('button', { name: /^More for / });
+
+    expect(menus[0]).toHaveAccessibleName('More for Boxing bell');
+    expect(menus[1]).toHaveAccessibleName('More for Whistle');
+  });
+
   it('plays the sound whose play button you press', async () => {
     const { user, player } = await openSoundPage('/sounds', {
       names: ['Whistle'],
