@@ -9,6 +9,7 @@ describe('the typed name in the rename window of a task view', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Reading',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };

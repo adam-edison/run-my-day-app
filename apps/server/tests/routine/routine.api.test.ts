@@ -160,7 +160,7 @@ describe('routine API', () => {
     expect(toEntryTitles(get.body.json)).toEqual(['Shower']);
   });
 
-  it('refuses a save that makes the routine longer than 24 hours', async () => {
+  it('saves a routine longer than 24 hours', async () => {
     const client = openRoutineApi(userId);
     const sleep = await client.post('/rpc/tasks/create').send({ json: { title: 'Sleep' } });
     const longSleep = await client.post('/rpc/tasks/update').send({
@@ -181,7 +181,7 @@ describe('routine API', () => {
     const fullDay = await client.post('/rpc/routines/update').send({
       json: { id, name: 'Day', entries: [{ taskId: sleep.body.json.id }] },
     });
-    const refused = await client.post('/rpc/routines/update').send({
+    const longDay = await client.post('/rpc/routines/update').send({
       json: {
         id,
         name: 'Day',
@@ -190,9 +190,8 @@ describe('routine API', () => {
     });
     const get = await client.post('/rpc/routines/get').send({ json: { id } });
 
-    expect([longSleep.status, fullDay.status, refused.status]).toEqual([200, 200, 422]);
-    expect(refused.body.json).toMatchObject({ code: 'UNPROCESSABLE_CONTENT' });
-    expect(toEntryTitles(get.body.json)).toEqual(['Sleep']);
+    expect([longSleep.status, fullDay.status, longDay.status]).toEqual([200, 200, 200]);
+    expect(toEntryTitles(get.body.json)).toEqual(['Sleep', 'Vitamins']);
   });
 
   it('refuses to get or save a routine that does not exist, even with a missing task', async () => {

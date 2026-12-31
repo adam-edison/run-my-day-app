@@ -5,8 +5,9 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize } from '../../theme/theme.domain';
-import type { AddOption, AddOptionGroup, AddOptionListProps } from '../routine.domain';
-import { toAddOptionId } from '../routine.messages';
+import type { AddOptionGroup, AddOptionListProps } from '../add-option.domain';
+import type { AddOption } from '../routine.domain';
+import { toAddOptionId } from '../routine-add.messages';
 import { AddOptionRow } from './AddOptionRow.component';
 
 const listboxRole: object = { role: 'listbox' };
@@ -51,7 +52,7 @@ export function AddOptionList({
     <ScrollView
       {...listboxRole}
       nativeID={listId}
-      aria-label="Matching tasks and routines"
+      aria-label="Matching tasks, routines, and views"
       style={[styles.list, !isPhone && styles.desktopList]}
       keyboardShouldPersistTaps="handled"
       stickyHeaderIndices={stickyIndexes}
@@ -67,6 +68,7 @@ function toOptionGroups(options: AddOption[]): AddOptionGroup[] {
     { label: null, options: options.filter(option => 'create' in option) },
     { label: 'Tasks', options: options.filter(option => 'task' in option) },
     { label: 'Routines', options: options.filter(option => 'routine' in option) },
+    { label: 'Task views', options: options.filter(option => 'view' in option) },
   ];
   return groups.filter(group => group.options.length > 0);
 }

@@ -22,6 +22,7 @@ describe('a task view deleted on another device', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -73,10 +74,10 @@ describe('a task view deleted on another device', () => {
 
     expect(afterReload.chosenViewId).toBeNull();
     expect(afterReload.isDeletedElsewhere).toBe(true);
-    expect(toDraftQuery(afterReload)).toEqual({ filter: milk, sorts: [] });
+    expect(toDraftQuery(afterReload)).toEqual({ filter: milk, sorts: [], limit: null });
     expect(isNewViewEdited(afterReload)).toBe(true);
     expect(createTaskView).toHaveBeenCalledWith(
-      { name: 'Milk run', filter: milk, sorts: [], manualOrder: [] },
+      { name: 'Milk run', filter: milk, sorts: [], manualOrder: [], limit: null },
       expect.any(AbortSignal)
     );
     const { context } = actor.getSnapshot();
@@ -90,6 +91,7 @@ describe('a task view deleted on another device', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -119,6 +121,7 @@ describe('a task view deleted on another device', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -150,6 +153,7 @@ describe('a task view deleted on another device', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [{ property: 'due' as const, direction: 'ascending' as const }],
     };
@@ -175,6 +179,7 @@ describe('a task view deleted on another device', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };

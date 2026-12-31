@@ -4,6 +4,7 @@ import { toMatchingItems, toSortedItems } from '../list-query/list-items.helpers
 import type { ListEngine, ListSort } from '../list-query/list-query.domain';
 import type { Task, TaskStatus } from '../task/task.domain';
 import { compareByCreation, isManualSort, toManuallyOrderedTasks } from './manual-order.helpers';
+import { listPlayedTasks, toTasksWithinLimit } from './task-view-limit.helpers';
 import { taskViewProperties } from './task-view-properties.helpers';
 import {
   manualSortProperty,
@@ -25,7 +26,16 @@ export function toTaskViewTasks<ViewTask extends Task>(
   context: TaskViewContext
 ): ViewTask[] {
   const matchingTasks = toMatchingTasks(query.filter, tasks, context);
-  return toSortedTasks(query, matchingTasks, context);
+  const sortedTasks = toSortedTasks(query, matchingTasks, context);
+  const { limit = null } = query;
+
+  if (limit === null) {
+    return sortedTasks;
+  }
+
+  const today = toUserDate(context.history, context.now);
+  const playedTasks = listPlayedTasks(sortedTasks, { ...context, today });
+  return toTasksWithinLimit(playedTasks, limit);
 }
 
 export function toMatchingTasks<ViewTask extends Task>(

@@ -1,24 +1,20 @@
 import type {
   CreateRoutineRequest,
-  CreateRoutineResult,
-  Routine,
   RoutineChangeRequest,
   RoutineIdRequest,
   RoutineRejection,
+  SentRoutine,
   UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
-import type {
-  ArchiveRoutineResult,
-  LoadRoutineResult,
-  RoutineEditorApiInterface,
-  RoutineEditorRejection,
-  SaveRoutineResult,
-} from '@run-my-day/core/routine-editor';
-import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
+import type { RoutineEditorRejection } from '@run-my-day/core/routine-editor';
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
 import { toRejection } from '../../server-connection/server-connection.error';
-import type { RoutineApiClientInput } from '../routine.domain';
+import type {
+  RoutineApiClientInput,
+  RoutineServerInterface,
+  SentRoutineResult,
+} from '../routine.domain';
 
 const CREATE_REJECTION_BY_CODE: Partial<Record<string, RoutineRejection>> = {
   BAD_REQUEST: 'invalidName',
@@ -38,25 +34,24 @@ const SAVE_REJECTION_BY_CODE: Partial<Record<string, RoutineEditorRejection>> = 
   CONFLICT: 'entryMissing',
   CONTAINS_ITSELF: 'containsItself',
   TOO_DEEP: 'tooDeep',
-  UNPROCESSABLE_CONTENT: 'tooLong',
   LOCKED: 'routineLocked',
 };
 
-export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiInterface {
+export class RoutineApiClient implements RoutineServerInterface {
   private readonly serverConnection: ServerConnectionInterface;
 
   constructor({ serverConnection }: RoutineApiClientInput) {
     this.serverConnection = serverConnection;
   }
 
-  listRoutines(signal: AbortSignal): Promise<Routine[]> {
+  listRoutines(signal: AbortSignal): Promise<SentRoutine[]> {
     return this.serverConnection.rpc.routines.list({}, { signal });
   }
 
   async createRoutine(
     request: CreateRoutineRequest,
     signal: AbortSignal
-  ): Promise<CreateRoutineResult> {
+  ): Promise<SentRoutineResult<'created', RoutineRejection>> {
     try {
       const routine = await this.serverConnection.rpc.routines.create(request, { signal });
       return { type: 'created', routine };
@@ -65,7 +60,10 @@ export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiIn
     }
   }
 
-  async getRoutine(request: RoutineIdRequest, signal: AbortSignal): Promise<LoadRoutineResult> {
+  async getRoutine(
+    request: RoutineIdRequest,
+    signal: AbortSignal
+  ): Promise<SentRoutineResult<'loaded'>> {
     try {
       const routine = await this.serverConnection.rpc.routines.get(request, { signal });
       return { type: 'loaded', routine };
@@ -77,7 +75,7 @@ export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiIn
   async saveRoutine(
     request: UpdateRoutineRequest,
     signal: AbortSignal
-  ): Promise<SaveRoutineResult> {
+  ): Promise<SentRoutineResult<'saved'>> {
     try {
       const routine = await this.serverConnection.rpc.routines.update(request, { signal });
       return { type: 'saved', routine };
@@ -89,7 +87,7 @@ export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiIn
   async archiveRoutine(
     request: RoutineChangeRequest,
     signal: AbortSignal
-  ): Promise<ArchiveRoutineResult> {
+  ): Promise<SentRoutineResult<'saved'>> {
     try {
       const routine = await this.serverConnection.rpc.routines.archive(request, { signal });
       return { type: 'saved', routine };
@@ -101,7 +99,7 @@ export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiIn
   async restoreRoutine(
     request: RoutineChangeRequest,
     signal: AbortSignal
-  ): Promise<ArchiveRoutineResult> {
+  ): Promise<SentRoutineResult<'saved'>> {
     try {
       const routine = await this.serverConnection.rpc.routines.restore(request, { signal });
       return { type: 'saved', routine };

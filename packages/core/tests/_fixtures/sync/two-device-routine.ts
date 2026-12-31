@@ -10,6 +10,7 @@ export function saveRoutineOnServer(
   const saved = {
     tasksById: new Map(tasks.map(task => [task.id, task])),
     routinesById: new Map([[routine.id, routine]]),
+    viewsById: new Map(),
   };
   const request = { id: routine.id, ...change };
   const result = applyRoutineSave(request, saved, () => crypto.randomUUID());

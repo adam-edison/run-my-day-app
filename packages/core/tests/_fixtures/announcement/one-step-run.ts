@@ -48,6 +48,7 @@ export function toOneStepRun({ routineName, stepTitle, startedAt }: OneStepRun):
     currentIndex: 0,
     currentStartedAt: startedAt,
     currentEndsAt: startedAt + 60_000,
+    viewEndsAt: Number.POSITIVE_INFINITY,
     pausedAt: null,
     pauseSeconds: null,
     blockEndsAt: null,

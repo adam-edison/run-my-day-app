@@ -6,7 +6,7 @@ import type { RoutineEditorPhase, RoutineEditorState } from './routine-editor.do
 const dialogPhases = ['confirmingLeave', 'confirmingArchive', 'archiving', 'restoring'] as const;
 
 export function toRoutineEditorState(snapshot: RoutineEditorSnapshot): RoutineEditorState {
-  const { draft, tasks, routines, dayAndTimeHistory } = snapshot.context;
+  const { draft, tasks, routines, views, dayAndTimeHistory } = snapshot.context;
   const { nameError, entriesError, isArchived, rejection, unconfirmedChange } = snapshot.context;
   const { taskTitleError, taskAddProblem, selectedKeys, createdTaskProblem } = snapshot.context;
   const phase = toPhase(snapshot);
@@ -26,6 +26,7 @@ export function toRoutineEditorState(snapshot: RoutineEditorSnapshot): RoutineEd
     canRedo: isEditable && snapshot.context.redoEntries.length > 0,
     tasks,
     routines,
+    views,
     dayAndTimeHistory,
     nameError,
     entriesError,

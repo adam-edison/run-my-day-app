@@ -5,100 +5,94 @@ import type {
   TaskTitle,
 } from '@run-my-day/core/task-screen';
 import type { ManualOrderRequest, PlacedTask, TaskView } from '@run-my-day/core/task-view';
-import { and, asc, count, eq, inArray, not, type SQL, sql } from 'drizzle-orm';
+import { and, asc, count, inArray, not, type SQL, sql } from 'drizzle-orm';
 
-import type { DeviceDatabase, TaskQueryMoment } from './device-data.domain';
+import type { DeviceDatabase } from './device-data.domain';
 import { deviceTask, deviceTaskValues } from './device-data.schema';
+import { isSameTask, readAllRows, readPlacedRows } from './device-placed-tasks.helpers';
+import type { LimitedView, TaskListMoment, TaskPageRead } from './device-task-list.domain';
 import {
-  isInManualPlace,
   isUnarchived,
   toAllTasksCondition,
   toIdListCondition,
-  toManualPlaces,
+  toNotDueCondition,
   toSearchCondition,
-  toTaskOrder,
   toViewCondition,
 } from './device-task-query.helpers';
+import {
+  listLimitedViews,
+  toQueryMoment,
+  toWithinLimitCondition,
+} from './device-view-tasks.helpers';
 
 const PLACE_PAGE_SIZE = 1000;
 const TITLE_PAGE_SIZE = 100;
-const SPEECH_PAGE_SIZE = 200;
-
-const isSameTask = eq(deviceTask.id, deviceTaskValues.id);
 
 export function readPlacedTasks(
   database: DeviceDatabase,
   query: TaskListQuery,
-  moment: TaskQueryMoment
+  moment: TaskListMoment
 ): PlacedTask[] {
+  const limitedViews = listLimitedViews(database, query, moment);
   return readAllRows(PLACE_PAGE_SIZE, range =>
-    readPlacedTaskRange(database, { query, moment, range })
+    readPlacedTaskRange(database, { query, moment, limitedViews }, range)
   );
 }
 
 export function readPlacedTaskRange(
   database: DeviceDatabase,
-  { query, moment, range }: { query: TaskListQuery; moment: TaskQueryMoment; range: TaskListRange }
+  { query, moment, limitedViews }: TaskPageRead,
+  range: TaskListRange
 ): PlacedTask[] {
-  const createdAt = sql<string>`${deviceTaskValues.createdAtOrder}`;
+  const { view } = query;
+  const queryMoment = toQueryMoment(moment, view?.id ?? null);
   const isMatch = toMatchCondition(query, moment);
-  const order = toTaskOrder(query.view, moment);
-  const places = toManualPlaces(query.view);
-  const isInPlace = isInManualPlace();
-  return database
-    .select({ id: deviceTaskValues.id, createdAt })
-    .from(deviceTaskValues)
-    .innerJoin(deviceTask, isSameTask)
-    .leftJoin(places, isInPlace)
-    .where(isMatch)
-    .orderBy(...order)
-    .limit(range.end - range.start)
-    .offset(range.start)
-    .all();
+  const [limited] = limitedViews;
+
+  if (limited === undefined) {
+    return readPlacedRows(database, { view, moment: queryMoment, condition: isMatch, range });
+  }
+
+  const parts = {
+    leadingIds: [limited.tooLongIds, limited.withinIds],
+    isLast: toLaterPartCondition(limited, moment),
+  };
+  return readPlacedRows(database, { view, moment: queryMoment, condition: isMatch, range, parts });
 }
 
 export function readTaskListCounts(
   database: DeviceDatabase,
-  query: TaskListQuery,
-  moment: TaskQueryMoment
+  { query, moment, limitedViews }: TaskPageRead
 ): TaskListCounts {
   const isInAllTasks = toAllTasksCondition(query.areDoneAndCanceledShown);
   const isListed = and(isInAllTasks, isUnarchived);
-  const isMatch = toMatchCondition(query, moment);
   const savedCount = countTasks(database, undefined);
-  const viewPairs = query.countedViews.map(({ id, filter }) => {
-    const isInView = toViewCondition(filter, moment);
-    return [id, countTasks(database, isInView)] as const;
+  const viewPairs = query.countedViews.map(({ sorts = [], ...view }) => {
+    const isWithin = toWithinLimitCondition(database, { ...view, sorts }, moment);
+    return [view.id, countTasks(database, isWithin)] as const;
   });
   return {
     savedCount,
     allTasksCount: countTasks(database, isListed),
     queriedCount: query.view === null ? countTasks(database, isInAllTasks) : savedCount,
-    matchCount: countTasks(database, isMatch),
     viewCounts: Object.fromEntries(viewPairs),
+    ...readLimitCounts(database, { query, moment, limitedViews }),
   };
 }
 
 export function readJoinRequest(
   database: DeviceDatabase,
   { id, filter, manualOrder }: TaskView,
-  moment: TaskQueryMoment
+  moment: TaskListMoment
 ): ManualOrderRequest {
-  const isInView = toViewCondition(filter, moment);
+  const queryMoment = toQueryMoment(moment, id);
+  const isInView = toViewCondition(filter, queryMoment);
   const isPlaced = toIdListCondition(manualOrder);
   const isNotPlaced = not(isPlaced);
-  const isJoined = and(isInView, isNotPlaced);
-  const order = toTaskOrder({ filter, sorts: [] }, moment);
-  const rows = readAllRows(PLACE_PAGE_SIZE, ({ start, end }) =>
-    database
-      .select({ id: deviceTaskValues.id })
-      .from(deviceTaskValues)
-      .innerJoin(deviceTask, isSameTask)
-      .where(isJoined)
-      .orderBy(...order)
-      .limit(end - start)
-      .offset(start)
-      .all()
+  const condition = and(isInView, isNotPlaced);
+  const view = { filter, sorts: [] };
+  const rows = readAllRows(PLACE_PAGE_SIZE, range =>
+    readPlacedRows(database, { view, moment: queryMoment, condition, range })
   );
   return { id, taskIds: rows.map(row => row.id) };
 }
@@ -130,32 +124,59 @@ export function readTaskTitles(database: DeviceDatabase): TaskTitle[] {
   );
 }
 
-export function readTaskSpeechTexts(database: DeviceDatabase): Map<string, string[]> {
-  const byId = asc(deviceTaskValues.id);
-  const rows = readAllRows(SPEECH_PAGE_SIZE, ({ start, end }) =>
-    database
-      .select({ id: deviceTaskValues.id, speechTexts: deviceTaskValues.speechTexts })
-      .from(deviceTaskValues)
-      .orderBy(byId)
-      .limit(end - start)
-      .offset(start)
-      .all()
-  );
-  const pairs = rows.map(({ id, speechTexts }) => [id, speechTexts] as const);
-  return new Map(pairs);
+function readLimitCounts(
+  database: DeviceDatabase,
+  { query, moment, limitedViews }: TaskPageRead
+): Omit<TaskListCounts, 'savedCount' | 'allTasksCount' | 'queriedCount' | 'viewCounts'> {
+  const isMatch = toMatchCondition(query, moment);
+  const foundCount = countTasks(database, isMatch);
+  const [limited] = limitedViews;
+
+  if (limited === undefined) {
+    return {
+      matchCount: foundCount,
+      tooLongCount: 0,
+      withinCount: foundCount,
+      afterLimitCount: 0,
+      notDueCount: 0,
+      fittingLimit: null,
+      limitUse: null,
+    };
+  }
+
+  const { playedIds, withinIds, tooLongIds, fittingLimit, limitUse } = limited;
+  const isPlayed = toIdListCondition(playedIds);
+  const isWithin = toIdListCondition(withinIds);
+  const isTooLong = toIdListCondition(tooLongIds);
+  const isInLaterPart = toLaterPartCondition(limited, moment);
+  const [matchCount = 0, withinCount = 0, tooLongCount = 0, notDueCount = 0] = [
+    isPlayed,
+    isWithin,
+    isTooLong,
+    isInLaterPart,
+  ].map(isInPart => {
+    const isFoundInPart = and(isMatch, isInPart);
+    return countTasks(database, isFoundInPart);
+  });
+  const afterLimitCount = foundCount - withinCount - tooLongCount - notDueCount;
+  return {
+    matchCount,
+    tooLongCount,
+    withinCount,
+    afterLimitCount,
+    notDueCount,
+    fittingLimit,
+    limitUse,
+  };
 }
 
-export function readSpeechTextsOfTask(database: DeviceDatabase, taskId: string): string[] {
-  const isTask = eq(deviceTaskValues.id, taskId);
-  const row = database
-    .select({ speechTexts: deviceTaskValues.speechTexts })
-    .from(deviceTaskValues)
-    .where(isTask)
-    .get();
-  return row?.speechTexts ?? [];
+function toLaterPartCondition({ tooLongIds }: LimitedView, { today }: TaskListMoment): SQL {
+  const isLater = toNotDueCondition(today);
+  const isTooLong = toIdListCondition(tooLongIds);
+  return sql`(${isLater} and not ${isTooLong})`;
 }
 
-function toMatchCondition(query: TaskListQuery, moment: TaskQueryMoment): SQL | undefined {
+function toMatchCondition(query: TaskListQuery, moment: TaskListMoment): SQL | undefined {
   const { view, search, areDoneAndCanceledShown } = query;
   const isFound = toSearchCondition(search);
 
@@ -164,7 +185,8 @@ function toMatchCondition(query: TaskListQuery, moment: TaskQueryMoment): SQL | 
     return and(isInAllTasks, isUnarchived, isFound);
   }
 
-  const isInView = toViewCondition(view.filter, moment);
+  const queryMoment = toQueryMoment(moment, view.id ?? null);
+  const isInView = toViewCondition(view.filter, queryMoment);
   return and(isInView, isFound);
 }
 
@@ -172,17 +194,4 @@ function countTasks(database: DeviceDatabase, condition: SQL | undefined): numbe
   const tasks = count();
   const row = database.select({ tasks }).from(deviceTaskValues).where(condition).get();
   return row?.tasks ?? 0;
-}
-
-function readAllRows<Row>(pageSize: number, readRange: (range: TaskListRange) => Row[]): Row[] {
-  const rows: Row[] = [];
-
-  for (;;) {
-    const page = readRange({ start: rows.length, end: rows.length + pageSize });
-    rows.push(...page);
-
-    if (page.length < pageSize) {
-      return rows;
-    }
-  }
 }

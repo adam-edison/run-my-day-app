@@ -25,7 +25,7 @@ describe('the views of a block', () => {
   });
 
   it('plays three views, each up to its own kind of limit, and continues where each one ended', () => {
-    const deepWork = toTitledView('deepWork', ['D'], { unit: 'steps', count: 3 });
+    const deepWork = toTitledView('deepWork', ['D'], { unit: 'minutes', count: 15 });
     const email = toTitledView('email', ['E'], { unit: 'tasks', count: 1 });
     const errands = toTitledView('errands', ['R'], { unit: 'minutes', count: 10 });
     const plan = toPlan([deepWork, email, errands, deepWork, email, errands]);
@@ -56,7 +56,7 @@ describe('the views of a block', () => {
     ]);
   });
 
-  it('ends a run with 3 of its 10 minutes left when the next step needs 5, and plays that step next time', () => {
+  it('stops a step of 5 minutes after the last 3 of 10 minutes, and continues it next time', () => {
     const errands = toTitledView('errands', ['step'], { unit: 'minutes', count: 10 });
     const email = toTitledView('email', ['Email'], { unit: 'tasks', count: 1 });
     const plan = toPlan([errands, email, errands]);
@@ -69,7 +69,7 @@ describe('the views of a block', () => {
 
     const names = playToEnd(plan, toLists(tasks, now));
 
-    expect(names).toEqual(['step A', 'step B', 'Email', 'step C']);
+    expect(names).toEqual(['step A', 'step B', 'step C', 'Email', 'step C']);
   });
 
   it('plays a first step of 20 minutes under a limit of 10 minutes', () => {
@@ -134,7 +134,7 @@ describe('the views of a block', () => {
 
   it('passes over a task that a limit stopped, after it is done somewhere else', () => {
     const report = toSteppedTask('Report', [60, 60, 60]);
-    const deepWork = toTitledView('deepWork', ['Report', 'Slides'], { unit: 'steps', count: 1 });
+    const deepWork = toTitledView('deepWork', ['Report', 'Slides'], { unit: 'minutes', count: 1 });
     const plan = toPlan([deepWork, deepWork]);
     const player = new BlockPlayer(plan, toLists([report, toTask('Slides', 60)], now));
     player.finishStep();
@@ -154,7 +154,7 @@ describe('the views of a block', () => {
     expect([before, player.stepName]).toEqual(['Water plants', 'Wipe mirror']);
   });
 
-  it('plays a one-time task due later, and passes over a repeating task due later', () => {
+  it('passes over a one-time task and a repeating task that are due later', () => {
     const due = { date: '2026-12-20', time: null, isOptional: false };
     const repeat = {
       type: 'completionDate' as const,
@@ -168,6 +168,6 @@ describe('the views of a block', () => {
 
     const names = playToEnd(toPlan([view]), toLists([rent, plants], now));
 
-    expect(names).toEqual(['Pay rent']);
+    expect(names).toEqual([]);
   });
 });

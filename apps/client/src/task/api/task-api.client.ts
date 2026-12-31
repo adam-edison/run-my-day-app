@@ -27,7 +27,6 @@ import {
   type TaskEditorRefusal,
   type TaskEditorRejection,
   toStepRefusals,
-  toTooLongRoutineNames,
 } from '@run-my-day/core/task-editor';
 import type { MoveToNextDateResult } from '@run-my-day/core/task-menu';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
@@ -104,10 +103,6 @@ export class TaskApiClient
       const savedTask = await this.serverConnection.rpc.tasks.update(request, { signal });
       return { type: 'saved', savedTask };
     } catch (error) {
-      if (error instanceof ORPCError && error.code === 'ROUTINE_TOO_LONG') {
-        return { type: 'routinesTooLong', routineNames: toTooLongRoutineNames(error.data) };
-      }
-
       return this.toEditorRejection(error, SAVE_REJECTION_BY_CODE);
     }
   }

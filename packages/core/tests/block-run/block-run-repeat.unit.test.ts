@@ -55,9 +55,9 @@ describe('a block that repeats its list', () => {
     day.close();
   });
 
-  it('plays each step of "Invoice" once with a view that is limited to 1 step', async () => {
+  it('plays each step of "Invoice" once with a view that is limited to 1 minute', async () => {
     const invoice = toSteppedTask('Invoice', [60, 60, 60]);
-    const limit = { unit: 'steps' as const, count: 1 };
+    const limit = { unit: 'minutes' as const, count: 1 };
     const email = { ...toViewOf('Email', ['Invoice']), limit };
     const day = new CalendarDay({
       tasks: [invoice],

@@ -2,7 +2,7 @@ import { Temporal } from 'temporal-polyfill';
 
 import { findBlocksOfTitle } from '../block/block-name.helpers';
 import { firstBlockProgress } from '../block-run/block-progress.helpers';
-import { toBlockPlan, toRoutineTaskIds } from '../block-run/block-plan.helpers';
+import { listRoutineMembers, toBlockPlan } from '../block-run/block-plan.helpers';
 import { toOverbookedMinutes, toWorkSeconds } from '../block-run/block-room.helpers';
 import { listStepsAhead } from '../block-run/block-steps.helpers';
 import { toBlockMoment } from '../block-run/view-entry.helpers';
@@ -77,7 +77,7 @@ function listPlannedSteps(
   const startText = startsAt.toString();
   const now = Date.parse(startText) > Date.parse(input.now) ? startText : input.now;
   const plan = toBlockPlan(block, { routines, taskViews });
-  const lists = { tasks, routineTaskIds: toRoutineTaskIds(routines), labels, history, now };
+  const lists = { tasks, members: listRoutineMembers(routines), labels, history, now };
   const moment = toBlockMoment(plan, lists);
   return listStepsAhead({ plan, progress: firstBlockProgress }, moment);
 }

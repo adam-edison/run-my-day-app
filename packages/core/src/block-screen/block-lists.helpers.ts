@@ -31,11 +31,15 @@ export function withChangedTasks(lists: BlockScreenLists, changed: Task[]): Bloc
 }
 
 function toRoutineWithTasks(routine: Routine, changedById: Map<string, Task>): Routine {
-  const entries = routine.entries.map(entry =>
-    'task' in entry
+  const entries = routine.entries.map(entry => {
+    if ('view' in entry) {
+      return entry;
+    }
+
+    return 'task' in entry
       ? { ...entry, task: changedById.get(entry.task.id) ?? entry.task }
-      : { ...entry, routine: toRoutineWithTasks(entry.routine, changedById) }
-  );
+      : { ...entry, routine: toRoutineWithTasks(entry.routine, changedById) };
+  });
   return { ...routine, entries };
 }
 

@@ -8,5 +8,6 @@ export function toTestView(name: string): TaskView {
     filter: { type: 'group', match: 'all', conditions: [] },
     sorts: [],
     manualOrder: [],
+    limit: null,
   };
 }

@@ -8,7 +8,6 @@ import {
   applyTaskCompletion,
   applyTaskSave,
   type DeviceTaskChange,
-  type DeviceTaskSave,
   toCreateTaskRequest,
   toNewDeviceTask,
   toNextDateRequest,
@@ -53,7 +52,7 @@ import type {
   DeviceLoaderInterface,
   TimedTaskChange,
 } from '../device-data.domain';
-import { readProgressMoment, readTaskMoment, withRoutines } from '../device-moment.helpers';
+import { readProgressMoment, readTaskMoment } from '../device-moment.helpers';
 import { toCurrentDeviceTask } from '../device-store-rows.helpers';
 
 export class DeviceTaskClient
@@ -102,8 +101,7 @@ export class DeviceTaskClient
 
   async saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult> {
     const withIds = withStepIds(request, () => this.ids.createId());
-    const result = await this.changeTask(request, signal, (before, progressMoment, store) => {
-      const moment = withRoutines(progressMoment, store);
+    const result = await this.changeTask(request, signal, (before, moment) => {
       const marked = withSaveMarks(before, withIds, moment);
       const change = { type: 'updateTask' as const, request: marked };
       return { change, result: applyTaskSave(before, marked, moment) };
@@ -196,7 +194,7 @@ export class DeviceTaskClient
     return result.type === 'changed' ? { type: 'restored', task: result.task } : result;
   }
 
-  private async changeTask<Result extends DeviceTaskSave>(
+  private async changeTask<Result extends DeviceTaskChange>(
     { id, changeId, doneAt }: TimedTaskChange,
     signal: AbortSignal,
     apply: ApplyTaskChange<Result>

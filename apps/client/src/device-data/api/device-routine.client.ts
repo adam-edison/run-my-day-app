@@ -5,6 +5,7 @@ import {
   type Routine,
   type RoutineChangeRequest,
   type RoutineIdRequest,
+  type RoutineView,
   toRoutine,
   toRoutines,
   type UpdateRoutineRequest,
@@ -33,6 +34,12 @@ export class DeviceRoutineClient implements RoutineApiInterface, RoutineEditorAp
     const { store } = await this.device.deviceLoader.whenLoaded(signal);
     const saved = store.readSavedEntries();
     return toRoutines(saved);
+  }
+
+  async listRoutineViews(signal: AbortSignal): Promise<RoutineView[]> {
+    const { store } = await this.device.deviceLoader.whenLoaded(signal);
+    const views = store.readTaskViews();
+    return store.readViewTasks(views);
   }
 
   async createRoutine(input: CreateRoutineRequest): Promise<CreateRoutineResult> {

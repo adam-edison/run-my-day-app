@@ -25,17 +25,19 @@ export class TaskViewApiFake implements TaskViewApiInterface {
     filter,
     sorts,
     manualOrder,
+    limit,
   }: CreateTaskViewRequest): Promise<TaskView> {
     const number = this.taskViews.length + 1;
     const id = `00000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
     const createdAt = '2026-12-15T10:00:00.000Z';
-    const view = { id, createdAt, name: name.trim(), manualOrder, filter, sorts };
+    const view = { id, createdAt, name: name.trim(), manualOrder, limit, filter, sorts };
     this.taskViews.push(structuredClone(view));
     return structuredClone(view);
   }
 
-  async updateTaskView({ id, filter, sorts }: UpdateTaskViewRequest): Promise<TaskViewSaveResult> {
-    return this.changeTaskView(id, { filter, sorts });
+  async updateTaskView(request: UpdateTaskViewRequest): Promise<TaskViewSaveResult> {
+    const { id, filter, sorts, limit = null } = request;
+    return this.changeTaskView(id, { filter, sorts, limit });
   }
 
   async renameTaskView({ id, name }: RenameTaskViewRequest): Promise<TaskViewSaveResult> {

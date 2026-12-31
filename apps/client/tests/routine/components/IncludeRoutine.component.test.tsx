@@ -25,14 +25,14 @@ describe('routines inside routines in the routine editor', () => {
     const user = userEvent.setup();
 
     await user.type(await openAddPicker(user), 'routine');
-    const matches = screen.getByLabelText('Matching tasks and routines');
+    const matches = screen.getByLabelText('Matching tasks, routines, and views');
     const option = within(matches).getByRole('option', { name: 'Add Cleaning routine' });
 
     expect(within(option).getByText('Routine, 2 tasks, 2 steps, 10 min')).toBeOnTheScreen();
 
     await user.press(option);
 
-    const list = screen.getByLabelText('Tasks and routines in this routine');
+    const list = screen.getByLabelText('In this routine');
     expect(
       await within(list).findByRole('link', { name: 'Cleaning routine, Included routine, 10 min' })
     ).toBeOnTheScreen();
@@ -56,7 +56,7 @@ describe('routines inside routines in the routine editor', () => {
     const user = userEvent.setup();
 
     await user.type(await openAddPicker(user), 'shower');
-    const taskMatches = screen.getByLabelText('Matching tasks and routines');
+    const taskMatches = screen.getByLabelText('Matching tasks, routines, and views');
     const taskOptions = within(taskMatches).getAllByRole('option');
 
     expect(taskOptions.map(option => option.props.accessibilityLabel)).toEqual([
@@ -64,9 +64,9 @@ describe('routines inside routines in the routine editor', () => {
       'Add Shower',
     ]);
 
-    await user.clear(screen.getByLabelText('Task or routine'));
-    await user.type(screen.getByLabelText('Task or routine'), 'cleaning');
-    const routineMatches = screen.getByLabelText('Matching tasks and routines');
+    await user.clear(screen.getByLabelText('Task, routine, or view'));
+    await user.type(screen.getByLabelText('Task, routine, or view'), 'cleaning');
+    const routineMatches = screen.getByLabelText('Matching tasks, routines, and views');
 
     expect(
       within(routineMatches).getByRole('option', { name: 'Add Cleaning routine' })
@@ -87,9 +87,9 @@ describe('routines inside routines in the routine editor', () => {
     await user.press(screen.getByRole('option', { name: 'Add Morning routine' }));
 
     expect(await screen.findByText('A routine cannot contain itself')).toBeOnTheScreen();
-    const list = screen.getByLabelText('Tasks and routines in this routine');
+    const list = screen.getByLabelText('In this routine');
     expect(within(list).getByText('Morning routine')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Task or routine')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Task, routine, or view')).toBeOnTheScreen();
     expect(screen.getByText('Not saved. Fix the errors below.')).toBeOnTheScreen();
     expect(routineApi.savedRequests).toHaveLength(0);
   });
@@ -105,11 +105,11 @@ describe('routines inside routines in the routine editor', () => {
     await user.type(await openAddPicker(user), 'Morning');
     await user.press(screen.getByRole('option', { name: 'Add Morning routine' }));
     expect(await screen.findByText('A routine cannot contain itself')).toBeOnTheScreen();
-    await user.type(screen.getByLabelText('Task or routine'), 'Shower');
+    await user.type(screen.getByLabelText('Task, routine, or view'), 'Shower');
     await user.press(screen.getByRole('option', { name: 'Add Shower' }));
 
-    await waitFor(() => expect(screen.queryByLabelText('Task or routine')).toBeNull());
-    const list = screen.getByLabelText('Tasks and routines in this routine');
+    await waitFor(() => expect(screen.queryByLabelText('Task, routine, or view')).toBeNull());
+    const list = screen.getByLabelText('In this routine');
     expect(within(list).getByText('Shower')).toBeOnTheScreen();
     expect(screen.getByText('A routine cannot contain itself')).toBeOnTheScreen();
   });
@@ -146,7 +146,7 @@ describe('routines inside routines in the routine editor', () => {
     await user.press(screen.getByRole('option', { name: 'Add Weekday routine' }));
 
     expect(await screen.findByText('A routine cannot contain itself')).toBeOnTheScreen();
-    const list = screen.getByLabelText('Tasks and routines in this routine');
+    const list = screen.getByLabelText('In this routine');
     expect(within(list).getByText('Weekday routine')).toBeOnTheScreen();
   });
 
@@ -158,14 +158,14 @@ describe('routines inside routines in the routine editor', () => {
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
 
-    const list = await screen.findByLabelText('Tasks and routines in this routine');
+    const list = await screen.findByLabelText('In this routine');
     expect(within(list).getByText('Shower')).toBeOnTheScreen();
     expect(within(list).getByText('Cleaning routine')).toBeOnTheScreen();
-    expect(screen.getByText('Tasks and routines')).toBeOnTheScreen();
-    const opener = screen.getByRole('button', { name: 'Add a task or routine' });
-    expect(within(opener).getByText('Add a task or routine')).toBeOnTheScreen();
+    expect(screen.getByText('In this routine')).toBeOnTheScreen();
+    const opener = screen.getByRole('button', { name: 'Add a task, routine, or view' });
+    expect(within(opener).getByText('Add a task, routine, or view')).toBeOnTheScreen();
     await chooseInEditorMenu(user, 'Select');
-    expect(screen.getByLabelText('Selected tasks and routines')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Selected items')).toBeOnTheScreen();
   });
 
   it('names tasks and routines in the empty text of a routine', async () => {
@@ -173,6 +173,6 @@ describe('routines inside routines in the routine editor', () => {
     const { clients } = createRoutineClients([morning], []);
     await openTasks(clients, '/routines/morning');
 
-    expect(await screen.findByText('No tasks or routines yet.')).toBeOnTheScreen();
+    expect(await screen.findByText('Nothing in this routine yet.')).toBeOnTheScreen();
   });
 });

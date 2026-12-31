@@ -10,7 +10,7 @@ import type {
   TaskValuesMoment,
 } from '../device-data.domain';
 import { readRoutineRows } from '../device-store-rows.helpers';
-import { readSpeechTextsOfTask, readTaskSpeechTexts } from '../device-task-list.helpers';
+import { readSpeechTextsOfTask, readTaskSpeechTexts } from '../device-speech-text-rows.helpers';
 import { refreshTaskValues, toTaskValuesMoment } from '../device-task-values.helpers';
 
 export class DeviceSpeechTextClient implements SpeechTextApiInterface {

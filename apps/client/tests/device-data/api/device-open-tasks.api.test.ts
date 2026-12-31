@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { toDeviceTask } from '../../_fixtures/device-data/device-entries';
+import { toHeldView, toRoutineWith } from '../../_fixtures/device-data/device-routine';
 import { newYorkVersion, openDeviceTaskList } from '../../_fixtures/device-data/device-task-list';
+import { toConditionFilter, toSavedView } from '../../_fixtures/task-view/saved-view';
 
 const { signal } = new AbortController();
 
@@ -59,5 +61,25 @@ describe('the open tasks on the device database', () => {
     const { tasks } = await taskList.readOpenTasks(signal);
 
     expect(tasks.map(task => task.due?.date)).toEqual(['2026-12-21']);
+  });
+
+  it('names Dust as a task of a routine when only the view "Chores" of the routine has it', async () => {
+    const isHigh = toConditionFilter({
+      property: 'priority',
+      operator: 'isAnyOf',
+      value: ['high'],
+    });
+    const chores = toSavedView('0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c', 'Chores', {
+      filter: isHigh,
+    });
+    const { taskList } = await openDeviceTaskList({
+      tasks: [{ ...toDeviceTask('dust', 'Dust'), priority: 'high' }, toDeviceTask('read', 'Read')],
+      routines: [toRoutineWith('morning', 'Morning routine', [toHeldView(chores)])],
+      taskViews: [chores],
+    });
+
+    const { routineTaskIds } = await taskList.readOpenTasks(signal);
+
+    expect(routineTaskIds).toEqual(['dust']);
   });
 });

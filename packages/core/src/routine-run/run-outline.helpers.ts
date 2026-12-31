@@ -54,7 +54,8 @@ function toRoutineNodes(parts: RunPart[], currentIndex: number, depth: number): 
   return sections.flatMap(section => {
     const [first] = section;
     const name = first?.step.routines[depth]?.name;
-    const phase = toContainerPhase(section, currentIndex);
+    const partsPhase = toContainerPhase(section, currentIndex);
+    const phase = partsPhase === 'stopped' ? 'done' : partsPhase;
 
     if (first === undefined || name === undefined) {
       return toTaskNodes(section, currentIndex, depth);

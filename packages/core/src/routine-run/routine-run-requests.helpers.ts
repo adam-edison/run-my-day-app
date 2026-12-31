@@ -1,5 +1,7 @@
 import { assertEvent, fromCallback, fromPromise } from 'xstate';
 
+import { hasView } from '../block-run/block-plan.helpers';
+import { loadDayLists } from '../block-screen/block-lists.helpers';
 import type { TaskEditorRejection } from '../task-editor/task-editor-api.domain';
 import type { RoutineRunApis, RoutineRunPieceInput } from './routine-run.domain';
 import type { RoutineRunEvent } from './routine-run-event.domain';
@@ -108,15 +110,26 @@ async function attemptContentLoad(
 }
 
 async function loadContent(
-  { routineApi, taskApi }: RoutineRunApis,
+  { routineApi, taskApi, blockApis }: RoutineRunApis,
   source: RunSource,
   signal: AbortSignal
 ): Promise<RunContentResult> {
   if (source.type === 'routine') {
     const result = await routineApi.getRoutine({ id: source.id }, signal);
-    return result.type === 'loaded'
-      ? { type: 'loaded', content: { type: 'routine', routine: result.routine } }
-      : result;
+
+    if (result.type === 'rejected') {
+      return result;
+    }
+
+    const { routine } = result;
+    const content = { type: 'routine' as const, routine };
+
+    if (!hasView(routine)) {
+      return { type: 'loaded', content };
+    }
+
+    const lists = await loadDayLists(blockApis, signal);
+    return { type: 'loaded', content: { ...content, lists } };
   }
 
   if (source.type === 'block') {

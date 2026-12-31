@@ -19,7 +19,7 @@ export function toContainerPhase(
   return parts.every(({ index }) => index < currentIndex) ? toEndedPhase(parts) : 'left';
 }
 
-export function toEndedPhase(parts: RunPart[]): 'done' | 'skipped' {
+export function toEndedPhase(parts: RunPart[]): 'done' | 'skipped' | 'stopped' {
   const lastLoops = parts.filter(({ step, index }) =>
     parts.every(
       later =>
@@ -28,5 +28,11 @@ export function toEndedPhase(parts: RunPart[]): 'done' | 'skipped' {
         later.step.stepId !== step.stepId
     )
   );
-  return lastLoops.every(({ isSkipped }) => isSkipped) ? 'skipped' : 'done';
+
+  if (lastLoops.every(({ isSkipped }) => isSkipped)) {
+    return 'skipped';
+  }
+
+  const lastLoop = lastLoops.at(-1);
+  return lastLoop?.step.stoppedAfterSeconds === undefined ? 'done' : 'stopped';
 }

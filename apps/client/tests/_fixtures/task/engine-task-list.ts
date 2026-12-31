@@ -11,7 +11,15 @@ import {
   type TaskListRange,
   toShownTasks,
 } from '@run-my-day/core/task-screen';
-import { toUnarchivedTasks } from '@run-my-day/core/task-view';
+import {
+  listPlayedTasks,
+  toFittingLimit,
+  toFittingTasks,
+  toLimitParts,
+  toLimitUse,
+  toTasksWithinLimit,
+  toUnarchivedTasks,
+} from '@run-my-day/core/task-view';
 import {
   type PickedTasksInput,
   toPickedTasks,
@@ -34,25 +42,67 @@ export function toPickedInput(engineTasks: EngineTasks, query: TaskListQuery) {
   return { ...engineTasks, tasks, view, search } satisfies PickedTasksInput<Task>;
 }
 
+export function toListedTasks(engineTasks: EngineTasks, query: TaskListQuery) {
+  const { view } = query;
+  const limit = view?.limit ?? null;
+  const input = toPickedInput(engineTasks, query);
+  const unlimited = view === null ? null : { ...view, limit: null };
+  const viewTasks = toPickedTasks({ ...input, view: unlimited, search: '' });
+  const foundTasks = toPickedTasks({ ...input, view: unlimited });
+  const foundIds = new Set(foundTasks.map(task => task.id));
+  const moment = toEngineMoment(engineTasks);
+  const playedTasks = listPlayedTasks(viewTasks, moment);
+  const startedTasks = toTasksWithinLimit(playedTasks, limit);
+  const fittingTasks = limit === null ? viewTasks : toFittingTasks(startedTasks, limit);
+  const parts = toLimitParts({ tasks: viewTasks, limit, withinCount: fittingTasks.length, moment });
+  const { tooLong, within, after, notDue } = parts;
+  const foundTooLong = tooLong.filter(task => foundIds.has(task.id));
+  const matching = limit === null ? foundTasks : startedTasks;
+  return {
+    matchCount: matching.filter(task => foundIds.has(task.id)).length,
+    tooLong: foundTooLong,
+    within: within.filter(task => foundIds.has(task.id)),
+    after: after.filter(task => foundIds.has(task.id)),
+    notDue: notDue.filter(task => foundIds.has(task.id)),
+    fittingLimit: foundTooLong.length === 0 ? null : toFittingLimit(foundTooLong),
+    limitUse: limit === null ? null : toLimitUse(within, limit),
+  };
+}
+
 export function toEngineTaskList(
   engineTasks: EngineTasks,
   query: TaskListQuery,
   { start, end }: TaskListRange
 ): TaskListPage {
   const input = toPickedInput(engineTasks, query);
-  const picked = toPickedTasks(input);
+  const listed = toListedTasks(engineTasks, query);
+  const { matchCount, tooLong, within, after, notDue, fittingLimit, limitUse } = listed;
   const shownTasks = toShownTasks(engineTasks.tasks, query.areDoneAndCanceledShown);
-  const views = query.countedViews.map(view => ({ ...view, name: '', sorts: [] }));
+  const views = query.countedViews.map(({ sorts = [], ...view }) => ({
+    ...view,
+    name: '',
+    sorts,
+  }));
   const choices = toTaskViewChoices(views, { ...input, tasks: engineTasks.tasks });
-  const { dayAndTimeHistory, deviceTimeZone, now } = engineTasks;
   return {
     savedCount: engineTasks.tasks.length,
     allTasksCount: toUnarchivedTasks(shownTasks).length,
     queriedCount: input.tasks.length,
-    matchCount: picked.length,
+    matchCount,
+    tooLongCount: tooLong.length,
+    withinCount: within.length,
+    afterLimitCount: after.length,
+    notDueCount: notDue.length,
     viewCounts: Object.fromEntries(choices.map(({ id, count }) => [id, count])),
-    tasks: picked.slice(start, end),
-    dayAndTimeHistory,
-    today: toUserDate(toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone), now),
+    fittingLimit,
+    limitUse,
+    tasks: [...tooLong, ...within, ...after, ...notDue].slice(start, end),
+    dayAndTimeHistory: engineTasks.dayAndTimeHistory,
+    today: toEngineMoment(engineTasks).today,
   };
+}
+
+function toEngineMoment({ dayAndTimeHistory, deviceTimeZone, now }: EngineTasks) {
+  const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
+  return { history, now, today: toUserDate(history, now) };
 }

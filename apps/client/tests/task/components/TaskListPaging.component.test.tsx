@@ -115,6 +115,7 @@ describe('task list paging', () => {
         filter: { type: 'group', match: 'all', conditions: [] },
         sorts: [{ property: 'title', direction: 'descending' }],
         manualOrder: [],
+        limit: null,
       },
     ]);
     await openTasks(createAppClientsFake({ taskApi, taskViewApi }));

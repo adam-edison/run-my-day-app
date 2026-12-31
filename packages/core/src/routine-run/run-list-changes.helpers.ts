@@ -11,6 +11,8 @@ import type {
 } from './run-list.domain';
 import { hasRunsElsewhere } from './run-list-moves.helpers';
 import { isGoing, listShownRun } from './run-list-state.helpers';
+import type { RunStep } from './run-step.domain';
+import { toStoppedSteps } from './run-view-stop.helpers';
 
 const SHORTEST_PRESS_PAUSE_MILLISECONDS = 300;
 
@@ -136,8 +138,8 @@ export function toChangedRuns(
     return { runs: changedRuns, message: toEndedMessage(snapshot, after) };
   }
 
-  const isWaitingOver = message?.type === 'runEnded' && toRunPhase(after.snapshot) !== 'paused';
-  return { runs: changedRuns, message: isWaitingOver ? null : message };
+  const endedSteps = after.actor.id === changedId ? listEndedSteps(runs, snapshot) : [];
+  return { runs: changedRuns, ...toKeptMessage(message, endedSteps, after) };
 }
 
 export function toStartedRuns(
@@ -161,6 +163,30 @@ export function toStartedRuns(
   }
 
   return { runs: [...runs, starting], startingRun: null, message: null };
+}
+
+function toKeptMessage(
+  message: RunMessage | null,
+  endedSteps: RunStep[],
+  shown: ListedRun
+): Pick<RunListContext, 'message'> {
+  const [stopped] = isGoing(shown) ? endedSteps.flatMap(toStoppedSteps).slice(-1) : [];
+
+  if (stopped !== undefined) {
+    return { message: { type: 'stepStopped', ...stopped } };
+  }
+
+  const isWaitingOver = message?.type === 'runEnded' && toRunPhase(shown.snapshot) !== 'paused';
+  const isStopOver = message?.type === 'stepStopped' && endedSteps.length > 0;
+  return { message: isWaitingOver || isStopOver ? null : message };
+}
+
+function listEndedSteps(runs: ListedRun[], { context }: RoutineRunSnapshot): RunStep[] {
+  const { runId, steps, currentIndex } = context;
+  const changed = runs.filter(run => run.snapshot.context.runId === runId);
+  return changed.flatMap(({ snapshot }) =>
+    steps.slice(snapshot.context.currentIndex, currentIndex)
+  );
 }
 
 function toUpdatedRuns(

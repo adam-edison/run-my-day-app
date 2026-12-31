@@ -14,14 +14,19 @@ export function isEventTaken(
   { runId, source, block }: SavedRun,
   { runs, eventMemory }: Pick<DeviceRuns, 'runs' | 'eventMemory'>
 ): boolean {
-  if (block === undefined || block === null) {
+  const eventId = block?.eventId ?? null;
+
+  if (eventId === null) {
     return false;
   }
 
-  const event = { eventId: block.eventId, blockId: source.id };
-  const going = runs.flatMap(run =>
-    run.block ? [{ runId: run.runId, eventId: run.block.eventId, blockId: run.source.id }] : []
-  );
+  const event = { eventId, blockId: source.id };
+  const going = runs.flatMap(run => {
+    const goingEventId = run.block?.eventId ?? null;
+    return goingEventId === null
+      ? []
+      : [{ runId: run.runId, eventId: goingEventId, blockId: run.source.id }];
+  });
   const taken = [...eventMemory.blocks, ...going];
   return taken.some(kept => isSameEvent(kept, event) && kept.runId !== runId);
 }

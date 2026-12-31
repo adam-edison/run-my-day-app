@@ -1,5 +1,3 @@
-import { routineTooLongMessage } from '@run-my-day/core/routine';
-
 const FOREIGN_KEY_VIOLATION = '23503';
 
 export class RoutineNotFoundError extends Error {
@@ -11,7 +9,7 @@ export class RoutineNotFoundError extends Error {
 
 export class RoutineEntryMissingError extends Error {
   constructor() {
-    super('An entry names a task or a routine that does not exist.');
+    super('An entry names a task, a routine, or a task view that does not exist.');
     this.name = 'RoutineEntryMissingError';
   }
 }
@@ -30,27 +28,10 @@ export class RoutineTooDeepError extends Error {
   }
 }
 
-export class RoutineTooLongError extends Error {
-  constructor(message = routineTooLongMessage) {
-    super(message);
-    this.name = 'RoutineTooLongError';
-  }
-}
-
 export class RoutineArchivedError extends Error {
   constructor() {
     super('An archived routine cannot be edited until it is restored.');
     this.name = 'RoutineArchivedError';
-  }
-}
-
-export class RoutinesWithTaskTooLongError extends Error {
-  readonly routineNames: string[];
-
-  constructor(message: string, routineNames: string[]) {
-    super(message);
-    this.name = 'RoutinesWithTaskTooLongError';
-    this.routineNames = routineNames;
   }
 }
 

@@ -6,6 +6,9 @@ const now = Date.parse('2026-12-28T07:54:00.000Z');
 
 const run = {
   name: 'Morning',
+  steps: [],
+  currentIndex: 0,
+  viewEndsAt: Infinity,
   blockEndsAt: Date.parse('2026-12-28T08:00:00.000Z'),
   bufferMinutes: 0,
   nextBlock: null,

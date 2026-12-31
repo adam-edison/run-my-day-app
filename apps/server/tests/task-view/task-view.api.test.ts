@@ -16,6 +16,7 @@ describe('task view API', () => {
       createdAt: expect.any(String),
       name: 'Email',
       manualOrder: [],
+      limit: null,
       filter: { type: 'group', match: 'all', conditions: [] },
       sorts: [],
     });
@@ -67,7 +68,15 @@ describe('task view API', () => {
     const get = await client.post('/rpc/taskViews/get').send({ json: { id } });
 
     expect(update.status).toBe(200);
-    expect(get.body.json).toEqual({ id, createdAt, name: 'Email', filter, sorts, manualOrder: [] });
+    expect(get.body.json).toEqual({
+      id,
+      createdAt,
+      name: 'Email',
+      filter,
+      sorts,
+      manualOrder: [],
+      limit: null,
+    });
   });
 
   it('refuses a filter that nests 4 group levels deep and keeps the saved filter', async () => {
