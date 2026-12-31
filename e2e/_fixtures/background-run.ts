@@ -49,7 +49,7 @@ export async function checkBackgroundStep(page: Page): Promise<void> {
     await openRunAgain(page);
     await done.click();
     await expect(waiting.getByRole('heading', { name: 'Wash' })).toBeVisible();
-    await expect(waiting.getByRole('button', { name: 'Add 1 min' })).toBeInViewport({ ratio: 1 });
+    await expectWaitButtonsInView(waiting);
   });
 
   await checkScreen(page, 'a short step of a task that came back', async () => {
@@ -101,6 +101,14 @@ export async function checkLongestBackgroundSteps(page: Page, longText: string):
     await expect(sheet.getByRole('listitem')).toHaveCount(10);
   });
 
+  await checkScreen(page, 'the end of the Waiting sheet with ten steps', async () => {
+    const lastRow = sheet.getByRole('listitem').last();
+    await lastRow.scrollIntoViewIfNeeded();
+    for (const name of [/^Mark .+ done$/, /^Skip /, /^Add 1 min to /, /^Add more time to /]) {
+      await expect(lastRow.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+    }
+  });
+
   await checkScreen(page, 'the menu to add time in the Waiting sheet', async () => {
     await sheet.getByRole('button', { name: /^Add more time to 1 / }).click();
     await expect(page.getByRole('menu', { name: 'Add more time' })).toBeVisible();
@@ -123,7 +131,7 @@ export async function checkLongestBackgroundSteps(page: Page, longText: string):
     await done.click();
     await expect(waiting.getByRole('heading', { name: /^1 / })).toBeVisible();
     await expect(line).toHaveAccessibleName(/^Background, 2 /);
-    await expect(waiting.getByRole('button', { name: 'Add 1 min' })).toBeInViewport({ ratio: 1 });
+    await expectWaitButtonsInView(waiting);
   });
 
   await checkScreen(page, 'the longest step of a task that came back', async () => {
@@ -141,6 +149,13 @@ function backgroundControls(page: Page): Record<'line' | 'sheet' | 'waiting', Lo
     sheet: page.getByRole('dialog', { name: 'Waiting' }),
     waiting: page.getByRole('region', { name: 'Waiting' }),
   };
+}
+
+async function expectWaitButtonsInView(waiting: Locator): Promise<void> {
+  for (const name of ['Done', 'Skip', 'Add 1 min', 'Open the step']) {
+    const button = waiting.getByRole('button', { name, exact: true });
+    await expect(button).toBeInViewport({ ratio: 1 });
+  }
 }
 
 async function openAlsoToday(page: Page, count: number): Promise<void> {

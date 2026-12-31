@@ -29,6 +29,28 @@ describe('the steps in the background on the page of the whole day', () => {
     expect(getWaitingSheet().getByText('3 min left')).toBeOnTheScreen();
   });
 
+  it('takes Wash off the page when you mark it done in the Waiting sheet', async () => {
+    const user = userEvent.setup();
+    await openWashRun(150);
+    await testRouter.push('/day');
+    await user.press(await screen.findByRole('button', { name: 'Wash, 2 min left' }));
+
+    await user.press(getWaitingSheet().getByRole('button', { name: 'Mark Wash done' }));
+
+    expect(screen.queryByRole('heading', { name: 'Also today' })).not.toBeOnTheScreen();
+  });
+
+  it('takes Wash off the page when you skip it in the Waiting sheet', async () => {
+    const user = userEvent.setup();
+    await openWashRun(150);
+    await testRouter.push('/day');
+    await user.press(await screen.findByRole('button', { name: 'Wash, 2 min left' }));
+
+    await user.press(getWaitingSheet().getByRole('button', { name: 'Skip Wash' }));
+
+    expect(screen.queryByRole('heading', { name: 'Also today' })).not.toBeOnTheScreen();
+  });
+
   it('shows Wash on today only', async () => {
     const user = userEvent.setup();
     await openWashRun(150);

@@ -16,14 +16,16 @@ export function RunMenu({ onPauseFor, onSkipTask }: RunMenuProps) {
       <MoreMenu>
         {close => (
           <>
-            <MenuItem
-              label="Pause for a set time"
-              leading={<MenuIcon icon={Timer} />}
-              onPress={() => {
-                close();
-                setIsPauseOpen(true);
-              }}
-            />
+            {onPauseFor !== undefined && (
+              <MenuItem
+                label="Pause for a set time"
+                leading={<MenuIcon icon={Timer} />}
+                onPress={() => {
+                  close();
+                  setIsPauseOpen(true);
+                }}
+              />
+            )}
             <MenuItem
               label="Skip the whole task"
               leading={<MenuIcon icon={SkipForward} />}
@@ -41,7 +43,7 @@ export function RunMenu({ onPauseFor, onSkipTask }: RunMenuProps) {
         isOpen={isPauseOpen}
         onChoose={lengthSeconds => {
           setIsPauseOpen(false);
-          onPauseFor(lengthSeconds);
+          onPauseFor?.(lengthSeconds);
         }}
         onClose={() => setIsPauseOpen(false)}
       />

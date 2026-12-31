@@ -12,7 +12,7 @@ import { fontFamily, spacing } from '../../theme/theme.domain';
 import type { BackgroundStepLineProps } from '../routine-run.domain';
 import { WaitingSheet } from './WaitingSheet.component';
 
-export function BackgroundStepLine({ shownStep, steps, now, onExtend }: BackgroundStepLineProps) {
+export function BackgroundStepLine({ shownStep, steps, now, send }: BackgroundStepLineProps) {
   const styles = useStyles();
   const [isOpen, setIsOpen] = useState(false);
   const { stepTitle } = shownStep;
@@ -39,7 +39,7 @@ export function BackgroundStepLine({ shownStep, steps, now, onExtend }: Backgrou
         steps={steps}
         now={now}
         isOpen={isOpen}
-        onExtend={onExtend}
+        send={send}
         onClose={() => setIsOpen(false)}
       />
     </>

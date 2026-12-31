@@ -1,6 +1,6 @@
 import { assertEvent, assign, cancel, enqueueActions } from 'xstate';
 
-import { toSettledTask } from './background-step-end.helpers';
+import { toSettledTask, toTasksEndedByHand } from './background-step-end.helpers';
 import { toExtendedTasks } from './background-task.helpers';
 import type { RoutineRunApis, RoutineRunClock } from './routine-run.domain';
 import { writeRun } from './routine-run-requests.helpers';
@@ -21,6 +21,10 @@ export const placedTasks = ['takeStartedTasks', 'placeTasks', 'startReturnedRun'
 
 export const changedBackground = ['keepBackground', 'startBackgroundTimer'] as const;
 
+export const endedByHand = {
+  actions: ['endBackgroundStepByHand', ...changedBackground, ...placedTasks],
+} as const;
+
 export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRunClock) {
   return createDeviceListSetup(apis, clock).extend({
     actions: {
@@ -32,6 +36,11 @@ export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRu
         assertEvent(event, 'backgroundExtended');
         const now = readNow(clock);
         return { background: toExtendedTasks(context.background, event, now) };
+      }),
+      endBackgroundStepByHand: assign(({ context, event }) => {
+        assertEvent(event, ['backgroundDone', 'backgroundSkipped', 'backgroundTaskSkipped']);
+        const now = readNow(clock);
+        return { background: toTasksEndedByHand(context.background, event, now) };
       }),
       keepBackground: ({ context }) => {
         writeRun(() => apis.runStore.saveBackgroundTasks(context.background));

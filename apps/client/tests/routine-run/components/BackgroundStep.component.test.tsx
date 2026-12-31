@@ -52,7 +52,7 @@ describe('a step that runs in the background', () => {
     expect(getTimeLeft()).toHaveTextContent('2:30');
   });
 
-  it('waits for Wash with only the time to add, and then says "Resuming Laundry" above Load dryer', async () => {
+  it('waits for Wash without Pause, and then says "Resuming Laundry" above Load dryer', async () => {
     const user = userEvent.setup();
     await openWashRun(60);
 
@@ -60,12 +60,12 @@ describe('a step that runs in the background', () => {
 
     const waiting = within(screen.getByLabelText('Waiting'));
     expect(waiting.getByRole('heading', { name: 'Wash' })).toBeOnTheScreen();
-    expect(waiting.getByText('In the background')).toBeOnTheScreen();
+    expect(waiting.getByText('Running in the background')).toBeOnTheScreen();
     expect(getTimeLeft()).toHaveTextContent('1:00');
-    expect(screen.queryByRole('button', { name: 'Done' })).not.toBeOnTheScreen();
+    expect(waiting.getByRole('button', { name: 'Done' })).toBeOnTheScreen();
+    expect(waiting.getByRole('button', { name: 'Skip' })).toBeOnTheScreen();
+    expect(waiting.getByRole('button', { name: 'Open the step' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Skip' })).not.toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'More' })).not.toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /^Background, / })).not.toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Next Load dryer' })).toBeOnTheScreen();
 
@@ -76,6 +76,40 @@ describe('a step that runs in the background', () => {
     expect(getCurrentStep().getByRole('heading', { name: 'Load dryer' })).toBeOnTheScreen();
     expect(getCurrentStep().getByText('Resuming Laundry')).toBeOnTheScreen();
     expect(screen.getByRole('heading', { name: 'Housework' })).toBeOnTheScreen();
+  });
+
+  it('starts Load dryer at once when you mark Wash done while the run waits', async () => {
+    const user = userEvent.setup();
+    await openWashRun(60);
+    await passSeconds(60);
+
+    await user.press(screen.getByRole('button', { name: 'Done' }));
+
+    expect(getCurrentStep().getByRole('heading', { name: 'Load dryer' })).toBeOnTheScreen();
+    expect(getTimeLeft()).toHaveTextContent('1:00');
+  });
+
+  it('starts Load dryer at once when you skip Wash while the run waits', async () => {
+    const user = userEvent.setup();
+    await openWashRun(60);
+    await passSeconds(60);
+
+    await user.press(screen.getByRole('button', { name: 'Skip' }));
+
+    expect(getCurrentStep().getByRole('heading', { name: 'Load dryer' })).toBeOnTheScreen();
+  });
+
+  it('ends Housework when you skip the whole task from the menu, which has no pause', async () => {
+    const user = userEvent.setup();
+    await openWashRun(60);
+    await passSeconds(60);
+
+    await user.press(screen.getByRole('button', { name: 'More' }));
+    const skipTask = await screen.findByRole('menuitem', { name: 'Skip the whole task' });
+    expect(screen.queryByRole('menuitem', { name: 'Pause for a set time' })).not.toBeOnTheScreen();
+    await user.press(skipTask);
+
+    expect(await screen.findByRole('heading', { name: 'Housework complete' })).toBeOnTheScreen();
   });
 
   it('shows the time left of Wash in the list of steps of the run', async () => {

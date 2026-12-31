@@ -8,6 +8,7 @@ import {
   toReturnedSteps,
 } from './background-task.helpers';
 import type { RoutineRunContext } from './routine-run.domain';
+import type { StepRunRecord } from './run-record.domain';
 import type { RunStep } from './run-step.domain';
 import type { SavedRun } from './saved-run.domain';
 import { toRunPhase } from './routine-run-state.helpers';
@@ -15,6 +16,7 @@ import { listPlacedKeys, listStartedKeys, toEndContents } from './run-background
 import type { ListedRun, RunListContext } from './run-list.domain';
 import { isGoing, listShownRun } from './run-list-state.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
+import { isStepRunOf } from './step-run-place.helpers';
 
 const LONGEST_TIMER_MILLISECONDS = 2_147_483_647;
 
@@ -77,14 +79,18 @@ export function listChangedPlacements({
     );
     const recorded = background.filter(task => isRecordedIn(task, run, going));
     const ends = recorded.flatMap(task => task.ends);
+    const hosted = background.filter(task => task.hostRunId === runId);
+    const skippedStepRuns = hosted.flatMap(listSkippedStepRuns);
     const returningIds = ready.map(({ id }) => id);
     const placedKeys = listPlacedKeys(context);
     const isKept =
       ends.length === 0 &&
+      skippedStepRuns.length === 0 &&
       isSameList(placedKeys, returningIds) &&
       isSameList(context.awayTaskIds, awayTaskIds);
     const returning = ready.flatMap(toReturnedSteps);
-    return isKept ? [] : [{ actor: run.actor, ends, returning, awayTaskIds, stoppedTaskIds }];
+    const placement = { ends, skippedStepRuns, returning, awayTaskIds, stoppedTaskIds };
+    return isKept ? [] : [{ actor: run.actor, ...placement }];
   });
 }
 
@@ -116,7 +122,9 @@ export function toReturnedRuns(
   const adopted = toAdoptedTasks(background, first.origin, runId);
   const startedAt = ready.length > 0 ? now : (ended.at(-1)?.endedAt ?? now);
   const ends = ended.flatMap(task => task.ends);
-  const playedSteps = ended.filter(isTaskFinished).flatMap(task => task.steps);
+  const finished = ended.filter(isTaskFinished);
+  const playedSteps = finished.flatMap(task => task.steps);
+  const areSkipped = finished.flatMap(listSkippedMarks);
   const returning = toReadyTasks(adopted).flatMap(toReturnedSteps);
   const savedRun = {
     runId,
@@ -125,6 +133,7 @@ export function toReturnedRuns(
     timeZone: first.timeZone,
     steps: [...playedSteps, ...returning],
     currentIndex: playedSteps.length,
+    skippedIndexes: areSkipped.flatMap((isSkipped, index) => (isSkipped ? [index] : [])),
     currentStartedAt: startedAt,
     pausedAt: null,
     pausedMilliseconds: 0,
@@ -154,6 +163,15 @@ function listReturningTasks(
 function isRecordedIn({ origin }: BackgroundTask, run: ListedRun, going: ListedRun[]): boolean {
   const own = going.find(({ actor }) => actor.id === origin.runId);
   return run === (own ?? going.at(-1));
+}
+
+function listSkippedStepRuns({ ends }: BackgroundTask): StepRunRecord[] {
+  return ends.map(({ stepRun }) => stepRun).filter(({ outcome }) => outcome === 'skipped');
+}
+
+function listSkippedMarks(task: BackgroundTask): boolean[] {
+  const skipped = listSkippedStepRuns(task);
+  return task.steps.map(step => skipped.some(stepRun => isStepRunOf(step, stepRun)));
 }
 
 function withoutEnds(background: BackgroundTask[]): BackgroundTask[] {

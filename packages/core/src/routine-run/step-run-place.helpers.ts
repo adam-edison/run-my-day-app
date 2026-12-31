@@ -19,6 +19,16 @@ export function toStepRunsOfRun(run: RunWithSteps, stepRuns: StepRunRecord[]): S
   });
 }
 
+export function listSentIndexes(run: RunWithSteps, stepRuns: StepRunRecord[]): number[] {
+  return stepRuns.map(stepRun => findSentStep(run, stepRun)).filter(index => index !== -1);
+}
+
+export function isStepRunOf(step: RunStep, { stepId, place }: StepRunRecord): boolean {
+  return (
+    step.stepId === stepId && step.loopNumber === place.loopNumber && hasSameRounds(step, place)
+  );
+}
+
 function toStepPlace({
   entryKey,
   routines,
@@ -40,18 +50,15 @@ function toStepPlace({
   };
 }
 
-function toBackgroundPosition(
-  { runId, steps, currentIndex }: RunWithSteps,
-  { stepId, place }: StepRunRecord
-): number {
-  const index = steps.findIndex(
-    step =>
-      `${runId}:${step.entryKey}` === place.entryKey &&
-      step.stepId === stepId &&
-      step.loopNumber === place.loopNumber &&
-      hasSameRounds(step, place)
+function toBackgroundPosition(run: RunWithSteps, stepRun: StepRunRecord): number {
+  const index = findSentStep(run, stepRun);
+  return index === -1 ? run.currentIndex : index;
+}
+
+function findSentStep({ runId, steps }: RunWithSteps, stepRun: StepRunRecord): number {
+  return steps.findIndex(
+    step => `${runId}:${step.entryKey}` === stepRun.place.entryKey && isStepRunOf(step, stepRun)
   );
-  return index === -1 ? currentIndex : index;
 }
 
 function hasSameRounds({ groups }: RunStep, place: StepRunPlace): boolean {

@@ -10,7 +10,7 @@ import type {
   RoutineRunPieceInput,
 } from './routine-run.domain';
 import { readNow } from './routine-run-steps.helpers';
-import { toStepRunsOfRun } from './step-run-place.helpers';
+import { listSentIndexes, toStepRunsOfRun } from './step-run-place.helpers';
 
 export const backgroundStepLeft = {
   guard: 'isAtBackgroundStep',
@@ -73,7 +73,7 @@ export function toEndContents(ends: BackgroundStepEnd[]) {
   return {
     stepRuns: ends.map(end => end.stepRun),
     extensions: ends.flatMap(end => end.extensions),
-    saves: ends.map(end => end.save),
+    saves: ends.flatMap(end => (end.save === undefined ? [] : [end.save])),
   };
 }
 
@@ -87,14 +87,16 @@ function countStartedSteps({ currentIndex, isStepStarted }: StartedSteps): numbe
 
 function toPlacedContents(context: RoutineRunContext, placement: TaskPlacement, now: number) {
   const { steps, currentIndex } = context;
-  const { ends, returning, awayTaskIds, stoppedTaskIds } = placement;
+  const { ends, skippedStepRuns, returning, awayTaskIds, stoppedTaskIds } = placement;
   const placedKeys = listPlacedKeys(context);
   const startedCount = countStartedSteps(context);
   const started = steps.slice(0, startedCount);
   const left = steps.slice(startedCount).filter(step => !placedKeys.includes(step.entryKey));
   const { stepRuns, extensions, saves } = toEndContents(ends);
+  const skippedIndexes = listSentIndexes(context, skippedStepRuns);
   const placed = {
     steps: [...started, ...returning, ...left],
+    skippedIndexes: [...context.skippedIndexes, ...skippedIndexes],
     awayTaskIds,
     stoppedTaskIds: [...context.stoppedTaskIds, ...stoppedTaskIds],
     stepRuns: [...context.stepRuns, ...toStepRunsOfRun(context, stepRuns)],
