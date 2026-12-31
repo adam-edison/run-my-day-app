@@ -3,9 +3,7 @@ import type { RunListActor } from '@run-my-day/core/routine-run';
 import { useSelector } from '@xstate/react';
 import { useEffect, useState } from 'react';
 
-const noTexts: string[] = [];
-
-export function useComingBlockTexts(actor: RunListActor): string[] {
+export function useComingBlockTexts(actor: RunListActor): string[] | null {
   const blockLists = useSelector(actor, ({ context }) => context.blockLists);
   const deviceTimeZone = useSelector(actor, ({ context }) => context.deviceTimeZone);
   const eventMemory = useSelector(actor, ({ context }) => context.eventMemory);
@@ -14,9 +12,13 @@ export function useComingBlockTexts(actor: RunListActor): string[] {
     ({ context }) => context.nextBlock,
     (one, other) => one?.startsAt === other?.startsAt
   );
-  const [texts, setTexts] = useState(noTexts);
+  const [texts, setTexts] = useState<string[] | null>(null);
 
   useEffect(() => {
+    if (blockLists === null) {
+      return;
+    }
+
     const controller = new AbortController();
     const reads = listComingBlockTexts({ blockLists, deviceTimeZone, eventMemory, nextBlock });
     void readInTurns(reads, controller.signal).then(blockTexts => {

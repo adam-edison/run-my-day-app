@@ -23,7 +23,7 @@ export function useSpeechTexts(isShown: boolean): string[] | null {
   );
   const runnableTexts = useDeviceRead({ read, changeEvents, isShown });
   const text = useMemo(() => {
-    if (runnableTexts === null) {
+    if (runnableTexts === null || blockTexts === null) {
       return JSON.stringify(null);
     }
 
