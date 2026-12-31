@@ -57,17 +57,18 @@ export function toViewStopContents(
     ...toBlockAfterViewStop(context, { realSeconds, endedAt }),
     steps: steps.map((other, index) => (index === currentIndex ? stopped : other)),
     currentIndex: currentIndex + 1,
-    saves: [...saves, toInterruptSave(step, realSeconds)],
+    saves: [...saves, toInterruptSave(context.runId, step, realSeconds)],
   };
 }
 
-export function toInterruptSave(step: RunStep, realSeconds: number): StepSave {
+export function toInterruptSave(runId: string, step: RunStep, realSeconds: number): StepSave {
   const { taskId, stepId, stepTitle, completionCount, elapsedSeconds = 0 } = step;
   const request = {
     id: taskId,
     stepId,
     elapsedSeconds: elapsedSeconds + realSeconds,
     completionCount,
+    runId,
   };
   return { type: 'interruptStep', request, stepTitle };
 }

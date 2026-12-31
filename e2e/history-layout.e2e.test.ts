@@ -4,6 +4,7 @@ import { dayFromToday, toIsoDate, toWeekdayAndDayLabel } from './_fixtures/dates
 import { historyRow, openHistoryEntry, openHistorySearch } from './_fixtures/history';
 import { moveThroughHistoryByTab } from './_fixtures/history-focus';
 import { readTopDay, scrollList } from './_fixtures/history-layout';
+import { checkRunsInHistory } from './_fixtures/history-runs';
 import { commentField, commentRows, openNotesPage, writeComment } from './_fixtures/notes-page';
 import { addTask, saveTask } from './_fixtures/routine-run';
 import { checkScreen } from './_fixtures/screen-fit';
@@ -17,7 +18,6 @@ test('nothing on the History page or in the details of its rows is cut off, over
   const longWord = 'Donaudampfschifffahrt'.repeat(9);
   const longComment = 'Ask about the fees. '.repeat(100).trim();
   const list = page.getByRole('list', { name: 'History' });
-  const kinds = page.getByRole('group', { name: 'Show' });
   const details = page.getByRole('dialog');
 
   await checkScreen(page, 'History before anything happened', async () => {
@@ -77,13 +77,11 @@ test('nothing on the History page or in the details of its rows is cut off, over
     expect(await readTopDay(list)).toBe(today);
   });
 
-  await test.step('the filters are at least 44 pixels high, and the kinds are in one row', async () => {
+  await test.step('the date range and the search are at least 44 pixels high, and in one row', async () => {
     const range = page.getByRole('button', { name: /^Date range, / });
     const search = page.getByRole('button', { name: 'Search history' });
-    const controls = [range, search, ...(await kinds.getByRole('button').all())];
-    const boxes = await Promise.all(controls.map(control => readBox(control)));
-    expect(boxes).toHaveLength(8);
-    expect(hasLevelCenters(boxes.slice(2))).toBe(true);
+    const boxes = await Promise.all([range, search].map(control => readBox(control)));
+    expect(hasLevelCenters(boxes)).toBe(true);
     expect(Math.min(...boxes.map(box => box.height))).toBeGreaterThanOrEqual(44);
   });
 
@@ -108,15 +106,19 @@ test('nothing on the History page or in the details of its rows is cut off, over
   });
   await page.keyboard.press('Escape');
 
-  await checkScreen(page, 'a filter without matches', async () => {
-    await kinds.getByRole('button', { name: 'Metrics', exact: true }).click();
-    await expect(page.getByText('Nothing matches the search and filters.')).toBeVisible();
-  });
-  await kinds.getByRole('button', { name: 'All', exact: true }).click();
-
   await checkScreen(page, 'an open search', async () => {
     const search = await openHistorySearch(page);
     await search.fill('added');
     await expect(list.getByRole('listitem').first()).toBeVisible();
   });
+
+  await checkScreen(page, 'a search without matches', async () => {
+    await page.getByRole('textbox', { name: 'Search history' }).fill('swimming');
+    await expect(page.getByText('Nothing matches the search and filters.')).toBeVisible();
+  });
+
+  await checkRunsInHistory(
+    page,
+    `Squats ${'with a slow count and a long hold '.repeat(8)}`.slice(0, 200).trim()
+  );
 });

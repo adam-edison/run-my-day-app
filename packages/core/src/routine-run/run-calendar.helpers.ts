@@ -67,7 +67,7 @@ function toBlockEndContents(
     ...played,
     ...toStepRunContents(played, { outcome: 'interrupted', realSeconds, endedAt }),
     ...toBlockAfterInterruption(played, { realSeconds, endedAt }),
-    saves: [...played.saves, toInterruptSave(step, realSeconds)],
+    saves: [...played.saves, toInterruptSave(played.runId, step, realSeconds)],
   };
 }
 

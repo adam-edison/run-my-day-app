@@ -14,7 +14,6 @@ import type {
   CompleteTaskRequest,
   InterruptStepRequest,
   SetStepReadyRequest,
-  TaskChangeRequest,
   TaskIdRequest,
   TaskPriority,
   TaskStatus,
@@ -113,7 +112,7 @@ export interface TaskServiceInterface {
 }
 
 export interface TaskRecurrenceServiceInterface {
-  restartIfRecurring(completed: Task, occurredAt: string): Promise<Task>;
+  restartIfRecurring(completed: Task, occurredAt: string, runId?: string): Promise<Task>;
   toCurrentTasks(tasks: Task[]): Promise<Task[]>;
   toCurrentTask(task: Task): Promise<Task>;
 }
@@ -126,7 +125,7 @@ export interface TaskRecurrenceServiceInput {
   clockClient: ClockClientInterface;
 }
 
-export interface StepSave extends Pick<TaskChangeRequest, 'changeId'> {
+export interface StepSave extends Pick<SetStepReadyRequest, 'changeId' | 'runId'> {
   result: StepDoneResult;
 }
 

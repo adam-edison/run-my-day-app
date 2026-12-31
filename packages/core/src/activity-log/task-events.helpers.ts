@@ -89,6 +89,22 @@ export function toStatusChangedEvents(
   return toProgressEvents({ before, after, occurredAt }, toStepStatusChangedEvents);
 }
 
+export function toEventsOfRun(
+  events: NewActivityEvent[],
+  runId: string | undefined
+): NewActivityEvent[] {
+  if (runId === undefined) {
+    return events;
+  }
+
+  return events.map(event =>
+    event.eventType === 'statusChanged' ||
+    (event.itemType === 'task' && event.eventType === 'edited')
+      ? { ...event, runId }
+      : event
+  );
+}
+
 export function toStepsFinishedEvents(
   before: Task,
   after: Task,

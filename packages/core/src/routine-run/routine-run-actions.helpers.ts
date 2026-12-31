@@ -65,6 +65,8 @@ export function createRunGuards(clock: RoutineRunClock) {
   return {
     isRestored: ({ context }: RoutineRunPieceInput) => context.isRestored,
     isStartRecorded: ({ context }: RoutineRunPieceInput) => context.isStartRecorded,
+    isStepWithoutPlay: ({ context }: RoutineRunPieceInput) =>
+      context.source.type === 'step' && context.steps.length === 0,
     isPaused: ({ context }: RoutineRunPieceInput) => context.pausedAt !== null,
     isPauseTimed: ({ context }: RoutineRunPieceInput) => context.pauseSeconds !== null,
     isRunOver: ({ context }: RoutineRunPieceInput) => context.currentIndex >= context.steps.length,

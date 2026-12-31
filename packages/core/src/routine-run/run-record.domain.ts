@@ -4,14 +4,15 @@ import {
   addedSecondsSchema,
   doneStepCountSchema,
   hasTimeUnlessSkipped,
+  outerRunIdSchema,
   pauseLengthSecondsSchema,
+  stepRunDetailsSchema,
   type StepRunEvent,
-  stepRunResultSchema,
 } from '../activity-log/run-event.domain';
 import { blockNameSchema } from '../block/block.domain';
 import { routineNameSchema } from '../routine/routine.domain';
 
-export const stepRunRecordSchema = stepRunResultSchema
+export const stepRunRecordSchema = stepRunDetailsSchema
   .extend({
     taskId: z.uuid(),
     stepId: z.uuid(),
@@ -39,6 +40,7 @@ export const stepExtensionSchema = stepChangeFieldsSchema.extend({
 
 export const routineRunFieldsSchema = z.strictObject({
   runId: z.uuid(),
+  outerRunId: outerRunIdSchema,
   routineId: z.uuid(),
   routineName: routineNameSchema,
 });
@@ -105,7 +107,7 @@ export type PauseChange = z.infer<typeof pauseChangeSchema>;
 
 export type StepExtension = z.infer<typeof stepExtensionSchema>;
 
-export type RoutineRunFields = z.infer<typeof routineRunFieldsSchema>;
+type RoutineRunFields = z.infer<typeof routineRunFieldsSchema>;
 
 export type RunFields =
   RoutineRunFields | z.infer<typeof taskRunFieldsSchema> | z.infer<typeof stepRunFieldsSchema>;

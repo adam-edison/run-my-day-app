@@ -1,6 +1,7 @@
 import { assertEvent, assign, fromCallback, setup } from 'xstate';
 
 import { toScreenLoadingStates } from '../screen/screen-loading.helpers';
+import { hasSearch } from './history-filter.helpers';
 import {
   type HistoryLists,
   type HistoryScreenApis,
@@ -21,15 +22,18 @@ export function createHistoryScreenMachine(apis: HistoryScreenApis, lastLoaded: 
       }),
       recordSearch: assign(({ context, event }) => {
         assertEvent(event, 'searched');
-        return { filter: { ...context.filter, search: event.search } };
-      }),
-      recordKind: assign(({ context, event }) => {
-        assertEvent(event, 'kindChosen');
-        return { filter: { ...context.filter, kind: event.kind } };
+        return { filter: { ...context.filter, search: event.search }, pressedIdsInSearch: [] };
       }),
       recordRange: assign(({ context, event }) => {
         assertEvent(event, 'rangeChosen');
         return { filter: { ...context.filter, range: event.range } };
+      }),
+      recordPressedRow: assign(({ context, event }) => {
+        assertEvent(event, 'rowPressed');
+        const { filter, pressedIds, pressedIdsInSearch } = context;
+        return hasSearch(filter)
+          ? { pressedIdsInSearch: toToggledIds(pressedIdsInSearch, event.id) }
+          : { pressedIds: toToggledIds(pressedIds, event.id) };
       }),
       recordOpenEntry: assign(({ event }) => {
         assertEvent(event, 'entryOpened');
@@ -42,13 +46,17 @@ export function createHistoryScreenMachine(apis: HistoryScreenApis, lastLoaded: 
     initial: 'loading',
     on: {
       searched: { actions: 'recordSearch' },
-      kindChosen: { actions: 'recordKind' },
       rangeChosen: { actions: 'recordRange' },
+      rowPressed: { actions: 'recordPressedRow' },
       entryOpened: { actions: 'recordOpenEntry' },
       entryClosed: { actions: 'closeEntry' },
     },
     states: toScreenLoadingStates('loadHistory', 'recordLoadedHistory'),
   });
+}
+
+function toToggledIds(ids: string[], id: string): string[] {
+  return ids.includes(id) ? ids.filter(other => other !== id) : [...ids, id];
 }
 
 function createHistoryLoadRequest(apis: HistoryScreenApis) {

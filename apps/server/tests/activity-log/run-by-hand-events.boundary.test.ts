@@ -25,6 +25,16 @@ describe('the run of a task by hand with PostgreSQL', () => {
           estimateSeconds: 300,
           realSeconds: 300,
           outcome: 'done',
+          pausedSeconds: 0,
+          addedSeconds: 0,
+          place: {
+            position: 0,
+            entryKey: '0:entry',
+            routines: [],
+            groups: [],
+            loopNumber: 1,
+            loopCount: 1,
+          },
         },
       ],
     };
