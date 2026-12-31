@@ -1,25 +1,25 @@
 import type { CatalogTrack } from '../music-library/music-library.domain';
 import { toPlaylistTrack } from '../playlist/playlist-track.helpers';
-import { toDetailsKey } from '../track-file/closest-file.helpers';
+import { toDetailsKey } from '../track-file/details-key.helpers';
 import { findPlaylistFiles } from '../track-file/track-file.helpers';
 import type { FilePlays, FilePlaysInput, PlayedTrack } from './track-play.domain';
 
 const neverPlayed: FilePlays = { playCount: 0, lastPlayedAt: null };
 
-export async function findFilePlays({
+export function findFilePlays({
   file,
   playedTracks,
   earlierDetails,
   entries,
   savedFiles,
   tracks,
-}: FilePlaysInput): Promise<FilePlays> {
+}: FilePlaysInput): FilePlays {
   const playedByKey = toPlayedTracks(playedTracks);
   const playedEntries = entries.filter(({ track }) => {
     const key = toDetailsKey(track);
     return playedByKey.has(key);
   });
-  const files = await findPlaylistFiles({ entries: playedEntries, savedFiles, tracks });
+  const files = findPlaylistFiles({ entries: playedEntries, savedFiles, tracks });
   const fileKey = toCatalogKey(file);
   const playlistTracks = playedEntries.flatMap(({ id, track }) => {
     const entryFile = files.get(id);

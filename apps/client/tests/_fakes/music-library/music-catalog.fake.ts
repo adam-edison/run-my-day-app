@@ -12,15 +12,14 @@ import type {
   FolderScanResult,
   MusicCatalogInterface,
 } from '@run-my-day/core/music-library-screen';
-import type { PlayedCatalogInterface } from '@run-my-day/core/music-player';
-import type { ChangedTrack, TrackFile } from '@run-my-day/core/track-file';
+import type { ChangedTrack, LibraryFilesInterface, TrackFile } from '@run-my-day/core/track-file';
 
 export class MusicCatalogFake
   implements
     MusicCatalogInterface,
     TrackCatalogInterface,
     ChangedTrackListInterface,
-    PlayedCatalogInterface
+    LibraryFilesInterface
 {
   private summary: MusicLibrarySummary;
   private tracks: CatalogTrack[];

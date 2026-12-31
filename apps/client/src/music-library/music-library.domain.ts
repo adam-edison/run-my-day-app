@@ -1,3 +1,4 @@
+import type { PlaylistEntryDraft } from '@run-my-day/core/playlist-editor';
 import type {
   LibraryList,
   LibraryTrack,
@@ -193,6 +194,10 @@ export interface TrackDetailLineProps {
 export interface TrackPlaysLineProps {
   track: LibraryTrack;
   day: TrackDay;
+}
+
+export interface ShownEntry extends PlaylistEntryDraft {
+  isMissing: boolean;
 }
 
 export interface TrackDetailsDialogProps {

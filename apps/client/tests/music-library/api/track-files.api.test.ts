@@ -8,6 +8,7 @@ import {
 } from '../../_fixtures/device-data/device-database';
 import { openDeviceMusic } from '../../_fixtures/device-data/device-music';
 import { toScannedTrack } from '../../_fixtures/music-library/scanned-track';
+import { toScan } from '../../_fixtures/music-library/track-plays';
 import { toTestPlaylist, toTestTrack } from '../../_fixtures/playlist/device-playlist';
 
 describe('the files that a device plays for its playlist tracks', () => {
@@ -41,8 +42,9 @@ describe('the files that a device plays for its playlist tracks', () => {
 
   it('empties the list after a second scan, also when the folder cannot be opened', async () => {
     const { catalog, savePlaylists } = await openDeviceMusic(await openDeviceDatabase());
+    const { fileName: _fileName, ...tags } = toTestTrack('Open Road');
     savePlaylists([toTestPlaylist('Kitchen', [toTestTrack('Open Road')])]);
-    const tracks = [{ ...toScannedTrack('music', 'other.mp3'), title: 'Open Road (Live)' }];
+    const tracks = [{ ...toScannedTrack('music', 'other.mp3'), ...tags }];
     await catalog.addFolder({ id: 'music', name: 'Music' });
     await catalog.saveScan(
       [{ type: 'read', folderId: 'music', tracks, unaddedFiles: [] }],
@@ -82,11 +84,14 @@ describe('the files that a device plays for its playlist tracks', () => {
     const titles = Array.from({ length: 1201 }, (_, index) => `Song ${1000 + index}`);
     const tracks = titles.map(title => toTestTrack(title));
     savePlaylists([toTestPlaylist('Everything', tracks)]);
-    const onlyFile = { ...toScannedTrack('music', 'only.mp3'), title: 'Only' };
+    const files = tracks.map(({ fileName, ...tags }) => ({
+      ...toScannedTrack('music', `new-${fileName}`),
+      ...tags,
+    }));
     await catalog.addFolder({ id: 'music', name: 'Music' });
 
     await catalog.saveScan(
-      [{ type: 'read', folderId: 'music', tracks: [onlyFile], unaddedFiles: [] }],
+      [{ type: 'read', folderId: 'music', tracks: files, unaddedFiles: [] }],
       '2026-12-21T09:00:00.000Z'
     );
 
@@ -113,12 +118,36 @@ describe('the files that a device plays for its playlist tracks', () => {
     expect(playlistReads).toEqual([1, 1]);
   });
 
+  it('plays the file with its new title after the file was away, also after the app opens again', async () => {
+    const database = await openDeviceDatabase();
+    const { catalog, savePlaylists } = await openDeviceMusic(database);
+    const { fileName, ...tags } = toTestTrack('Open Road');
+    savePlaylists([toTestPlaylist('Kitchen', [toTestTrack('Open Road')])]);
+    const first = { ...toScannedTrack('music', fileName), ...tags };
+    const other = { ...toScannedTrack('music', 'tide.mp3'), ...tags, title: 'Tide' };
+    const retitled = { ...first, title: 'Long Road' };
+    await catalog.addFolder({ id: 'music', name: 'Music' });
+
+    await catalog.saveScan(toScan(first, other), '2026-12-21T09:00:00.000Z');
+    await catalog.saveScan(toScan(other), '2026-12-22T09:00:00.000Z');
+    await catalog.saveScan(toScan(first, other), '2026-12-23T09:00:00.000Z');
+    await catalog.saveScan(toScan(retitled, other), '2026-12-24T09:00:00.000Z');
+    const reopened = await openDeviceMusic(database);
+
+    const savedFiles = await reopened.catalog.listTrackFiles();
+    expect(savedFiles.map(file => file.details.title)).toEqual(['Long Road']);
+    expect(await reopened.catalog.listChangedTracks()).toMatchObject([
+      { changes: [{ detail: 'title', before: 'Open Road', after: 'Long Road' }] },
+    ]);
+  });
+
   it('keeps the saved file while the device has no copy of the playlists', async () => {
     const database = await openDeviceDatabase();
     const { catalog, savePlaylists } = await openDeviceMusic(database);
     const kitchen = toTestPlaylist('Kitchen', [toTestTrack('Open Road')]);
     savePlaylists([kitchen]);
-    const only = { ...toScannedTrack('music', 'only.mp3'), title: 'Only' };
+    const { fileName: _fileName, ...tags } = toTestTrack('Open Road');
+    const only = { ...toScannedTrack('music', 'only.mp3'), ...tags };
     const scan = {
       type: 'read' as const,
       folderId: 'music',

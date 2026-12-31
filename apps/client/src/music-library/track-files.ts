@@ -1,5 +1,5 @@
 import type { CatalogTrack } from '@run-my-day/core/music-library';
-import { findTrackFiles, type TrackFile } from '@run-my-day/core/track-file';
+import { findTrackFiles, type TrackFile, type TrackFileScan } from '@run-my-day/core/track-file';
 import { asc } from 'drizzle-orm';
 
 import type { DeviceDatabase, DeviceTransaction } from '../device-data/device-data.domain';
@@ -7,21 +7,22 @@ import { readLoads, readPlaylistRows } from '../device-data/device-store-rows.he
 import { catalogTracks, trackFiles } from './music-library.schema';
 import { readInPages, ROWS_PER_READ, toPages } from '../device-data/table-pages';
 
-export async function updateTrackFiles(database: DeviceDatabase): Promise<void> {
-  if (!readLoads(database).some(load => load.hasPlaylists)) {
+export function updateTrackFiles(
+  transaction: DeviceTransaction,
+  { before, after }: Pick<TrackFileScan, 'before' | 'after'>
+): void {
+  if (!readLoads(transaction).some(load => load.hasPlaylists)) {
     return;
   }
 
-  const entries = readPlaylistRows(database).flatMap(row => row.playlist.entries);
-  const savedFiles = readTrackFiles(database);
-  const files = await findTrackFiles({ entries, savedFiles, tracks: readTracks(database) });
-  database.transaction(transaction => {
-    transaction.delete(trackFiles).run();
-    toPages(files).forEach(page => transaction.insert(trackFiles).values(page).run());
-  });
+  const entries = readPlaylistRows(transaction).flatMap(row => row.playlist.entries);
+  const savedFiles = readTrackFiles(transaction);
+  const files = findTrackFiles({ entries, savedFiles, before, after });
+  transaction.delete(trackFiles).run();
+  toPages(files).forEach(page => transaction.insert(trackFiles).values(page).run());
 }
 
-export function readTrackFiles(database: DeviceDatabase): TrackFile[] {
+export function readTrackFiles(database: DeviceDatabase | DeviceTransaction): TrackFile[] {
   const byEntry = asc(trackFiles.entryId);
   return readInPages(offset =>
     database.select().from(trackFiles).orderBy(byEntry).limit(ROWS_PER_READ).offset(offset).all()

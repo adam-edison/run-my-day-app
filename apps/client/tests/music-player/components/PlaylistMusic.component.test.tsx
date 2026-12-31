@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react-native';
 
+import { themeColors } from '../../../src/theme/theme.domain';
 import { PlaylistApiFake } from '../../_fakes/playlist/playlist-api.fake';
 import { getMusicBar, openMusic } from '../../_fixtures/music-player/open-music';
 import { toPlaylist, toTrack } from '../../_fixtures/playlist/test-playlist';
@@ -111,19 +112,21 @@ describe('playing a playlist', () => {
     expect(getMusicBar().getByText('Sunday Socks')).toBeOnTheScreen();
   });
 
-  it('shows the closest file in the music bar, and its own track in the playlist', async () => {
-    const kitchen = toPlaylist('Kitchen', [toTrack('Open Road')]);
+  it('shows a track without a file in gray, and plays the track below it', async () => {
+    const kitchen = toPlaylist('Kitchen', [toTrack('Open Road'), toTrack('Tide')]);
     const { user, musicSound } = await openMusic(`/playlists/${kitchen.id}`, {
       titles: ['Open Road (Live)', 'Tide'],
       playlistApi: new PlaylistApiFake([kitchen]),
     });
+    const gray = { color: themeColors.light.mutedForeground };
+    await waitFor(() => expect(screen.getByText('Open Road')).toHaveStyle(gray));
+    expect(screen.getByText('Tide')).not.toHaveStyle(gray);
 
-    await user.press(await screen.findByRole('button', { name: 'Play Open Road' }));
+    await user.press(screen.getByRole('button', { name: 'Play Open Road' }));
 
     await screen.findByLabelText('Music bar');
-    expect(getMusicBar().getByText('Open Road (Live)')).toBeOnTheScreen();
-    expect(musicSound.startedPaths).toEqual(['open-road-(live).mp3']);
-    expect(screen.getByRole('button', { name: 'Pause Open Road' })).toBeOnTheScreen();
+    expect(musicSound.startedPaths).toEqual(['tide.mp3']);
+    expect(screen.getByRole('button', { name: 'Pause Tide' })).toBeOnTheScreen();
   });
 
   it.each([
@@ -138,6 +141,12 @@ describe('playing a playlist', () => {
       titles: [],
       tracks: [toTrack('Second Cup')],
       message: 'This device has no music yet. Add a music folder and scan it.',
+    },
+    {
+      name: 'Laptop only',
+      titles: ['Sunday Socks'],
+      tracks: [toTrack('Second Cup')],
+      message: 'None of the tracks of this playlist are on this device.',
     },
   ])('says why the playlist $name does not play', async ({ name, titles, tracks, message }) => {
     const { user } = await openMusic('/playlists', {

@@ -1,3 +1,13 @@
-export type { ChangedTrack, TrackFile, TrackFileDetail } from './track-file.domain';
-export { toDetailsKey } from './closest-file.helpers';
-export { findPlaylistFiles, findTrackFiles, toChangedTracks } from './track-file.helpers';
+export type {
+  ChangedTrack,
+  EntryFile,
+  LibraryFiles,
+  LibraryFilesInterface,
+  TrackFile,
+  TrackFileDetail,
+  TrackFileScan,
+} from './track-file.domain';
+export { toChangedTracks } from './changed-tracks.helpers';
+export { toDetailsKey } from './details-key.helpers';
+export { createLibraryFilesMachine } from './library-files.machine';
+export { createEntryFileSearch, findPlaylistFiles, findTrackFiles } from './track-file.helpers';

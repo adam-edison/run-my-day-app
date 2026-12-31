@@ -18,6 +18,15 @@ export async function checkOneChangedTrackScreen(page: Page): Promise<void> {
   });
 }
 
+export async function writeChangedSong(page: Page): Promise<void> {
+  await writeTaggedSong(page, 'Music/b.flac', {
+    title: 'Zebra Song About Every Morning '.repeat(5),
+    artist: 'The Very Long Named Orchestra Of The Northern Coast '.repeat(4),
+    album: 'anotherlongalbumnamewithoutanyspaces'.repeat(4),
+    lengthInSeconds: 5999,
+  });
+}
+
 export async function checkManyChangedTracksScreen(page: Page): Promise<void> {
   const rows = page.getByRole('list', { name: 'Changed playlist tracks' }).getByRole('listitem');
 

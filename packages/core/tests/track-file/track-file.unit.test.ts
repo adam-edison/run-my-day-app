@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
-import { findTrackFiles, toChangedTracks } from '../../src/track-file/track-file';
-import { toTestPlaylist, toTestTrack } from '../_fixtures/playlist/test-playlist';
+import {
+  createEntryFileSearch,
+  findPlaylistFiles,
+  findTrackFiles,
+  toChangedTracks,
+} from '../../src/track-file/track-file';
+import { toTestPlaylist } from '../_fixtures/playlist/test-playlist';
 import { toTestFile } from '../_fixtures/track-file/test-file';
 
-describe('what a scan saves for the playlist tracks of a device', () => {
-  it('lists the new file name of the renamed "Eye of the Tiger", and leaves "Workout" as it was', async () => {
+const openRoad = {
+  title: 'Open Road',
+  artist: 'Lumen Trio',
+  album: 'Long Way Home',
+  lengthInSeconds: 211,
+};
+
+describe('the file that a device plays for a playlist track', () => {
+  it('lists the new file name of the renamed "Eye of the Tiger", and leaves "Workout" as it was', () => {
     const tags = {
       title: 'Eye of the Tiger',
       artist: 'Survivor',
@@ -13,13 +25,10 @@ describe('what a scan saves for the playlist tracks of a device', () => {
       lengthInSeconds: 245,
     };
     const workout = toTestPlaylist('Workout', [{ ...tags, fileName: 'Eye of the Tiger.mp3' }]);
-    const renamed = toTestFile('Music/Gym/01 - Eye of the Tiger.mp3', tags);
+    const before = [toTestFile('Music/Eye of the Tiger.mp3', tags)];
+    const after = [toTestFile('Music/Gym/01 - Eye of the Tiger.mp3', tags)];
 
-    const files = await findTrackFiles({
-      entries: workout.entries,
-      savedFiles: [],
-      tracks: [renamed],
-    });
+    const files = findTrackFiles({ entries: workout.entries, savedFiles: [], before, after });
 
     expect(files[0]?.details).toEqual({ ...tags, fileName: '01 - Eye of the Tiger.mp3' });
     expect(toChangedTracks([workout], files)).toMatchObject([
@@ -38,147 +47,145 @@ describe('what a scan saves for the playlist tracks of a device', () => {
     expect(workout.entries[0]?.track.fileName).toBe('Eye of the Tiger.mp3');
   });
 
-  it('follows "Open Road" through a rename, a second scan, a deleted file, and its return', async () => {
-    const tags = {
-      title: 'Open Road',
-      artist: 'Lumen Trio',
-      album: 'Long Way Home',
-      lengthInSeconds: 211,
-    };
-    const kitchen = toTestPlaylist('Kitchen', [{ ...tags, fileName: 'open-road.mp3' }]);
+  it('plays the MP3 of "Eye of the Tiger" on the phone, and the FLAC on the laptop', () => {
+    const tags = { title: 'Eye of the Tiger', artist: 'Survivor', lengthInSeconds: 245 };
+    const track = { ...tags, album: 'Eye of the Tiger', fileName: 'Eye of the Tiger.mp3' };
+    const { entries } = toTestPlaylist('Workout', [track]);
+    const id = entries[0]?.id ?? '';
+    const phone = [toTestFile('Music/Eye of the Tiger.mp3', { ...tags, album: track.album })];
+    const laptop = [toTestFile('Rock/Survivor - Eye of the Tiger.flac', tags)];
+
+    const onPhone = findPlaylistFiles({ entries, savedFiles: [], tracks: phone });
+    const onLaptop = findPlaylistFiles({ entries, savedFiles: [], tracks: laptop });
+
+    expect(onPhone.get(id)?.path).toBe('Music/Eye of the Tiger.mp3');
+    expect(onLaptop.get(id)?.path).toBe('Rock/Survivor - Eye of the Tiger.flac');
+  });
+
+  it('follows "Open Road" through a new name, a second scan, a deleted file, its return, and a new title', () => {
+    const kitchen = toTestPlaylist('Kitchen', [{ ...openRoad, fileName: 'open-road.mp3' }]);
     const { entries } = kitchen;
-    const renamed = toTestFile('02 - Open Road.mp3', tags);
-    const live = toTestFile('open road (live).mp3', {
-      ...tags,
+    const first = toTestFile('open-road.mp3', openRoad);
+    const renamed = toTestFile('02 - Open Road.mp3', openRoad);
+    const retitled = toTestFile('02 - Open Road.mp3', { ...openRoad, title: 'Long Road' });
+    const live = toTestFile('live.mp3', {
+      ...openRoad,
       title: 'Open Road (Live)',
       lengthInSeconds: 290,
     });
-
-    const afterRename = await findTrackFiles({ entries, savedFiles: [], tracks: [renamed, live] });
-    const afterSecondScan = await findTrackFiles({
-      entries,
-      savedFiles: afterRename,
-      tracks: [renamed, live],
-    });
-    const afterDelete = await findTrackFiles({
-      entries,
-      savedFiles: afterSecondScan,
-      tracks: [live],
-    });
-    const afterReturn = await findTrackFiles({
-      entries,
-      savedFiles: afterDelete,
-      tracks: [renamed, live],
-    });
-
-    expect(toChangedTracks([kitchen], afterRename)).toMatchObject([
-      {
-        changes: [{ detail: 'fileName', before: 'open-road.mp3', after: '02 - Open Road.mp3' }],
-      },
+    const scans = [[first], [renamed], [renamed], [], [renamed], [retitled]].map(files => [
+      ...files,
+      live,
     ]);
-    expect(toChangedTracks([kitchen], afterSecondScan)).toEqual([]);
-    expect(afterSecondScan[0]?.details.fileName).toBe('02 - Open Road.mp3');
-    expect(toChangedTracks([kitchen], afterDelete)).toMatchObject([
+    let savedFiles: ReturnType<typeof findTrackFiles> = [];
+    let before = scans[0] ?? [];
+    const results = scans.map(after => {
+      savedFiles = findTrackFiles({ entries, savedFiles, before, after });
+      before = after;
+      const files = findPlaylistFiles({ entries, savedFiles, tracks: after });
+      const paths = [...files.values()].map(file => file.path);
+      const changed = toChangedTracks([kitchen], savedFiles);
+      const changes = changed.flatMap(track => [track.title, ...track.changes]);
+      return { paths, changes };
+    });
+
+    expect(results).toEqual([
+      { paths: ['open-road.mp3'], changes: [] },
       {
-        title: 'Open Road',
+        paths: ['02 - Open Road.mp3'],
         changes: [
-          { detail: 'title', before: 'Open Road', after: 'Open Road (Live)' },
-          { detail: 'length', before: '3:31', after: '4:50' },
-          { detail: 'fileName', before: '02 - Open Road.mp3', after: 'open road (live).mp3' },
+          'Open Road',
+          { detail: 'fileName', before: 'open-road.mp3', after: '02 - Open Road.mp3' },
         ],
       },
-    ]);
-    expect(afterReturn[0]?.details.fileName).toBe('02 - Open Road.mp3');
-    expect(toChangedTracks([kitchen], afterReturn)).toMatchObject([
+      { paths: ['02 - Open Road.mp3'], changes: [] },
+      { paths: [], changes: [] },
+      { paths: ['02 - Open Road.mp3'], changes: [] },
       {
-        changes: [
-          { detail: 'title', before: 'Open Road (Live)', after: 'Open Road' },
-          { detail: 'length', before: '4:50', after: '3:31' },
-          { detail: 'fileName', before: 'open road (live).mp3', after: '02 - Open Road.mp3' },
-        ],
+        paths: ['02 - Open Road.mp3'],
+        changes: ['Long Road', { detail: 'title', before: 'Open Road', after: 'Long Road' }],
       },
     ]);
   });
 
-  it('keeps "Open Road" when the live version that it played before returns next to it', async () => {
-    const tags = {
-      title: 'Open Road',
-      artist: 'Lumen Trio',
-      album: 'Long Way Home',
-      lengthInSeconds: 211,
-    };
-    const { entries } = toTestPlaylist('Kitchen', [{ ...tags, fileName: 'open-road.mp3' }]);
-    const studio = toTestFile('open-road.flac', tags);
-    const live = toTestFile('live.flac', { ...tags, title: 'Open Road (Live)' });
-    const withLive = await findTrackFiles({ entries, savedFiles: [], tracks: [live] });
-    const withStudio = await findTrackFiles({ entries, savedFiles: withLive, tracks: [studio] });
+  it('shows the values of the file, and the last known values while the file is gone', () => {
+    const track = { ...openRoad, fileName: 'open-road.mp3' };
+    const { entries } = toTestPlaylist('Kitchen', [track]);
+    const before = [toTestFile('open-road.mp3', openRoad)];
+    const after = [toTestFile('open-road.mp3', { ...openRoad, title: 'Long Road' })];
+    const savedFiles = findTrackFiles({ entries, savedFiles: [], before, after });
 
-    const withBoth = await findTrackFiles({
+    const [withFile] = entries.map(createEntryFileSearch({ savedFiles, tracks: after }));
+    const [withoutFile] = entries.map(createEntryFileSearch({ savedFiles, tracks: [] }));
+
+    expect(withFile).toEqual({ shownTrack: { ...track, title: 'Long Road' }, file: after[0] });
+    expect(withoutFile).toEqual({ shownTrack: { ...track, title: 'Long Road' }, file: null });
+  });
+
+  it('follows the file of another device through a new title in the first scan that it is part of', () => {
+    const track = { ...openRoad, fileName: 'open-road.mp3' };
+    const { entries } = toTestPlaylist('Kitchen', [track]);
+    const laptopTags = { ...openRoad, album: 'Best Of' };
+    const before = [toTestFile('best.flac', laptopTags)];
+    const after = [toTestFile('best.flac', { ...laptopTags, title: 'Long Road' })];
+
+    const savedFiles = findTrackFiles({ entries, savedFiles: [], before, after });
+
+    const files = findPlaylistFiles({ entries, savedFiles, tracks: after });
+    expect([...files.values()]).toEqual(after);
+  });
+
+  it('lists nothing when the laptop already had its own file for a track of the phone', () => {
+    const kitchen = toTestPlaylist('Kitchen', [{ ...openRoad, fileName: 'open-road.mp3' }]);
+    const laptop = [toTestFile('best.flac', { ...openRoad, album: 'Best Of' })];
+
+    const files = findTrackFiles({ ...kitchen, savedFiles: [], before: laptop, after: laptop });
+
+    expect(files[0]?.details.fileName).toBe('best.flac');
+    expect(toChangedTracks([kitchen], files)).toEqual([]);
+  });
+
+  it('goes back to the original file after it played the same song from another album', () => {
+    const { entries } = toTestPlaylist('Kitchen', [{ ...openRoad, fileName: 'open-road.mp3' }]);
+    const original = toTestFile('open-road.mp3', openRoad);
+    const other = toTestFile('best.mp3', { ...openRoad, album: 'Best Of' });
+    const both = [original, other];
+    const withoutOriginal = findTrackFiles({
       entries,
-      savedFiles: withStudio,
-      tracks: [live, studio],
+      savedFiles: [],
+      before: both,
+      after: [other],
     });
 
-    expect(withLive[0]?.details.fileName).toBe('live.flac');
-    expect(withBoth[0]?.details.fileName).toBe('open-road.flac');
+    const withBoth = findTrackFiles({
+      entries,
+      savedFiles: withoutOriginal,
+      before: [other],
+      after: both,
+    });
+
+    expect(withoutOriginal[0]?.details.fileName).toBe('best.mp3');
+    expect(withBoth[0]?.details.fileName).toBe('open-road.mp3');
   });
 
-  it('lists the old and the new title after the title in the tags of a file changes', async () => {
-    const tags = { artist: 'Lumen Trio', album: 'Daylight', lengthInSeconds: 180 };
-    const focus = toTestPlaylist('Focus', [{ ...tags, title: 'Dawn', fileName: 'dawn.mp3' }]);
-    const tracks = [toTestFile('dawn.mp3', { ...tags, title: 'Dawn (Remastered)' })];
+  it('plays nothing when another song of 90 seconds takes the place of the file', () => {
+    const { entries } = toTestPlaylist('Kitchen', [{ ...openRoad, fileName: '01.mp3' }]);
+    const before = [toTestFile('01.mp3', openRoad)];
+    const after = [toTestFile('01.mp3', { ...openRoad, title: 'Tide', lengthInSeconds: 90 })];
 
-    const files = await findTrackFiles({ entries: focus.entries, savedFiles: [], tracks });
+    const savedFiles = findTrackFiles({ entries, savedFiles: [], before, after });
 
-    expect(toChangedTracks([focus], files)).toMatchObject([
-      {
-        title: 'Dawn',
-        changes: [{ detail: 'title', before: 'Dawn', after: 'Dawn (Remastered)' }],
-      },
-    ]);
+    expect(findPlaylistFiles({ entries, savedFiles, tracks: after }).size).toBe(0);
   });
 
-  it('lists nothing when the same file is in another folder with a length of 0.3 seconds more', async () => {
-    const tags = { title: 'Dawn', artist: 'Lumen Trio', album: 'Daylight' };
-    const focus = toTestPlaylist('Focus', [
-      { ...tags, lengthInSeconds: 180, fileName: 'dawn.mp3' },
-    ]);
-    const tracks = [toTestFile('Other/Folder/dawn.mp3', { ...tags, lengthInSeconds: 180.3 })];
+  it('lists nothing when the same file is in another folder with a length of 0.3 seconds more', () => {
+    const focus = toTestPlaylist('Focus', [{ ...openRoad, fileName: 'open-road.mp3' }]);
+    const before = [toTestFile('open-road.mp3', openRoad)];
+    const after = [toTestFile('Other/open-road.mp3', { ...openRoad, lengthInSeconds: 211.3 })];
 
-    const files = await findTrackFiles({ entries: focus.entries, savedFiles: [], tracks });
+    const files = findTrackFiles({ entries: focus.entries, savedFiles: [], before, after });
 
     expect(toChangedTracks([focus], files)).toEqual([]);
-  });
-
-  it('keeps the saved file and lists nothing when the catalog is empty', async () => {
-    const track = {
-      title: 'Dawn',
-      artist: 'Lumen Trio',
-      album: 'Daylight',
-      lengthInSeconds: 180,
-      fileName: 'dawn.mp3',
-    };
-    const focus = toTestPlaylist('Focus', [track]);
-    const entryId = focus.entries[0]?.id ?? '';
-    const details = { ...track, fileName: '01 dawn.mp3' };
-    const savedFiles = [{ entryId, details, previousDetails: track, earlierDetails: [] }];
-
-    const files = await findTrackFiles({ entries: focus.entries, savedFiles, tracks: [] });
-
-    expect(files).toEqual([{ entryId, details, previousDetails: null, earlierDetails: [] }]);
-    expect(toChangedTracks([focus], files)).toEqual([]);
-  });
-
-  it('lets other work run while it searches for 100 tracks', async () => {
-    const titles = Array.from({ length: 100 }, (_, index) => `Song ${index}`);
-    const tracks = titles.map(title => toTestTrack(title));
-    const { entries } = toTestPlaylist('Everything', tracks);
-    const events: string[] = [];
-    setTimeout(() => events.push('other work'));
-
-    await findTrackFiles({ entries, savedFiles: [], tracks: [toTestFile('only.mp3')] });
-    events.push('search ended');
-
-    expect(events).toEqual(['other work', 'search ended']);
+    expect(findPlaylistFiles({ ...focus, savedFiles: files, tracks: after }).size).toBe(1);
   });
 });

@@ -53,8 +53,8 @@ export async function checkEmptyPlaylistScreens(page: Page): Promise<void> {
 
 export async function checkFullPlaylistScreens(page: Page): Promise<void> {
   const tracks = Array.from({ length: 200 }, (_, index) => ({
-    title: `${index + 1} ${'Song About Every Morning '.repeat(6)}`.trim(),
-    artist: 'The Very Long Named Orchestra Of The Northern Coast '.repeat(3).trim(),
+    title: 'Zebra Song About Every Morning '.repeat(5).trim(),
+    artist: 'The Very Long Named Orchestra Of The Northern Coast '.repeat(4).trim(),
     album: 'averylongalbumnamewithoutanyspaces'.repeat(4),
     lengthInSeconds: 5999,
     fileName: `${index + 1}.flac`,

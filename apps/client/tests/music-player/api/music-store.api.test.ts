@@ -72,7 +72,7 @@ describe('the kept music on SQLite', () => {
     await expect(store.readMusic()).resolves.toEqual([]);
   });
 
-  it('keeps the music, the playlists, and the saved files of an older device database', async () => {
+  it('keeps the music and the playlists of an older device database, and forgets its closest files', async () => {
     const migrationCountBeforePlays = 17;
     const database = createDeviceDatabase();
     await migrateDeviceDatabase(database, migrationCountBeforePlays);
@@ -118,6 +118,6 @@ describe('the kept music on SQLite', () => {
     ]);
     expect(store.readPlaylists()).toEqual([kitchen]);
     expect(store.readPlayedTracks()).toEqual([]);
-    expect(trackFiles.map(saved => saved.details.fileName)).toEqual(['01 second-cup.mp3']);
+    expect(trackFiles).toEqual([]);
   });
 });

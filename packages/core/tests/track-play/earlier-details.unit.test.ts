@@ -47,6 +47,19 @@ describe('the earlier details of a file that changed', () => {
     expect(toEarlierDetails({ before, after, saved: [] })).toEqual([]);
   });
 
+  it.each([
+    { lengthInSeconds: 229, count: 1 },
+    { lengthInSeconds: 230, count: 0 },
+  ])(
+    'follows a new title at the same path to $count files when the length is $lengthInSeconds seconds, not 227',
+    ({ lengthInSeconds, count }) => {
+      const before = [toTestFile('01.mp3', slowKettle)];
+      const after = [toTestFile('01.mp3', { ...slowKettle, title: 'Tide', lengthInSeconds })];
+
+      expect(toEarlierDetails({ before, after, saved: [] })).toHaveLength(count);
+    }
+  );
+
   it('finds nothing when a file moves to another folder, is new, or stays the same', () => {
     const tide = toTestFile('tide.mp3', { ...slowKettle, title: 'Tide' });
     const before = [toTestFile('slow-kettle.mp3', slowKettle), tide];

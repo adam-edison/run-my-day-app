@@ -15,8 +15,42 @@ describe('music that cannot play', () => {
     actor.send({ type: 'playlistRequested', playlist: { ...kitchen, places } });
 
     expect(empty).toMatchObject({ title: 'Green Hour', message: 'emptyPlaylist' });
-    await vi.waitFor(() => expect(readMusic(actor).message).toBe('noFiles'));
+    await vi.waitFor(() => expect(readMusic(actor).message).toBe('noMusic'));
     expect(readMusic(actor)).toMatchObject({ title: 'Green Hour', isPlaying: true });
+  });
+
+  it.each([
+    { startKey: null, places: ['Second Cup'], message: 'noFiles' },
+    { startKey: 'Second Cup', places: ['Sunday Socks', 'Second Cup'], message: 'noFilesFromHere' },
+  ])(
+    'shows the message $message for $places when only Sunday Socks has a file',
+    async ({ startKey, places, message }) => {
+      const { actor } = await startMusicPlayer({ catalog: toCatalogOf('Sunday Socks') });
+      const kitchen = { id: 'kitchen', order: 'inOrder' as const, places: toPlaces(...places) };
+
+      actor.send({ type: 'playlistRequested', playlist: { ...kitchen, startKey } });
+
+      await vi.waitFor(() => expect(readMusic(actor).message).toBe(message));
+      expect(readMusic(actor).title).toBeNull();
+    }
+  );
+
+  it('skips Second Cup when the device has no file for it, also when it is pressed', async () => {
+    const catalog = toCatalogOf('Sunday Socks', 'First Coffee');
+    const { actor, report } = await startMusicPlayer({ catalog });
+    const places = toPlaces('Sunday Socks', 'Second Cup', 'First Coffee');
+    const kitchen = { id: 'kitchen', order: 'inOrder' as const, places };
+    actor.send({ type: 'playlistRequested', playlist: { ...kitchen, startKey: null } });
+    await vi.waitFor(() => expect(readMusic(actor).title).toBe('Sunday Socks'));
+
+    report({ type: 'soundEnded' });
+    const afterSundaySocks = readMusic(actor);
+    actor.send({ type: 'playlistRequested', playlist: { ...kitchen, startKey: 'Sunday Socks' } });
+    await vi.waitFor(() => expect(readMusic(actor).title).toBe('Sunday Socks'));
+    actor.send({ type: 'playlistRequested', playlist: { ...kitchen, startKey: 'Second Cup' } });
+
+    expect(afterSundaySocks).toMatchObject({ title: 'First Coffee', isPlaying: true });
+    await vi.waitFor(() => expect(readMusic(actor).title).toBe('First Coffee'));
   });
 
   it('goes on to the next track and shows a message when the library cannot be read', async () => {

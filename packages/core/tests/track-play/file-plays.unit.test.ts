@@ -20,28 +20,28 @@ const slowKettle = {
 };
 
 describe('the plays of a file', () => {
-  it('keeps the 12 plays of "Eye of the Tiger" after the phone file gets a new name', async () => {
+  it('keeps the 12 plays of "Eye of the Tiger" after the phone file gets a new name', () => {
     const track = { ...tiger, fileName: 'Eye of the Tiger.mp3' };
     const { entries } = toTestPlaylist('Workout', [track]);
     const renamed = toTestFile('Music/Gym/01 - Eye of the Tiger.mp3', tiger);
     const tracks = [renamed];
-    const savedFiles = await findTrackFiles({ entries, savedFiles: [], tracks });
+    const savedFiles = findTrackFiles({ entries, savedFiles: [], before: [], after: tracks });
     const lastPlayedAt = '2026-12-20T08:00:00.000Z';
     const playedTracks = [{ track, playCount: 12, lastPlayedAt }];
     const phone = { file: renamed, entries, savedFiles, tracks, playedTracks, earlierDetails: [] };
 
-    const plays = await findFilePlays(phone);
+    const plays = findFilePlays(phone);
 
     expect(plays).toEqual({ playCount: 12, lastPlayedAt });
   });
 
-  it('shows the plays of the phone for the FLAC file that the laptop plays', async () => {
+  it('shows the plays of the phone for the FLAC file that the laptop plays', () => {
     const track = { ...tiger, fileName: 'Eye of the Tiger.mp3' };
     const { entries } = toTestPlaylist('Workout', [track]);
     const flac = toTestFile('Rock/Survivor - Eye of the Tiger.flac', tiger);
     const lastPlayedAt = '2026-12-20T08:00:00.000Z';
 
-    const plays = await findFilePlays({
+    const plays = findFilePlays({
       file: flac,
       entries,
       savedFiles: [],
@@ -53,7 +53,7 @@ describe('the plays of a file', () => {
     expect(plays).toEqual({ playCount: 12, lastPlayedAt });
   });
 
-  it('counts a track in two playlists and in two folders once, with the same number for each file', async () => {
+  it('counts a track in two playlists and in two folders once, with the same number for each file', () => {
     const track = { ...slowKettle, fileName: 'slow-kettle.mp3' };
     const first = toTestFile('A/slow-kettle.mp3', slowKettle);
     const second = toTestFile('B/slow-kettle.mp3', slowKettle);
@@ -67,14 +67,14 @@ describe('the plays of a file', () => {
       earlierDetails: [],
     };
 
-    const firstPlays = await findFilePlays({ ...input, file: first });
-    const secondPlays = await findFilePlays({ ...input, file: second });
+    const firstPlays = findFilePlays({ ...input, file: first });
+    const secondPlays = findFilePlays({ ...input, file: second });
 
     expect(firstPlays.playCount).toBe(4);
     expect(secondPlays.playCount).toBe(4);
   });
 
-  it('keeps the plays of the same song on two albums apart, and shows 0 for a file without plays', async () => {
+  it('keeps the plays of the same song on two albums apart, and shows 0 for a file without plays', () => {
     const tides = toTestFile('tides.mp3', slowKettle);
     const best = toTestFile('best.mp3', { ...slowKettle, album: 'Best Of' });
     const unplayed = toTestFile('unplayed.mp3', { ...slowKettle, album: 'Live' });
@@ -94,18 +94,18 @@ describe('the plays of a file', () => {
       earlierDetails: [],
     };
 
-    expect((await findFilePlays({ ...input, file: tides })).playCount).toBe(4);
-    expect((await findFilePlays({ ...input, file: best })).playCount).toBe(1);
-    expect(await findFilePlays({ ...input, file: unplayed })).toEqual({
+    expect(findFilePlays({ ...input, file: tides }).playCount).toBe(4);
+    expect(findFilePlays({ ...input, file: best }).playCount).toBe(1);
+    expect(findFilePlays({ ...input, file: unplayed })).toEqual({
       playCount: 0,
       lastPlayedAt: null,
     });
   });
 
-  it('adds the plays from before a new name, and shows the latest day', async () => {
+  it('adds the plays from before a new name, and shows the latest day', () => {
     const file = toTestFile('07 Slow Kettle.mp3', slowKettle);
 
-    const plays = await findFilePlays({
+    const plays = findFilePlays({
       file,
       entries: [],
       savedFiles: [],

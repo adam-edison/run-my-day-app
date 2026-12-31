@@ -6,12 +6,16 @@ import {
   type PickedMusicFolder,
   toCatalogTracks,
 } from '@run-my-day/core/music-library';
-import type { PlayedCatalogInterface } from '@run-my-day/core/music-player';
 import type {
   FolderScanResult,
   MusicCatalogInterface,
 } from '@run-my-day/core/music-library-screen';
-import { type ChangedTrack, toChangedTracks, type TrackFile } from '@run-my-day/core/track-file';
+import {
+  type ChangedTrack,
+  type LibraryFilesInterface,
+  toChangedTracks,
+  type TrackFile,
+} from '@run-my-day/core/track-file';
 import { asc, count, eq, max } from 'drizzle-orm';
 
 import type { DeviceDataInterface, DeviceTransaction } from '../../device-data/device-data.domain';
@@ -27,7 +31,7 @@ export class MusicCatalogClient
     MusicCatalogInterface,
     TrackCatalogInterface,
     ChangedTrackListInterface,
-    PlayedCatalogInterface
+    LibraryFilesInterface
 {
   private readonly deviceData: DeviceDataInterface;
 
@@ -108,9 +112,10 @@ export class MusicCatalogClient
     database.transaction(transaction => {
       const before = readTracks(transaction);
       results.forEach(result => saveFolderScan(transaction, result, scannedAt));
-      saveEarlierDetails(transaction, before);
+      const after = readTracks(transaction);
+      saveEarlierDetails(transaction, { before, after });
+      updateTrackFiles(transaction, { before, after });
     });
-    await updateTrackFiles(database);
   }
 }
 

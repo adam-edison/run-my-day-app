@@ -94,7 +94,7 @@ describe('the plays of tracks on SQLite', () => {
     expect(plays.playCount).toBe(4);
   });
 
-  it('shows the plays of a playlist track for the closest file, which this device plays for it', async () => {
+  it('shows the plays of a playlist track for the live album that this device plays for it', async () => {
     const { catalog, trackPlays, savePlaylists } = await openDeviceMusic(
       await openDeviceDatabase()
     );
@@ -102,7 +102,7 @@ describe('the plays of tracks on SQLite', () => {
     const kitchen = toTestPlaylist('Kitchen', [track]);
     savePlaylists([kitchen], [{ track, playCount: 4, lastPlayedAt: '2026-12-17T06:00:00.000Z' }]);
     await catalog.addFolder({ id: 'music', name: 'Music' });
-    const live = { ...slowKettle, title: 'Slow Kettle (Live)', lengthInSeconds: 300 };
+    const live = { ...slowKettle, album: 'Live', lengthInSeconds: 300 };
     const liveFile = { ...toScannedTrack('music', 'live.flac'), ...live };
 
     await catalog.saveScan(toScan(liveFile), '2026-12-18T08:00:00.000Z');

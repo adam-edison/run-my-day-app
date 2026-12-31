@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { CatalogTrack } from '../music-library/music-library.domain';
 import { type PlaylistTrack, playlistTrackSchema } from '../playlist/playlist.domain';
-import type { TrackFileScan } from '../track-file/track-file.domain';
+import type { PlaylistFilesInput } from '../track-file/track-file.domain';
 
 export const trackPlaySchema = z.strictObject({
   id: z.uuid(),
@@ -27,7 +27,7 @@ export interface FilePlays {
   lastPlayedAt: string | null;
 }
 
-export interface FilePlaysInput extends TrackFileScan {
+export interface FilePlaysInput extends PlaylistFilesInput {
   file: CatalogTrack;
   playedTracks: PlayedTrack[];
   earlierDetails: PlaylistTrack[];
@@ -52,11 +52,6 @@ export interface FilePlaysMachineTypes {
 export interface EarlierTrackDetails {
   details: PlaylistTrack;
   earlierDetails: PlaylistTrack[];
-}
-
-export interface ChangedFile {
-  before: CatalogTrack;
-  after: CatalogTrack;
 }
 
 export interface CatalogChange {

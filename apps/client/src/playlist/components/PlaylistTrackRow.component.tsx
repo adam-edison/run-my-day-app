@@ -17,7 +17,7 @@ export function PlaylistTrackRow({
   onToggleSelected,
 }: PlaylistTrackRowProps) {
   const styles = useStyles();
-  const { key, track } = entry;
+  const { key, track, isMissing } = entry;
   const title = toPlaylistTrackTitle(track);
   const isCurrent = key === player.currentKey;
   const onToggle = onToggleSelected === null ? null : () => onToggleSelected(key);
@@ -43,7 +43,7 @@ export function PlaylistTrackRow({
         style={styles.contents}
         {...(onToggle === null ? playProps : { tabIndex: -1, onPress: onToggle })}
       >
-        <TrackText track={track} isCurrent={isCurrent} />
+        <TrackText track={track} isCurrent={isCurrent} isMissing={isMissing} />
       </Pressable>
     </SortableEntryRow>
   );

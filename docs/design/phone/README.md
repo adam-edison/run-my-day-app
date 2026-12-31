@@ -78,6 +78,7 @@ mockup are samples.
     shows the album artist, the disc number, the track number, the length, and the date added.
   - Track details also shows how many times the track has played, and the day it last played. These two
     values are always text.
+- A playlist shows a track in gray when this device has no file for it.
 - Steps move by dragging. They have no up and down buttons.
 - A step dropped anywhere on a group goes into the group. The group has an outline during the drag.
 - A row of the step list only shows its step. Pressing the row opens the step editor, which is a page

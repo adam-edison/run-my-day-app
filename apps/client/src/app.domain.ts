@@ -10,11 +10,7 @@ import type {
   MusicCatalogInterface,
   MusicFolderAccessInterface,
 } from '@run-my-day/core/music-library-screen';
-import type {
-  MusicSoundInterface,
-  MusicStoreInterface,
-  PlayedCatalogInterface,
-} from '@run-my-day/core/music-player';
+import type { MusicSoundInterface, MusicStoreInterface } from '@run-my-day/core/music-player';
 import type { LabelApiInterface } from '@run-my-day/core/label';
 import type { PlaylistApiInterface } from '@run-my-day/core/playlist';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
@@ -29,6 +25,7 @@ import type { TaskMenuApiInterface } from '@run-my-day/core/task-menu';
 import type { TaskApiInterface, TaskListApiInterface } from '@run-my-day/core/task-screen';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
 import type { ChangeStreamInterface, SyncApis } from '@run-my-day/core/sync';
+import type { LibraryFilesInterface } from '@run-my-day/core/track-file';
 import type { FilePlaysInterface, TrackPlayRecorderInterface } from '@run-my-day/core/track-play';
 
 import type {
@@ -75,7 +72,7 @@ export interface AppClients {
   musicCatalog: MusicCatalogInterface &
     TrackCatalogInterface &
     ChangedTrackListInterface &
-    PlayedCatalogInterface;
+    LibraryFilesInterface;
   trackPlays: TrackPlayRecorderInterface & FilePlaysInterface;
   tracksPerPage: TracksPerPageInterface;
   musicFolderAccess: MusicFolderAccessInterface;

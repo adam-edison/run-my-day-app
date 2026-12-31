@@ -5,13 +5,56 @@ export interface TrackFile {
   entryId: string;
   details: PlaylistTrack;
   previousDetails: PlaylistTrack | null;
-  earlierDetails: PlaylistTrack[];
+  knownDetails: PlaylistTrack[];
+}
+
+export interface LibraryFiles {
+  savedFiles: TrackFile[];
+  tracks: CatalogTrack[];
+}
+
+export interface PlaylistFilesInput extends LibraryFiles {
+  entries: PlaylistEntry[];
 }
 
 export interface TrackFileScan {
   entries: PlaylistEntry[];
   savedFiles: TrackFile[];
-  tracks: CatalogTrack[];
+  before: CatalogTrack[];
+  after: CatalogTrack[];
+}
+
+export interface LibraryFile {
+  file: CatalogTrack;
+  details: PlaylistTrack;
+}
+
+export interface FileSearch {
+  filesByDetails: ReadonlyMap<string, LibraryFile[]>;
+  filesBySong: ReadonlyMap<string, LibraryFile[]>;
+}
+
+export interface EntryFile {
+  shownTrack: PlaylistTrack;
+  file: CatalogTrack | null;
+}
+
+export interface ChangedFile {
+  before: CatalogTrack;
+  after: CatalogTrack;
+}
+
+export interface LibraryFilesInterface {
+  listTracks(): Promise<CatalogTrack[]>;
+  listTrackFiles(): Promise<TrackFile[]>;
+}
+
+export type LibraryFilesEvent =
+  { type: 'refreshed' } | { type: 'loaded'; library: LibraryFiles } | { type: 'loadFailed' };
+
+export interface LibraryFilesMachineTypes {
+  context: { library: LibraryFiles | null };
+  events: LibraryFilesEvent;
 }
 
 export type TrackFileDetail = 'title' | 'artist' | 'album' | 'length' | 'fileName';
@@ -27,25 +70,4 @@ export interface ChangedTrack {
   title: string;
   playlistNames: string[];
   changes: TrackFileChange[];
-}
-
-export type ClosestFileSearch = (details: PlaylistTrack) => PlaylistTrack;
-
-export interface ComparedText {
-  text: string;
-  letterCounts: Uint16Array;
-}
-
-export type TextComparison = (first: ComparedText, second: ComparedText) => number;
-
-export interface ComparedFile {
-  details: PlaylistTrack;
-  position: number;
-  texts: Record<'title' | 'artist' | 'album' | 'fileName', ComparedText>;
-  seconds: number;
-}
-
-export interface FileDifference {
-  file: ComparedFile;
-  difference: number;
 }

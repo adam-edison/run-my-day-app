@@ -9,7 +9,7 @@ import type {
   QueuedTrack,
 } from '../music-queue/music-queue.domain';
 import type { GoingRun } from '../routine-run/run-list.domain';
-import type { TrackFile } from '../track-file/track-file.domain';
+import type { LibraryFilesInterface } from '../track-file/track-file.domain';
 import type { TrackPlayRecorderInterface } from '../track-play/track-play.domain';
 import type { createMusicPlayerMachine } from './music-player.machine';
 
@@ -64,13 +64,8 @@ export interface MusicSoundInterface {
   start(request: SoundRequest, report: (event: SoundReport) => void): StartedSound;
 }
 
-export interface PlayedCatalogInterface {
-  listTracks(): Promise<CatalogTrack[]>;
-  listTrackFiles(): Promise<TrackFile[]>;
-}
-
 export interface MusicPlayerPorts {
-  catalog: PlayedCatalogInterface;
+  catalog: LibraryFilesInterface;
   trackPlays: TrackPlayRecorderInterface;
   sound: MusicSoundInterface;
   store: MusicStoreInterface;
@@ -78,7 +73,13 @@ export interface MusicPlayerPorts {
 }
 
 export type MusicMessage =
-  'emptyPlaylist' | 'noFiles' | 'catalogUnread' | 'nothingPlays' | 'noAccess';
+  | 'emptyPlaylist'
+  | 'noMusic'
+  | 'noFiles'
+  | 'noFilesFromHere'
+  | 'catalogUnread'
+  | 'nothingPlays'
+  | 'noAccess';
 
 export interface MusicPlayerContext extends HeardPart {
   queue: MusicQueue;

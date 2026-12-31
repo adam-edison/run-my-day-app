@@ -38,7 +38,7 @@ export const trackFiles = sqliteTable('track_files', {
   entryId: text('entry_id').primaryKey(),
   details: text('details', { mode: 'json' }).$type<PlaylistTrack>().notNull(),
   previousDetails: text('previous_details', { mode: 'json' }).$type<PlaylistTrack>(),
-  earlierDetails: text('earlier_details', { mode: 'json' }).$type<PlaylistTrack[]>().notNull(),
+  knownDetails: text('known_details', { mode: 'json' }).$type<PlaylistTrack[]>().notNull(),
 });
 
 export const earlierTrackDetails = sqliteTable('earlier_track_details', {

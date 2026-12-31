@@ -4,6 +4,7 @@ import { checkBraveScreens } from './_fixtures/brave-layout';
 import {
   checkManyChangedTracksScreen,
   checkOneChangedTrackScreen,
+  writeChangedSong,
 } from './_fixtures/changed-tracks-layout';
 import {
   chooseInMenu,
@@ -149,6 +150,7 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
 
   await checkScreen(page, 'a scan with its time left', async () => {
     await writeNumberedSongs(page, 'Music', 1100);
+    await writeChangedSong(page);
     await openMusicLibrary(page);
     await holdMusicFiles(page);
     await scan.click();
@@ -197,6 +199,7 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     await deleteMusicEntry(page, `1 ${longName}`);
     await refuseMusicFolder(page, `2 ${longName}`);
     await deleteMusicEntry(page, 'Music/go.flac');
+    await writeTaggedSong(page, 'Music/go again.flac', { title: 'Go', album: 'Dawn' });
     await scan.click();
     await expect(page.getByText('Not found')).toBeAttached({ timeout: 30_000 });
     await expect(page.getByText('No access')).toBeAttached();

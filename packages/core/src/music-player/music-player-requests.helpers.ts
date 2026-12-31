@@ -1,6 +1,6 @@
 import { fromCallback } from 'xstate';
 
-import { toCurrentTrack, toPlaylistQueue } from '../music-queue/music-queue.helpers';
+import { isQueueOver, toCurrentTrack, toPlaylistQueue } from '../music-queue/music-queue.helpers';
 import type { PlaylistRequest } from '../music-queue/music-queue.domain';
 import { fromAttempt } from '../screen/attempt.helpers';
 import { findPlaylistFiles } from '../track-file/track-file.helpers';
@@ -72,13 +72,19 @@ async function attemptPlaylistMatch(
     ]);
 
     if (tracks.length === 0) {
-      return { type: 'matchFailed', message: 'noFiles' };
+      return { type: 'matchFailed', message: 'noMusic' };
     }
 
     const entries = request.places.map(({ key, track }) => ({ id: key, track }));
-    const files = await findPlaylistFiles({ entries, savedFiles, tracks });
+    const files = findPlaylistFiles({ entries, savedFiles, tracks });
     const queue = toPlaylistQueue({ ...request, files, random });
-    return { type: 'queueReady', queue };
+
+    if (!isQueueOver(queue)) {
+      return { type: 'queueReady', queue };
+    }
+
+    const message = queue.tracks.length === 0 ? 'noFiles' : 'noFilesFromHere';
+    return { type: 'matchFailed', message };
   } catch {
     return { type: 'matchFailed', message: 'catalogUnread' };
   }
