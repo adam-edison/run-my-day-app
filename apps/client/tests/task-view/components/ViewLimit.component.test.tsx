@@ -57,7 +57,7 @@ describe('the limit of a task view', () => {
     expect(await taskViewApi.listTaskViews()).toMatchObject([{ limit: null }]);
   });
 
-  it('lists Dust of 5 minutes under "Longer than the limit" and within the limit of 1 minute, until "Raise limit to 5 min"', async () => {
+  it('lists Dust of 5 minutes only under "Longer than the limit" of 1 minute, until "Raise limit to 5 min"', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const taskApi = new TaskApiFake([toOneStepTask('dust', 'Dust', 'ready')]);
     const limit = { unit: 'minutes' as const, count: 1 };
@@ -66,22 +66,55 @@ describe('the limit of a task view', () => {
 
     await chooseView(user, 'Chores');
 
-    const tooLong = within(screen.getByLabelText('Longer than the limit'));
-    expect(
-      tooLong.getByRole('link', { name: 'Dust, 5 min, longer than the limit' })
-    ).toBeOnTheScreen();
-    expect(readLimitHeadings()).toEqual(['Longer than the limit', 'Within the limit']);
-    expect(screen.getByText('1 of 1 min')).toBeOnTheScreen();
-    expect(screen.getByRole('link', { name: 'Dust, 5 min' })).toBeOnTheScreen();
+    expect(readLimitHeadings()).toEqual(['Longer than the limit']);
+    expect(readTaskTitles()).toEqual(['Dust']);
 
     await user.press(screen.getByRole('button', { name: 'Raise limit to 5 min' }));
     await act(() => jest.advanceTimersByTimeAsync(2000));
 
+    expect(readLimitHeadings()).toEqual(['Within the limit']);
     expect(readTaskTitles()).toEqual(['Dust']);
-    expect(screen.queryByLabelText('Longer than the limit')).toBeNull();
+    expect(screen.getByText('5 of 5 min')).toBeOnTheScreen();
     expect(await taskViewApi.listTaskViews()).toMatchObject([
       { limit: { unit: 'minutes', count: 5 } },
     ]);
+  });
+
+  it('shows the step "Wipe the shelves" of 5 minutes below Dust, and links it to the page of the step', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const dust = toOneStepTask('dust', 'Dust', 'ready');
+    const steps = dust.steps.map(step => ({ ...step, title: 'Wipe the shelves' }));
+    const taskApi = new TaskApiFake([{ ...dust, steps }]);
+    const limit = { unit: 'minutes' as const, count: 1 };
+    const taskViewApi = new TaskViewApiFake([toSavedView('chores', 'Chores', { limit })]);
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
+
+    await chooseView(user, 'Chores');
+
+    expect(readTaskTitles()).toEqual(['Dust', 'Wipe the shelves']);
+    expect(
+      screen.getByRole('link', {
+        name: 'Wipe the shelves, step of Dust, 5 min, longer than the limit',
+      })
+    ).toBeOnTheScreen();
+  });
+
+  it('shows Mop under "Not due yet" when no task of the view is due today', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const taskApi = new TaskApiFake([
+      {
+        ...toOneStepTask('mop', 'Mop', 'ready'),
+        due: { date: '2999-02-05', time: null, isOptional: false },
+      },
+    ]);
+    const limit = { unit: 'tasks' as const, count: 1 };
+    const taskViewApi = new TaskViewApiFake([toSavedView('chores', 'Chores', { limit })]);
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
+
+    await chooseView(user, 'Chores');
+
+    expect(readLimitHeadings()).toEqual(['Not due yet']);
+    expect(readTaskTitles()).toEqual(['Mop']);
   });
 
   it('shows the due date and the minutes of Mop, which is after the limit of 5 minutes', async () => {
@@ -105,23 +138,6 @@ describe('the limit of a task view', () => {
     const mop = screen.getByRole('link', { name: 'Mop, Feb 5 2020, overdue, 5 min' });
     expect(within(mop).getByText('Feb 5 2020')).toBeOnTheScreen();
     expect(within(mop).getByText('5 min')).toBeOnTheScreen();
-  });
-
-  it('shows 3 of 5 steps that do not fit, and the other 2 after "2 more"', async () => {
-    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    const titles = ['Dust', 'Mop', 'Sweep', 'Vacuum', 'Wash'];
-    const taskApi = new TaskApiFake(titles.map(title => toOneStepTask(title, title, 'ready')));
-    const limit = { unit: 'minutes' as const, count: 1 };
-    const taskViewApi = new TaskViewApiFake([toSavedView('chores', 'Chores', { limit })]);
-    await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
-    await chooseView(user, 'Chores');
-    const tooLong = within(screen.getByLabelText('Longer than the limit'));
-
-    expect(tooLong.getAllByRole('link')).toHaveLength(3);
-    await user.press(screen.getByRole('button', { name: '2 more' }));
-
-    expect(tooLong.getAllByRole('link')).toHaveLength(5);
-    expect(screen.queryByRole('button', { name: '2 more' })).toBeNull();
   });
 
   it('refuses an empty number with a message, keeps the last good limit, and saves the next number', async () => {

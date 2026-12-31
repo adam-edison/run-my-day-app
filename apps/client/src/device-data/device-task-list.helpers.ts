@@ -10,7 +10,7 @@ import { and, asc, count, inArray, not, type SQL, sql } from 'drizzle-orm';
 import type { DeviceDatabase } from './device-data.domain';
 import { deviceTask, deviceTaskValues } from './device-data.schema';
 import { isSameTask, readAllRows, readPlacedRows } from './device-placed-tasks.helpers';
-import type { TaskListMoment, TaskPageRead } from './device-task-list.domain';
+import type { LimitedView, TaskListMoment, TaskPageRead } from './device-task-list.domain';
 import {
   isUnarchived,
   toAllTasksCondition,
@@ -54,7 +54,10 @@ export function readPlacedTaskRange(
     return readPlacedRows(database, { view, moment: queryMoment, condition: isMatch, range });
   }
 
-  const parts = { firstIds: limited.withinIds, isLast: toNotDueCondition(moment.today) };
+  const parts = {
+    leadingIds: [limited.tooLongIds, limited.withinIds],
+    isLast: toLaterPartCondition(limited, moment),
+  };
   return readPlacedRows(database, { view, moment: queryMoment, condition: isMatch, range, parts });
 }
 
@@ -148,22 +151,45 @@ function readLimitCounts(
   if (limited === undefined) {
     return {
       matchCount: foundCount,
+      tooLongCount: 0,
+      withinCount: foundCount,
       afterLimitCount: 0,
       notDueCount: 0,
-      tooLongSteps: [],
+      fittingLimit: null,
       limitUse: null,
     };
   }
 
-  const { withinIds, tooLongSteps, limitUse } = limited;
-  const isWithinLimit = toIdListCondition(withinIds);
-  const isWithin = and(isMatch, isWithinLimit);
-  const matchCount = countTasks(database, isWithin);
-  const isLater = toNotDueCondition(moment.today);
-  const isFoundNotDue = and(isMatch, isLater);
-  const notDueCount = countTasks(database, isFoundNotDue);
-  const afterLimitCount = foundCount - matchCount - notDueCount;
-  return { matchCount, afterLimitCount, notDueCount, tooLongSteps, limitUse };
+  const { playedIds, withinIds, tooLongIds, fittingLimit, limitUse } = limited;
+  const isPlayed = toIdListCondition(playedIds);
+  const isWithin = toIdListCondition(withinIds);
+  const isTooLong = toIdListCondition(tooLongIds);
+  const isInLaterPart = toLaterPartCondition(limited, moment);
+  const [matchCount = 0, withinCount = 0, tooLongCount = 0, notDueCount = 0] = [
+    isPlayed,
+    isWithin,
+    isTooLong,
+    isInLaterPart,
+  ].map(isInPart => {
+    const isFoundInPart = and(isMatch, isInPart);
+    return countTasks(database, isFoundInPart);
+  });
+  const afterLimitCount = foundCount - withinCount - tooLongCount - notDueCount;
+  return {
+    matchCount,
+    tooLongCount,
+    withinCount,
+    afterLimitCount,
+    notDueCount,
+    fittingLimit,
+    limitUse,
+  };
+}
+
+function toLaterPartCondition({ tooLongIds }: LimitedView, { today }: TaskListMoment): SQL {
+  const isLater = toNotDueCondition(today);
+  const isTooLong = toIdListCondition(tooLongIds);
+  return sql`(${isLater} and not ${isTooLong})`;
 }
 
 function toMatchCondition(query: TaskListQuery, moment: TaskListMoment): SQL | undefined {

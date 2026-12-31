@@ -51,7 +51,7 @@ export function readAllRows<Row>(
   }
 }
 
-function toPartsOrder({ firstIds, isLast }: PlacedParts): SQL[] {
-  const isFirst = toIdListCondition(firstIds);
-  return [desc(isFirst), asc(isLast)];
+function toPartsOrder({ leadingIds, isLast }: PlacedParts): SQL[] {
+  const isInPart = leadingIds.map(toIdListCondition);
+  return [...isInPart.map(isLeading => desc(isLeading)), asc(isLast)];
 }

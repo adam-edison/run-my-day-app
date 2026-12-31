@@ -13,16 +13,17 @@ describe('the text beside "Within the limit"', () => {
 });
 
 describe('the label of a step that is longer than the limit', () => {
-  it.each([
-    {
-      stepTitle: 'Shampoo the carpet',
+  it('names Shampoo the carpet, its task Cleaning for Thursday, and its 25 minutes', () => {
+    const label = toTooLongRowLabel({
+      taskId: 'task',
       taskTitle: 'Cleaning for Thursday',
-      label: 'Shampoo the carpet, Cleaning for Thursday, 25 min, longer than the limit',
-    },
-    { stepTitle: 'Mop', taskTitle: 'Mop', label: 'Mop, 25 min, longer than the limit' },
-  ])('of $stepTitle in the task $taskTitle is "$label"', ({ stepTitle, taskTitle, label }) => {
-    const step = { taskId: 'task', stepId: 'step', estimateSeconds: 1500 };
+      stepId: 'step',
+      stepTitle: 'Shampoo the carpet',
+      estimateSeconds: 1500,
+    });
 
-    expect(toTooLongRowLabel({ ...step, stepTitle, taskTitle })).toBe(label);
+    expect(label).toBe(
+      'Shampoo the carpet, step of Cleaning for Thursday, 25 min, longer than the limit'
+    );
   });
 });

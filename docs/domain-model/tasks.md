@@ -29,7 +29,7 @@ A view that you made can have a limit: a number of tasks or a number of minutes.
 
 The limit counts for one run of the view, and each run gets the whole limit again. Two blocks on the same day can use the same view, and each of them gets the whole limit.
 
-The limit works like a filter. It counts only the tasks that a run can play now, as the table in routines.md says. The view has these tasks in the order of its sort, until the limit is used up. These tasks are within the limit. With a limit of minutes, a task is within the limit when the tasks above it leave at least some time. The last of these tasks can need more time than is left. A run then starts it, and stops it when the time of the view is up. A Done, Canceled, or Archived task does not count, and neither does a task with a due date after today.
+The limit works like a filter for a run. It counts only the tasks that a run can play now, as the table in routines.md says. A run starts these tasks in the order of the view's sort, until the limit is used up. With a limit of minutes, a run starts a task when the tasks before it leave at least some time. The last of these tasks can need more time than is left. The run stops it when the time of the view is up. A Done, Canceled, or Archived task does not count, and neither does a task with a due date after today.
 
 ```text
 Errands view, sorted by title: Buy milk 10 min, Call bank 5 min, Post letter 15 min, Return book 5 min
@@ -54,21 +54,27 @@ Tuesday               -> Vacuum
 ```text
 Deep work view, limit 60 minutes: Write report (4 steps of 25 min), Plan week 10 min
 
-within the limit            -> Write report
 the first run of the view   -> steps 1-2, then step 3, which stops after 10 min
 the second run              -> step 3 continues for 15 min, step 4, then Plan week 10 min
 ```
 
-The page of the view shows every task that matches the filter. The tasks within the limit are under "Within the limit", with how much of the limit they use. The tasks that a run can play now, but does not reach, are below them under "After the limit". Done, Canceled, and Archived tasks that match the filter are also under "After the limit". The tasks with a due date after today are last, under "Not due yet". With a limit of minutes, each task shows its minutes and its due date. The count of the view, a routine, and a run use only the tasks within the limit.
+The page of the view shows every task that matches the filter. Each task is in one part of the page:
+
+- **Longer than the limit:** each task that needs more time than the whole limit of minutes, on any date, so that you can change it before a run.
+- **Within the limit:** the tasks that a run can play now and that fit in the limit. The page takes them in the order of the sort, and stops at the first one that would go over the limit. The heading shows how much of the limit they use.
+- **After the limit:** every other task that a run can play now. Done, Canceled, and Archived tasks are also here, however long they are.
+- **Not due yet:** every other task with a due date after today.
+
+A task never counts as within the limit when it needs more time than the limit has left. A run can still start such a task, and the view then stops it. With a limit of minutes, each task shows its minutes and its due date. The count of the view, a routine, and a run use the tasks that a run starts.
 
 ```text
 Errands view, limit 20 minutes:
-  Within the limit   20 of 20 min   -> Buy milk 10 min, Call bank 5 min, Post letter 15 min
-  After the limit                   -> Return book 5 min
-  the count of the view             -> 3
+  Within the limit   15 of 20 min   -> Buy milk 10 min, Call bank 5 min
+  After the limit                   -> Post letter 15 min, Return book 5 min
+  the count of the view             -> 3, because a run also starts Post letter
 
 Deep work view, limit 60 minutes:
-  Within the limit   60 of 60 min   -> Write report 1 h 40 min
+  Longer than the limit             -> Write report 1 h 40 min
   After the limit                   -> Plan week 10 min
 
 Errands view, limit 2 tasks:
@@ -76,7 +82,8 @@ Errands view, limit 2 tasks:
   After the limit                   -> Post letter, Return book
 
 Chores view, limit 15 minutes, on Monday before the morning block:
-  Within the limit   15 of 15 min   -> Dust 10 min, Sweep 10 min
+  Within the limit   10 of 15 min   -> Dust 10 min
+  After the limit                   -> Sweep 10 min
   Not due yet                       -> Vacuum 10 min
   the count of the view             -> 2
 ```
@@ -85,7 +92,7 @@ A search narrows each part. It changes neither the limit nor the time that the t
 
 A step can be longer than the whole limit. It still plays, and one run of the view cannot finish it. A step that an earlier run stopped needs only the time that it has left. A step that runs in the background is never too long, because it does not use the minutes of the limit.
 
-The page shows these steps above the tasks, under "Longer than the limit". Each one shows its title, its time, and the title of its task when that is different. It opens its step. A step is listed here on any day, so that you can change it before a run. Its task is also in one of the parts below. The page can raise the limit to the longest of them, in whole minutes. A Done, Canceled, or Archived task has no such step. A search also narrows these steps to the tasks that it finds.
+The page shows such a step below its task, with its time. It opens its step. A step with the same title as its task has no row of its own. The page can raise the limit to the time of the longest task under "Longer than the limit", in whole minutes. A search also narrows the tasks that this button counts.
 
 ```text
 Kitchen care view, limit 10 minutes:
@@ -93,11 +100,10 @@ Kitchen care view, limit 10 minutes:
   Water herbs 5 min
   Mop 20 min
 
-longer than the limit          -> Run the cleaner 15 min, Mop 20 min
-within the limit               -> Clean dishwasher, 23 min
-after the limit                -> Water herbs, 5 min; Mop, 20 min
+longer than the limit          -> Clean dishwasher 23 min, with its step Run the cleaner 15 min; Mop 20 min
+after the limit                -> Water herbs, 5 min
 a run of the view              -> Empty filter, then Run the cleaner, which stops after 5 min
-raise the limit to 20 min      -> no step is longer than the limit
+raise the limit to 23 min      -> no task is longer than the limit
 ```
 
 blocks.md describes how a run reaches a limit.

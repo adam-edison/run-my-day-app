@@ -1,11 +1,6 @@
 import type { Label } from '@run-my-day/core/label';
 import type { TaskListQuery, TaskListRange } from '@run-my-day/core/task-screen';
-import type {
-  LimitUse,
-  OrderedTaskViewQuery,
-  TaskViewLimit,
-  TooLongStep,
-} from '@run-my-day/core/task-view';
+import type { LimitUse, OrderedTaskViewQuery, TaskViewLimit } from '@run-my-day/core/task-view';
 import type { SQL } from 'drizzle-orm';
 
 import type { TaskValuesMoment } from './device-data.domain';
@@ -26,7 +21,7 @@ export interface TaskQueryMoment {
 export type ShownView = OrderedTaskViewQuery & { id?: string | null };
 
 export interface PlacedParts {
-  firstIds: string[];
+  leadingIds: string[][];
   isLast: SQL;
 }
 
@@ -39,8 +34,10 @@ export interface PlacedRead {
 }
 
 export interface LimitedView {
+  playedIds: string[];
   withinIds: string[];
-  tooLongSteps: TooLongStep[];
+  tooLongIds: string[];
+  fittingLimit: TaskViewLimit | null;
   limitUse: LimitUse;
 }
 
@@ -48,11 +45,6 @@ export interface LongTasksRead {
   view: ShownView;
   limit: TaskViewLimit;
   search: string;
-}
-
-export interface TasksWithinLimit {
-  ids: string[];
-  use: LimitUse;
 }
 
 export interface TaskPageRead {

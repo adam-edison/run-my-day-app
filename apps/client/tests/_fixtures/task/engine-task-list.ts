@@ -13,7 +13,8 @@ import {
 } from '@run-my-day/core/task-screen';
 import {
   listPlayedTasks,
-  listTooLongSteps,
+  toFittingLimit,
+  toFittingTasks,
   toLimitParts,
   toLimitUse,
   toTasksWithinLimit,
@@ -51,15 +52,20 @@ export function toListedTasks(engineTasks: EngineTasks, query: TaskListQuery) {
   const foundIds = new Set(foundTasks.map(task => task.id));
   const moment = toEngineMoment(engineTasks);
   const playedTasks = listPlayedTasks(viewTasks, moment);
-  const withinCount = toTasksWithinLimit(playedTasks, limit).length;
-  const parts = toLimitParts({ tasks: viewTasks, limit, withinCount, moment });
-  const { within, after, notDue } = parts;
+  const startedTasks = toTasksWithinLimit(playedTasks, limit);
+  const fittingTasks = limit === null ? viewTasks : toFittingTasks(startedTasks, limit);
+  const parts = toLimitParts({ tasks: viewTasks, limit, withinCount: fittingTasks.length, moment });
+  const { tooLong, within, after, notDue } = parts;
+  const foundTooLong = tooLong.filter(task => foundIds.has(task.id));
+  const matching = limit === null ? foundTasks : startedTasks;
   return {
+    matchCount: matching.filter(task => foundIds.has(task.id)).length,
+    tooLong: foundTooLong,
     within: within.filter(task => foundIds.has(task.id)),
     after: after.filter(task => foundIds.has(task.id)),
     notDue: notDue.filter(task => foundIds.has(task.id)),
-    tooLongSteps: foundTasks.flatMap(task => listTooLongSteps(task, limit)),
-    limitUse: limit === null ? null : toLimitUse(playedTasks, limit),
+    fittingLimit: foundTooLong.length === 0 ? null : toFittingLimit(foundTooLong),
+    limitUse: limit === null ? null : toLimitUse(within, limit),
   };
 }
 
@@ -70,7 +76,7 @@ export function toEngineTaskList(
 ): TaskListPage {
   const input = toPickedInput(engineTasks, query);
   const listed = toListedTasks(engineTasks, query);
-  const { within, after, notDue, tooLongSteps, limitUse } = listed;
+  const { matchCount, tooLong, within, after, notDue, fittingLimit, limitUse } = listed;
   const shownTasks = toShownTasks(engineTasks.tasks, query.areDoneAndCanceledShown);
   const views = query.countedViews.map(({ sorts = [], ...view }) => ({
     ...view,
@@ -82,13 +88,15 @@ export function toEngineTaskList(
     savedCount: engineTasks.tasks.length,
     allTasksCount: toUnarchivedTasks(shownTasks).length,
     queriedCount: input.tasks.length,
-    matchCount: within.length,
+    matchCount,
+    tooLongCount: tooLong.length,
+    withinCount: within.length,
     afterLimitCount: after.length,
     notDueCount: notDue.length,
     viewCounts: Object.fromEntries(choices.map(({ id, count }) => [id, count])),
-    tooLongSteps,
+    fittingLimit,
     limitUse,
-    tasks: [...within, ...after, ...notDue].slice(start, end),
+    tasks: [...tooLong, ...within, ...after, ...notDue].slice(start, end),
     dayAndTimeHistory: engineTasks.dayAndTimeHistory,
     today: toEngineMoment(engineTasks).today,
   };

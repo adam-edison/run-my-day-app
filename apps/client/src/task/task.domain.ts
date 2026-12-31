@@ -176,16 +176,13 @@ export interface TaskListMessageProps {
   onRetry: () => void;
 }
 
-export interface TooLongStepsProps {
-  steps: TooLongStep[];
-  areAllShown: boolean;
-  onShowAll: () => void;
+export interface TooLongHeaderProps {
+  fittingLimit: TaskViewLimit;
   onRaiseLimit: (limit: TaskViewLimit) => void;
 }
 
 export interface TooLongRowProps {
   step: TooLongStep;
-  isStriped: boolean;
 }
 
 export interface LimitHeaderProps {
@@ -195,13 +192,17 @@ export interface LimitHeaderProps {
 
 export type TaskListEntry =
   | { type: 'task'; task: TaskListItem; isStriped: boolean }
+  | { type: 'tooLongStep'; step: TooLongStep }
+  | { type: 'tooLong' }
+  | { type: 'within' }
   | { type: 'afterLimit' }
   | { type: 'notDue' };
 
 export interface TaskListProps {
   parts: LimitParts<TaskListItem>;
   limitUse: LimitUse | null;
-  tooLongProps: TooLongStepsProps;
+  fittingLimit: TaskViewLimit | null;
+  onRaiseLimit: (limit: TaskViewLimit) => void;
   moveTask: TaskMoveHandler | null;
   onEndReached: () => void;
   onHoldTask: (task: TaskListItem) => void;

@@ -119,11 +119,8 @@ export function toNotDueCondition(today: string): SQL {
   return sql`(${isOpen} and ${isLater} is 1)`;
 }
 
-export function toLongStepCondition(longestSeconds: number): SQL {
-  return sql`exists (
-    select 1 from json_each(${deviceTask.task}, '$.steps') as task_step
-    where json_extract(task_step.value, '$.estimateSeconds') > ${longestSeconds}
-  )`;
+export function toLongTaskCondition(limitSeconds: number): SQL {
+  return sql`(${isOpen} and ${deviceTaskValues.estimate} > ${limitSeconds})`;
 }
 
 function isDueAfter(today: string): SQL {

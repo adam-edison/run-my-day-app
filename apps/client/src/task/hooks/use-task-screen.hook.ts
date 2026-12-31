@@ -30,7 +30,7 @@ export function useTaskScreen(viewQuery: Omit<TaskListQuery, 'areDoneAndCanceled
 
   const state = toTaskScreenState(snapshot);
   const { page } = state;
-  const { tasks, dayAndTimeHistory, matchCount, limitUse } = page ?? emptyTaskListPage;
+  const { tasks, dayAndTimeHistory, withinCount, limitUse } = page ?? emptyTaskListPage;
   const timeZone = deviceTimeZone.readTimeZone();
   const now = clock.now().toISOString();
   const history = toDayAndTimeHistory(dayAndTimeHistory, timeZone);
@@ -57,7 +57,7 @@ export function useTaskScreen(viewQuery: Omit<TaskListQuery, 'areDoneAndCanceled
   return {
     state,
     query,
-    parts: toLimitParts({ tasks: listed, limit, withinCount: matchCount, moment }),
+    parts: toLimitParts({ tasks: listed, limit, withinCount, moment }),
     limitUse,
     areDoneAndCanceledShown,
     refreshTasks,

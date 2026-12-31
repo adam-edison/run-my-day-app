@@ -1,5 +1,5 @@
 import { isManualSort } from '@run-my-day/core/task-view';
-import type { TaskScreenState } from '@run-my-day/core/task-screen';
+import { type TaskScreenState, toListedCount } from '@run-my-day/core/task-screen';
 import { useState } from 'react';
 
 import { useLabelChange } from '../../label/hooks/use-label-change.hook';
@@ -18,7 +18,6 @@ import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.ho
 import { useTaskViews } from '../../task-view/hooks/use-task-views.hook';
 import { useTaskMenu } from '../hooks/use-task-menu.hook';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
-import { useTooLongSteps } from '../hooks/use-too-long-steps.hook';
 import type { TaskListView, TasksScreenProps } from '../task.domain';
 import { DueDialog } from './DueDialog.component';
 import { TaskListMessage } from './TaskListMessage.component';
@@ -38,8 +37,6 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
   useShareViewValues(picker.newTaskValues);
   const { matchCount, conditionCount, sortListProps, viewLimitProps } = picker;
   const view = toTaskListView(state, picker.isNarrowed);
-  const viewId = list.query.view?.id ?? null;
-  const tooLongProps = useTooLongSteps(state.page, viewId, viewLimitProps.onChange);
 
   if (view === 'loading' || view === 'loadFailed' || view === 'empty') {
     return <TaskListMessage view={view} onRetry={refreshTasks} />;
@@ -75,7 +72,8 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
         <TaskList
           parts={list.parts}
           limitUse={list.limitUse}
-          tooLongProps={tooLongProps}
+          fittingLimit={state.page?.fittingLimit ?? null}
+          onRaiseLimit={viewLimitProps.onChange}
           moveTask={picker.moveTask}
           onEndReached={list.loadMoreTasks}
           onHoldTask={menu.open}
@@ -112,7 +110,7 @@ function toTaskListView({ phase, page }: TaskScreenState, isNarrowed: boolean): 
     return phase === 'loading' ? 'loading' : 'empty';
   }
 
-  if (page.matchCount + page.afterLimitCount + page.tooLongSteps.length > 0) {
+  if (toListedCount(page) > 0) {
     return 'tasks';
   }
 

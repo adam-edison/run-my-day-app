@@ -1,23 +1,32 @@
 import type { TaskListItem } from '@run-my-day/core/task-screen';
-import type { LimitParts } from '@run-my-day/core/task-view';
+import { type LimitParts, listTooLongSteps, type TaskViewLimit } from '@run-my-day/core/task-view';
 
 import type { PageListMove } from '../navigation/page-list-drag.domain';
 import type { TaskListEntry } from './task.domain';
 
-export function toTaskListEntries({
-  within,
-  after,
-  notDue,
-}: LimitParts<TaskListItem>): TaskListEntry[] {
+export function toTaskListEntries(
+  { tooLong, within, after, notDue }: LimitParts<TaskListItem>,
+  limit: TaskViewLimit | null
+): TaskListEntry[] {
+  if (limit === null) {
+    return within.map(toTaskEntry);
+  }
+
+  const tooLongEntries = toPartEntries('tooLong', tooLong);
   return [
-    ...within.map(toTaskEntry),
+    ...tooLongEntries.flatMap(entry => [entry, ...toStepEntries(entry, limit)]),
+    ...toPartEntries('within', within),
     ...toPartEntries('afterLimit', after),
     ...toPartEntries('notDue', notDue),
   ];
 }
 
 export function toEntryKey(entry: TaskListEntry): string {
-  return entry.type === 'task' ? entry.task.id : entry.type;
+  if (entry.type === 'task') {
+    return entry.task.id;
+  }
+
+  return entry.type === 'tooLongStep' ? `${entry.step.taskId}:${entry.step.stepId}` : entry.type;
 }
 
 export function listTaskMoves({
@@ -38,7 +47,20 @@ export function listTaskMoves({
   return isMoved ? [{ items: tasks, item: task, toIndex: tasksBefore.length }] : [];
 }
 
-function toPartEntries(type: 'afterLimit' | 'notDue', tasks: TaskListItem[]): TaskListEntry[] {
+function toStepEntries(entry: TaskListEntry, limit: TaskViewLimit): TaskListEntry[] {
+  if (entry.type !== 'task') {
+    return [];
+  }
+
+  const steps = listTooLongSteps(entry.task, limit);
+  const otherSteps = steps.filter(step => step.stepTitle !== step.taskTitle);
+  return otherSteps.map(step => ({ type: 'tooLongStep', step }));
+}
+
+function toPartEntries(
+  type: 'tooLong' | 'within' | 'afterLimit' | 'notDue',
+  tasks: TaskListItem[]
+): TaskListEntry[] {
   return tasks.length === 0 ? [] : [{ type }, ...tasks.map(toTaskEntry)];
 }
 

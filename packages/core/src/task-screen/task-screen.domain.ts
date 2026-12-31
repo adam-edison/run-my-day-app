@@ -6,8 +6,9 @@ import type {
   OrderedTaskViewQuery,
   PlacedTask,
   TaskView,
+  TaskViewLimit,
 } from '../task-view/task-view.domain';
-import type { LimitUse, TooLongStep } from '../task-view/task-view-limit.domain';
+import type { LimitUse } from '../task-view/task-view-limit.domain';
 
 export const taskListPageSize = 100;
 
@@ -46,10 +47,12 @@ export interface TaskListCounts {
   allTasksCount: number;
   queriedCount: number;
   matchCount: number;
+  tooLongCount: number;
+  withinCount: number;
   afterLimitCount: number;
   notDueCount: number;
   viewCounts: Record<string, number>;
-  tooLongSteps: TooLongStep[];
+  fittingLimit: TaskViewLimit | null;
   limitUse: LimitUse | null;
 }
 
@@ -64,10 +67,12 @@ export const emptyTaskListPage: TaskListPage = {
   allTasksCount: 0,
   queriedCount: 0,
   matchCount: 0,
+  tooLongCount: 0,
+  withinCount: 0,
   afterLimitCount: 0,
   notDueCount: 0,
   viewCounts: {},
-  tooLongSteps: [],
+  fittingLimit: null,
   limitUse: null,
   tasks: [],
   dayAndTimeHistory: [],

@@ -10,6 +10,7 @@ import {
   type TaskScreenEvent,
   type TaskScreenPieceInput,
   type TaskScreenState,
+  type TaskListCounts,
 } from './task-screen.domain';
 import type { createTaskScreenMachine } from './task-screen.machine';
 
@@ -30,8 +31,12 @@ export function toLongerRowCount({ context }: TaskScreenPieceInput) {
 }
 
 export function hasMoreTasks({ context }: TaskScreenPieceInput): boolean {
-  const { matchCount, afterLimitCount, notDueCount } = context.page ?? emptyTaskListPage;
-  return toLoadedCount(context) < matchCount + afterLimitCount + notDueCount;
+  return toLoadedCount(context) < toListedCount(context.page ?? emptyTaskListPage);
+}
+
+export function toListedCount(counts: TaskListCounts): number {
+  const { tooLongCount, withinCount, afterLimitCount, notDueCount } = counts;
+  return tooLongCount + withinCount + afterLimitCount + notDueCount;
 }
 
 export function toListLoad({ context }: { context: TaskScreenContext }): TaskListLoad {

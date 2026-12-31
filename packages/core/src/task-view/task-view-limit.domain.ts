@@ -27,6 +27,7 @@ export interface LimitPartsInput<ViewTask> {
 }
 
 export interface LimitParts<ViewTask> {
+  tooLong: ViewTask[];
   within: ViewTask[];
   after: ViewTask[];
   notDue: ViewTask[];

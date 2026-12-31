@@ -11,40 +11,46 @@ import {
   WITHIN_LIMIT_TITLE,
 } from '../limit-parts.messages';
 import { listTaskMoves, toEntryKey, toTaskListEntries } from '../task-list-entries.helpers';
-import { toTooLongHeight } from '../too-long-steps.helpers';
 import { LimitHeader } from './LimitHeader.component';
 import { TaskListRow } from './TaskListRow.component';
-import { TooLongSteps } from './TooLongSteps.component';
+import { TooLongHeader } from './TooLongHeader.component';
+import { TooLongRow } from './TooLongRow.component';
 
 export function TaskList({
   parts,
   limitUse,
-  tooLongProps,
+  fittingLimit,
+  onRaiseLimit,
   moveTask,
   onEndReached,
   onHoldTask,
 }: TaskListProps) {
-  const { within, after, notDue } = parts;
-  const tasks = [...within, ...after, ...notDue];
-  const entries = toTaskListEntries(parts);
-  const isWithinShown = limitUse !== null && within.length > 0;
+  const { tooLong, within, after, notDue } = parts;
+  const tasks = [...tooLong, ...within, ...after, ...notDue];
   const limit = limitUse?.limit ?? null;
+  const entries = toTaskListEntries(parts, limit);
   const listProps = {
     label: 'Tasks',
     itemHeight: rowMinHeight,
     data: entries,
-    header: (
-      <>
-        <TooLongSteps {...tooLongProps} />
-        {isWithinShown && (
-          <LimitHeader title={WITHIN_LIMIT_TITLE} text={toLimitUseText(limitUse)} />
-        )}
-      </>
-    ),
-    headerHeight: toTooLongHeight(tooLongProps) + (isWithinShown ? rowMinHeight : 0),
     onEndReached,
     keyExtractor: toEntryKey,
     renderItem(entry: TaskListEntry) {
+      if (entry.type === 'tooLongStep') {
+        return <TooLongRow step={entry.step} />;
+      }
+
+      if (entry.type === 'tooLong') {
+        return fittingLimit === null ? null : (
+          <TooLongHeader fittingLimit={fittingLimit} onRaiseLimit={onRaiseLimit} />
+        );
+      }
+
+      if (entry.type === 'within') {
+        const useText = limitUse === null ? null : toLimitUseText(limitUse);
+        return <LimitHeader title={WITHIN_LIMIT_TITLE} text={useText} />;
+      }
+
       if (entry.type === 'afterLimit') {
         return <LimitHeader title={AFTER_LIMIT_TITLE} text={null} />;
       }

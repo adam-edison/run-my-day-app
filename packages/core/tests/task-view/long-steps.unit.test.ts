@@ -32,7 +32,7 @@ describe('a step that is longer than the limit', () => {
     expect(toTitles(toTaskViewTasks(view, kitchenCare, context))).toEqual(['Clean dishwasher']);
   });
 
-  it('is Run the cleaner and Mop with a limit of 10 minutes, and 20 minutes fit both', () => {
+  it('is Run the cleaner and Mop with a limit of 10 minutes', () => {
     const tooLong = kitchenCare.flatMap(task =>
       listTooLongSteps(task, { unit: 'minutes', count: 10 })
     );
@@ -41,16 +41,19 @@ describe('a step that is longer than the limit', () => {
       { stepTitle: 'Run the cleaner', estimateSeconds: 900 },
       { stepTitle: 'Mop', estimateSeconds: 1200 },
     ]);
-    expect(toFittingLimit(tooLong)).toEqual({ unit: 'minutes', count: 20 });
   });
 
-  it('raises the limit to 2 minutes for a step of 61 seconds', () => {
+  it('raises the limit to 23 minutes, so that Clean dishwasher and Mop fit', () => {
+    const [dishwasher, mop] = kitchenCare;
+
+    expect(toFittingLimit([dishwasher!, mop!])).toEqual({ unit: 'minutes', count: 23 });
+  });
+
+  it('raises the limit to 2 minutes for a task of 61 seconds', () => {
     const mop = toTimedTask('Mop', 1);
     const steps = mop.steps.map(step => ({ ...step, estimateSeconds: 61 }));
 
-    const tooLong = listTooLongSteps({ ...mop, steps }, { unit: 'minutes', count: 1 });
-
-    expect(toFittingLimit(tooLong)).toEqual({ unit: 'minutes', count: 2 });
+    expect(toFittingLimit([{ ...mop, steps }])).toEqual({ unit: 'minutes', count: 2 });
   });
 
   it('is not Run the cleaner once that step is done', () => {

@@ -8,9 +8,11 @@ export {
   toOrderWithJoinedTasks,
 } from './manual-order.helpers';
 export {
+  isLongerThanLimit,
   listPlayedTasks,
   listTooLongSteps,
   toFittingLimit,
+  toFittingTasks,
   toLimitedTasks,
   toLimitSeconds,
   toLimitText,

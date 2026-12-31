@@ -48,6 +48,27 @@ export function toLimitedTasks<ViewTask extends Task>(
   return { tasks: within, isReached: secondsLeft <= 0 };
 }
 
+export function toFittingTasks<ViewTask extends Task>(
+  tasks: ViewTask[],
+  limit: TaskViewLimit
+): ViewTask[] {
+  if (limit.unit === 'tasks') {
+    return tasks.slice(0, limit.count);
+  }
+
+  let secondsLeft = toLimitSeconds(limit);
+  const firstOver = tasks.findIndex(task => {
+    secondsLeft -= toSecondsLeft(task);
+    return secondsLeft < 0;
+  });
+  return firstOver === -1 ? tasks : tasks.slice(0, firstOver);
+}
+
+export function isLongerThanLimit(task: Task, limit: TaskViewLimit | null): boolean {
+  const isCounted = limit?.unit === 'minutes' && !isLockedStatus(task.status);
+  return isCounted && toSecondsLeft(task) > toLimitSeconds(limit);
+}
+
 export function listTooLongSteps(task: Task, limit: TaskViewLimit | null): TooLongStep[] {
   if (limit?.unit !== 'minutes' || isLockedStatus(task.status)) {
     return [];
@@ -63,8 +84,8 @@ export function listTooLongSteps(task: Task, limit: TaskViewLimit | null): TooLo
   return steps.filter(step => step.estimateSeconds > toLimitSeconds(limit));
 }
 
-export function toFittingLimit(steps: TooLongStep[]): TaskViewLimit {
-  const longest = Math.max(...steps.map(step => step.estimateSeconds));
+export function toFittingLimit(tasks: Task[]): TaskViewLimit {
+  const longest = Math.max(...tasks.map(toSecondsLeft));
   return { unit: 'minutes', count: Math.ceil(longest / SECONDS_PER_MINUTE) };
 }
 

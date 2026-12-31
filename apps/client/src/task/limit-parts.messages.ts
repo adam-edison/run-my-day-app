@@ -43,13 +43,7 @@ export function toRaiseLimitText(limit: TaskViewLimit): string {
 }
 
 export function toTooLongRowLabel(step: TooLongStep): string {
-  const { stepTitle, estimateSeconds } = step;
+  const { stepTitle, taskTitle, estimateSeconds } = step;
   const time = formatEstimate(estimateSeconds);
-  return [stepTitle, toOtherTaskTitle(step), time, 'longer than the limit']
-    .filter(part => part !== null)
-    .join(', ');
-}
-
-export function toOtherTaskTitle({ stepTitle, taskTitle }: TooLongStep): string | null {
-  return taskTitle === stepTitle ? null : taskTitle;
+  return `${stepTitle}, step of ${taskTitle}, ${time}, longer than the limit`;
 }

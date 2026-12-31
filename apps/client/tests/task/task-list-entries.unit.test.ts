@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { listTaskMoves, toTaskListEntries } from '../../src/task/task-list-entries.helpers';
 import { toOneStepTask } from '../_fixtures/task/one-step-task';
 
+const limit = { unit: 'tasks' as const, count: 2 };
+
 const items = toTaskListItems({
   tasks: ['Dust', 'Mop', 'Sweep', 'Wash'].map(title => toOneStepTask(title, title, 'ready')),
   dayAndTimeHistory: [],
@@ -13,15 +15,12 @@ const items = toTaskListItems({
 
 describe('a move in a list with Dust and Mop within the limit, and Sweep and Wash after it', () => {
   it.each([
-    { title: 'Sweep', from: 3, to: 1, toIndex: 1 },
-    { title: 'Dust', from: 0, to: 3, toIndex: 2 },
-    { title: 'Wash', from: 4, to: 3, toIndex: 2 },
+    { title: 'Sweep', from: 4, to: 2, toIndex: 1 },
+    { title: 'Dust', from: 1, to: 4, toIndex: 2 },
+    { title: 'Wash', from: 5, to: 4, toIndex: 2 },
   ])('puts $title from row $from to row $to at place $toIndex of the tasks', move => {
-    const entries = toTaskListEntries({
-      within: items.slice(0, 2),
-      after: items.slice(2),
-      notDue: [],
-    });
+    const parts = { tooLong: [], within: items.slice(0, 2), after: items.slice(2), notDue: [] };
+    const entries = toTaskListEntries(parts, limit);
 
     const moves = listTaskMoves({ items: entries, item: entries[move.from]!, toIndex: move.to });
 
@@ -30,37 +29,33 @@ describe('a move in a list with Dust and Mop within the limit, and Sweep and Was
   });
 
   it.each([
-    { title: 'Mop', from: 1, to: 2 },
-    { title: 'Sweep', from: 3, to: 2 },
+    { title: 'Mop', from: 2, to: 3 },
+    { title: 'Sweep', from: 4, to: 3 },
   ])('changes nothing when $title only passes the line "After the limit"', ({ from, to }) => {
-    const entries = toTaskListEntries({
-      within: items.slice(0, 2),
-      after: items.slice(2),
-      notDue: [],
-    });
+    const parts = { tooLong: [], within: items.slice(0, 2), after: items.slice(2), notDue: [] };
+    const entries = toTaskListEntries(parts, limit);
 
     expect(listTaskMoves({ items: entries, item: entries[from]!, toIndex: to })).toEqual([]);
   });
 
   it('has no line "After the limit" when every task is within the limit', () => {
-    const entries = toTaskListEntries({ within: items, after: [], notDue: [] });
+    const parts = { tooLong: [], within: items, after: [], notDue: [] };
+    const entries = toTaskListEntries(parts, limit);
 
-    expect(entries.map(entry => entry.type)).toEqual(['task', 'task', 'task', 'task']);
+    expect(entries.map(entry => entry.type)).toEqual(['within', 'task', 'task', 'task', 'task']);
   });
 });
 
 describe('a move in a list with Dust within the limit, Mop after it, and Sweep and Wash not due yet', () => {
-  it('puts Wash from row 5 to row 1 at place 1 of the tasks', () => {
+  it('puts Wash from row 6 to row 2 at place 1 of the tasks', () => {
     const [dust, mop, sweep, wash] = items;
-    const entries = toTaskListEntries({
-      within: [dust!],
-      after: [mop!],
-      notDue: [sweep!, wash!],
-    });
+    const parts = { tooLong: [], within: [dust!], after: [mop!], notDue: [sweep!, wash!] };
+    const entries = toTaskListEntries(parts, limit);
 
-    const moves = listTaskMoves({ items: entries, item: entries[5]!, toIndex: 1 });
+    const moves = listTaskMoves({ items: entries, item: entries[6]!, toIndex: 2 });
 
     expect(entries.map(entry => entry.type)).toEqual([
+      'within',
       'task',
       'afterLimit',
       'task',
@@ -69,5 +64,22 @@ describe('a move in a list with Dust within the limit, Mop after it, and Sweep a
       'task',
     ]);
     expect(moves).toMatchObject([{ item: { title: 'Wash' }, toIndex: 1 }]);
+  });
+});
+
+describe('a list with Dust of 5 minutes, which is longer than the limit of 1 minute', () => {
+  it('has the step "Wipe the shelves" below Dust, and no row for the step "Mop" of Mop', () => {
+    const [dust, mop] = items;
+    const steps = dust!.steps.map(step => ({ ...step, title: 'Wipe the shelves' }));
+    const parts = { tooLong: [{ ...dust!, steps }, mop!], within: [], after: [], notDue: [] };
+
+    const entries = toTaskListEntries(parts, { unit: 'minutes', count: 1 });
+
+    expect(entries).toMatchObject([
+      { type: 'tooLong' },
+      { type: 'task', task: { title: 'Dust' } },
+      { type: 'tooLongStep', step: { stepTitle: 'Wipe the shelves', estimateSeconds: 300 } },
+      { type: 'task', task: { title: 'Mop' } },
+    ]);
   });
 });

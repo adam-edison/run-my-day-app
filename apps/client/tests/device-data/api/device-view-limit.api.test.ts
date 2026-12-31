@@ -106,7 +106,7 @@ describe('the limit of a view on the device database', () => {
     expect(page).toMatchObject({ matchCount: 1, afterLimitCount: 0, notDueCount: 1 });
   });
 
-  it('counts only Mop of 20 minutes with a limit of 10 minutes, and names it as too long', async () => {
+  it('counts only Mop of 20 minutes with a limit of 10 minutes, and lists it as too long', async () => {
     const mop = toOneStepTask('mop', 'Mop', 'ready');
     const longMop = { ...mop, steps: mop.steps.map(step => ({ ...step, estimateSeconds: 1200 })) };
     const { taskList } = await openDeviceTaskList({
@@ -119,9 +119,15 @@ describe('the limit of a view on the device database', () => {
     const found = await taskList.readTaskList({ ...query, search: 'water' }, firstPage, signal);
 
     expect(page.tasks.map(task => task.title)).toEqual(['Mop', 'Water herbs']);
-    expect(page).toMatchObject({ matchCount: 1, afterLimitCount: 1, limitUse: { used: 600 } });
-    expect(page.tooLongSteps).toMatchObject([{ taskId: 'mop', estimateSeconds: 1200 }]);
-    expect(found.tooLongSteps).toEqual([]);
+    expect(page).toMatchObject({
+      matchCount: 1,
+      tooLongCount: 1,
+      withinCount: 0,
+      afterLimitCount: 1,
+      fittingLimit: { unit: 'minutes', count: 20 },
+      limitUse: { used: 0 },
+    });
+    expect(found).toMatchObject({ tooLongCount: 0, afterLimitCount: 1, fittingLimit: null });
   });
 
   it('counts 101 tasks of 1 minute with a limit of 101 minutes, and lists the last one after them', async () => {
@@ -151,7 +157,7 @@ describe('the limit of a view on the device database', () => {
 
     expect(page.tasks.map(task => task.title)).toEqual(['Water herbs', 'Mop']);
     expect(page).toMatchObject({ matchCount: 1, afterLimitCount: 1 });
-    expect(page.tooLongSteps).toEqual([]);
+    expect(page).toMatchObject({ tooLongCount: 0, fittingLimit: null });
   });
 
   it('finds a task within the limit and one after it, and keeps the used part of the limit', async () => {
