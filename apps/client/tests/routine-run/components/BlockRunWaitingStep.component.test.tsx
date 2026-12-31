@@ -2,7 +2,7 @@ import { act, screen, userEvent, within } from '@testing-library/react-native';
 
 import { timed } from '../../_fixtures/day-timeline/day-pages';
 import { openMorning } from '../../_fixtures/routine-run/block-run';
-import { toRunnableTask } from '../../_fixtures/routine-run/signed-in-run';
+import { toOneMinuteTask, toRunnableTask } from '../../_fixtures/routine-run/signed-in-run';
 import {
   getRunRows,
   openRunRows,
@@ -21,12 +21,12 @@ afterEach(() => {
 describe('a step that does not fit before the end of its block', () => {
   it('shows its whole time in the list of steps', async () => {
     const user = userEvent.setup();
-    const event = timed('Morning', '2026-12-28T12:00', '2026-12-28T12:09');
-    const tasks = [toRunnableTask(1, 'Make bed'), toRunnableTask(2, 'Stretch')];
+    const event = timed('Morning', '2026-12-28T12:00', '2026-12-28T12:05');
+    const tasks = [toOneMinuteTask(1, 'Make bed'), toRunnableTask(2, 'Stretch')];
     await openMorning('/tasks', tasks, event);
     await passSeconds(60);
     await user.press(screen.getByRole('link', { name: /^Open the run of Morning/ }));
-    await passSeconds(330);
+    await passSeconds(60);
 
     await openRunRows(user, 'Next Stretch');
 
@@ -36,13 +36,13 @@ describe('a step that does not fit before the end of its block', () => {
 
   it('lists the steps that are left in the routine, and opens the one that does not fit', async () => {
     const user = userEvent.setup();
-    const event = timed('Morning', '2026-12-28T12:00', '2026-12-28T12:09');
+    const event = timed('Morning', '2026-12-28T12:00', '2026-12-28T12:05');
     const stretch = toRunnableTask(2, 'Stretch');
-    const tasks = [toRunnableTask(1, 'Make bed'), stretch, toRunnableTask(3, 'Vitamins')];
+    const tasks = [toOneMinuteTask(1, 'Make bed'), stretch, toRunnableTask(3, 'Vitamins')];
     await openMorning('/tasks', tasks, event);
     await passSeconds(60);
     await user.press(screen.getByRole('link', { name: /^Open the run of Morning/ }));
-    await passSeconds(330);
+    await passSeconds(60);
 
     const list = screen.getByLabelText('Left in Morning routine');
     const rows = within(list).getAllByRole('link');
@@ -55,13 +55,13 @@ describe('a step that does not fit before the end of its block', () => {
 
   it('names the task of a step that has another title', async () => {
     const user = userEvent.setup();
-    const event = timed('Morning', '2026-12-28T12:00', '2026-12-28T12:09');
+    const event = timed('Morning', '2026-12-28T12:00', '2026-12-28T12:05');
     const stretch = toRunnableTask(2, 'Stretch');
     const steps = stretch.steps.map(step => ({ ...step, title: 'Touch toes' }));
-    await openMorning('/tasks', [toRunnableTask(1, 'Make bed'), { ...stretch, steps }], event);
+    await openMorning('/tasks', [toOneMinuteTask(1, 'Make bed'), { ...stretch, steps }], event);
     await passSeconds(60);
     await user.press(screen.getByRole('link', { name: /^Open the run of Morning/ }));
-    await passSeconds(330);
+    await passSeconds(60);
 
     const panel = screen.getByLabelText('Step that does not fit');
 
@@ -72,13 +72,13 @@ describe('a step that does not fit before the end of its block', () => {
 
   it('opens another step that is left when you press its row', async () => {
     const user = userEvent.setup();
-    const event = timed('Morning', '2026-12-28T12:00', '2026-12-28T12:09');
+    const event = timed('Morning', '2026-12-28T12:00', '2026-12-28T12:05');
     const vitamins = toRunnableTask(3, 'Vitamins');
-    const tasks = [toRunnableTask(1, 'Make bed'), toRunnableTask(2, 'Stretch'), vitamins];
+    const tasks = [toOneMinuteTask(1, 'Make bed'), toRunnableTask(2, 'Stretch'), vitamins];
     await openMorning('/tasks', tasks, event);
     await passSeconds(60);
     await user.press(screen.getByRole('link', { name: /^Open the run of Morning/ }));
-    await passSeconds(330);
+    await passSeconds(60);
 
     const list = screen.getByLabelText('Left in Morning routine');
     await user.press(within(list).getByRole('link', { name: /^Vitamins/ }));
@@ -88,12 +88,12 @@ describe('a step that does not fit before the end of its block', () => {
 
   it('ends the block when you skip its whole task and nothing is left', async () => {
     const user = userEvent.setup();
-    const event = timed('Morning', '2026-12-28T12:00', '2026-12-28T12:09');
-    const tasks = [toRunnableTask(1, 'Make bed'), toRunnableTask(2, 'Stretch')];
+    const event = timed('Morning', '2026-12-28T12:00', '2026-12-28T12:05');
+    const tasks = [toOneMinuteTask(1, 'Make bed'), toRunnableTask(2, 'Stretch')];
     await openMorning('/tasks', tasks, event);
     await passSeconds(60);
     await user.press(screen.getByRole('link', { name: /^Open the run of Morning/ }));
-    await passSeconds(330);
+    await passSeconds(60);
 
     await user.press(screen.getByRole('button', { name: 'More' }));
     await user.press(await screen.findByRole('menuitem', { name: 'Skip the whole task' }));
