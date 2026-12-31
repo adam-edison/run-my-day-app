@@ -4,15 +4,41 @@ import {
   type MessageBlock,
   type MessagePart,
 } from '../message-text.domain';
-import { make } from './elements';
+import type { StreamQuestion } from '../hand-test.domain';
+import { make, makePictureButton } from './elements';
 
 const TEXT_TAGS = { paragraph: 'p', heading: 'h3', quote: 'blockquote' } as const;
 
-export function formatMessage(text: string): HTMLElement[] {
-  return readMessageBlocks(text).map(makeBlock);
+type MakeNumberedExtras = (number: number, item: string) => HTMLElement[];
+
+export function makeQuestion(
+  { text, earlier, pictures }: StreamQuestion,
+  makeExtras: MakeNumberedExtras
+): HTMLElement[] {
+  const shots = pictures.map(({ address, caption }) =>
+    make('div', { class: 'shot' }, makePictureButton(address, caption || 'picture'))
+  );
+  const captions = [...new Set(pictures.map(({ caption }) => caption))].filter(Boolean);
+  return [
+    ...(earlier.length === 0 ? [] : [makeEarlier(earlier)]),
+    ...formatMessage(text, makeExtras),
+    ...(shots.length === 0 ? [] : [make('div', { class: 'shots' }, ...shots)]),
+    ...captions.map(caption => make('p', { class: 'soft' }, caption)),
+  ];
 }
 
-function makeBlock(block: MessageBlock): HTMLElement {
+function makeEarlier(messages: string[]): HTMLElement {
+  const texts = messages.map(message =>
+    make('div', { class: 'earlier' }, ...formatMessage(message))
+  );
+  return make('details', {}, make('summary', {}, 'Earlier messages'), ...texts);
+}
+
+function formatMessage(text: string, makeExtras: MakeNumberedExtras = () => []): HTMLElement[] {
+  return readMessageBlocks(text).map(block => makeBlock(block, makeExtras));
+}
+
+function makeBlock(block: MessageBlock, makeExtras: MakeNumberedExtras): HTMLElement {
   if (block.kind === 'code') {
     return make('pre', { tabindex: '0' }, block.text);
   }
@@ -22,7 +48,11 @@ function makeBlock(block: MessageBlock): HTMLElement {
   }
 
   if (block.kind === 'numbers') {
-    return make('ol', { start: String(block.start) }, ...makeItems(block.items));
+    const items = makeItems(block.items);
+    items.forEach((item, index) =>
+      item.append(...makeExtras(block.start + index, block.items[index] ?? ''))
+    );
+    return make('ol', { start: String(block.start) }, ...items);
   }
 
   return make(TEXT_TAGS[block.kind], {}, ...formatParts(block.text));
