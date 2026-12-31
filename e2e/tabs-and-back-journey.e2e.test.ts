@@ -85,7 +85,10 @@ test('Back of the browser leaves a step, the Notes page, a routine, and a finish
   await test.step('Back after a run shows its end and starts no new run', async () => {
     const complete = page.getByRole('heading', { name: 'Morning routine complete' });
     await addRoutine(page, 'Morning routine', [
-      await addTaskThroughServer(page, { title: 'Stretch' }),
+      await addTaskThroughServer(page, {
+        title: 'Stretch',
+        steps: [{ title: 'Stretch', estimateSeconds: 300, waitForDone: false }],
+      }),
     ]);
     await startRoutine(page, 'Morning routine');
     await openRunSteps(page);
