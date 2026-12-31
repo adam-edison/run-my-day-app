@@ -87,8 +87,8 @@ mockup are samples.
   shows both, also when no announcement is prepared yet.
 - A setting that is on or off has a switch, and never buttons.
 - The Task settings page has the switch "Say when each step starts", which changes all steps at once.
-  - The line below its name says for how many steps it is on. The switch is on when it is on for all.
-  - A done step keeps its setting. When the task has one, the line says so.
+  - It is on when every step has it on. A line below its name, such as "On for 4 of 5 steps", shows
+    only when the steps differ.
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
   every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.
