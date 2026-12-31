@@ -30,6 +30,11 @@ export function createSkipContents(clock: RoutineRunClock) {
   };
 }
 
+export function toLaterSteps(loopsLeft: RunStep[]): RunStep[] {
+  const stepIds = loopsLeft.map(({ stepId }) => stepId);
+  return loopsLeft.filter(({ stepId }, index) => index > 0 && stepIds.indexOf(stepId) === index);
+}
+
 function toResumedContext(context: RoutineRunContext, now: number): RoutineRunContext {
   const played = toContextAfterPause(context, now);
   const { pauseChanges } = toResumedContents(played, now);
@@ -78,9 +83,4 @@ function toSkippedTaskContents(context: RoutineRunContext, endedAt: number) {
     currentIndex: currentIndex + loopsLeft.length,
     skippedIndexes: [...context.skippedIndexes, ...skippedIndexes],
   };
-}
-
-function toLaterSteps(loopsLeft: RunStep[]): RunStep[] {
-  const stepIds = loopsLeft.map(({ stepId }) => stepId);
-  return loopsLeft.filter(({ stepId }, index) => index > 0 && stepIds.indexOf(stepId) === index);
 }

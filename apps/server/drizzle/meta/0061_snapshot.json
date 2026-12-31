@@ -1,5 +1,5 @@
 {
-  "id": "65070efa-e1a6-4e7a-9560-d5f44643246c",
+  "id": "c7bbf2cf-a3ca-4bb6-bd9a-1cf07b84bd11",
   "prevId": "400d27c8-3cb4-4736-89ef-6929244ed327",
   "version": "7",
   "dialect": "postgresql",
@@ -1657,102 +1657,6 @@
       },
       "isRLSEnabled": true
     },
-    "public.default_sound": {
-      "name": "default_sound",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sound": {
-          "name": "sound",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'correct'"
-        },
-        "volume": {
-          "name": "volume",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 100
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "default_sound_user_id_user_id_fk": {
-          "name": "default_sound_user_id_user_id_fk",
-          "tableFrom": "default_sound",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "default_sound_user_id_unique": {
-          "name": "default_sound_user_id_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "user_id"
-          ]
-        }
-      },
-      "policies": {
-        "row_of_signed_in_user": {
-          "name": "row_of_signed_in_user",
-          "as": "PERMISSIVE",
-          "for": "ALL",
-          "to": [
-            "public"
-          ],
-          "using": "\"default_sound\".\"user_id\" = signed_in_user_id()",
-          "withCheck": "\"default_sound\".\"user_id\" = signed_in_user_id()"
-        }
-      },
-      "checkConstraints": {
-        "default_sound_sound_is_nonblank": {
-          "name": "default_sound_sound_is_nonblank",
-          "value": "\"default_sound\".\"sound\" <> ''"
-        },
-        "default_sound_volume_is_in_range": {
-          "name": "default_sound_volume_is_in_range",
-          "value": "\"default_sound\".\"volume\" between 0 and 100"
-        }
-      },
-      "isRLSEnabled": true
-    },
     "public.category": {
       "name": "category",
       "schema": "",
@@ -2877,6 +2781,13 @@
           "type": "jsonb",
           "primaryKey": false,
           "notNull": true
+        },
+        "early_step_ends": {
+          "name": "early_step_ends",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
         },
         "event_memory": {
           "name": "event_memory",

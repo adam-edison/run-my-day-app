@@ -10,7 +10,8 @@ import type {
   RoutineRunPieceInput,
 } from './routine-run.domain';
 import { readNow } from './routine-run-steps.helpers';
-import { toStepRunsOfRun } from './step-run-place.helpers';
+import type { RunStep } from './run-step.domain';
+import { listSentIndexes, toStepRunsOfRun } from './step-run-place.helpers';
 
 export const backgroundStepLeft = {
   guard: 'isAtBackgroundStep',
@@ -76,7 +77,7 @@ export function toEndContents(ends: BackgroundStepEnd[]) {
   return {
     stepRuns: ends.map(end => end.stepRun),
     extensions: ends.flatMap(end => end.extensions),
-    saves: ends.map(end => end.save),
+    saves: ends.flatMap(end => (end.save === undefined ? [] : [end.save])),
   };
 }
 
@@ -88,16 +89,30 @@ function countStartedSteps({ currentIndex, isStepStarted }: StartedSteps): numbe
   return isStepStarted === false ? currentIndex : currentIndex + 1;
 }
 
-function toPlacedContents(context: RoutineRunContext, placement: TaskPlacement) {
+function withSkippedSteps(context: RoutineRunContext, added: RunStep[]): RoutineRunContext {
+  const { steps, currentIndex, skippedIndexes } = context;
+  return {
+    ...context,
+    steps: [...steps.slice(0, currentIndex), ...added, ...steps.slice(currentIndex)],
+    currentIndex: currentIndex + added.length,
+    skippedIndexes: [...skippedIndexes, ...added.map((_, index) => currentIndex + index)],
+  };
+}
+
+function toPlacedContents(before: RoutineRunContext, placement: TaskPlacement) {
+  const context = withSkippedSteps(before, placement.skippedLaterSteps);
   const { steps, currentIndex } = context;
-  const { ends, returning, awayTaskIds, stoppedTaskIds, startsAt } = placement;
+  const { ends, skippedSteps, returning, awayTaskIds, stoppedTaskIds, startsAt } = placement;
   const placedKeys = listPlacedKeys(context);
   const startedCount = countStartedSteps(context);
   const started = steps.slice(0, startedCount);
   const left = steps.slice(startedCount).filter(step => !placedKeys.includes(step.entryKey));
   const { stepRuns, extensions, saves } = toEndContents(ends);
+  const skippedIndexes = listSentIndexes(context, skippedSteps);
   const placed = {
     steps: [...started, ...returning, ...left],
+    currentIndex,
+    skippedIndexes: [...context.skippedIndexes, ...skippedIndexes],
     awayTaskIds,
     stoppedTaskIds: [...context.stoppedTaskIds, ...stoppedTaskIds],
     stepRuns: [...context.stepRuns, ...toStepRunsOfRun(context, stepRuns)],
