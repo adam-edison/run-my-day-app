@@ -1,12 +1,13 @@
 import { emptyEventMemory } from '../routine-run/event-memory.helpers';
 import type { SavedRun } from '../routine-run/saved-run.domain';
 import { isRunWaiting } from '../routine-run/saved-run.helpers';
+import { toJoinedStepEnds } from './early-step-ends.helpers';
 import { isEventTaken, toJoinedMemory } from './joined-events.helpers';
 import { toJoinedTasks } from './joined-tasks.helpers';
 import type {
   DeviceMoment,
-  DeviceRuns,
   FollowingDevice,
+  JoinedDeviceRuns,
   RunningDevice,
   RunningDeviceJoin,
   RunningDeviceRead,
@@ -30,14 +31,15 @@ export function joinRunningDevices({
   const runs = withFurtherRuns(winner.runs, otherRuns);
   const background = toJoinedTasks({ winner, other, runs });
   const eventMemory = toJoinedMemory(winner.eventMemory, other.eventMemory);
-  return { ...winner, runs, background, eventMemory };
+  const earlyStepEnds = toJoinedStepEnds(winner, other);
+  return { ...winner, runs, background, earlyStepEnds, eventMemory };
 }
 
-export function toDeviceRuns({ device, server }: RunningDeviceRead): DeviceRuns {
-  const { runs, background, eventMemory, elsewhere } = device;
+export function toDeviceRuns({ device, server }: RunningDeviceRead): JoinedDeviceRuns {
+  const { runs, background, earlyStepEnds, eventMemory, elsewhere } = device;
 
   if (server === null || isOlderAnswer(server, device)) {
-    return { runs, background, eventMemory, elsewhere };
+    return { runs, background, earlyStepEnds, eventMemory, elsewhere };
   }
 
   if (server.deviceId === device.deviceId) {
@@ -45,12 +47,24 @@ export function toDeviceRuns({ device, server }: RunningDeviceRead): DeviceRuns 
     const joined = withFurtherRuns(runs, serverRuns);
     const tasks = toJoinedTasks({ winner: device, other: server, runs: joined });
     const memory = toJoinedMemory(eventMemory, server.eventMemory);
-    return { runs: joined, background: tasks, eventMemory: memory, elsewhere: null };
+    return {
+      runs: joined,
+      background: tasks,
+      earlyStepEnds: toJoinedStepEnds(device, server),
+      eventMemory: memory,
+      elsewhere: null,
+    };
   }
 
   return isLater(server, device)
-    ? { runs: [], background: [], eventMemory: emptyEventMemory, elsewhere: server }
-    : { runs, background, eventMemory, elsewhere: null };
+    ? {
+        runs: [],
+        background: [],
+        earlyStepEnds: [],
+        eventMemory: emptyEventMemory,
+        elsewhere: server,
+      }
+    : { runs, background, earlyStepEnds, eventMemory, elsewhere: null };
 }
 
 export function toMovedRun(run: SavedRun, now: number): SavedRun {

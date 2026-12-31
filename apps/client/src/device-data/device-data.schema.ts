@@ -126,8 +126,12 @@ export const deviceRunningDevice = sqliteTable('running_device', {
   deviceId: text('device_id').notNull(),
   takenAt: integer('taken_at').notNull(),
   savedAt: integer('saved_at').notNull(),
+  earlyStepEnds: text('early_step_ends', { mode: 'json' })
+    .$type<RunningDevice['earlyStepEnds']>()
+    .notNull()
+    .default([]),
   elsewhere: text('elsewhere', { mode: 'json' }).$type<
-    Omit<RunningDevice, 'runs' | 'background' | 'eventMemory'>
+    Pick<RunningDevice, 'deviceId' | 'takenAt' | 'savedAt'>
   >(),
 });
 

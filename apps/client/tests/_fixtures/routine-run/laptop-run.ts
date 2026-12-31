@@ -41,7 +41,8 @@ export function runOnLaptop(
 ): void {
   const now = Date.now();
   const times = { takenAt: now, savedAt: now };
-  server.runningDeviceApi.stored = { deviceId: laptopId, ...times, runs, background, eventMemory };
+  const contents = { runs, background, earlyStepEnds: [], eventMemory };
+  server.runningDeviceApi.stored = { deviceId: laptopId, ...times, ...contents };
 }
 
 export async function changeRunsOnLaptop(
