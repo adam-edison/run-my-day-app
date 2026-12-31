@@ -36,6 +36,27 @@ describe('music settings with PostgreSQL', () => {
     });
   });
 
+  it('sets a Done task back to Ready when its step has a track', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.237');
+    const created = await client.post('/api/tasks').send({ title: 'Write report' });
+    const path = `/api/tasks/${created.body.id}`;
+    const stepId = created.body.steps[0].id;
+    const changed = [{ id: stepId, music: { type: 'track', track: sundaySocks } }];
+    await client
+      .patch(path)
+      .send({ stepChanges: { groups: nothing, steps: { ...nothing, changed } } });
+    await client.post(`${path}/steps/${stepId}/done`).send({ timeSpentSeconds: 60 });
+
+    const reopened = await client.patch(path).send({ status: 'ready' });
+
+    expect(reopened.status).toBe(200);
+    expect(reopened.body.task).toMatchObject({
+      status: 'ready',
+      steps: [{ music: { type: 'track', track: sundaySocks } }],
+    });
+  });
+
   it('keeps a track without a title', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.236');

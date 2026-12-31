@@ -2,6 +2,7 @@ import { defaultStepRunsInBackground } from './step-limits.domain';
 import { toTaskLabels } from '../label/label-references.helpers';
 import { toMusicSetting } from '../run-music/music-setting.helpers';
 import { isAnnouncementOn } from './announcement-setting.helpers';
+import { toSortedJson } from './sorted-json.helpers';
 import { toPlacedGroups } from './step-tree.helpers';
 import type { TaskEdit } from './task-edit.domain';
 import type { Task, TaskStatus } from './task.domain';
@@ -39,7 +40,7 @@ function toEditedFields(edit: TaskEdit): string {
     position: group.position,
     parentGroupId: group.parentGroupId ?? null,
   }));
-  return JSON.stringify({
+  return toSortedJson({
     title,
     priority,
     labels,
