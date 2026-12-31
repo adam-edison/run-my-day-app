@@ -106,6 +106,12 @@ mockup are samples.
     device. The chosen file then has a row like the other sounds, and is picked.
   - Only the first 6 seconds of a longer file play, with a fade-out in the last second.
   - A message says when the file is not a sound. The sound that was picked before stays.
+- "Blocks calendars" in the Calendar settings opens a sheet with all your Google calendars. Each one has
+  a checkbox, and pressing it saves at once. The sheet stays open until you close it.
+  - The row shows the name of the calendar when you chose one, a count such as "2 calendars" when you
+    chose more, and "Choose calendars" when you chose none.
+  - A chosen calendar that is gone from Google stays in the sheet, last, with "No longer in Google",
+    until you remove it. A note at the top of the page says so too.
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
   every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.
@@ -115,8 +121,8 @@ mockup are samples.
   the music bar is above the bar of the running step.
   - The image is a music note until #915.
   - Pressing the image, the title, or the artist opens Track details of the track that plays.
-  - Only the pictures of Home, the Music pages, and the run screen show this music bar. The other
-    pictures still show an older bar of the running step, with a music icon.
+  - Only the pictures of Home, the Music pages, the run screen, and the Calendar settings show this
+    music bar. The other pictures still show an older bar of the running step, with a music icon.
 - A track in the Library has a + button on its left, which adds it to a playlist, and a play button on
   its right. While the track plays, the play button is a pause button.
 - Pressing a track in the Library opens Track details. Holding it or right-clicking it does the same.
