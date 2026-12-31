@@ -1671,7 +1671,7 @@ PAGES.StepSettings = () => {
 };
 PAGES.TaskSettings = () => {
   const task = tasks.find((one) => one.id === top().id), key = 'task/' + task.id;
-  return subHeader(esc(task.title), 'Task settings') + list(`${flipRow(key + '/extra', 'Extra completions', 'Do this task in every run. Doing it early keeps its due date.')}${sayRow(key + '/resume', 'Say when it resumes', `Resuming ${task.title}`, true)}<h3>Show it only when</h3>${conditionsAt(key).length > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}${wideButton(`${icon('copy', 17)}Duplicate this task`, act('duplicate', task.id))}`);
+  return subHeader(esc(task.title), 'Task settings') + list(`${flipRow(key + '/extra', 'Extra completions', 'Do this task in every run. Extra completions do not move the due date.')}${sayRow(key + '/resume', 'Say when it resumes', `Resuming ${task.title}`, true)}<h3>Show it only when</h3>${conditionsAt(key).length > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}${wideButton(`${icon('copy', 17)}Duplicate this task`, act('duplicate', task.id))}`);
 };
 const TRACK_NAMES = () => tracks.map((track) => [track[0], [track[1], track[4]].filter(Boolean).join(', ')]);
 PAGES.MusicChoice = () => {
