@@ -4,7 +4,7 @@ import type { GitHub } from '../github-client';
 import { GitHubError } from '../github.error';
 import { buildOrderCommands } from './build-order-commands';
 import { checkCommands } from './check-commands';
-import { FLAG_OPTION, type Command, type CommandInput } from './command';
+import { FLAG_OPTION, type CheckText, type Command, type CommandInput } from './command';
 import { commentCommands } from './comment-commands';
 import { linkCommands } from './link-commands';
 import { newTicketCommands } from './new-ticket-commands';
@@ -28,7 +28,11 @@ const commands: Command[] = [
   ...repositoryCommands,
 ];
 
-export async function runCommand(github: GitHub, commandArgs: string[]): Promise<string> {
+export async function runCommand(
+  github: GitHub,
+  commandArgs: string[],
+  checkText: CheckText = () => Promise.resolve(undefined)
+): Promise<string> {
   const [group] = commandArgs;
 
   if (group === undefined || HELP_WORDS.includes(group)) {
@@ -44,12 +48,12 @@ export async function runCommand(github: GitHub, commandArgs: string[]): Promise
     throw new GitHubError(`There is no command "${name}". Use one of these:\n${known}`);
   }
 
-  const input = readInput(command, commandArgs.slice(NAME_LENGTH));
+  const input = { ...readInput(command, commandArgs.slice(NAME_LENGTH)), checkText };
   const { lines, data } = await command.run(github, input);
   return input.values.json === true ? JSON.stringify(data) : lines.join('\n').trimEnd();
 }
 
-function readInput(command: Command, commandArgs: string[]): CommandInput {
+function readInput(command: Command, commandArgs: string[]): Omit<CommandInput, 'checkText'> {
   try {
     const { values, positionals } = parseArgs({
       args: commandArgs,

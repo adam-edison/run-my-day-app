@@ -105,7 +105,7 @@ async function listTickets(github: GitHub, input: CommandInput): Promise<Command
 }
 
 async function findTickets(github: GitHub, { words }: CommandInput): Promise<CommandResult> {
-  const text = readWord({ words: [words.join(' ')], values: {} }, 0, 'the text to look for');
+  const text = readWord({ words: [words.join(' ')] }, 0, 'the text to look for');
   const tickets = await searchTickets(github, text);
   return showDeveloperItems(github, tickets, {
     kind: 'Tickets',
