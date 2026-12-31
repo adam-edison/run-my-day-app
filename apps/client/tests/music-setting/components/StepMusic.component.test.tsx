@@ -42,6 +42,14 @@ describe('the music of a step', () => {
     expect(await screen.findByText('No music matches.')).toBeOnTheScreen();
   });
 
+  it('says so when the step is no longer in the task', async () => {
+    const taskApi = new TaskApiFake([toGymTask('ready')]);
+
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a/steps/deleted-step/music');
+
+    expect(await screen.findByText('This step is no longer in the task.')).toBeOnTheScreen();
+  });
+
   it('shows the music of a Done step, and does not let you change it', async () => {
     const taskApi = new TaskApiFake([toGymTask('done')]);
 

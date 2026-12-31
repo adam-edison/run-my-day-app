@@ -17,6 +17,7 @@ export function RoutineMusicRow({ music, canEdit, onPress }: RoutineMusicRowProp
       icon={
         <Music size={16} color={colors.mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
       }
+      isOneLine
       arrow="dialog"
       isEmpty={music?.type !== 'playlist'}
       canPress={canEdit}
