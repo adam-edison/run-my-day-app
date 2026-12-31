@@ -22,6 +22,7 @@ export const emptyRunContents = {
   innerRuns: [],
   innerRunRecords: [],
   completedInnerRuns: [],
+  backgroundEndTimes: [],
   saves: [],
   notes: [],
   isRestored: false,

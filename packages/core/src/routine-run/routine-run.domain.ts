@@ -85,6 +85,7 @@ export interface RoutineRunContext
   innerRuns: InnerRun[];
   innerRunRecords: InnerRunRecord[];
   completedInnerRuns: CompletedInnerRun[];
+  backgroundEndTimes: number[];
   isRestored: boolean;
   isContinued: boolean;
   isStartRecorded: boolean;

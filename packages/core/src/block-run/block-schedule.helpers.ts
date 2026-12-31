@@ -2,15 +2,14 @@ import { type Block, sleepBlock } from '../block/block.domain';
 import { findBlocksOfTitle, isSleepTitle } from '../block/block-name.helpers';
 import type { TimelineEvent } from '../day-timeline/day-timeline.domain';
 import type {
-  BlockEvent,
   BlockSchedule,
   KnownBlocks,
   ScheduleChange,
   ScheduledRun,
   StartedEvent,
 } from './block-schedule.domain';
+import { isOnNow } from './event-time.helpers';
 import {
-  isOnNow,
   listOverlapsWithNextSleep,
   listSleeps,
   toAfterSleep,
@@ -33,7 +32,9 @@ export function toBlockSchedule(
     .map(event => {
       const ownBlocks = listOwnBlocks(blocks, event.title);
       const isStarted = ownBlocks.some(
-        ({ id }) => id === sleepBlock.id || isStartedEvent(startedEvents, event.eventId, id)
+        ({ id: blockId }) =>
+          blockId === sleepBlock.id ||
+          startedEvents.some(started => isRunOf(started, { eventId: event.eventId, blockId }))
       );
       const startsAt = isStarted ? event.startsAt : toAfterSleep(event.startsAt, sleeps);
       return { ...event, startsAt, ownBlocks };
@@ -54,7 +55,7 @@ export function toBlockSchedule(
       .filter(event => event.ownBlocks.length === 0 && isOnNow(event, now))
       .map(({ eventId, title, startsAt }) => ({ eventId, title, startsAt })),
     sleeps,
-    overlapsWithNextSleep: listOverlapsWithNextSleep(inCalendar, now),
+    overlapsWithNextSleep: listOverlapsWithNextSleep(inCalendar, sleeps, now),
     nextStartsAt,
     nextChangeAt,
   };
@@ -81,7 +82,7 @@ function toRunChanges(schedule: BlockSchedule, run: ScheduledRun, now: number): 
 
   if (eventOnNow === undefined) {
     const passed = schedule.events.find(event => isRunOf(run, event) && event.endsAt <= now);
-    const endedAt = run.endsAt <= now ? (passed?.endsAt ?? now) : now;
+    const endedAt = run.endsAt <= now ? (passed?.endsAt ?? run.endsAt) : now;
     return state === 'going' ? [{ type: 'ended', runId, endedAt }] : [];
   }
 
@@ -94,16 +95,12 @@ function toRunChanges(schedule: BlockSchedule, run: ScheduledRun, now: number): 
   return endsAt === run.endsAt ? [] : [{ type: 'moved', runId, endsAt }];
 }
 
-function isRunOf(run: ScheduledRun, event: BlockEvent): boolean {
+function isRunOf(run: StartedEvent, event: StartedEvent): boolean {
   return run.eventId === event.eventId && run.blockId === event.blockId;
 }
 
 function listOwnBlocks(blocks: Block[], title: string): Pick<Block, 'id' | 'name'>[] {
   return isSleepTitle(title) ? [sleepBlock] : findBlocksOfTitle(blocks, title).slice(0, 1);
-}
-
-function isStartedEvent(startedEvents: StartedEvent[], eventId: string, blockId: string): boolean {
-  return startedEvents.some(started => started.eventId === eventId && started.blockId === blockId);
 }
 
 function listLater(moments: number[], now: number): number[] {

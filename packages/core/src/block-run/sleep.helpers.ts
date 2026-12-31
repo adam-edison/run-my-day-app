@@ -1,15 +1,12 @@
 import { isSleepTitle } from '../block/block-name.helpers';
 import { sleepBlock } from '../block/block.domain';
 import type { BlockEvent, EventTime, TitledEvent } from './block-schedule.domain';
+import { isOnNow } from './event-time.helpers';
 
 const WARNING_MILLISECONDS = 30 * 60 * 1000;
 
 export function isSleepEvent({ blockId }: Pick<BlockEvent, 'blockId'>): boolean {
   return blockId === sleepBlock.id;
-}
-
-export function isOnNow({ startsAt, endsAt }: EventTime, now: number): boolean {
-  return startsAt <= now && endsAt > now;
 }
 
 export function listSleeps(events: TitledEvent[]): EventTime[] {
@@ -30,9 +27,11 @@ export function toWarningStart({ startsAt }: EventTime): number {
   return startsAt - WARNING_MILLISECONDS;
 }
 
-export function listOverlapsWithNextSleep(events: TitledEvent[], now: number): TitledEvent[] {
-  const sleeps = listSleeps(events);
-
+export function listOverlapsWithNextSleep(
+  events: TitledEvent[],
+  sleeps: EventTime[],
+  now: number
+): TitledEvent[] {
   if (isDuringSleep(now, sleeps)) {
     return [];
   }

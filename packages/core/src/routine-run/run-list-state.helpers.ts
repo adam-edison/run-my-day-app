@@ -59,6 +59,7 @@ export function listRunStates({ context }: RunListSnapshot): ListedRunState[] {
   return context.runs.map(({ snapshot }) => ({
     runId: snapshot.context.runId,
     isContinued: snapshot.context.isContinued,
+    backgroundEndTimes: snapshot.context.backgroundEndTimes,
     state: { ...toRunState(snapshot), background: context.background },
   }));
 }

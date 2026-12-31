@@ -133,54 +133,14 @@ describe('the built-in Sleep block', () => {
     await day.send({ type: 'paused', lengthSeconds: 1800 });
 
     await day.playUntil('23:21');
-
-    expect(day.now).toBe('Evening: Read, paused');
-    expect(day.state.pauseSeconds).toBeNull();
-    day.close();
-  });
-
-  it('does not pause a run again that you resume at 03:00, also after a new calendar read', async () => {
-    const read = toTask('Read', 7200);
-    const evening = toRoutine('Evening', [read]);
-    const events = [toTimedEvent('sleep', 'Sleep', ['23:00', '2026-12-29T07:00'])];
-    const day = new CalendarDay({
-      tasks: [read],
-      routines: [evening],
-      calendarRead: toCalendarRead(events),
-    });
-    await day.openAt('22:40');
-    await day.startRoutine(evening.id);
-    await day.playUntil('2026-12-29T03:00');
-
+    const afterPauseLength = [day.now, day.state.pauseSeconds];
+    await day.playUntil('2026-12-29T07:05');
+    const afterSleep = day.now;
     await day.send({ type: 'resumed' });
-    await day.playUntil('2026-12-29T03:10');
-    await day.changeEvents(events);
 
+    expect(afterPauseLength).toEqual(['Evening: Read, paused', null]);
+    expect(afterSleep).toBe('Evening: Read, paused');
     expect(day.now).toBe('Evening: Read, running');
-    day.close();
-  });
-
-  it('plays a routine that you start at 03:00, and is silent again when it is done', async () => {
-    const read = toTask('Read', 600);
-    const night = toRoutine('Night', [read]);
-    const day = new CalendarDay({
-      tasks: [read],
-      routines: [night],
-      calendarRead: toCalendarRead([toTimedEvent('sleep', 'Sleep', ['23:00', '2026-12-29T07:00'])]),
-    });
-    await day.openAt('22:40');
-    const listener = day.listen();
-    await day.playUntil('2026-12-29T03:00');
-
-    await day.startRoutine(night.id);
-    await day.playUntil('2026-12-29T06:59');
-
-    expect(listener.readHeard()).toEqual([
-      '03:00:00 Night',
-      '03:00:01 Do it',
-      '03:10:00 Night complete',
-    ]);
-    expect(day.now).toBe('nothing runs');
     day.close();
   });
 

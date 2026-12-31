@@ -135,6 +135,27 @@ describe('a "Sleep" event from 23:00', () => {
     expect(screen.queryByText(/overlaps with Sleep/)).toBeNull();
   });
 
+  it('takes the message about an overlap away when it starts, and pauses the run', async () => {
+    const tasks = [toRunnableTask(1, 'Make bed')];
+    const events = [
+      timed('Sleep', '2026-12-28T23:00', '2026-12-29T07:00'),
+      timed('Walk', '2026-12-28T23:01', '2026-12-29T07:30'),
+    ];
+    const items = { tasks, routines: [toMorningRoutine(tasks)], blocks: [], events };
+    await openBlockDay(`/routines/${morningId}/run`, items);
+    const messageBefore = screen.queryByText(/overlaps with Sleep/);
+
+    await passSeconds(60);
+
+    expect(messageBefore).not.toBeNull();
+    expect(screen.queryByText(/overlaps with Sleep/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeOnTheScreen();
+
+    await passSeconds(60);
+
+    expect(screen.queryByText(/overlaps with Sleep/)).toBeNull();
+  });
+
   it('cuts the long title of an event that overlaps with it', async () => {
     const title = 'Breakfast with the whole family and friends';
     const events = [

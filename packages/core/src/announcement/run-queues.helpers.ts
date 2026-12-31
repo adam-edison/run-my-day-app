@@ -1,8 +1,8 @@
+import type { EventTime } from '../block-run/block-schedule.domain';
 import { isDuringSleep } from '../block-run/sleep.helpers';
-import type { RunListSnapshot } from '../routine-run/run-list.domain';
+import type { ListedRunState, RunListSnapshot } from '../routine-run/run-list.domain';
 import { listRunStates } from '../routine-run/run-list-state.helpers';
 import type {
-  AnnouncedRun,
   AnnouncementMoment,
   AnnouncementPlay,
   AnnouncementQueue,
@@ -25,10 +25,8 @@ const NEXT_TEXTS_PER_RUN = 10;
 
 export function toFollowedRuns(snapshot: RunListSnapshot): FollowedRuns {
   const { background, elsewhere, sleep } = snapshot.context;
-  const { times: sleeps } = sleep;
-  const runs = listRunStates(snapshot).map(run =>
-    isEndedInSleep(run.state, sleeps) ? { ...run, state: withoutEndSounds(run.state) } : run
-  );
+  const sleeps = [...sleep.over, ...sleep.times];
+  const runs = listRunStates(snapshot).map(run => withoutEndsInSleep(run, sleeps));
   return { runs, background, sleeps, isElsewhere: elsewhere !== null };
 }
 
@@ -93,16 +91,17 @@ export function isSoundAhead({ runs, background }: FollowedRuns): boolean {
   return isPlaying || (background.length > 0 && listPausedRun(runs).length === 0);
 }
 
-function isEndedInSleep(
-  { phase, steps, currentStartedAt }: AnnouncedRun,
-  sleeps: FollowedRuns['sleeps']
-): boolean {
-  const isEndedInBackground = phase === 'complete' && steps.at(-1)?.runsInBackground === true;
-  return isEndedInBackground && isDuringSleep(currentStartedAt, sleeps);
-}
-
-function withoutEndSounds(state: AnnouncedRun): AnnouncedRun {
-  return { ...state, announcesEnd: false, completedInnerRuns: [] };
+function withoutEndsInSleep(
+  { runId, isContinued, backgroundEndTimes, state }: ListedRunState,
+  sleeps: EventTime[]
+): FollowedRuns['runs'][number] {
+  const silentTimes = backgroundEndTimes.filter(endedAt => isDuringSleep(endedAt, sleeps));
+  const isSilentEnd = state.phase === 'complete' && silentTimes.includes(state.currentStartedAt);
+  const completedInnerRuns = state.completedInnerRuns.filter(
+    ({ completedAt }) => !silentTimes.includes(completedAt)
+  );
+  const announcesEnd = isSilentEnd ? false : state.announcesEnd;
+  return { runId, isContinued, state: { ...state, announcesEnd, completedInnerRuns } };
 }
 
 function toOthersFreeAt(

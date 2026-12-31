@@ -19,7 +19,7 @@ export interface FollowedCalendar {
   startedRuns: SavedRun[];
   memory: EventMemory;
   messages: BlockMessage[];
-  sleep: Pick<FollowedSleep, 'starts' | 'ends' | 'pausesRunsBefore'>;
+  sleep: Pick<FollowedSleep, 'starts' | 'ends' | 'isNewlyOn'>;
 }
 
 export interface BlockStart {

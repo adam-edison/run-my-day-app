@@ -55,7 +55,11 @@ export function createBackgroundContents(clock: RoutineRunClock) {
       const placed = toPlacedContents(context, event);
       const endTimes = event.ends.map(({ endedAt }) => endedAt);
       const placedAt = endTimes.length > 0 ? Math.max(...endTimes) : event.startsAt;
-      return { ...placed, ...toFollowedInnerRuns({ ...context, ...placed }, placedAt) };
+      return {
+        ...placed,
+        ...toFollowedInnerRuns({ ...context, ...placed }, placedAt),
+        backgroundEndTimes: [...context.backgroundEndTimes, ...endTimes],
+      };
     },
     waitingResumed: () => ({ currentStartedAt: readNow(clock) }),
   };

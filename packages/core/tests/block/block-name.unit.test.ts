@@ -48,6 +48,14 @@ describe('a block name that is used once', () => {
     expect(restored).toEqual([refusal]);
   });
 
+  it('still changes the buffer of a block that has the name "Sleep" from before', () => {
+    const sleep = toTestBlock('Sleep');
+
+    const result = toBlockUpdate({ id: sleep.id, name: 'Sleep', bufferMinutes: 5 }, [sleep]);
+
+    expect(result).toMatchObject({ type: 'update', update: { bufferMinutes: 5 } });
+  });
+
   it('refuses to rename "Evening" to "morning"', () => {
     const evening = toTestBlock('Evening');
 

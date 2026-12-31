@@ -7,7 +7,9 @@ export type SleepPhase = 'unknown' | 'off' | 'on';
 export interface SleepNow {
   times: EventTime[];
   phase: SleepPhase;
+  onSince: number;
   endsAt: number;
+  over: EventTime[];
 }
 
 export interface FollowedSleep {
@@ -15,5 +17,5 @@ export interface FollowedSleep {
   endedRunIds: string[];
   starts: LoggedRunStart[];
   ends: LoggedRunEnd[];
-  pausesRunsBefore: number | null;
+  isNewlyOn: boolean;
 }

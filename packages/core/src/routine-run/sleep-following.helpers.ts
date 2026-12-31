@@ -23,7 +23,7 @@ export function listGoingSleeps({ blocks }: EventMemory): KeptBlock[] {
 export function toFollowedSleep(
   { eventsOnNow }: BlockSchedule,
   { memory, changes }: { memory: EventMemory; changes: ScheduleChange[] },
-  { openedAt, now, ids }: { openedAt: number; now: number; ids: RunIdsInterface }
+  { now, ids }: { now: number; ids: RunIdsInterface }
 ): FollowedSleep {
   const going = listGoingSleeps(memory);
   const starting = eventsOnNow
@@ -36,9 +36,10 @@ export function toFollowedSleep(
   const endings = changes.flatMap(change =>
     change.type === 'ended' && going.some(({ runId }) => runId === change.runId) ? [change] : []
   );
-  const pauseLimits = starting.map(({ event, hasRun }) =>
-    !hasRun && event.startsAt < openedAt ? openedAt : Number.POSITIVE_INFINITY
-  );
+  const isGoingOn = going.some(({ runId }) => {
+    const ending = endings.find(end => end.runId === runId);
+    return starting.some(({ event }) => event.startsAt <= (ending?.endedAt ?? now));
+  });
   return {
     started: starting.map(({ kept }) => kept),
     endedRunIds: endings.map(({ runId }) => runId),
@@ -54,20 +55,34 @@ export function toFollowedSleep(
       pauseChanges: [],
       extensions: [],
     })),
-    pausesRunsBefore: pauseLimits.length === 0 ? null : Math.max(...pauseLimits),
+    isNewlyOn: starting.length > 0 && !isGoingOn,
   };
 }
 
 export function toSleepNow(
   { sleeps: times }: Pick<BlockSchedule, 'sleeps'>,
   before: SleepNow,
-  now: number
+  { openedAt, now }: { openedAt: number; now: number }
 ): SleepNow {
   const isOn = isDuringSleep(now, times);
   const isJustOver = before.phase === 'on' && !isOn;
   const knownEnd = isJustOver ? Math.min(now, before.endsAt) : before.endsAt;
-  const endsAt = isOn ? toAfterSleep(now, times) : knownEnd;
-  return { times, phase: isOn ? 'on' : 'off', endsAt };
+  const over = isJustOver ? [{ startsAt: before.onSince, endsAt: knownEnd }] : [];
+  return {
+    times,
+    phase: isOn ? 'on' : 'off',
+    onSince: toOnSince(before, { openedAt, now }),
+    endsAt: isOn ? toAfterSleep(now, times) : knownEnd,
+    over: [...before.over, ...over],
+  };
+}
+
+export function toOnSince(
+  { phase, onSince }: SleepNow,
+  { openedAt, now }: { openedAt: number; now: number }
+): number {
+  const newlyOn = phase === 'unknown' ? openedAt : now;
+  return phase === 'on' ? onSince : newlyOn;
 }
 
 export function listHeldTaskIds(
@@ -75,10 +90,7 @@ export function listHeldTaskIds(
   { times }: SleepNow,
   now: number
 ): string[] {
-  const held = toReadyTasks(background).filter(
-    ({ endedAt }) => toAfterSleep(endedAt ?? 0, times) > now
-  );
-  return held.map(({ id }) => id);
+  return isDuringSleep(now, times) ? toReadyTasks(background).map(({ id }) => id) : [];
 }
 
 function toKeptSleep({ eventId, blockId, blockName, endsAt }: BlockEvent, ids: RunIdsInterface) {

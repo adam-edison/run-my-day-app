@@ -36,7 +36,7 @@ export const emptyRunList = {
   eventMemory: emptyEventMemory,
   nextBlock: null,
   blockMessages: [],
-  sleep: { times: [], phase: 'unknown' as const, endsAt: 0 },
+  sleep: { times: [], phase: 'unknown' as const, onSince: 0, endsAt: 0, over: [] },
   runIdsToPause: [],
   openedAt: 0,
 };
@@ -60,6 +60,7 @@ export interface ListedRun {
 }
 
 export interface ListedRunState {
+  backgroundEndTimes: number[];
   runId: string;
   isContinued: boolean;
   state: RoutineRunState;

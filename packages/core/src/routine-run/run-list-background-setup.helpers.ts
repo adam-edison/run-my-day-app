@@ -12,18 +12,13 @@ import {
   toUnstartedTasks,
 } from './run-list-background.helpers';
 import { listBlockStartsAfter } from './run-restore.helpers';
+import { listBlockStartsAfterReturn } from './run-list-blocks.helpers';
 import { listHeldTaskIds } from './sleep-following.helpers';
-import type { RunListEvent, RunListPieceInput } from './run-list.domain';
+import type { RunListPieceInput } from './run-list.domain';
 import { isReturnedRunDue, toReturnedRuns } from './run-list-returned.helpers';
 import { createDeviceListSetup } from './run-list-device-setup.helpers';
 
 const BACKGROUND_TIMER_ID = 'backgroundTimer';
-
-const endsByHand = new Set<RunListEvent['type']>([
-  'backgroundDone',
-  'backgroundSkipped',
-  'backgroundTaskSkipped',
-]);
 
 export const placedTasks = ['takeStartedTasks', 'placeTasks', 'startReturnedRun'] as const;
 
@@ -75,9 +70,10 @@ export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRu
       placeTasks: enqueueActions(({ context, event, enqueue }) => {
         const now = readNow(clock);
         const heldTaskIds = listTasksHeldBySleep({ context, event }, now);
-        listChangedPlacements(context, now, heldTaskIds).forEach(({ actor, ...placement }) =>
-          enqueue.sendTo(actor, { type: 'tasksPlaced', ...placement })
-        );
+        listChangedPlacements(context, now, heldTaskIds).forEach(({ actor, ...placement }) => {
+          const [heldFrom = null] = listBlockStartsAfterReturn(context, placement, now);
+          enqueue.sendTo(actor, { type: 'tasksPlaced', ...placement, heldFrom });
+        });
 
         if (context.background.some(({ ends }) => ends.length > 0)) {
           const background = toRecordedTasks(context);
@@ -97,7 +93,10 @@ export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRu
         toReturnedRuns(context, { runId, now, heldTaskIds }).forEach(({ savedRun, background }) => {
           const returnedAt = savedRun.currentStartedAt;
           const listed = { ...context, runs: [savedRun], background };
-          const [heldFrom = null] = listBlockStartsAfter(returnedAt, listed, { ...context, now });
+          const [heldFrom = null] = listBlockStartsAfter(returnedAt - 1, listed, {
+            ...context,
+            now,
+          });
           enqueue.assign(({ spawn }) => {
             const { source } = savedRun;
             const { deviceTimeZone, runs } = context;
@@ -117,5 +116,7 @@ export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRu
 }
 
 function listTasksHeldBySleep({ context, event }: RunListPieceInput, now: number): string[] {
-  return endsByHand.has(event.type) ? [] : listHeldTaskIds(context.background, context.sleep, now);
+  const endedByHand = 'id' in event ? event.id : null;
+  const held = listHeldTaskIds(context.background, context.sleep, now);
+  return held.filter(id => id !== endedByHand);
 }

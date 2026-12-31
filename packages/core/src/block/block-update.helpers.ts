@@ -14,7 +14,7 @@ export function toBlockUpdate(request: UpdateBlockRequest, blocks: Block[]): Blo
   }
 
   const { id, name = saved.name, entryChanges } = request;
-  const [refusal] = findNameRefusals(blocks, { id, name });
+  const [refusal] = name === saved.name ? [] : findNameRefusals(blocks, { id, name });
 
   if (refusal !== undefined) {
     return { type: 'refused', refusal };
