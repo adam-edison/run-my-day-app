@@ -1,5 +1,5 @@
 {
-  "id": "0a8b31cd-cc97-4760-b197-8691fd32a93e",
+  "id": "db1d8cb1-c5c0-4f53-b7bb-6fe81598a886",
   "prevId": "22233f65-32e8-44bd-9607-e3c08e65539e",
   "version": "7",
   "dialect": "postgresql",
@@ -2277,20 +2277,6 @@
             "cache": "1",
             "cycle": false
           }
-        },
-        "announces_start": {
-          "name": "announces_start",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "announces_end": {
-          "name": "announces_end",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
         }
       },
       "indexes": {
@@ -3183,13 +3169,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "announces_start": {
-          "name": "announces_start",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
         "runs_in_background": {
           "name": "runs_in_background",
           "type": "boolean",
@@ -3556,6 +3535,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "due_time_zone": {
+          "name": "due_time_zone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "is_due_optional": {
           "name": "is_due_optional",
           "type": "boolean",
@@ -3593,13 +3578,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "''"
-        },
-        "announces_resuming": {
-          "name": "announces_resuming",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
         },
         "operation_id": {
           "name": "operation_id",
@@ -3749,6 +3727,10 @@
         "task_due_time_has_a_due_date": {
           "name": "task_due_time_has_a_due_date",
           "value": "\"task\".\"due_time\" is null or \"task\".\"due_date\" is not null"
+        },
+        "task_due_time_zone_has_a_due_time": {
+          "name": "task_due_time_zone_has_a_due_time",
+          "value": "\"task\".\"due_time_zone\" is null or \"task\".\"due_time\" is not null"
         },
         "task_optional_due_has_a_due_date": {
           "name": "task_optional_due_has_a_due_date",

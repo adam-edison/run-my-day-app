@@ -1,0 +1,2 @@
+ALTER TABLE "task" ADD COLUMN "due_time_zone" text;--> statement-breakpoint
+ALTER TABLE "task" ADD CONSTRAINT "task_due_time_zone_has_a_due_time" CHECK ("task"."due_time_zone" is null or "task"."due_time" is not null);

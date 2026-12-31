@@ -14,6 +14,7 @@ export const taskColumns = {
   createdAt: task.createdAt,
   dueDate: task.dueDate,
   dueTime: task.dueTime,
+  dueTimeZone: task.dueTimeZone,
   isDueOptional: task.isDueOptional,
   repeat: task.repeat,
   lastCompletedAt: task.lastCompletedAt,
@@ -53,6 +54,7 @@ export function toDueColumns(due: NewTask['due']) {
   return {
     dueDate: due?.date ?? null,
     dueTime: due?.time ?? null,
+    dueTimeZone: due?.timeZone ?? null,
     isDueOptional: due?.isOptional ?? false,
   };
 }

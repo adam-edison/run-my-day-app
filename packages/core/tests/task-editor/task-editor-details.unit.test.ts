@@ -30,6 +30,7 @@ describe('task details in the editor', () => {
 
     expect(details).toEqual({
       dueText: 'Fri 08:00',
+      timeZoneText: '',
       isOverdue: true,
       repeatText: 'Daily',
       repeatEndText: 'After 3 times, 2 left',
@@ -92,6 +93,7 @@ describe('task details in the editor', () => {
 
     expect(details).toEqual({
       dueText: '',
+      timeZoneText: '',
       isOverdue: false,
       repeatText: '',
       repeatEndText: '',
@@ -143,5 +145,32 @@ describe('task details in the editor', () => {
 
     expect(details.dueText).toBe('Fri');
     expect(details.isOverdue).toBe(false);
+  });
+
+  it('names the time zone of a due time, with the time in that time zone only when yours is another', () => {
+    const task = {
+      completedDue: null,
+      status: 'ready' as const,
+      repeat: null,
+      lastCompletedAt: null,
+      postponeCount: 0,
+    };
+    const due = { date: '2026-12-22', time: '09:00', isOptional: false };
+    const inNewYork = { ...task, due: { ...due, timeZone: 'America/New_York' } };
+    const inLondon = { ...moment, deviceTimeZone: 'Europe/London' };
+
+    const away = toTaskEditorDetails(inNewYork, inLondon);
+    const atHome = toTaskEditorDetails(inNewYork, moment);
+    const automatic = toTaskEditorDetails({ ...task, due }, inLondon);
+
+    expect([away.dueText, away.timeZoneText]).toEqual([
+      'Tomorrow (Tue 22nd) 14:00',
+      '09:00, New York',
+    ]);
+    expect([atHome.dueText, atHome.timeZoneText]).toEqual([
+      'Tomorrow (Tue 22nd) 09:00',
+      'New York',
+    ]);
+    expect([automatic.dueText, automatic.timeZoneText]).toEqual(['Tomorrow (Tue 22nd) 09:00', '']);
   });
 });

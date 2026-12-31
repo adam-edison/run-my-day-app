@@ -33,8 +33,6 @@ describe('repeat ends in the due date dialog', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-14',
-      firstDayOfWeek: 'monday',
     });
 
     expect(effects.setDue).toHaveBeenCalledWith(due, {
@@ -56,8 +54,6 @@ describe('repeat ends in the due date dialog', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-14',
-      firstDayOfWeek: 'monday',
     });
 
     expect(effects.setDue).toHaveBeenCalledWith(due, {
@@ -80,7 +76,7 @@ describe('repeat ends in the due date dialog', () => {
 
     actor.send({ type: 'opened', due, repeat, today: '2026-12-14' });
     actor.send({ type: 'draftChanged', draft: '2026-12-16' });
-    actor.send({ type: 'setPressed', repeat, today: '2026-12-14', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat });
 
     expect(effects.setDue).toHaveBeenCalledWith(
       { date: '2026-12-16', time: '', isOptional: false },

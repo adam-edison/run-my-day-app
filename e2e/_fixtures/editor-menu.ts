@@ -15,6 +15,13 @@ export async function chooseInEditorMenu(page: Page, name: string): Promise<void
   await item.click();
 }
 
+export async function checkTaskMenu(page: Page): Promise<void> {
+  await checkScreen(page, 'the menu of the task', async () => {
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+    await expect(page.getByRole('menuitem', { name: 'Archive task' })).toBeVisible();
+  });
+}
+
 export async function checkTaskSettings(page: Page): Promise<void> {
   await checkScreen(page, 'the settings of the task', async () => {
     await chooseInEditorMenu(page, 'Task settings');

@@ -31,6 +31,7 @@ function toComparedFields({ due, ...draft }: TaskDraft): { name: string; value: 
     { name: 'tags', value: draft.tagIds },
     { name: 'dueDate', value: due.date },
     { name: 'dueTime', value: due.time },
+    { name: 'dueTimeZone', value: due.timeZone },
     { name: 'repeat', value: draft.repeat },
   ];
 }

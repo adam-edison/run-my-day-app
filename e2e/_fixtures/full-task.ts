@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
+import { isAbove } from './boxes';
 import { dayFromToday, toIsoDate } from './dates';
+import { dueRow, repeatRow } from './detail-rows';
 import { addLongLabels } from './labels';
 import { addTask } from './routine-run';
 import type { CreatedTask } from './routine-run.domain';
@@ -21,7 +23,12 @@ export async function addFullTask(page: Page): Promise<CreatedTask> {
     title: longTitle,
     status: 'ready',
     notes: Array.from({ length: 20 }, () => longTitle).join('\n\n'),
-    due: { date: toIsoDate(dayFromToday(-400)), time: '23:45', isOptional: true },
+    due: {
+      date: toIsoDate(dayFromToday(-400)),
+      time: '23:45',
+      timeZone: 'America/Port-au-Prince',
+      isOptional: true,
+    },
     repeat: {
       type: 'dueDates',
       ifMissed: 'oweAll',
@@ -66,4 +73,10 @@ export async function addFullTask(page: Page): Promise<CreatedTask> {
     });
   }
   return task;
+}
+
+export async function expectTimeZoneRowInPlace(page: Page): Promise<void> {
+  const timeZone = page.getByRole('button', { name: /^Time zone, .*Port-au-Prince$/ });
+  expect(await isAbove(dueRow(page), timeZone)).toBe(true);
+  expect(await isAbove(timeZone, repeatRow(page))).toBe(true);
 }

@@ -37,8 +37,6 @@ describe('repeat preset in the due date dialog', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-14',
-      firstDayOfWeek: 'monday',
     });
 
     expect(effects.setDue).toHaveBeenCalledWith(
@@ -86,8 +84,6 @@ describe('repeat preset in the due date dialog', () => {
     actor.send({
       type: 'setPressed',
       repeat,
-      today: '2026-12-14',
-      firstDayOfWeek: 'monday',
     });
 
     expect(effects.setDue).toHaveBeenCalledWith(
@@ -116,8 +112,6 @@ describe('repeat preset in the due date dialog', () => {
     actor.send({
       type: 'setPressed',
       repeat,
-      today: '2026-12-14',
-      firstDayOfWeek: 'monday',
     });
 
     expect(shownPreset).toBe('custom');
@@ -147,8 +141,6 @@ describe('repeat preset in the due date dialog', () => {
     actor.send({
       type: 'setPressed',
       repeat,
-      today: '2026-12-14',
-      firstDayOfWeek: 'monday',
     });
 
     expect(effects.setDue).toHaveBeenCalledWith(
@@ -165,14 +157,13 @@ describe('repeat preset in the due date dialog', () => {
   it('sets daily and every weekday from a Monday due date', () => {
     const { actor, effects } = startDueDialog();
     const due = { date: '2026-12-14', time: '', isOptional: false };
-    const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
-    actor.send({ type: 'setPressed', repeat: null, ...settings });
+    actor.send({ type: 'setPressed', repeat: null });
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'weekdays' });
-    actor.send({ type: 'setPressed', repeat: null, ...settings });
+    actor.send({ type: 'setPressed', repeat: null });
 
     expect(effects.setDue.mock.calls.map(([, repeat]) => repeat)).toEqual([
       {
@@ -208,8 +199,6 @@ describe('repeat preset in the due date dialog', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-14',
-      firstDayOfWeek: 'monday',
     });
 
     expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '', isOptional: false }, null);

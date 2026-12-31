@@ -221,6 +221,8 @@ export interface ShadedDatesInput {
   firstDayOfWeek: DayOfTheWeek;
 }
 
+export type CompletionRepeat = Extract<Repeat, { type: 'completionDate' }>;
+
 export type RuleRepeat = Exclude<Repeat, { type: 'specificDates' }>;
 
 export type RuleOccurrenceInput = Omit<NextOccurrenceInput, 'repeat'> & { repeat: RuleRepeat };

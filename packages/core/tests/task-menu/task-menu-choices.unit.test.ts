@@ -108,4 +108,20 @@ describe('choices for a held task', () => {
       fields: { due, repeat: everyOtherDay },
     });
   });
+
+  it('makes "Call Tokyo office" due on your tomorrow in New York, and keeps its time in Tokyo', () => {
+    const due = { date: '2026-12-23', time: '01:00', timeZone: 'Asia/Tokyo', isOptional: false };
+    const newYork = { ...settings, timeZone: 'America/New_York' };
+
+    const choices = toTaskMenuChoices(
+      { status: 'ready', due, repeat: null },
+      { history: [newYork], now: '2026-12-22T14:00:00.000Z' }
+    );
+
+    expect(choices.dates).toEqual([
+      { shortcut: 'today', due },
+      { shortcut: 'tomorrow', due: { ...due, date: '2026-12-24' } },
+      { shortcut: 'nextWeek', due: { ...due, date: '2026-12-30' } },
+    ]);
+  });
 });

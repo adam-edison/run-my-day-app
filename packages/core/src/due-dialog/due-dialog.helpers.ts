@@ -42,7 +42,7 @@ export function toDueCalendarSettings({
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
   const today = toUserDate(history, now);
   const firstDayOfWeek = toFirstDayOfWeekAt(history, now);
-  return { today, firstDayOfWeek };
+  return { moment: { history, now }, today, firstDayOfWeek };
 }
 
 export function toDraftMonth(draft: string, shownMonth: string): string {
@@ -93,21 +93,19 @@ export function toShadedDialogDates(input: ShadedDialogDatesInput): string[] {
 }
 
 export function isLastTimeChosen(
-  context: ShownEndsInput,
-  { today, firstDayOfWeek }: DueCalendarSettings
+  context: ShownEndsInput & DialogDueInput,
+  { moment }: Pick<DueCalendarSettings, 'moment'>
 ): boolean {
-  const dueDate = context.draft.trim();
-  const { repeat } = toDraftRepeat({ ...context, draft: dueDate });
-  return isLastTime({ repeat, dueDate, today, firstDayOfWeek });
+  const date = context.draft.trim();
+  const { repeat } = toDraftRepeat({ ...context, draft: date });
+  const due = parseDialogDue(context).data ?? { date, time: null, isOptional: false };
+  return isLastTime({ repeat, due, moment });
 }
 
 export function readDialogEndsIssues(piece: DueDialogPieceInput): string[] {
-  const { event } = piece;
-  assertEvent(event, 'setPressed');
   const due = toDialogDue(piece.context);
   const { repeat } = toDialogRepeat(piece, due);
-  const { today, firstDayOfWeek } = event;
-  return readEndsIssues({ repeat, dueDate: due.date, today, firstDayOfWeek });
+  return readEndsIssues({ repeat, dueDate: due.date });
 }
 
 export function isDraftInvalid({ context }: DueDialogPieceInput): boolean {
@@ -140,6 +138,11 @@ export function toDraftRepeat(input: ShownEndsInput): RepeatChange {
   return { repeat: withIfMissed(kept, input.ifMissed) };
 }
 
+export function parseDialogDue(input: DialogDueInput) {
+  const dialogDue = toDialogDue(input);
+  return dueDraftSchema.safeParse(dialogDue);
+}
+
 function toShownKind(context: ShownPresetInput): DueKind {
   const preset = toShownPreset(context);
 
@@ -152,10 +155,12 @@ function toShownKind(context: ShownPresetInput): DueKind {
 }
 
 function toDialogDue(input: DialogDueInput): DueDraft {
-  const { openedDate, draft, timeDraft, isOptional } = input;
+  const { openedDate, draft, timeDraft, timeZone, isOptional } = input;
 
   if (draft.trim() !== '') {
-    return { date: draft, time: timeDraft, isOptional };
+    const isZoneKept = timeZone !== null && timeDraft.trim() !== '';
+    const zoneFields = isZoneKept ? { timeZone } : {};
+    return { date: draft, time: timeDraft, ...zoneFields, isOptional };
   }
 
   return { date: '', time: openedDate === '' ? timeDraft : '', isOptional: false };
@@ -171,6 +176,5 @@ function withIfMissed(repeat: Repeat | null, ifMissed: IfMissed) {
 }
 
 function readDraftIssues(input: DialogDueInput) {
-  const dialogDue = toDialogDue(input);
-  return dueDraftSchema.safeParse(dialogDue).error?.issues ?? [];
+  return parseDialogDue(input).error?.issues ?? [];
 }
