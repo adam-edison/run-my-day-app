@@ -33,8 +33,5 @@ export function useMusicLibrary() {
     stopScan(): void {
       actor.send({ type: 'stopRequested' });
     },
-    clearLibrary(): void {
-      actor.send({ type: 'clearRequested' });
-    },
   };
 }

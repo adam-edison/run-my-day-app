@@ -50,7 +50,7 @@ export async function checkMissingFileScreen(page: Page): Promise<void> {
   });
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('button', { name: 'Play Go', exact: true }).click();
-  await expect(findMusicBar(page)).toBeVisible();
+  await findMusicBar(page).getByRole('button', { name: 'Pause the music' }).click();
 }
 
 export async function checkMusicDuringRunScreens(page: Page): Promise<void> {
