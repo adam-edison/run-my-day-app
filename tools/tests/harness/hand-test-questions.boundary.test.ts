@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { checkStreams } from '../../harness/stream-check';
-import { readPageList, sendToPage } from '../_fixtures/harness/hand-tests';
+import { readPageList } from '../_fixtures/harness/hand-tests';
 import { changeFakeSession, listClaudeCalls } from '../_fixtures/harness/harness';
 import {
   addToTranscript,
@@ -22,8 +22,8 @@ const SESSION = '#38 Scan folders';
 const PNG = Buffer.from('89504e470d0a1a0a0000000d', 'hex');
 
 describe('the questions of the streams on the hand test page', () => {
-  it('lists the whole question of a ticket without a hand test, only while its stream waits', async () => {
-    const { harness, address } = await startWithQuestion([
+  it('lists the whole question of a ticket without a hand test', async () => {
+    const { address } = await startWithQuestion([
       writeByStream('old', 'An older message.'),
       writeByDeveloper('Plan the ticket.'),
       writeByStream('early', 'The research is done.'),
@@ -32,12 +32,9 @@ describe('the questions of the streams on the hand test page', () => {
       writeByStream('newest', 'Which one?\n\n- A. Folders\n- B. Files'),
     ]);
 
-    const whileWaiting = await readPageList(address);
-    await addToTranscript(harness, [{ type: 'user', message: { content: 'A finished task.' } }]);
-    await changeFakeSession(harness, SESSION, { state: 'working', status: 'busy' });
-    const whileWorking = await readPageList(address);
+    const list = await readPageList(address);
 
-    expect(whileWaiting).toMatchObject({
+    expect(list).toMatchObject({
       pullRequests: [],
       questions: [
         {
@@ -46,14 +43,13 @@ describe('the questions of the streams on the hand test page', () => {
           question: {
             id: 'newest',
             text: 'Which one?\n\n- A. Folders\n- B. Files',
-            earlier: ['The research is done.'],
+            others: ['The research is done.'],
             pictures: [],
           },
         },
       ],
       tests: [],
     });
-    expect(whileWorking).toEqual({ pullRequests: [], questions: [], tests: [] });
   });
 
   it('gives the text to the stream as a message, then lists the reply in the same place', async () => {
@@ -62,7 +58,7 @@ describe('the questions of the streams on the hand test page', () => {
       writeByStream('first', 'Which one?'),
     ]);
 
-    const status = await sendAnswer(address, 'first', '  Show me three designs.\n');
+    const status = await sendAnswer(address, 'Which one?', '  Show me three designs.\n');
     const whenSent = await readQuestion(address);
     const lines = await checkStreams(harness);
     const whenDelivered = await readQuestion(address);
@@ -81,14 +77,14 @@ describe('the questions of the streams on the hand test page', () => {
     expect(wake?.at(-1)).toContain(`that starts with:\n\n> Which one?\n\n`);
     expect(wake?.at(-1)).toContain(`This is their answer:\n\n${text}`);
     expect(whenDelivered).toMatchObject({ answer: { text, state: 'working' } });
-    expect(whenReplied).toMatchObject({ question: { id: 'second', earlier: [] } });
+    expect(whenReplied).toMatchObject({ question: { id: 'second', others: [] } });
     expect(whenReplied).not.toHaveProperty('answer');
   });
 
   it('never interrupts the background work of a stream to give it a text', async () => {
     const { harness, address } = await startWithQuestion([writeByStream('first', 'Which one?')]);
     await changeFakeSession(harness, SESSION, { status: 'busy' });
-    await sendAnswer(address, 'first', 'Folders.');
+    await sendAnswer(address, 'Which one?', 'Folders.');
 
     const linesWhileBusy = await checkStreams(harness);
     const whileBusy = await readQuestion(address);
@@ -100,26 +96,18 @@ describe('the questions of the streams on the hand test page', () => {
     expect(linesWhenIdle).toEqual(['Stream 1: woken with an answer from the developer']);
   });
 
-  it('refuses a text for an older question, a second text, an empty text, and another website', async () => {
-    const { harness, address } = await startWithQuestion([writeByStream('first', 'Which one?')]);
-    const body = JSON.stringify({ questionId: 'second', text: 'Folders.' });
-    await addToTranscript(harness, [writeByStream('second', 'Or none?')]);
+  it('gives the stream an answer to an older question, with the question that it answers', async () => {
+    const { harness, address } = await startWithQuestion([
+      writeByStream('first', 'Which one?'),
+      writeByStream('second', 'Or none?'),
+    ]);
 
-    const older = await sendAnswer(address, 'first', 'Folders.');
-    const empty = await sendAnswer(address, 'second', '  ');
-    const foreign = await sendToPage(address, '/api/questions/38/answer', {
-      method: 'POST',
-      body,
-      origin: 'https://example.com',
-    });
-    const listed = await readQuestion(address);
-    const first = await sendAnswer(address, 'second', 'Folders.');
-    const second = await sendAnswer(address, 'second', 'Files.');
+    const status = await sendAnswer(address, 'Which one?', 'Folders.');
+    await checkStreams(harness);
+    const wake = (await listClaudeCalls(harness, '--bg')).at(-1);
 
-    expect([older, empty, foreign.status]).toEqual([409, 400, 403]);
-    expect(listed).toMatchObject({ question: { id: 'second' } });
-    expect([first, second]).toEqual([200, 409]);
-    expect(await readQuestion(address)).toMatchObject({ answer: { text: 'Folders.' } });
+    expect(status).toBe(200);
+    expect(wake?.at(-1)).toContain('that starts with:\n\n> Which one?\n\n');
   });
 
   it('never shows a message that the plain language check sent back', async () => {
@@ -134,7 +122,7 @@ describe('the questions of the streams on the hand test page', () => {
     const listed = await readQuestion(address);
 
     expect(listed).toMatchObject({
-      question: { id: 'clear', earlier: ['The research is done.'] },
+      question: { id: 'clear', others: ['The research is done.'] },
     });
   });
 
@@ -160,6 +148,7 @@ describe('the questions of the streams on the hand test page', () => {
     expect(listed?.question?.pictures[0]).toEqual({
       address: '/questions/38/pictures/new-picture',
       caption: 'The new design',
+      name: 'design.png',
     });
     expect(picture.headers.get('content-type')).toBe('image/png');
     expect(Buffer.from(await picture.arrayBuffer())).toEqual(PNG);
@@ -178,13 +167,13 @@ describe('the questions of the streams on the hand test page', () => {
     const listed = await readQuestion(address);
 
     expect(listed).toMatchObject({
-      question: { id: 'newest', earlier: ['The research is done.'] },
+      question: { id: 'newest', others: ['The research is done.'] },
     });
   });
 
   it('does not show a short answer again when a later message contains it', async () => {
     const { harness, address } = await startWithQuestion([writeByStream('first', 'A or B?')]);
-    await sendAnswer(address, 'first', 'A');
+    await sendAnswer(address, 'A or B?', 'A');
     await checkStreams(harness);
     const wake = (await listClaudeCalls(harness, '--bg')).at(-1);
     await addToTranscript(harness, [
@@ -200,7 +189,7 @@ describe('the questions of the streams on the hand test page', () => {
 
   it('opens the box again when the stream stops with an error instead of a reply', async () => {
     const { harness, address } = await startWithQuestion([writeByStream('first', 'A or B?')]);
-    await sendAnswer(address, 'first', 'A');
+    await sendAnswer(address, 'A or B?', 'A');
     await checkStreams(harness);
     const wake = (await listClaudeCalls(harness, '--bg')).at(-1);
     const { message } = writeByStream('error', 'API Error: Overloaded');

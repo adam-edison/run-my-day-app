@@ -30,11 +30,11 @@ export function writeByStream(
 
 export function writeRejection(reason: string): TranscriptLine[] {
   const feedback = { role: 'user', content: `Stop hook feedback:\n${reason}` };
-  const attachment = { type: 'hook_blocking_error', hookName: 'Stop', hookEvent: 'Stop' };
-  return [
-    { type: 'user', isMeta: true, message: feedback },
-    { type: 'attachment', attachment },
-  ];
+  return [{ type: 'user', isMeta: true, message: feedback }, writeCheckEnd()];
+}
+
+export function writeCheckEnd(): TranscriptLine {
+  return { type: 'system', subtype: 'stop_hook_summary' };
 }
 
 export function writeSentFile(id: string, path: string, caption: string): TranscriptLine {
@@ -85,12 +85,8 @@ export async function readQuestion(address: string): Promise<QuestionInList | un
   return questions[0];
 }
 
-export async function sendAnswer(
-  address: string,
-  questionId: string,
-  text: string
-): Promise<number> {
-  const body = JSON.stringify({ questionId, text });
+export async function sendAnswer(address: string, question: string, text: string): Promise<number> {
+  const body = JSON.stringify({ question, text });
   const { status } = await sendToPage(address, '/api/questions/38/answer', {
     method: 'POST',
     body,
