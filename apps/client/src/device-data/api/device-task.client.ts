@@ -187,9 +187,8 @@ export class DeviceTaskClient
     { id, completionId, completion }: CompletionUndoInput,
     signal: AbortSignal
   ): Promise<RestoreProgressResult> {
-    const change = { type: 'undoCompletion' as const, request: { id, completionId } };
     const result = await this.changeTask({ id }, signal, before => ({
-      change,
+      change: { type: 'undoCompletion', request: { id, completionId } },
       result: applyCompletionUndo(before, completion),
     }));
     return result.type === 'changed' ? { type: 'restored', task: result.task } : result;
@@ -215,6 +214,7 @@ export class DeviceTaskClient
     if (change !== null && result.type === 'changed') {
       const entry = { id: changeId ?? this.ids.createId(), change };
       store.saveTask(result.task, { entry, itemId: before.id });
+      await this.deviceLoader.whenPainted();
       this.deviceLoader.queueChange(before.id);
     }
 
