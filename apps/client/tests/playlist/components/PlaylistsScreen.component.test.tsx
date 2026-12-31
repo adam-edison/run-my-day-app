@@ -7,14 +7,15 @@ import { openMusicScreens } from '../../_fixtures/playlist/playlist-routes';
 import { readPlaylistNames, toPlaylist, toTrack } from '../../_fixtures/playlist/test-playlist';
 
 describe('playlists page', () => {
-  it('shows Library before Playlists in the Music tabs, and an empty list', async () => {
+  it('shows Library, Playlists, and Sounds in the Music tabs, and an empty list', async () => {
     await openMusicScreens('/playlists');
 
     expect(await screen.findByText('No playlists yet.')).toBeOnTheScreen();
     const tabs = within(screen.getByLabelText('Music pages')).getAllByRole('tab');
-    expect(tabs).toHaveLength(2);
+    expect(tabs).toHaveLength(3);
     expect(tabs[0]).toHaveAccessibleName('Library');
     expect(tabs[1]).toHaveAccessibleName('Playlists');
+    expect(tabs[2]).toHaveAccessibleName('Sounds');
     expect(tabs[1]).toBeSelected();
     expect(screen.getByRole('button', { name: 'Add a playlist' })).toBeOnTheScreen();
     expect(screen.queryByRole('link', { name: /^Archived playlists/ })).toBeNull();

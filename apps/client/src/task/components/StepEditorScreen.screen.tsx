@@ -13,7 +13,7 @@ import { toStepPageProblem } from '../task.messages';
 import { StepEditor } from './StepEditor.component';
 import { TaskLoadMessage } from './TaskLoadMessage.component';
 
-export function StepEditorScreen({ itemKey, onBack }: StepEditorScreenProps) {
+export function StepEditorScreen({ itemKey, onOpenSounds, onBack }: StepEditorScreenProps) {
   const { id, editor } = useOpenTask();
   const { state, stepActions } = editor;
   const step = state.steps.find(({ key }) => key === itemKey);
@@ -44,6 +44,7 @@ export function StepEditorScreen({ itemKey, onBack }: StepEditorScreenProps) {
       isTaskOpen={isTaskOpen}
       saveStatus={state.saveStatus}
       statusAccess={toStepStatusAccess(state, step)}
+      onOpenSounds={onOpenSounds}
       onBack={onBack}
     />
   );

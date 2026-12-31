@@ -9,7 +9,7 @@ import { cardPadding } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { toAppSound, toDeviceSound } from '../default-sound.helpers';
 import { useDefaultSound } from '../hooks/use-default-sound.hook';
-import { useOwnSoundFile } from '../hooks/use-own-sound-file.hook';
+import { usePickedSound } from '../hooks/use-picked-sound.hook';
 import { SoundRow } from './SoundRow.component';
 import { VolumeRow } from './VolumeRow.component';
 
@@ -17,7 +17,7 @@ export function DefaultSoundSettings() {
   const styles = useStyles();
   const { defaultSoundApi, announcementPlayer } = useAppClients();
   const choice = useDefaultSound();
-  const chooseFile = useOwnSoundFile();
+  const chooseFile = usePickedSound();
 
   if (choice === null) {
     return null;
@@ -60,7 +60,7 @@ export function DefaultSoundSettings() {
         <Button
           title={ownSound === null ? 'Choose a file' : 'Choose another file'}
           icon={Folder}
-          onPress={() => void chooseFile()}
+          onPress={() => void chooseFile(picked => defaultSoundApi.saveOwnSound(picked))}
         />
       </View>
     </>

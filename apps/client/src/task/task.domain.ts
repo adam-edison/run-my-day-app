@@ -66,6 +66,7 @@ export interface TaskLoadMessageProps {
 
 export interface StepEditorScreenProps {
   itemKey: string;
+  onOpenSounds: () => void;
   onBack: () => void;
 }
 
@@ -86,6 +87,7 @@ export interface StepEditorProps {
   isTaskOpen: boolean;
   statusAccess: StepStatusAccess;
   saveStatus: SaveStatus;
+  onOpenSounds: () => void;
   onBack: () => void;
 }
 
@@ -100,6 +102,7 @@ export interface StepSettingsProps extends ItemSettingsProps {
   step: StepDraft;
   statusAccess: StepStatusAccess;
   saveStatus: SaveStatus;
+  onOpenSounds: () => void;
 }
 
 export interface StepGroupSettingsProps extends ItemSettingsProps {

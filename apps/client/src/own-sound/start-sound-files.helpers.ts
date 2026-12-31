@@ -1,5 +1,6 @@
 import type { FollowedRuns } from '@run-my-day/core/announcement';
 import type { CatalogTrack } from '@run-my-day/core/music-library';
+import type { AddedSound } from '@run-my-day/core/task';
 
 import type { ListedOwnSound } from './own-sound.domain';
 import type { StepTrack } from './step-track.domain';
@@ -27,4 +28,8 @@ export function toFileMilliseconds(
     return [id, Math.min(LONGEST_MILLISECONDS, milliseconds)] as const;
   });
   return new Map([...soundLengths, ...trackLengths]);
+}
+
+export function toTriedOwnSound(ownSoundId: string): AddedSound {
+  return { id: ownSoundId, type: 'ownSound', ownSoundId };
 }
