@@ -9,6 +9,10 @@ const creationTypes = [
   'createLabel',
 ] as const;
 
+const DEFAULT_SOUND_ITEM_ID = 'default-sound';
+
+const typesWithoutChangeId: OutboxChange['type'][] = ['recordPlay', 'saveDefaultSound'];
+
 export function toItemId({ id, change }: OutboxEntry): string {
   if (isCreation(change)) {
     return id;
@@ -18,11 +22,16 @@ export function toItemId({ id, change }: OutboxEntry): string {
     return change.request.deviceId;
   }
 
+  if (change.type === 'saveDefaultSound') {
+    return DEFAULT_SOUND_ITEM_ID;
+  }
+
   return isRunRecord(change) ? change.request.runId : change.request.id;
 }
 
 export function isSentWithoutChangeId(change: OutboxChange): boolean {
-  return isCreation(change) || isRunRecord(change) || change.type === 'recordPlay';
+  const isRepeatable = typesWithoutChangeId.includes(change.type);
+  return isCreation(change) || isRunRecord(change) || isRepeatable;
 }
 
 export function toSendableEntries(entries: StoredOutboxEntry[]): OutboxEntry[] {

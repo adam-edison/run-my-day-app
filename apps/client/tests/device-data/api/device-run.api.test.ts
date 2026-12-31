@@ -201,6 +201,7 @@ describe('device run on SQLite', () => {
       playedTracks: [],
       labels: [],
       history: [],
+      defaultSound: { sound: 'correct', volume: 100 },
       loadedAt: '2026-12-16T06:00:00.000Z',
     });
 

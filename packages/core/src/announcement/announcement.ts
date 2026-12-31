@@ -8,6 +8,20 @@ export type {
   DueAnnouncement,
   QueuedAnnouncement,
 } from './announcement.domain';
+export type {
+  DecodedSound,
+  DefaultSound,
+  DefaultSoundName,
+  DefaultSoundSettings,
+  SaveDefaultSoundRequest,
+} from './default-sound.domain';
+export {
+  defaultSoundNames,
+  LARGEST_VOLUME,
+  saveDefaultSoundRequestSchema,
+} from './default-sound.domain';
+export { defaultSounds, findDefaultSound, toDefaultSoundSettings } from './default-sound.helpers';
+export { toOwnSoundFile } from './own-sound.helpers';
 export {
   toResumingText,
   toRoutineCompleteText,

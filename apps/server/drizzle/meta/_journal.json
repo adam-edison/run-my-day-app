@@ -393,6 +393,13 @@
       "when": 1799002600000,
       "tag": "0060_run_tree",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1799002700000,
+      "tag": "0061_default_sound",
+      "breakpoints": true
     }
   ]
 }

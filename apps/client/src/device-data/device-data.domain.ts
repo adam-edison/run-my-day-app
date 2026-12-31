@@ -136,7 +136,14 @@ export type DeviceDataEvent =
   | 'calendarRead'
   | 'calendarDisconnected'
   | 'commentsChanged'
-  | 'missingFilesChanged';
+  | 'missingFilesChanged'
+  | 'ownSoundChanged';
+
+export interface DeviceReadInput<Value> {
+  read: (signal: AbortSignal) => Promise<Value>;
+  changeEvents: DeviceDataEvent[];
+  isShown?: boolean;
+}
 
 export interface DeviceUserInterface {
   read(): string | null;
