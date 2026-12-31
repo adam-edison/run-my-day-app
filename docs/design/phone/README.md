@@ -66,6 +66,13 @@ mockup are samples.
     category, and a new tag, the button adds the item and closes the window.
   - Enter does the same in the picker of a routine. Pressing a row there adds it and closes the picker.
 - A page's less common actions are in its three-dot menu.
+- The run page has a "Voice" row at the bottom until the voice is on the device. It shows how much is
+  downloaded, or a "Try again" button after a failed download.
+  - The row then changes to "Announcements", and shows how many are prepared. It goes away when all
+    announcements are prepared.
+- Settings has the page "Announcements". It shows the download of the voice, and how many
+  announcements are prepared, with the same progress bar as the scan of the music library. It always
+  shows both, also when no announcement is prepared yet.
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
   every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.

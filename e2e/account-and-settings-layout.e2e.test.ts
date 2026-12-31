@@ -79,6 +79,13 @@ calendarTest(
       expect((await readBox(dark)).height).toBe(44);
     });
 
+    await checkScreen(page, 'the Announcements page after a failed download', async () => {
+      await page.goto('/settings/announcements');
+      await expect(page.getByText('Could not download')).toBeVisible();
+      const again = page.getByRole('button', { name: 'Download the voice again' });
+      expect((await readBox(again)).height).toBeGreaterThanOrEqual(44);
+    });
+
     await checkLabelPages(page);
 
     await checkScreen(page, 'the choice of the first day of the week', async () => {

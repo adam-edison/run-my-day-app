@@ -63,6 +63,10 @@ export function createRoutineEditorMachine(
         type: 'parallel',
         on: {
           nameChanged: { guard: not('isArchived'), actions: 'raiseNameChange' },
+          announcementsChanged: {
+            guard: not('isArchived'),
+            actions: 'raiseAnnouncementsChange',
+          },
           draftRestored: { guard: not('isArchived'), actions: ['clearHistory', 'raiseRestored'] },
         },
         states: {

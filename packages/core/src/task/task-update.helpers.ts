@@ -26,7 +26,11 @@ export function toTaskUpdate(
 ): TaskUpdateResult {
   const { id, title, status, priority, categoryId, tagIds, notes } = request;
   const { groups, steps, due, repeat } = request;
-  const keptFields = { priority: priority ?? before.priority, notes: notes ?? before.notes };
+  const keptFields = {
+    priority: priority ?? before.priority,
+    notes: notes ?? before.notes,
+    announcesResuming: request.announcesResuming ?? before.announcesResuming,
+  };
   const savedRepeat = due === null ? null : keepCompletions(previousRepeat, repeat);
   const stepEdits = keepStepSettings(before.steps, steps);
   const placedGroups = toPlacedGroups(groups, stepEdits);

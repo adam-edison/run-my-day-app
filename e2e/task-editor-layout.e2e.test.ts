@@ -1,7 +1,7 @@
 import { createAccount } from './_fixtures/account';
 import { isAbove, readBox } from './_fixtures/boxes';
 import { changeNextRequest, withRepeatedStep } from './_fixtures/changed-request';
-import { chooseInEditorMenu } from './_fixtures/editor-menu';
+import { checkTaskMenu, checkTaskSettings, chooseInEditorMenu } from './_fixtures/editor-menu';
 import { addFullTask, expectTimeZoneRowInPlace } from './_fixtures/full-task';
 import { hasNoPlusOverATitle, isEachLineAbove, readSettledTops } from './_fixtures/insert-place';
 import { expectPageNotShifted } from './_fixtures/outline-flow';
@@ -199,16 +199,15 @@ test('nothing in the task editor, on the page of a step, in the choice of catego
   await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill('Clean the house');
   await expect(page.getByText('All changes saved')).toBeVisible();
 
-  await checkScreen(page, 'the menu of the task', async () => {
-    await page.getByRole('button', { name: 'More', exact: true }).click();
-    await expect(page.getByRole('menuitem', { name: 'Archive task' })).toBeVisible();
-  });
+  await checkTaskMenu(page);
 
   await checkScreen(page, 'the question before the task is archived', async () => {
     await page.getByRole('menuitem', { name: 'Archive task' }).click();
     await expect(page.getByRole('dialog', { name: 'Archive this task?' })).toBeVisible();
   });
   await page.getByRole('button', { name: 'Cancel' }).click();
+
+  await checkTaskSettings(page);
 
   await checkScreen(page, 'the question before the task is completed', async () => {
     await chooseStatus(page, 'Ready', 'Done');

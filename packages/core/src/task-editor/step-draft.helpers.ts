@@ -42,6 +42,14 @@ export function changeStepWaitForDoneDraft(
   return steps.map(step => (step.key === key ? { ...step, waitForDone } : step));
 }
 
+export function changeStepAnnouncesStartDraft(
+  steps: StepDraft[],
+  key: string,
+  announcesStart: boolean
+): StepDraft[] {
+  return steps.map(step => (step.key === key ? { ...step, announcesStart } : step));
+}
+
 export function changeStepRunsInBackgroundDraft(
   steps: StepDraft[],
   key: string,
@@ -52,10 +60,11 @@ export function changeStepRunsInBackgroundDraft(
 
 export function toStepRequests(steps: StepDraft[]): IdentifiedStepRequest[] {
   return steps.map(step => {
-    const { key, title, estimateSeconds, loopCount, waitForDone, runsInBackground, groupId } = step;
-    const settings = { title, estimateSeconds, loopCount, waitForDone, runsInBackground };
+    const { key, title, estimateSeconds, loopCount, groupId } = step;
+    const { waitForDone, runsInBackground, announcesStart } = step;
+    const flags = { waitForDone, runsInBackground, announcesStart };
     const progress = hasProgress(step) ? { progress: toStepProgress(step) } : {};
-    return { id: key, ...settings, groupId, ...progress };
+    return { id: key, title, estimateSeconds, loopCount, ...flags, groupId, ...progress };
   });
 }
 
