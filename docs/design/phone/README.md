@@ -5,8 +5,8 @@ This folder holds the approved phone design of every screen (#162). The desktop 
 ## Folder contents
 
 - `index.html` is a clickable mockup of the whole app. Open it in a browser and press anything.
-  - The buttons beside the phone show the dark theme, a running routine, a routine on
-    another device, music, and offline.
+  - The buttons beside the phone show the dark theme, a running routine, a step that needs more time
+    than its block has left, a routine on another device, music, and offline.
   - They also show how pages look while loading, after a failure, with nothing in them, and with
     problems.
 - `screenshots/` has one light and one dark picture of each screen, at 393 by 659 pixels.
@@ -32,8 +32,11 @@ mockup are samples.
 - Every header in notes and comments has an arrow on its left, and starts expanded. Notes and
   Comments each have an icon in their bar that collapses or expands all of their headers.
 - Home shows what runs now and what comes next. The whole day has its own page.
+- The run screen always shows the countdown and every button. "Open the step" opens the page of the
+  step that runs. When the step needs more time than is left, a line above the countdown says so.
 - While a routine runs on another device, a bar above the bottom bar shows its name and "Run here"
-  on every page. It shows no step and no time. Pressing "Run here" moves the run to this device.
+  on every page. It shows no step and no time. Pressing "Run here" moves the run to this device. The bar also
+  shows for a block whose event is on while the running device is off.
 - Each paused run has a bar of its own below it, the newest first. That bar says "paused on another
   device". "Run here" runs that routine on this device, and the other runs wait as paused. More than
   three bars scroll.
@@ -82,8 +85,8 @@ mockup are samples.
   the music bar is above the bar of the running step.
   - The image is a music note until #915.
   - Pressing the image, the title, or the artist opens Track details of the track that plays.
-  - Only the pictures of Home and the Music pages show this music bar. The other pictures still show an
-    older bar of the running step, with a music icon.
+  - Only the pictures of Home, the Music pages, and the run screen show this music bar. The other
+    pictures still show an older bar of the running step, with a music icon.
 - A track in the Library has a + button on its left, which adds it to a playlist, and a play button on
   its right. While the track plays, the play button is a pause button.
 - Pressing a track in the Library opens Track details. Holding it or right-clicking it does the same.
@@ -113,15 +116,19 @@ mockup are samples.
     the limit needs, each with a name and a length to change. Undo joins them again. The page of every
     step has "Split" too. Until #970, the row has an arrow in its place.
   - A routine marks the row of such a view in red, such as "1 step won't fit" (#705).
-- Starting a routine by hand asks first when a step won't fit, with "Start without it" and "Fix it"
+- Starting a routine by hand asks first when a step won't fit, with "Start anyway" and "Fix it"
   (#971). The question has only the step, its time, and the limit, such as "Run the cleaner": 15 min,
   limit 10 min. "Fix it" opens the view. A run that the calendar starts never asks.
-- A run that skips such a step says so in a message with the same words. The message is above the row
-  of the next step.
-- The last page of a run says "Run completed". Below the button, it lists each step that did not play,
-  with the reason (#705 for a step that is too long, #940 for a skipped step).
+- A step can need more time than its view has left. The run screen then says so above the countdown,
+  such as "Kitchen care ends in 10 min, this needs 15 min". "Open the step" is below the buttons (#705).
+  A block shows the same line.
+- When the time of the view is up, the step stops. A message above the row of the next step says so,
+  such as: Stopped "Run the cleaner" after 10 min, 5 min left.
+- The list of steps shows such a step with a pause icon and the word "stopped".
+- The last page of a run says "Run completed". Below the button, "Not finished" lists each step that a
+  view stopped, with the time that it has left (#705). "Did not play" lists each skipped step (#940).
 - "Skipped" is a built-in view (#972). Each row shows the reason in the place of the date: "Skipped by
-  you", "Too long for the limit", or "The block ended". You never put a task in it or take one out.
+  you", "The view's time was up", or "The block ended". You never put a task in it or take one out.
 - Steps move by dragging. They have no up and down buttons.
 - A step dropped anywhere on a group goes into the group. The group has an outline during the drag.
 - A row of the step list only shows its step. Pressing the row opens the step editor, which is a page

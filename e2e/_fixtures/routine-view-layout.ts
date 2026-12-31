@@ -41,7 +41,7 @@ export async function checkTooLongStepInRoutine(page: Page, longName: string): P
   const taskViewId = await addLimitedView(page, longName);
   await addRoutine(page, 'Long step', [{ taskViewId }, bed]);
   const row = page.getByRole('link', { name: /, Task view, 1 step won't fit/ });
-  const unplayed = page.getByRole('list', { name: 'Did not play' });
+  const unfinished = page.getByRole('list', { name: 'Not finished' });
 
   await checkScreen(page, 'a routine with a view whose step does not fit', async () => {
     await page.goto('/routines');
@@ -49,14 +49,20 @@ export async function checkTooLongStepInRoutine(page: Page, longName: string): P
     await expect(row).toBeVisible();
   });
 
-  await checkScreen(page, 'the message about a step that a run skipped', async () => {
+  await checkScreen(page, 'a step that needs more time than its view has', async () => {
     await startRoutine(page, 'Long step');
-    await expect(page.getByText(/^Skipped "/).filter({ visible: true })).toBeVisible();
+    const line = page.getByRole('group', { name: /ends in less than 1 min, this needs 24 h$/ });
+    await expect(line).toBeVisible();
   });
 
-  await checkScreen(page, 'the last page of a run with a step that did not play', async () => {
+  await checkScreen(page, 'the message about a step that its view stopped', async () => {
+    await page.clock.fastForward('01:01');
+    await expect(page.getByText(/^Stopped "/).filter({ visible: true })).toBeVisible();
+  });
+
+  await checkScreen(page, 'the last page of a run with a step that is not finished', async () => {
     await page.getByRole('button', { name: 'Done', exact: true }).click();
-    await expect(unplayed.getByText(longName)).toBeVisible();
+    await expect(unfinished.getByText(longName)).toBeVisible();
   });
 }
 
@@ -68,7 +74,7 @@ async function addLimitedView(page: Page, title: string): Promise<string> {
       name: `Limit ${title}`.slice(0, 200).trim(),
       filter: { type: 'group', match: 'all', conditions: [condition] },
       sorts: [],
-      limit: { unit: 'minutes', count: 1439 },
+      limit: { unit: 'minutes', count: 1 },
     },
     failOnStatusCode: true,
   });
