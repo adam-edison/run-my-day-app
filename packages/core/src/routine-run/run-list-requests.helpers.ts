@@ -8,19 +8,31 @@ import type { RoutineRunApis, RoutineRunClock, RunStoreInterface } from './routi
 import { writeRun } from './routine-run-requests.helpers';
 import type { RunListEvent } from './run-list.domain';
 
+const LONGEST_LISTS_READ_MILLISECONDS = 2000;
+
 export function createSavedRunsRead({
   runStore,
   blockApis,
 }: Pick<RoutineRunApis, 'runStore' | 'blockApis'>) {
   return fromCallback<RunListEvent>(({ sendBack }) => {
     const controller = new AbortController();
-    void attemptRunsRead(() => readRunsToRestore(runStore)).then(async read => {
-      const isAnythingLeft = read.runs.length > 0 || read.background.length > 0;
-      const listsRead = isAnythingLeft ? await attemptListsRead(blockApis, controller.signal) : [];
+    const deadline = setTimeout(() => controller.abort(), LONGEST_LISTS_READ_MILLISECONDS);
+    void attemptRunsRead(() => runStore.readRuns()).then(async saved => {
+      const isAnythingLeft = saved.runs.length > 0 || saved.background.length > 0;
+      const [read, listsRead] = isAnythingLeft
+        ? await Promise.all([
+            attemptRunsRead(() => runStore.readNewestRuns()),
+            attemptListsRead(blockApis, controller.signal),
+          ])
+        : [saved, []];
+      clearTimeout(deadline);
       listsRead.forEach(sendBack);
       sendBack({ type: 'runsRead', ...read });
     });
-    return () => controller.abort();
+    return () => {
+      clearTimeout(deadline);
+      controller.abort();
+    };
   });
 }
 
@@ -63,12 +75,6 @@ function createRunsRead(readRuns: () => Promise<DeviceRuns>) {
     const answer = attemptRunsRead(readRuns);
     void answer.then(read => sendBack({ type: 'runsRead', ...read }));
   });
-}
-
-async function readRunsToRestore(runStore: RunStoreInterface): Promise<DeviceRuns> {
-  const saved = await runStore.readRuns();
-  const isAnythingLeft = saved.runs.length > 0 || saved.background.length > 0;
-  return isAnythingLeft ? runStore.readNewestRuns() : saved;
 }
 
 async function attemptRunsRead(read: () => Promise<DeviceRuns>): Promise<DeviceRuns> {
