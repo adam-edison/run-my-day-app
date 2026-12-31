@@ -131,7 +131,7 @@ h1{margin:0 0 5px;font-size:27px;line-height:32px;font-weight:600;text-wrap:bala
 #guide li{border-top:1px solid #CFC3AB;padding:10px 0 11px;font-size:14.500px;line-height:20px;cursor:default}#guide li:hover{background:#F3EEE3}
 #guide li b{font-weight:600;display:block}#guide li span{display:flex;gap:10px}#guide li i{font-style:normal;color:#5E503D;width:48px;flex:none}
 @media(max-width:480px){body{padding:0 0 28px;gap:22px}#phone{width:100%;max-width:393px;border-radius:0;box-shadow:none}aside{padding:0 16px}}
-button:disabled{opacity:.42;cursor:default}.split:has(:disabled){opacity:.42}.split button:disabled{opacity:1}
+button:disabled{opacity:.42;cursor:default}
 #phone :disabled{pointer-events:none}
 #phone input,#phone textarea{user-select:text;font:inherit;color:var(--ink);outline-offset:-2px}
 #phone textarea{display:block;width:100%;resize:none;overflow:hidden;border:0;background:transparent}
@@ -173,7 +173,7 @@ textarea.input{border:1px solid var(--edge)!important}
 .labelmark{display:inline-flex;flex:none;vertical-align:-3px;margin-right:8px}.labelmark svg,.detail.whole .labelmark svg,.fact .labelmark svg{margin:0;fill:color-mix(in srgb,currentColor 26%,transparent)}.tagged{display:inline-flex;align-items:center;margin-right:18px;max-width:100%}.tagged .labelmark{margin-right:8px}.fact>.labelmark{margin:1px 0 0}.detail>.labelmark{margin:3px 0 0}.swatches{display:grid;grid-template-columns:repeat(10,1fr);margin:2px -5px 12px}.swatches button{height:40px;display:flex;align-items:center;justify-content:center}.swatches i{width:22px;height:22px;border-radius:50%;background:currentColor;display:flex;align-items:center;justify-content:center}.swatches .on i{outline:2px solid var(--ink);outline-offset:2px}
 .fullbody>.detail{flex:none}.detail.whole{height:auto;min-height:40px;padding-top:9px;padding-bottom:9px;align-items:flex-start}.detail.whole svg{margin-top:3px;flex:none}.detail.whole span{line-height:21px}.detail.whole .e{white-space:normal;overflow-wrap:anywhere}.fullbody>div:has(>.cal){border-top:0}.fullend{padding:8px 15px 10px;border-top:1px solid var(--line);background:var(--page);flex:none}
 .updatebar{min-height:42px;gap:8px;padding:0 8px 0 15px;background:var(--now);border-bottom:1px solid var(--line);flex:none}
-.spin{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--deep);border-radius:50%;animation:spin 1s linear infinite}.spin.wait{width:52px;height:52px;border:5px solid transparent;border-top-color:var(--soft);border-right-color:var(--soft);border-bottom-color:var(--soft)}@keyframes spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.spin{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--deep);border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.spin{animation:none}}
 .tabs:has(.tab:nth-child(5))~.off span,.sub .off span{display:none}
 .water{flex-direction:column;line-height:46px}.water small{font-size:14px;line-height:16px;font-weight:600}
 :is(.sheet,.drawer,.full) b.e{line-height:24px}
@@ -935,11 +935,6 @@ function nextPlay(result) {
   if (run.i + 1 >= run.plays.length) return endRun('complete');
   run.i += 1;
   run.left = run.plays[run.i].item.s;
-  showSaving(run);
-}
-function showSaving(run) {
-  run.saving = true;
-  setTimeout(() => { run.saving = false; render(); }, 400);
 }
 const showNow = () => setTimeout(() => $('.outline.now-slot')?.scrollIntoView({ block: 'nearest' }));
 const leaveRun = () => { state.stack = state.stack.filter((page) => !page.page.startsWith('Run')); state.ended = null; };
@@ -1390,10 +1385,9 @@ PAGES.Run = () => {
   if (state.ended || !run) return drawRun();
   const { item, rounds, loop } = run.plays[run.i], shown = [...rounds].reverse().find((round) => round.of > 1), bars = loop.of > 1 ? ['Loop', loop.n, loop.of] : shown ? [esc(shown.node.n), shown.n, shown.of] : null, next = run.plays[run.i + 1];
   const outer = rounds.filter((round) => round.of > 1 && round !== shown).map((round) => `${esc(round.node.n)} ${round.n} of ${round.of}`).join(', ');
-  const off = run.saving ? 'disabled' : '';
-  const middle = run.paused ? `<button class="ghost" ${off} ${act('pauseRun')}>${icon('play', 17)}Resume</button><button class="ghost danger" ${off} ${act('stopRun')}>${icon('stop', 16)}Stop</button>` : `<button class="ghost" ${off} ${act('pauseRun')}>${icon('pause', 17)}Pause</button><button class="ghost" ${off} ${act('skip')}>${icon('skip', 17)}Skip</button>`;
+  const middle = run.paused ? `<button class="ghost" ${act('pauseRun')}>${icon('play', 17)}Resume</button><button class="ghost danger" ${act('stopRun')}>${icon('stop', 16)}Stop</button>` : `<button class="ghost" ${act('pauseRun')}>${icon('pause', 17)}Pause</button><button class="ghost" ${act('skip')}>${icon('skip', 17)}Skip</button>`;
   return `<header class="r top"><button class="b" aria-label="Minimize routine" title="Minimize routine" ${act('minimize')}>${icon('down', 20)}</button><div class="g"><b class="e" style="display:block;font-weight:600;font-size:15px">${esc(run.name)}</b><span class="m" data-ends style="font-size:13px">ends ${endsAt(run)}</span></div><button class="b" aria-label="Keep screen awake" title="Keep screen awake" aria-pressed="${state.awake}" ${act('menu', 'awake')}>${icon('bulb', 18, state.awake ? INK : SOFT)}</button>${button('more', 'More', 'menu', 'run')}</header>
-    <div class="list runpage" id="list"><div class="runname wrap">${esc(item.n)}</div><div class="m" style="font-size:15px;line-height:20px;text-align:center;height:20px">${[outer, bars && `${bars[0]} ${bars[1]} of ${bars[2]}`].filter(Boolean).join(', ')}</div><div class="water num" data-water>${run.saving ? '<i class="spin wait" role="status" aria-label="Saving the last step"></i>' : `<span data-clock>${clock(run.left)}</span>`}${run.paused ? `<small>${run.pausedFor ? `Paused, resumes in <span data-pause>${clock(run.pausedFor)}</span>` : 'Paused'}</small>` : ''}</div><button class="done" ${off} ${act('done')}>${icon('tick', 20, ON, 2.25)}Done</button><div class="r" style="gap:8px">${middle}<span class="split"><button ${off} ${act('extend', 60)}>${icon('plus', 16)}1 min</button><button ${off} aria-label="Add more time" title="Add more time" aria-haspopup="menu" ${act('moreTime')}>${icon('down', 17)}</button></span></div><div class="g"></div>${voiceLine()}${waitingLine()}${more(run.saving ? '' : next ? `<span class="m">Next</span>&nbsp; ${esc(next.item.n)}` : 'All steps', act('runSteps'))}</div>`;
+    <div class="list runpage" id="list"><div class="runname wrap">${esc(item.n)}</div><div class="m" style="font-size:15px;line-height:20px;text-align:center;height:20px">${[outer, bars && `${bars[0]} ${bars[1]} of ${bars[2]}`].filter(Boolean).join(', ')}</div><div class="water num" data-water><span data-clock>${clock(run.left)}</span>${run.paused ? `<small>${run.pausedFor ? `Paused, resumes in <span data-pause>${clock(run.pausedFor)}</span>` : 'Paused'}</small>` : ''}</div><button class="done" ${act('done')}>${icon('tick', 20, ON, 2.25)}Done</button><div class="r" style="gap:8px">${middle}<span class="split"><button ${act('extend', 60)}>${icon('plus', 16)}1 min</button><button aria-label="Add more time" title="Add more time" aria-haspopup="menu" ${act('moreTime')}>${icon('down', 17)}</button></span></div><div class="g"></div>${voiceLine()}${waitingLine()}${more(next ? `<span class="m">Next</span>&nbsp; ${esc(next.item.n)}` : 'All steps', act('runSteps'))}</div>`;
 };
 const SETTING_PAGES = {
   Calendar: ['calendar', () => (!state.calendar ? 'Not connected' : isBad() ? `<span class="r" style="gap:6px">${icon('alert', 16, RED)}Reconnect needed</span>` : 'Connected'), () => (state.calendar ? setting('calendar', 'Google Calendar', isBad() ? 'Reconnect needed' : 'Connected', '', '') + (isBad() ? '' : setting('routine', 'Blocks calendar', state.blocksCalendar, 'down', act('pickBlocks')) + setting('timer', 'Last read', 'today at 10:42', '', '')) + `<div class="r detail"><button class="word" style="padding:0" ${act('disconnect')}>Disconnect Google Calendar</button></div>` : `<div class="r detail"><span class="m g" style="font-size:14px">Google Calendar is not connected.</span></div><div class="r detail"><button class="word deep" style="padding:0" ${act('connect')}>Connect Google Calendar</button></div>`)],

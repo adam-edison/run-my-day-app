@@ -66,10 +66,6 @@ mockup are samples.
     category, and a new tag, the button adds the item and closes the window.
   - Enter does the same in the picker of a routine. Pressing a row there adds it and closes the picker.
 - A page's less common actions are in its three-dot menu.
-- When you press "Done" or "Skip" during a run, you see the name of the next step at once. A turning
-  circle takes the place of its time, and the row for the step after it is empty.
-  - The buttons below the time are pale, and you cannot press them. When the circle goes away, you
-    see the time, and you can press the buttons again.
 - The run page has a "Voice" row at the bottom until the voice is on the device. It shows how much is
   downloaded, or a "Try again" button after a failed download.
   - The row then changes to "Announcements", and shows how many are prepared. It goes away when all
