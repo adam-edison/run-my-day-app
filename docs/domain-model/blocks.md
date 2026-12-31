@@ -87,6 +87,20 @@ You cannot stop a block that a calendar event started. You can pause it, or chan
 
 A block runs its list in order. The list can have the same task view in more than one position. Each run of a view continues from the point where the view's previous run ended. A block can repeat its list until the block ends. A block that repeats its list ends when a full pass over its list runs nothing. A routine in a repeating list plays on every pass, with the entries that play at that moment. Example: the Housework block, 09:00 to 11:00, repeats its list with the Tidy view. At 09:40 a pass runs nothing, so "Housework ended" plays and free time starts.
 
+A task view in a block plays the same tasks as a task view in a routine, by the table in routines.md. You get a task with a due date on that date, and on every later day until you complete it. A due time later in the day does not hold the task back. You get a task without a due date on every day until you complete it. An overdue task gets no special place: the sort of the view decides the order, and the limit of the view still counts. You get an overdue repeating task once in each block, also when its next due date has passed too.
+
+```text
+Work block, every day, with the Work view: Pay rent, one-time, due Friday; Answer email, no due date
+
+Wednesday  -> Answer email
+Friday     -> Pay rent, Answer email
+Saturday   -> Pay rent, when you did not complete it on Friday; Answer email
+
+Water plants, daily with "Keep them all", due Monday. You did not do it until Thursday.
+Thursday   -> Water plants once; you complete it -> due Tuesday, still overdue
+Friday     -> Water plants once
+```
+
 A task view can have a limit: a number of tasks or a number of minutes. The limit belongs to the view, as tasks.md describes. Each run of the view in a block or a routine ends when its limit is reached. A minutes limit works like the end of a block. Each step starts while the view has time left, also when the step needs more time than that. The run screen then shows the line above the countdown, as Look-ahead and buffer describes. It has the name of the view, the time that the view has left, and the time that the step needs. You can open the page of the step from the run screen. When the time of the view is up, the running step is interrupted, and it keeps its elapsed time. The view's next run continues it. A task that a limit stops partway resumes at its next step with the Ready or Interrupted status in the view's next run. A task that a limit stopped partway, and that you finish somewhere else before the view's next run, is passed over in that run. A task that a limit stopped in the view's last position in the block stays partly done and due.
 
 Overtime and an extension do not give the view more time. The view's time counts only while you play it, so a pause does not use it. A step in the background keeps running when the view ends.
