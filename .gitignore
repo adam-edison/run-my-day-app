@@ -12,4 +12,5 @@ playwright-report/
 logs/
 /.claude/worktrees/
 /working-files/
+/apps/client/public/speech/
 /.harness/

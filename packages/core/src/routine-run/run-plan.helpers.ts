@@ -1,23 +1,15 @@
-import { Temporal } from 'temporal-polyfill';
-
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
-import { toUserDate } from '../day-and-time/user-date.helpers';
-import type { Routine } from '../routine/routine.domain';
-import { toDueHere } from '../task/due-zone.helpers';
-import type { StepTreeItem } from '../task/step-group.domain';
+import type { Routine, RoutineAnnouncements } from '../routine/routine.domain';
 import type { RoundCounts } from '../task/step-loops.domain';
-import { toLoopsLeft, toNextLoop, toRoundCounts } from '../task/step-loops.helpers';
-import { toStepTree } from '../task/step-tree.helpers';
-import { toGroupEstimateSeconds } from '../task/task-estimate.helpers';
-import { toCompletionRecord } from '../task/completion-record.helpers';
-import { completeAllSteps, restartRecurringTask } from '../task/task-progress.helpers';
+import { toLoopsLeft, toRoundCounts } from '../task/step-loops.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
-import type { Step, StepGroup, Task, TaskStatus } from '../task/task.domain';
+import type { Step, Task } from '../task/task.domain';
+import { toOpenRunSteps, toTaskRunSteps } from './run-plan-steps.helpers';
 import type { PlayedTask, RunPlan } from './run-plan.domain';
+import type { DoneStepSave } from './run-save.domain';
 import type { RunContent } from './run-source.domain';
-import type { RunGroup, RunRoutine, RunStep, StepSave } from './saved-run.domain';
-
-const runnableStatuses = new Set<TaskStatus>(['ready', 'started']);
+import type { RunRoutine, RunStep } from './run-step.domain';
+import { isTaskPlaying, toCompletedTask } from './run-task.helpers';
 
 export function toRunName(content: RunContent): string {
   if (content.type === 'routine') {
@@ -25,6 +17,15 @@ export function toRunName(content: RunContent): string {
   }
 
   return content.type === 'task' ? content.task.title : content.step.title;
+}
+
+export function toRunAnnouncements(content: RunContent): RoutineAnnouncements {
+  if (content.type !== 'routine') {
+    return { announcesStart: false, announcesEnd: false };
+  }
+
+  const { announcesStart, announcesEnd } = content.routine;
+  return { announcesStart, announcesEnd };
 }
 
 export function toRunPlan(content: RunContent, history: DayAndTimeHistory, now: string): RunPlan {
@@ -37,7 +38,7 @@ export function toRunPlan(content: RunContent, history: DayAndTimeHistory, now: 
       ? toPlayedTasks(content.routine, history, now)
       : toStartedTasks(content.task);
   return {
-    steps: playedTasks.flatMap(toOpenRunSteps),
+    steps: playedTasks.flatMap(toTaskRunSteps),
     saves: playedTasks.flatMap(toLooplessStepSaves),
   };
 }
@@ -49,28 +50,18 @@ export function toPlanWithoutTasks({ steps, saves }: RunPlan, taskIds: string[])
   };
 }
 
-function toOneStepPlan(task: Task, stepId: string): RunPlan {
-  const started = toStartedTasks(task);
-  const steps = started.flatMap(toOpenRunSteps).filter(step => step.stepId === stepId);
-  const saves = started.flatMap(toLooplessStepSaves);
-  return {
-    steps: steps.filter(step => isSameRound(step, steps[0])),
-    saves: saves.filter(({ request }) => request.stepId === stepId).map(toSaveOfOneStep),
-  };
+export function toRoutineWithoutTasks(routine: Routine, taskIds: string[]): Routine {
+  const entries = routine.entries.flatMap((entry): Routine['entries'] => {
+    if ('routine' in entry) {
+      return [{ ...entry, routine: toRoutineWithoutTasks(entry.routine, taskIds) }];
+    }
+
+    return taskIds.includes(entry.task.id) ? [] : [entry];
+  });
+  return { ...routine, entries };
 }
 
-function toSaveOfOneStep({
-  request,
-  stepTitle,
-}: ReturnType<typeof toLooplessStepSaves>[number]): StepSave {
-  return { request: { ...request, run: { ...request.run, isLastOfTask: false } }, stepTitle };
-}
-
-function toStartedTasks(task: Task): PlayedTask[] {
-  return isLockedStatus(task.status) ? [] : [{ task, entryKey: `0:${task.id}`, routines: [] }];
-}
-
-function toLooplessStepSaves({ task }: PlayedTask) {
+export function toLooplessStepSaves({ task }: Pick<PlayedTask, 'task'>) {
   const openSteps = task.steps.filter(step => step.status !== 'done');
   const loopless = openSteps.filter(step => !hasLoopsLeft(task, step));
   const isNothingLeft = loopless.length === openSteps.length;
@@ -89,6 +80,27 @@ function toLooplessStepSaves({ task }: PlayedTask) {
     },
     stepTitle: step.title,
   }));
+}
+
+function toOneStepPlan(task: Task, stepId: string): RunPlan {
+  const started = toStartedTasks(task);
+  const steps = started.flatMap(toOpenRunSteps).filter(step => step.stepId === stepId);
+  const saves = started.flatMap(toLooplessStepSaves);
+  return {
+    steps: steps.filter(step => isSameRound(step, steps[0])),
+    saves: saves.filter(({ request }) => request.stepId === stepId).map(toSaveOfOneStep),
+  };
+}
+
+function toSaveOfOneStep({
+  request,
+  stepTitle,
+}: ReturnType<typeof toLooplessStepSaves>[number]): DoneStepSave {
+  return { request: { ...request, run: { ...request.run, isLastOfTask: false } }, stepTitle };
+}
+
+function toStartedTasks(task: Task): PlayedTask[] {
+  return isLockedStatus(task.status) ? [] : [{ task, entryKey: `0:${task.id}`, routines: [] }];
 }
 
 function toRunRoundCounts(task: Task, step: Step): RoundCounts {
@@ -120,81 +132,11 @@ function toEntryTasks(
       return [{ task: entry.task, routines }];
     }
 
-    const { id: routineId, name, isArchived } = entry.routine;
-    const inner = { key: `${index}:${routineId}`, name, routineId };
+    const { id: routineId, name, isArchived, announcesStart, announcesEnd } = entry.routine;
+    const key = `${index}:${routineId}`;
+    const inner = { key, name, routineId, announcesStart, announcesEnd };
     return isArchived ? [] : toEntryTasks(entry.routine, [...routines, inner]);
   });
-}
-
-function toOpenRunSteps(played: PlayedTask): RunStep[] {
-  const { groups, steps } = played.task;
-  const openSteps = steps.filter(step => step.status !== 'done');
-  return toStepTree(groups, openSteps).flatMap(item => toItemRunSteps(item, played, []));
-}
-
-function toItemRunSteps(
-  item: StepTreeItem<StepGroup, Step>,
-  played: PlayedTask,
-  outerGroups: RunGroup[]
-): RunStep[] {
-  if (item.type === 'step') {
-    return toLoopRunSteps(item.step, played, outerGroups);
-  }
-
-  if (!hasSteps(item)) {
-    return [];
-  }
-
-  const { id, name, loopCount: roundCount } = item.group;
-  const { steps, groups } = played.task;
-  const estimateSeconds = toGroupEstimateSeconds(steps, groups, item.group);
-  const rounds = Array.from({ length: roundCount }, (_, index) => index + 1);
-  return rounds.flatMap(roundNumber => {
-    const runGroups = [...outerGroups, { id, name, roundNumber, roundCount, estimateSeconds }];
-    return item.items.flatMap(inner => toItemRunSteps(inner, played, runGroups));
-  });
-}
-
-function toLoopRunSteps(
-  step: Step,
-  { task, entryKey, routines }: PlayedTask,
-  groups: RunGroup[]
-): RunStep[] {
-  return toLoopsOfRound(step, groups).map(loop => ({
-    entryKey,
-    routines,
-    taskId: task.id,
-    taskTitle: task.title,
-    completionCount: task.completionCount,
-    stepId: step.id,
-    stepTitle: step.title,
-    estimateSeconds: step.estimateSeconds,
-    waitForDone: step.waitForDone,
-    runsInBackground: step.runsInBackground,
-    loopNumber: loop + 1,
-    loopCount: step.loopCount,
-    groups,
-  }));
-}
-
-function toLoopsOfRound(step: Step, groups: RunGroup[]): number[] {
-  const [group, outerGroup] = [...groups].reverse();
-  const roundCount = group?.roundCount ?? 1;
-  const next = toNextLoop(step, roundCount);
-  const nextRound = next.outerRound * roundCount + next.round;
-  const outerRound = (outerGroup?.roundNumber ?? 1) - 1;
-  const round = outerRound * roundCount + (group?.roundNumber ?? 1) - 1;
-
-  if (round < nextRound) {
-    return [];
-  }
-
-  const firstLoop = round === nextRound ? next.loop : 0;
-  return Array.from({ length: step.loopCount - firstLoop }, (_, index) => firstLoop + index);
-}
-
-function hasSteps(item: StepTreeItem<StepGroup, Step>): boolean {
-  return item.type === 'step' || item.items.some(hasSteps);
 }
 
 function isSameRound({ groups }: RunStep, first: RunStep | undefined): boolean {
@@ -204,25 +146,4 @@ function isSameRound({ groups }: RunStep, first: RunStep | undefined): boolean {
 function hasLoopsLeft(task: Task, step: Step): boolean {
   const counts = toRoundCounts(step.groupId, task.groups);
   return toLoopsLeft(step, counts) > 0;
-}
-
-function toCompletedTask(task: Task, history: DayAndTimeHistory, now: string): Task {
-  const steps = completeAllSteps(task.steps, task.groups);
-  const completion = toCompletionRecord(task, 'done', now);
-  const done = { ...task, steps, status: 'done' as const, ...completion };
-  return restartRecurringTask(done, { history, now });
-}
-
-function isTaskPlaying(task: Task, history: DayAndTimeHistory, now: string): boolean {
-  if (!runnableStatuses.has(task.status)) {
-    return false;
-  }
-
-  if (task.due === null) {
-    return true;
-  }
-
-  const today = toUserDate(history, now);
-  const { date } = toDueHere(task.due, { history, now });
-  return Temporal.PlainDate.compare(date, today) <= 0;
 }

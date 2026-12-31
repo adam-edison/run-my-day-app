@@ -3,6 +3,7 @@ import type {
   CompleteTaskRequest,
   CreateTaskInput,
   CreateTaskResult,
+  InterruptStepRequest,
   MarkStepDoneRequest,
   NextDateRequest,
   RestoreProgressRequest,
@@ -15,9 +16,11 @@ import type {
 } from '@run-my-day/core/task';
 import {
   type CompleteTaskResult,
+  type InterruptStepResult,
   type LoadTaskResult,
   type MarkStepDoneResult,
   type RestoreProgressResult,
+  type RunStepApiInterface,
   type SaveTaskResult,
   type SetStepReadyResult,
   type TaskEditorApiInterface,
@@ -65,7 +68,9 @@ const UNDO_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
   CONFLICT: 'undoOutdated',
 };
 
-export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
+export class TaskApiClient
+  implements TaskApiInterface, TaskEditorApiInterface, RunStepApiInterface
+{
   private readonly serverConnection: ServerConnectionInterface;
 
   constructor({ serverConnection }: TaskApiClientInput) {
@@ -138,6 +143,18 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
     try {
       const task = await this.serverConnection.rpc.tasks.setStepReady(request, { signal });
       return { type: 'setReady', task };
+    } catch (error) {
+      return toRejection(error, TASK_REJECTION_BY_CODE);
+    }
+  }
+
+  async interruptStep(
+    request: InterruptStepRequest,
+    signal: AbortSignal
+  ): Promise<InterruptStepResult> {
+    try {
+      const task = await this.serverConnection.rpc.tasks.interruptStep(request, { signal });
+      return { type: 'interrupted', task };
     } catch (error) {
       return toRejection(error, TASK_REJECTION_BY_CODE);
     }

@@ -3,12 +3,12 @@ import { useState } from 'react';
 
 import { PageMessage } from '../../layout/components/PageMessage.component';
 import { useTimedValue } from '../../layout/hooks/use-timed-value.hook';
+import { ArchivedItemsLink } from '../../navigation/components/ArchivedItemsLink.component';
 import { PageList } from '../../navigation/components/PageList.component';
 import { rowMinHeight } from '../../theme/theme.domain';
 import { useNewPlaylist } from '../hooks/use-new-playlist.hook';
 import { usePlaylistScreen } from '../hooks/use-playlist-screen.hook';
 import { highlightMilliseconds } from '../playlist.domain';
-import { ArchivedPlaylistsLink } from './ArchivedPlaylistsLink.component';
 import { NewPlaylistDialog } from './NewPlaylistDialog.component';
 import { PlaylistLoadMessage } from './PlaylistLoadMessage.component';
 import { PlaylistRow } from './PlaylistRow.component';
@@ -68,7 +68,9 @@ export function PlaylistsScreen() {
           )}
           footer={
             isArchivedShown && (
-              <ArchivedPlaylistsLink
+              <ArchivedItemsLink
+                href="/playlists/archived"
+                name="Archived playlists"
                 count={archivedPlaylists.length}
                 isStriped={shownPlaylists.length % 2 === 1}
               />

@@ -1,16 +1,23 @@
 import type { RunEvent } from '../activity-log/run-event.domain';
 import type {
   PauseChange,
-  RunEndRecord,
-  RunFields,
-  RunStartRecord,
+  LoggedRunEnd,
+  LoggedRunStart,
   StepExtension,
+  StepRunOwner,
   StepRunRecord,
 } from './run-record.domain';
 
-export function toRunStartedEvent(record: RunStartRecord): RunEvent {
+export function toRunStartedEvent(record: LoggedRunStart): RunEvent {
   const { runId, startedAt } = record;
   const fields = { occurredAt: startedAt, eventType: 'runStarted' } as const;
+
+  if ('blockId' in record) {
+    const { blockId, blockName, isRestart } = record;
+    const eventType = isRestart ? 'runRestarted' : 'runStarted';
+    const changes = { runId, blockName };
+    return { ...fields, eventType, itemType: 'block', itemId: blockId, changes };
+  }
 
   if ('routineId' in record) {
     const { routineId, routineName } = record;
@@ -23,16 +30,24 @@ export function toRunStartedEvent(record: RunStartRecord): RunEvent {
     : { ...fields, itemType: 'task', itemId: taskId, changes: { runId } };
 }
 
-export function toRunEndedEvents(record: RunEndRecord): RunEvent[] {
-  const pauseEvents = record.pauseChanges.map(change => toPauseEvent(record, change));
-  const extendedEvents = record.extensions.map(extension => toExtendedEvent(record, extension));
-  const stepRunEvents = record.stepRuns.map(stepRun => toStepRunEvent(record, stepRun));
+export function toRunEndedEvents(record: LoggedRunEnd): RunEvent[] {
+  const owner = toStepRunOwner(record);
+  const pauseEvents = record.pauseChanges.map(change => toPauseEvent(owner, change));
+  const extendedEvents = record.extensions.map(extension => toExtendedEvent(owner, extension));
+  const stepRunEvents = record.stepRuns.map(stepRun => toStepRunEvent(owner, stepRun));
   return [...pauseEvents, ...extendedEvents, ...stepRunEvents, ...toRunEndEvents(record)];
 }
 
-function toRunEndEvents(record: RunEndRecord): RunEvent[] {
-  const { runId, endedAt, outcome, doneStepCount } = record;
+function toRunEndEvents(record: LoggedRunEnd): RunEvent[] {
+  const { runId, endedAt } = record;
   const fields = { occurredAt: endedAt, eventType: 'runEnded' } as const;
+
+  if ('blockId' in record) {
+    const { blockId, blockName } = record;
+    return [{ ...fields, itemType: 'block', itemId: blockId, changes: { runId, blockName } }];
+  }
+
+  const { outcome, doneStepCount } = record;
   const changes = { runId, outcome, doneStepCount };
 
   if ('routineId' in record) {
@@ -46,17 +61,26 @@ function toRunEndEvents(record: RunEndRecord): RunEvent[] {
     : [{ ...fields, itemType: 'task', itemId: record.taskId, changes }];
 }
 
-function toStepChanges(record: RunFields, taskId: string) {
+function toStepRunOwner(record: LoggedRunEnd): StepRunOwner {
   const { runId } = record;
-  return 'routineId' in record
-    ? { runId, routineId: record.routineId, routineName: record.routineName, taskId }
-    : { runId, taskId };
+
+  if ('blockId' in record) {
+    return { runId, blockId: record.blockId, blockName: record.blockName };
+  }
+
+  if ('routineId' in record) {
+    const { routineId, routineName, block } = record;
+    const routine = { runId, routineId, routineName };
+    return block === undefined ? routine : { ...routine, blockId: block.id, blockName: block.name };
+  }
+
+  return { runId };
 }
 
-function toPauseEvent(record: RunEndRecord, change: PauseChange): RunEvent {
+function toPauseEvent(owner: StepRunOwner, change: PauseChange): RunEvent {
   const { taskId, stepId, occurredAt } = change;
   const fields = { occurredAt, itemType: 'step', itemId: stepId } as const;
-  const changes = toStepChanges(record, taskId);
+  const changes = { ...owner, taskId };
   return change.type === 'paused'
     ? {
         ...fields,
@@ -67,7 +91,7 @@ function toPauseEvent(record: RunEndRecord, change: PauseChange): RunEvent {
 }
 
 function toExtendedEvent(
-  record: RunEndRecord,
+  owner: StepRunOwner,
   { taskId, stepId, occurredAt, addedSeconds }: StepExtension
 ): RunEvent {
   return {
@@ -75,12 +99,12 @@ function toExtendedEvent(
     itemType: 'step',
     itemId: stepId,
     eventType: 'extended',
-    changes: { ...toStepChanges(record, taskId), addedSeconds },
+    changes: { ...owner, taskId, addedSeconds },
   };
 }
 
 function toStepRunEvent(
-  record: RunEndRecord,
+  owner: StepRunOwner,
   { taskId, stepId, startedAt, estimateSeconds, realSeconds, outcome }: StepRunRecord
 ): RunEvent {
   return {
@@ -88,6 +112,6 @@ function toStepRunEvent(
     itemType: 'step',
     itemId: stepId,
     eventType: 'run',
-    changes: { ...toStepChanges(record, taskId), estimateSeconds, realSeconds, outcome },
+    changes: { ...owner, taskId, estimateSeconds, realSeconds, outcome },
   };
 }

@@ -16,6 +16,8 @@ export type {
   LoadTaskResult,
   MarkStepDoneResult,
   SaveTaskResult,
+  InterruptStepResult,
+  RunStepApiInterface,
   SetStepReadyResult,
   TaskEditorApiInterface,
   TaskEditorRefusal,
@@ -46,6 +48,7 @@ export {
   toDurationSeconds,
 } from './duration-entry.helpers';
 export {
+  changeStepAnnouncesStartDraft,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
   changeStepRunsInBackgroundDraft,

@@ -17,12 +17,12 @@ describe('change stream', () => {
     actor.send({ type: 'connectRequested' });
     expect(notices).toEqual([]);
     connections[0]?.receive({ type: 'alive' });
-    expect(notices).toEqual(['copy', 'comments']);
+    expect(notices).toEqual(['copy', 'comments', 'calendar']);
     connections[0]?.receive({ type: 'changed', area: 'copy' });
     connections[0]?.receive({ type: 'alive' });
     connections[0]?.receive({ type: 'changed', area: 'comments' });
 
-    expect(notices).toEqual(['copy', 'comments', 'copy', 'comments']);
+    expect(notices).toEqual(['copy', 'comments', 'calendar', 'copy', 'comments']);
     expect(connections).toHaveLength(1);
   });
 
@@ -39,7 +39,7 @@ describe('change stream', () => {
 
     expect(connectionsBeforeASecond).toBe(1);
     expect(connections).toHaveLength(2);
-    expect(notices).toEqual(['copy', 'comments', 'copy', 'comments']);
+    expect(notices).toEqual(['copy', 'comments', 'calendar', 'copy', 'comments', 'calendar']);
   });
 
   it('waits one second and then two seconds while the server cannot be reached', async () => {

@@ -9,6 +9,7 @@ import {
   toItemsById,
   toOrderedItems,
 } from '../change/item-changes.helpers';
+import { isAnnouncementOn } from './announcement-setting.helpers';
 import type { IdentifiedStepRequest, StepChanges, StepList } from './step-changes.domain';
 import type { StepTreeEntry, StepTreeItem } from './step-group.domain';
 import { defaultStepRunsInBackground } from './step-limits.domain';
@@ -18,17 +19,16 @@ import { toFlatSteps, hasSameOuterGroup, toNestedItems, toStepTree } from './ste
 import type { Task } from './task.domain';
 
 export function toStepList({ groups, steps }: Pick<Task, 'groups' | 'steps'>): StepList {
-  const stepRequests = steps.map(
-    ({ id, title, estimateSeconds, loopCount, waitForDone, runsInBackground, groupId }) => ({
-      id,
-      title,
-      estimateSeconds,
-      loopCount,
-      waitForDone,
-      runsInBackground,
-      groupId,
-    })
-  );
+  const stepRequests = steps.map(({ id, title, estimateSeconds, loopCount, groupId, ...step }) => ({
+    id,
+    title,
+    estimateSeconds,
+    loopCount,
+    waitForDone: step.waitForDone,
+    runsInBackground: step.runsInBackground,
+    announcesStart: step.announcesStart,
+    groupId,
+  }));
   return { groups, steps: stepRequests };
 }
 
@@ -140,5 +140,6 @@ function toUnplaced({ id, name, loopCount, parentGroupId = null }: StepGroupRequ
 
 function toSettings({ progress: _progress, ...settings }: IdentifiedStepRequest) {
   const { runsInBackground = defaultStepRunsInBackground } = settings;
-  return { ...settings, runsInBackground };
+  const announcesStart = isAnnouncementOn(settings.announcesStart);
+  return { ...settings, runsInBackground, announcesStart };
 }

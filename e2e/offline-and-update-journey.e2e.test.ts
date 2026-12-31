@@ -89,15 +89,13 @@ test('the device keeps a run for its account, opens the app without a network, a
       .toEqual(['Cold shower']);
   });
 
-  await test.step('a change after the session ends is saved after signing in again', async () => {
+  await test.step('a change that is not saved when the session ends is saved after signing in again', async () => {
     const title = page.getByLabel('Title', { exact: true });
     await expect(badge).toBeHidden({ timeout: 10_000 });
     await page.getByRole('link', { name: 'Cold shower', exact: true }).click();
     await expect(title).toHaveValue('Cold shower');
-    const refusedSave = page.waitForResponse('**/rpc/tasks/update');
-    await context.clearCookies();
     await title.fill('Warm shower');
-    expect((await refusedSave).status()).toBe(401);
+    await context.clearCookies();
     await expect(page).toHaveURL('/sign-in');
     await page.reload();
     await fillSignIn(page, account);

@@ -5,6 +5,8 @@ import { toRunStore } from '../_fixtures/routine-run/routine-run';
 import { openRunsByHand, toStepSource, toTaskOf } from '../_fixtures/routine-run/run-by-hand';
 import { readRunList } from '../_fixtures/routine-run/run-list';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+
 const MINUTE = 60 * 1000;
 
 beforeEach(() => {
@@ -190,7 +192,7 @@ describe('a run by hand after the app closes', () => {
       .map(({ source, name, ...contents }) =>
         toCurrentRun({ ...contents, routineId: source.id, routineName: name })
       );
-    const deviceRuns = { runs: olderRuns, background: [], elsewhere: null };
+    const deviceRuns = { runs: olderRuns, background: [], eventMemory, elsewhere: null };
 
     const { actor: reopened } = openRunsByHand(task, {
       ...toRunStore(),

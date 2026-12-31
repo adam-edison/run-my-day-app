@@ -15,10 +15,11 @@ import {
   toStoppedStepContents,
   toTimeLeft,
 } from './routine-run-steps.helpers';
+import { emptyRunContents } from './empty-run.helpers';
 import type { RunIdsInterface } from './inner-run.domain';
 import { withInnerRunIds } from './inner-run.helpers';
 import { skipTransitions } from './run-skip.helpers';
-import { toPlanWithoutTasks, toRunName, toRunPlan } from './run-plan.helpers';
+import { toPlanWithoutTasks, toRunAnnouncements, toRunName, toRunPlan } from './run-plan.helpers';
 import { toContextAfterPause, toPausedContents, toResumedContents } from './run-pause.helpers';
 import { toExtendedContents } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
@@ -53,46 +54,20 @@ export const overtimeState = {
   },
 } as const;
 
-const emptyRunContents = {
-  runId: '',
-  source: { type: 'routine' as const, id: '' },
-  name: '',
-  timeZone: '',
-  steps: [],
-  currentIndex: 0,
-  currentStartedAt: 0,
-  pausedAt: null,
-  pauseSeconds: null,
-  pausedMilliseconds: 0,
-  extendedMilliseconds: 0,
-  runStartedAt: '',
-  stepRuns: [],
-  pauseChanges: [],
-  downtimes: [],
-  extensions: [],
-  skippedIndexes: [],
-  awayTaskIds: [],
-  stoppedTaskIds: [],
-  busyTaskIds: [],
-  innerRuns: [],
-  innerRunRecords: [],
-  saves: [],
-  notes: [],
-  isRestored: false,
-  isStartRecorded: false,
-};
-
 export function toFirstContents(
-  { savedRun, isStartRecorded = true, ...input }: RoutineRunInput,
+  { savedRun, isStartRecorded = true, nextBlock = null, ...input }: RoutineRunInput,
   clock: RoutineRunClock
 ): RoutineRunContext {
   if (savedRun === null) {
-    return { ...emptyRunContents, ...input };
+    return { ...emptyRunContents, ...input, nextBlock };
   }
 
   const now = readNow(clock);
   const { deviceTimeZone } = input;
-  return { deviceTimeZone, isStartRecorded, ...toRestoredContents(savedRun, now) };
+  const restored = toRestoredContents(savedRun, now);
+  const expected = nextBlock ?? restored.nextBlock;
+  const contents = { deviceTimeZone, isStartRecorded, completedInnerRuns: [], ...restored };
+  return { ...contents, nextBlock: expected };
 }
 
 export function createRunDelays(clock: RoutineRunClock) {
@@ -185,9 +160,11 @@ function toStartedContents({ context, event }: RoutineRunPieceInput, now: Date) 
   const plan = toRunPlan(event.content, history, moment);
   return {
     ...emptyRunContents,
+    nextBlock: context.nextBlock,
     runId: context.runId,
     source: context.source,
     name: toRunName(event.content),
+    ...toRunAnnouncements(event.content),
     timeZone: toTimeZoneAt(history, moment),
     ...toPlanWithoutTasks(plan, context.busyTaskIds),
     currentStartedAt: now.getTime(),

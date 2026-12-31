@@ -1,7 +1,11 @@
 import { oc } from '@orpc/contract';
 import { z } from 'zod';
 
-import { completeTaskRequestSchema, setStepReadyRequestSchema } from '../task/task-change.domain';
+import {
+  completeTaskRequestSchema,
+  interruptStepRequestSchema,
+  setStepReadyRequestSchema,
+} from '../task/task-change.domain';
 import { createTaskRequestSchema } from '../task/task-create.domain';
 import {
   markStepDoneRequestSchema,
@@ -49,6 +53,14 @@ export const taskContract = {
       summary: 'Set a done step back to Ready, and open its Done task again',
     })
     .input(setStepReadyRequestSchema)
+    .output(taskSchema),
+  interruptStep: oc
+    .route({
+      method: 'POST',
+      path: '/tasks/{id}/steps/{stepId}/interrupted',
+      summary: 'Keep the elapsed time of a step that its block stopped partway',
+    })
+    .input(interruptStepRequestSchema)
     .output(taskSchema),
   restoreProgress: oc
     .route({

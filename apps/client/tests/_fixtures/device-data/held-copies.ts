@@ -3,6 +3,7 @@ import type { Task } from '@run-my-day/core/task';
 
 import { startSync } from '../../../../../packages/core/tests/_fixtures/sync/sync-fakes';
 import { DeviceLoaderClient } from '../../../src/device-data/api/device-loader.client';
+import { ScreenPaintClient } from '../../../src/device-data/api/screen-paint.client';
 import { DeviceOutboxClient } from '../../../src/device-data/api/device-outbox.client';
 import { DeviceRunStoreClient } from '../../../src/device-data/api/device-run-store.client';
 import { DeviceStoreClient } from '../../../src/device-data/api/device-store.client';
@@ -19,6 +20,7 @@ const emptyCopy: DeviceCopy = {
   routines: [],
   taskViews: [],
   playlists: [],
+  blocks: [],
   playedTracks: [],
   labels: [],
   history: [],
@@ -45,7 +47,7 @@ export async function openHeldCopies(onDevice: Task[] | null) {
   const serverApis = { ...new DeviceServerFake({ tasks: onDevice ?? [] }).apis, deviceCopyApi };
   const { clock } = deviceMomentSource;
   const syncServer = new SyncServerClient({ deviceData, serverApis, clock });
-  const loader = new DeviceLoaderClient(deviceData, syncServer);
+  const loader = new DeviceLoaderClient(deviceData, syncServer, new ScreenPaintClient());
   const events: string[] = [];
   deviceData.subscribe(event => events.push(event));
 

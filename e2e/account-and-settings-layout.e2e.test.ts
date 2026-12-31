@@ -1,16 +1,19 @@
 import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
+import { checkBlockRun } from './_fixtures/block-layout';
 import { readBox } from './_fixtures/boxes';
 import { blocksCalendarMenu, calendarTest, readAheadDialog } from './_fixtures/calendar';
 import { checkLabelPages } from './_fixtures/label-layout';
+import { waitForRequestsLeft } from './_fixtures/request-limit';
 import { checkScreen } from './_fixtures/screen-fit';
 import { expect } from './_fixtures/test-with-server';
 
 calendarTest.use({ timezoneId: 'Etc/GMT+11' });
 
 calendarTest(
-  'nothing on the account pages, on the Settings pages, or ' +
-    'in their menus and dialogs is cut off, overlaps, or lies under a bar',
+  'nothing on the account pages, on the Settings pages, in their menus and dialogs, ' +
+    'or in the run of a calendar block is cut off, overlaps, or lies under a bar',
   async ({ page, google }) => {
+    calendarTest.setTimeout(150_000);
     const account = {
       name: 'Ada',
       email: 'settings-layout@example.com',
@@ -79,6 +82,13 @@ calendarTest(
       expect((await readBox(dark)).height).toBe(44);
     });
 
+    await checkScreen(page, 'the Announcements page after a failed download', async () => {
+      await page.goto('/settings/announcements');
+      await expect(page.getByText('Could not download')).toBeVisible();
+      const again = page.getByRole('button', { name: 'Download the voice again' });
+      expect((await readBox(again)).height).toBeGreaterThanOrEqual(44);
+    });
+
     await checkLabelPages(page);
 
     await checkScreen(page, 'the choice of the first day of the week', async () => {
@@ -140,7 +150,11 @@ calendarTest(
       ).toBeVisible();
     });
 
+    await checkBlockRun(page, { google, longName });
+    await waitForRequestsLeft(page, 110);
+
     await checkScreen(page, 'the window for days to read ahead, with an error', async () => {
+      await page.goto('/settings/calendar');
       await page.getByRole('button', { name: 'Read ahead, 2 days' }).click();
       await readAheadDialog(page).getByLabel('Number of days').fill('91');
       await readAheadDialog(page).getByRole('button', { name: 'Save' }).click();

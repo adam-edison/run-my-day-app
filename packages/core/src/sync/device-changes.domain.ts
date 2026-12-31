@@ -1,3 +1,4 @@
+import type { Block, BlockRefusal } from '../block/block.domain';
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type { Label } from '../label/label.domain';
 import type { Playlist, PlaylistRejection } from '../playlist/playlist.domain';
@@ -32,11 +33,16 @@ export type DeviceRoutineChange =
 export type DevicePlaylistChange =
   { type: 'changed'; playlist: Playlist } | { type: 'rejected'; rejection: PlaylistRejection };
 
+export type DeviceBlockChange =
+  | { type: 'changed'; block: Block }
+  | { type: 'rejected'; refusal: BlockRefusal | { rejection: 'invalidBlock' } };
+
 export interface DeviceCopy {
   tasks: Task[];
   routines: SavedRoutine[];
   taskViews: TaskView[];
   playlists: Playlist[];
+  blocks: Block[];
   playedTracks: PlayedTrack[];
   labels: Label[];
 }

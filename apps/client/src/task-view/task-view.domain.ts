@@ -170,9 +170,15 @@ export interface RenameViewDialogProps {
   rename: RenameViewProps;
 }
 
+export interface ViewBlocksText {
+  viewId: string;
+  text: string;
+}
+
 export interface DeleteViewProps {
   isOpen: boolean;
   isDeleting: boolean;
+  detail: string;
   problem: string | null;
   onConfirm: () => void;
   onCancel: () => void;
@@ -182,6 +188,7 @@ export interface DeleteViewProps {
 export interface TaskListMenuProps extends QueryCounts {
   areDoneAndCanceledShown: boolean | null;
   onShowDoneAndCanceled: (areShown: boolean) => void;
+  onOpenPlan: (() => void) | null;
 }
 
 export interface TaskViewLineProps extends TaskListMenuProps {

@@ -17,23 +17,34 @@ export function toRunPausedFrom(run: SavedRun, laterStart: number): SavedRun {
 
   const { currentStartedAt } = run;
   const from = Math.max(laterStart, currentStartedAt);
+
+  if (run.isStepStarted === false) {
+    return { ...run, pausedAt: run.pausedAt ?? from, pauseSeconds: null };
+  }
+
   const elapsed = toElapsedAt(run, from);
   const pauseChanges = (run.pauseChanges ?? []).filter(change => toMoment(change) <= from);
-  const [pause] = pauseChanges
-    .slice(-1)
-    .filter(change => change.type === 'paused' && toMoment(change) >= currentStartedAt);
+  const [pause] = listOpenPauses(pauseChanges, currentStartedAt);
 
-  if (pause?.type === 'paused' && pause.lengthSeconds === null) {
+  if (pause?.lengthSeconds === null) {
     const pausedAt = toMoment(pause);
     const pausedMilliseconds = pausedAt - currentStartedAt - elapsed;
     return { ...run, pausedAt, pauseSeconds: null, pausedMilliseconds, pauseChanges };
   }
 
   const pausedAt = pause === undefined ? null : toMoment(pause);
-  const pauseSeconds = pause?.type === 'paused' ? pause.lengthSeconds : null;
-  const paused = toContextAfterPause({ ...run, pausedAt, pauseSeconds, pauseChanges }, from);
+  const pauseSeconds = pause?.lengthSeconds ?? null;
+  const paused = toContextAfterPause(
+    { ...run, isStepStarted: true, pausedAt, pauseSeconds, pauseChanges },
+    from
+  );
   const pausedMilliseconds = from - currentStartedAt - elapsed;
   return { ...run, ...toPausedContents(paused, from, null), pausedMilliseconds };
+}
+
+function listOpenPauses(changes: PauseChange[], stepStartedAt: number) {
+  const last = changes.slice(-1).filter(change => toMoment(change) >= stepStartedAt);
+  return last.flatMap(change => (change.type === 'paused' ? [change] : []));
 }
 
 function toElapsedAt(run: SavedRun, from: number): number {

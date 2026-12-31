@@ -2,6 +2,8 @@ import type { Crumb, CrumbRoot } from './navigation.domain';
 
 export const routinesRoot: CrumbRoot = { name: 'Routines', path: '/routines' };
 
+export const blocksRoot: CrumbRoot = { name: 'Plan › Blocks', path: '/blocks' };
+
 export const tasksRoot: CrumbRoot = { name: 'Tasks', path: '/tasks' };
 
 export const playlistsRoot: CrumbRoot = { name: 'Music › Playlists', path: '/playlists' };

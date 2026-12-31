@@ -1,11 +1,14 @@
+import { emptyEventMemory } from '../routine-run/event-memory.helpers';
 import type { SavedRun } from '../routine-run/saved-run.domain';
 import {
   isRunWaiting,
   toCurrentBackgroundTask,
   toCurrentRun,
 } from '../routine-run/saved-run.helpers';
+import { isEventTaken, toJoinedMemory } from './joined-events.helpers';
 import { toJoinedTasks } from './joined-tasks.helpers';
 import type {
+  DeviceMoment,
   DeviceRuns,
   FollowingDevice,
   RunningDevice,
@@ -27,28 +30,32 @@ export function joinRunningDevices({
 
   const [winner, other] = isLater(stored, sent) ? [stored, sent] : [sent, stored];
   const otherRuns = other.runs
-    .filter(run => !endedRunIds.includes(run.runId))
+    .filter(run => !endedRunIds.includes(run.runId) && !isEventTaken(run, winner))
     .map(run => toRunPausedFrom(run, winner.takenAt));
   const runs = withFurtherRuns(winner.runs, otherRuns);
-  return { ...winner, runs, background: toJoinedTasks({ winner, other, runs }) };
+  const background = toJoinedTasks({ winner, other, runs });
+  const eventMemory = toJoinedMemory(winner.eventMemory, other.eventMemory);
+  return { ...winner, runs, background, eventMemory };
 }
 
 export function toDeviceRuns({ device, server }: RunningDeviceRead): DeviceRuns {
-  const { runs, background, elsewhere } = device;
+  const { runs, background, eventMemory, elsewhere } = device;
 
   if (server === null || isOlderAnswer(server, device)) {
-    return { runs, background, elsewhere };
+    return { runs, background, eventMemory, elsewhere };
   }
 
   if (server.deviceId === device.deviceId) {
-    const joined = withFurtherRuns(runs, server.runs);
+    const serverRuns = server.runs.filter(run => !isEventTaken(run, device));
+    const joined = withFurtherRuns(runs, serverRuns);
     const tasks = toJoinedTasks({ winner: device, other: server, runs: joined });
-    return { runs: joined, background: tasks, elsewhere: null };
+    const memory = toJoinedMemory(eventMemory, server.eventMemory);
+    return { runs: joined, background: tasks, eventMemory: memory, elsewhere: null };
   }
 
-  return server.takenAt > device.takenAt
-    ? { runs: [], background: [], elsewhere: server }
-    : { runs, background, elsewhere: null };
+  return isLater(server, device)
+    ? { runs: [], background: [], eventMemory: emptyEventMemory, elsewhere: server }
+    : { runs, background, eventMemory, elsewhere: null };
 }
 
 export function toCurrentRunningDevice(stored: StoredRunningDevice): RunningDevice {
@@ -75,7 +82,7 @@ function isOlderAnswer(server: RunningDevice, device: FollowingDevice): boolean 
   return isOlderOwnSave || (device.elsewhere !== null && isLater(device.elsewhere, server));
 }
 
-function isLater(one: RunningDevice, other: RunningDevice): boolean {
+function isLater(one: DeviceMoment, other: DeviceMoment): boolean {
   if (one.takenAt !== other.takenAt) {
     return one.takenAt > other.takenAt;
   }

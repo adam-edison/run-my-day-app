@@ -1,10 +1,11 @@
 import { assertEvent } from 'xstate';
 
-import { applyListDraftChange, toListDraftChange } from '../editor/list-draft-changes.helpers';
+import { joinNameChange } from '../editor/history-region.helpers';
 import type { Task } from '../task/task.domain';
 import { toTaskProgress } from '../task/task-progress.helpers';
 import { toStatusRequest } from '../task/task-status-request.helpers';
 import { refreshEntryDrafts } from './entry-draft.helpers';
+import { applyRoutineDraftChange, toRoutineDraftChange } from './routine-draft-merge.helpers';
 import type {
   RoutineDraft,
   RoutineEditorContext,
@@ -40,10 +41,8 @@ export function toRecordedHistory({ context, event }: RoutineEditorPieceInput) {
 
 export function toJoinedHistory({ context, event }: RoutineEditorPieceInput) {
   assertEvent(event, 'draftChanged');
-  const { name } = event.draft;
-  const older = context.undoEntries.slice(-1);
-  const joined = older.map(entry => ({ ...entry, redo: { ...entry.redo, name } }));
-  return { undoEntries: [...context.undoEntries.slice(0, -1), ...joined], redoEntries: [] };
+  const undoEntries = joinNameChange(context.undoEntries, event.draft.name);
+  return { undoEntries, redoEntries: [] };
 }
 
 export function toUndoStep({ context }: RoutineEditorPieceInput): RoutineHistoryStep {
@@ -101,7 +100,7 @@ function toHistoryStep({
   history,
   changes,
 }: RoutineHistoryStepInput): RoutineHistoryStep {
-  const changed = applyListDraftChange(context.draft, change);
+  const changed = applyRoutineDraftChange(context.draft, change);
   const entries = refreshEntryDrafts(changed.entries, context.tasks, context.routines);
   const draft = { ...changed, entries };
   const keys = entries.map(({ key }) => key);
@@ -124,8 +123,8 @@ function toHistoryEntries(
   }
 
   const { previous, createdTask } = recorded;
-  const undo = toListDraftChange(draft, previous);
-  const redo = toListDraftChange(previous, draft);
+  const undo = toRoutineDraftChange(draft, previous);
+  const redo = toRoutineDraftChange(previous, draft);
   return [{ undo, redo, createdTask }];
 }
 

@@ -72,6 +72,7 @@ describe('open screens while another device makes changes', () => {
       taskViews: [],
       playlists: [],
       playedTracks: [],
+      blocks: [],
       labels: [],
       history: [],
     };

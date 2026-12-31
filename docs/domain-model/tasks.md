@@ -4,7 +4,7 @@
 
 A task view is a saved filter and sort over tasks. It is the only way a task outside a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks with an ID in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".
 
-A task view has a name. A name must contain text, and the app trims it the same way as a task title. Two views can have the same name. You can rename a view and delete it. Renaming changes only the name: the filter, the sort, and any unsaved changes to them stay as they are. Deleting a view removes it for good. When you delete the view you are looking at, the list shows every task again, as with no view chosen, and unsaved changes to that view are dropped. Deleting or renaming another view leaves the view you are looking at open.
+A task view has a name. A name must contain text, and the app trims it the same way as a task title. Two views can have the same name. You can rename a view and delete it. Renaming changes only the name: the filter, the sort, and any unsaved changes to them stay as they are. Deleting a view removes it for good. It also takes the view out of the list of every block. Before you delete the view, the app names the blocks that use it. When you delete the view you are looking at, the list shows every task again, as with no view chosen, and unsaved changes to that view are dropped. Deleting or renaming another view leaves the view you are looking at open.
 
 A view can be deleted on another device while it is open here. The filter and sort changes that you made since you opened it are kept: the list shows every task with those changes applied, and you can save them as a new view. The app says that the view was deleted on another device.
 
@@ -15,6 +15,9 @@ rename "Reading" to " Books "      -> "Books"; "Errands" stays open
 rename "Books" to "Errands"        -> two views named "Errands"
 rename "Books" to "   "            -> refused, it stays "Books"
 delete the open "Errands"          -> every task shows; its unsaved changes are dropped
+delete "Tidy", in the lists of the blocks Morning and Housework
+  the app says: Morning and Housework use this view
+  you confirm                      -> "Tidy" leaves both lists
 
 On the phone, "Errands" is open with the unsaved filter Title contains "milk".
 The laptop deletes "Errands".
@@ -146,6 +149,64 @@ you reset the view                                -> Pay rent, Buy milk, Fix sin
 ```
 
 When a manual view is deleted on another device while it is open here, the list keeps its order, and you cannot drag. Saving it as a new view keeps the manual order.
+
+### Plan of a task view
+
+A task view that you made has a plan. The plan shows whether the tasks of the view work together as a schedule: days with nothing, days with too much, and tasks that come up on the same day. "All tasks", the built-in views, a category, and a tag have no plan. The plan of a task view is not the plan view in plan-view.md, which shows the blocks ahead.
+
+The plan has three spans. Week shows 7 days, starting today. Month shows 5 weeks, starting with the week of today. Year shows 12 months, starting with the month of today. You can move forward by one span at a time, and back as far as today.
+
+A task comes up on its due date, and on each later date of its repeat, until the repeat ends. The plan expects that you complete each task on the day it comes up. A repeat by completion date counts on from that day, and an end after a number of times counts one completion for each date. A due time before the start of your day belongs to the day before. A Done, Canceled, or Archived task never comes up.
+
+An overdue task comes up once, on today. After today, it comes up only on the later dates of its repeat. The plan shows it like every other task, and does not say that it is overdue.
+
+The filter of the view is checked for each day as if that day were today. The tasks of a day are in the order of the view's sort. A task without a due date can be done on any day, so the plan lists it once, apart from the days, and no total counts it.
+
+When you choose a day, you see its tasks, each with its time. When you choose a month in Year, you see each task of that month once. You see how many times it comes up, how long it takes each time, and how long it takes in the whole month. In both lists, the times add up to the total.
+
+The total time of a day is the sum of the estimates of its tasks. The total time of a month is the sum of its days, starting today.
+
+```text
+Today is Wednesday, December 23. The view "Cleaning" has these tasks:
+
+Vacuum the living room    20 min  every Monday and Friday     due December 25
+Dust the shelves          10 min  every Wednesday             due December 23
+Mop the kitchen floor     15 min  every 2 weeks on Tuesday    due December 22, overdue
+Clean the bathroom        25 min  every 2 weeks on Thursday   due December 31
+Wash the windows          45 min  every 3 weeks on Saturday   due December 26
+Clean the oven            40 min  every 4 weeks on Saturday   due January 16
+Change the water filter   15 min  every year on January 16    due January 16
+Sort the cleaning closet  45 min  no due date
+
+Wed, December 23  -> Dust the shelves, Mop the kitchen floor: 25 min
+Thu, December 24  -> no tasks
+Fri, December 25  -> Vacuum the living room: 20 min
+Tue, January 5    -> Mop the kitchen floor: 15 min
+Sat, January 16   -> Wash the windows, Clean the oven, Change the water filter: 1 h 40 min
+December          -> 2 h 25 min, starting today
+January           -> 6 h 40 min; Vacuum the living room comes up 9 times, 20 min each, and takes 3 h of it
+any day           -> Sort the cleaning closet
+```
+
+The plan opens the span that fits how most of the repeating tasks repeat. A task that comes up again within 7 days counts for Week, within 35 days for Month, and later for Year. The time from its due date to the next date of its repeat decides. The span with the most tasks opens. When two spans have equally many, the longer one opens, because a short span hides a longer cycle. Month opens when no task repeats.
+
+```text
+"Cleaning": 2 tasks for Week, 4 for Month, 1 for Year  -> Month opens
+1 weekly task and 1 yearly task                        -> Year opens
+3 daily tasks and 1 monthly task                       -> Week opens
+only tasks that do not repeat                          -> Month opens
+```
+
+```text
+Today is Friday, December 18.
+
+every Monday, Wednesday, and Friday, overdue since December 14  -> December 18, 21, 23, 25, ...
+every 3 days after completion, due December 18                  -> December 18, 21, 24, 27, ...
+every day, ends after 3 times, 1 done, due December 18          -> December 18, 19
+every day, ends on December 20, due December 18                 -> December 18, 19, 20
+once, due December 21                                           -> December 21
+a view with the filter "due is today"                           -> each day has the tasks that are due on it
+```
 
 ## Task
 
@@ -417,7 +478,7 @@ Every new task starts with the Ready status and can run right away. This include
 
 Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Ready status. The routine keeps going while you capture.
 
-You can add several items in a row. You type a name and press Enter. The app adds the item, and the window stays open with an empty field. You then type the next name. The "Add" button does the same for a task, a routine, a step, and a step group. For a playlist, a category, and a tag, the button adds the item and closes the window. You can always close the window with the X, or press outside it. The X also drops the name that you typed. When you press outside, the app keeps a name that you typed for a task, a routine, a step, or a step group. This works the same in the windows that add tasks, routines, steps, step groups, playlists, categories, and tags. The next item starts without the values that you chose for the item before. For example, you add the step "Work" with a length of 20 seconds, and the next step starts at 5 minutes again. When you press "Add and open", the window closes, and you see the page of the new item.
+You can add several items in a row. You type a name and press Enter. The app adds the item, and the window stays open with an empty field. You then type the next name. The "Add" button does the same for a task, a routine, a block, a step, and a step group. For a playlist, a category, and a tag, the button adds the item and closes the window. You can always close the window with the X, or press outside it. The X also drops the name that you typed. When you press outside, the app keeps a name that you typed for a task, a routine, a block, a step, or a step group. This works the same in the windows that add tasks, routines, steps, step groups, playlists, categories, and tags. The next item starts without the values that you chose for the item before. For example, you add the step "Work" with a length of 20 seconds, and the next step starts at 5 minutes again. When you press "Add and open", the window closes, and you see the page of the new item.
 
 When you choose the tags of a task, you can add a new tag there too. You type its name and press Create. The app adds the tag to the task, and the list of tags stays open with an empty search field.
 
