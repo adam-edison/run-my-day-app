@@ -80,7 +80,11 @@ export function toFollowedCalendar(
       toldEventIds: schedule.unmatchedOnNow.map(({ eventId }) => eventId),
     },
     messages: [
-      ...newlyUnmatched.map(({ title }) => ({ type: 'unmatched' as const, title })),
+      ...newlyUnmatched.map(({ eventId, title }) => ({
+        type: 'unmatched' as const,
+        eventId,
+        title,
+      })),
       ...started.flatMap(listOverbookedMessages),
     ],
   };

@@ -50,7 +50,12 @@ export interface ListedRun {
 
 export type RunActorStart = (input: RoutineRunInput) => ListedRun['actor'];
 
+export type BlockMessage =
+  | { type: 'overbooked'; runId: string; name: string; overMinutes: number }
+  | { type: 'unmatched'; eventId: string; title: string };
+
 export type RunMessage =
+  | BlockMessage
   | {
       type: 'runEnded';
       name: string;
@@ -58,9 +63,7 @@ export type RunMessage =
       waitingName: string;
     }
   | { type: 'nothingPlays'; sourceType: RunSource['type']; name: string }
-  | { type: 'notFound' | 'loadFailed'; sourceType: RunSource['type'] }
-  | { type: 'overbooked'; name: string; overMinutes: number }
-  | { type: 'unmatched'; title: string };
+  | { type: 'notFound' | 'loadFailed'; sourceType: RunSource['type'] };
 
 export interface WaitingRun {
   runId: string;
@@ -110,7 +113,7 @@ export interface RunListContext extends RunListInput {
   blockLists: BlockScreenLists | null;
   eventMemory: EventMemory;
   nextBlock: NextBlock | null;
-  blockMessages: RunMessage[];
+  blockMessages: BlockMessage[];
   openedAt: number;
 }
 

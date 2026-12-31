@@ -78,7 +78,7 @@ describe('the start of a block', () => {
     });
     await day.openAt('07:00');
 
-    expect(day.message).toEqual({ type: 'overbooked', name: 'Morning', overMinutes: 15 });
+    expect(day.message).toMatchObject({ type: 'overbooked', name: 'Morning', overMinutes: 15 });
     expect(day.now).toBe('Morning: Shower, running');
     day.close();
   });
@@ -97,7 +97,7 @@ describe('the start of a block', () => {
     day.close();
     await day.openAt('10:20');
 
-    expect(atStart).toEqual({ type: 'unmatched', title: 'Strech' });
+    expect(atStart).toEqual({ type: 'unmatched', eventId: 'event', title: 'Strech' });
     expect([afterClose, day.message]).toEqual([null, null]);
     expect(day.now).toBe('nothing runs');
     day.close();

@@ -3,7 +3,7 @@ import type { BlockEvent } from '../block-run/block-schedule.domain';
 import type { BlockScreenLists } from '../block-screen/block-screen.domain';
 import type { EventMemory } from './event-memory.domain';
 import type { SavedRun } from './saved-run.domain';
-import type { RunMessage } from './run-list.domain';
+import type { BlockMessage } from './run-list.domain';
 
 export interface CalendarMoment {
   lists: BlockScreenLists;
@@ -17,7 +17,7 @@ export interface FollowedCalendar {
   endings: { runId: string; endedAt: number }[];
   startedRuns: SavedRun[];
   memory: EventMemory;
-  messages: RunMessage[];
+  messages: BlockMessage[];
 }
 
 export interface BlockStart {

@@ -2,9 +2,11 @@ import type { RoutineRunPhase, RoutineRunState } from './routine-run.domain';
 import type { RunningDevice } from '../running-device/running-device.domain';
 import { toRunPhase, toRunState } from './routine-run-state.helpers';
 import type {
+  BlockMessage,
   GoingRun,
   ListedRun,
   RunElsewhere,
+  RunListContext,
   RunListSnapshot,
   RunListState,
 } from './run-list.domain';
@@ -53,7 +55,7 @@ export function toRunListState(snapshot: RunListSnapshot): RunListState {
     const { runId, source, name } = snapshot.context;
     return { runId, source, name };
   });
-  const [blockMessage = null] = context.blockMessages;
+  const blockMessage = listCurrentMessages(context).at(-1) ?? null;
   const { phase } = toRoutineRunState(snapshot);
   const isStartLoading = phase === 'loading' && context.request?.type !== 'runHere';
   return {
@@ -62,6 +64,18 @@ export function toRunListState(snapshot: RunListSnapshot): RunListState {
     hasOtherRunningDevice: context.elsewhere !== null,
     message: context.message ?? blockMessage,
   };
+}
+
+export function listCurrentMessages({
+  blockMessages,
+  runs,
+  eventMemory,
+}: Pick<RunListContext, 'blockMessages' | 'runs' | 'eventMemory'>): BlockMessage[] {
+  return blockMessages.filter(message =>
+    message.type === 'unmatched'
+      ? eventMemory.toldEventIds.includes(message.eventId)
+      : runs.some(run => run.actor.id === message.runId && isInFirstStep(run))
+  );
 }
 
 export function listGoingRuns({ context }: RunListSnapshot): GoingRun[] {
@@ -88,6 +102,10 @@ export function isGoingPhase(phase: RoutineRunPhase): boolean {
 export function isGoing({ snapshot }: ListedRun): boolean {
   const phase = toRunPhase(snapshot);
   return isGoingPhase(phase);
+}
+
+function isInFirstStep(run: ListedRun): boolean {
+  return isGoing(run) && run.snapshot.context.currentIndex === 0;
 }
 
 function toRunsElsewhere(elsewhere: RunningDevice | null): RunElsewhere[] {

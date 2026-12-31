@@ -10,7 +10,7 @@ import type { RunIdsInterface } from './inner-run.domain';
 import { withInnerRunIds } from './inner-run.helpers';
 import type { SavedRun } from './saved-run.domain';
 import type { PlayableLists } from './run-block.domain';
-import type { RunMessage } from './run-list.domain';
+import type { BlockMessage } from './run-list.domain';
 
 export function toPlayableLists(
   { routines, labels, dayAndTimeHistory, tasks }: BlockScreenLists,
@@ -74,12 +74,16 @@ export function toStartedBlock(
   return { start, runId, startedRuns: [run], play };
 }
 
-export function listOverbookedMessages({ start, startedRuns }: StartedBlock): RunMessage[] {
+export function listOverbookedMessages({
+  start,
+  runId,
+  startedRuns,
+}: StartedBlock): BlockMessage[] {
   const { startsAt, endsAt, blockName: name } = start.event;
-  return startedRuns.flatMap(({ steps, block }): RunMessage[] => {
+  return startedRuns.flatMap(({ steps, block }): BlockMessage[] => {
     const bufferMinutes = block?.bufferMinutes ?? 0;
     const overMinutes = toOverbookedMinutes(steps, { startsAt, endsAt, bufferMinutes });
     const isTold = start.hasRun || overMinutes === 0;
-    return isTold ? [] : [{ type: 'overbooked', name, overMinutes }];
+    return isTold ? [] : [{ type: 'overbooked', runId, name, overMinutes }];
   });
 }

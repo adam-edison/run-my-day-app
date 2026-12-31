@@ -20,7 +20,12 @@ import {
   createNewestRunsRead,
   createSavedRunsRead,
 } from './run-list-requests.helpers';
-import { isGoing, listShownRun, toWaitingRuns } from './run-list-state.helpers';
+import {
+  isGoing,
+  listCurrentMessages,
+  listShownRun,
+  toWaitingRuns,
+} from './run-list-state.helpers';
 
 const SNAPSHOT_EVENT = 'xstate.snapshot.';
 
@@ -161,8 +166,10 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
           enqueue.sendTo(noted.actor, { type: 'noteClosed' });
         }
       }),
-      closeMessage: assign(({ context: { message, blockMessages } }) =>
-        message === null ? { blockMessages: blockMessages.slice(1) } : { message: null }
+      closeMessage: assign(({ context }) =>
+        context.message === null
+          ? { blockMessages: listCurrentMessages(context).slice(0, -1) }
+          : { message: null }
       ),
       closeRuns: enqueueActions(({ context, enqueue }) => {
         const { runs, startingRun } = context;
