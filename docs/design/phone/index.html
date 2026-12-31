@@ -1942,12 +1942,14 @@ PAGES.History = () => {
   const wordsIn = (nodes) => nodes.map((node) => `${node.n} ${node.how ?? ''} ${node.c ? wordsIn(node.c) : ''}`).join(' ');
   const shown = history.slice(0, state.range === 'Today' ? 1 : 2).map(([name, rows]) => [name, rows.map((row, index) => [row, index]).filter(([row]) => match([row[2], row[3], row[4], row[5], wordsIn(row[7] ?? [])].join(' ')))]).filter(([, rows]) => rows.length);
   const arrow = (isOpen) => `<span style="flex:none;display:inline-flex;margin-left:5px">${icon(isOpen ? 'down' : 'right', 16, SOFT)}</span>`;
+  const isFound = (node) => match(`${node.n} ${node.how ?? ''}`) || (node.c ?? []).some(isFound), holdsFound = (nodes) => Boolean(state.query) && nodes.some(isFound);
   const partsOf = (nodes, key, depth) => nodes.map((node, index) => {
-    const own = `${key}-${index}`, isOpen = node.c && isPartOpen(own, !node.isClosed), length = lengthOf(secondsOf(node)), words = node.how === 'Stopped' ? `Stopped at ${length}` : node.how ?? length;
+    if (holdsFound(nodes) && !isFound(node)) return '';
+    const own = `${key}-${index}`, isOpen = node.c && isPartOpen(own, holdsFound(node.c) || !node.isClosed), length = lengthOf(secondsOf(node)), words = node.how === 'Stopped' ? `Stopped at ${length}` : node.how ?? length;
     return `<div class="r row plain" style="padding-left:${61 + depth * 15}px;min-height:42px" ${node.c ? `aria-expanded="${isOpen}" ${act('historyFold', own)}` : act('historyStep', own)}><span class="g r" style="min-width:0"><span class="e" style="font-weight:${node.c ? 600 : 400}">${esc(node.n)}</span>${node.c ? arrow(isOpen) : ''}</span><span class="m side">${words}</span></div>${isOpen ? partsOf(node.c, own, depth + 1) : ''}`;
   }).join('');
   const rowOf = ([row, index], name) => {
-    const key = `${name}|${index}`, run = row[7], isOpen = run && isPartOpen(key, false);
+    const key = `${name}|${index}`, run = row[7], isOpen = run && isPartOpen(key, holdsFound(run));
     return `<div class="r row plain" ${run ? `aria-expanded="${isOpen}" ${act('historyFold', key)}` : act('entry', key)}><span class="num m" style="width:36px">${row[0]}</span><span class="g r" style="min-width:0"><span class="t e">${esc(row[2])}</span>${run ? arrow(isOpen) : ''}</span><span class="m side">${run ? `${row[3]}, ${lengthOf(secondsOf({ c: run }))}` : row[3].split(',')[0]}</span></div>${isOpen ? partsOf(run, key, 0) : ''}`;
   };
   const top3 = state.query === null ? `<div class="r view"><button class="r g vname" aria-label="Date range, ${state.range}" ${act('pickRange')}><b>${state.range}</b>${icon('down', 16)}</button>${button('search', 'Search history', 'search')}</div>` : viewLine('', '', null, '');

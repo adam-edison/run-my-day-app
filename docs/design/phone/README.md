@@ -60,6 +60,7 @@ mockup are samples.
   - The run of a routine opens to its tasks. A task opens to its sets, rounds, and steps, all at once.
   - Each level is 15 pixels further to the right. A row inside a run has no time of day.
   - Pressing a step opens its details, with its pauses.
+  - A search shows only the matching steps of a run, with the rows around them.
 - The + button adds a task, a routine, or a block from any page. The app then opens that list and
   highlights the new item.
   - On the page of one task, it adds a step, a step group, or a task.
