@@ -16,16 +16,13 @@ import type {
   RoutineEditorApiInterface,
   SaveRoutineResult,
 } from '@run-my-day/core/routine-editor';
-import type { RunView, RunViewApiInterface, ViewTasks } from '@run-my-day/core/routine-run';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import { applyRoutineArchive, applyRoutineSave } from '@run-my-day/core/sync';
 
 import { startCreation } from '../device-creation.helpers';
 import type { DeviceClientInput } from '../device-data.domain';
 
-export class DeviceRoutineClient
-  implements RoutineApiInterface, RoutineEditorApiInterface, RunViewApiInterface
-{
+export class DeviceRoutineClient implements RoutineApiInterface, RoutineEditorApiInterface {
   private readonly device: DeviceClientInput;
 
   constructor(device: DeviceClientInput) {
@@ -41,11 +38,6 @@ export class DeviceRoutineClient
   async listRoutineViews(signal: AbortSignal): Promise<RoutineView[]> {
     const { store } = await this.device.deviceLoader.whenLoaded(signal);
     const views = store.readTaskViews();
-    return store.readViewTasks(views);
-  }
-
-  async listViewTasks(views: RunView[], signal: AbortSignal): Promise<ViewTasks[]> {
-    const { store } = await this.device.deviceLoader.whenLoaded(signal);
     return store.readViewTasks(views);
   }
 

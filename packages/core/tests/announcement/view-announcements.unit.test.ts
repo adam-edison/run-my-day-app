@@ -23,8 +23,8 @@ describe('the announcements of a view in a routine', () => {
     const dust = toErrand('Dust');
     const vacuum = toErrand('Vacuum');
     const cleaning = toView('Cleaning view', { filter: taggedCleaning });
-    const { actor } = await startViewRun([shower, cleaning], { tasks: [shower, dust, vacuum] });
-    const listener = new RunListener(actor, { Wash: 1, Dust: 1, Vacuum: 1 });
+    const day = await startViewRun([shower, cleaning], { tasks: [shower, dust, vacuum] });
+    const listener = new RunListener(day.requireActor(), { Wash: 1, Dust: 1, Vacuum: 1 });
     listener.addSpeech('Morning routine', 1);
     listener.addSpeech('Morning routine complete', 1);
 
@@ -37,7 +37,7 @@ describe('the announcements of a view in a routine', () => {
       '07:15:00 Vacuum',
       '07:20:00 Morning routine complete',
     ]);
-    actor.stop();
+    day.close();
   });
 
   it('says "Resuming Laundry" before the next step of a task that you began earlier', async () => {
@@ -47,8 +47,8 @@ describe('the announcements of a view in a routine', () => {
     const washed = wash === undefined ? [] : [{ ...wash, status: 'done' as const }];
     const begun = { ...laundry, status: 'started' as const, steps: [...washed, ...hang] };
     const cleaning = toView('Cleaning view', { filter: taggedCleaning });
-    const { actor } = await startViewRun([cleaning], { tasks: [begun] });
-    const listener = new RunListener(actor, { 'Morning routine': 1, 'Hang up': 1 });
+    const day = await startViewRun([cleaning], { tasks: [begun] });
+    const listener = new RunListener(day.requireActor(), { 'Morning routine': 1, 'Hang up': 1 });
     listener.addSpeech('Resuming Laundry', 1);
 
     await vi.advanceTimersByTimeAsync(MINUTE);
@@ -58,7 +58,7 @@ describe('the announcements of a view in a routine', () => {
       '07:00:01 Resuming Laundry',
       '07:00:03 Hang up',
     ]);
-    actor.stop();
+    day.close();
   });
 
   it('prepares the speech of a routine with a view, and of each task that the view can show', () => {

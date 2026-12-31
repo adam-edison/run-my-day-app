@@ -1,11 +1,11 @@
 import type { BackgroundTask } from './background-task.domain';
 import type { RoutineRunContext } from './routine-run.domain';
-import type { Downtime, RunPosition, RunStep, SavedRun } from './saved-run.domain';
+import type { RunStep } from './run-step.domain';
+import type { Downtime, RunPosition, SavedRun } from './saved-run.domain';
 import type { RunStepWithOneGroup, StoredBackgroundTask, StoredRun } from './stored-run.domain';
 import { toContextAfterPause, toPauseEndsAt } from './run-pause.helpers';
 
 const contentsOfOlderRun = {
-  places: [],
   pauseSeconds: null,
   pauseChanges: [],
   downtimes: [],
@@ -14,9 +14,11 @@ const contentsOfOlderRun = {
   skippedIndexes: [],
   awayTaskIds: [],
   stoppedTaskIds: [],
-  busyTaskIds: [],
   innerRuns: [],
   innerRunRecords: [],
+  isStepStarted: true,
+  block: null,
+  nextBlock: null,
 };
 
 export function toRunsInPauseOrder(runs: SavedRun[]): SavedRun[] {
@@ -35,50 +37,34 @@ export function isRunWaiting({
 }
 
 export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRun {
-  const {
-    steps,
-    places,
-    currentIndex,
-    currentStartedAt,
-    pausedAt,
-    pauseSeconds,
-    pausedMilliseconds,
-    extendedMilliseconds,
-    runStartedAt,
-    stepRuns,
-    pauseChanges,
-    downtimes,
-    extensions,
-    skippedIndexes,
-    awayTaskIds,
-    stoppedTaskIds,
-    busyTaskIds,
-    innerRuns,
-    innerRunRecords,
-    saves,
-  } = context;
   return {
-    ...toStartFields(context),
-    steps,
-    places,
-    currentIndex,
-    currentStartedAt,
-    pausedAt,
-    pauseSeconds,
-    pausedMilliseconds,
-    extendedMilliseconds,
-    runStartedAt,
-    stepRuns,
-    pauseChanges,
-    downtimes,
-    extensions,
-    skippedIndexes,
-    awayTaskIds,
-    stoppedTaskIds,
-    busyTaskIds,
-    innerRuns,
-    innerRunRecords,
-    saves,
+    runId: context.runId,
+    source: context.source,
+    name: context.name,
+    announcesStart: context.announcesStart,
+    announcesEnd: context.announcesEnd,
+    timeZone: context.timeZone,
+    steps: context.steps,
+    currentIndex: context.currentIndex,
+    currentStartedAt: context.currentStartedAt,
+    isStepStarted: context.isStepStarted,
+    pausedAt: context.pausedAt,
+    pauseSeconds: context.pauseSeconds,
+    pausedMilliseconds: context.pausedMilliseconds,
+    extendedMilliseconds: context.extendedMilliseconds,
+    runStartedAt: context.runStartedAt,
+    block: context.block,
+    nextBlock: context.nextBlock,
+    stepRuns: context.stepRuns,
+    pauseChanges: context.pauseChanges,
+    downtimes: context.downtimes,
+    extensions: context.extensions,
+    skippedIndexes: context.skippedIndexes,
+    awayTaskIds: context.awayTaskIds,
+    stoppedTaskIds: context.stoppedTaskIds,
+    innerRuns: context.innerRuns,
+    innerRunRecords: context.innerRunRecords,
+    saves: context.saves,
     savedAt,
   };
 }
@@ -99,18 +85,14 @@ export function toCurrentBackgroundTask(task: StoredBackgroundTask): BackgroundT
   return { ...task, steps: task.steps.map(toStepWithGroups) };
 }
 
-export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, now: number) {
-  const kept = { ...contentsOfOlderRun, ...savedRun };
+export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, openedAt: number) {
+  const kept = { ...contentsOfOlderRun, ...savedRun, busyTaskIds: [], blockLists: null };
+  const now = Math.min(openedAt, kept.block?.endsAt ?? openedAt);
   const run = toContextAfterPause(kept, now);
   const pauseEndsAt = toPauseEndsAt(kept);
   const startedAt = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);
-  const restored = withDowntime(run, { startedAt, endedAt: now });
-  return { ...restored, isRestored: true, notes: [] };
-}
-
-function toStartFields(context: RoutineRunContext) {
-  const { runId, source, name, announcesStart, announcesEnd, timeZone } = context;
-  return { runId, source, name, announcesStart, announcesEnd, timeZone };
+  const restored = run.isStepStarted ? withDowntime(run, { startedAt, endedAt: now }) : run;
+  return { ...restored, isRestored: true, isContinued: kept.isStepStarted, notes: [] };
 }
 
 function withDowntime<

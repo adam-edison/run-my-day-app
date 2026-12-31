@@ -1,8 +1,7 @@
-import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import type { Task } from '../task/task.domain';
-import type { RoutineView } from '../routine/routine.domain';
 import type { RoutineRunContext } from './routine-run.domain';
-import type { RunRoutine } from './saved-run.domain';
+import type { DoneStepSave } from './run-save.domain';
+import type { RunRoutine } from './run-step.domain';
 
 export interface PlayedTask {
   entryKey: string;
@@ -10,11 +9,6 @@ export interface PlayedTask {
   task: Task;
 }
 
-export interface PlanMoment {
-  history: DayAndTimeHistory;
-  now: string;
+export interface RunPlan extends Pick<RoutineRunContext, 'steps'> {
+  saves: DoneStepSave[];
 }
-
-export type EntryPlace = { routines: RunRoutine[] } & ({ task: Task } | { view: RoutineView });
-
-export type RunPlan = Pick<RoutineRunContext, 'steps' | 'saves' | 'places'>;

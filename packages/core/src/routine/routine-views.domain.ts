@@ -11,8 +11,11 @@ export interface RoutineMembers {
   views: MatchingView[];
 }
 
-export interface ViewTaskSource extends Omit<TaskViewContext, 'routineTaskIds'> {
+export interface MatchSource extends Omit<TaskViewContext, 'routineTaskIds'> {
   tasks: Task[];
+}
+
+export interface ViewTaskSource extends MatchSource {
   routines: SavedRoutine[];
   views: TaskView[];
 }

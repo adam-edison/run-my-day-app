@@ -8,6 +8,7 @@ import type { RoutineView, SavedRoutine } from './routine.domain';
 import type {
   MatchingView,
   MatchList,
+  MatchSource,
   RoutineMembers,
   ViewTaskSource,
 } from './routine-views.domain';
@@ -19,15 +20,22 @@ export function toRoutineViews<View extends MatchingView>(
   const members = toRoutineMembers(source.routines, source.views);
   const today = toUserDate(source.history, source.now);
   const moment = { history: source.history, now: source.now, today };
-  const listMatches = createMatchList(source);
   return views.map(view => {
-    const routineTaskIds = isRoutineUsed(view)
-      ? toRoutineTaskIds(members, listMatches, view.id)
-      : new Set<string>();
-    const matches = toMatchingTasks(view, source, routineTaskIds);
+    const matches = listMatchingTasks(view, { ...source, members });
     const tasks = matches.filter(task => !isLockedStatus(task.status));
     return { ...view, tasks, playedTasks: listPlayedTasks(tasks, moment) };
   });
+}
+
+export function listMatchingTasks(
+  view: MatchingView,
+  { members, ...source }: MatchSource & { members: RoutineMembers }
+): Task[] {
+  const listMatches = createMatchList(source);
+  const routineTaskIds = isRoutineUsed(view)
+    ? toRoutineTaskIds(members, listMatches, view.id)
+    : new Set<string>();
+  return toMatchingTasks(view, source, routineTaskIds);
 }
 
 export function toRoutineMembers(routines: SavedRoutine[], views: TaskView[]): RoutineMembers {
@@ -52,7 +60,7 @@ export function toRoutineTaskIds(
   return new Set([...reached, ...askingMatches]);
 }
 
-function createMatchList(source: ViewTaskSource): MatchList {
+function createMatchList(source: MatchSource): MatchList {
   return (view, routineTaskIds) => {
     const matches = toMatchingTasks(view, source, routineTaskIds);
     return matches.map(task => task.id);
@@ -61,7 +69,7 @@ function createMatchList(source: ViewTaskSource): MatchList {
 
 function toMatchingTasks(
   { filter, sorts, manualOrder }: MatchingView,
-  { tasks, history, now, labels }: ViewTaskSource,
+  { tasks, history, now, labels }: MatchSource,
   routineTaskIds: ReadonlySet<string>
 ): Task[] {
   const context: TaskViewContext = { history, now, labels, routineTaskIds };

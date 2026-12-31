@@ -30,10 +30,10 @@ describe('the tasks of a view that a run plays', () => {
     ];
     const view = toView('Errands view', { filter: taggedCleaning });
 
-    const { actor } = await startViewRun([view], { tasks });
+    const day = await startViewRun([view], { tasks });
 
-    expect(readPlan(actor)).toEqual(['Call bank', 'Pay rent', 'Read']);
-    actor.stop();
+    expect(readPlan(day)).toEqual(['Call bank', 'Pay rent', 'Read']);
+    day.close();
   });
 
   it('plays only the Ready task of a view that matches a Done, a Canceled, and an Archived task', async () => {
@@ -45,10 +45,10 @@ describe('the tasks of a view that a run plays', () => {
     ];
     const view = toView('Cleaning view', { filter: taggedCleaning });
 
-    const { actor } = await startViewRun([view], { tasks });
+    const day = await startViewRun([view], { tasks });
 
-    expect(readPlan(actor)).toEqual(['Wash windows']);
-    actor.stop();
+    expect(readPlan(day)).toEqual(['Wash windows']);
+    day.close();
   });
 
   it('plays the tasks in the manual order of the view', async () => {
@@ -61,10 +61,10 @@ describe('the tasks of a view that a run plays', () => {
       manualOrder: [vacuum.id, dust.id, mop.id],
     });
 
-    const { actor } = await startViewRun([view], { tasks: [dust, mop, vacuum] });
+    const day = await startViewRun([view], { tasks: [dust, mop, vacuum] });
 
-    expect(readPlan(actor)).toEqual(['Vacuum', 'Dust', 'Mop']);
-    actor.stop();
+    expect(readPlan(day)).toEqual(['Vacuum', 'Dust', 'Mop']);
+    day.close();
   });
 
   it('starts Report at Write when its step Collect is already done', async () => {
@@ -79,10 +79,10 @@ describe('the tasks of a view that a run plays', () => {
     };
     const view = toView('Work view', { filter: taggedCleaning });
 
-    const { actor } = await startViewRun([view], { tasks: [report] });
+    const day = await startViewRun([view], { tasks: [report] });
 
-    expect(readCurrentStep(actor)).toBe('Write');
-    actor.stop();
+    expect(readCurrentStep(day)).toBe('Write');
+    day.close();
   });
 
   it('plays Dust once when two views in the routine match it', async () => {
@@ -90,10 +90,10 @@ describe('the tasks of a view that a run plays', () => {
     const first = toView('First view', { filter: taggedCleaning });
     const second = toView('Second view', { filter: taggedCleaning });
 
-    const { actor } = await startViewRun([first, second], { tasks: [dust] });
-    actor.send({ type: 'doneConfirmed' });
+    const day = await startViewRun([first, second], { tasks: [dust] });
+    await day.send({ type: 'doneConfirmed' });
 
-    expect(readCurrentStep(actor)).toBe('complete');
-    actor.stop();
+    expect(readCurrentStep(day)).toBe('complete');
+    day.close();
   });
 });

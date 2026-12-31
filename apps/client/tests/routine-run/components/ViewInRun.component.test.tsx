@@ -80,11 +80,11 @@ describe('a run of a routine with a task view', () => {
     expect(screen.queryByText('Morning routine complete')).toBeNull();
   });
 
-  it('says that it skipped Mop, which is longer than the limit, and lists it on the last page', async () => {
+  it('stops Mop when the time of its view is up, says so, and lists it on the last page', async () => {
     const user = userEvent.setup();
     const chores = toSavedView(choresId, 'Chores', {
       filter: toConditionFilter({ property: 'priority', operator: 'isAnyOf', value: ['high'] }),
-      limit: { unit: 'minutes', count: 10 },
+      limit: { unit: 'minutes', count: 1 },
     });
     const mop = { ...toRunnableTask(1, 'Mop'), priority: 'high' as const };
     const longMop = { ...mop, steps: mop.steps.map(step => ({ ...step, estimateSeconds: 900 })) };
@@ -97,14 +97,21 @@ describe('a run of a routine with a task view', () => {
     });
     await openSignedInRun(await openDeviceDatabase(), server);
 
+    expect(getCurrentStep().getByRole('heading', { name: 'Mop' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Chores ends in 1 min, this needs 15 min')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Open the step' })).toBeOnTheScreen();
+    await passSeconds(61);
+
     expect(getCurrentStep().getByRole('heading', { name: 'Read' })).toBeOnTheScreen();
-    expect(screen.getByText('Skipped "Mop": 15 min, limit 10 min')).toBeOnTheScreen();
+    expect(screen.getByText('Stopped "Mop" after 1 min, 14 min left')).toBeOnTheScreen();
     await finishSteps(user, 1);
     await passSeconds(1);
 
     expect(screen.getByText('Morning routine complete')).toBeOnTheScreen();
-    const unplayed = within(screen.getByLabelText('Did not play'));
-    expect(unplayed.getByText('Mop')).toBeOnTheScreen();
-    expect(unplayed.getByText('Too long for the limit')).toBeOnTheScreen();
+    const unfinished = within(screen.getByLabelText('Not finished'));
+    expect(unfinished.getByText('Mop')).toBeOnTheScreen();
+    expect(unfinished.getByText('14 min left')).toBeOnTheScreen();
+    const [savedMop] = server.taskApi.tasks;
+    expect(savedMop?.steps[0]).toMatchObject({ status: 'interrupted', elapsedSeconds: 60 });
   });
 });

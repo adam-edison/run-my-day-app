@@ -4,6 +4,7 @@ import type { TaskViewSaveStatus } from '@run-my-day/core/task-view-picker';
 
 import { toSortCountText } from '../list-query/list-query.messages';
 import { PRIORITY_MENU_LABELS } from '../task/task.messages';
+import type { ViewUses } from './view-uses.domain';
 
 export const FILTER_PROPERTY_LABELS: Record<TaskViewProperty, string> = {
   title: 'Title',
@@ -85,18 +86,6 @@ export const LIMIT_UNIT_CHOICES: readonly {
   { value: 'minutes', label: 'Minutes' },
 ];
 
-export function toViewDeleteDetail(routineNames: string[]): string | undefined {
-  if (routineNames.length === 0) {
-    return undefined;
-  }
-
-  const list = new Intl.ListFormat('en', { type: 'conjunction' });
-  const quotedNames = routineNames.map(name => `"${name}"`);
-  const names = list.format(quotedNames);
-  const routines = routineNames.length === 1 ? 'the routine' : 'the routines';
-  return `This also removes the view from ${routines} ${names}.`;
-}
-
 export function toSortText(sortCount: number, isManual: boolean): string {
   return isManual ? SORT_PROPERTY_LABELS.manual : toSortCountText(sortCount);
 }
@@ -109,4 +98,29 @@ export function toMatchCountText(matchCount: number, taskCount: number): string 
 
 export function toViewLabel(name: string, count: number): string {
   return count === 1 ? `View, ${name}, 1 task` : `View, ${name}, ${count} tasks`;
+}
+
+export const USES_NOT_READ_MESSAGE = 'This takes it out of every routine and block that has it.';
+
+export function toViewUsesText({ routineNames, blockNames }: ViewUses): string {
+  const uses = [...listUses('routine', routineNames), ...listUses('block', blockNames)];
+  return uses.length === 0 ? '' : `This also takes the view out of ${uses.join(', and ')}.`;
+}
+
+function listUses(noun: string, names: string[]): string[] {
+  if (names.length === 0) {
+    return [];
+  }
+
+  return [`the ${names.length === 1 ? noun : `${noun}s`} ${toNameList(names)}`];
+}
+
+function toNameList(names: string[]): string {
+  const last = names.at(-1) ?? '';
+
+  if (names.length < 3) {
+    return names.join(' and ');
+  }
+
+  return `${names.slice(0, -1).join(', ')}, and ${last}`;
 }

@@ -105,7 +105,7 @@ export async function checkViewDeletion(
   await checkScreen(page, 'the question before a view is deleted', async () => {
     await page.reload();
     await openDeletion(page, viewName);
-    await expect(page.getByText(/^This also removes the view/)).toBeHidden();
+    await expect(page.getByText(/^This also takes the view out/)).toBeHidden();
   });
   await page.getByRole('button', { name: 'Cancel' }).click();
   const taskViewId = await readViewId(page, viewName);
@@ -117,7 +117,7 @@ export async function checkViewDeletion(
   await checkScreen(page, 'the question before a view of two routines is deleted', async () => {
     await page.reload();
     await openDeletion(page, viewName);
-    await expect(page.getByText(/^This also removes the view from the routines/)).toBeVisible();
+    await expect(page.getByText(/^This also takes the view out of the routines/)).toBeVisible();
   });
   await page.getByRole('button', { name: 'Cancel' }).click();
 }

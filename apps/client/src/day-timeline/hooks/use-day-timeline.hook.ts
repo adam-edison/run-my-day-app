@@ -1,17 +1,17 @@
 import { createDayTimelineMachine, toShownDay } from '@run-my-day/core/day-timeline';
 import { useMachine } from '@xstate/react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import { useRunningRoutine } from '../../routine-run/hooks/use-routine-run.hook';
-import { useCalendarReadOnReturn } from './use-calendar-read-on-return.hook';
 import { useDayRead } from './use-day-read.hook';
 
 export function useDayTimeline(daysFromToday: number) {
-  const { calendarApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
-  const [machine] = useState(() => createDayTimelineMachine({ calendarApi, dayAndTimeApi }));
+  const clients = useAppClients();
+  const { deviceTimeZone, clock, deviceData } = clients;
+  const [machine] = useState(() => createDayTimelineMachine(clients));
   const [snapshot, send] = useMachine(machine);
   const { isGoing: isRunGoing } = useRunningRoutine(false);
   useMinuteRender(clock);
@@ -36,7 +36,15 @@ export function useDayTimeline(daysFromToday: number) {
     readAgain();
   }, [refresh, readAgain]);
   useRefreshOnReturn(refreshDay);
-  useCalendarReadOnReturn(refresh, daysFromToday === 0);
+  useEffect(
+    () =>
+      deviceData.subscribe(event => {
+        if (event === 'calendarRead') {
+          refresh();
+        }
+      }),
+    [deviceData, refresh]
+  );
 
   return {
     input: savedDay && { ...savedDay, dayRead },

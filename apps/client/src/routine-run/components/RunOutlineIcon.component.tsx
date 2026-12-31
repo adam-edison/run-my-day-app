@@ -1,5 +1,6 @@
 import ArrowRightLeft from 'lucide-react-native/icons/arrow-right-left';
 import Check from 'lucide-react-native/icons/check';
+import CirclePause from 'lucide-react-native/icons/circle-pause';
 import Layers from 'lucide-react-native/icons/layers';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SkipForward from 'lucide-react-native/icons/skip-forward';
@@ -10,7 +11,7 @@ import { View } from 'react-native';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { iconStrokeWidth } from '../../theme/theme.domain';
-import type { RunOutlineIconProps } from '../routine-run.domain';
+import type { RunOutlineIconProps } from '../run-steps.domain';
 
 const ICON_SIZE = 16;
 const ENDED_STROKE_WIDTH = 2.25;
@@ -52,6 +53,17 @@ export function RunOutlineIcon({ line }: RunOutlineIconProps) {
   if (line.phase === 'skipped') {
     return (
       <SkipForward
+        size={ICON_SIZE}
+        color={colors.mutedForeground}
+        strokeWidth={ENDED_STROKE_WIDTH}
+        aria-hidden
+      />
+    );
+  }
+
+  if (line.phase === 'stopped') {
+    return (
+      <CirclePause
         size={ICON_SIZE}
         color={colors.mutedForeground}
         strokeWidth={ENDED_STROKE_WIDTH}

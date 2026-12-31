@@ -1,8 +1,14 @@
-import type { RunMessage, RunSource, SaveNote } from '@run-my-day/core/routine-run';
+import {
+  type RunMessage,
+  type RunSource,
+  type SaveNote,
+  type StoppedStep,
+  toSpokenDuration,
+} from '@run-my-day/core/routine-run';
 import { formatEstimate } from '@run-my-day/core/task';
-import type { TooLongStep } from '@run-my-day/core/task-view';
 
 const LONGEST_NAME = 30;
+const SECONDS_PER_MINUTE = 60;
 
 export function toRunMessageText(message: RunMessage): string {
   if (message.type === 'runEnded') {
@@ -10,18 +16,33 @@ export function toRunMessageText(message: RunMessage): string {
     return `${toShortName(name)} ${outcome}. ${toShortName(waitingName)} is waiting.`;
   }
 
+  if (message.type === 'stepStopped') {
+    const { stepTitle, playedSeconds } = message;
+    const stopText = `Stopped "${toShortName(stepTitle)}" after ${formatEstimate(playedSeconds)}`;
+    return [stopText, ...toTimeLeftTexts(message)].join(', ');
+  }
+
   if (message.type === 'nothingPlays') {
     const name = toShortName(message.name);
     return toNothingPlaysText(message.sourceType, name);
   }
 
-  if (message.type === 'stepsTooLong') {
-    return toStepsTooLongText(message.steps);
+  if (message.type === 'overbooked') {
+    const lengthText = toSpokenDuration(message.overMinutes * SECONDS_PER_MINUTE);
+    return `${toShortName(message.name)} is overbooked by ${lengthText}.`;
+  }
+
+  if (message.type === 'unmatched') {
+    return `${toShortName(message.title)} matches no block.`;
   }
 
   return message.type === 'notFound'
     ? `The ${message.sourceType} you started could not be found.`
     : `The ${message.sourceType} you started could not be loaded.`;
+}
+
+export function toTimeLeftTexts({ leftSeconds }: Pick<StoppedStep, 'leftSeconds'>): string[] {
+  return leftSeconds === 0 ? [] : [`${formatEstimate(leftSeconds)} left`];
 }
 
 export function toSaveNoteText({ stepTitle, reason }: SaveNote): string {
@@ -38,19 +59,6 @@ export function toSaveNoteText({ stepTitle, reason }: SaveNote): string {
   }
 
   return `“${stepTitle}” was not saved, because the server refused it.`;
-}
-
-function toStepsTooLongText(steps: TooLongStep[]): string {
-  const [step] = steps;
-
-  if (step === undefined || steps.length > 1) {
-    return `Skipped ${steps.length} steps that are too long`;
-  }
-
-  const { stepTitle, estimateSeconds, limitSeconds } = step;
-  const name = toShortName(stepTitle);
-  const limit = formatEstimate(limitSeconds);
-  return `Skipped "${name}": ${formatEstimate(estimateSeconds)}, limit ${limit}`;
 }
 
 function toNothingPlaysText(sourceType: RunSource['type'], name: string): string {

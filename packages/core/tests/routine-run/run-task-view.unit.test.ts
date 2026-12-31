@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toRoutine } from '../_fixtures/routine-editor/ready-routine-editor';
 import { cleaningTagId, toRoutineWithViews, toView } from '../_fixtures/routine/routine-views';
 import { toStepTask } from '../_fixtures/routine-run/background-run';
-import { toRunLines } from '../_fixtures/routine-run/logged-run';
+import { toRecordedName } from '../_fixtures/routine-run/logged-run';
 import {
   readCurrentStep,
   readPlan,
@@ -42,19 +42,19 @@ describe('a run of a routine with a task view', () => {
     const cleaning = toView('Cleaning view', { filter: taggedCleaning });
     const data = { tasks: [makeBed, shower, vacuum, dust, mop] };
 
-    const { actor } = await startViewRun([makeBed, cleaning, shower], data);
+    const day = await startViewRun([makeBed, cleaning, shower], data);
 
-    expect(readPlan(actor)).toEqual(titles);
-    actor.stop();
+    expect(readPlan(day)).toEqual(titles);
+    day.close();
   });
 
   it('completes the run at once when its only entry is a view with no task that can run', async () => {
     const cleaning = toView('Cleaning view', { filter: taggedCleaning });
 
-    const { actor } = await startViewRun([cleaning], { tasks: [] });
+    const day = await startViewRun([cleaning], { tasks: [] });
 
-    expect(readCurrentStep(actor)).toBe('complete');
-    actor.stop();
+    expect(readCurrentStep(day)).toBe('complete');
+    day.close();
   });
 
   it('plays a view inside an included routine, and records the run of that routine', async () => {
@@ -64,16 +64,18 @@ describe('a run of a routine with a task view', () => {
     const inner = toRoutineWithViews('Housework', [cleaning], { tasks: [dust], context });
     const shower = toStepTask('Shower', [['Shower', 5]]);
 
-    const { actor, runLogApi } = await startViewRun([inner, shower], { tasks: [dust, shower] });
+    const day = await startViewRun([inner, shower], { tasks: [dust, shower] });
     await vi.advanceTimersByTimeAsync(10 * MINUTE);
 
-    expect(toRunLines(runLogApi)).toEqual([
-      '12:00 Morning routine started',
-      '12:00 Housework started',
-      '12:05 Housework complete',
-      '12:10 Morning routine complete',
+    expect(day.starts.map(start => [toRecordedName(start), start.startedAt])).toEqual([
+      ['Morning routine', '2026-12-14T12:00:00.000Z'],
+      ['Housework', '2026-12-14T12:00:00.000Z'],
     ]);
-    actor.stop();
+    expect(day.ends.map(end => [toRecordedName(end), end.endedAt])).toEqual([
+      ['Housework', '2026-12-14T12:05:00.000Z'],
+      ['Morning routine', '2026-12-14T12:10:00.000Z'],
+    ]);
+    day.close();
   });
 
   it('leaves out Wipe counters in Kitchen view after you do it earlier in the run', async () => {
@@ -81,13 +83,13 @@ describe('a run of a routine with a task view', () => {
     const load = toErrand('Load dishwasher');
     const kitchen = toView('Kitchen view', { filter: taggedCleaning });
 
-    const { actor } = await startViewRun([wipe, kitchen], { tasks: [wipe, load] });
-    actor.send({ type: 'doneConfirmed' });
+    const day = await startViewRun([wipe, kitchen], { tasks: [wipe, load] });
+    await day.send({ type: 'doneConfirmed' });
 
-    expect(readCurrentStep(actor)).toBe('Load dishwasher');
-    actor.send({ type: 'doneConfirmed' });
-    expect(readCurrentStep(actor)).toBe('complete');
-    actor.stop();
+    expect(readCurrentStep(day)).toBe('Load dishwasher');
+    await day.send({ type: 'doneConfirmed' });
+    expect(readCurrentStep(day)).toBe('complete');
+    day.close();
   });
 
   it('plays only Load dishwasher in Kitchen view after you skip Wipe counters, which stays due', async () => {
@@ -95,16 +97,17 @@ describe('a run of a routine with a task view', () => {
     const load = toErrand('Load dishwasher');
     const kitchen = toView('Kitchen view', { filter: taggedCleaning });
 
-    const { actor, markStepDone } = await startViewRun([wipe, kitchen], { tasks: [wipe, load] });
-    actor.send({ type: 'taskSkipped' });
-    const afterSkip = readCurrentStep(actor);
-    actor.send({ type: 'doneConfirmed' });
+    const day = await startViewRun([wipe, kitchen], { tasks: [wipe, load] });
+    await day.send({ type: 'taskSkipped' });
+    const afterSkip = readCurrentStep(day);
+    await day.send({ type: 'doneConfirmed' });
     await vi.advanceTimersByTimeAsync(0);
 
     expect(afterSkip).toBe('Load dishwasher');
-    expect(readCurrentStep(actor)).toBe('complete');
-    expect(markStepDone.mock.calls.map(([request]) => request.id)).toEqual([load.id]);
-    actor.stop();
+    expect(readCurrentStep(day)).toBe('complete');
+    expect(day.readTask('Load dishwasher')?.status).toBe('done');
+    expect(day.readTask('Wipe counters')?.status).toBe('ready');
+    day.close();
   });
 
   it('plays the rest of a view task after you skip one of its steps', async () => {
@@ -118,12 +121,12 @@ describe('a run of a routine with a task view', () => {
     };
     const view = toView('Work view', { filter: taggedCleaning });
 
-    const { actor } = await startViewRun([view], { tasks: [report] });
-    actor.send({ type: 'stepSkipped' });
+    const day = await startViewRun([view], { tasks: [report] });
+    await day.send({ type: 'stepSkipped' });
 
-    expect(readCurrentStep(actor)).toBe('Write');
-    expect(readPlan(actor)).toEqual(['Collect', 'Write', 'Send']);
-    actor.stop();
+    expect(readCurrentStep(day)).toBe('Write');
+    expect(readPlan(day)).toEqual(['Collect', 'Write', 'Send']);
+    day.close();
   });
 });
 
@@ -134,9 +137,9 @@ describe('a view beside a plain routine', () => {
     const garden = toRoutine('Garden routine', [plants]);
     const view = toView('Errands view', { filter: taggedCleaning });
 
-    const { actor } = await startViewRun([view, garden, view], { tasks: [milk, plants] });
+    const day = await startViewRun([view, garden, view], { tasks: [milk, plants] });
 
-    expect(readPlan(actor)).toEqual(['Buy milk', 'Water plants']);
-    actor.stop();
+    expect(readPlan(day)).toEqual(['Buy milk', 'Water plants']);
+    day.close();
   });
 });

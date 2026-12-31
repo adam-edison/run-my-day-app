@@ -48,8 +48,8 @@ export function followRuns(
   const followed = new Map(leftEntries);
 
   for (const { id, ...source } of listed) {
-    const isRestored = 'run' in source && source.run.isRestored;
-    const queue = queues.get(id) ?? openAnnouncementQueue(isRestored ? now : openedAt);
+    const isContinued = 'run' in source && source.run.isContinued;
+    const queue = queues.get(id) ?? openAnnouncementQueue(isContinued ? now : openedAt);
     const othersFreeAt = toOthersFreeAt({ id, queues, followed }, now);
     const moment = { now, sounds, freeAt: Math.max(now, othersFreeAt) };
     const next =

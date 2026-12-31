@@ -2,12 +2,12 @@ import { type ComponentRef, useEffect, useRef } from 'react';
 import type { Pressable } from 'react-native';
 import { View } from 'react-native';
 
+import { AddRowButton } from '../../form/components/AddRowButton.component';
 import { SaveStatus } from '../../form/components/SaveStatus.component';
 import { cardPadding } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import type { AddEntryFormProps } from '../routine.domain';
 import { ADD_ENTRY_TEXTS, toAddOpenerLabel } from '../routine-add.messages';
-import { AddEntryOpener } from './AddEntryOpener.component';
 import { AddEntryPicker } from './AddEntryPicker.component';
 
 export function AddEntryForm({
@@ -32,7 +32,7 @@ export function AddEntryForm({
 
   return (
     <View>
-      <AddEntryOpener
+      <AddRowButton
         ref={openerRef}
         label={toAddOpenerLabel(title)}
         isOpen={isPickerOpen}

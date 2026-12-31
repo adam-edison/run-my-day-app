@@ -2,7 +2,6 @@ import { type RoutineAnnouncements, toLastRunText } from '@run-my-day/core/routi
 import {
   createRoutineEditorMachine,
   type EntryContent,
-  type KeptRoutineDraft,
   toMatchingEntries,
   toRoutineEditorState,
 } from '@run-my-day/core/routine-editor';
@@ -10,14 +9,13 @@ import { useMachine } from '@xstate/react';
 import { useCallback, useRef, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { useKeptDraft } from '../../authentication/hooks/use-kept-draft.hook';
 import {
   useAddressKey,
   useKeepOnExpiry,
   useKeptInput,
-  useRestoreKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
-import type { UndoControls } from '../../form/editor.domain';
-import { toEntryActions } from '../../form/entry-actions.helpers';
+import { toArchiveActions, toEntryActions, toUndoControls } from '../../form/entry-actions.helpers';
 import { useAddFieldText } from '../../form/hooks/use-add-field-text.hook';
 import { useAddedName } from '../../form/hooks/use-added-name.hook';
 import { useSaveRefusal } from '../../device-data/hooks/use-save-refusal.hook';
@@ -28,7 +26,6 @@ import { isRoutineEditorRejection } from '../routine.messages';
 
 export function useRoutineEditor(id: string, onDone: () => void) {
   const { routineApi, taskApi, dayAndTimeApi, deviceTimeZone, clock, ids } = useAppClients();
-  const draftKey = useAddressKey('routine-changes');
   const taskTitleKey = useAddressKey('routine-task-title');
   const titleField = useAddFieldText(useKeptInput<string>(taskTitleKey) ?? '');
   const taskTitle = titleField.text;
@@ -57,13 +54,14 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   const state = toRoutineEditorState(snapshot);
   const isOpen = snapshot.matches('open');
   useSaveRefusal({ itemId: id, isOpen, isRejection: isRoutineEditorRejection, send });
-  const { draft, savedDraft } = snapshot.context;
-  const unsaved = { saved: savedDraft, draft };
-  useKeepOnExpiry(draftKey, isOpen && state.saveStatus !== 'saved' ? unsaved : null);
   useKeepOnExpiry(taskTitleKey, taskTitle || null);
-  useRestoreKeptInput<KeptRoutineDraft>(draftKey, isOpen, kept =>
-    send({ type: 'draftRestored', ...kept })
-  );
+  useKeptDraft({
+    name: 'routine-changes',
+    isOpen,
+    saveStatus: state.saveStatus,
+    drafts: snapshot.context,
+    send,
+  });
   const leaveActions = useBlockedLeave({
     isLeaveBlocked: state.isLeaveBlocked,
     isDone: state.phase === 'done',
@@ -78,12 +76,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     now: clock.now().toISOString(),
   });
   const matches = toMatchingEntries({ tasks, routines, views, text: taskTitle });
-  const undoControls: UndoControls = {
-    canUndo: state.canUndo,
-    canRedo: state.canRedo,
-    onUndo: () => send({ type: 'undoRequested' }),
-    onRedo: () => send({ type: 'redoRequested' }),
-  };
+  const undoControls = toUndoControls(state, send);
   const entryActions = toEntryActions(send);
 
   return {
@@ -122,10 +115,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
         operationId: ids.createId(),
       });
     },
-    requestArchive: () => send({ type: 'archiveRequested' }),
-    cancelArchive: () => send({ type: 'archiveCanceled' }),
-    confirmArchive: () => send({ type: 'archiveConfirmed' }),
-    restore: () => send({ type: 'restoreRequested' }),
+    ...toArchiveActions(send),
   };
 }
 

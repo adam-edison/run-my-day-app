@@ -1,28 +1,38 @@
 import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
-import type { TooLongStep } from '../task-view/task-view-limit.domain';
+import type { BlockScreenLists } from '../block-screen/block-screen.domain';
 import type { BackgroundTask } from './background-task.domain';
+import type { EventMemory } from './event-memory.domain';
+import { emptyEventMemory } from './event-memory.helpers';
 import type {
   RoutineRunInput,
   RoutineRunPhase,
   RoutineRunSnapshot,
   RoutineRunState,
-  RunCommand,
   RunEnding,
 } from './routine-run.domain';
+import type { RunCommand } from './routine-run-event.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type { createRunListMachine } from './run-list.machine';
+import type { NextBlock } from './run-block.domain';
 import type { DeviceRuns, RunningDevice } from '../running-device/running-device.domain';
 import type { RunSource } from './run-source.domain';
+import type { StoppedStep } from './run-view-stop.domain';
 
 export const emptyRunList = {
   runs: [],
   startingRun: null,
   elsewhere: null,
+  blocksElsewhere: { waiting: [], endedRunIds: [] },
   movedFromTakenAt: 0,
   request: null,
   message: null,
   background: [],
+  blockLists: null,
+  eventMemory: emptyEventMemory,
+  nextBlock: null,
+  blockMessages: [],
+  openedAt: 0,
 };
 
 export const shownRunCommands = [
@@ -43,20 +53,25 @@ export interface ListedRun {
 
 export interface ListedRunState {
   runId: string;
-  isRestored: boolean;
+  isContinued: boolean;
   state: RoutineRunState;
 }
 
 export type RunActorStart = (input: RoutineRunInput) => ListedRun['actor'];
 
+export type BlockMessage =
+  | { type: 'overbooked'; runId: string; name: string; overMinutes: number }
+  | { type: 'unmatched'; eventId: string; title: string };
+
 export type RunMessage =
+  | BlockMessage
+  | ({ type: 'stepStopped' } & StoppedStep)
   | {
       type: 'runEnded';
       name: string;
       outcome: RunEnding;
       waitingName: string;
     }
-  | { type: 'stepsTooLong'; steps: TooLongStep[] }
   | { type: 'nothingPlays'; sourceType: RunSource['type']; name: string }
   | { type: 'notFound' | 'loadFailed'; sourceType: RunSource['type'] };
 
@@ -76,6 +91,11 @@ export interface RunElsewhere {
   runId: string;
   name: string;
   isPaused: boolean;
+}
+
+export interface BlocksElsewhere {
+  waiting: RunElsewhere[];
+  endedRunIds: string[];
 }
 
 export interface RunListState {
@@ -101,10 +121,16 @@ export interface RunListContext extends RunListInput {
   runs: ListedRun[];
   startingRun: ListedRun | null;
   elsewhere: RunningDevice | null;
+  blocksElsewhere: BlocksElsewhere;
   movedFromTakenAt: number;
   request: RunRequest | null;
   message: RunMessage | null;
   background: BackgroundTask[];
+  blockLists: BlockScreenLists | null;
+  eventMemory: EventMemory;
+  nextBlock: NextBlock | null;
+  blockMessages: BlockMessage[];
+  openedAt: number;
 }
 
 export type RunListEvent =
@@ -114,6 +140,10 @@ export type RunListEvent =
   | { type: 'runResumed'; runId: string }
   | { type: 'startConfirmed'; source: RunSource; runId: string }
   | ({ type: 'runsRead' } & DeviceRuns)
+  | { type: 'itemsChanged' }
+  | { type: 'itemsRead'; lists: BlockScreenLists }
+  | { type: 'calendarDue' }
+  | { type: 'blocksConfirmed' }
   | { type: 'tasksLeft'; tasks: BackgroundTask[] }
   | { type: 'backgroundTimeUp' }
   | { type: 'backgroundExtended'; id: string; addedSeconds: number }

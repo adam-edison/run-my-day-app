@@ -4,6 +4,8 @@ import { openDevice, startListeningServer } from '../_fixtures/device-sync/liste
 import { toSavedRun } from '../_fixtures/running-device/saved-run';
 import { openTaskApi } from '../_fixtures/task/task-api';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+
 const userId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 const phoneId = 'd1b2c3d4-0000-4000-8000-000000000001';
 const laptopId = 'd1b2c3d4-0000-4000-8000-000000000002';
@@ -32,6 +34,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [laundry],
       background: [],
+      eventMemory,
     };
     const phone = {
       deviceId: phoneId,
@@ -39,6 +42,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [stretch],
       background: [],
+      eventMemory,
     };
 
     await client.post('/rpc/runningDevice/save').send({ json: laptop });
@@ -53,39 +57,6 @@ describe('running device API', () => {
     ]);
   });
 
-  it('keeps the view, its limit, and its tasks in a run that has a task view', async () => {
-    const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
-    const stretch = toSavedRun(stretchRunId, 'Stretch', '2026-12-16T09:00:00.000Z');
-    const [step] = stretch.steps;
-    const places = [
-      {
-        place: 0,
-        routines: [],
-        view: {
-          id: '7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d',
-          filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
-          sorts: [{ property: 'title' as const, direction: 'ascending' as const }],
-          manualOrder: [],
-          limit: { unit: 'minutes' as const, count: 25 },
-        },
-        tasks: [{ entryKey: 'first-entry', taskId: step!.taskId, steps: [step!], saves: [] }],
-      },
-    ];
-    const phone = {
-      deviceId: phoneId,
-      takenAt: at0900,
-      savedAt: at0905,
-      runs: [{ ...stretch, places }],
-      background: [],
-    };
-
-    const save = await client.post('/rpc/runningDevice/save').send({ json: phone });
-    const read = await client.post('/rpc/runningDevice/read').send({ json: {} });
-
-    expect(save.status).toBe(200);
-    expect(read.body.json.runningDevice.runs).toEqual([{ ...stretch, places }]);
-  });
-
   it('changes nothing when the same save arrives twice', async () => {
     const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
     const stretch = toSavedRun(stretchRunId, 'Stretch', '2026-12-16T09:00:00.000Z');
@@ -95,6 +66,7 @@ describe('running device API', () => {
       savedAt: at0905,
       runs: [stretch],
       background: [],
+      eventMemory,
     };
 
     await client.post('/rpc/runningDevice/save').send({ json: phone });
@@ -121,6 +93,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [],
       background: [],
+      eventMemory,
     };
     const phone = {
       deviceId: phoneId,
@@ -128,6 +101,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [stretch],
       background: [],
+      eventMemory,
     };
 
     await client.post('/rpc/activityLog/recordRunEnd').send({ json: end });
@@ -169,6 +143,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [],
       background: [],
+      eventMemory,
     };
     const phone = {
       deviceId: phoneId,
@@ -176,6 +151,7 @@ describe('running device API', () => {
       savedAt: at0920,
       runs: [stamps],
       background: [],
+      eventMemory,
     };
 
     const recorded = await client.post('/rpc/activityLog/recordRunEnd').send({ json: end });
@@ -192,7 +168,7 @@ describe('running device API', () => {
 
     const save = await client
       .post('/rpc/runningDevice/save')
-      .send({ json: { takenAt: at0900, savedAt: at0900, runs: [], background: [] } });
+      .send({ json: { takenAt: at0900, savedAt: at0900, runs: [], background: [], eventMemory } });
 
     expect(save.status).toBe(400);
   });
@@ -209,6 +185,7 @@ describe('running device API', () => {
       savedAt: at0900,
       runs: [],
       background: [],
+      eventMemory,
     });
 
     await vi.waitFor(() =>

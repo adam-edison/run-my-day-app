@@ -11,11 +11,8 @@ import type {
 } from './run-list.domain';
 import { hasRunsElsewhere } from './run-list-moves.helpers';
 import { isGoing, listShownRun } from './run-list-state.helpers';
-import {
-  isNextStepStarted,
-  listFirstTooLongMessages,
-  listTooLongMessages,
-} from './run-too-long-message.helpers';
+import type { RunStep } from './run-step.domain';
+import { toStoppedSteps } from './run-view-stop.helpers';
 
 export function listRequestedRun({ context, event }: RunListPieceInput): ListedRun[] {
   const going = context.runs.filter(isGoing);
@@ -56,7 +53,7 @@ export function isReadBeforeMove({ context, event }: RunListPieceInput): boolean
 }
 
 export function isRequestElsewhere({ context, event }: RunListPieceInput): boolean {
-  const { request } = context;
+  const { blocksElsewhere, request } = context;
 
   if (event.type !== 'runsRead' || request === null) {
     return false;
@@ -64,7 +61,7 @@ export function isRequestElsewhere({ context, event }: RunListPieceInput): boole
 
   const runs = event.elsewhere?.runs ?? [];
   return request.type === 'runHere'
-    ? runs.some(run => run.runId === request.runId)
+    ? [...runs, ...blocksElsewhere.waiting].some(run => run.runId === request.runId)
     : runs.some(run => run.source.id === request.source.id);
 }
 
@@ -72,8 +69,10 @@ export function toMovedRequests(context: RunListContext): RunListEvent[] {
   const { request } = context;
 
   if (request?.type === 'runHere') {
-    const resumed = { type: 'runResumed', runId: request.runId } as const;
-    return listRequestedRun({ context, event: resumed }).map(() => resumed);
+    const { runId } = request;
+    const going = context.runs.filter(isGoing).map(run => run.snapshot.context);
+    const requested = going.filter(run => run.runId === runId || run.block?.eventId === runId);
+    return requested.map(run => ({ type: 'runResumed', runId: run.runId }));
   }
 
   if (request?.type !== 'runRequested') {
@@ -128,10 +127,8 @@ export function toChangedRuns(
     return { runs: changedRuns, message: toEndedMessage(snapshot, after) };
   }
 
-  const [tooLongMessage] = listTooLongMessages(runs, changedId, snapshot);
-  const isStepOver = isNextStepStarted(runs, changedId, snapshot);
-  const isMessageOver = isKeptMessageOver(message, after, isStepOver);
-  return { runs: changedRuns, message: tooLongMessage ?? (isMessageOver ? null : message) };
+  const endedSteps = after.actor.id === changedId ? listEndedSteps(runs, snapshot) : [];
+  return { runs: changedRuns, ...toKeptMessage(message, endedSteps, after) };
 }
 
 export function toStartedRuns(
@@ -154,20 +151,31 @@ export function toStartedRuns(
     return { runs: [starting, ...runs], startingRun: null, message: nothingPlays };
   }
 
-  const [tooLongMessage = null] = listFirstTooLongMessages(starting.snapshot);
-  return { runs: [...runs, starting], startingRun: null, message: tooLongMessage };
+  return { runs: [...runs, starting], startingRun: null, message: null };
 }
 
-function isKeptMessageOver(
+function toKeptMessage(
   message: RunMessage | null,
-  shown: ListedRun,
-  isStepOver: boolean
-): boolean {
-  if (message?.type === 'stepsTooLong') {
-    return isStepOver;
+  endedSteps: RunStep[],
+  shown: ListedRun
+): Pick<RunListContext, 'message'> {
+  const [stopped] = isGoing(shown) ? endedSteps.flatMap(toStoppedSteps).slice(-1) : [];
+
+  if (stopped !== undefined) {
+    return { message: { type: 'stepStopped', ...stopped } };
   }
 
-  return message?.type === 'runEnded' && toRunPhase(shown.snapshot) !== 'paused';
+  const isWaitingOver = message?.type === 'runEnded' && toRunPhase(shown.snapshot) !== 'paused';
+  const isStopOver = message?.type === 'stepStopped' && endedSteps.length > 0;
+  return { message: isWaitingOver || isStopOver ? null : message };
+}
+
+function listEndedSteps(runs: ListedRun[], { context }: RoutineRunSnapshot): RunStep[] {
+  const { runId, steps, currentIndex } = context;
+  const changed = runs.filter(run => run.snapshot.context.runId === runId);
+  return changed.flatMap(({ snapshot }) =>
+    steps.slice(snapshot.context.currentIndex, currentIndex)
+  );
 }
 
 function toUpdatedRuns(

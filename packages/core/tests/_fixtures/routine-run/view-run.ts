@@ -1,25 +1,11 @@
-import { vi } from 'vitest';
-
-import type { Routine, SavedRoutine } from '../../../src/routine/routine';
-import { toRoutineViews } from '../../../src/routine/routine-views.helpers';
-import {
-  type RoutineRunApis,
-  type RunListActor,
-  type RunStoreInterface,
-  toRoutineRunState,
-} from '../../../src/routine-run/routine-run';
+import type { BlockScreenLists } from '../../../src/block-screen/block-screen';
+import type { Routine } from '../../../src/routine/routine';
 import type { Task } from '../../../src/task/task';
 import type { TaskView } from '../../../src/task-view/task-view.domain';
-import { cleaningTagId, toFilter, toRoutineWithViews } from '../routine/routine-views';
+import { CalendarDay } from '../block-run/calendar-day';
+import { cleaningTagId, toFilter, toRoutineWithViews, toView } from '../routine/routine-views';
 import { toNewYorkContext } from '../task-view/view-tasks';
 import { toStepTask } from './background-run';
-import { newYorkHistory, openRunActor, toRunLogApi, toRunStore } from './routine-run';
-
-export interface ViewRunData {
-  tasks: Task[];
-  routines?: SavedRoutine[];
-  views?: TaskView[];
-}
 
 export function toWeeklyTask(
   title: string,
@@ -55,67 +41,26 @@ export const taggedCleaning = toFilter({
 
 export async function startViewRun(
   contents: (Task | TaskView | Routine)[],
-  data: ViewRunData,
-  runStore: RunStoreInterface = toRunStore()
-) {
+  lists: Partial<BlockScreenLists>
+): Promise<CalendarDay> {
+  const { tasks = [], routines = [] } = lists;
   const context = toNewYorkContext(new Date().toISOString());
-  const routine = toRoutineWithViews('Morning routine', contents, { tasks: data.tasks, context });
-  const { actor, apis } = openViewRunList(routine, data, runStore);
-  const source = { type: 'routine' as const, id: routine.id };
-  actor.send({ type: 'runRequested', source, runId: crypto.randomUUID() });
-  await vi.advanceTimersByTimeAsync(0);
-  return { actor, routine, ...apis };
+  const routine = toRoutineWithViews('Morning routine', contents, { tasks, context });
+  const day = new CalendarDay({ ...lists, routines: [routine, ...routines] });
+  await day.open();
+  await day.startRoutine(routine.id);
+  return day;
 }
 
-export function openViewRunList(routine: Routine, data: ViewRunData, runStore: RunStoreInterface) {
-  const markStepDone = vi
-    .fn<RoutineRunApis['taskApi']['markStepDone']>()
-    .mockImplementation(({ id }) => {
-      const task = data.tasks.find(item => item.id === id);
-      return Promise.resolve(
-        task === undefined
-          ? { type: 'rejected', rejection: 'notFound' }
-          : { type: 'markedDone', task }
-      );
-    });
-  const listViewTasks = vi.fn<RoutineRunApis['routineApi']['listViewTasks']>(views => {
-    const { tasks, routines = [], views: savedViews = [] } = data;
-    const { history, labels } = toNewYorkContext('');
-    const now = new Date().toISOString();
-    const source = { tasks, routines, views: savedViews, history, now, labels };
-    return Promise.resolve(toRoutineViews(views, source));
-  });
-  const runLogApi = toRunLogApi();
-  const actor = openRunActor({
-    routineApi: {
-      getRoutine: vi.fn().mockResolvedValue({ type: 'loaded', routine }),
-      listViewTasks,
-    },
-    taskApi: { getTask: vi.fn(), markStepDone },
-    dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue(newYorkHistory) },
-    runLogApi,
-    runStore,
-    ids: { createId: () => crypto.randomUUID() },
-  });
-  return { actor, apis: { markStepDone, runLogApi, runStore, listViewTasks } };
+export function toLimitedView(name: string, limit: TaskView['limit']): TaskView {
+  return toView(name, { filter: taggedCleaning, limit });
 }
 
-export async function changeTasks(
-  actor: RunListActor,
-  data: ViewRunData,
-  tasks: Task[]
-): Promise<void> {
-  data.tasks = tasks;
-  actor.send({ type: 'tasksChanged' });
-  await vi.advanceTimersByTimeAsync(0);
+export function readPlan({ state }: CalendarDay): string[] {
+  return state.steps.map(step => step.stepTitle);
 }
 
-export function readPlan(actor: RunListActor): string[] {
-  const { steps } = toRoutineRunState(actor.getSnapshot());
-  return steps.map(step => step.stepTitle);
-}
-
-export function readCurrentStep(actor: RunListActor): string {
-  const { phase, steps, currentIndex } = toRoutineRunState(actor.getSnapshot());
+export function readCurrentStep({ state }: CalendarDay): string {
+  const { phase, steps, currentIndex } = state;
   return phase === 'complete' ? 'complete' : (steps[currentIndex]?.stepTitle ?? 'nothing');
 }

@@ -1,6 +1,10 @@
 import type { Completion } from '../task/completion-undo.domain';
 import type { TaskLimitRefusal } from '../task/step-limits.domain';
-import type { CompleteTaskRequest, SetStepReadyRequest } from '../task/task-change.domain';
+import type {
+  CompleteTaskRequest,
+  InterruptStepRequest,
+  SetStepReadyRequest,
+} from '../task/task-change.domain';
 import type {
   MarkStepDoneRequest,
   RestoreProgressRequest,
@@ -31,6 +35,8 @@ export type MarkStepDoneResult = { type: 'markedDone'; task: Task } | TaskEditor
 
 export type SetStepReadyResult = { type: 'setReady'; task: Task } | TaskEditorRefusal;
 
+export type InterruptStepResult = { type: 'interrupted'; task: Task } | TaskEditorRefusal;
+
 export type CompleteTaskResult = { type: 'completed'; task: Task } | TaskEditorRefusal;
 
 export type RestoreProgressResult = { type: 'restored'; task: Task } | TaskEditorRefusal;
@@ -50,4 +56,11 @@ export interface TaskEditorApiInterface {
     request: RestoreProgressRequest,
     signal: AbortSignal
   ): Promise<RestoreProgressResult>;
+}
+
+export interface RunStepApiInterface extends Pick<
+  TaskEditorApiInterface,
+  'markStepDone' | 'setStepReady'
+> {
+  interruptStep(request: InterruptStepRequest, signal: AbortSignal): Promise<InterruptStepResult>;
 }

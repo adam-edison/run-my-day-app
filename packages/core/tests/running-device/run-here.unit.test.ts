@@ -4,6 +4,8 @@ import { toRoutineRunState } from '../../src/routine-run/routine-run';
 import { toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 import { openPhoneAndLaptop } from '../_fixtures/routine-run/devices';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 
@@ -107,7 +109,13 @@ describe('"Run here"', () => {
     laptop.runHere('Morning');
     await vi.advanceTimersByTimeAsync(0);
 
-    laptop.actor.send({ type: 'runsRead', runs: [], background: [], elsewhere: beforeMove });
+    laptop.actor.send({
+      type: 'runsRead',
+      runs: [],
+      background: [],
+      eventMemory,
+      elsewhere: beforeMove,
+    });
 
     expect(laptop.read()).toMatchObject({ shown: 'Morning', phase: 'running', elsewhere: null });
   });

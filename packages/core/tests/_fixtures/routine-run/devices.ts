@@ -1,7 +1,9 @@
 import { onTestFinished } from 'vitest';
 
+import type { BlockScreenLists } from '../../../src/block-screen/block-screen';
 import type {
   BackgroundTask,
+  EventMemory,
   RunListActor,
   RunStoreInterface,
 } from '../../../src/routine-run/routine-run';
@@ -16,7 +18,13 @@ import {
   toTakenAt,
 } from '../../../src/running-device/running-device';
 import type { Task } from '../../../src/task/task';
+import { emptyLists, toBlockApis } from '../block-run/block-apis';
 import { openRunList, readRunList } from './run-list';
+
+interface DeviceItems {
+  routines: Record<string, Task[]>;
+  lists: BlockScreenLists;
+}
 
 class RunServerFake {
   stored: RunningDevice | null = null;
@@ -38,6 +46,7 @@ class DeviceFake implements RunStoreInterface {
   readonly actor: RunListActor;
   private runs: SavedRun[] = [];
   private background: BackgroundTask[] = [];
+  private eventMemory: EventMemory = { blocks: [], toldEventIds: [] };
   private elsewhere: RunningDevice | null = null;
   private takenAt = 0;
   private savedAt = 0;
@@ -48,9 +57,10 @@ class DeviceFake implements RunStoreInterface {
   constructor(
     readonly deviceId: string,
     private readonly server: RunServerFake,
-    routines: Record<string, Task[]>
+    { routines, lists }: DeviceItems
   ) {
-    const { actor, runLogApi } = openRunList(routines, this);
+    const blockApis = toBlockApis(() => lists);
+    const { actor, runLogApi } = openRunList(routines, this, blockApis);
     this.actor = actor;
     runLogApi.recordRunEnd.mockImplementation(async ({ runId }) => {
       this.unsentEndedIds.push(runId);
@@ -105,12 +115,13 @@ class DeviceFake implements RunStoreInterface {
       return;
     }
 
-    const { deviceId, takenAt, savedAt, runs, background, elsewhere, server } = this;
+    const { deviceId, takenAt, savedAt, server } = this;
     const followed = toDeviceRuns({
-      device: { deviceId, takenAt, savedAt, runs, background, elsewhere },
+      device: { deviceId, takenAt, savedAt, ...this.toRuns() },
       server: server.stored,
     });
     this.runs = followed.runs;
+    this.eventMemory = followed.eventMemory;
     this.background = followed.background;
     this.elsewhere = followed.elsewhere;
     this.actor.send({ type: 'runsRead', ...this.toRuns() });
@@ -131,6 +142,7 @@ class DeviceFake implements RunStoreInterface {
     this.takenAt = toTakenAt(takenAt, this.elsewhere?.takenAt ?? 0);
     this.runs = [...this.runs, ...(this.elsewhere?.runs ?? [])];
     this.background = [...this.background, ...(this.elsewhere?.background ?? [])];
+    this.eventMemory = this.elsewhere?.eventMemory ?? this.eventMemory;
     this.elsewhere = null;
     this.send();
   }
@@ -138,6 +150,7 @@ class DeviceFake implements RunStoreInterface {
   async saveRun(run: SavedRun): Promise<void> {
     await this.whenOpen();
     this.runs = [...this.runs.filter(({ runId }) => runId !== run.runId), run];
+    this.takenAt = this.elsewhere === null ? this.takenAt || Date.now() : this.takenAt;
     this.send();
   }
 
@@ -156,12 +169,25 @@ class DeviceFake implements RunStoreInterface {
     }
   }
 
+  async saveEventMemory(memory: EventMemory): Promise<void> {
+    await this.whenOpen();
+
+    if (this.elsewhere === null) {
+      this.eventMemory = memory;
+
+      if (this.takenAt > 0) {
+        this.send();
+      }
+    }
+  }
+
   private whenOpen(): Promise<void> {
     return Promise.resolve();
   }
 
   private toRuns(): DeviceRuns {
-    return { runs: this.runs, background: this.background, elsewhere: this.elsewhere };
+    const { runs, background, eventMemory, elsewhere } = this;
+    return { runs, background, eventMemory, elsewhere };
   }
 
   private send(): void {
@@ -169,16 +195,19 @@ class DeviceFake implements RunStoreInterface {
     this.savedAt = Date.now();
 
     if (this.isOnline) {
-      const { deviceId, takenAt, savedAt, runs, background, server } = this;
+      const { deviceId, takenAt, savedAt, runs, background, eventMemory, server } = this;
       server.endedRunIds.push(...this.unsentEndedIds.splice(0));
-      server.save({ deviceId, takenAt, savedAt, runs, background });
+      server.save({ deviceId, takenAt, savedAt, runs, background, eventMemory });
     }
   }
 }
 
-export function openPhoneAndLaptop(routines: Record<string, Task[]>) {
+export function openPhoneAndLaptop(
+  routines: Record<string, Task[]>,
+  lists: BlockScreenLists = emptyLists
+) {
   const server = new RunServerFake();
-  const phone = new DeviceFake('phone', server, routines);
-  const laptop = new DeviceFake('laptop', server, routines);
+  const phone = new DeviceFake('phone', server, { routines, lists });
+  const laptop = new DeviceFake('laptop', server, { routines, lists });
   return { phone, laptop, server };
 }

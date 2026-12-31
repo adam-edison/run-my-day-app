@@ -9,6 +9,8 @@ import {
   toRunStore,
 } from '../_fixtures/routine-run/routine-run';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+
 const MINUTE = 60_000;
 
 beforeEach(() => {
@@ -81,8 +83,18 @@ describe('a timed pause across app downtime', () => {
       delete olderRun.pauseChanges;
       return olderRun;
     });
-    runStore.readRuns.mockResolvedValue({ runs: olderRuns, background: [], elsewhere: null });
-    runStore.readNewestRuns.mockResolvedValue({ runs: olderRuns, background: [], elsewhere: null });
+    runStore.readRuns.mockResolvedValue({
+      runs: olderRuns,
+      background: [],
+      eventMemory,
+      elsewhere: null,
+    });
+    runStore.readNewestRuns.mockResolvedValue({
+      runs: olderRuns,
+      background: [],
+      eventMemory,
+      elsewhere: null,
+    });
 
     const { actor: reopened } = reopenKeptRun(runStore);
     await vi.advanceTimersByTimeAsync(20 * MINUTE);

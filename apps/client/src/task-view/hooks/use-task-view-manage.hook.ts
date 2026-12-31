@@ -9,19 +9,19 @@ import type { DeleteViewProps, RenameViewProps } from '../task-view.domain';
 import {
   DELETE_FAILED_MESSAGE,
   RENAME_FAILED_MESSAGE,
-  toViewDeleteDetail,
   VIEW_DELETED_ELSEWHERE_MESSAGE,
 } from '../task-view.messages';
-import { useRoutinesWithView } from './use-routines-with-view.hook';
+import { useViewUsesText } from './use-view-uses-text.hook';
 
 export function useTaskViewManage(
   snapshot: TaskViewPickerSnapshot,
   send: (event: TaskViewPickerEvent) => void
 ) {
   const { context } = snapshot;
-  const routineNames = useRoutinesWithView(context.deletingViewId);
   const managedViewId = useRef<string | null>(null);
   const [focusReturnViewId, setFocusReturnViewId] = useState<string | null>(null);
+
+  const usesText = useViewUsesText(context.deletingViewId);
 
   const renameViewProps: RenameViewProps = {
     isOpen: context.renamingViewId !== null,
@@ -37,8 +37,8 @@ export function useTaskViewManage(
   };
 
   const deleteViewProps: DeleteViewProps = {
-    detail: toViewDeleteDetail(routineNames),
-    isOpen: context.deletingViewId !== null,
+    isOpen: context.deletingViewId !== null && usesText !== null,
+    detail: usesText ?? '',
     isDeleting: snapshot.matches({ ready: { delete: 'deleting' } }),
     problem: context.hasDeleteFailed ? DELETE_FAILED_MESSAGE : null,
     onConfirm: () => send({ type: 'deleteConfirmed' }),

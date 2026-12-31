@@ -1,11 +1,12 @@
 import type { RoutineRunPhase, RoutineRunState } from './routine-run.domain';
-import type { RunningDevice } from '../running-device/running-device.domain';
 import { toRunPhase, toRunState } from './routine-run-state.helpers';
 import type {
+  BlockMessage,
   GoingRun,
   ListedRun,
   ListedRunState,
   RunElsewhere,
+  RunListContext,
   RunListSnapshot,
   RunListState,
 } from './run-list.domain';
@@ -18,10 +19,10 @@ const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
   steps: [],
   currentIndex: 0,
   skippedIndexes: [],
-  tooLongSteps: [],
   currentStartedAt: 0,
   currentCountsFrom: 0,
   currentEndsAt: 0,
+  viewEndsAt: Number.POSITIVE_INFINITY,
   pausedAt: null,
   pauseSeconds: null,
   isOvertime: false,
@@ -29,7 +30,12 @@ const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
   notes: [],
   openTaskIds: [],
   completedInnerRuns: [],
+  blockEndsAt: null,
+  bufferMinutes: 0,
+  nextBlock: null,
 };
+
+const goingPhases = new Set<RoutineRunPhase>(['running', 'paused', 'waiting']);
 
 export function toRoutineRunState(snapshot: RunListSnapshot): RoutineRunState {
   const { context } = snapshot;
@@ -49,7 +55,7 @@ export function toRoutineRunState(snapshot: RunListSnapshot): RoutineRunState {
 export function listRunStates({ context }: RunListSnapshot): ListedRunState[] {
   return context.runs.map(({ snapshot }) => ({
     runId: snapshot.context.runId,
-    isRestored: snapshot.context.isRestored,
+    isContinued: snapshot.context.isContinued,
     state: { ...toRunState(snapshot), background: context.background },
   }));
 }
@@ -61,14 +67,27 @@ export function toRunListState(snapshot: RunListSnapshot): RunListState {
     const { runId, source, name } = snapshot.context;
     return { runId, source, name };
   });
+  const blockMessage = listCurrentMessages(context).at(-1) ?? null;
   const { phase } = toRoutineRunState(snapshot);
   const isStartLoading = phase === 'loading' && context.request?.type !== 'runHere';
   return {
     waitingRuns,
-    runsElsewhere: isStartLoading ? [] : toRunsElsewhere(context.elsewhere),
+    runsElsewhere: isStartLoading ? [] : toRunsElsewhere(context),
     hasOtherRunningDevice: context.elsewhere !== null,
-    message: context.message,
+    message: context.message ?? blockMessage,
   };
+}
+
+export function listCurrentMessages({
+  blockMessages,
+  runs,
+  eventMemory,
+}: Pick<RunListContext, 'blockMessages' | 'runs' | 'eventMemory'>): BlockMessage[] {
+  return blockMessages.filter(message =>
+    message.type === 'unmatched'
+      ? eventMemory.toldEventIds.includes(message.eventId)
+      : runs.some(run => run.actor.id === message.runId && isInFirstStep(run))
+  );
 }
 
 export function listGoingRuns({ context }: RunListSnapshot): GoingRun[] {
@@ -89,7 +108,7 @@ export function toWaitingRuns(runs: ListedRun[]): ListedRun[] {
 }
 
 export function isGoingPhase(phase: RoutineRunPhase): boolean {
-  return phase === 'running' || phase === 'paused' || phase === 'waiting';
+  return goingPhases.has(phase);
 }
 
 export function isGoing({ snapshot }: ListedRun): boolean {
@@ -97,12 +116,22 @@ export function isGoing({ snapshot }: ListedRun): boolean {
   return isGoingPhase(phase);
 }
 
-function toRunsElsewhere(elsewhere: RunningDevice | null): RunElsewhere[] {
-  const newestFirst = toRunsInPauseOrder(elsewhere?.runs ?? []).reverse();
+function isInFirstStep(run: ListedRun): boolean {
+  return isGoing(run) && run.snapshot.context.currentIndex === 0;
+}
+
+function toRunsElsewhere({
+  elsewhere,
+  blocksElsewhere,
+}: Pick<RunListContext, 'elsewhere' | 'blocksElsewhere'>): RunElsewhere[] {
+  const { waiting, endedRunIds } = blocksElsewhere;
+  const going = (elsewhere?.runs ?? []).filter(({ runId }) => !endedRunIds.includes(runId));
+  const newestFirst = toRunsInPauseOrder(going).reverse();
   const listed = newestFirst.filter((run, index) => index === 0 || !isRunWaiting(run));
-  return listed.map(({ runId, name, pausedAt }) => ({
+  const runs = listed.map(({ runId, name, pausedAt }) => ({
     runId,
     name,
     isPaused: pausedAt !== null,
   }));
+  return [...waiting, ...runs];
 }

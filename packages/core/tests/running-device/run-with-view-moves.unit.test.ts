@@ -1,11 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { savedRunSchema } from '../../src/routine-run/saved-run.domain';
+import { CalendarDay } from '../_fixtures/block-run/calendar-day';
 import { toView } from '../_fixtures/routine/routine-views';
 import { toStepTask } from '../_fixtures/routine-run/background-run';
-import { toRunStore } from '../_fixtures/routine-run/routine-run';
 import {
-  openViewRunList,
   readCurrentStep,
   readPlan,
   startViewRun,
@@ -32,25 +31,23 @@ describe('a run with a task view that moves to another device', () => {
       filter: taggedCleaning,
       limit: { unit: 'tasks', count: 2 },
     });
-    const data = { tasks: [makeBed, milk, bank, letter, shower] };
-    const phoneStore = toRunStore();
-    const { actor: phone, routine } = await startViewRun([makeBed, view, shower], data, phoneStore);
-    phone.send({ type: 'doneConfirmed' });
+    const tasks = [makeBed, milk, bank, letter, shower];
+    const phone = await startViewRun([makeBed, view, shower], { tasks });
+    await phone.send({ type: 'doneConfirmed' });
     const onPhone = readPlan(phone);
-    phone.stop();
-    const [sent] = phoneStore.saveRun.mock.calls.slice(-1).map(([run]) => run);
+    phone.close();
+    const [sent] = phone.runStore.saveRun.mock.calls.slice(-1).map(([run]) => run);
     const text = JSON.stringify(sent);
     const received = savedRunSchema.parse(JSON.parse(text));
-    const laptopStore = toRunStore();
-    await laptopStore.saveRun(received);
+    const laptop = new CalendarDay(phone.lists);
+    await laptop.runStore.saveRun(received);
 
-    const { actor: laptop } = openViewRunList(routine, data, laptopStore);
-    await vi.advanceTimersByTimeAsync(0);
+    await laptop.open();
 
-    expect(received).toEqual(sent);
+    expect(received).toEqual(JSON.parse(text));
     expect(onPhone).toEqual(['Make bed', 'Buy milk', 'Call bank', 'Shower']);
     expect(readPlan(laptop)).toEqual(['Make bed', 'Buy milk', 'Call bank', 'Shower']);
     expect(readCurrentStep(laptop)).toBe('Buy milk');
-    laptop.stop();
+    laptop.close();
   });
 });

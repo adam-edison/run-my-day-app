@@ -1,8 +1,6 @@
 import { toCountText } from '../task/task-estimate.helpers';
-import type { RunStep } from './saved-run.domain';
+import type { RunStep } from './run-step.domain';
 import type { LoopDetail, RunLinePhase, RunPart, RunPlace } from './run-outline.domain';
-
-const SKIPPED_TEXT = 'skipped';
 
 export function toRunPlaces({ groups, loopNumber, loopCount }: RunStep): RunPlace[] {
   const loopTexts = loopCount === 1 ? [] : [`Loop ${toPositionText(loopNumber, loopCount)}`];
@@ -20,8 +18,8 @@ export function toRunPlaces({ groups, loopNumber, loopCount }: RunStep): RunPlac
 }
 
 export function toContainerDetail(parts: RunPart[], phase: RunLinePhase): string {
-  if (phase === 'skipped') {
-    return SKIPPED_TEXT;
+  if (phase === 'skipped' || phase === 'stopped') {
+    return phase;
   }
 
   const stepKeys = parts.map(({ step }) => `${step.entryKey}:${step.stepId}`);
@@ -29,8 +27,8 @@ export function toContainerDetail(parts: RunPart[], phase: RunLinePhase): string
 }
 
 export function toLoopDetail({ number, count, phase }: LoopDetail): string {
-  if (phase === 'skipped') {
-    return SKIPPED_TEXT;
+  if (phase === 'skipped' || phase === 'stopped') {
+    return phase;
   }
 
   if (count === 1) {

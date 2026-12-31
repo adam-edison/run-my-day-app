@@ -186,7 +186,7 @@ describe('the limit of a task view', () => {
     const dialog = within(await screen.findByLabelText('Delete this view?'));
     expect(
       await dialog.findByText(
-        'This also removes the view from the routines "Morning routine" and "Evening routine".'
+        'This also takes the view out of the routines Morning routine and Evening routine.'
       )
     ).toBeOnTheScreen();
   });
@@ -206,6 +206,6 @@ describe('the limit of a task view', () => {
     await act(() => jest.advanceTimersByTimeAsync(2000));
 
     expect(dialog.getByRole('button', { name: 'Delete' })).toBeEnabled();
-    expect(dialog.queryByText(/^This also removes/)).toBeNull();
+    expect(dialog.queryByText(/^This also takes the view out/)).toBeNull();
   });
 });

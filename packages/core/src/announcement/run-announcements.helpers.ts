@@ -1,6 +1,6 @@
 import { listRoutines, listRoutinesOfTask } from '../routine-run/inner-run.helpers';
 import type { RoutineRunPhase } from '../routine-run/routine-run.domain';
-import type { RunRoutine, RunStep } from '../routine-run/saved-run.domain';
+import type { RunRoutine, RunStep } from '../routine-run/run-step.domain';
 import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import type {
   AnnouncedRun,
@@ -16,6 +16,7 @@ import {
   toRoutineStartText,
   toStepStartText,
 } from './announcement-texts.helpers';
+import { toNextStop } from '../block-run/block-room.helpers';
 import { toPlayOrder } from './play-order.helpers';
 
 const announcedPhases = new Set<RoutineRunPhase>(['running', 'paused', 'waiting', 'complete']);
@@ -31,7 +32,11 @@ export function toRunAnnouncements(run: AnnouncedRun): DueAnnouncement[] {
     return [];
   }
 
-  const planned = [...toPastEnds(run), ...toPlannedAnnouncements(run)];
+  const stopsAt = toStopsAt(run);
+  const beforeStop = toPlannedAnnouncements(run).filter(
+    ({ kind, dueAt }) => dueAt < stopsAt || (kind === 'end' && dueAt === stopsAt)
+  );
+  const planned = [...toPastEnds(run), ...beforeStop];
   const timed = planned.filter(({ dueAt }) => Number.isFinite(dueAt));
   const inOrder = timed.sort(
     (one, other) =>
@@ -84,6 +89,11 @@ export function toStepAnnouncements(
     ...(isResumed === true && isAnnouncementOn(step.announcesResuming) ? [resuming] : []),
     ...(isAnnouncementOn(step.announcesStart) ? [start] : []),
   ];
+}
+
+function toStopsAt({ blockEndsAt, nextBlock }: AnnouncedRun): number {
+  const nextBlockStartsAt = nextBlock?.startsAt ?? null;
+  return toNextStop({ blockEndsAt, bufferMinutes: 0, nextBlockStartsAt });
 }
 
 function toPastEnds(run: AnnouncedRun): PlannedAnnouncement[] {

@@ -15,6 +15,9 @@ import {
 } from '../../_fixtures/device-data/device-run';
 import { toSavedRun } from '../../_fixtures/routine-run/saved-run';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+const noRuns = { runs: [], background: [], eventMemory };
+
 const morningRunId = '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a';
 const eveningRunId = '1d2e3f4a-5b6c-4d7e-8f9a-0b1c2d3e4f5a';
 const laptopId = 'd1b2c3d4-0000-4000-8000-000000000002';
@@ -63,7 +66,14 @@ describe('the running device on SQLite', () => {
     const { runs, outbox, runStore } = await openDeviceRun();
     const run = toSavedRun(morningRunId, 'Morning routine');
     const takenAt = Date.parse('2027-01-10T07:00:00.000Z');
-    const laptop = { deviceId: laptopId, takenAt, savedAt: takenAt, runs: [run], background: [] };
+    const laptop = {
+      deviceId: laptopId,
+      takenAt,
+      savedAt: takenAt,
+      runs: [run],
+      background: [],
+      eventMemory,
+    };
 
     runStore.followServer(laptop);
     await runs.saveRun(run);
@@ -71,9 +81,9 @@ describe('the running device on SQLite', () => {
     const savesWhileElsewhere = countWaitingRunSaves(outbox);
     await runs.takeRuns(Date.parse('2026-12-16T08:00:00.000Z'));
 
-    expect(whileElsewhere).toEqual({ runs: [], background: [], elsewhere: laptop });
+    expect(whileElsewhere).toEqual({ ...noRuns, elsewhere: laptop });
     expect(savesWhileElsewhere).toBe(0);
-    expect(await runs.readRuns()).toEqual({ runs: [run], background: [], elsewhere: null });
+    expect(await runs.readRuns()).toEqual({ ...noRuns, runs: [run], elsewhere: null });
     expect(countWaitingRunSaves(outbox)).toBe(1);
     expect(runStore.readRunningDevice()).toMatchObject({ takenAt: takenAt + 1, runs: [run] });
   });
@@ -82,7 +92,14 @@ describe('the running device on SQLite', () => {
     const { runs, outbox, runStore } = await openDeviceRun();
     const wash = toBackgroundTask('laundry', 'Wash');
     const takenAt = Date.parse('2026-12-16T09:10:00.000Z');
-    const laptop = { deviceId: laptopId, takenAt, savedAt: takenAt, runs: [], background: [wash] };
+    const laptop = {
+      deviceId: laptopId,
+      takenAt,
+      savedAt: takenAt,
+      runs: [],
+      background: [wash],
+      eventMemory,
+    };
 
     runStore.followServer(laptop);
     await runs.saveBackgroundTasks([]);
@@ -90,9 +107,14 @@ describe('the running device on SQLite', () => {
     const savesWhileElsewhere = countWaitingRunSaves(outbox);
     await runs.takeRuns(Date.parse('2026-12-16T09:20:00.000Z'));
 
-    expect(whileElsewhere).toEqual({ runs: [], background: [], elsewhere: laptop });
+    expect(whileElsewhere).toEqual({ ...noRuns, elsewhere: laptop });
     expect(savesWhileElsewhere).toBe(0);
-    expect(await runs.readRuns()).toEqual({ runs: [], background: [wash], elsewhere: null });
+    expect(await runs.readRuns()).toEqual({
+      runs: [],
+      background: [wash],
+      eventMemory,
+      elsewhere: null,
+    });
     expect(runStore.readRunningDevice().background).toEqual([wash]);
   });
 
@@ -119,11 +141,10 @@ describe('the running device on SQLite', () => {
       deviceId: laptopId,
       takenAt,
       savedAt: takenAt,
-      runs: [],
-      background: [],
+      ...noRuns,
     });
 
-    expect(await runs.readRuns()).toEqual({ runs: [run], background: [], elsewhere: null });
+    expect(await runs.readRuns()).toEqual({ ...noRuns, runs: [run], elsewhere: null });
   });
 
   it('adds the paused run that the server joined from another device', async () => {
@@ -152,7 +173,7 @@ describe('the running device on SQLite', () => {
 
     runStore.followServer(olderAnswer);
 
-    expect(await runs.readRuns()).toEqual({ runs: [], background: [], elsewhere: null });
+    expect(await runs.readRuns()).toEqual({ ...noRuns, elsewhere: null });
   });
 
   it('keeps a run of an older app version, and counts its start as the moment this device took over', async () => {
@@ -170,16 +191,20 @@ describe('the running device on SQLite', () => {
       deviceId: laptopId,
       takenAt: earlier,
       savedAt: earlier,
-      runs: [],
-      background: [],
+      ...noRuns,
     });
     const afterEarlierStart = store.readRuns();
     const later = Date.parse('2026-12-16T07:00:01.000Z');
-    const laptop = { deviceId: laptopId, takenAt: later, savedAt: later, runs: [], background: [] };
+    const laptop = {
+      deviceId: laptopId,
+      takenAt: later,
+      savedAt: later,
+      ...noRuns,
+    };
     store.followServer(laptop);
 
-    expect(afterEarlierStart).toEqual({ runs: [run], background: [], elsewhere: null });
-    expect(store.readRuns()).toEqual({ runs: [], background: [], elsewhere: laptop });
+    expect(afterEarlierStart).toEqual({ ...noRuns, runs: [run], elsewhere: null });
+    expect(store.readRuns()).toEqual({ ...noRuns, elsewhere: laptop });
   });
 
   it('reads back a run of 2 million characters after a restart, without a read above 1 MB', async () => {

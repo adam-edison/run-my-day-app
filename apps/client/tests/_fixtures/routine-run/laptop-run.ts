@@ -6,6 +6,8 @@ import type { DeviceServerFake } from '../../_fakes/device-data/device-server.fa
 import { toSavedRun } from './saved-run';
 import { morningId } from './signed-in-run';
 
+const eventMemory = { blocks: [], toldEventIds: [] };
+
 export const laptopId = 'd1b2c3d4-0000-4000-8000-000000000002';
 
 const morningRunId = '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a';
@@ -39,7 +41,7 @@ export function runOnLaptop(
 ): void {
   const now = Date.now();
   const times = { takenAt: now, savedAt: now };
-  server.runningDeviceApi.stored = { deviceId: laptopId, ...times, runs, background };
+  server.runningDeviceApi.stored = { deviceId: laptopId, ...times, runs, background, eventMemory };
 }
 
 export async function changeRunsOnLaptop(

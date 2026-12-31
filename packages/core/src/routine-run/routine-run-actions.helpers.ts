@@ -14,95 +14,46 @@ import {
   toPauseTimeLeft,
   toStoppedStepContents,
   toTimeLeft,
+  toViewTimeLeft,
 } from './routine-run-steps.helpers';
+import { emptyRunContents } from './empty-run.helpers';
 import type { RunIdsInterface } from './inner-run.domain';
-import { withPlanRunIds } from './inner-run.helpers';
-import { withViewsPlanned } from './run-joining.helpers';
-import { skipTransitions } from './run-skip.helpers';
+import { withInnerRunIds } from './inner-run.helpers';
+import { toPlannedContents } from './run-block-plan.helpers';
 import { toPlanWithoutTasks, toRunAnnouncements, toRunName, toRunPlan } from './run-plan.helpers';
 import { toContextAfterPause, toPausedContents, toResumedContents } from './run-pause.helpers';
 import { toExtendedContents } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
+import { toViewContents } from './run-view-start.helpers';
 import { toRestoredContents } from './saved-run.helpers';
 
 const RUN_SAVE_MILLISECONDS = 30_000;
 const LONGEST_TIMER_MILLISECONDS = 2_147_483_647;
 
-export const endedAtTimeUp = {
-  guard: 'isTimeUp',
-  target: 'advancing',
-  actions: ['endStepAtTimeUp', 'saveRun'],
-} as const;
-
-export const endedCountdown = [
-  { guard: 'hasTimeLeft', target: 'running', reenter: true },
-  { guard: 'isWaitingForDone', target: 'overtime' },
-  { target: 'advancing', actions: ['endStepAtTimeUp', 'saveRun'] },
-] as const;
-
-export const extendedStep = [
-  endedAtTimeUp,
-  { target: 'advancing', actions: ['extendStep', 'saveRun'] },
-] as const;
-
-export const overtimeState = {
-  on: {
-    doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
-    ...skipTransitions,
-    paused: { target: 'paused', actions: ['pauseStep', 'saveRun'] },
-    extended: extendedStep,
-  },
-} as const;
-
-const emptyRunContents = {
-  runId: '',
-  source: { type: 'routine' as const, id: '' },
-  name: '',
-  timeZone: '',
-  steps: [],
-  places: [],
-  currentIndex: 0,
-  currentStartedAt: 0,
-  pausedAt: null,
-  pauseSeconds: null,
-  pausedMilliseconds: 0,
-  extendedMilliseconds: 0,
-  runStartedAt: '',
-  stepRuns: [],
-  pauseChanges: [],
-  downtimes: [],
-  extensions: [],
-  skippedIndexes: [],
-  awayTaskIds: [],
-  stoppedTaskIds: [],
-  busyTaskIds: [],
-  innerRuns: [],
-  innerRunRecords: [],
-  completedInnerRuns: [],
-  saves: [],
-  notes: [],
-  isRestored: false,
-  isStartRecorded: false,
-};
-
 export function toFirstContents(
-  { savedRun, isStartRecorded = true, ...input }: RoutineRunInput,
+  { savedRun, isStartRecorded = true, nextBlock = null, ...input }: RoutineRunInput,
   clock: RoutineRunClock
 ): RoutineRunContext {
   if (savedRun === null) {
-    return { ...emptyRunContents, ...input };
+    return { ...emptyRunContents, ...input, nextBlock };
   }
 
   const now = readNow(clock);
   const { deviceTimeZone } = input;
   const restored = toRestoredContents(savedRun, now);
-  return { deviceTimeZone, isStartRecorded, completedInnerRuns: [], ...restored };
+  const expected = nextBlock ?? restored.nextBlock;
+  const contents = { deviceTimeZone, isStartRecorded, completedInnerRuns: [], ...restored };
+  return { ...contents, nextBlock: expected };
 }
 
 export function createRunDelays(clock: RoutineRunClock) {
   return {
     stepTimeLeft: ({ context }: RoutineRunPieceInput) => {
       const timeLeft = toTimeLeft(context, clock);
+      return Math.min(timeLeft, LONGEST_TIMER_MILLISECONDS);
+    },
+    viewTimeLeft: ({ context }: RoutineRunPieceInput) => {
+      const timeLeft = toViewTimeLeft(context, clock);
       return Math.min(timeLeft, LONGEST_TIMER_MILLISECONDS);
     },
     pauseTimeLeft: ({ context }: RoutineRunPieceInput) => toPauseTimeLeft(context, clock),
@@ -139,24 +90,23 @@ export function createRunContents(clock: RoutineRunClock, ids: RunIdsInterface) 
     started: (input: RoutineRunPieceInput) => {
       const now = clock.now();
       const contents = toStartedContents(input, now);
-      const started = withPlanRunIds(contents, ids);
-      return withViewsPlanned(input.context, started);
+      const steps = withInnerRunIds(contents.steps, ids);
+      const startedAt = now.getTime();
+      return { ...contents, steps, ...toPlannedContents(contents, ids, startedAt) };
     },
     endedAtTimeUp: ({ context }: RoutineRunPieceInput) => {
       const now = readNow(clock);
       const played = toContextAfterPause(context, now);
       const endedAt = toCurrentEndsAt(played);
       const realSeconds = toCurrentRealSeconds(played, endedAt);
-      const ended = toEndedStepContents(played, realSeconds, endedAt);
-      return withViewsPlanned(played, ended);
+      return toEndedStepContents(played, realSeconds, endedAt);
     },
     endedByDone: ({ context }: RoutineRunPieceInput) => {
       const now = readNow(clock);
       const played = toContextAfterPause(context, now);
       const realSeconds = toCurrentRealSeconds(played, now);
       const { pauseChanges } = toResumedContents(played, now);
-      const ended = toEndedStepContents({ ...played, pauseChanges }, realSeconds, now);
-      return withViewsPlanned(played, ended);
+      return toEndedStepContents({ ...played, pauseChanges }, realSeconds, now);
     },
     paused: ({ context, event }: RoutineRunPieceInput) => {
       assertEvent(event, 'paused');
@@ -185,20 +135,23 @@ export function createRunContents(clock: RoutineRunClock, ids: RunIdsInterface) 
   };
 }
 
-function toStartedContents({ context, event }: RoutineRunPieceInput, now: Date) {
+function toStartedContents({ context, event }: RoutineRunPieceInput, now: Date): RoutineRunContext {
   assertEvent(event, 'loaded');
   const moment = now.toISOString();
   const history = toDayAndTimeHistory(event.dayAndTimeHistory, context.deviceTimeZone);
   const plan = toRunPlan(event.content, history, moment);
+  const { deviceTimeZone, busyTaskIds, nextBlock, runId, source } = context;
   return {
     ...emptyRunContents,
-    runId: context.runId,
-    source: context.source,
+    deviceTimeZone,
+    nextBlock,
+    runId,
+    source,
     name: toRunName(event.content),
     ...toRunAnnouncements(event.content),
     timeZone: toTimeZoneAt(history, moment),
-    ...toPlanWithoutTasks(plan, context.busyTaskIds),
-    busyTaskIds: context.busyTaskIds,
+    ...toPlanWithoutTasks(plan, busyTaskIds),
+    ...toViewContents(event.content, context, moment),
     currentStartedAt: now.getTime(),
     runStartedAt: moment,
   };

@@ -45,9 +45,12 @@ function sendStepRefusal(
   { change, refusal }: StoredOutboxEntry,
   onRefusal: (event: RunListEvent) => void
 ): void {
-  if (change.type !== 'markStepDone' || refusal === null || !isTaskEditorRejection(refusal)) {
-    return;
-  }
+  const isOfStep =
+    change.type === 'markStepDone' ||
+    change.type === 'interruptStep' ||
+    change.type === 'setStepReady';
 
-  onRefusal({ type: 'stepRefused', stepId: change.request.stepId, rejection: refusal });
+  if (isOfStep && refusal !== null && isTaskEditorRejection(refusal)) {
+    onRefusal({ type: 'stepRefused', stepId: change.request.stepId, rejection: refusal });
+  }
 }

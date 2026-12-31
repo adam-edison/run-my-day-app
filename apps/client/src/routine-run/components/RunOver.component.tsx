@@ -1,3 +1,4 @@
+import { listUnfinishedSteps, type RunSource } from '@run-my-day/core/routine-run';
 import { View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
@@ -13,17 +14,17 @@ import { useRunPage } from '../hooks/use-routine-run.hook';
 import { useRunLeave } from '../hooks/use-run-leave.hook';
 import type { RunOverProps } from '../routine-run.domain';
 import { RunNotice } from './RunNotice.component';
-import { UnplayedSteps } from './UnplayedSteps.component';
+import { UnfinishedSteps } from './UnfinishedSteps.component';
 
 export function RunOver({ page }: RunOverProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const { state, send } = useRunPage();
   const { source, title, message, hint, icon: Icon } = page;
-  const isRoutine = source.type === 'routine';
+  const { place, backTitle } = toStartPage(source.type);
   const leaveRun = useRunLeave(source);
   useScreenTitle(title);
-  useScreenTitleNote({ text: isRoutine ? 'Plan › Routines' : 'Plan › Tasks', place: 'above' });
+  useScreenTitleNote({ text: place, place: 'above' });
 
   return (
     <View>
@@ -38,16 +39,22 @@ export function RunOver({ page }: RunOverProps) {
         </ThemedText>
         {hint !== undefined && <ThemedText variant="muted">{hint}</ThemedText>}
         <View style={styles.button}>
-          <Button
-            title={isRoutine ? 'Back to routines' : 'Back to the task'}
-            variant="primary"
-            onPress={leaveRun}
-          />
+          <Button title={backTitle} variant="primary" onPress={leaveRun} />
         </View>
       </View>
-      <UnplayedSteps steps={state.tooLongSteps} />
+      <UnfinishedSteps steps={listUnfinishedSteps(state)} />
     </View>
   );
+}
+
+function toStartPage(sourceType: RunSource['type']) {
+  if (sourceType === 'routine') {
+    return { place: 'Plan › Routines', backTitle: 'Back to routines' };
+  }
+
+  return sourceType === 'block'
+    ? { place: 'Plan › Blocks', backTitle: 'Back to blocks' }
+    : { place: 'Plan › Tasks', backTitle: 'Back to the task' };
 }
 
 const useStyles = themedStyles(() => ({

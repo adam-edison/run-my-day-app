@@ -39,11 +39,16 @@ export interface EditorHeaderActionsProps {
 
 export interface EditorConfirmationsProps {
   archiveTitle: string;
+  archiveDetail?: string;
   phase: EditorPhase;
   onConfirmArchive: () => void;
   onCancelArchive: () => void;
   onLeave: () => void;
   onCancelLeave: () => void;
+}
+
+export interface UndoEvent {
+  type: 'undoRequested' | 'redoRequested';
 }
 
 export interface UndoControls {

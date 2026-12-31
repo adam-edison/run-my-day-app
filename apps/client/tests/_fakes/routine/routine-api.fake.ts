@@ -16,7 +16,6 @@ import type {
   RoutineEditorApiInterface,
   SaveRoutineResult,
 } from '@run-my-day/core/routine-editor';
-import type { RunView, RunViewApiInterface, ViewTasks } from '@run-my-day/core/routine-run';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
@@ -25,9 +24,7 @@ import { TaskApiFake } from '../task/task-api.fake';
 
 const notFound = { type: 'rejected', rejection: 'notFound' } as const;
 
-export class RoutineApiFake
-  implements RoutineApiInterface, RoutineEditorApiInterface, RunViewApiInterface
-{
+export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInterface {
   readonly savedRequests: UpdateRoutineRequest[] = [];
   readonly archiveRequests: { id: string; isArchived: boolean }[] = [];
   private routines: Routine[];
@@ -55,13 +52,6 @@ export class RoutineApiFake
 
   async listRoutineViews(): Promise<RoutineView[]> {
     return structuredClone(this.views);
-  }
-
-  async listViewTasks(views: RunView[]): Promise<ViewTasks[]> {
-    return views.map(view => {
-      const saved = this.views.find(candidate => candidate.id === view.id);
-      return { ...view, tasks: saved?.tasks ?? [] };
-    });
   }
 
   async createRoutine({ name }: CreateRoutineRequest): Promise<CreateRoutineResult> {

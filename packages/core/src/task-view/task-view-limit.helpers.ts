@@ -3,7 +3,7 @@ import { toTaskEstimateSeconds } from '../task/task-estimate.helpers';
 import { isPlayedOn } from '../task/task-day.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { DayMoment, Step, Task } from '../task/task.domain';
-import type { LimitedStep, LimitedTasks, TooLongStep } from './task-view-limit.domain';
+import type { LimitedTasks, TooLongStep } from './task-view-limit.domain';
 import type { TaskViewLimit } from './task-view.domain';
 
 const SECONDS_PER_MINUTE = 60;
@@ -49,28 +49,23 @@ export function toLimitedTasks<ViewTask extends Task>(
 }
 
 export function listTooLongSteps(task: Task, limit: TaskViewLimit | null): TooLongStep[] {
-  if (limit === null || isLockedStatus(task.status)) {
+  if (limit?.unit !== 'minutes' || isLockedStatus(task.status)) {
     return [];
   }
 
-  const tooLong = listOpenSteps(task).filter(step => isOverLimit(step, limit));
-  return tooLong.map(({ id, title, estimateSeconds }) => ({
+  const steps = listOpenSteps(task).map(step => ({
     taskId: task.id,
     taskTitle: task.title,
-    stepId: id,
-    stepTitle: title,
-    estimateSeconds,
-    limitSeconds: toLimitSeconds(limit),
+    stepId: step.id,
+    stepTitle: step.title,
+    estimateSeconds: toLongestSeconds(step, task),
   }));
+  return steps.filter(step => step.estimateSeconds > toLimitSeconds(limit));
 }
 
 export function toFittingLimit(steps: TooLongStep[]): TaskViewLimit {
   const longest = Math.max(...steps.map(step => step.estimateSeconds));
   return { unit: 'minutes', count: Math.ceil(longest / SECONDS_PER_MINUTE) };
-}
-
-export function isOverLimit(step: LimitedStep, limit: TaskViewLimit | null): boolean {
-  return limit?.unit === 'minutes' && toCountedSeconds(step) > toLimitSeconds(limit);
 }
 
 export function toLimitSeconds({ count }: TaskViewLimit): number {
@@ -86,10 +81,6 @@ export function toLimitUnitText({ unit, count }: TaskViewLimit): string {
   return count === 1 ? one : several;
 }
 
-export function toCountedSeconds({ runsInBackground, estimateSeconds }: LimitedStep): number {
-  return runsInBackground === true ? 0 : estimateSeconds;
-}
-
 export function toSecondsLeft(task: Task): number {
   const { steps, groups, status } = task;
 
@@ -99,8 +90,22 @@ export function toSecondsLeft(task: Task): number {
 
   return listOpenSteps(task).reduce((total, step) => {
     const counts = toRoundCounts(step.groupId, groups);
-    return total + toCountedSeconds(step) * toLoopsLeft(step, counts);
+    const loopsAfterThis = toLoopsLeft(step, counts) - 1;
+    return total + toOpenSeconds(step) + loopsAfterThis * toCountedSeconds(step);
   }, 0);
+}
+
+function toLongestSeconds(step: Step, { groups }: Task): number {
+  const counts = toRoundCounts(step.groupId, groups);
+  return toLoopsLeft(step, counts) > 1 ? toCountedSeconds(step) : toOpenSeconds(step);
+}
+
+function toOpenSeconds(step: Step): number {
+  return Math.max(0, toCountedSeconds(step) - (step.elapsedSeconds ?? 0));
+}
+
+function toCountedSeconds({ runsInBackground, estimateSeconds }: Step): number {
+  return runsInBackground === true ? 0 : estimateSeconds;
 }
 
 function listOpenSteps({ steps, groups }: Task): Step[] {

@@ -57,6 +57,11 @@ export class TaskController {
           context.scope.cradle.taskProgressService.setStepReady(input)
         )
       ),
+      interruptStep: tasks.interruptStep.handler(({ context, input }) =>
+        applyTaskChangeOnce(context.scope.cradle, input, () =>
+          context.scope.cradle.taskProgressService.interruptStep(input)
+        )
+      ),
       restoreProgress: tasks.restoreProgress.handler(({ context, input }) =>
         applyTaskChangeOnce(context.scope.cradle, input, () =>
           context.scope.cradle.taskProgressService.restoreProgress(input)

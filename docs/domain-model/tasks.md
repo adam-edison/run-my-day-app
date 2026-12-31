@@ -4,7 +4,7 @@
 
 A task view is a saved filter and sort over tasks. A block has task views in its list, and a routine can have them as entries. It is the only way a task that is not an entry of a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks with an ID in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".
 
-A task view has a name. A name must contain text, and the app trims it the same way as a task title. Two views can have the same name. You can rename a view and delete it. Renaming changes only the name: the filter, the sort, and any unsaved changes to them stay as they are. Deleting a view removes it for good, also from every routine that has it, as routines.md describes. When you delete the view you are looking at, the list shows every task again, as with no view chosen, and unsaved changes to that view are dropped. Deleting or renaming another view leaves the view you are looking at open.
+A task view has a name. A name must contain text, and the app trims it the same way as a task title. Two views can have the same name. You can rename a view and delete it. Renaming changes only the name: the filter, the sort, and any unsaved changes to them stay as they are. Deleting a view removes it for good. It also takes the view out of every routine and out of the list of every block. Before you delete the view, the app names the routines and the blocks that use it. When you delete the view you are looking at, the list shows every task again, as with no view chosen, and unsaved changes to that view are dropped. Deleting or renaming another view leaves the view you are looking at open.
 
 A view can be deleted on another device while it is open here. The filter and sort changes that you made since you opened it are kept: the list shows every task with those changes applied, and you can save them as a new view. The app says that the view was deleted on another device.
 
@@ -15,6 +15,9 @@ rename "Reading" to " Books "      -> "Books"; "Errands" stays open
 rename "Books" to "Errands"        -> two views named "Errands"
 rename "Books" to "   "            -> refused, it stays "Books"
 delete the open "Errands"          -> every task shows; its unsaved changes are dropped
+delete "Tidy", in the lists of the blocks Morning and Housework
+  the app says: Morning and Housework use this view
+  you confirm                      -> "Tidy" leaves both lists
 
 On the phone, "Errands" is open with the unsaved filter Title contains "milk".
 The laptop deletes "Errands".
@@ -592,7 +595,7 @@ Every new task starts with the Ready status and can run right away. This include
 
 Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Ready status. The routine keeps going while you capture.
 
-You can add several items in a row. You type a name and press Enter. The app adds the item, and the window stays open with an empty field. You then type the next name. The "Add" button does the same for a task, a routine, a step, and a step group. For a playlist, a category, and a tag, the button adds the item and closes the window. You can always close the window with the X, or press outside it. The X also drops the name that you typed. When you press outside, the app keeps a name that you typed for a task, a routine, a step, or a step group. This works the same in the windows that add tasks, routines, steps, step groups, playlists, categories, and tags. The next item starts without the values that you chose for the item before. For example, you add the step "Work" with a length of 20 seconds, and the next step starts at 5 minutes again. When you press "Add and open", the window closes, and you see the page of the new item.
+You can add several items in a row. You type a name and press Enter. The app adds the item, and the window stays open with an empty field. You then type the next name. The "Add" button does the same for a task, a routine, a block, a step, and a step group. For a playlist, a category, and a tag, the button adds the item and closes the window. You can always close the window with the X, or press outside it. The X also drops the name that you typed. When you press outside, the app keeps a name that you typed for a task, a routine, a block, a step, or a step group. This works the same in the windows that add tasks, routines, steps, step groups, playlists, categories, and tags. The next item starts without the values that you chose for the item before. For example, you add the step "Work" with a length of 20 seconds, and the next step starts at 5 minutes again. When you press "Add and open", the window closes, and you see the page of the new item.
 
 When you choose the tags of a task, you can add a new tag there too. You type its name and press Create. The app adds the tag to the task, and the list of tags stays open with an empty search field.
 

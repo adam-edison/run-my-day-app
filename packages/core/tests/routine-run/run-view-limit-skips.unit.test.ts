@@ -1,13 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Task } from '../../src/task/task';
-import { cleaningTagId, toView } from '../_fixtures/routine/routine-views';
+import { cleaningTagId } from '../_fixtures/routine/routine-views';
 import { toStepTask } from '../_fixtures/routine-run/background-run';
 import {
   readCurrentStep,
-  readPlan,
   startViewRun,
-  taggedCleaning,
+  toLimitedView,
   toErrand,
 } from '../_fixtures/routine-run/view-run';
 
@@ -32,53 +31,45 @@ afterEach(() => {
 
 describe('a skip in a view with a limit', () => {
   it.each([
-    [1, ['Step A', 'Step B', 'Step C']],
-    [3, ['Step A', 'Step B']],
+    [1, [600, 540, 360]],
+    [3, [600, 420, 240]],
   ])(
     'counts the %i min before you skip step A toward a limit of 10 minutes',
-    async (minutes, plan) => {
-      const view = toView('Errands view', {
-        filter: taggedCleaning,
-        limit: { unit: 'minutes', count: 10 },
-      });
-      const { actor } = await startViewRun([view], { tasks: [errand] });
+    async (minutes, secondsLeft) => {
+      const view = toLimitedView('Errands view', { unit: 'minutes', count: 10 });
+      const day = await startViewRun([view], { tasks: [errand] });
 
       await vi.advanceTimersByTimeAsync(minutes * MINUTE);
-      actor.send({ type: 'stepSkipped' });
+      await day.send({ type: 'stepSkipped' });
 
-      expect(readPlan(actor)).toEqual(plan);
-      actor.stop();
+      expect(day.state.steps.map(step => step.viewSecondsLeft)).toEqual(secondsLeft);
+      day.close();
     }
   );
 
   it('leaves a pause out of the time before you skip step A', async () => {
-    const view = toView('Errands view', {
-      filter: taggedCleaning,
-      limit: { unit: 'minutes', count: 10 },
-    });
-    const { actor } = await startViewRun([view], { tasks: [errand] });
+    const view = toLimitedView('Errands view', { unit: 'minutes', count: 10 });
+    const day = await startViewRun([view], { tasks: [errand] });
 
     await vi.advanceTimersByTimeAsync(MINUTE);
-    actor.send({ type: 'paused' });
+    await day.send({ type: 'paused' });
     await vi.advanceTimersByTimeAsync(20 * MINUTE);
-    actor.send({ type: 'stepSkipped' });
+    await day.send({ type: 'stepSkipped' });
 
-    expect(readPlan(actor)).toEqual(['Step A', 'Step B', 'Step C']);
-    actor.stop();
+    expect(day.state.steps.map(step => step.viewSecondsLeft)).toEqual([600, 540, 360]);
+    day.close();
   });
 
-  it('counts no minutes for the 3 loops of Push-ups when you skip the task right away', async () => {
+  it('counts at most a second for the 3 loops of Push-ups when you skip the task right away', async () => {
     const pushUps = toErrand('Push-ups', 4);
     const looped = { ...pushUps, steps: pushUps.steps.map(step => ({ ...step, loopCount: 3 })) };
-    const view = toView('Exercise view', {
-      filter: taggedCleaning,
-      limit: { unit: 'minutes', count: 10 },
-    });
-    const { actor } = await startViewRun([view], { tasks: [looped, toErrand('Stretch', 8)] });
+    const view = toLimitedView('Exercise view', { unit: 'minutes', count: 10 });
+    const day = await startViewRun([view], { tasks: [looped, toErrand('Stretch', 8)] });
 
-    actor.send({ type: 'taskSkipped' });
+    await day.send({ type: 'taskSkipped' });
 
-    expect(readCurrentStep(actor)).toBe('Stretch');
-    actor.stop();
+    expect(readCurrentStep(day)).toBe('Stretch');
+    expect(day.state.steps.at(-1)?.viewSecondsLeft).toBeGreaterThanOrEqual(599);
+    day.close();
   });
 });

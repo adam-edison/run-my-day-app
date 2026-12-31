@@ -171,11 +171,6 @@ export interface RenameViewDialogProps {
   rename: RenameViewProps;
 }
 
-export interface RoutinesWithView {
-  viewId: string;
-  names: string[];
-}
-
 export interface ViewLimitProps {
   limit: TaskViewLimit | null;
   isOffered: boolean;
@@ -190,9 +185,9 @@ export interface TaskViewLimitFieldProps extends Pick<ViewLimitProps, 'onChange'
 }
 
 export interface DeleteViewProps {
-  detail: string | undefined;
   isOpen: boolean;
   isDeleting: boolean;
+  detail: string;
   problem: string | null;
   onConfirm: () => void;
   onCancel: () => void;

@@ -1,13 +1,13 @@
 import type { OutlineKind } from '../routine/routine-outline.domain';
 import type { RoutineRunState } from './routine-run.domain';
-import type { RunStep } from './saved-run.domain';
+import type { RunStep } from './run-step.domain';
 
 export type RunProgress = Pick<
   RoutineRunState,
   'runId' | 'steps' | 'currentIndex' | 'skippedIndexes' | 'background'
 >;
 
-export type RunLinePhase = 'done' | 'skipped' | 'current' | 'background' | 'left';
+export type RunLinePhase = 'done' | 'skipped' | 'stopped' | 'current' | 'background' | 'left';
 
 export interface RunPart {
   step: RunStep;

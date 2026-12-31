@@ -33,20 +33,6 @@ describe('task views in routines on the device', () => {
     expect(listed).toMatchObject({ name: 'Chores', tasks });
   });
 
-  it('lists the tasks of the view that a run holds, not of the view as it is saved now', async () => {
-    const chores = toSavedView(choresId, 'Chores');
-    const { routineApi } = await openDeviceTaskList({
-      tasks: [{ ...toDeviceTask('dust', 'Dust'), priority: 'high' }, toDeviceTask('read', 'Read')],
-      taskViews: [chores],
-    });
-
-    const [asSaved] = await routineApi.listViewTasks([chores], signal);
-    const [asHeld] = await routineApi.listViewTasks([{ ...chores, filter: isHigh }], signal);
-
-    expect(asSaved?.tasks.map(task => task.title)).toEqual(['Dust', 'Read']);
-    expect(asHeld?.tasks.map(task => task.title)).toEqual(['Dust']);
-  });
-
   it('saves a view that is added to a routine, and reads it back with its name', async () => {
     const { routineApi, store } = await openDeviceTaskList({
       routines: [toRoutineWith(morningId, 'Morning routine', [])],

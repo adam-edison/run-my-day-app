@@ -21,7 +21,7 @@ describe('the label of a step that is longer than the limit', () => {
     },
     { stepTitle: 'Mop', taskTitle: 'Mop', label: 'Mop, 25 min, longer than the limit' },
   ])('of $stepTitle in the task $taskTitle is "$label"', ({ stepTitle, taskTitle, label }) => {
-    const step = { taskId: 'task', stepId: 'step', estimateSeconds: 1500, limitSeconds: 900 };
+    const step = { taskId: 'task', stepId: 'step', estimateSeconds: 1500 };
 
     expect(toTooLongRowLabel({ ...step, stepTitle, taskTitle })).toBe(label);
   });

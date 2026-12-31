@@ -7,7 +7,6 @@ import type {
   SentRoutine,
   UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
-import type { CapturedRoutine } from '@run-my-day/core/routine-capture';
 import type {
   EntryContent,
   EntryDraft,
@@ -15,13 +14,11 @@ import type {
   RoutineEditorRejection,
 } from '@run-my-day/core/routine-editor';
 import type { SaveStatus } from '@run-my-day/core/task-editor';
-import type { PropsWithChildren, Ref } from 'react';
+import type { PropsWithChildren } from 'react';
 import type { TextInputKeyPressEvent } from 'react-native';
 
-import type { AddedName } from '../form/quick-add.domain';
 import type { UndoControls } from '../form/editor.domain';
 import type { EntryActions } from '../form/row-controls.domain';
-import type { ViewElement } from '../layout/layout.domain';
 import type { StartedRunPhase } from '../routine-run/routine-run.domain';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
@@ -51,25 +48,6 @@ export interface RoutineServerInterface {
 }
 
 export const pickShownMilliseconds = 400;
-
-export interface RoutineCaptureInput {
-  added: AddedName;
-  onCaptured: (routine: CapturedRoutine) => void;
-  onUnconfirmed: () => void;
-}
-
-export interface RoutineAddFormProps {
-  isShown: boolean;
-  name: string;
-  nameError: string | null;
-  saveError: string | null;
-  isSaving: boolean;
-  addedName: string | null;
-  onChangeName: (name: string) => void;
-  onClose: () => void;
-  onAdd: () => void;
-  onAddAndOpen: () => void;
-}
 
 export type RoutineListView = 'loading' | 'loadFailed' | 'empty' | 'routines';
 
@@ -135,14 +113,6 @@ export interface EntryRowProps {
   isSelected: boolean;
   onMoveEntry: (key: string, toIndex: number) => void;
   onToggleSelected: ((key: string) => void) | null;
-}
-
-export interface AddEntryOpenerProps {
-  ref: Ref<ViewElement>;
-  label: string;
-  isOpen: boolean;
-  canAdd: boolean;
-  onPress: () => void;
 }
 
 export interface EntryRowLinkProps {

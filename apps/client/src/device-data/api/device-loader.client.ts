@@ -63,6 +63,10 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
     this.deviceData.notify('changeQueued');
   }
 
+  queueRuns(): void {
+    this.deviceData.notify('runsQueued');
+  }
+
   noticeTakenRuns(): void {
     this.deviceData.notify('runsChanged');
   }

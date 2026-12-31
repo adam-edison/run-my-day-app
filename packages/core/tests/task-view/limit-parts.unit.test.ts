@@ -148,4 +148,13 @@ describe('the time that a task still needs', () => {
   ])('is $minutes minutes for $title', ({ task, minutes }) => {
     expect(toSecondsLeft(task)).toBe(minutes * 60);
   });
+
+  it('is 13 minutes for Clean dishwasher after an earlier run played 10 minutes of Run the cleaner', () => {
+    const [filter, cleaner, door] = cleanDishwasher.steps;
+    const stopped = { ...cleaner!, status: 'interrupted' as const, elapsedSeconds: 600 };
+
+    const seconds = toSecondsLeft({ ...cleanDishwasher, steps: [filter!, stopped, door!] });
+
+    expect(seconds).toBe(13 * 60);
+  });
 });

@@ -9,12 +9,14 @@ import {
 } from '../../../src/routine-run/routine-run';
 import type { Routine } from '../../../src/routine/routine';
 import type { Task } from '../../../src/task/task';
+import { toBlockApis } from '../block-run/block-apis';
 import { toRoutine } from '../routine-editor/ready-routine-editor';
 import { openRunActor, toRunLogApi, toRunStore } from './routine-run';
 
 export function openRunList(
   tasksByRoutine: Record<string, (Task | Routine)[] | 'unreachable'>,
-  runStore: RoutineRunApis['runStore'] = toRunStore()
+  runStore: RoutineRunApis['runStore'] = toRunStore(),
+  blockApis: RoutineRunApis['blockApis'] = toBlockApis()
 ) {
   const runLogApi = toRunLogApi();
   const getRoutine = vi.fn<RoutineRunApis['routineApi']['getRoutine']>(({ id }) => {
@@ -41,8 +43,9 @@ export function openRunList(
     .fn<RoutineRunApis['taskApi']['markStepDone']>()
     .mockResolvedValue({ type: 'rejected', rejection: 'notFound' });
   const actor = openRunActor({
-    routineApi: { getRoutine, listViewTasks: vi.fn().mockResolvedValue([]) },
-    taskApi: { getTask, markStepDone },
+    routineApi: { getRoutine },
+    taskApi: { getTask, markStepDone, interruptStep: vi.fn(), setStepReady: vi.fn() },
+    blockApis,
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
     runLogApi,
     runStore,

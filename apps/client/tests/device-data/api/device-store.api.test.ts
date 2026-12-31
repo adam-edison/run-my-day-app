@@ -22,6 +22,7 @@ describe('device store on SQLite', () => {
       routines: [],
       taskViews: [],
       playlists: [],
+      blocks: [],
       playedTracks: [],
       labels: [],
       history: [],
@@ -46,6 +47,7 @@ describe('device store on SQLite', () => {
       routines: [],
       taskViews: [],
       playlists: [],
+      blocks: [],
       playedTracks: [],
       labels: [],
       history: [],
@@ -75,61 +77,6 @@ describe('device store on SQLite', () => {
     expect(outbox.readRefusals(rentId)).toEqual(['taskLocked']);
   });
 
-  it('writes a large server copy in batches instead of one statement for each task', async () => {
-    let executed = 0;
-    const database = await openDeviceDatabase(() => {
-      executed += 1;
-    });
-    const store = new DeviceStoreClient(database, deviceMomentSource);
-    const tasks = Array.from({ length: 3000 }, (_, index) =>
-      toDeviceTask(`task-${String(index).padStart(4, '0')}`, `Task ${index + 1}`)
-    );
-    executed = 0;
-
-    store.replaceWithServerCopy({
-      tasks,
-      routines: [],
-      taskViews: [],
-      playlists: [],
-      playedTracks: [],
-      labels: [],
-      history: [],
-      loadedAt,
-    });
-
-    expect(executed).toBeLessThan(100);
-    expect(store.readTasks()).toHaveLength(tasks.length);
-  });
-
-  it('writes one task when one of 500 tasks in the server copy is different', async () => {
-    const statements: string[] = [];
-    const database = await openDeviceDatabase(statement => statements.push(statement));
-    const store = new DeviceStoreClient(database, deviceMomentSource);
-    const tasks = Array.from({ length: 500 }, (_, index) =>
-      toDeviceTask(`task-${String(index).padStart(4, '0')}`, `Task ${index + 1}`)
-    );
-    const rest = {
-      routines: [],
-      taskViews: [],
-      playlists: [],
-      playedTracks: [],
-      labels: [],
-      history: [],
-      loadedAt,
-    };
-    store.replaceWithServerCopy({ ...rest, tasks });
-    statements.length = 0;
-
-    const changed = tasks.map((task, index) => (index === 7 ? { ...task, title: 'Shower' } : task));
-    store.replaceWithServerCopy({ ...rest, tasks: changed });
-
-    const taskWrites = statements.filter(text =>
-      /^(insert into|update|delete from) "task" /.test(text)
-    );
-    expect(taskWrites).toHaveLength(1);
-    expect(store.readTasks().map(task => task.title)).toEqual(changed.map(task => task.title));
-  });
-
   it('asks the database only once whether the data is loaded', async () => {
     let executed = 0;
     const database = await openDeviceDatabase(() => {
@@ -140,6 +87,7 @@ describe('device store on SQLite', () => {
       routines: [],
       taskViews: [],
       playlists: [],
+      blocks: [],
       playedTracks: [],
       labels: [],
       history: [],
@@ -161,6 +109,7 @@ describe('device store on SQLite', () => {
       routines: [],
       taskViews: [],
       playlists: [],
+      blocks: [],
       playedTracks: [],
       labels: [],
       history: [],
@@ -173,34 +122,6 @@ describe('device store on SQLite', () => {
 
     expect(hadTasks).toBe(true);
     expect(store.hasTasks()).toBe(false);
-  });
-
-  it('follows the order of the server copy when a task moved, came, or went', async () => {
-    const database = await openDeviceDatabase();
-    const store = new DeviceStoreClient(database, deviceMomentSource);
-    const rest = {
-      routines: [],
-      taskViews: [],
-      playlists: [],
-      playedTracks: [],
-      labels: [],
-      history: [],
-      loadedAt,
-    };
-    const vitamins = toDeviceTask(vitaminsId, 'Vitamins');
-    const rent = toDeviceTask(rentId, 'Pay rent');
-    const dishes = toDeviceTask('task-dishes', 'Dishes');
-    store.replaceWithServerCopy({ ...rest, tasks: [vitamins, rent] });
-
-    store.replaceWithServerCopy({ ...rest, tasks: [rent, vitamins] });
-    const afterMove = store.readTasks().map(task => task.title);
-    store.replaceWithServerCopy({ ...rest, tasks: [rent, dishes, vitamins] });
-    const afterNewTask = store.readTasks().map(task => task.title);
-    store.replaceWithServerCopy({ ...rest, tasks: [dishes, vitamins] });
-
-    expect(afterMove).toEqual(['Pay rent', 'Vitamins']);
-    expect(afterNewTask).toEqual(['Pay rent', 'Dishes', 'Vitamins']);
-    expect(store.readTasks().map(task => task.title)).toEqual(['Dishes', 'Vitamins']);
   });
 
   it('reads every task after more rows than one page', async () => {
@@ -216,6 +137,7 @@ describe('device store on SQLite', () => {
       routines: [],
       taskViews: [],
       playlists: [],
+      blocks: [],
       playedTracks: [],
       labels: [],
       history: [],

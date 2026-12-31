@@ -9,8 +9,9 @@ import {
   toEntriesRegion,
   toLoadingStates,
 } from '../editor/editor-regions.helpers';
+import { historyRegion } from '../editor/history-region.helpers';
 import { dialogRegion } from './routine-editor-dialog-region.helpers';
-import { createdTaskRegion, historyRegion } from './routine-editor-history-regions.helpers';
+import { createdTaskRegion } from './routine-editor-history-regions.helpers';
 import { setupRoutineEditor } from './routine-editor-setup.helpers';
 import type {
   RoutineDraft,

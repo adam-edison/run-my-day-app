@@ -21,7 +21,8 @@ export async function openDeviceLabels({
   const deviceData = createOpenDeviceData(database);
   const { store, outbox } = await deviceData.whenOpen();
   const loadedAt = '2026-12-28T08:00:00.000Z';
-  const others = { routines: [], playlists: [], playedTracks: [], history: [], loadedAt };
+  const music = { playlists: [], playedTracks: [] };
+  const others = { ...music, routines: [], blocks: [], history: [], loadedAt };
   store.replaceWithServerCopy({ ...others, tasks, taskViews, labels });
   const queueChange = vi.fn();
   const deviceLoader = createOpenDeviceLoader(deviceData, queueChange);

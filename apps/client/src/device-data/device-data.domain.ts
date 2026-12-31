@@ -1,3 +1,4 @@
+import type { Block } from '@run-my-day/core/block';
 import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { DayAndTimeHistory, DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
@@ -11,15 +12,7 @@ import type {
   SavedRoutine,
 } from '@run-my-day/core/routine';
 import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/core/sync';
-import type {
-  NextDateRequest,
-  Task,
-  TaskChangeRequest,
-  UndoCompletionRequest,
-} from '@run-my-day/core/task';
-import type { RestoreProgressResult, TaskEditorApiInterface } from '@run-my-day/core/task-editor';
-import type { MoveToNextDateResult } from '@run-my-day/core/task-menu';
-import type { TaskApiInterface } from '@run-my-day/core/task-screen';
+import type { Task, TaskChangeRequest } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
 import type { PlayedTrack, TrackPlay } from '@run-my-day/core/track-play';
 import type { SQL, SQLWrapper } from 'drizzle-orm';
@@ -28,14 +21,8 @@ import type { drizzle } from 'drizzle-orm/expo-sqlite';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../id/id.domain';
-import type { LabelServerInterface } from '../label/label.domain';
-import type { TrackPlayServerInterface } from '../music-library/track-play.domain';
-import type { PlaylistServerInterface } from '../playlist/playlist.domain';
-import type { RoutineServerInterface } from '../routine/routine.domain';
-import type { RunLogServerInterface } from '../routine-run/run-log.domain';
-import type { RunningDeviceServerInterface } from '../routine-run/running-device.domain';
-import type { TaskViewServerInterface } from '../task-view/task-view.domain';
 import type { DeviceRuns } from '@run-my-day/core/running-device';
+import type { DeviceServerApis } from './device-server.domain';
 import type { DeviceRunStoreInterface } from './device-run.domain';
 
 export type DeviceDatabase = ReturnType<typeof drizzle>;
@@ -70,6 +57,12 @@ export interface ServerCopy extends Omit<DeviceCopy, 'runningDevice'> {
   loadedAt: string;
 }
 
+export interface CopyArrival {
+  copy: ServerCopy;
+  refusedItemIds: string[];
+  moment: TaskValuesMoment;
+}
+
 export interface DeviceChange {
   entry: OutboxEntry;
   itemId: string;
@@ -79,6 +72,7 @@ export interface DeviceStoreInterface {
   hasLoaded(): boolean;
   hasLoadedTaskViews(): boolean;
   hasLoadedPlaylists(): boolean;
+  hasLoadedBlocks(): boolean;
   hasLoadedLabels(): boolean;
   hasTasks(): boolean;
   readTasks(): Task[];
@@ -87,6 +81,7 @@ export interface DeviceStoreInterface {
   readTaskViews(): TaskView[];
   readViewTasks<View extends MatchingView>(views: View[]): (View & { tasks: Task[] })[];
   readPlaylists(): Playlist[];
+  readBlocks(): Block[];
   readPlayedTracks(): PlayedTrack[];
   readLabels(): Label[];
   readLabelledTasks(): LabelledTask[];
@@ -97,6 +92,7 @@ export interface DeviceStoreInterface {
   saveTaskView(taskView: TaskView, change: DeviceChange): void;
   deleteTaskView(change: DeviceChange): void;
   savePlaylist(playlist: Playlist, change: DeviceChange): void;
+  saveBlock(block: Block, change: DeviceChange): void;
   savePlay(play: TrackPlay, change: DeviceChange): void;
   saveLabels(saved: LabelsAfterChange, change: DeviceChange): void;
   queueChange(change: DeviceChange): void;
@@ -131,6 +127,7 @@ export interface DeviceDataInterface {
 
 export type DeviceDataEvent =
   | 'changeQueued'
+  | 'runsQueued'
   | 'changeSent'
   | 'changeNoticed'
   | 'copyReplaced'
@@ -151,32 +148,6 @@ export interface AppliedTaskChange<Result> {
   result: Result;
 }
 
-interface TaskServerInterface
-  extends TaskApiInterface, Omit<TaskEditorApiInterface, 'undoCompletion'> {
-  moveToNextDate(request: NextDateRequest, signal: AbortSignal): Promise<MoveToNextDateResult>;
-  undoCompletion(
-    request: UndoCompletionRequest,
-    signal: AbortSignal
-  ): Promise<RestoreProgressResult>;
-}
-
-export interface DeviceCopyApiInterface {
-  readCopy(signal: AbortSignal): Promise<DeviceCopy>;
-}
-
-export interface DeviceServerApis {
-  deviceCopyApi: DeviceCopyApiInterface;
-  taskApi: TaskServerInterface;
-  routineApi: RoutineServerInterface;
-  taskViewApi: TaskViewServerInterface;
-  playlistApi: PlaylistServerInterface;
-  trackPlayApi: TrackPlayServerInterface;
-  labelApi: LabelServerInterface;
-  dayAndTimeApi: DayAndTimeApiInterface;
-  runLogApi: RunLogServerInterface;
-  runningDeviceApi: RunningDeviceServerInterface;
-}
-
 export type ServerResult = { type: 'rejected'; rejection: string } | { type: string };
 
 export interface DeviceLoaderInterface {
@@ -186,6 +157,7 @@ export interface DeviceLoaderInterface {
   whenLoaded(signal: AbortSignal): Promise<DeviceStores>;
   refreshRuns(signal: AbortSignal): Promise<DeviceRuns>;
   queueChange(): void;
+  queueRuns(): void;
   noticeTakenRuns(): void;
 }
 

@@ -1,6 +1,9 @@
 import { fromCallback } from 'xstate';
 
+import { loadBlockLists } from '../block-screen/block-lists.helpers';
+import type { BlockScreenApis } from '../block-screen/block-screen.domain';
 import type { DeviceRuns } from '../running-device/running-device.domain';
+import { emptyEventMemory } from './event-memory.helpers';
 import type { RoutineRunClock, RunStoreInterface } from './routine-run.domain';
 import { writeRun } from './routine-run-requests.helpers';
 import type { RunListEvent } from './run-list.domain';
@@ -17,6 +20,30 @@ export function takeRuns(runStore: RunStoreInterface, clock: RoutineRunClock): v
   const now = clock.now();
   const takenAt = now.getTime();
   writeRun(() => runStore.takeRuns(takenAt));
+}
+
+export function createBlockListsRead(apis: BlockScreenApis) {
+  return fromCallback<RunListEvent>(({ sendBack }) => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    void attemptListsRead(apis, signal).then(events => {
+      const current = signal.aborted ? [] : events;
+      current.forEach(sendBack);
+    });
+    return () => controller.abort();
+  });
+}
+
+async function attemptListsRead(
+  apis: BlockScreenApis,
+  signal: AbortSignal
+): Promise<RunListEvent[]> {
+  try {
+    const lists = await loadBlockLists(apis, signal);
+    return [{ type: 'itemsRead', lists }];
+  } catch {
+    return [];
+  }
 }
 
 function createRunsRead(readRuns: () => Promise<DeviceRuns>) {
@@ -36,6 +63,6 @@ async function attemptRunsRead(read: () => Promise<DeviceRuns>): Promise<DeviceR
   try {
     return await read();
   } catch {
-    return { runs: [], background: [], elsewhere: null };
+    return { runs: [], background: [], eventMemory: emptyEventMemory, elsewhere: null };
   }
 }

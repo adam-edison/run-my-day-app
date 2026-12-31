@@ -1,21 +1,18 @@
 import { assertEvent, fromCallback, fromPromise } from 'xstate';
 
+import { hasView } from '../block-run/block-plan.helpers';
+import { loadDayLists } from '../block-screen/block-lists.helpers';
 import type { TaskEditorRejection } from '../task-editor/task-editor-api.domain';
-import type {
-  RoutineRunApis,
-  RoutineRunEvent,
-  RoutineRunPieceInput,
-  SaveNoteReason,
-} from './routine-run.domain';
-import type { StepSave } from './saved-run.domain';
+import type { RoutineRunApis, RoutineRunPieceInput } from './routine-run.domain';
+import type { RoutineRunEvent } from './routine-run-event.domain';
 import { readFirstSave } from './routine-run-steps.helpers';
 import type {
   InnerRunRecord,
-  RunEndRecord,
+  LoggedRunEnd,
+  LoggedRunStart,
   RunLogApiInterface,
-  RunStartRecord,
 } from './run-record.domain';
-import { createViewTasksRequest } from './run-joining.helpers';
+import type { SaveNoteReason, StepSave } from './run-save.domain';
 import type { RunContentResult, RunSource } from './run-source.domain';
 
 export function createRoutineRunRequests(apis: RoutineRunApis) {
@@ -27,19 +24,18 @@ export function createRoutineRunRequests(apis: RoutineRunApis) {
 
       return () => controller.abort();
     }),
-    loadViewTasks: createViewTasksRequest(apis),
     saveStep: fromCallback<RoutineRunEvent, StepSave>(({ input, sendBack }) => {
       const { signal } = new AbortController();
       const answer = attemptStepSave(apis.taskApi, input, signal);
       void answer.then(sendBack);
     }),
-    recordRunStart: fromPromise<void, RunStartRecord>(({ input }) =>
+    recordRunStart: fromPromise<void, LoggedRunStart>(({ input }) =>
       attemptRecord(() => apis.runLogApi.recordRunStart(input))
     ),
     recordInnerRun: fromPromise<void, InnerRunRecord | undefined>(({ input }) =>
       attemptRecord(() => sendInnerRunRecord(apis.runLogApi, input))
     ),
-    recordRunEnd: fromPromise<void, RunEndRecord>(({ input }) =>
+    recordRunEnd: fromPromise<void, LoggedRunEnd>(({ input }) =>
       attemptRecord(() => apis.runLogApi.recordRunEnd(input))
     ),
   };
@@ -114,15 +110,30 @@ async function attemptContentLoad(
 }
 
 async function loadContent(
-  { routineApi, taskApi }: RoutineRunApis,
+  { routineApi, taskApi, blockApis }: RoutineRunApis,
   source: RunSource,
   signal: AbortSignal
 ): Promise<RunContentResult> {
   if (source.type === 'routine') {
     const result = await routineApi.getRoutine({ id: source.id }, signal);
-    return result.type === 'loaded'
-      ? { type: 'loaded', content: { type: 'routine', routine: result.routine } }
-      : result;
+
+    if (result.type === 'rejected') {
+      return result;
+    }
+
+    const { routine } = result;
+    const content = { type: 'routine' as const, routine };
+
+    if (!hasView(routine)) {
+      return { type: 'loaded', content };
+    }
+
+    const lists = await loadDayLists(blockApis, signal);
+    return { type: 'loaded', content: { ...content, lists } };
+  }
+
+  if (source.type === 'block') {
+    return { type: 'rejected', rejection: 'notFound' };
   }
 
   const taskId = source.type === 'task' ? source.id : source.taskId;
@@ -150,11 +161,21 @@ async function attemptStepSave(
   signal: AbortSignal
 ): Promise<RoutineRunEvent> {
   try {
-    const result = await taskApi.markStepDone(save.request, signal);
+    const result = await sendStepSave(taskApi, save, signal);
     return result.type === 'rejected'
       ? { type: 'saveRefused', reason: toSaveNoteReason(result.rejection) }
       : { type: 'saved' };
   } catch {
     return { type: 'saveRefused', reason: 'unconfirmed' };
   }
+}
+
+function sendStepSave(taskApi: RoutineRunApis['taskApi'], save: StepSave, signal: AbortSignal) {
+  if (save.type === 'interruptStep') {
+    return taskApi.interruptStep(save.request, signal);
+  }
+
+  return save.type === 'setStepReady'
+    ? taskApi.setStepReady(save.request, signal)
+    : taskApi.markStepDone(save.request, signal);
 }

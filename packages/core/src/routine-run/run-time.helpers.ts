@@ -1,5 +1,6 @@
 import { formatEstimate } from '../task/task-estimate.helpers';
 import type { RoutineRunContext, RoutineRunState } from './routine-run.domain';
+import type { RunStep } from './run-step.domain';
 
 const MILLISECONDS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
@@ -12,10 +13,44 @@ export function toCurrentEndsAt(
   >
 ): number {
   const step = context.steps[context.currentIndex];
-  const estimateSeconds = step?.estimateSeconds ?? 0;
+  const neededSeconds = step === undefined ? 0 : toSecondsUntilEnd(step);
   const { currentStartedAt, pausedMilliseconds, extendedMilliseconds } = context;
-  const estimateMilliseconds = estimateSeconds * MILLISECONDS_PER_SECOND;
-  return currentStartedAt + pausedMilliseconds + estimateMilliseconds + extendedMilliseconds;
+  const neededMilliseconds = neededSeconds * MILLISECONDS_PER_SECOND;
+  return currentStartedAt + pausedMilliseconds + neededMilliseconds + extendedMilliseconds;
+}
+
+export function toSecondsNeeded({
+  estimateSeconds,
+  elapsedSeconds = 0,
+}: Pick<RunStep, 'estimateSeconds' | 'elapsedSeconds'>): number {
+  return Math.max(0, estimateSeconds - elapsedSeconds);
+}
+
+export function toExpectedSeconds(
+  step: Pick<RunStep, 'estimateSeconds' | 'elapsedSeconds' | 'viewSecondsLeft'>
+): number {
+  const { viewSecondsLeft = Number.POSITIVE_INFINITY } = step;
+  const neededSeconds = toSecondsNeeded(step);
+  return Math.min(neededSeconds, viewSecondsLeft);
+}
+
+export function isStoppedByView(
+  step: Pick<RunStep, 'estimateSeconds' | 'elapsedSeconds' | 'viewSecondsLeft'>
+): boolean {
+  return toExpectedSeconds(step) < toSecondsNeeded(step);
+}
+
+export function toViewEndsAt({
+  steps,
+  currentIndex,
+  currentStartedAt,
+  pausedMilliseconds,
+}: Pick<
+  RoutineRunContext,
+  'steps' | 'currentIndex' | 'currentStartedAt' | 'pausedMilliseconds'
+>): number {
+  const { viewSecondsLeft = Number.POSITIVE_INFINITY } = steps[currentIndex] ?? {};
+  return currentStartedAt + pausedMilliseconds + viewSecondsLeft * MILLISECONDS_PER_SECOND;
 }
 
 export function toStepTimeLeft(
@@ -81,7 +116,7 @@ export function toDurationText(totalSeconds: number): string {
   return `${hours}:${minutesText.padStart(2, '0')}:${seconds}`;
 }
 
-function toSpokenDuration(totalSeconds: number): string {
+export function toSpokenDuration(totalSeconds: number): string {
   const hours = Math.floor(totalSeconds / SECONDS_PER_HOUR);
   const minutes = Math.floor((totalSeconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE);
   const seconds = totalSeconds % SECONDS_PER_MINUTE;
@@ -91,6 +126,11 @@ function toSpokenDuration(totalSeconds: number): string {
     toUnitText(seconds, 'second'),
   ].filter(part => part !== '');
   return parts.length === 0 ? '0 seconds' : parts.join(' ');
+}
+
+function toSecondsUntilEnd(step: RunStep): number {
+  const { estimateSeconds, elapsedSeconds = 0, waitForDone } = step;
+  return waitForDone ? estimateSeconds - elapsedSeconds : toSecondsNeeded(step);
 }
 
 function toOvertimeSeconds(overMilliseconds: number): number {

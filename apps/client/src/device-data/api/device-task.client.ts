@@ -3,6 +3,7 @@ import {
   applyNextDate,
   applyProgressRestore,
   applyStepDone,
+  applyStepInterruption,
   applyStepReady,
   applyTaskCompletion,
   applyTaskSave,
@@ -19,6 +20,7 @@ import {
   type CreateTaskInput,
   type CreateTaskResult,
   createTaskRequestSchema,
+  type InterruptStepRequest,
   type MarkStepDoneRequest,
   type RestoreProgressRequest,
   type SetStepReadyRequest,
@@ -30,9 +32,11 @@ import {
 import type {
   CompleteTaskResult,
   CompletionUndoInput,
+  InterruptStepResult,
   LoadTaskResult,
   MarkStepDoneResult,
   RestoreProgressResult,
+  RunStepApiInterface,
   SaveTaskResult,
   SetStepReadyResult,
   TaskEditorApiInterface,
@@ -46,13 +50,12 @@ import type {
   AppliedTaskChange,
   DeviceClientInput,
   DeviceLoaderInterface,
-  DeviceStoreInterface,
-  TaskValuesMoment,
 } from '../device-data.domain';
+import { readDeviceMoment, readTaskMoment } from '../device-moment.helpers';
 import { toCurrentDeviceTask } from '../device-store-rows.helpers';
 
 export class DeviceTaskClient
-  implements TaskApiInterface, TaskEditorApiInterface, TaskMenuApiInterface
+  implements TaskApiInterface, TaskEditorApiInterface, RunStepApiInterface, TaskMenuApiInterface
 {
   private readonly deviceLoader: DeviceLoaderInterface;
   private readonly ids: IdClientInterface;
@@ -66,7 +69,7 @@ export class DeviceTaskClient
 
   async listTasks(signal: AbortSignal): Promise<Task[]> {
     const { store } = await this.deviceLoader.whenLoaded(signal);
-    const moment = this.readTaskMoment(store);
+    const moment = readTaskMoment(store, this.clock);
     return store.readTasks().map(task => toCurrentDeviceTask(task, moment));
   }
 
@@ -91,9 +94,8 @@ export class DeviceTaskClient
     const { store } = await this.deviceLoader.whenLoaded(signal);
     const task = store.readTask(id);
     if (task === null) return { type: 'rejected', rejection: 'notFound' };
-    const taskMoment = this.readTaskMoment(store);
-    const current = toCurrentDeviceTask(task, taskMoment);
-    return { type: 'loaded', task: current };
+    const moment = readTaskMoment(store, this.clock);
+    return { type: 'loaded', task: toCurrentDeviceTask(task, moment) };
   }
 
   async saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult> {
@@ -103,9 +105,8 @@ export class DeviceTaskClient
       const change = { type: 'updateTask' as const, request: counted };
       return { change, result: applyTaskSave(before, counted, moment) };
     });
-    const editEventId = request.editEventId;
     return result.type === 'changed'
-      ? { type: 'saved', savedTask: { task: result.task, editEventId } }
+      ? { type: 'saved', savedTask: { task: result.task, editEventId: request.editEventId } }
       : result;
   }
 
@@ -129,6 +130,17 @@ export class DeviceTaskClient
       result: applyStepReady(before, request, moment),
     }));
     return result.type === 'changed' ? { type: 'setReady', task: result.task } : result;
+  }
+
+  async interruptStep(
+    request: InterruptStepRequest,
+    signal: AbortSignal
+  ): Promise<InterruptStepResult> {
+    const result = await this.changeTask(request, signal, (before, moment) => ({
+      change: { type: 'interruptStep', request },
+      result: applyStepInterruption(before, request, moment),
+    }));
+    return result.type === 'changed' ? { type: 'interrupted', task: result.task } : result;
   }
 
   async completeTask(
@@ -195,7 +207,7 @@ export class DeviceTaskClient
       return { type: 'rejected', rejection: 'notFound' };
     }
 
-    const moment = this.readMoment(store);
+    const moment = readDeviceMoment(store, this.clock);
     const current = toCurrentDeviceTask(before, { versions: moment.history, now: moment.now });
     const { change, result } = apply(current, moment);
 
@@ -206,14 +218,5 @@ export class DeviceTaskClient
     }
 
     return result;
-  }
-
-  private readMoment(store: DeviceStoreInterface): DeviceMoment {
-    const { versions, now } = this.readTaskMoment(store);
-    return { history: versions, now };
-  }
-
-  private readTaskMoment(store: DeviceStoreInterface): Pick<TaskValuesMoment, 'versions' | 'now'> {
-    return { versions: store.readHistory(), now: this.clock.now().toISOString() };
   }
 }
