@@ -124,15 +124,29 @@
     {
       "idx": 17,
       "version": "6",
-      "when": 1798574806254,
-      "tag": "0017_track_plays",
+      "when": 1798574216839,
+      "tag": "0017_scanned_files",
       "breakpoints": true
     },
     {
       "idx": 18,
       "version": "6",
+      "when": 1798574806254,
+      "tag": "0018_track_plays",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
       "when": 1798698890441,
-      "tag": "0018_track_known_files",
+      "tag": "0019_track_known_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1798708066701,
+      "tag": "0020_file_changes",
       "breakpoints": true
     }
   ]

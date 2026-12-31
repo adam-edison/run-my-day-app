@@ -8,6 +8,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
 import { openDeviceMusic } from '../../_fixtures/device-data/device-music';
+import { saveFinishedScan } from '../../_fixtures/music-library/saved-tracks';
 import { toScannedTrack } from '../../_fixtures/music-library/scanned-track';
 import { openMusicScreens } from '../../_fixtures/playlist/playlist-routes';
 import { readTrackNames, toPlaylist, toTrack } from '../../_fixtures/playlist/test-playlist';
@@ -121,18 +122,12 @@ describe('the playlist tracks that a scan changed', () => {
     const kitchen = toPlaylist('Kitchen', tracks);
     savePlaylists([kitchen]);
     await catalog.addFolder({ id: 'music', name: 'Music' });
-    await catalog.saveScan(
-      [
-        {
-          type: 'read',
-          folderId: 'music',
-          tracks: tracks.map(({ fileName, ...tags }) => ({
-            ...toScannedTrack('music', `new-${fileName}`),
-            ...tags,
-          })),
-          unaddedFiles: [],
-        },
-      ],
+    await saveFinishedScan(
+      catalog,
+      tracks.map(({ fileName, ...tags }) => ({
+        ...toScannedTrack('music', `new-${fileName}`),
+        ...tags,
+      })),
       '2026-12-21T09:00:00.000Z'
     );
     savePlaylists([{ ...kitchen, entries: kitchen.entries.slice(1) }]);
@@ -149,15 +144,9 @@ describe('the playlist tracks that a scan changed', () => {
     const kitchen = toPlaylist('Kitchen', [toTrack('Open Road')]);
     savePlaylists([kitchen]);
     await catalog.addFolder({ id: 'music', name: 'Music' });
-    await catalog.saveScan(
-      [
-        {
-          type: 'read',
-          folderId: 'music',
-          tracks: [{ ...toScannedTrack('music', 'live.mp3'), title: 'Open Road (Live)' }],
-          unaddedFiles: [],
-        },
-      ],
+    await saveFinishedScan(
+      catalog,
+      [{ ...toScannedTrack('music', 'live.mp3'), title: 'Open Road (Live)' }],
       '2026-12-21T09:00:00.000Z'
     );
 

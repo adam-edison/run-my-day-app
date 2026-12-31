@@ -9,10 +9,10 @@ export function MusicLibraryButton({
   title,
   label,
   icon: Icon,
+  iconSize = 16,
   variant,
   isSmall = false,
   isDisabled,
-  isBusy,
   onPress,
 }: MusicLibraryButtonProps) {
   const styles = useStyles();
@@ -23,7 +23,6 @@ export function MusicLibraryButton({
     <Pressable
       role="button"
       aria-label={label}
-      aria-busy={isBusy}
       disabled={isDisabled}
       style={[
         styles.button,
@@ -34,7 +33,7 @@ export function MusicLibraryButton({
       onPress={onPress}
     >
       {Icon !== undefined && (
-        <Icon size={16} color={color} strokeWidth={iconStrokeWidth} aria-hidden />
+        <Icon size={iconSize} color={color} strokeWidth={iconStrokeWidth} aria-hidden />
       )}
       <Text
         style={[

@@ -5,7 +5,7 @@ import {
   openLibraryOnDevice,
 } from '../../_fixtures/music-library/open-track-plays';
 import { toScannedTrack } from '../../_fixtures/music-library/scanned-track';
-import { toScan } from '../../_fixtures/music-library/track-plays';
+import { saveFinishedScan } from '../../_fixtures/music-library/saved-tracks';
 import { toPlaylist } from '../../_fixtures/playlist/test-playlist';
 
 const slowKettle = {
@@ -63,7 +63,7 @@ describe('the plays in Track details', () => {
     const { user, musicSound, catalog } = await openLibraryOnDevice([slowKettleFile], [kitchen]);
     const renamed = { ...slowKettleFile, path: '07 Slow Kettle.mp3' };
 
-    await catalog.saveScan(toScan(renamed), '2026-12-02T08:00:00.000Z');
+    await saveFinishedScan(catalog, [renamed], '2026-12-02T08:00:00.000Z');
     await user.press(screen.getByRole('tab', { name: 'Playlists' }));
     await user.press(await screen.findByRole('button', { name: 'Play Kitchen' }));
     const bar = within(await screen.findByLabelText('Music bar'));
@@ -78,12 +78,12 @@ describe('the plays in Track details', () => {
     const { user, catalog } = await openLibraryOnDevice([slowKettleFile]);
     await user.press(screen.getByRole('button', { name: 'Play Slow Kettle' }));
     const title = screen.getByRole('button', { name: /^Open Track details, Slow Kettle/ });
-    await catalog.saveScan(toScan(), '2026-12-02T08:00:00.000Z');
+    await saveFinishedScan(catalog, [], '2026-12-02T08:00:00.000Z');
     await user.press(title);
     await act(async () => undefined);
     expect(screen.queryByLabelText('Track details')).toBeNull();
 
-    await catalog.saveScan(toScan(slowKettleFile), '2026-12-03T08:00:00.000Z');
+    await saveFinishedScan(catalog, [slowKettleFile], '2026-12-03T08:00:00.000Z');
     await user.press(title);
 
     expect(await getTrackDetail('Album').findByText('Tides')).toBeOnTheScreen();

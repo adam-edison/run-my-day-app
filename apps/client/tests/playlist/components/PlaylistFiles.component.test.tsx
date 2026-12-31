@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react-native';
 import { themeColors } from '../../../src/theme/theme.domain';
 import { openLibraryOnDevice } from '../../_fixtures/music-library/open-track-plays';
 import { toScannedTrack } from '../../_fixtures/music-library/scanned-track';
-import { toScan } from '../../_fixtures/music-library/track-plays';
+import { saveFinishedScan } from '../../_fixtures/music-library/saved-tracks';
 import { toPlaylist, toTrack } from '../../_fixtures/playlist/test-playlist';
 
 const slowKettle = {
@@ -15,13 +15,13 @@ const slowKettle = {
 
 const slowKettleFile = { ...toScannedTrack('music', 'slow-kettle.mp3'), ...slowKettle };
 
-describe('the files of a playlist after a scan', () => {
+describe('the files of a playlist', () => {
   it('shows the new title of a file in its playlist, and still plays the file', async () => {
     const kitchen = toPlaylist('Kitchen', [{ ...slowKettle, fileName: 'slow-kettle.mp3' }]);
     const { user, musicSound, catalog } = await openLibraryOnDevice([slowKettleFile], [kitchen]);
     const retitled = { ...slowKettleFile, title: 'Fast Kettle' };
 
-    await catalog.saveScan(toScan(retitled), '2026-12-02T08:00:00.000Z');
+    await saveFinishedScan(catalog, [retitled], '2026-12-02T08:00:00.000Z');
     await user.press(screen.getByRole('tab', { name: 'Playlists' }));
     await user.press(await screen.findByRole('link', { name: /^Kitchen/ }));
     await user.press(await screen.findByRole('button', { name: 'Play Fast Kettle' }));
@@ -42,7 +42,7 @@ describe('the files of a playlist after a scan', () => {
     await user.press(await screen.findByRole('button', { name: 'Play Kitchen' }));
     await user.press(await screen.findByRole('button', { name: 'Pause the music' }));
 
-    await catalog.saveScan(toScan(tideFile), '2026-12-02T08:00:00.000Z');
+    await saveFinishedScan(catalog, [tideFile], '2026-12-02T08:00:00.000Z');
     await user.press(screen.getByRole('link', { name: /^Kitchen/ }));
 
     const tracks = within(await screen.findByLabelText('Tracks in this playlist'));

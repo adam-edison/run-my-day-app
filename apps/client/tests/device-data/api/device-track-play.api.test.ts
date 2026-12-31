@@ -4,7 +4,8 @@ import { openDeviceDatabase } from '../../_fixtures/device-data/device-database'
 import { openDeviceMusic } from '../../_fixtures/device-data/device-music';
 import { toCatalogTrack } from '../../_fixtures/music-library/catalog-track';
 import { toScannedTrack } from '../../_fixtures/music-library/scanned-track';
-import { readPlayCount, toScan } from '../../_fixtures/music-library/track-plays';
+import { saveFinishedScan } from '../../_fixtures/music-library/saved-tracks';
+import { readPlayCount } from '../../_fixtures/music-library/track-plays';
 import { toTestPlaylist } from '../../_fixtures/playlist/device-playlist';
 
 const slowKettle = {
@@ -62,12 +63,12 @@ describe('the plays of tracks on SQLite', () => {
     const retagged = { ...renamed, album: 'High Tides' };
     const replaced = { ...retagged, path: 'kettle.mp3', title: 'Fast Kettle' };
 
-    await catalog.saveScan(toScan(first), '2026-12-18T08:00:00.000Z');
-    await catalog.saveScan(toScan(renamed), '2026-12-19T08:00:00.000Z');
+    await saveFinishedScan(catalog, [first], '2026-12-18T08:00:00.000Z');
+    await saveFinishedScan(catalog, [renamed], '2026-12-19T08:00:00.000Z');
     const afterRename = await readPlayCount(trackPlays, renamed);
-    await catalog.saveScan(toScan(retagged), '2026-12-20T08:00:00.000Z');
+    await saveFinishedScan(catalog, [retagged], '2026-12-20T08:00:00.000Z');
     const afterRetag = await readPlayCount(trackPlays, retagged);
-    await catalog.saveScan(toScan(replaced), '2026-12-21T08:00:00.000Z');
+    await saveFinishedScan(catalog, [replaced], '2026-12-21T08:00:00.000Z');
 
     expect(afterRename).toBe(4);
     expect(afterRetag).toBe(4);
@@ -83,12 +84,12 @@ describe('the plays of tracks on SQLite', () => {
     await catalog.addFolder({ id: 'music', name: 'Music' });
     const first = { ...toScannedTrack('music', 'slow-kettle.mp3'), ...slowKettle };
     const renamed = { ...first, path: 'renamed.mp3' };
-    await catalog.saveScan(toScan(first), '2026-12-18T08:00:00.000Z');
-    await catalog.saveScan(toScan(renamed), '2026-12-19T08:00:00.000Z');
+    await saveFinishedScan(catalog, [first], '2026-12-18T08:00:00.000Z');
+    await saveFinishedScan(catalog, [renamed], '2026-12-19T08:00:00.000Z');
 
     await catalog.removeFolder('music');
     await catalog.addFolder({ id: 'music', name: 'Music' });
-    await catalog.saveScan(toScan(renamed), '2026-12-20T08:00:00.000Z');
+    await saveFinishedScan(catalog, [renamed], '2026-12-20T08:00:00.000Z');
 
     const plays = await trackPlays.readFilePlays(toCatalogTrack('renamed.mp3', slowKettle));
     expect(plays.playCount).toBe(4);
@@ -105,7 +106,7 @@ describe('the plays of tracks on SQLite', () => {
     const live = { ...slowKettle, album: 'Live', lengthInSeconds: 300 };
     const liveFile = { ...toScannedTrack('music', 'live.flac'), ...live };
 
-    await catalog.saveScan(toScan(liveFile), '2026-12-18T08:00:00.000Z');
+    await saveFinishedScan(catalog, [liveFile], '2026-12-18T08:00:00.000Z');
 
     const plays = await trackPlays.readFilePlays(toCatalogTrack('live.flac', live));
     expect(plays.playCount).toBe(4);

@@ -5,8 +5,9 @@ export type {
   MusicLibrarySummary,
   PickedMusicFolder,
   ReadFileTags,
+  ScannedFile,
   ScannedTrack,
   UnaddedFile,
   UnaddedFileReason,
 } from './music-library.domain';
-export { MUSIC_FOLDER_LIMIT, toCatalogTracks } from './music-library.helpers';
+export { MUSIC_FOLDER_LIMIT } from './music-library.helpers';

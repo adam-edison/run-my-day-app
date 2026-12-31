@@ -21,6 +21,7 @@ export async function useMusicFolders(page: Page, browser: MusicBrowser): Promis
     musicPage.nextMusicFolder = null;
     musicPage.refusedMusicFolders = [];
     musicPage.heldMusicFiles = null;
+    musicPage.heldMusicFolders = null;
 
     if (startBrowser === 'brave') {
       Object.defineProperty(navigator, 'brave', { value: {} });
@@ -53,6 +54,13 @@ export async function useMusicFolders(page: Page, browser: MusicBrowser): Promis
     FileSystemFileHandle.prototype.getFile = async function getFile() {
       await musicPage.heldMusicFiles;
       return readFile.call(this);
+    };
+
+    const readEntries = FileSystemDirectoryHandle.prototype.entries;
+    FileSystemDirectoryHandle.prototype.entries = async function* entries() {
+      await musicPage.heldMusicFolders;
+      yield* readEntries.call(this);
+      return undefined;
     };
 
     if (startBrowser === 'android') {

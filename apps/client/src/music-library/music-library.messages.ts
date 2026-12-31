@@ -5,9 +5,10 @@ import {
 } from '@run-my-day/core/music-library';
 import type { TrackFileDetail } from '@run-my-day/core/track-file';
 import type {
+  FileProgress,
+  FolderProgress,
   MusicFolderSupport,
   MusicLibraryNotice,
-  ScanProgress,
 } from '@run-my-day/core/music-library-screen';
 
 const SECONDS_PER_MINUTE = 60;
@@ -50,6 +51,7 @@ const noticeTexts: Record<MusicLibraryNotice['type'], (folderName: string) => st
     `This folder contains "${name}", which is already on your list. Remove "${name}" first.`,
   listedNotAllowed: name => `Allow access to "${name}" to add another folder.`,
   changeFailed: () => 'Your music folders could not be changed. Try again.',
+  clearFailed: () => 'Your library could not be cleared. Try again.',
   scanFailed: () => 'The scan could not finish. Press Scan to try again.',
 };
 
@@ -76,7 +78,20 @@ export function toChangedCountText(trackCount: number): string {
     : `${numberFormat.format(trackCount)} playlist tracks changed`;
 }
 
-export function toProgressText({ readCount, fileCount, timeLeft }: ScanProgress): string {
+export function toClearLibraryText(trackCount: number): string {
+  const tracks = toTrackCountText(trackCount);
+  const removedTracks = trackCount === 1 ? tracks : `all ${tracks}`;
+  return (
+    `This removes ${removedTracks} from the library. ` +
+    'Your music files, folders, and playlists stay.'
+  );
+}
+
+export function toFolderProgressText({ checkedCount, foundCount }: FolderProgress): string {
+  return `${numberFormat.format(checkedCount)} / ${numberFormat.format(foundCount)} folders`;
+}
+
+export function toFileProgressText({ readCount, fileCount, timeLeft }: FileProgress): string {
   const files = `${numberFormat.format(readCount)} / ${numberFormat.format(fileCount)} files`;
 
   if (timeLeft.type === 'unknown') {

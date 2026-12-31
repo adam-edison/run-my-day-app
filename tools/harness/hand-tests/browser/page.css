@@ -227,6 +227,13 @@ a {
 .message h3 {
   color: var(--ink);
 }
+.message .notes {
+  margin: 6px 0 10px;
+}
+.message textarea {
+  min-height: 44px;
+  field-sizing: content;
+}
 .message strong {
   font-weight: 600;
 }

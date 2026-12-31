@@ -8,14 +8,14 @@ import { createAppClientsFake } from '../app-clients.fake';
 import { openDeviceDatabase } from '../device-data/device-database';
 import { openDeviceMusic } from '../device-data/device-music';
 import { openTasks } from '../task/task-routes';
-import { toScan } from './track-plays';
+import { saveFinishedScan } from './saved-tracks';
 
 export async function openLibraryOnDevice(tracks: ScannedTrack[], playlists: Playlist[] = []) {
   const device = await openDeviceMusic(await openDeviceDatabase());
   const { catalog, deviceData, trackPlays } = device;
   device.savePlaylists(playlists);
   await catalog.addFolder({ id: 'music', name: 'Music' });
-  await catalog.saveScan(toScan(...tracks), '2026-12-01T08:00:00.000Z');
+  await saveFinishedScan(catalog, tracks, '2026-12-01T08:00:00.000Z');
   const musicSound = new MusicSoundFake();
   const playlistApi = new PlaylistApiFake(playlists);
   const music = { musicCatalog: catalog, playlistApi, trackPlays, musicSound };

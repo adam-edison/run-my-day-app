@@ -19,7 +19,7 @@ Never ask the developer a question while you work on a ticket. Settle each open 
 3. Otherwise, choose the simplest behavior that fits the other rules and the design. Never add a special rule for a rare case when a general rule can cover it. When the choice is about technology or how people use such a feature, research it first.
 4. Add the choice to the "Assumptions" section of the ticket's working comment right away, as the `next-ticket` skill describes. List a choice only when it changes how the app looks or works, what it saves, or which technology it uses. Also list each new ticket that you propose, and each other ticket that you want to build together with this one.
 
-Write each assumption as one numbered item, so that the developer understands it in one quick reading. Start with what the app will do, in bold, in one everyday sentence. Then say in one sentence, or two at most, what the documentation already says about this topic. When it says nothing, say that. Leave out file names, other options, and research.
+Write each assumption as one numbered item, so that the developer understands it in one quick reading. Start with what the app will do, in bold, in one everyday sentence. Then say in one sentence, or two at most, what the documentation already says about this topic. When it says nothing, say that. Leave out file names, other options, and research. Keep this form in every message to the developer, because the hand test page puts a text box under each numbered item that starts in bold.
 
 ```markdown
 1. **A task that you skip stays skipped until its block ends.** The rules say that a skip means "not now", and that the task stays due.

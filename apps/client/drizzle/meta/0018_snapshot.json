@@ -1,8 +1,8 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "eb34d097-afb8-4828-9108-db048cac99f9",
-  "prevId": "74bb8e97-a926-44aa-946a-cdd76079c268",
+  "id": "74bb8e97-a926-44aa-946a-cdd76079c268",
+  "prevId": "b687f078-5828-4c12-a28f-2ef9a0548519",
   "tables": {
     "app_version": {
       "name": "app_version",
@@ -890,8 +890,8 @@
           "notNull": false,
           "autoincrement": false
         },
-        "known_details": {
-          "name": "known_details",
+        "earlier_details": {
+          "name": "earlier_details",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -1039,6 +1039,66 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "scanned_files": {
+      "name": "scanned_files",
+      "columns": {
+        "folder_id": {
+          "name": "folder_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "path": {
+          "name": "path",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "size": {
+          "name": "size",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "modified_at": {
+          "name": "modified_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "scanned_files_folder_id_music_folders_id_fk": {
+          "name": "scanned_files_folder_id_music_folders_id_fk",
+          "tableFrom": "scanned_files",
+          "tableTo": "music_folders",
+          "columnsFrom": [
+            "folder_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "scanned_files_folder_id_path_pk": {
+          "columns": [
+            "folder_id",
+            "path"
+          ],
+          "name": "scanned_files_folder_id_path_pk"
+        }
+      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     }
