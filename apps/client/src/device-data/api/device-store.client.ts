@@ -22,7 +22,7 @@ import type {
   ServerCopy,
 } from '../device-data.domain';
 import { deviceLoad, deviceTask, deviceTaskView, outboxEntry } from '../device-data.schema';
-import { readDeviceCopy, toDeviceCopy, writeDeviceCopy } from '../device-copy-rows.helpers';
+import { readDeviceCopy, replaceDeviceCopy, toDeviceCopy } from '../device-copy-rows.helpers';
 import { readLabelledTasks, readLabels, saveLabelRows } from '../device-label-rows.helpers';
 import {
   savePlaylistRow,
@@ -200,7 +200,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       const server = toDeviceCopy(copy);
       const device = readDeviceCopy(transaction);
       const kept = toKeptCopy(server, device, refusedItemIds);
-      writeDeviceCopy(transaction, kept);
+      replaceDeviceCopy(transaction, device, kept);
       writeHistory(transaction, copy.history);
       const moment = toTaskValuesMoment(copy.history, this.momentSource);
       const replacement = { before: device.tasks, after: kept.tasks };

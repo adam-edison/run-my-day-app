@@ -18,6 +18,7 @@ import type {
 } from './device-data.domain';
 import { deviceTask, deviceTaskValues, deviceTaskValuesMoment } from './device-data.schema';
 import {
+  listChangedTasks,
   readTaskRows,
   readTasksById,
   toCurrentDeviceTask,
@@ -39,17 +40,15 @@ export function toTaskValuesMoment(
 
 export function replaceTaskValues(
   transaction: DeviceTransaction,
-  { before, after }: TaskReplacement,
+  replacement: TaskReplacement,
   moment: TaskValuesMoment
 ): void {
-  const textPairs = before.map(task => [task.id, JSON.stringify(task)] as const);
-  const textsBefore = new Map(textPairs);
-  const changed = after.filter(task => textsBefore.get(task.id) !== JSON.stringify(task));
+  const changed = listChangedTasks(replacement);
   const written = transaction.select().from(deviceTaskValuesMoment).get();
   const isSameMoment = written?.settings === moment.settings && written.today === moment.today;
 
   if (!isSameMoment || changed.length > WRITE_PAGE_SIZE) {
-    const tasks = after.map(toTaskFields);
+    const tasks = replacement.after.map(toTaskFields);
     writeAllTaskValues(transaction, tasks, moment);
     return;
   }

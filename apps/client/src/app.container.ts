@@ -35,6 +35,7 @@ import { DeviceUserClient } from './device-data/api/device-user.client';
 import { createDeviceServerApis } from './device-data/device-server-apis';
 import { readAppVersion } from './device-data/app-version.config';
 import { PageReturnClient } from './device-data/api/page-return.client';
+import { ScreenPaintClient } from './device-data/api/screen-paint.client';
 import { SyncOutboxClient } from './device-data/api/sync-outbox.client';
 import { ChangeStreamClient } from './device-data/api/change-stream.client';
 import { SyncServerClient } from './device-data/api/sync-server.client';
@@ -84,7 +85,7 @@ export function createAppClients(): AppClients {
   const momentSource = { clock, deviceTimeZone };
   const deviceData = new DeviceDataClient(new DeviceUserClient(), readAppVersion(), momentSource);
   const syncServer = new SyncServerClient({ deviceData, serverApis, clock });
-  const deviceLoader = new DeviceLoaderClient(deviceData, syncServer);
+  const deviceLoader = new DeviceLoaderClient(deviceData, syncServer, new ScreenPaintClient());
   const deviceRun = new DeviceRunClient({ deviceLoader, ids, clock });
   const speechLibrary = new SpeechLibraryClient();
   const musicFolderAccess = new MusicFolderAccessClient();

@@ -189,6 +189,7 @@ export class DeviceTaskClient
     signal: AbortSignal,
     apply: (before: Task, moment: DeviceMoment) => AppliedTaskChange<Result>
   ): Promise<Result | DeviceTaskChange> {
+    await this.deviceLoader.whenPainted();
     const { store } = await this.deviceLoader.whenLoaded(signal);
     const before = store.readTask(id);
 
