@@ -2,7 +2,7 @@ import type { RunQueues } from '../announcement/announcement.domain';
 import { toVoiceMoment } from '../announcement/voice-moment.helpers';
 import type { MusicMoment } from './run-music.domain';
 
-export const MUSIC_LEAD_MILLISECONDS = 100;
+export const MUSIC_LEAD_MILLISECONDS = 75;
 
 const LONGEST_SILENCE_MILLISECONDS = 1000;
 

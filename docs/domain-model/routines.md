@@ -247,7 +247,7 @@ While an announcement plays, the background music ducks or pauses, by a setting 
 
 When a new step changes the music, the music from before fades out to silence before the announcement starts. The new music starts together with the announcement, and fades in to the lower level. When the announcement ends, it fades up to its volume. The music that comes back after a task or an inner routine does the same. Your own music ducks too while a routine runs. Only the opening announcement of a routine plays before the music of that routine starts, as "Start" below describes.
 
-The music fades down, or out, in the 0.1 seconds before the announcement. It fades up, or in, in half a second. When the time of a step runs out, the app knows the end in advance, so the fade starts 0.1 seconds before it, and the announcement plays on time. When you press "Done" or skip a step while music plays, the fade starts at once, and the announcement plays 0.1 seconds later. A song that follows the end of another song in the same playlist starts at its volume, without a fade-in.
+The music fades down, or out, within the last 0.1 seconds before the announcement. It fades up, or in, in half a second. When the time of a step runs out, the app knows the end in advance, so the fade starts before it, and the announcement plays on time. When you press "Done" or skip a step while music plays, the fade starts at once, and the announcement plays within 0.1 seconds. A song that follows the end of another song in the same playlist starts at its volume, without a fade-in.
 
 ```text
 Step "Stretch", music "Rock", 60%, then step "Brush teeth", music "What is already playing", in a routine with "Calm", 60%
