@@ -4,6 +4,7 @@ import { Temporal } from 'temporal-polyfill';
 import type { DayOfTheWeek } from '../day-and-time/day-and-time.domain';
 import type {
   CalendarRule,
+  CompletionRepeat,
   MonthlyOn,
   NextOccurrence,
   NextOccurrenceInput,
@@ -43,28 +44,19 @@ export function isAfter(date: string, other: string): boolean {
   return Temporal.PlainDate.compare(date, other) > 0;
 }
 
-function toNextDate({ repeat, dueDate, today, firstDayOfWeek }: RuleOccurrenceInput): string {
-  if (repeat.type === 'completionDate') {
-    const completed = Temporal.PlainDate.from(today);
-    return completed.add({ [repeat.unit]: repeat.interval }).toString();
-  }
-
-  const { rule } = repeat;
-  const wkst = weekdayCodes[firstDayOfWeek];
-  const dtstart = toRuleMoment(dueDate);
-  const parts = toRuleParts(rule);
-  const calendar = new RRuleTemporal({ ...parts, wkst, tzid: 'UTC', dtstart });
-  const isStayingOverdue = repeat.ifMissed === 'stayOverdue' && isAfter(today, dueDate);
-  let next = toFollowingDate(calendar, isStayingOverdue ? today : dueDate);
-
-  while (rule.frequency === 'daily' && rule.skipWeekends && isWeekend(next)) {
-    next = toFollowingDate(calendar, next);
-  }
-
-  return next;
+export function toDateAfterCompletion(
+  { unit, interval }: Pick<CompletionRepeat, 'unit' | 'interval'>,
+  completedOn: string
+): string {
+  const completed = Temporal.PlainDate.from(completedOn);
+  return completed.add({ [unit]: interval }).toString();
 }
 
-function toEndedOccurrence(repeat: RuleRepeat, ends: RepeatEnds, dueDate: string): NextOccurrence {
+export function toEndedOccurrence(
+  repeat: RuleRepeat,
+  ends: RepeatEnds,
+  dueDate: string
+): NextOccurrence {
   if (ends.type === 'onDate') {
     return isAfter(dueDate, ends.date) ? ended : { type: 'moved', dueDate, repeat };
   }
@@ -81,6 +73,26 @@ function toEndedOccurrence(repeat: RuleRepeat, ends: RepeatEnds, dueDate: string
 
   const counted = { ...ends, completedCount };
   return { type: 'moved', dueDate, repeat: { ...repeat, ends: counted } };
+}
+
+function toNextDate({ repeat, dueDate, today, firstDayOfWeek }: RuleOccurrenceInput): string {
+  if (repeat.type === 'completionDate') {
+    return toDateAfterCompletion(repeat, today);
+  }
+
+  const { rule } = repeat;
+  const wkst = weekdayCodes[firstDayOfWeek];
+  const dtstart = toRuleMoment(dueDate);
+  const parts = toRuleParts(rule);
+  const calendar = new RRuleTemporal({ ...parts, wkst, tzid: 'UTC', dtstart });
+  const isStayingOverdue = repeat.ifMissed === 'stayOverdue' && isAfter(today, dueDate);
+  let next = toFollowingDate(calendar, isStayingOverdue ? today : dueDate);
+
+  while (rule.frequency === 'daily' && rule.skipWeekends && isWeekend(next)) {
+    next = toFollowingDate(calendar, next);
+  }
+
+  return next;
 }
 
 function toFollowingDate(calendar: RRuleTemporal, date: string): string {

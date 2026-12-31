@@ -1,6 +1,8 @@
+import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import { toDueHere } from './due-zone.helpers';
 import { isAfter } from './next-occurrence.helpers';
 import type { PostponeChange } from './task-request.domain';
-import type { Task } from './task.domain';
+import type { CompletionMoment, Due, Task } from './task.domain';
 
 export function isPostponement(
   before: { date: string } | null,
@@ -15,10 +17,25 @@ export function isPostponement(
 }
 
 export function toPostponeCount(
-  { due, postponeCount }: Pick<Task, 'due' | 'postponeCount'>,
-  { dueDate, change }: { dueDate: string | undefined; change: PostponeChange }
+  { postponeCount }: Pick<Task, 'postponeCount'>,
+  { change, isDayChanged }: { change: PostponeChange; isDayChanged: boolean }
 ): Task['postponeCount'] {
-  const isMovedElsewhere = change === 1 && due?.date === dueDate;
+  const isMovedElsewhere = change === 1 && !isDayChanged;
   const isKept = change === undefined || isMovedElsewhere;
   return isKept ? postponeCount : Math.max(0, (postponeCount ?? 0) + change);
+}
+
+export function isDueDayChanged(
+  before: Due | null,
+  after: Due | null,
+  { history, now }: { history: DayAndTimeVersion[]; now: string }
+): boolean {
+  const [first, ...later] = history;
+
+  if (first === undefined || before === null || after === null) {
+    return before?.date !== after?.date;
+  }
+
+  const moment: CompletionMoment = { history: [first, ...later], now };
+  return toDueHere(before, moment).date !== toDueHere(after, moment).date;
 }

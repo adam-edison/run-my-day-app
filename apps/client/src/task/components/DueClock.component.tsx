@@ -8,7 +8,7 @@ import {
 } from '@run-my-day/core/due-dialog';
 import { View } from 'react-native';
 
-import { type DueClockProps, dialRadius } from '../due.domain';
+import { type DueClockProps, dialRadius } from '../due-clock.domain';
 import { DueClockFace } from './DueClockFace.component';
 import { DueClockHeader } from './DueClockHeader.component';
 

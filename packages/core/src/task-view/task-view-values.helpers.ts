@@ -1,4 +1,5 @@
 import type { ListSingleValue, ListValue } from '../list-query/list-query.domain';
+import { toDueHere } from '../task/due-zone.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Task } from '../task/task.domain';
 import { taskViewProperties } from './task-view-properties.helpers';
@@ -23,7 +24,7 @@ export function toTaskViewValues(task: Task, valuesMoment: TaskViewValuesMoment)
   );
   return {
     searchText: toSearchText(task),
-    staleAfter: isMovingOn ? due.date : null,
+    staleAfter: isMovingOn ? toDueHere(due, moment).date : null,
     filterValues,
     sortValues,
   };

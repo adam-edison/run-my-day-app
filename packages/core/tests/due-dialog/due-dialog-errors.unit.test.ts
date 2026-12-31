@@ -16,8 +16,6 @@ describe('due dialog errors', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-13',
-      firstDayOfWeek: 'monday',
     });
 
     expect(actor.getSnapshot()).toMatchObject({
@@ -40,8 +38,6 @@ describe('due dialog errors', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-13',
-      firstDayOfWeek: 'monday',
     });
 
     expect(actor.getSnapshot()).toMatchObject({
@@ -64,8 +60,6 @@ describe('due dialog errors', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-13',
-      firstDayOfWeek: 'monday',
     });
 
     expect(actor.getSnapshot()).toMatchObject({
@@ -88,8 +82,6 @@ describe('due dialog errors', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-13',
-      firstDayOfWeek: 'monday',
     });
     actor.send({ type: 'timeChanged', time: '08:00' });
 
@@ -109,8 +101,6 @@ describe('due dialog errors', () => {
     actor.send({
       type: 'setPressed',
       repeat: null,
-      today: '2026-12-13',
-      firstDayOfWeek: 'monday',
     });
     actor.send({ type: 'draftChanged', draft: '2026-12-2' });
 

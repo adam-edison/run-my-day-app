@@ -5,6 +5,7 @@ import { useDueDialog } from '../hooks/use-due-dialog.hook';
 import { DueDialog } from './DueDialog.component';
 import { DueRow } from './DueRow.component';
 import { RepeatRows } from './RepeatRows.component';
+import { TimeZoneDetail } from './TimeZoneDetail.component';
 
 export function DueFields({
   due,
@@ -20,9 +21,7 @@ export function DueFields({
   const dialog = useDueDialog({ due, repeat, calendarSettings, onChangeDue });
   const [openedPart, setOpenedPart] = useState<DueDialogPart>('date');
 
-  const isEndsGone = openedPart === 'ends' && details.repeatEndText === '';
-  const isMissedGone = openedPart === 'missed' && details.missedText === '';
-  const focusedPart = isEndsGone || isMissedGone ? 'repeat' : openedPart;
+  const focusedPart = toFocusedPart(openedPart, details);
   const opener = { focusedPart, setOpenedPart, dialog, canEdit };
 
   return (
@@ -40,6 +39,12 @@ export function DueFields({
           dialog.returnFocus();
         }}
       />
+      {details.timeZoneText !== '' && (
+        <TimeZoneDetail
+          openProps={toOpenProps('timeZone', opener)}
+          timeZoneText={details.timeZoneText}
+        />
+      )}
       <RepeatRows
         repeatProps={toOpenProps('repeat', opener)}
         missedProps={toOpenProps('missed', opener)}
@@ -55,6 +60,19 @@ export function DueFields({
       )}
     </>
   );
+}
+
+function toFocusedPart(
+  openedPart: DueDialogPart,
+  details: DueFieldsProps['details']
+): DueDialogPart {
+  if (openedPart === 'timeZone' && details.timeZoneText === '') {
+    return 'date';
+  }
+
+  const isEndsGone = openedPart === 'ends' && details.repeatEndText === '';
+  const isMissedGone = openedPart === 'missed' && details.missedText === '';
+  return isEndsGone || isMissedGone ? 'repeat' : openedPart;
 }
 
 function toOpenProps(

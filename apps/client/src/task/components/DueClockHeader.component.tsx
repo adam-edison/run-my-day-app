@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, radius, spacing } from '../../theme/theme.domain';
-import type { DueClockHeaderProps } from '../due.domain';
+import type { DueClockHeaderProps } from '../due-clock.domain';
 
 const headerFontSize = 34;
 

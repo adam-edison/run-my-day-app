@@ -10,6 +10,14 @@ export interface DeviceTimeZoneInterface {
   readTimeZone(): string;
 }
 
+export interface TimeZoneSheetProps {
+  options: TimeZoneOption[];
+  selectedValue: string | null;
+  isOpen: boolean;
+  onChoose: (value: string) => void;
+  onClose: () => void;
+}
+
 export interface TimeZoneRowProps {
   options: TimeZoneOption[];
   draft: DayAndTimeDraft;

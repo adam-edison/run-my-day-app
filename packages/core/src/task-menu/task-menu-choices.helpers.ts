@@ -1,6 +1,7 @@
 import { isSameValue } from '../change/item-changes.helpers';
 import { toUserDate } from '../day-and-time/user-date.helpers';
 import { toShortcutDate } from '../task/due-picker.helpers';
+import { toDueOnDay } from '../task/due-zone.helpers';
 import { toNextDate } from '../task/next-date.helpers';
 import { isEndOnOrAfterDue, isRepeatComingDue } from '../task/repeat-coming-due.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
@@ -21,10 +22,9 @@ export function toTaskMenuChoices(
     return { canChangeDue: false, dates: [], hasNextDate: false, canRemoveDate: false };
   }
 
-  const today = toUserDate(moment.history, moment.now);
   return {
     canChangeDue: true,
-    dates: toMenuDates(task, today),
+    dates: toMenuDates(task, moment),
     hasNextDate: toNextDate(task, moment).type === 'found',
     canRemoveDate: task.due !== null,
   };
@@ -38,11 +38,15 @@ export function toPickedDateChange(
   return { type: 'save', fields };
 }
 
-function toMenuDates({ due, repeat }: Pick<Task, 'due' | 'repeat'>, today: string): TaskMenuDate[] {
-  const kept = due ?? { time: null, isOptional: false };
+function toMenuDates(
+  { due, repeat }: Pick<Task, 'due' | 'repeat'>,
+  moment: CompletionMoment
+): TaskMenuDate[] {
+  const today = toUserDate(moment.history, moment.now);
+  const kept = due ?? { date: today, time: null, isOptional: false };
   const dates = taskMenuShortcuts.map(shortcut => {
     const date = toShortcutDate(shortcut, today);
-    return { shortcut, due: { ...kept, date } };
+    return { shortcut, due: toDueOnDay(kept, date, moment) };
   });
   return dates.filter(choice => {
     const schedule = { due: choice.due, repeat };
