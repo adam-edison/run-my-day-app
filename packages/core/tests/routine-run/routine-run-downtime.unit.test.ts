@@ -8,6 +8,7 @@ import {
   toRunStore,
   waitingForDone,
 } from '../_fixtures/routine-run/routine-run';
+import { toTabata, toTexts } from '../_fixtures/routine-run/tabata';
 
 const eventMemory = { blocks: [], toldEventIds: [] };
 
@@ -66,6 +67,26 @@ describe('a run across app downtime', () => {
     expect(state.phase).toBe('running');
     expect(state.steps[state.currentIndex]?.taskTitle).toBe('Stretch');
     expect(state.currentEndsAt - Date.now()).toBe(10 * MINUTE);
+    reopened.stop();
+  });
+
+  it('plays Work of round 5 of 8 when the app was closed during round 3', async () => {
+    vi.setSystemTime(new Date('2026-12-16T07:00:00.000Z'));
+    const runStore = toRunStore();
+    const { actor } = startKeptRun([toTabata(8, { work: 0, rest: 0 })], runStore);
+    await vi.advanceTimersByTimeAsync(70 * SECOND);
+    const atClose = toRoutineRunState(actor.getSnapshot());
+    actor.stop();
+    vi.setSystemTime(new Date('2026-12-16T07:02:05.000Z'));
+
+    const { actor: reopened, markStepDone } = reopenKeptRun(runStore);
+    await vi.advanceTimersByTimeAsync(SECOND);
+    const state = toRoutineRunState(reopened.getSnapshot());
+
+    expect(toTexts(atClose.steps)[atClose.currentIndex]).toBe('Work 3/8');
+    expect(toTexts(state.steps)[state.currentIndex]).toBe('Work 5/8');
+    expect(state.currentEndsAt - Date.now()).toBe(14 * SECOND);
+    expect(markStepDone).toHaveBeenCalledTimes(4);
     reopened.stop();
   });
 

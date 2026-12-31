@@ -81,6 +81,29 @@ describe('a background step while the app is closed', () => {
     reopened.stop();
   });
 
+  it('starts Load dryer at 10:00, when Stretch ends, while Housework waits behind Stretch', async () => {
+    const runStore = toRunStore();
+    const routines = {
+      Housework: [toWashingTask()],
+      Stretch: [toStepTask('Stretch', [['Hamstrings', 50]])],
+    };
+    const { actor } = await openRunAt('09:00', routines, runStore);
+    await startRoutine(actor, 'Housework');
+    await playUntil('09:10');
+    await startRoutine(actor, 'Stretch');
+    await playUntil('09:20');
+    actor.stop();
+
+    const { actor: reopened } = await openRunAt('10:02', routines, runStore);
+    await playUntil('10:03');
+    const opened = readCurrent(reopened);
+    const { currentEndsAt } = toRoutineRunState(reopened.getSnapshot());
+
+    expect(opened).toBe('Stretch: Load dryer, running');
+    expect(new Date(currentEndsAt).toISOString()).toBe('2026-12-16T10:05:00.000Z');
+    reopened.stop();
+  });
+
   it('returns two tasks one after the other, each when its background step ended', async () => {
     const runStore = toRunStore();
     const towels = toStepTask('Towels', [

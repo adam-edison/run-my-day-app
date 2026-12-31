@@ -45,6 +45,27 @@ describe('the run of a routine inside a routine, across a reload', () => {
     reopened.stop();
   });
 
+  it('ends Cleaning routine at 08:05 while the app is closed, and Shower has 6 min left at 08:09', async () => {
+    const runStore = toRunStore();
+    const morning = toRoutine('Morning routine', [
+      toRoutine('Cleaning routine', [toTask('Wipe counter', 5 * 60)]),
+      toTask('Shower', 10 * 60),
+    ]);
+    const { actor } = startKeptRunOf(morning, runStore);
+    await vi.advanceTimersByTimeAsync(MINUTE);
+    actor.stop();
+    vi.setSystemTime(new Date('2026-12-16T08:09:00.000Z'));
+
+    const { actor: reopened, runLogApi } = reopenKeptRun(runStore);
+    await vi.advanceTimersByTimeAsync(0);
+    const state = toRoutineRunState(reopened.getSnapshot());
+
+    expect(toRunLines(runLogApi)).toEqual(['08:05 Cleaning routine complete']);
+    expect(state.steps[state.currentIndex]?.taskTitle).toBe('Shower');
+    expect(state.currentEndsAt - Date.now()).toBe(6 * MINUTE);
+    reopened.stop();
+  });
+
   it('continues a run that an older app saved, and records no run of Cleaning routine', async () => {
     const runStore = toRunStore();
     const morning = toRoutine('Morning routine', [
