@@ -93,7 +93,7 @@ mockup are samples.
   shows both, also when no announcement is prepared yet.
   - Below them is the default sound, which plays when the voice is unavailable. Its slider sets the volume,
     from 0% to 100%.
-  - Then come the ten sounds of the app. Pressing a name picks that sound, and a check mark shows it.
+  - Then come the "Built-in sounds". Pressing a name picks that sound, and a check mark shows it.
     The play button only plays the sound.
   - The last part is "Your own sound, only on this device". "Choose a file" opens the files of the
     device. The chosen file then has a row like the other sounds, and is picked.
@@ -103,7 +103,7 @@ mockup are samples.
   its order, and opens a page with the list. The row is hidden while "When it starts" is off.
   - Each row of the list moves by dragging, and has an X that removes it. A sound also has a play button.
   - "Add a sound" opens a window with your own sounds, a row that opens a search of the tracks in the
-    Library, and the ten sounds of the app.
+    Library, and the "Built-in sounds".
   - "Add the voice" shows only while the list has no voice.
 - Each row on the Sounds page has a play button and a menu with "Rename", "Choose another file", and
   "Remove". A sound whose file is not on this device shows "Not on this device" and "Choose a file".
