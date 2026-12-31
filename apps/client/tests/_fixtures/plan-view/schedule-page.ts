@@ -22,6 +22,7 @@ interface ScheduleItems {
   tasks?: Task[];
   taskViews?: TaskView[];
   events?: CalendarEvent[];
+  session?: SessionFake;
 }
 
 export function toReadCalendar(
@@ -49,6 +50,7 @@ export function createSchedule({
   tasks = [],
   taskViews = [],
   events = [],
+  session = new SessionFake('signed-in'),
 }: ScheduleItems) {
   const clock = {
     moment: `${now}:00.000Z`,
@@ -65,7 +67,7 @@ export function createSchedule({
     clock,
     taskViewApi: new TaskViewApiFake(taskViews),
     deviceTimeZone: new DeviceTimeZoneFake('UTC'),
-    session: new SessionFake('signed-in'),
+    session,
   });
   return { clients: { ...clients, deviceData }, blockApi, calendarApi, deviceData, clock };
 }

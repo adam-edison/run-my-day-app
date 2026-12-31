@@ -1,5 +1,6 @@
 import { act, screen, userEvent } from '@testing-library/react-native';
 
+import { SessionFake } from '../../_fakes/authentication/session.fake';
 import { toBlock } from '../../_fixtures/block/block-pages';
 import { timed } from '../../_fixtures/day-timeline/day-pages';
 import { openSchedule, readScheduleRows } from '../../_fixtures/plan-view/schedule-page';
@@ -7,6 +8,14 @@ import { toTask } from '../../_fixtures/routine/routine-editor';
 import { toTaskView } from '../../_fixtures/task-view/task-view';
 
 describe('the blocks and tasks on the Schedule page', () => {
+  it('are not shown to someone who is not signed in', async () => {
+    const session = new SessionFake('signed-out');
+
+    await openSchedule({ session, blocks: [toBlock('Morning')] });
+
+    expect(screen).toHavePathname('/sign-in');
+  });
+
   it('no longer shows a block that you delete on another device', async () => {
     const { blockApi, deviceData } = await openSchedule({
       blocks: [toBlock('Morning')],
