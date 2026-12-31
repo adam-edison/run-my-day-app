@@ -798,7 +798,7 @@ const EDITOR_ACTIONS = {
   pickerAdd: (value) => { const [kind, id] = value.split('|'), routine = current(); if (kind === 'routine' && leadsBack(id, routine.name)) { state.overlay.error = `"${esc(id)}" cannot go inside "${esc(routine.name)}", because it leads back to it.`; return; } change(routine, () => routine.entries.push(kind === 'task' ? { task: Number(id) } : { routine: id })); state.overlay = null; showRow('.addrow'); },
   pickerCreate: (isStaying) => { const title = state.overlay.find.trim(); const task = newTask({ title, due: due(TODAY), repeat: daily() }); change(current(), (routine) => routine.entries.push({ task: task.id })); if (isStaying === true) { state.overlay.find = ''; return sayAdded(title); } state.overlay = null; showRow('.addrow'); },
 };
-const newTask = (values) => { const task = { id: Math.max(...tasks.map((one) => one.id)) + 1, status: 'Ready', p: 0, due: null, repeat: null, ends: { type: 'never' }, missed: 'all', tags: [], notes: '', comments: [], added: TODAY, steps: [step(values.title, 300)], ...values }; tasks.unshift(task); return task; };
+const newTask = (values) => { const task = { id: Math.max(...tasks.map((one) => one.id)) + 1, status: 'Ready', p: 0, due: null, repeat: null, ends: { type: 'never' }, missed: 'all', tags: [], notes: '', comments: [], added: TODAY, steps: [step(values.title, 300, { wait: true })], ...values }; tasks.unshift(task); return task; };
 const EDITOR_BINDS = {
   title: (value) => typed(currentTask(), 'title', (task) => { task.title = value.replace(/\n/g, ' '); }),
   routineName: (value) => typed(current(), 'title', (routine) => { const before = routine.name, name = value.replace(/\n/g, ' '); routines.forEach((one) => one.entries.forEach((entry) => { if (entry.routine === before) entry.routine = name; })); routine.name = name; }),
@@ -1029,7 +1029,7 @@ function addThing(isOpened, isClosing = false) {
 const canAddSteps = () => here() === 'Task' && !isLocked(currentTask());
 function addPart(page, title, draft, isOpened) {
   const task = currentTask(), at = state.addAt ?? String(task.steps.length), loops = draft.loops ?? 1;
-  change(task, () => insertAt(task, at, [page === 'Step' ? step(title, draft.t ?? 300, { loops }) : { n: title, loops, open: true, c: [] }]));
+  change(task, () => insertAt(task, at, [page === 'Step' ? step(title, draft.t ?? 300, { loops, wait: true }) : { n: title, loops, open: true, c: [] }]));
   if (!isOpened) {
     if (state.addAt) state.addAt = state.addAt.replace(/\d+$/, (index) => Number(index) + 1);
     return sayAdded(title);
