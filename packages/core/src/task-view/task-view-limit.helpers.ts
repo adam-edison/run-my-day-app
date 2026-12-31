@@ -1,4 +1,5 @@
-import { toGroupRound, toLoopsLeft, toNextLoop, toRoundCount } from '../task/step-loops.helpers';
+import { listNextStep } from '../task/next-step.helpers';
+import { toLoopsLeft, toRoundCounts } from '../task/step-loops.helpers';
 import { toTaskEstimateSeconds } from '../task/task-estimate.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Step, Task } from '../task/task.domain';
@@ -107,17 +108,8 @@ function toNextStepSeconds(task: Task): number {
   }
 
   const openSteps = listOpenSteps(task);
-  const [first] = openSteps;
-
-  if (first === undefined) {
-    return 0;
-  }
-
-  const siblings = openSteps.filter(step => step === first || isSameGroup(step, first));
-  const roundCount = toRoundCount(first.groupId, groups);
-  const round = toGroupRound(siblings, roundCount);
-  const next = siblings.find(step => toNextLoop(step).round === round) ?? first;
-  return toCountedSeconds(next);
+  const [next] = listNextStep(openSteps, groups);
+  return next === undefined ? 0 : toCountedSeconds(next);
 }
 
 function toSecondsLeft(task: Task): number {
@@ -128,18 +120,14 @@ function toSecondsLeft(task: Task): number {
   }
 
   return listOpenSteps(task).reduce((total, step) => {
-    const roundCount = toRoundCount(step.groupId, groups);
-    return total + toCountedSeconds(step) * toLoopsLeft(step, roundCount);
+    const counts = toRoundCounts(step.groupId, groups);
+    return total + toCountedSeconds(step) * toLoopsLeft(step, counts);
   }, 0);
 }
 
 function listOpenSteps({ steps, groups }: Task): Step[] {
   return steps.filter(step => {
-    const roundCount = toRoundCount(step.groupId, groups);
-    return step.status !== 'done' && toLoopsLeft(step, roundCount) > 0;
+    const counts = toRoundCounts(step.groupId, groups);
+    return step.status !== 'done' && toLoopsLeft(step, counts) > 0;
   });
-}
-
-function isSameGroup({ groupId }: Step, other: Step): boolean {
-  return groupId !== null && groupId === other.groupId;
 }

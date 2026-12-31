@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
-import type { EstimatedStep } from '../task/task-edit.domain';
+import type { EstimatedStep, EstimatedStepGroup } from '../task/task-edit.domain';
 import { createRequiredTextSchemas } from '../task/required-text.domain';
-import { type StepGroup, type Task, taskSchema } from '../task/task.domain';
+import { type Task, taskSchema } from '../task/task.domain';
 import { changeIdShape } from '../change/change-id.domain';
 import { itemIdsSchema, itemOrderSchema } from '../change/item-changes.domain';
 import { type TaskView, taskViewSchema } from '../task-view/task-view.domain';
@@ -113,7 +113,7 @@ export interface Routine<View extends TaskView = RoutineView> {
 }
 
 export type EstimatedEntry =
-  | { task: { steps: EstimatedStep[]; groups: Pick<StepGroup, 'id' | 'loopCount'>[] } }
+  | { task: { steps: EstimatedStep[]; groups: EstimatedStepGroup[] } }
   | { routine: EstimatedRoutine }
   | { view: EstimatedView };
 

@@ -103,7 +103,7 @@ describe('the loops and rounds of a step that you start by hand', () => {
     expect(phase).toBe('complete');
     expect(afterPlank.status).toBe('ready');
     expect(afterPlank.steps[0]).toMatchObject({ status: 'ready', finishedRounds: 1 });
-    expect(steps.map(step => [step.stepTitle, step.group?.roundNumber])).toEqual([
+    expect(steps.map(step => [step.stepTitle, step.groups[0]?.roundNumber])).toEqual([
       ['Rest', 1],
       ['Plank', 2],
       ['Rest', 2],

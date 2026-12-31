@@ -1,40 +1,16 @@
-import { toLoopsLeft, toNextLoop, toRoundCount } from '../task/step-loops.helpers';
+import type { StepTreeItem } from '../task/step-group.domain';
+import type { RoundCounts } from '../task/step-loops.domain';
+import { toLoopsLeft, toNextLoop, toRoundCounts } from '../task/step-loops.helpers';
+import { toStepTree } from '../task/step-tree.helpers';
 import { toGroupEstimateSeconds } from '../task/task-estimate.helpers';
-import type { Step, Task } from '../task/task.domain';
+import type { Step, StepGroup, Task } from '../task/task.domain';
 import type { RunGroup, RunStep } from './saved-run.domain';
 import type { PlayedTask } from './run-plan.domain';
 
-export function toOpenRunSteps({ task, entryKey, routines }: PlayedTask): RunStep[] {
-  const itemIds = task.steps.map(step => step.groupId ?? step.id);
-  const groupIds = [...new Set(itemIds)];
-  return groupIds.flatMap(groupId => {
-    const steps = task.steps.filter(step => (step.groupId ?? step.id) === groupId);
-    const openSteps = steps.filter(step => step.status !== 'done');
-    const [first] = steps;
-    const roundCount = first === undefined ? 1 : readRoundCount(task, first);
-    const rounds = Array.from({ length: roundCount }, (_, index) => index);
-    return rounds.flatMap(round =>
-      openSteps.flatMap(step => {
-        const [group = null] = toRunGroups(task, step, round);
-        const loops = toLoopsOfRound(step, round);
-        return loops.map(loop => ({
-          entryKey,
-          routines,
-          taskId: task.id,
-          taskTitle: task.title,
-          completionCount: task.completionCount,
-          stepId: step.id,
-          stepTitle: step.title,
-          estimateSeconds: step.estimateSeconds,
-          waitForDone: step.waitForDone,
-          runsInBackground: step.runsInBackground,
-          loopNumber: loop + 1,
-          loopCount: step.loopCount,
-          group,
-        }));
-      })
-    );
-  });
+export function toOpenRunSteps(played: PlayedTask): RunStep[] {
+  const { groups, steps } = played.task;
+  const openSteps = steps.filter(step => step.status !== 'done');
+  return toStepTree(groups, openSteps).flatMap(item => toItemRunSteps(item, played, []));
 }
 
 export function toLooplessStepSaves({ task }: PlayedTask) {
@@ -48,7 +24,7 @@ export function toLooplessStepSaves({ task }: PlayedTask) {
       timeSpentSeconds: null,
       run: {
         completionCount: task.completionCount,
-        roundCount: readRoundCount(task, step),
+        ...toRunRoundCounts(task, step),
         loopCount: step.loopCount,
         isLastOfStep: true,
         isLastOfTask: isNothingLeft && index === loopless.length - 1,
@@ -58,33 +34,81 @@ export function toLooplessStepSaves({ task }: PlayedTask) {
   }));
 }
 
-function toLoopsOfRound(step: Step, round: number): number[] {
-  const next = toNextLoop(step);
+export function isSameRound({ groups }: RunStep, first: RunStep | undefined): boolean {
+  return groups.every((group, level) => group.roundNumber === first?.groups[level]?.roundNumber);
+}
 
-  if (round < next.round) {
+function toRunRoundCounts(task: Task, step: Step): RoundCounts {
+  const { roundCount, outerRoundCount } = toRoundCounts(step.groupId, task.groups);
+  return outerRoundCount === undefined ? { roundCount } : { roundCount, outerRoundCount };
+}
+
+function toItemRunSteps(
+  item: StepTreeItem<StepGroup, Step>,
+  played: PlayedTask,
+  outerGroups: RunGroup[]
+): RunStep[] {
+  if (item.type === 'step') {
+    return toLoopRunSteps(item.step, played, outerGroups);
+  }
+
+  if (!hasSteps(item)) {
     return [];
   }
 
-  const firstLoop = round === next.round ? next.loop : 0;
-  return Array.from({ length: step.loopCount - firstLoop }, (_, index) => firstLoop + index);
+  const { id, name, loopCount: roundCount } = item.group;
+  const { steps, groups } = played.task;
+  const estimateSeconds = toGroupEstimateSeconds(steps, groups, item.group);
+  const rounds = Array.from({ length: roundCount }, (_, index) => index + 1);
+  return rounds.flatMap(roundNumber => {
+    const runGroups = [...outerGroups, { id, name, roundNumber, roundCount, estimateSeconds }];
+    return item.items.flatMap(inner => toItemRunSteps(inner, played, runGroups));
+  });
 }
 
-function toRunGroups(task: Task, step: Step, round: number): RunGroup[] {
-  const groups = task.groups.filter(group => group.id === step.groupId);
-  return groups.map(group => ({
-    id: group.id,
-    name: group.name,
-    roundNumber: round + 1,
-    roundCount: group.loopCount,
-    estimateSeconds: toGroupEstimateSeconds(task.steps, group),
+function toLoopRunSteps(
+  step: Step,
+  { task, entryKey, routines }: PlayedTask,
+  groups: RunGroup[]
+): RunStep[] {
+  return toLoopsOfRound(step, groups).map(loop => ({
+    entryKey,
+    routines,
+    taskId: task.id,
+    taskTitle: task.title,
+    completionCount: task.completionCount,
+    stepId: step.id,
+    stepTitle: step.title,
+    estimateSeconds: step.estimateSeconds,
+    waitForDone: step.waitForDone,
+    runsInBackground: step.runsInBackground,
+    loopNumber: loop + 1,
+    loopCount: step.loopCount,
+    groups,
   }));
 }
 
-function hasLoopsLeft(task: Task, step: Step): boolean {
-  const roundCount = readRoundCount(task, step);
-  return toLoopsLeft(step, roundCount) > 0;
+function toLoopsOfRound(step: Step, groups: RunGroup[]): number[] {
+  const [group, outerGroup] = [...groups].reverse();
+  const roundCount = group?.roundCount ?? 1;
+  const next = toNextLoop(step, roundCount);
+  const nextRound = next.outerRound * roundCount + next.round;
+  const outerRound = (outerGroup?.roundNumber ?? 1) - 1;
+  const round = outerRound * roundCount + (group?.roundNumber ?? 1) - 1;
+
+  if (round < nextRound) {
+    return [];
+  }
+
+  const firstLoop = round === nextRound ? next.loop : 0;
+  return Array.from({ length: step.loopCount - firstLoop }, (_, index) => firstLoop + index);
 }
 
-function readRoundCount(task: Task, step: Step): number {
-  return toRoundCount(step.groupId, task.groups);
+function hasSteps(item: StepTreeItem<StepGroup, Step>): boolean {
+  return item.type === 'step' || item.items.some(hasSteps);
+}
+
+function hasLoopsLeft(task: Task, step: Step): boolean {
+  const counts = toRoundCounts(step.groupId, task.groups);
+  return toLoopsLeft(step, counts) > 0;
 }

@@ -144,6 +144,7 @@ function readPlace({ entryKey }: RunStep): number {
   return Number.parseInt(entryKey, 10);
 }
 
-function toLoopKey({ taskId, completionCount, stepId, loopNumber, group }: RunStep): string {
-  return [taskId, completionCount, stepId, group?.roundNumber ?? 1, loopNumber].join(':');
+function toLoopKey({ taskId, completionCount, stepId, loopNumber, groups }: RunStep): string {
+  const rounds = groups.map(group => group.roundNumber);
+  return [taskId, completionCount, stepId, ...rounds, loopNumber].join(':');
 }

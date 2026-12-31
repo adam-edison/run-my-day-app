@@ -139,32 +139,32 @@ describe('step progress on save', () => {
       },
     ];
 
-    expect(keepStepProgress({ status: 'ready', steps: savedSteps }, stepRequests, 'ready')).toEqual(
-      [
-        {
-          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-          title: 'Buy 10 stamps',
-          estimateSeconds: 1200,
-          loopCount: 1,
-          waitForDone: false,
-          groupId: null,
-          status: 'done',
-          timeSpentSeconds: 2100,
-          finishedRounds: 0,
-          finishedLoops: 0,
-        },
-        {
-          title: 'Post the letter',
-          estimateSeconds: 300,
-          loopCount: 1,
-          waitForDone: false,
-          groupId: null,
-          status: 'ready',
-          timeSpentSeconds: null,
-          finishedRounds: 0,
-          finishedLoops: 0,
-        },
-      ]
-    );
+    expect(
+      keepStepProgress({ status: 'ready', steps: savedSteps }, stepRequests, { status: 'ready' })
+    ).toEqual([
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Buy 10 stamps',
+        estimateSeconds: 1200,
+        loopCount: 1,
+        waitForDone: false,
+        groupId: null,
+        status: 'done',
+        timeSpentSeconds: 2100,
+        finishedRounds: 0,
+        finishedLoops: 0,
+      },
+      {
+        title: 'Post the letter',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        groupId: null,
+        status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
+      },
+    ]);
   });
 });

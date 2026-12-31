@@ -36,6 +36,36 @@ describe('routine outline', () => {
     ]);
   });
 
+  it('lists the push-up workout with "Rep" inside "Set", each with its loops and its time', () => {
+    const step = { loopCount: 1, estimateSeconds: 2 };
+    const workout = {
+      id: 'workout',
+      title: 'Push-up workout',
+      groups: [
+        { id: 'set', name: 'Set', loopCount: 3, position: 0 },
+        { id: 'rep', name: 'Rep', loopCount: 10, position: 0, parentGroupId: 'set' },
+      ],
+      steps: [
+        { ...step, id: 'down', title: 'Down', groupId: 'rep' },
+        { ...step, id: 'up', title: 'Up', groupId: 'rep' },
+        { ...step, id: 'rest', title: 'Rest', estimateSeconds: 60, groupId: 'set' },
+      ],
+    };
+
+    const lines = toTaskOutline(workout, { kind: 'task', id: 'workout' });
+
+    expect(
+      lines.map(line => [line.depth, line.name, line.loopCount, line.estimateSeconds])
+    ).toEqual([
+      [0, 'Push-up workout', null, 300],
+      [1, 'Set', 3, 300],
+      [2, 'Rep', 10, 40],
+      [3, 'Down', null, 2],
+      [3, 'Up', null, 2],
+      [2, 'Rest', null, 60],
+    ]);
+  });
+
   it('counts the loops of a step in its time and in the times above it', () => {
     const lines = toRoutineOutline(morning, { kind: 'task', id: 'tabata' });
 

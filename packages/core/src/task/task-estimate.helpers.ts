@@ -1,13 +1,20 @@
 import { maxTaskEstimateSeconds } from './step-limits.domain';
+import { toGroupPath } from './step-tree.helpers';
 import type { EstimatedStep, EstimatedStepGroup } from './task-edit.domain';
 
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 3600;
 
-export function toGroupEstimateSeconds(steps: EstimatedStep[], group: EstimatedStepGroup): number {
-  const groupSteps = steps.filter(step => step.groupId === group.id);
-  const stepSeconds = groupSteps.reduce(toStepSeconds, 0);
-  return stepSeconds * group.loopCount;
+export function toGroupEstimateSeconds(
+  steps: EstimatedStep[],
+  groups: EstimatedStepGroup[],
+  group: EstimatedStepGroup
+): number {
+  const innerGroups = groups.filter(inner => inner.parentGroupId === group.id);
+  const innerSeconds = innerGroups.map(inner => toOwnSeconds(steps, inner.id) * inner.loopCount);
+  const ownSeconds = toOwnSeconds(steps, group.id);
+  const itemSeconds = innerSeconds.reduce(toSum, ownSeconds);
+  return itemSeconds * group.loopCount;
 }
 
 export function toTaskEstimateSeconds(
@@ -16,9 +23,11 @@ export function toTaskEstimateSeconds(
 ): number {
   const groupIds = groups.map(group => group.id);
   const groupedIds = new Set(groupIds);
-  const ungrouped = steps.reduce((total, step) => toUngroupedTotal(total, step, groupedIds), 0);
-  const grouped = groups.reduce((total, group) => toGroupTotal(total, steps, group), 0);
-  return ungrouped + grouped;
+  const ungrouped = steps.filter(step => !groupedIds.has(step.groupId ?? ''));
+  const outerGroups = groups.filter(group => toGroupPath(group.id, groups).length === 1);
+  const groupSeconds = outerGroups.map(group => toGroupEstimateSeconds(steps, groups, group));
+  const ungroupedSeconds = toStepSeconds(ungrouped);
+  return groupSeconds.reduce(toSum, ungroupedSeconds);
 }
 
 export function isTaskTooLong(steps: EstimatedStep[], groups: EstimatedStepGroup[] = []): boolean {
@@ -57,18 +66,15 @@ export function toCountText(count: number, noun: string): string {
   return count === 1 ? `1 ${noun}` : `${count} ${noun}s`;
 }
 
-function toUngroupedTotal(total: number, step: EstimatedStep, groupedIds: Set<string>): number {
-  if (step.groupId != null && groupedIds.has(step.groupId)) {
-    return total;
-  }
-  return total + step.estimateSeconds * step.loopCount;
+function toOwnSeconds(steps: EstimatedStep[], groupId: string): number {
+  const ownSteps = steps.filter(step => step.groupId === groupId);
+  return toStepSeconds(ownSteps);
 }
 
-function toStepSeconds(total: number, step: EstimatedStep): number {
-  return total + step.estimateSeconds * step.loopCount;
+function toStepSeconds(steps: EstimatedStep[]): number {
+  return steps.map(step => step.estimateSeconds * step.loopCount).reduce(toSum, 0);
 }
 
-function toGroupTotal(total: number, steps: EstimatedStep[], group: EstimatedStepGroup): number {
-  const estimate = toGroupEstimateSeconds(steps, group);
-  return total + estimate;
+function toSum(total: number, seconds: number): number {
+  return total + seconds;
 }

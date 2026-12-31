@@ -8,7 +8,7 @@ import { completeAllSteps, restartRecurringTask } from '../task/task-progress.he
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Task, TaskStatus } from '../task/task.domain';
 import type { EntryPlace, PlanMoment, PlayedTask, RunPlan } from './run-plan.domain';
-import { toLooplessStepSaves, toOpenRunSteps } from './run-plan-steps.helpers';
+import { isSameRound, toLooplessStepSaves, toOpenRunSteps } from './run-plan-steps.helpers';
 import type { RunContent } from './run-source.domain';
 import { toFittingRunSteps, toStepsWithinLimit } from './run-view-limit.helpers';
 import type { PlannedTask, RunPlace, RunRoutine, StepSave } from './saved-run.domain';
@@ -65,10 +65,9 @@ function toOneStepPlan(task: Task, stepId: string): RunPlan {
   const started = toStartedTasks(task);
   const steps = started.flatMap(toOpenRunSteps).filter(step => step.stepId === stepId);
   const saves = started.flatMap(toLooplessStepSaves);
-  const round = steps[0]?.group?.roundNumber;
   return {
     places: [],
-    steps: steps.filter(step => step.group?.roundNumber === round),
+    steps: steps.filter(step => isSameRound(step, steps[0])),
     saves: saves.filter(({ request }) => request.stepId === stepId).map(toSaveOfOneStep),
   };
 }

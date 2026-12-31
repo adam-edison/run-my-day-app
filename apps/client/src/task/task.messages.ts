@@ -26,6 +26,8 @@ export function toTaskSaveError(rejection: TaskRejection | null): string | null 
   return rejection === null ? null : TASK_SAVE_ERRORS[rejection];
 }
 
+export const GROUP_DROP_REFUSED = 'A group inside a group cannot hold another group.';
+
 export const TASK_UNCONFIRMED_MESSAGE = 'The task was not added. Try again.';
 
 export const TASK_LIST_MESSAGES: Record<TaskListMessageProps['view'], string> = {
@@ -97,6 +99,7 @@ const TASK_EDITOR_ERRORS: Record<TaskEditorRejection, string> = {
   repeatedStep: repeatedStepMessage,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
   groupTooLong: 'A group can be at most 24 hours. Shorten the group to save again.',
+  groupNestedTooDeep: 'A group inside a group cannot hold another group. Move one out to save.',
   timeSpentTooLong: 'The server rejected this time spent. Enter a shorter time.',
   taskTooLong: 'A task can be at most 24 hours. Shorten the task to save again.',
 };

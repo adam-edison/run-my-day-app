@@ -5,7 +5,8 @@ import {
   type WholeTaskRequest,
   wholeTaskRequestSchema,
 } from './task-request.domain';
-import type { Task } from './task.domain';
+import type { StepGroupRequest } from './step-request.domain';
+import type { StepGroup, Task } from './task.domain';
 
 export function parseWholeTaskRequest(before: Task, request: UpdateTaskRequest) {
   const wholeRequest = toWholeTaskRequest(before, request);
@@ -27,12 +28,21 @@ export function toWholeTaskRequest(before: Task, request: UpdateTaskRequest): Wh
   return { ...sent, title, priority, ...labels, notes, ...stepList, due, repeat };
 }
 
+function keepOuterGroups(saved: StepGroup[], requested: StepGroupRequest[]): StepGroupRequest[] {
+  const requestedIds = requested.map(group => group.id);
+  return requested.map(group => {
+    const savedId = saved.find(({ id }) => id === group.id)?.parentGroupId ?? null;
+    const isKept = group.parentGroupId === undefined && savedId !== null;
+    return isKept && requestedIds.includes(savedId) ? { ...group, parentGroupId: savedId } : group;
+  });
+}
+
 function toRequestedSteps(
   before: Task,
   { groups, steps, stepChanges }: UpdateTaskRequest
 ): Pick<WholeTaskRequest, 'groups' | 'steps'> {
   if (steps !== undefined) {
-    return { groups: groups ?? [], steps };
+    return { groups: keepOuterGroups(before.groups, groups ?? []), steps };
   }
 
   const savedSteps = toStepList(before);

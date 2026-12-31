@@ -96,6 +96,14 @@ phone   you rename Floor to "Mop floor"
 the phone is online again  -> Dishes; Floor stays deleted
 ```
 
+When the moves of two devices together would put a group inside a group that is already inside a group, the change that the server receives last is refused.
+
+```text
+laptop: moves group "Round" into group "Set"
+phone, offline: moves group "Set" into group "Workout"
+phone goes online -> refused, "Round" would be inside "Set" inside "Workout"
+```
+
 A playlist follows the rules of a routine in this whole document. Its name is one field, and each place in its list is an item of its own, the same as a routine entry. This includes refused changes, open editors, and changes made offline. A playlist has no undo and redo yet.
 
 ```text

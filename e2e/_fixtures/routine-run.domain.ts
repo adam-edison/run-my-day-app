@@ -12,6 +12,7 @@ interface GroupSetup {
   name: string;
   loopCount: number;
   position: number;
+  parentGroupId?: string;
 }
 
 export interface TaskSetup {

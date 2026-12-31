@@ -58,11 +58,11 @@ describe('copying and pasting a group', () => {
     expect(toOutline(pasted)).toEqual(['Round: empty', 'Set break', 'Round: empty']);
   });
 
-  it('refuses to paste a group next to a step inside a group', () => {
+  it('pastes a group next to a step inside a group', () => {
     const draft = toTaskDraft([toGroupedStep('Work', 'round')], [round]);
     const copied = toCopiedItems(draft, ['round']);
 
-    expect(isPasteAllowed(draft, copied, { type: 'after', key: 'Work' })).toBe(false);
+    expect(isPasteAllowed(draft, copied, { type: 'after', key: 'Work' })).toBe(true);
     expect(isPasteAllowed(draft, copied, { type: 'after', key: 'round' })).toBe(true);
   });
 
@@ -96,7 +96,7 @@ describe('making, filling, and removing groups', () => {
     expect(toOutline(second)).toEqual(['Group 1: Rest', 'Group 2: Work']);
   });
 
-  it('groups only plain steps that are next to each other', () => {
+  it('groups steps and groups that are next to each other in the same place', () => {
     const steps = [
       toGroupedStep('Warm up', null),
       toGroupedStep('Work', 'round'),
@@ -107,8 +107,9 @@ describe('making, filling, and removing groups', () => {
 
     expect(isGroupingAllowed(draft, ['Rest', 'Set break'])).toBe(true);
     expect(isGroupingAllowed(draft, ['Warm up', 'Rest'])).toBe(false);
-    expect(isGroupingAllowed(draft, ['Work'])).toBe(false);
-    expect(isGroupingAllowed(draft, ['round'])).toBe(false);
+    expect(isGroupingAllowed(draft, ['Work'])).toBe(true);
+    expect(isGroupingAllowed(draft, ['round', 'Rest'])).toBe(true);
+    expect(isGroupingAllowed(draft, ['Work', 'Rest'])).toBe(false);
   });
 
   it('inserts a step just inside and just outside each edge of a group', () => {
