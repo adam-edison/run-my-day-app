@@ -1,6 +1,7 @@
 import { screen, userEvent } from '@testing-library/react-native';
 
 import { openRefusedRun } from '../../_fixtures/routine-run/run-screen';
+import { finishSteps } from '../../_fixtures/routine-run/timed-run';
 import { toTask } from '../../_fixtures/routine/routine-editor';
 
 const firstNotice = '“Step 1” was not saved, because it or its task was deleted.';
@@ -10,8 +11,7 @@ describe('the notice about steps that were not saved', () => {
   it('shows one notice at a time, shows the next one after OK, and closes the last one', async () => {
     const user = userEvent.setup();
     await openRefusedRun(toTask('shower', 'Shower', [5, 5, 5]));
-    await user.press(screen.getByRole('button', { name: 'Done' }));
-    await user.press(screen.getByRole('button', { name: 'Done' }));
+    await finishSteps(user, 2);
 
     expect(await screen.findByText(firstNotice)).toBeOnTheScreen();
     expect(screen.queryByText(secondNotice)).not.toBeOnTheScreen();

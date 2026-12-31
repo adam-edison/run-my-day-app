@@ -1,4 +1,4 @@
-import { act, screen, type userEvent, within } from '@testing-library/react-native';
+import { act, screen, type userEvent, waitFor, within } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 import type { Routine } from '@run-my-day/core/routine';
 import type { RunLogApiInterface } from '@run-my-day/core/routine-run';
@@ -12,6 +12,10 @@ import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../app-clients.fake';
 import { toTask } from '../routine/routine-editor';
 import { openTasks } from '../task/task-routes';
+
+const SHORTEST_PRESS_PAUSE_MILLISECONDS = 300;
+
+let lastStepEndAt = Number.NEGATIVE_INFINITY;
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -101,8 +105,12 @@ export async function openRunRows(user: User, nextStep: string) {
 
 export async function finishSteps(user: User, count: number): Promise<void> {
   for (let finished = 0; finished < count; finished += 1) {
-    await user.press(screen.getByRole('button', { name: 'Done' }));
+    await endStep(user, 'Done');
   }
+}
+
+export async function skipStep(user: User): Promise<void> {
+  await endStep(user, 'Skip');
 }
 
 export function getRunRows() {
@@ -119,4 +127,22 @@ function sendAppState(state: AppStateStatus): void {
   const { calls } = jest.mocked(AppState.addEventListener).mock;
   const listeners = calls.filter(([type]) => type === 'change').map(([, listener]) => listener);
   listeners.forEach(listener => listener(state));
+}
+
+async function endStep(user: User, name: 'Done' | 'Skip'): Promise<void> {
+  await waitForNextPress();
+  const button = await screen.findByRole('button', { name });
+  lastStepEndAt = Date.now();
+  await user.press(button);
+}
+
+async function waitForNextPress(): Promise<void> {
+  const startedAt = Date.now();
+  const passed = startedAt - lastStepEndAt;
+
+  if (passed >= 0 && passed < SHORTEST_PRESS_PAUSE_MILLISECONDS) {
+    await waitFor(() =>
+      expect(Date.now() - startedAt).toBeGreaterThanOrEqual(SHORTEST_PRESS_PAUSE_MILLISECONDS)
+    );
+  }
 }

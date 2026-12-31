@@ -4,6 +4,7 @@ import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { ButtonProps } from '../button.domain';
+import { toPressStartProps } from '../press-start.helpers';
 
 export function Button({
   title,
@@ -13,6 +14,7 @@ export function Button({
   disabled,
   'aria-busy': isBusy,
   'aria-label': label,
+  onPressStart,
   onPress,
 }: ButtonProps) {
   const styles = useStyles();
@@ -38,6 +40,7 @@ export function Button({
       aria-label={label}
       disabled={disabled}
       style={buttonStyle}
+      {...toPressStartProps(onPressStart)}
       onPress={onPress}
     >
       {Icon !== undefined && (

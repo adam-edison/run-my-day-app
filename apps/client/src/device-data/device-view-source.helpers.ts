@@ -1,4 +1,11 @@
-import type { ViewTaskSource } from '@run-my-day/core/routine';
+import {
+  type MatchingView,
+  type SavedEntries,
+  toRoutineViews,
+  toSavedEntries,
+  type ViewTaskSource,
+} from '@run-my-day/core/routine';
+import type { Task } from '@run-my-day/core/task';
 
 import type { DeviceDatabase, DeviceMomentSource } from './device-data.domain';
 import { readLabels } from './device-label-rows.helpers';
@@ -12,7 +19,24 @@ import {
 } from './device-store-rows.helpers';
 import { toTaskValuesMoment } from './device-task-values.helpers';
 
-export function readViewTaskSource(
+export function readSavedEntries(
+  database: DeviceDatabase,
+  momentSource: DeviceMomentSource
+): SavedEntries {
+  const source = readViewTaskSource(database, momentSource);
+  return toSavedEntries({ ...source, views: toRoutineViews(source.views, source) });
+}
+
+export function readViewTasks<View extends MatchingView>(
+  database: DeviceDatabase,
+  momentSource: DeviceMomentSource,
+  views: View[]
+): (View & { tasks: Task[] })[] {
+  const source = readViewTaskSource(database, momentSource);
+  return toRoutineViews(views, source);
+}
+
+function readViewTaskSource(
   database: DeviceDatabase,
   momentSource: DeviceMomentSource
 ): ViewTaskSource {

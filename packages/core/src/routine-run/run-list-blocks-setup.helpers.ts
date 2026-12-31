@@ -12,6 +12,7 @@ import {
   listFollowedCalendars,
   toBlocksElsewhere,
   toCalendarOutlooks,
+  toItemsToRead,
 } from './run-list-blocks.helpers';
 
 const BLOCK_LISTS_ID = 'blockLists';
@@ -31,9 +32,12 @@ export function createBlockListSetup(apis: RoutineRunApis, clock: RoutineRunCloc
   return createBackgroundListSetup(apis, clock).extend({
     actions: {
       recordOpening: assign(() => ({ openedAt: readNow(clock) })),
-      readItems: enqueueActions(({ enqueue }) => {
+      readItems: enqueueActions(({ context, event, enqueue }) => {
+        const itemsToRead = toItemsToRead({ context, event });
+        const input = { itemsToRead, lists: context.blockLists };
         enqueue.stopChild(BLOCK_LISTS_ID);
-        enqueue.spawnChild('readBlockLists', { id: BLOCK_LISTS_ID });
+        enqueue.assign({ itemsToRead });
+        enqueue.spawnChild('readBlockLists', { id: BLOCK_LISTS_ID, input });
       }),
       stopItemsRead: enqueueActions(({ enqueue }) => {
         enqueue.stopChild(BLOCK_LISTS_ID);
@@ -41,7 +45,7 @@ export function createBlockListSetup(apis: RoutineRunApis, clock: RoutineRunCloc
       }),
       recordItems: assign(({ event }) => {
         assertEvent(event, 'itemsRead');
-        return { blockLists: event.lists };
+        return { blockLists: event.lists, itemsToRead: [] };
       }),
       followCalendar: enqueueActions(({ context, event, enqueue }) => {
         const { deviceTimeZone, runs } = context;

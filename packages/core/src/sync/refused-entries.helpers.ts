@@ -36,6 +36,19 @@ export function toSendableEntries(entries: StoredOutboxEntry[]): OutboxEntry[] {
   return sendable.map(({ id, change }) => ({ id, change }));
 }
 
+export function hasWaitingChange(entries: StoredOutboxEntry[]): boolean {
+  const sendable = toSendableEntries(entries);
+  return sendable.some(({ change }) => change.type !== 'saveRunningDevice');
+}
+
+export function isChangedAgain(
+  entries: StoredOutboxEntry[],
+  { sentEntryId, itemId }: { sentEntryId: string; itemId: string }
+): boolean {
+  const others = entries.filter(entry => entry.id !== sentEntryId);
+  return others.some(entry => toItemId(entry) === itemId);
+}
+
 export function findAllRefusedEntryIds(entries: StoredOutboxEntry[]): string[] {
   const refused = entries.filter(isKeptRefusal);
   return refused.map(entry => entry.id);

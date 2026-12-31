@@ -108,9 +108,15 @@ export interface Acceptance {
 }
 
 export type SendResult =
-  { type: 'sent' } | { type: 'refused'; rejection: string } | { type: 'sessionRejected' };
+  | { type: 'sent' }
+  | { type: 'copyCurrent' }
+  | { type: 'refused'; rejection: string }
+  | { type: 'sessionRejected' };
 
-export type SendOutcome = 'sent' | 'runsSent' | 'refused' | 'sessionRejected' | 'empty';
+export type SendOutcome =
+  'sent' | 'copyCurrent' | 'runsSent' | 'refused' | 'sessionRejected' | 'empty';
+
+export type CopyReplacement = 'replaced' | 'keptForQueuedChanges';
 
 export interface OutboxInterface {
   readQueuedEntries(): Promise<OutboxEntry[]>;
@@ -121,7 +127,7 @@ export interface OutboxInterface {
 export interface SyncServerInterface {
   sendEntry(entry: OutboxEntry, signal: AbortSignal): Promise<SendResult>;
   refreshRuns(signal: AbortSignal): Promise<DeviceRuns>;
-  refresh(signal: AbortSignal): Promise<void>;
+  refresh(signal: AbortSignal): Promise<CopyReplacement>;
 }
 
 export interface SyncApis {

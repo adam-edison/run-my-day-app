@@ -1,3 +1,5 @@
+import type { Routine } from '../routine/routine.domain';
+import type { Task } from '../task/task.domain';
 import type { BlockScreenApis, BlockScreenLists } from './block-screen.domain';
 
 export async function loadBlockLists(
@@ -16,6 +18,29 @@ export async function loadDayLists(
   const lists = await loadListsBesideBlocks(apis, signal);
   const blocks = await apis.blockApi.listBlocks(signal).catch(() => []);
   return { ...lists, blocks };
+}
+
+export function withChangedTasks(lists: BlockScreenLists, changed: Task[]): BlockScreenLists {
+  const pairs = changed.map(task => [task.id, task] as const);
+  const changedById = new Map(pairs);
+  return {
+    ...lists,
+    tasks: lists.tasks.map(task => changedById.get(task.id) ?? task),
+    routines: lists.routines.map(routine => toRoutineWithTasks(routine, changedById)),
+  };
+}
+
+function toRoutineWithTasks(routine: Routine, changedById: Map<string, Task>): Routine {
+  const entries = routine.entries.map(entry => {
+    if ('view' in entry) {
+      return entry;
+    }
+
+    return 'task' in entry
+      ? { ...entry, task: changedById.get(entry.task.id) ?? entry.task }
+      : { ...entry, routine: toRoutineWithTasks(entry.routine, changedById) };
+  });
+  return { ...routine, entries };
 }
 
 async function loadListsBesideBlocks(

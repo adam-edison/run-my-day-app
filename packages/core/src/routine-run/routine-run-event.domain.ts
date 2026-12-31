@@ -7,9 +7,9 @@ import type { RunContent } from './run-source.domain';
 
 export type RunCommand =
   | { type: 'retried' }
-  | { type: 'doneConfirmed' }
-  | { type: 'stepSkipped' }
-  | { type: 'taskSkipped' }
+  | { type: 'doneConfirmed'; pressedAt?: number }
+  | { type: 'stepSkipped'; pressedAt?: number }
+  | { type: 'taskSkipped'; pressedAt?: number }
   | { type: 'paused'; lengthSeconds?: number }
   | { type: 'resumed' }
   | { type: 'extended'; addedSeconds: number }

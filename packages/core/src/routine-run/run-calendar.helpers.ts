@@ -1,5 +1,6 @@
 import { assertEvent } from 'xstate';
 
+import { isSameValue } from '../change/item-changes.helpers';
 import type { RunIdsInterface } from './inner-run.domain';
 import type {
   RoutineRunClock,
@@ -13,6 +14,9 @@ import { toContextAfterPause } from './run-pause.helpers';
 import { toInterruptSave } from './run-view-stop.helpers';
 
 export const calendarGuards = {
+  isCalendarNews: ({ context, event }: RoutineRunPieceInput) =>
+    context.block !== null ||
+    (event.type === 'calendarFollowed' && !isSameValue(event.nextBlock, context.nextBlock)),
   isStoppable: ({ context }: RoutineRunPieceInput) => context.source.type !== 'block',
 };
 

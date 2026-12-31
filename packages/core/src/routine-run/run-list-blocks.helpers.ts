@@ -3,9 +3,26 @@ import type { FollowedCalendar } from './calendar-following.domain';
 import { toFollowedCalendar } from './calendar-following.helpers';
 import type { RunIdsInterface } from './inner-run.domain';
 import type { CalendarOutlook } from './run-block.domain';
-import type { BlocksElsewhere, ListedRun, RunListContext } from './run-list.domain';
+import type {
+  BlocksElsewhere,
+  ItemsToRead,
+  ListedRun,
+  RunListContext,
+  RunListPieceInput,
+} from './run-list.domain';
 import { listBusyTaskIds } from './run-list-background.helpers';
 import { isGoing } from './run-list-state.helpers';
+
+export function toItemsToRead({ context, event }: RunListPieceInput): ItemsToRead {
+  const { blockLists, itemsToRead } = context;
+  const changedTaskId = event.type === 'itemsChanged' ? event.changedTaskId : undefined;
+
+  if (changedTaskId === undefined || blockLists === null || itemsToRead === 'all') {
+    return 'all';
+  }
+
+  return [...itemsToRead.filter(id => id !== changedTaskId), changedTaskId];
+}
 
 export function listFollowedCalendars(
   context: RunListContext,

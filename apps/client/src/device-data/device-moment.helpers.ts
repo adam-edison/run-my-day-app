@@ -4,7 +4,7 @@ import { toDoneMoment } from '@run-my-day/core/task';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DeviceStoreInterface, TaskValuesMoment } from './device-data.domain';
 
-export function readDeviceMoment(
+export function readProgressMoment(
   store: DeviceStoreInterface,
   clock: ClockClientInterface,
   doneAt?: string
