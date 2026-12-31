@@ -1,5 +1,5 @@
 {
-  "id": "447df4e3-9d46-4aaa-9b23-60e40d8ccdfb",
+  "id": "003f4398-1faa-4389-9d29-4b3053183764",
   "prevId": "ad02ba0f-efa7-4c24-8978-b11c99df8b58",
   "version": "7",
   "dialect": "postgresql",
@@ -1694,13 +1694,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'correct'"
-        },
-        "volume": {
-          "name": "volume",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 100
         }
       },
       "indexes": {},
@@ -1745,10 +1738,6 @@
         "default_sound_sound_is_nonblank": {
           "name": "default_sound_sound_is_nonblank",
           "value": "\"default_sound\".\"sound\" <> ''"
-        },
-        "default_sound_volume_is_in_range": {
-          "name": "default_sound_volume_is_in_range",
-          "value": "\"default_sound\".\"volume\" between 0 and 100"
         }
       },
       "isRLSEnabled": true
@@ -2783,37 +2772,9 @@
           "primaryKey": false,
           "notNull": true,
           "default": true
-        },
-        "music_type": {
-          "name": "music_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'alreadyPlaying'"
-        },
-        "music_playlist_id": {
-          "name": "music_playlist_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
-        "routine_music_playlist_id_index": {
-          "name": "routine_music_playlist_id_index",
-          "columns": [
-            {
-              "expression": "music_playlist_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "routine_user_id_created_at_sequence_index": {
           "name": "routine_user_id_created_at_sequence_index",
           "columns": [
@@ -2855,19 +2816,6 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
-        },
-        "routine_music_playlist_id_playlist_id_fk": {
-          "name": "routine_music_playlist_id_playlist_id_fk",
-          "tableFrom": "routine",
-          "tableTo": "playlist",
-          "columnsFrom": [
-            "music_playlist_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2888,14 +2836,6 @@
         "routine_name_is_nonblank": {
           "name": "routine_name_is_nonblank",
           "value": "\"routine\".\"name\" <> ''"
-        },
-        "routine_music_type_is_known": {
-          "name": "routine_music_type_is_known",
-          "value": "\"routine\".\"music_type\" in ('alreadyPlaying', 'silence', 'playlist')"
-        },
-        "routine_music_playlist_is_set": {
-          "name": "routine_music_playlist_is_set",
-          "value": "(\"routine\".\"music_playlist_id\" IS NOT NULL) = (\"routine\".\"music_type\" = 'playlist')"
         }
       },
       "isRLSEnabled": true
@@ -3758,25 +3698,6 @@
           "notNull": true,
           "default": false
         },
-        "music_type": {
-          "name": "music_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'alreadyPlaying'"
-        },
-        "music_playlist_id": {
-          "name": "music_playlist_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "music_track_id": {
-          "name": "music_track_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "status": {
           "name": "status",
           "type": "text",
@@ -3847,36 +3768,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "step_music_playlist_id_index": {
-          "name": "step_music_playlist_id_index",
-          "columns": [
-            {
-              "expression": "music_playlist_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "step_music_track_id_index": {
-          "name": "step_music_track_id_index",
-          "columns": [
-            {
-              "expression": "music_track_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -3912,32 +3803,6 @@
           "tableTo": "step_group",
           "columnsFrom": [
             "group_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "step_music_playlist_id_playlist_id_fk": {
-          "name": "step_music_playlist_id_playlist_id_fk",
-          "tableFrom": "step",
-          "tableTo": "playlist",
-          "columnsFrom": [
-            "music_playlist_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "step_music_track_id_track_id_fk": {
-          "name": "step_music_track_id_track_id_fk",
-          "tableFrom": "step",
-          "tableTo": "track",
-          "columnsFrom": [
-            "music_track_id"
           ],
           "columnsTo": [
             "id"
@@ -3985,18 +3850,6 @@
         "step_status_is_known": {
           "name": "step_status_is_known",
           "value": "\"step\".\"status\" in ('ready', 'current', 'background', 'interrupted', 'done')"
-        },
-        "step_music_type_is_known": {
-          "name": "step_music_type_is_known",
-          "value": "\"step\".\"music_type\" in ('alreadyPlaying', 'silence', 'playlist', 'track')"
-        },
-        "step_music_playlist_is_set": {
-          "name": "step_music_playlist_is_set",
-          "value": "(\"step\".\"music_playlist_id\" IS NOT NULL) = (\"step\".\"music_type\" = 'playlist')"
-        },
-        "step_music_track_is_set": {
-          "name": "step_music_track_is_set",
-          "value": "(\"step\".\"music_track_id\" IS NOT NULL) = (\"step\".\"music_type\" = 'track')"
         },
         "step_time_spent_is_positive": {
           "name": "step_time_spent_is_positive",

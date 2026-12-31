@@ -60,7 +60,7 @@ describe('the copy of a user’s data for a device', () => {
       playedTracks: [{ track, playCount: 1, lastPlayedAt: playedAt }],
       labels: [expect.objectContaining({ ...tag, id: operationId, parentId: null })],
       history: [expect.objectContaining({ timeZone: 'UTC' })],
-      defaultSound: { sound: 'magic', volume: 100 },
+      defaultSound: { sound: 'magic' },
       runningDevice: phoneRuns,
     });
   });

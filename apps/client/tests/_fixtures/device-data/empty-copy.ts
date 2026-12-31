@@ -9,5 +9,5 @@ export const emptyCopy: Omit<ServerCopy, 'loadedAt'> = {
   playedTracks: [],
   labels: [],
   history: [],
-  defaultSound: { sound: 'correct', volume: 100 },
+  defaultSound: { sound: 'correct' },
 };

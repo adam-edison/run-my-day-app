@@ -14,6 +14,7 @@ import { useAppClients } from '../../app.context';
 import type { FollowedSounds, RunFollowerInput } from '../announcement.domain';
 import { useRunListActor } from '../../routine-run/hooks/use-routine-run.hook';
 import { toChosenSound } from '../default-sound.helpers';
+import { useAnnouncementVolumes } from './use-announcement-volumes.hook';
 import { useDefaultSound } from './use-default-sound.hook';
 
 export function useRunAnnouncements(speech: SpeechPreparationActor): FollowedSounds | null {
@@ -21,6 +22,7 @@ export function useRunAnnouncements(speech: SpeechPreparationActor): FollowedSou
   const runList = useRunListActor();
   const [followed, setFollowed] = useState<FollowedSounds | null>(null);
   const defaultSound = useDefaultSound();
+  const volumes = useAnnouncementVolumes();
   const followRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -41,10 +43,16 @@ export function useRunAnnouncements(speech: SpeechPreparationActor): FollowedSou
   useEffect(() => {
     if (defaultSound !== null) {
       const sound = toChosenSound(defaultSound);
-      announcementPlayer.changeDefaultSound(sound, defaultSound.volume);
+      announcementPlayer.changeDefaultSound(sound);
       followRef.current?.();
     }
   }, [defaultSound, announcementPlayer]);
+
+  useEffect(() => {
+    if (volumes !== null) {
+      announcementPlayer.changeVolumes(volumes);
+    }
+  }, [volumes, announcementPlayer]);
 
   return followed;
 }

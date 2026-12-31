@@ -1,4 +1,4 @@
-import type { PlannedSound, RunQueues } from '@run-my-day/core/announcement';
+import type { AnnouncementVolumes, PlannedSound, RunQueues } from '@run-my-day/core/announcement';
 import type { RunListActor, RunListSnapshot } from '@run-my-day/core/routine-run';
 import type {
   SpeechPreparationActor,
@@ -11,7 +11,10 @@ import type { PropsWithChildren } from 'react';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { LeveledSoundInterface } from '../music-player/music-player.domain';
 import type { SoundStreamInterface } from '../sound-stream/sound-stream.domain';
+import type { TestSentence } from './announcement-volume.domain';
 import type { ChosenSound, OwnSoundStoreInterface } from './default-sound.domain';
+
+export type TryableSound = ChosenSound | TestSentence;
 
 export interface AnnouncementProviderProps extends PropsWithChildren {
   isShown: boolean;
@@ -72,8 +75,9 @@ export interface PlayerPlan {
 export interface AnnouncementPlayerInterface {
   readonly defaultSoundMilliseconds: number;
   follow(plan: PlayerPlan): void;
-  changeDefaultSound(sound: ChosenSound, volume: number): void;
-  tryOut(sound: ChosenSound): void;
+  changeDefaultSound(sound: ChosenSound): void;
+  changeVolumes(volumes: AnnouncementVolumes): void;
+  tryOut(sound: TryableSound): void;
 }
 
 export interface PlayerClients {
@@ -86,7 +90,7 @@ export interface PlayerClients {
 
 export type SoundFiles = Pick<PlayerClients, 'speechLibrary' | 'ownSounds'>;
 
-export type SoundSource = { type: 'speech'; text: string } | ChosenSound;
+export type SoundSource = { type: 'speech'; text: string } | TryableSound;
 
 export interface PlacedSound {
   source: AudioBufferSourceNode | null;
@@ -100,7 +104,7 @@ export interface QueuedSound extends PlacedSound {
 }
 
 export interface TriedSound extends PlacedSound {
-  sound: ChosenSound;
+  sound: TryableSound;
   pressedAt: number;
   busySince: number;
   busyUntil: number;
@@ -117,6 +121,12 @@ export interface SoundOutputInput {
   soundStream: SoundStreamInterface;
   onRunning: () => void;
   onEnded: () => void;
+}
+
+export interface OpenedOutput {
+  context: AudioContext;
+  voice: GainNode;
+  defaultSound: GainNode;
 }
 
 export interface ReadySound {

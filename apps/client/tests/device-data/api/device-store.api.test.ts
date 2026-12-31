@@ -26,7 +26,7 @@ describe('device store on SQLite', () => {
       playedTracks: [],
       labels: [],
       history: [],
-      defaultSound: { sound: 'correct', volume: 100 } as const,
+      defaultSound: { sound: 'correct' } as const,
       loadedAt,
     });
 
@@ -52,7 +52,7 @@ describe('device store on SQLite', () => {
       playedTracks: [],
       labels: [],
       history: [],
-      defaultSound: { sound: 'correct', volume: 100 } as const,
+      defaultSound: { sound: 'correct' } as const,
       loadedAt,
     });
 
@@ -93,7 +93,7 @@ describe('device store on SQLite', () => {
       playedTracks: [],
       labels: [],
       history: [],
-      defaultSound: { sound: 'correct', volume: 100 } as const,
+      defaultSound: { sound: 'correct' } as const,
       loadedAt,
     };
     store.replaceWithServerCopy({ ...rest, tasks: [toDeviceTask(vitaminsId, 'Vitamins')] });
@@ -116,7 +116,7 @@ describe('device store on SQLite', () => {
       playedTracks: [],
       labels: [],
       history: [],
-      defaultSound: { sound: 'correct', volume: 100 } as const,
+      defaultSound: { sound: 'correct' } as const,
       loadedAt,
     };
     store.replaceWithServerCopy({ ...rest, tasks: [toDeviceTask(vitaminsId, 'Vitamins')] });
@@ -145,7 +145,7 @@ describe('device store on SQLite', () => {
       playedTracks: [],
       labels: [],
       history: [],
-      defaultSound: { sound: 'correct', volume: 100 } as const,
+      defaultSound: { sound: 'correct' } as const,
       loadedAt,
     });
 

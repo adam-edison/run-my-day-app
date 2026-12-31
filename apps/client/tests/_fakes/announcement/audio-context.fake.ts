@@ -4,7 +4,7 @@ export class AudioContextFake extends EventTarget {
   readonly played: string[] = [];
   readonly states: string[] = [];
   readonly connected: unknown[] = [];
-  readonly outputs: { gain: { value: number }; connect: () => void }[] = [];
+  readonly outputs: { gain: { value: number } }[] = [];
   state = 'suspended';
   stalledSeconds = 0;
 
@@ -49,7 +49,13 @@ export class AudioContextFake extends EventTarget {
   }
 
   createGain() {
-    const output = { gain: { value: 1 }, connect: () => undefined };
+    const gain = {
+      value: 1,
+      setTargetAtTime(value: number): void {
+        gain.value = value;
+      },
+    };
+    const output = { gain, context: this, connect: () => undefined };
     this.outputs.push(output);
     return output;
   }
