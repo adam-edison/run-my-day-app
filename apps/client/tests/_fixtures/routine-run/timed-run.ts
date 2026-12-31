@@ -15,7 +15,7 @@ import { openTasks } from '../task/task-routes';
 
 const SHORTEST_PRESS_PAUSE_MILLISECONDS = 300;
 
-let lastDoneAt = Number.NEGATIVE_INFINITY;
+let lastStepEndAt = Number.NEGATIVE_INFINITY;
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -105,10 +105,12 @@ export async function openRunRows(user: User, nextStep: string) {
 
 export async function finishSteps(user: User, count: number): Promise<void> {
   for (let finished = 0; finished < count; finished += 1) {
-    await waitForNextPress();
-    lastDoneAt = Date.now();
-    await user.press(screen.getByRole('button', { name: 'Done' }));
+    await endStep(user, 'Done');
   }
+}
+
+export async function skipStep(user: User): Promise<void> {
+  await endStep(user, 'Skip');
 }
 
 export function getRunRows() {
@@ -127,9 +129,16 @@ function sendAppState(state: AppStateStatus): void {
   listeners.forEach(listener => listener(state));
 }
 
+async function endStep(user: User, name: 'Done' | 'Skip'): Promise<void> {
+  await waitForNextPress();
+  const button = await screen.findByRole('button', { name });
+  lastStepEndAt = Date.now();
+  await user.press(button);
+}
+
 async function waitForNextPress(): Promise<void> {
   const startedAt = Date.now();
-  const passed = startedAt - lastDoneAt;
+  const passed = startedAt - lastStepEndAt;
 
   if (passed >= 0 && passed < SHORTEST_PRESS_PAUSE_MILLISECONDS) {
     await waitFor(() =>

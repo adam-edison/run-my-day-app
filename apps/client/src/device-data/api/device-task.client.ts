@@ -81,8 +81,7 @@ export class DeviceTaskClient
     }
 
     const { store } = await this.deviceLoader.whenOpen();
-    const createId = () => this.ids.createId();
-    const request = toCreateTaskRequest(parsed.data, createId);
+    const request = toCreateTaskRequest(parsed.data, () => this.ids.createId());
     const task = toNewDeviceTask({ request, createdAt: this.clock.now().toISOString() });
     const entry = { id: request.operationId, change: { type: 'createTask' as const, request } };
     store.saveTask(task, { entry, itemId: task.id });
@@ -91,6 +90,7 @@ export class DeviceTaskClient
   }
 
   async getTask({ id }: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult> {
+    await this.deviceLoader.whenSaved();
     const { store } = await this.deviceLoader.whenLoaded(signal);
     const task = store.readTask(id);
     if (task === null) return { type: 'rejected', rejection: 'notFound' };

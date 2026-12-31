@@ -5,6 +5,7 @@ const LONGEST_WAIT_MILLISECONDS = 200;
 export class ScreenPaintClient implements ScreenPaintInterface {
   private painted: Promise<void> | null = null;
   private lastTurn: Promise<void> | null = null;
+  private allSaved: Promise<void> | null = null;
 
   whenPainted(): Promise<void> {
     this.painted ??= waitForPaint().finally(() => {
@@ -20,7 +21,19 @@ export class ScreenPaintClient implements ScreenPaintInterface {
   }
 
   whenSaved(): Promise<void> {
-    return this.lastTurn === null ? Promise.resolve() : this.whenPainted();
+    this.allSaved ??= this.waitForSaves().finally(() => {
+      this.allSaved = null;
+    });
+    return this.allSaved;
+  }
+
+  private async waitForSaves(): Promise<void> {
+    const { lastTurn } = this;
+
+    if (lastTurn !== null) {
+      await waitForTurn(lastTurn, lastTurn);
+      await this.waitForSaves();
+    }
   }
 }
 

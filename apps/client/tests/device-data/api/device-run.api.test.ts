@@ -40,6 +40,25 @@ describe('device run on SQLite', () => {
     expect(runStore.readRuns().runs.map(run => run.name)).toEqual(['Morning routine']);
   });
 
+  it('reads a step in the background that is still being saved', async () => {
+    const { promise: saved, resolve: finishSaves } = Promise.withResolvers<void>();
+    const { runs } = await openDeviceRun(undefined, saved);
+    const run = toSavedRun(morningRunId, 'Housework');
+    const washing = toBackgroundTask('washing', 'Wash');
+
+    await runs.saveRun(run);
+    const reading = runs.readRuns();
+    await runs.saveBackgroundTasks([washing]);
+    finishSaves();
+
+    expect(await reading).toEqual({
+      runs: [run],
+      background: [washing],
+      eventMemory,
+      elsewhere: null,
+    });
+  });
+
   it('saves a finished step only after the screen shows the next step', async () => {
     const { promise: painted, resolve: showScreen } = Promise.withResolvers<void>();
     const { tasks, store } = await openDeviceRun(painted);

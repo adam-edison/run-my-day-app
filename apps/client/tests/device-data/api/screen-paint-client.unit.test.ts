@@ -101,4 +101,22 @@ describe('wait for the screen in the browser', () => {
 
     expect(events).toEqual(['list without a save', 'first save', 'second save', 'list']);
   });
+
+  it('starts all lists that wait for the same save together, before the browser handles a press', async () => {
+    const page = Object.assign(new EventTarget(), { visibilityState: 'visible' });
+    vi.stubGlobal('document', page);
+    vi.stubGlobal('requestAnimationFrame', (frame: () => void) => setTimeout(frame, 16));
+    const events: string[] = [];
+    const screen = new ScreenPaintClient();
+
+    void screen.whenPainted().then(() => events.push('save'));
+    void screen.whenSaved().then(() => {
+      events.push('tasks');
+      setTimeout(() => events.push('press'), 0);
+    });
+    void screen.whenSaved().then(() => events.push('views'));
+    await vi.advanceTimersByTimeAsync(100);
+
+    expect(events).toEqual(['save', 'tasks', 'views', 'press']);
+  });
 });
