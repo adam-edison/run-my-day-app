@@ -98,6 +98,12 @@ mockup are samples.
     device. The chosen file then has a row like the other sounds, and is picked.
   - Only the first 6 seconds of a longer file play, with a fade-out in the last second.
   - A message says when the file is not a sound. The sound that was picked before stays.
+- The page of a step has the row "Sounds and vibrations" below "When it starts". It shows what plays, in
+  its order, and opens a page with the list. The row is hidden while "When it starts" is off.
+  - Each row of the list moves by dragging, and has an X that removes it. A sound also has a play button.
+  - "Add a sound" opens the ten sounds of the app. Its first row, "Your own sound", opens a search of the
+    tracks in the Library.
+  - "Add the voice" shows only while the list has no voice.
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
   every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.
