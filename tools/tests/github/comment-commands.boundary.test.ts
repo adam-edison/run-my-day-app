@@ -24,6 +24,21 @@ describe('the comment commands', () => {
     });
   });
 
+  describe('when the text of a comment is unclear', () => {
+    it('posts nothing, and gives the reason', async () => {
+      const { github, fake } = await connectWithAnswers({});
+      const path = await writeBodyFile('Unclear.');
+      const commentArgs = ['comments', 'add', '38', '--body-file', path];
+
+      const adding = runCommand(github, commentArgs, text =>
+        Promise.resolve(`Write "${text}" again`)
+      );
+
+      await expect(adding).rejects.toThrow('Write "Unclear." again');
+      expect(listChanges(fake)).toEqual([]);
+    });
+  });
+
   describe('when a comment of the developer account is changed', () => {
     it('replaces its text', async () => {
       const { github, fake } = await connectWithAnswers({
