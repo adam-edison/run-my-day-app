@@ -2,7 +2,7 @@ import Calendar from 'lucide-react-native/icons/calendar';
 import { useCallback } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { DeviceDataEvent } from '../../device-data/device-data.domain';
+import type { DeviceDataEvent } from '../../device-data/device-data-event.domain';
 import { SettingsLink } from '../../navigation/components/SettingsLink.component';
 import { useValueOnReturn } from '../../navigation/hooks/use-value-on-return.hook';
 import type { SettingsGroupProps } from '../../navigation/navigation.domain';

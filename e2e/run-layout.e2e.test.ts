@@ -74,9 +74,7 @@ test('nothing on the screens of a running routine, step, or task or in their dia
     await page.goto('about:blank');
     await page.clock.fastForward('06:00');
     await page.goto(runAddress);
-    await expect(current.getByRole('heading', { name: 'Vitamins' })).toBeVisible({
-      timeout: 20_000,
-    });
+    await expect(current.getByRole('heading', { name: 'Vitamins' })).toBeVisible();
     await expect(overtime).toHaveText(/^\+[1-9]:\d\d$/);
     for (const button of [done, pause]) {
       await expect(button).toBeInViewport({ ratio: 1 });
@@ -178,6 +176,7 @@ test('nothing on the screens of a running routine, step, or task or in their dia
     }
   });
 
+  await page.waitForTimeout(300);
   await checkScreen(page, 'the message that the longest routine is waiting', async () => {
     await done.click();
     await expect(message).toHaveText(/^Bedtime complete\. Routine .+… is waiting\.$/);

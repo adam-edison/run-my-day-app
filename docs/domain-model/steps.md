@@ -46,6 +46,15 @@ Pack gym bag, estimate 5 min, wait for done
            countdown 0    you confirm done -> overtime +2:15, real time 7:15
 ```
 
+You see the next step with its time immediately after you press "Done" or "Skip". A press of "Done", "Skip", or "Skip the whole task" does nothing when less than 0.3 seconds have passed since the last of these presses that counted. So a double press never ends the next step by accident.
+
+```text
+Dishes, then Counters, then Floor
+09:06:00.0  you confirm Dishes done    -> Counters starts
+09:06:00.2  you press Done again       -> nothing happens, Counters goes on
+09:06:01.0  you confirm Counters done  -> Floor starts
+```
+
 While a run plays, it shows when it will end: now, plus the current step's time left, plus the estimates of the steps after it. A step in overtime has no time left. A step that ends early moves the end time earlier. Overtime and a pause move it later, because the clock runs while the current step's time left stays the same. An extension moves it later by its length. Skipping the current step takes its time left out, and skipping a later step takes its estimate out.
 
 ```text

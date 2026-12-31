@@ -19,6 +19,7 @@ export {
   toNewDeviceTask,
   withStepIds,
 } from './task-device-changes.helpers';
+export { withExtraMark, withSaveMarks } from './extra-mark.helpers';
 export { toNextDateRequest, withPostponeChange } from './task-postpone.helpers';
 export { applyBlockSave } from './block-device-changes.helpers';
 export { applyPlaylistSave } from './playlist-device-changes.helpers';
@@ -33,6 +34,8 @@ export {
   isSentWithoutChangeId,
   toItemId,
   toSendableEntries,
+  hasWaitingChange,
+  isChangedAgain,
 } from './refused-entries.helpers';
 export { toAcceptance } from './accepted-save.helpers';
 export { toKeptCopy } from './kept-copy.helpers';

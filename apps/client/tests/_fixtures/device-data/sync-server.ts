@@ -2,10 +2,11 @@ import { json } from 'node:stream/consumers';
 
 import { ContractVersionCheckClient } from '../../../src/app-update/api/contract-version-check.client';
 import { SyncServerClient } from '../../../src/device-data/api/sync-server.client';
-import type { DeviceDataInterface } from '../../../src/device-data/device-data.domain';
 import { createDeviceServerApis } from '../../../src/device-data/device-server-apis';
 import { ServerConnectionClient } from '../../../src/server-connection/api/server-connection.client';
 import { startHttpServer } from '../http-server';
+import { openDeviceDatabase } from './device-database';
+import { createOpenDeviceData } from './open-device-data';
 
 export async function startSyncServer(
   answer: (url: string | undefined, body: unknown) => Promise<{ status: number; body: unknown }>
@@ -21,7 +22,8 @@ export async function startSyncServer(
     contractVersionCheck: new ContractVersionCheckClient(),
   });
   const serverApis = createDeviceServerApis(serverConnection);
-  const deviceData = {} as DeviceDataInterface;
+  const database = await openDeviceDatabase();
+  const deviceData = createOpenDeviceData(database);
   const clock = { now: () => new Date('2026-12-17T08:00:00.000Z') };
   return new SyncServerClient({ deviceData, serverApis, clock });
 }

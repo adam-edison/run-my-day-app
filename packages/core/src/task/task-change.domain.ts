@@ -9,6 +9,7 @@ const taskChangeRequestSchema = taskIdRequestSchema.extend(changeIdShape);
 
 export const completeTaskRequestSchema = taskChangeRequestSchema.extend({
   keepsOpenSteps: z.literal(true).optional(),
+  isExtra: z.literal(true).optional(),
 });
 
 export const setStepReadyRequestSchema = taskChangeRequestSchema.extend({

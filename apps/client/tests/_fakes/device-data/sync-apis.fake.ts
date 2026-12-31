@@ -13,7 +13,7 @@ export function createSyncApisFake(): SyncApis {
       sendEntry: () => Promise.resolve({ type: 'sent' }),
       refreshRuns: () =>
         Promise.resolve({ runs: [], background: [], eventMemory, elsewhere: null }),
-      refresh: () => Promise.resolve(),
+      refresh: () => Promise.resolve('replaced'),
     },
   };
 }

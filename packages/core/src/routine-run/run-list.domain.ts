@@ -5,6 +5,7 @@ import type { BackgroundStop, BackgroundTask } from './background-task.domain';
 import type { EventMemory } from './event-memory.domain';
 import { emptyEventMemory } from './event-memory.helpers';
 import type {
+  RoutineRunApis,
   RoutineRunInput,
   RoutineRunPhase,
   RoutineRunSnapshot,
@@ -27,12 +28,16 @@ export const emptyRunList = {
   request: null,
   message: null,
   background: [],
+  lastPressedAt: null,
   blockLists: null,
+  itemsToRead: [],
   eventMemory: emptyEventMemory,
   nextBlock: null,
   blockMessages: [],
   openedAt: 0,
 };
+
+export const stepEndCommands = ['doneConfirmed', 'stepSkipped', 'taskSkipped'] as const;
 
 export const shownRunCommands = [
   'retried',
@@ -115,6 +120,15 @@ interface RunListInput {
   deviceTimeZone: string;
 }
 
+export type ItemsToRead = 'all' | string[];
+
+export type ListsReadApis = Pick<RoutineRunApis, 'blockApis' | 'taskApi'>;
+
+export interface ItemsReadInput {
+  itemsToRead: ItemsToRead;
+  lists: BlockScreenLists | null;
+}
+
 export interface RunListContext extends RunListInput {
   runs: ListedRun[];
   startingRun: ListedRun | null;
@@ -124,7 +138,9 @@ export interface RunListContext extends RunListInput {
   request: RunRequest | null;
   message: RunMessage | null;
   background: BackgroundTask[];
+  lastPressedAt: number | null;
   blockLists: BlockScreenLists | null;
+  itemsToRead: ItemsToRead;
   eventMemory: EventMemory;
   nextBlock: NextBlock | null;
   blockMessages: BlockMessage[];
@@ -139,7 +155,7 @@ export type RunListEvent =
   | { type: 'runResumed'; runId: string }
   | { type: 'startConfirmed'; source: RunSource; runId: string }
   | ({ type: 'runsRead' } & DeviceRuns)
-  | { type: 'itemsChanged' }
+  | { type: 'itemsChanged'; changedTaskId?: string }
   | { type: 'itemsRead'; lists: BlockScreenLists }
   | { type: 'calendarDue' }
   | { type: 'blocksConfirmed' }
