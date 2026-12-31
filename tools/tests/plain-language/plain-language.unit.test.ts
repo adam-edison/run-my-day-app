@@ -27,9 +27,13 @@ describe('the answer of the plain language check', () => {
     expect(() => readProblems('{"result":"Fine"}')).toThrow('The check of the text gave no answer');
   });
 
-  it('leaves out each sentence that is clear but could be nicer', () => {
-    const nicer = { quote: 'It is done.', severity: 'could be nicer', rewrite: 'Done.' };
-    const unclear = { quote: 'It opens to it.', severity: 'stops the reader', rewrite: 'Open it.' };
+  it('leaves out each sentence where only the style could be better', () => {
+    const nicer = { quote: 'It is done.', kind: 'only style', rewrite: 'Done.' };
+    const unclear = {
+      quote: 'It opens to it.',
+      kind: 'needs a second reading',
+      rewrite: 'Open it.',
+    };
     const output = JSON.stringify({ structured_output: { problems: [nicer, unclear] } });
 
     const problems = readProblems(output);
@@ -39,7 +43,7 @@ describe('the answer of the plain language check', () => {
 
   it('tells the agent to leave out a sentence that says nothing useful', () => {
     const quote = 'The rules do not mention this.';
-    const problems = [{ quote, severity: 'stops the reader' as const, rewrite: '' }];
+    const problems = [{ quote, kind: 'needs a second reading' as const, rewrite: '' }];
 
     const reason = describeProblems('message', problems);
 
