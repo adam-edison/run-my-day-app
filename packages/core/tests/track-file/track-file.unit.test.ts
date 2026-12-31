@@ -70,7 +70,7 @@ describe('the file that a device plays for a playlist track', () => {
     const retitled = toTestFile('02 - Open Road.mp3', { ...openRoad, title: 'Long Road' });
     const live = toTestFile('live.mp3', {
       ...openRoad,
-      title: 'Open Road (Live)',
+      album: 'Live',
       lengthInSeconds: 290,
     });
     const scans = [[first], [renamed], [renamed], [], [renamed], [retitled]].map(files => [
@@ -145,27 +145,36 @@ describe('the file that a device plays for a playlist track', () => {
     expect(toChangedTracks([kitchen], files)).toEqual([]);
   });
 
-  it('goes back to the original file after it played the same song from another album', () => {
+  it('plays nothing when the file is gone and the same song is there from another album', () => {
     const { entries } = toTestPlaylist('Kitchen', [{ ...openRoad, fileName: 'open-road.mp3' }]);
     const original = toTestFile('open-road.mp3', openRoad);
     const other = toTestFile('best.mp3', { ...openRoad, album: 'Best Of' });
-    const both = [original, other];
-    const withoutOriginal = findTrackFiles({
+
+    const savedFiles = findTrackFiles({
       entries,
       savedFiles: [],
-      before: both,
+      before: [original, other],
       after: [other],
     });
 
-    const withBoth = findTrackFiles({
+    expect(findPlaylistFiles({ entries, savedFiles, tracks: [other] }).size).toBe(0);
+  });
+
+  it('plays the original file when it arrives on a device that played the song from another album', () => {
+    const { entries } = toTestPlaylist('Kitchen', [{ ...openRoad, fileName: 'open-road.mp3' }]);
+    const original = toTestFile('open-road.mp3', openRoad);
+    const other = toTestFile('best.mp3', { ...openRoad, album: 'Best Of' });
+    const first = findTrackFiles({ entries, savedFiles: [], before: [], after: [other] });
+
+    const second = findTrackFiles({
       entries,
-      savedFiles: withoutOriginal,
+      savedFiles: first,
       before: [other],
-      after: both,
+      after: [original, other],
     });
 
-    expect(withoutOriginal[0]?.details.fileName).toBe('best.mp3');
-    expect(withBoth[0]?.details.fileName).toBe('open-road.mp3');
+    expect(first[0]?.details.fileName).toBe('best.mp3');
+    expect(second[0]?.details.fileName).toBe('open-road.mp3');
   });
 
   it('plays nothing when another song of 90 seconds takes the place of the file', () => {

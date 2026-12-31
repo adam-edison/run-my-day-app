@@ -3,7 +3,7 @@ import { toPlaylistTrack } from '../playlist/playlist-track.helpers';
 import type { PlaylistEntry, PlaylistTrack } from '../playlist/playlist.domain';
 import { findChangedFiles } from './changed-files.helpers';
 import { toDetailsKey, withDetails } from './details-key.helpers';
-import { createFileSearch, findKnownFiles, findSameFiles } from './file-search.helpers';
+import { createFileSearch, findEntryFiles, findSameFiles } from './file-search.helpers';
 import type {
   EntryFile,
   FileSearch,
@@ -22,10 +22,10 @@ export function findTrackFiles({ entries, savedFiles, before, after }: TrackFile
 
   return entries.map(entry => {
     const saved = savedByEntry.get(entry.id);
-    const known = toKnownDetails(entry, saved);
-    const [usedBefore] = findKnownFiles(filesBefore, known);
+    const known = saved?.knownDetails ?? [];
+    const [usedBefore] = findEntryFiles(filesBefore, entry.track, known);
     const followed = withFile(known, usedBefore).map(follow);
-    const [found] = findKnownFiles(filesAfter, followed);
+    const [found] = findEntryFiles(filesAfter, entry.track, followed);
     const lastDetails = saved?.details ?? usedBefore?.details ?? entry.track;
     const details = found?.details ?? lastDetails;
     const isChanged = toDetailsKey(details) !== toDetailsKey(lastDetails);
@@ -47,8 +47,7 @@ export function createEntryFileSearch({
 
   return entry => {
     const saved = savedByEntry.get(entry.id);
-    const known = toKnownDetails(entry, saved);
-    const [found] = findKnownFiles(files, known);
+    const [found] = findEntryFiles(files, entry.track, saved?.knownDetails ?? []);
     const lastTrack = saved?.details ?? entry.track;
     return { shownTrack: found?.details ?? lastTrack, file: found?.file ?? null };
   };
@@ -87,10 +86,6 @@ function createFollowedDetails(
       ? details
       : (newDetails.get(key) ?? details);
   };
-}
-
-function toKnownDetails({ track }: PlaylistEntry, saved: TrackFile | undefined): PlaylistTrack[] {
-  return saved?.knownDetails ?? [track];
 }
 
 function withFile(known: PlaylistTrack[], found: LibraryFile | undefined): PlaylistTrack[] {

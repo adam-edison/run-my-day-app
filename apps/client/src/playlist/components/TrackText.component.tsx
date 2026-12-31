@@ -16,7 +16,7 @@ export function TrackText({ track, isCurrent = false, isMissing = false }: Track
         <ThemedText
           numberOfLines={1}
           variant={isMissing ? 'muted' : 'body'}
-          style={[styles.title, isCurrent && styles.currentTitle]}
+          style={[styles.title, isCurrent && !isMissing && styles.currentTitle]}
         >
           {toPlaylistTrackTitle(track)}
         </ThemedText>

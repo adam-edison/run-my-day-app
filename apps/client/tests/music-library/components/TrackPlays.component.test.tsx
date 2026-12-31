@@ -89,22 +89,6 @@ describe('the plays in Track details', () => {
     expect(await getTrackDetail('Album').findByText('Tides')).toBeOnTheScreen();
   });
 
-  it('shows the new title of a file in its playlist after a scan, and still plays the file', async () => {
-    const track = { ...slowKettle, fileName: 'slow-kettle.mp3' };
-    const kitchen = toPlaylist('Kitchen', [track]);
-    const { user, musicSound, catalog } = await openLibraryOnDevice([slowKettleFile], [kitchen]);
-    const retitled = { ...slowKettleFile, title: 'Fast Kettle' };
-
-    await catalog.saveScan(toScan(retitled), '2026-12-02T08:00:00.000Z');
-    await user.press(screen.getByRole('tab', { name: 'Playlists' }));
-    await user.press(await screen.findByRole('link', { name: /^Kitchen/ }));
-    await user.press(await screen.findByRole('button', { name: 'Play Fast Kettle' }));
-
-    const bar = within(await screen.findByLabelText('Music bar'));
-    expect(bar.getByText('Fast Kettle')).toBeOnTheScreen();
-    expect(musicSound.startedPaths).toEqual(['slow-kettle.mp3']);
-  });
-
   it('shows no number when the plays cannot be read, and still shows the other values', async () => {
     const { user, trackPlays } = await openLibraryOnDevice([slowKettleFile]);
     jest.spyOn(trackPlays, 'readFilePlays').mockRejectedValue(new Error('The database is closed.'));

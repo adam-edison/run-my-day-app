@@ -46,6 +46,7 @@ export interface PlaylistPlayer {
   currentKey: string | null;
   isPlaying: boolean;
   playAll: () => void;
+  playFrom: (key: string) => void;
   togglePlace: (key: string) => void;
 }
 

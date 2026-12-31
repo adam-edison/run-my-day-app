@@ -14,11 +14,14 @@ export function createFileSearch(tracks: CatalogTrack[]): FileSearch {
   };
 }
 
-export function findKnownFiles(search: FileSearch, knownDetails: PlaylistTrack[]): LibraryFile[] {
-  const sameFiles = knownDetails.flatMap(details => findSameFiles(search, details));
-  return sameFiles.length > 0
-    ? sameFiles
-    : knownDetails.flatMap(details => findSameSongs(search, details));
+export function findEntryFiles(
+  search: FileSearch,
+  track: PlaylistTrack,
+  knownDetails: PlaylistTrack[]
+): LibraryFile[] {
+  const sameFiles = [track, ...knownDetails].flatMap(details => findSameFiles(search, details));
+  const hasHadFile = sameFiles.length > 0 || knownDetails.length > 0;
+  return hasHadFile ? sameFiles : findSameSongs(search, track);
 }
 
 export function findSameFiles(

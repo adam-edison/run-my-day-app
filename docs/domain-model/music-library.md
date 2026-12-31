@@ -83,17 +83,17 @@ missing metadata is none of artist        -> matches "Slow Kettle"
 
 Run My Day plays only files that are stored on the device. In the browser, the music folders are on the browser's computer. Run My Day ships free music as samples. Run My Day suggests sync and download apps for copying files from cloud storage, such as Google Drive and OneDrive, to each device.
 
-Playlists and play history sync between your devices. Each device plays its own file for a playlist track. That is the file with the same title, artist, album, length, and file name without the folder. When no file has the same five values, it is a file with the same title and artist. Capital letters make no difference there. When several files have the same title and artist, a file from the same album comes first, and then the file with the closest length. A device never plays a different song in place of a track.
+Playlists and play history sync between your devices. Each device plays its own file for a playlist track. That is the file with the same title, artist, album, length, and file name without the folder. A device that never had this file plays its own file with the same title and artist. Capital letters make no difference there. When several files have the same title and artist, a file from the same album comes first, and then the file with the closest length. A device never plays a different song in place of a track.
 
-A playlist track follows its file. After each scan, the device finds each file that has a new name or new tags, in the way that "Plays" describes. The track then plays that file, and the playlist shows the title, artist, album, and length of the file. The device remembers each file that a track used, and plays the first of them that it has. So a track goes back to its original file when that file returns. All of this stays on that device, so the other devices do not change. A track that you remove from a playlist and add again starts without remembered files.
+A playlist track follows its file. After each scan, the device finds each file that has a new name or new tags, in the way that "Plays" describes. The track then plays that file, and the playlist shows the title, artist, album, and length of the file. The device remembers each file that a track used, and from then on plays only those files, or a file with the same five values as the track. So a track goes back to its file when that file returns. All of this stays on that device, so the other devices do not change. A track that you remove from a playlist and add again starts without remembered files.
 
-When a device has no file for a track, its playlist shows the track in gray, and the music skips it. The track plays again when its file is back.
+When the file of a track is gone, its playlist shows the track in gray, and the music skips it. This also happens when the device has another file with the same title and artist, such as from another album. A track that the device never had a file for is gray too. The track plays again when its file is back.
 
 The Music library settings list each playlist track whose file is another one, or has other values, since the last scan. The list shows its playlists, and the old and the new value of each difference. You can only read this list. A scan that changes nothing empties it. A track without a file is not in the list.
 
 ```text
 "Kitchen" has Open Road by Lumen Trio, 3:31, from the file "open-road.mp3".
-The device also has Open Road (Live) by Lumen Trio, 4:50.
+The device also has Open Road by Lumen Trio, 4:50, from a live album.
 
 you rename the file to "02 - Open Road.mp3" and scan
 -> the device plays the renamed file

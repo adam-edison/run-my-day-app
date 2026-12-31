@@ -72,7 +72,7 @@ describe('the kept music on SQLite', () => {
     await expect(store.readMusic()).resolves.toEqual([]);
   });
 
-  it('keeps the music and the playlists of an older device database, and forgets its closest files', async () => {
+  it('keeps the music, the playlists, and the saved files of the same song of an older device database', async () => {
     const migrationCountBeforePlays = 17;
     const database = createDeviceDatabase();
     await migrateDeviceDatabase(database, migrationCountBeforePlays);
@@ -85,8 +85,11 @@ describe('the kept music on SQLite', () => {
     };
     const file = { folderId: 'music', path: 'second-cup.mp3' };
     const queued = JSON.stringify({ key: 'music/second-cup.mp3', track, file });
-    const kitchen = toTestPlaylist('Kitchen', [track]);
-    const details = JSON.stringify({ ...track, fileName: '01 second-cup.mp3' });
+    const kitchen = toTestPlaylist('Kitchen', [track, track, track]);
+    const [renamed, retitled, replaced] = kitchen.entries.map(entry => entry.id);
+    const renamedDetails = { ...track, fileName: '01 second-cup.mp3' };
+    const retitledDetails = { ...track, title: 'Third Cup' };
+    const replacedDetails = { ...track, title: 'Tide', fileName: 'tide.mp3' };
     database.run(sql`insert into queued_music (position, queued) values (0, ${queued})`);
     database.run(sql`
       insert into music_place (id, source, track_index, seconds)
@@ -97,7 +100,11 @@ describe('the kept music on SQLite', () => {
       values (${kitchen.id}, 0, ${JSON.stringify(kitchen)})
     `);
     database.run(sql`
-      insert into track_files (entry_id, details, earlier_details) values ('first', ${details}, '[]')
+      insert into track_files (entry_id, details, earlier_details)
+      values
+        (${renamed}, ${JSON.stringify(renamedDetails)}, '[]'),
+        (${retitled}, ${JSON.stringify(retitledDetails)}, '[]'),
+        (${replaced}, ${JSON.stringify(replacedDetails)}, '[]')
     `);
 
     await migrateDeviceDatabase(database);
@@ -118,6 +125,12 @@ describe('the kept music on SQLite', () => {
     ]);
     expect(store.readPlaylists()).toEqual([kitchen]);
     expect(store.readPlayedTracks()).toEqual([]);
-    expect(trackFiles).toEqual([]);
+    expect(trackFiles).toHaveLength(2);
+    expect(trackFiles).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ entryId: renamed, knownDetails: [renamedDetails] }),
+        expect.objectContaining({ entryId: retitled, knownDetails: [retitledDetails] }),
+      ])
+    );
   });
 });
