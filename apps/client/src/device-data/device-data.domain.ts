@@ -39,6 +39,7 @@ import type { TaskViewServerInterface } from '../task-view/task-view.domain';
 import type { DeviceRuns } from '@run-my-day/core/running-device';
 import type { DeviceDataEvent, DeviceDataListener } from './device-data-event.domain';
 import type { DeviceRunStoreInterface } from './device-run.domain';
+import type { TaskReplacementResult } from './server-task.domain';
 
 export type DeviceDatabase = ReturnType<typeof drizzle>;
 
@@ -68,8 +69,6 @@ export interface TaskReplacement {
   before: Task[];
   after: Task[];
 }
-
-export type TaskReplacementResult = CopyReplacement | 'retimed' | 'unchanged';
 
 export type SqlOperand = string | number | string[] | ListNumberRange;
 
@@ -184,6 +183,7 @@ export type ServerResult = { type: 'rejected'; rejection: string } | { type: str
 
 export interface DeviceLoaderInterface {
   whenPainted(): Promise<void>;
+  whenSaved(): Promise<void>;
   whenOpen(): Promise<DeviceStores>;
   whenCopied(signal: AbortSignal): Promise<DeviceStores>;
   whenLoaded(signal: AbortSignal): Promise<DeviceStores>;

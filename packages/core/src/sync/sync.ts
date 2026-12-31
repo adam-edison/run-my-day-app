@@ -31,6 +31,8 @@ export {
   isSentWithoutChangeId,
   toItemId,
   toSendableEntries,
+  hasWaitingChange,
+  isChangedAgain,
 } from './refused-entries.helpers';
 export { toAcceptance } from './accepted-save.helpers';
 export { toKeptCopy } from './kept-copy.helpers';

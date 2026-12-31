@@ -92,12 +92,12 @@ export interface Acceptance {
 
 export type SendResult =
   | { type: 'sent' }
-  | { type: 'taskSaved' }
+  | { type: 'copyCurrent' }
   | { type: 'refused'; rejection: string }
   | { type: 'sessionRejected' };
 
 export type SendOutcome =
-  'sent' | 'taskSaved' | 'runsSent' | 'refused' | 'sessionRejected' | 'empty';
+  'sent' | 'copyCurrent' | 'runsSent' | 'refused' | 'sessionRejected' | 'empty';
 
 export type CopyReplacement = 'replaced' | 'keptForQueuedChanges';
 

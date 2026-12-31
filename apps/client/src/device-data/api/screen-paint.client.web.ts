@@ -18,6 +18,10 @@ export class ScreenPaintClient implements ScreenPaintInterface {
     this.lastTurn = turn;
     return turn;
   }
+
+  whenSaved(): Promise<void> {
+    return this.lastTurn === null ? Promise.resolve() : this.whenPainted();
+  }
 }
 
 async function waitForTurn(lastTurn: Promise<void> | null, painted: Promise<void>): Promise<void> {

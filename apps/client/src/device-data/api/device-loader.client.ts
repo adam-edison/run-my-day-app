@@ -28,11 +28,16 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
     return this.screenPaint.whenPainted();
   }
 
+  whenSaved(): Promise<void> {
+    return this.screenPaint.whenSaved();
+  }
+
   whenOpen(): Promise<DeviceStores> {
     return this.deviceData.whenOpen();
   }
 
   async whenCopied(): Promise<DeviceStores> {
+    await this.whenSaved();
     const stores = await this.deviceData.whenOpen();
 
     if (!stores.store.hasLoaded() || !stores.store.hasTasks()) {

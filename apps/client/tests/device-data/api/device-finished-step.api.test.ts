@@ -2,6 +2,8 @@ import type { OutboxEntry } from '@run-my-day/core/sync';
 import { describe, expect, it, vi } from 'vitest';
 
 import { startSync } from '../../../../../packages/core/tests/_fixtures/sync/sync-fakes';
+import { toDeviceTask } from '../../_fixtures/device-data/device-entries';
+import { openAccount, openHeldCopies } from '../../_fixtures/device-data/held-copies';
 import { openCountedDevice } from '../../_fixtures/device-data/counted-device';
 
 const { signal } = new AbortController();
@@ -95,7 +97,7 @@ describe('a finished step on the device database', () => {
 
     const result = await device.syncServer.sendEntry(entry!, signal);
 
-    expect(result).toEqual({ type: 'taskSaved' });
+    expect(result).toEqual({ type: 'copyCurrent' });
     expect(device.store.readTask(task!.id)?.title).toBe('Title from the laptop');
     expect(device.events).toEqual([['copyReplaced', task!.id]]);
   });
@@ -126,5 +128,51 @@ describe('a finished step on the device database', () => {
 
     expect(result).toEqual({ type: 'sent' });
     expect(device.store.readTask(task!.id)?.title).toBe('New');
+  });
+
+  it('keeps the finished task out of the account that signs in before the answer comes', async () => {
+    const device = await openHeldCopies([toDeviceTask('a', 'Pay rent')]);
+    const nextAccount = await openAccount();
+    const entry: OutboxEntry = {
+      id: 'a1b2c3d4-0000-4000-8000-000000000001',
+      change: {
+        type: 'markStepDone',
+        request: { id: 'a', stepId: 'step-1', timeSpentSeconds: 60 },
+      },
+    };
+    vi.spyOn(device.server.taskApi, 'markStepDone').mockImplementation(async () => {
+      device.deviceData.signInWith(nextAccount);
+      return { type: 'markedDone', task: toDeviceTask('a', 'Pay rent') };
+    });
+
+    const result = await device.syncServer.sendEntry(entry, signal);
+
+    expect(result).toEqual({ type: 'sent' });
+    expect(nextAccount.store.readTasks()).toEqual([]);
+  });
+
+  it('downloads no tasks for the record of the end of a run', async () => {
+    const device = await openCountedDevice(1);
+    const entry: OutboxEntry = {
+      id: 'a1b2c3d4-0000-4000-8000-000000000001',
+      change: {
+        type: 'recordRunEnd',
+        request: {
+          runId: 'b1b2c3d4-0000-4000-8000-000000000001',
+          routineId: 'c1b2c3d4-0000-4000-8000-000000000001',
+          routineName: 'Morning',
+          endedAt: '2026-12-17T08:30:00.000Z',
+          outcome: 'complete',
+          doneStepCount: 1,
+          stepRuns: [],
+          pauseChanges: [],
+          extensions: [],
+        },
+      },
+    };
+
+    const result = await device.syncServer.sendEntry(entry, signal);
+
+    expect(result).toEqual({ type: 'copyCurrent' });
   });
 });

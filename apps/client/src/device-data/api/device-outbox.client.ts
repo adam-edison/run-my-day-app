@@ -7,7 +7,6 @@ import {
   type OutboxEntry,
   type StoredOutboxEntry,
   toAcceptance,
-  toItemId,
   toSendableEntries,
 } from '@run-my-day/core/sync';
 import { asc, eq, inArray } from 'drizzle-orm';
@@ -113,17 +112,4 @@ export function queueChange(transaction: DeviceTransaction, { entry, itemId }: D
   const isRequeued = inArray(outboxEntry.id, requeued);
   transaction.update(outboxEntry).set({ refusal: null }).where(isRequeued).run();
   transaction.insert(outboxEntry).values(entry).run();
-}
-
-export function isChangedAgain(
-  entries: StoredOutboxEntry[],
-  { sentEntryId, itemId }: { sentEntryId: string; itemId: string }
-): boolean {
-  const others = entries.filter(entry => entry.id !== sentEntryId);
-  return others.some(entry => toItemId(entry) === itemId);
-}
-
-export function hasChanges(entries: StoredOutboxEntry[]): boolean {
-  const sendable = toSendableEntries(entries);
-  return sendable.some(({ change }) => change.type !== 'saveRunningDevice');
 }

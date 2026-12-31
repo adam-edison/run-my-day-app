@@ -13,7 +13,7 @@ import type { DeviceDataEvent } from '../../device-data/device-data-event.domain
 import { LastHistoryContext } from '../last-history.context';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 
-const historyEvents: DeviceDataEvent[] = ['copyReplaced', 'commentsChanged'];
+const historyEvents: DeviceDataEvent[] = ['copyReplaced', 'changeSent', 'commentsChanged'];
 
 export function useHistoryScreen() {
   const { historyApi, taskApi, routineApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();

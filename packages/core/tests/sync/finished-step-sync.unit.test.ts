@@ -17,7 +17,7 @@ afterEach(() => {
 
 describe('the sync after a finished step', () => {
   it('does not read all tasks again when the device saved the task that the server answered', async () => {
-    const { outbox, syncServer, actor } = await openIdleSync({ type: 'taskSaved' });
+    const { outbox, syncServer, actor } = await openIdleSync({ type: 'copyCurrent' });
 
     outbox.queue(doneEntry);
     actor.send({ type: 'changeQueued' });
@@ -42,7 +42,7 @@ describe('the sync after a finished step', () => {
   });
 
   it('reads all tasks again when another device changes something after the finished step', async () => {
-    const { outbox, syncServer, actor } = await openIdleSync({ type: 'taskSaved' });
+    const { outbox, syncServer, actor } = await openIdleSync({ type: 'copyCurrent' });
 
     outbox.queue(doneEntry);
     actor.send({ type: 'changeQueued' });
@@ -54,7 +54,7 @@ describe('the sync after a finished step', () => {
   });
 
   it('reads all tasks after the finished step is sent, when you finished it during a read', async () => {
-    const { outbox, syncServer, actor } = await openIdleSync({ type: 'taskSaved' });
+    const { outbox, syncServer, actor } = await openIdleSync({ type: 'copyCurrent' });
     const read = Promise.withResolvers<'keptForQueuedChanges'>();
     vi.spyOn(syncServer, 'refresh').mockReturnValueOnce(read.promise);
 
@@ -70,7 +70,7 @@ describe('the sync after a finished step', () => {
   });
 
   it('reads all tasks a second later when the device could not use a read and has nothing to send', async () => {
-    const { syncServer, actor } = await openIdleSync({ type: 'taskSaved' });
+    const { syncServer, actor } = await openIdleSync({ type: 'copyCurrent' });
     const refresh = vi.spyOn(syncServer, 'refresh').mockResolvedValueOnce('keptForQueuedChanges');
 
     actor.send({ type: 'changeNoticed' });
@@ -80,7 +80,7 @@ describe('the sync after a finished step', () => {
   });
 
   it('reads all tasks after a finished step that you made offline', async () => {
-    const { outbox, syncServer, actor } = await openIdleSync({ type: 'taskSaved' });
+    const { outbox, syncServer, actor } = await openIdleSync({ type: 'copyCurrent' });
     const send = vi.spyOn(syncServer, 'sendEntry').mockRejectedValue(new Error('Offline'));
     outbox.queue(doneEntry);
     actor.send({ type: 'changeQueued' });

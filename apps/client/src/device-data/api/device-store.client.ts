@@ -2,7 +2,12 @@ import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Label, LabelledTask, LabelsAfterChange } from '@run-my-day/core/label';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
-import { type CopyReplacement, findRefusedItemIds, toKeptCopy } from '@run-my-day/core/sync';
+import {
+  type CopyReplacement,
+  findRefusedItemIds,
+  toKeptCopy,
+  hasWaitingChange,
+} from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
 import type { PlayedTrack, TrackPlay } from '@run-my-day/core/track-play';
 import type { TaskView } from '@run-my-day/core/task-view';
@@ -14,8 +19,8 @@ import type {
   DeviceMomentSource,
   DeviceStoreInterface,
   ServerCopy,
-  TaskReplacementResult,
 } from '../device-data.domain';
+import type { TaskReplacementResult } from '../server-task.domain';
 import { deviceTask, deviceTaskView } from '../device-data.schema';
 import { readDeviceCopy, replaceDeviceCopy, toDeviceCopy } from '../device-copy-rows.helpers';
 import { readLabelledTasks, readLabels, saveLabelRows } from '../device-label-rows.helpers';
@@ -45,7 +50,7 @@ import {
   writeTaskValues,
 } from '../device-task-values.helpers';
 import { DeviceLoadsClient } from './device-loads.client';
-import { isChangedAgain, hasChanges, queueChange, readStoredEntries } from './device-outbox.client';
+import { queueChange, readStoredEntries } from './device-outbox.client';
 
 export class DeviceStoreClient implements DeviceStoreInterface {
   private readonly database: DeviceDatabase;
@@ -197,9 +202,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     const moment = toTaskValuesMoment(history, this.momentSource);
     return this.database.transaction(transaction => {
       const entries = readStoredEntries(transaction);
-      return isChangedAgain(entries, { sentEntryId, itemId: task.id })
-        ? 'keptForQueuedChanges'
-        : replaceTaskRow(transaction, task, moment);
+      return replaceTaskRow(transaction, { task, sentEntryId, entries }, moment);
     });
   }
 
@@ -208,7 +211,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     return this.database.transaction(transaction => {
       const entries = readStoredEntries(transaction);
 
-      if (hasChanges(entries)) {
+      if (hasWaitingChange(entries)) {
         return 'keptForQueuedChanges';
       }
 
@@ -219,8 +222,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       replaceDeviceCopy(transaction, device, kept);
       writeHistory(transaction, copy.history);
       const moment = toTaskValuesMoment(copy.history, this.momentSource);
-      const replacement = { before: device.tasks, after: kept.tasks };
-      replaceTaskValues(transaction, replacement, moment);
+      replaceTaskValues(transaction, { before: device.tasks, after: kept.tasks }, moment);
       writeLoad(transaction, copy.loadedAt);
       return 'replaced';
     });

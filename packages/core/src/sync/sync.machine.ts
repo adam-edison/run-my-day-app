@@ -62,7 +62,7 @@ export function createSyncMachine(apis: SyncApis) {
     },
     guards: {
       isOutboxEmpty: ({ event }) => 'output' in event && event.output === 'empty',
-      isTaskSaved: ({ event }) => 'output' in event && event.output === 'taskSaved',
+      isCopyCurrent: ({ event }) => 'output' in event && event.output === 'copyCurrent',
       areRunsSent: ({ event }) => 'output' in event && event.output === 'runsSent',
       isSessionRejected: ({ event }) => 'output' in event && event.output === 'sessionRejected',
       hasQueuedChange: ({ context }) => context.hasQueuedChange,
@@ -87,7 +87,7 @@ export function createSyncMachine(apis: SyncApis) {
           onDone: [
             { guard: 'isSessionRejected', target: 'signedOut', actions: 'recordOnline' },
             { guard: 'isOutboxEmpty', target: 'refreshing', actions: 'recordOnline' },
-            { guard: 'isTaskSaved', target: 'sending', reenter: true, actions: 'recordOnline' },
+            { guard: 'isCopyCurrent', target: 'sending', reenter: true, actions: 'recordOnline' },
             {
               guard: 'areRunsSent',
               target: 'sending',

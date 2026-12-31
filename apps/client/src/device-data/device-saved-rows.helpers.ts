@@ -1,14 +1,12 @@
 import type { Playlist } from '@run-my-day/core/playlist';
 import { type RoutineRunStart, type SavedRoutine, withRunStart } from '@run-my-day/core/routine';
+import { isChangedAgain } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
 import { eq } from 'drizzle-orm';
 
-import type {
-  DeviceTransaction,
-  TaskReplacementResult,
-  TaskValuesMoment,
-} from './device-data.domain';
+import type { DeviceTransaction, TaskValuesMoment } from './device-data.domain';
+import type { ServerTask, TaskReplacementResult } from './server-task.domain';
 import { devicePlaylist, deviceRoutine, deviceTask, deviceTaskView } from './device-data.schema';
 import { readTasksById, toNextPosition, toTaskFields } from './device-store-rows.helpers';
 import { writeTaskValues } from './device-task-values.helpers';
@@ -22,9 +20,13 @@ export function saveTaskRow(transaction: DeviceTransaction, task: Task): void {
 
 export function replaceTaskRow(
   transaction: DeviceTransaction,
-  task: Task,
+  { task, sentEntryId, entries }: ServerTask,
   moment: TaskValuesMoment
 ): TaskReplacementResult {
+  if (isChangedAgain(entries, { sentEntryId, itemId: task.id })) {
+    return 'keptForQueuedChanges';
+  }
+
   const [saved] = readTasksById(transaction, [task.id]);
   const replacement = toTaskFields(task);
 
@@ -35,7 +37,7 @@ export function replaceTaskRow(
   writeTaskValues(transaction, task, moment);
   saveTaskRow(transaction, task);
   const retimed = { ...saved, lastCompletedAt: replacement.lastCompletedAt };
-  return JSON.stringify(retimed) === JSON.stringify(replacement) ? 'retimed' : 'replaced';
+  return JSON.stringify(retimed) === JSON.stringify(replacement) ? 'unchanged' : 'replaced';
 }
 
 export function saveRoutineRow(transaction: DeviceTransaction, routine: SavedRoutine): void {

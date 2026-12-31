@@ -25,6 +25,8 @@ const SESSION_REJECTIONS = new Set(['unauthorized', 'forbidden']);
 
 const OUTDATING_EVENTS = new Set<DeviceDataEvent>(['changeSent', 'changeNoticed']);
 
+const RUN_RECORDS = new Set<OutboxChange['type']>(['recordRunStart', 'recordRunEnd']);
+
 const SETTLED_REJECTIONS: Partial<Record<OutboxChange['type'], string[]>> = {
   markStepDone: ['alreadyDone'],
   createTaskView: ['notFound'],
@@ -54,19 +56,20 @@ export class SyncServerClient implements SyncServerInterface {
 
   async sendEntry(entry: OutboxEntry, signal: AbortSignal): Promise<SendResult> {
     const { change } = entry;
+    const { store } = await this.deviceData.whenOpen();
     const result =
       change.type === 'saveRunningDevice'
         ? await this.sendRuns(signal)
         : await sendChange(this.serverApis, { id: entry.id, change }, signal);
 
     if (change.type === 'markStepDone' && isTaskMarkedDone(result)) {
-      return this.saveMarkedTask(result.task, entry.id);
+      return this.saveMarkedTask(store, result.task, entry.id);
     }
 
     const settled = SETTLED_REJECTIONS[change.type] ?? [];
 
     if (!('rejection' in result) || settled.includes(result.rejection)) {
-      return { type: 'sent' };
+      return { type: RUN_RECORDS.has(change.type) ? 'copyCurrent' : 'sent' };
     }
 
     if (SESSION_REJECTIONS.has(result.rejection)) {
@@ -109,15 +112,24 @@ export class SyncServerClient implements SyncServerInterface {
     return done;
   }
 
-  private async saveMarkedTask(task: Task, entryId: string): Promise<SendResult> {
-    const { store } = await this.deviceData.whenOpen();
+  private async saveMarkedTask(
+    store: DeviceStoreInterface,
+    task: Task,
+    entryId: string
+  ): Promise<SendResult> {
+    const { store: openStore } = await this.deviceData.whenOpen();
+
+    if (openStore !== store) {
+      return { type: 'sent' };
+    }
+
     const replacement = store.saveServerTask(task, entryId);
 
     if (replacement === 'replaced') {
       this.deviceData.notify('copyReplaced', task.id);
     }
 
-    return { type: replacement === 'keptForQueuedChanges' ? 'sent' : 'taskSaved' };
+    return { type: replacement === 'keptForQueuedChanges' ? 'sent' : 'copyCurrent' };
   }
 
   private async sendRuns(signal: AbortSignal): Promise<ServerResult> {

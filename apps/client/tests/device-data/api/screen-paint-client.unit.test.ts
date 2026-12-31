@@ -84,4 +84,21 @@ describe('wait for the screen in the browser', () => {
 
     expect(events).toEqual(['first save', 'press', 'second save']);
   });
+
+  it('lets a list wait until the saves before it are finished, and waits for nothing without a save', async () => {
+    const page = Object.assign(new EventTarget(), { visibilityState: 'visible' });
+    vi.stubGlobal('document', page);
+    vi.stubGlobal('requestAnimationFrame', (frame: () => void) => setTimeout(frame, 16));
+    const events: string[] = [];
+    const screen = new ScreenPaintClient();
+
+    await screen.whenSaved();
+    events.push('list without a save');
+    void screen.whenPainted().then(() => events.push('first save'));
+    void screen.whenPainted().then(() => events.push('second save'));
+    void screen.whenSaved().then(() => events.push('list'));
+    await vi.advanceTimersByTimeAsync(100);
+
+    expect(events).toEqual(['list without a save', 'first save', 'second save', 'list']);
+  });
 });
