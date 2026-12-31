@@ -17,7 +17,6 @@ import {
   openPage,
   publishText,
   readApp,
-  readPageList,
   requireHandTest,
   startWithTicketBranch,
   submitTest,
@@ -101,10 +100,8 @@ describe('a waiting hand test when main moves', { timeout: TIMEOUT_MILLISECONDS 
 
     await checkStreams(harness);
 
-    const address = await openPage(harness);
     expect(waitingBefore).toEqual([38]);
     expect(listTestedTickets(harness)).toEqual([]);
-    expect(await readPageList(address)).toEqual({ pullRequests: [], questions: [], tests: [] });
   });
 
   it('gives a conflict to the stream once for each commit of main', async () => {

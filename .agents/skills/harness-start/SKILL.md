@@ -25,9 +25,9 @@ This skill works from any folder. The personal skills folder holds a link to it,
 
    The `sessions` part of the same file sets the model and the effort level of every stream. The effort level is `low`, `medium`, `high`, `xhigh`, or `max`. After a change, stop the harness with the `harness-stop` skill, and start it again. Each stopped stream then continues its conversation in a copy of its session with the new values.
 
-3. Tell the developer what each stream does, with its ticket and its computer. Also give them the address of the hand test page.
+3. Tell the developer what each stream does, with its ticket and its computer.
 4. When it says that the Mac mini cannot be used, nothing has started. Give the developer the reason, and ask whether to run everything on the MacBook Pro this time. Never choose that for the developer. `docs/mac-mini.md` describes the setup.
 5. When a line says "Workspace not trusted", ask the developer to run `claude` once in the folder that the line names, and to accept the trust question. Then run step 2 again. Never accept that question for the developer.
 6. When a line gives another error, find its cause before running step 2 again. Running it again is safe, because it continues with the session that a stream already has.
 
-A script then checks each stream every minute, and right after the developer answers a stream on the hand test page. It writes what it did to `.harness/check.log` in the repository. Another script serves the hand test page, and writes its problems to `.harness/page.log`.
+A script then checks each stream every minute. It writes what it did to `.harness/check.log` in the repository. Another script serves the page of each hand test, and writes its problems to `.harness/page.log`.

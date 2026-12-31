@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { hasNoOverlaps, isBoxWithin, isPageInsideScreenWidth } from './boxes';
 
-const WHOLE_TEXTS = 'h1, h2, h3, p, li, b, .test span, .foot span, .pair button, .main';
+const WHOLE_TEXTS = 'h1, h2, h3, p, li, .foot span, .pair button, .main';
 
 interface HandTestPageLayout {
   isPageInsideScreenWidth: boolean;

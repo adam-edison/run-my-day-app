@@ -1,6 +1,6 @@
 import { isPassedBefore, isStarted, type AppState } from '../hand-test.domain';
 import { makeCase, makeStep, type TestView } from './case-view';
-import { make, makeButton, makeIcon, makeProblem, writeTestTitle } from './elements';
+import { make, makeButton, makeIcon, makeProblem } from './elements';
 import { loadJson, saveUnsavedEntries, submitResults, type OpenTest } from './entries';
 import { describeAge, describeTime } from './times';
 
@@ -56,7 +56,7 @@ export class OpenTestView implements TestView {
     return saveUnsavedEntries(this.test);
   }
 
-  async refresh(): Promise<void> {
+  async refresh(): Promise<OpenTest> {
     const { cases, ticketNumber } = this.test;
 
     if (cases.some(listed => listed.unsaved !== undefined && listed.saving === undefined)) {
@@ -65,12 +65,13 @@ export class OpenTestView implements TestView {
 
     const newest = await loadJson<OpenTest>(`/api/tests/${ticketNumber}`);
     showApp(this.appArea, newest);
+    return newest;
   }
 
   private sendResults(): void {
     this.submit.disabled = true;
     void submitResults(this.test).then(
-      () => leaveTest(this.test),
+      () => this.showCount(),
       (error: Error) => this.showProblem(`Not sent. ${error.message}`)
     );
   }
@@ -86,18 +87,14 @@ export function showTestProblem(main: HTMLElement, message: string): void {
   main.replaceChildren(makeHeader(undefined), makeProblem(message));
 }
 
-function leaveTest({ ticketNumber }: OpenTest): void {
-  if (location.hash === `#${ticketNumber}`) {
-    location.hash = '';
-  }
-}
-
 function makeHeader(test: OpenTest | undefined): HTMLElement {
-  const back = make('a', { class: 'back', href: '#', 'aria-label': 'All hand tests' });
   const crumb = make('span', { class: 'crumb' }, 'Hand tests');
-  const title = make('h1', {}, test === undefined ? 'Hand test' : writeTestTitle(test));
-  back.append(makeIcon('back', 20));
-  return make('header', { class: 'top' }, back, make('div', {}, crumb, title));
+  const title = make(
+    'h1',
+    {},
+    test === undefined ? 'Hand test' : `#${test.ticketNumber} ${test.title}`
+  );
+  return make('header', { class: 'top' }, make('div', {}, crumb, title));
 }
 
 function makeRevised({ revisedAt }: OpenTest): HTMLElement {
