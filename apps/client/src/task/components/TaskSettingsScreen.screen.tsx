@@ -15,7 +15,7 @@ import { TaskLoadMessage } from './TaskLoadMessage.component';
 export function TaskSettingsScreen({ onBack }: TaskSettingsScreenProps) {
   const { editor } = useOpenTask();
   const { state } = editor;
-  const { phase, title, status, announcesResuming, saveStatus } = state;
+  const { phase, title, status, announcesResuming, extraCompletions, saveStatus } = state;
   useScreenTitleNote({ text: title, place: 'above' });
   useScreenHeaderActions({
     start: <IconButton label="Back to the task" icon={ArrowLeft} isInBar onPress={onBack} />,
@@ -29,13 +29,24 @@ export function TaskSettingsScreen({ onBack }: TaskSettingsScreenProps) {
     return <TaskLoadMessage state={state} onRetry={editor.retryLoad} />;
   }
 
+  const isDisabled = phase !== 'ready' || isLockedStatus(status);
+
   return (
-    <SettingSwitch
-      label="Say when it resumes"
-      note={`"${toResumingText(title)}"`}
-      isOn={isAnnouncementOn(announcesResuming)}
-      isDisabled={phase !== 'ready' || isLockedStatus(status)}
-      onChange={editor.changeAnnouncesResuming}
-    />
+    <>
+      <SettingSwitch
+        label="Extra completions"
+        note="Do this task in every run. Extra completions do not move the due date."
+        isOn={extraCompletions === true}
+        isDisabled={isDisabled}
+        onChange={editor.changeExtraCompletions}
+      />
+      <SettingSwitch
+        label="Say when it resumes"
+        note={`"${toResumingText(title)}"`}
+        isOn={isAnnouncementOn(announcesResuming)}
+        isDisabled={isDisabled}
+        onChange={editor.changeAnnouncesResuming}
+      />
+    </>
   );
 }

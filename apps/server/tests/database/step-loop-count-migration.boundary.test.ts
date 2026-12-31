@@ -4,6 +4,7 @@ import { DatabaseClient } from '../../src/database/database.client';
 import { DatabasePoolClient } from '../../src/database/database-pool.client';
 import { LoggerClientFake } from '../_fakes/logging/logger-client.fake';
 import { createEmptyTestDatabase, migrateBefore } from '../_fixtures/database/migration-database';
+import { migrateTestDatabase } from '../_fixtures/database/prepare-test-database';
 import { toOwnerTestConfig } from '../_fixtures/server-config';
 import { MigratedTaskRepository } from '../_repositories/migrated-task.repository';
 import { TestTaskRepository } from '../_repositories/test-task.repository';
@@ -68,9 +69,10 @@ describe('step loop count migration', () => {
       });
       await migrateBefore(settings, '0060_run_tree');
 
-      const saved = await tasks.findTasks(userId);
       const taskChanges = await migratedTasks.findEventChanges(taskId);
       const stepChanges = await migratedTasks.findEventChanges(stepId);
+      await migrateTestDatabase(settings);
+      const saved = await tasks.findTasks(userId);
 
       expect(saved.flatMap(({ steps }) => steps.map(({ loopCount }) => loopCount))).toEqual([1]);
       expect(taskChanges).toEqual([

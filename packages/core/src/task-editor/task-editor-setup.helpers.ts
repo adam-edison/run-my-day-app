@@ -64,7 +64,11 @@ import {
   toStepMarkedDoneContents,
 } from './task-editor-step-done.helpers';
 import { toAllSelected, toToggledSelection } from './task-editor-selection.helpers';
-import { isRecurringCompletion, toCompletionContents } from './task-editor-completion.helpers';
+import {
+  isDueKeptCompletion,
+  isRecurringCompletion,
+  toCompletionContents,
+} from './task-editor-completion.helpers';
 import {
   completionMoveDelayMilliseconds,
   typedChangeSaveDelayMilliseconds,
@@ -112,6 +116,7 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       isMovingBackChange,
       isRedoMark,
       isRedoReady,
+      isDueKeptCompletion,
       isRecurringCompletion,
     },
     actions: {

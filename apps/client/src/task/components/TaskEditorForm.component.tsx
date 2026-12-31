@@ -36,8 +36,10 @@ export function TaskEditorForm({
   isCompleted,
   repeat,
   dueError,
+  hasExtraCompletions,
   calendarSettings,
   onChangeDue,
+  onOpenSettings,
   ...stepListProps
 }: TaskEditorFormProps) {
   return (
@@ -69,9 +71,11 @@ export function TaskEditorForm({
         isSlidingIn={isSlidingIn}
         repeat={repeat}
         dueError={dueError}
+        hasExtraCompletions={hasExtraCompletions}
         canEdit={canEdit}
         calendarSettings={calendarSettings}
         onChangeDue={onChangeDue}
+        onOpenSettings={onOpenSettings}
       />
       <TaskLabelRows
         categoryId={categoryId}

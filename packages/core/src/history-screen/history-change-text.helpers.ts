@@ -9,6 +9,7 @@ const eventTypeTexts = {
   archived: 'Archived',
   restored: 'Restored',
   statusChanged: 'Status changed',
+  extraCompletion: 'Extra completion',
 } as const;
 
 const stepListChanges = ['stepOrder', 'stepGroups'];
