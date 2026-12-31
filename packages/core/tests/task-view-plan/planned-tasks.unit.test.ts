@@ -112,7 +112,7 @@ describe('the tasks of a day in the plan', () => {
     const input = toPlanInput([toPlanTask(['Pay rent', 5, '2026-12-21'])]);
     const { rows } = readCalendar(input, { span: 'year' });
 
-    expect(rows).toEqual(['Pay rent | 5 min']);
+    expect(rows).toEqual(['Pay rent | 1 time | 5 min']);
     expect(readRows(openPlan(input).anyDay)).toEqual([]);
   });
 });

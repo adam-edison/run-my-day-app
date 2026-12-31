@@ -100,7 +100,9 @@ export function readCalendar(input: TaskViewPlanInput, place: Partial<PlanPlace>
 }
 
 export function readRows(rows: PlanRow[]): string[] {
-  return rows.map(({ title, detail }) => `${title} | ${detail}`);
+  return rows.map(({ title, timesText, detail }) =>
+    [title, timesText, detail].filter(text => text !== null).join(' | ')
+  );
 }
 
 export function everyWeeks(interval: number): Task {

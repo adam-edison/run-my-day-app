@@ -80,6 +80,7 @@ export interface PlanCellSource {
 export interface PlanRow {
   id: string;
   title: string;
+  timesText: string | null;
   detail: string;
 }
 

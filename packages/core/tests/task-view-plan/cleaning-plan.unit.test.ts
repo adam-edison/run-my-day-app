@@ -108,7 +108,7 @@ describe('the plan of the view "Cleaning" on Wednesday, December 23', () => {
     ]);
   });
 
-  it('shows 12 months, and lists each task of a month once with its time in that month', () => {
+  it('shows 12 months, and lists each task of a month once with how many times it comes up and its total time', () => {
     const year = readCalendar(toPlanInput(cleaningTasks), { span: 'year', chosenId: '2027-01' });
 
     expect(year.title).toBe('Dec 2026 to Nov 2027');
@@ -116,13 +116,13 @@ describe('the plan of the view "Cleaning" on Wednesday, December 23', () => {
     expect(year.times.slice(0, 2)).toEqual(['Dec | 2 h 25 m', 'Jan 2027 | 6 h 40 m']);
     expect(year.chosenTitle).toBe('January 2027 · 6 h 40 min');
     expect(year.rows).toEqual([
-      'Vacuum the living room | 3 h',
-      'Dust the shelves | 40 min',
-      'Mop the kitchen floor | 30 min',
-      'Clean the bathroom | 50 min',
-      'Wash the windows | 45 min',
-      'Clean the oven | 40 min',
-      'Change the water filter | 15 min',
+      'Vacuum the living room | 9 times, 20 min each | 3 h',
+      'Dust the shelves | 4 times, 10 min each | 40 min',
+      'Mop the kitchen floor | 2 times, 15 min each | 30 min',
+      'Clean the bathroom | 2 times, 25 min each | 50 min',
+      'Wash the windows | 1 time | 45 min',
+      'Clean the oven | 1 time | 40 min',
+      'Change the water filter | 1 time | 15 min',
     ]);
   });
 

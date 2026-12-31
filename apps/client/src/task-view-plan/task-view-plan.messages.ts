@@ -24,6 +24,6 @@ export const PLAN_LOADING_MESSAGE = 'Loading the plan…';
 
 export const PLAN_LOAD_FAILED_MESSAGE = 'The plan could not be loaded.';
 
-export function toPlanRowLabel({ title, detail }: PlanRow): string {
-  return `${title}, ${detail}`;
+export function toPlanRowLabel({ title, timesText, detail }: PlanRow): string {
+  return [title, timesText, detail].filter(text => text !== null).join(', ');
 }

@@ -1,4 +1,4 @@
-import { formatEstimate, toTaskEstimateSeconds } from '../task/task-estimate.helpers';
+import { formatEstimate, toCountText, toTaskEstimateSeconds } from '../task/task-estimate.helpers';
 import type { Task } from '../task/task.domain';
 import type { PlanRow } from './task-view-plan.domain';
 
@@ -12,11 +12,15 @@ export function toSectionTitle(title: string, tasks: Task[]): string {
 }
 
 export function toDayRow(task: Task): PlanRow {
-  return { id: task.id, title: task.title, detail: toTotalText([task]) };
+  return { id: task.id, title: task.title, timesText: null, detail: toTotalText([task]) };
 }
 
-export function toMonthRow({ id, title }: Task, occurrences: Task[]): PlanRow {
-  return { id, title, detail: toTotalText(occurrences) };
+export function toMonthRow(task: Task, occurrences: Task[]): PlanRow {
+  const { id, title } = task;
+  const countText = toCountText(occurrences.length, 'time');
+  const timesText =
+    occurrences.length === 1 ? countText : `${countText}, ${toTotalText([task])} each`;
+  return { id, title, timesText, detail: toTotalText(occurrences) };
 }
 
 function toTotalText(tasks: Task[]): string {

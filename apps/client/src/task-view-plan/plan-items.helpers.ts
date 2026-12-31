@@ -6,6 +6,8 @@ import { ANY_DAY_TEXT } from './task-view-plan.messages';
 
 export const planRowHeight = 44;
 
+const rowWithTimesHeight = 62;
+
 const lineHeight = 1;
 
 const dayWithTimeHeight = 54;
@@ -27,13 +29,21 @@ export function toPlanItemHeight(item: PlanItem): number {
     return pageListHeaderHeight;
   }
 
-  if (item.type !== 'day') {
+  if (item.type === 'noTasks') {
     return planRowHeight;
+  }
+
+  if (item.type === 'task') {
+    return toPlanTaskHeight(item.row);
   }
 
   const { rows, timeText } = item.day;
   const rowsHeight = Math.max(1, rows.length) * planRowHeight;
   return Math.max(rowsHeight, timeText === null ? 0 : dayWithTimeHeight) + lineHeight;
+}
+
+export function toPlanTaskHeight({ timesText }: PlanRow): number {
+  return timesText === null ? planRowHeight : rowWithTimesHeight;
 }
 
 function toSectionItems({ title, rows }: PlanSection, key: string): PlanItem[] {

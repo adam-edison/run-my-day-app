@@ -159,7 +159,7 @@ An overdue task comes up once, on today. After today, it comes up only on the la
 
 The filter of the view is checked for each day as if that day were today. The tasks of a day are in the order of the view's sort. A task without a due date can be done on any day, so the plan lists it once, apart from the days, and no total counts it.
 
-When you choose a day, you see its tasks, each with its time. When you choose a month in Year, you see each task of that month once, with the time that it takes in the whole month. In both lists, the times add up to the total.
+When you choose a day, you see its tasks, each with its time. When you choose a month in Year, you see each task of that month once. You see how many times it comes up, how long it takes each time, and how long it takes in the whole month. In both lists, the times add up to the total.
 
 The total time of a day is the sum of the estimates of its tasks. The total time of a month is the sum of its days, starting today.
 
@@ -181,7 +181,7 @@ Fri, December 25  -> Vacuum the living room: 20 min
 Tue, January 5    -> Mop the kitchen floor: 15 min
 Sat, January 16   -> Wash the windows, Clean the oven, Change the water filter: 1 h 40 min
 December          -> 2 h 25 min, starting today
-January           -> 6 h 40 min; Vacuum the living room comes up 9 times and takes 3 h of it
+January           -> 6 h 40 min; Vacuum the living room comes up 9 times, 20 min each, and takes 3 h of it
 any day           -> Sort the cleaning closet
 ```
 

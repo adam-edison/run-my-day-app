@@ -5,16 +5,17 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily } from '../../theme/theme.domain';
 import { cardPadding } from '../../layout/layout.domain';
-import { planRowHeight } from '../plan-items.helpers';
+import { toPlanTaskHeight } from '../plan-items.helpers';
 import type { PlanTaskItemProps } from '../task-view-plan.domain';
 import { toPlanRowLabel } from '../task-view-plan.messages';
 
 export function PlanTaskItem({ row, index }: PlanTaskItemProps) {
   const styles = useStyles();
   const isStriped = index % 2 === 1;
+  const height = toPlanTaskHeight(row);
 
   return (
-    <View role="listitem" style={[styles.item, isStriped && styles.stripedItem]}>
+    <View role="listitem" style={[styles.item, isStriped && styles.stripedItem, { height }]}>
       <RowLink
         pathname="/tasks/[id]"
         id={row.id}
@@ -22,9 +23,16 @@ export function PlanTaskItem({ row, index }: PlanTaskItemProps) {
         isDisabled={false}
         style={styles.link}
       >
-        <ThemedText numberOfLines={2} style={styles.title}>
-          {row.title}
-        </ThemedText>
+        <View style={styles.name}>
+          <ThemedText numberOfLines={2} style={styles.title}>
+            {row.title}
+          </ThemedText>
+          {row.timesText !== null && (
+            <ThemedText variant="muted" numberOfLines={1} style={styles.detail}>
+              {row.timesText}
+            </ThemedText>
+          )}
+        </View>
         <ThemedText variant="muted" numberOfLines={1} style={styles.detail}>
           {row.detail}
         </ThemedText>
@@ -35,7 +43,6 @@ export function PlanTaskItem({ row, index }: PlanTaskItemProps) {
 
 const useStyles = themedStyles(colors => ({
   item: {
-    height: planRowHeight,
     borderBottomWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.card,
@@ -48,6 +55,7 @@ const useStyles = themedStyles(colors => ({
     gap: 10,
     paddingHorizontal: cardPadding,
   },
-  title: { flex: 1, minWidth: 0, fontFamily: fontFamily.semibold, lineHeight: 20 },
+  name: { flex: 1, minWidth: 0 },
+  title: { fontFamily: fontFamily.semibold, lineHeight: 20 },
   detail: { flexShrink: 0, fontSize: 13.5, lineHeight: 18 },
 }));
