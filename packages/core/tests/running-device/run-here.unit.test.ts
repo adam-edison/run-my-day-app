@@ -34,6 +34,24 @@ describe('"Run here"', () => {
     expect(server.endedRunIds).toEqual([]);
   });
 
+  it('counts the time since the battery of the phone died at 07:05, so the next step has 8 of 10 min left at 07:12', async () => {
+    const { phone, laptop } = openPhoneAndLaptop({
+      Morning: [toTask('Shower', 10 * 60), toTask('Dress', 10 * 60)],
+    });
+    phone.start('Morning');
+    await vi.advanceTimersByTimeAsync(5 * MINUTE);
+    phone.turnOff();
+    await vi.advanceTimersByTimeAsync(7 * MINUTE);
+
+    laptop.runHere('Morning');
+    await vi.advanceTimersByTimeAsync(SECOND);
+    const state = toRoutineRunState(laptop.actor.getSnapshot());
+
+    expect(laptop.read()).toMatchObject({ shown: 'Morning', phase: 'running' });
+    expect(state.steps[state.currentIndex]?.taskTitle).toBe('Dress');
+    expect(state.currentEndsAt - Date.now()).toBe(8 * MINUTE - SECOND);
+  });
+
   it('runs a paused run, and the run that waits below it moves along and stays paused', async () => {
     const { phone, laptop } = openPhoneAndLaptop({
       Housework: [toTask('Vacuum', 60 * 60)],

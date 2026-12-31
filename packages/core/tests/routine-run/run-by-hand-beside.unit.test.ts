@@ -154,7 +154,7 @@ describe('a run by hand beside other runs', () => {
 
 describe('a run by hand after the app closes', () => {
   it.each(['step', 'task'] as const)(
-    'continues the run of a %s with the 5 min that it had played',
+    'shows the run of a %s with 5 of 20 min left after 5 min of play and 10 min with the app closed',
     async type => {
       const task = toTaskOf('Errands', [{ title: 'Buy stamps', estimateSeconds: 20 * 60 }]);
       const runStore = toRunStore();
@@ -162,7 +162,6 @@ describe('a run by hand after the app closes', () => {
       const { actor, start } = openRunsByHand(task, runStore);
       start(source);
       await vi.advanceTimersByTimeAsync(5 * MINUTE);
-      actor.send({ type: 'pageHidden' });
       actor.stop();
       await vi.advanceTimersByTimeAsync(10 * MINUTE);
 
@@ -171,7 +170,7 @@ describe('a run by hand after the app closes', () => {
       const state = toRoutineRunState(reopened.getSnapshot());
 
       expect(state.source).toEqual(source);
-      expect(state.currentEndsAt - Date.now()).toBe(15 * MINUTE);
+      expect(state.currentEndsAt - Date.now()).toBe(5 * MINUTE);
       reopened.stop();
     }
   );

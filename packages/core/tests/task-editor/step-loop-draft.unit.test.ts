@@ -20,7 +20,7 @@ describe('step loops in the task editor', () => {
         title: 'Plank',
         estimateSeconds: 60,
         loopCount: 3,
-        waitForDone: false,
+        waitForDone: true,
         groupId: null,
         status: 'ready',
         timeSpentSeconds: null,

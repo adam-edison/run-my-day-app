@@ -188,24 +188,6 @@ describe('the time of a view', () => {
     day.close();
   });
 
-  it('does not count the 30 min that the app was closed', async () => {
-    const view = toLimitedView('Errands', { unit: 'minutes', count: 10 });
-    const day = await startViewRun([view], { tasks: [toErrand('Clean car', 30)] });
-    await vi.advanceTimersByTimeAsync(4 * MINUTE);
-    await day.send({ type: 'closed' });
-    day.close();
-    await vi.advanceTimersByTimeAsync(30 * MINUTE);
-
-    await day.open();
-    await vi.advanceTimersByTimeAsync(5 * MINUTE);
-    const beforeEnd = readCurrentStep(day);
-    await vi.advanceTimersByTimeAsync(MINUTE);
-
-    expect(beforeEnd).toBe('Clean car');
-    expect(readCurrentStep(day)).toBe('complete');
-    day.close();
-  });
-
   it('ends without the background step Wash, which runs its 45 min to the end', async () => {
     const laundry = {
       ...toStepTask('Laundry', [

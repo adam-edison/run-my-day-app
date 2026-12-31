@@ -10,7 +10,7 @@ import type {
 import type { DayAndTimeHistory, DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 
 export interface CalendarEventsApiInterface {
-  findEvents(): Promise<CalendarEventsRead>;
+  findEvents(signal: AbortSignal): Promise<CalendarEventsRead>;
   readDay(day: CalendarDay, signal: AbortSignal): Promise<CalendarDayRead>;
 }
 

@@ -157,12 +157,12 @@ describe('a run while its changes are sent to the server', () => {
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeOnTheScreen();
     expect(screen.queryByLabelText('Current step')).not.toBeOnTheScreen();
 
-    await passSeconds(900);
+    await passSeconds(660);
     await act(async () => server.signIn());
     await screen.findByLabelText('Current step');
 
     expect(getCurrentStep().getByRole('heading', { name: 'Shower' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
-    expect(getTimeLeft()).toHaveTextContent(/^(5:00|4:59)$/);
+    expect(getTimeLeft()).toHaveTextContent(/^(4:00|3:59)$/);
   });
 });

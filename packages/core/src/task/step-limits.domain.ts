@@ -10,7 +10,7 @@ export const maxTimeSpentSeconds = 2_147_483_647;
 
 export const defaultStepLoopCount = 1;
 
-export const defaultStepWaitForDone = false;
+export const defaultStepWaitForDone = true;
 
 export const defaultStepRunsInBackground = false;
 

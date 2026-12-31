@@ -13,6 +13,7 @@ import {
   toReturnedRuns,
   toUnstartedTasks,
 } from './run-list-background.helpers';
+import { listBlockStartsAfter } from './run-restore.helpers';
 import { createDeviceListSetup } from './run-list-device-setup.helpers';
 
 const BACKGROUND_TIMER_ID = 'backgroundTimer';
@@ -56,7 +57,8 @@ export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRu
         }
       }),
       placeTasks: enqueueActions(({ context, enqueue }) => {
-        listChangedPlacements(context).forEach(({ actor, ...placement }) =>
+        const now = readNow(clock);
+        listChangedPlacements(context, now).forEach(({ actor, ...placement }) =>
           enqueue.sendTo(actor, { type: 'tasksPlaced', ...placement })
         );
 
@@ -73,13 +75,16 @@ export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRu
 
         const now = readNow(clock);
         const runId = apis.ids.createId();
-        toReturnedRuns(context.background, { runId, now }).forEach(({ savedRun, background }) => {
+        toReturnedRuns(context, { runId, now }).forEach(({ savedRun, background }) => {
+          const returnedAt = savedRun.currentStartedAt;
+          const listed = { ...context, runs: [savedRun], background };
+          const [heldFrom = null] = listBlockStartsAfter(returnedAt, listed, { ...context, now });
           enqueue.assign(({ spawn }) => {
             const { source } = savedRun;
             const { deviceTimeZone, runs } = context;
             const { nextBlock } = context;
-            const isStartRecorded = false;
-            const input = { deviceTimeZone, runId, source, savedRun, isStartRecorded, nextBlock };
+            const saved = { savedRun, isStartRecorded: false, heldFrom };
+            const input = { deviceTimeZone, runId, source, nextBlock, ...saved };
             const actor = spawn('routineRun', { id: runId, input, syncSnapshot: true });
             const returned = { actor, snapshot: actor.getSnapshot() };
             return { runs: [...runs, returned], background, message: null };

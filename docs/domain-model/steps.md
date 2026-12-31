@@ -37,7 +37,7 @@ Exactly one step is current at a time. It stays current until you confirm it don
 
 The run screen of every running step has a button that opens the page of that step. The run goes on while you look at the page.
 
-Each step has a "wait for done" setting, off for a new step. With it off, the next step starts when the step's time runs out. With it on, the step counts into overtime until you confirm it is done. Confirming sets the step's real end time. The last step of a task follows its own setting too. When the last step has wait for done off, the task completes when that step's time runs out.
+Each step has a "wait for done" setting, on for a new step. With it off, the next step starts when the step's time runs out. With it on, the step counts into overtime until you confirm it is done. Confirming sets the step's real end time. The last step of a task follows its own setting too. When the last step has wait for done off, the task completes when that step's time runs out.
 
 ```text
 Pack gym bag, estimate 5 min, wait for done

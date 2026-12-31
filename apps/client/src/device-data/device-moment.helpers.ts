@@ -1,14 +1,16 @@
 import type { DeviceMoment } from '@run-my-day/core/sync';
+import { toDoneMoment } from '@run-my-day/core/task';
 
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DeviceStoreInterface, TaskValuesMoment } from './device-data.domain';
 
 export function readDeviceMoment(
   store: DeviceStoreInterface,
-  clock: ClockClientInterface
+  clock: ClockClientInterface,
+  doneAt?: string
 ): DeviceMoment {
   const { versions, now } = readTaskMoment(store, clock);
-  return { history: versions, now };
+  return { history: versions, now: toDoneMoment({ doneAt }, now) };
 }
 
 export function readTaskMoment(

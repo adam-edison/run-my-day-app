@@ -56,7 +56,8 @@ export function toEndedStepContents(
   const { taskId, stepId, stepTitle, elapsedSeconds = 0 } = step;
   const run = toCurrentLoop(step, context);
   const timeSpentSeconds = elapsedSeconds + realSeconds;
-  const request = { id: taskId, stepId, timeSpentSeconds, run };
+  const doneAt = new Date(endedAt).toISOString();
+  const request = { id: taskId, stepId, timeSpentSeconds, doneAt, run };
   return {
     ...toStepRunContents(context, { outcome: 'done', realSeconds, endedAt }),
     ...toBlockAfterStep(context, { outcome: 'done', playedSeconds: realSeconds }, endedAt),
@@ -145,16 +146,12 @@ function toAddedSeconds(
 }
 
 function toPausedSeconds(
-  { pausedAt, pausedMilliseconds, downtimes, currentStartedAt }: RoutineRunContext,
+  { pausedAt, pausedMilliseconds }: RoutineRunContext,
   endedAt: number
 ): number {
   const openPause = pausedAt === null ? 0 : endedAt - pausedAt;
-  const ownDowntimes = downtimes.filter(({ startedAt }) => startedAt >= currentStartedAt);
-  const downMilliseconds = ownDowntimes
-    .map(({ startedAt, endedAt: downUntil }) => downUntil - startedAt)
-    .reduce((sum, length) => sum + length, 0);
-  const paused = pausedMilliseconds + openPause - downMilliseconds;
-  return Math.round(Math.max(0, paused) / MILLISECONDS_PER_SECOND);
+  const paused = Math.max(0, pausedMilliseconds + openPause);
+  return Math.round(paused / MILLISECONDS_PER_SECOND);
 }
 
 function toCurrentLoop(step: RunStep, context: RoutineRunContext): RunLoop {

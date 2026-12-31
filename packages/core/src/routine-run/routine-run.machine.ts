@@ -1,4 +1,4 @@
-import { assign, sendParent, setup } from 'xstate';
+import { assign, raise, sendParent, setup } from 'xstate';
 
 import type { RoutineRunApis, RoutineRunClock, RoutineRunMachineTypes } from './routine-run.domain';
 import { backgroundGuards, createBackgroundContents, waitingState } from './run-background.helpers';
@@ -8,10 +8,11 @@ import {
   createRunGuards,
   toFirstContents,
 } from './routine-run-actions.helpers';
-import { isRunGoing, keepingState } from './run-going.helpers';
+import { isRunGoing } from './run-going.helpers';
 import { innerRunStates, startingRecord } from './run-log-states.helpers';
 import { createSkipContents } from './run-skip.helpers';
-import { createCalendarContents, createCalendarGuards } from './run-calendar.helpers';
+import { calendarGuards, createCalendarContents } from './run-calendar.helpers';
+import { catchUpContents, createCatchUpGuards } from './run-catch-up.helpers';
 import { advancingState, runTransitions } from './run-transitions.helpers';
 import { toRunEndRecord, toRunStartRecord } from './run-record.helpers';
 import { innerRunContents } from './inner-run.helpers';
@@ -32,6 +33,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
     ...createBackgroundContents(clock),
     ...createCalendarContents(clock, apis.ids),
     ...createViewStopContents(clock),
+    ...catchUpContents,
     ...innerRunContents,
   };
   return setup({
@@ -42,7 +44,8 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       ...createRunGuards(clock),
       ...createViewStopGuards(clock),
       ...backgroundGuards,
-      ...createCalendarGuards(clock),
+      ...calendarGuards,
+      ...createCatchUpGuards(clock),
     },
     actions: {
       ...createRunWrites(apis, clock),
@@ -59,7 +62,12 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       followCalendar: assign(contents.calendarFollowed),
       planSteps: assign(contents.stepsPlanned),
       startStep: assign(contents.stepStarted),
+      followBlockEnd: assign(contents.blockEndFollowed),
       endBlock: assign(contents.blockEnded),
+      pauseAsPlanned: assign(contents.pausedAsPlanned),
+      keepPausePlan: assign(contents.pausePlanKept),
+      raiseResumed: raise({ type: 'resumed' }),
+      followResume: assign(contents.waitingResumed),
       followInnerRuns: assign(contents.innerRunsFollowed),
       stopInnerRuns: assign(contents.innerRunsStopped),
       dropInnerRunRecord: assign(contents.innerRunRecorded),
@@ -79,11 +87,6 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
     states: {
       opening: {
         always: [
-          {
-            guard: 'isBlockPast',
-            target: '#routineRun.active.run.stopped',
-            actions: ['endBlock', 'stopInnerRuns', 'saveRun'],
-          },
           { guard: 'isRestored', target: 'active', actions: 'saveRun' },
           { target: 'loading' },
         ],
@@ -103,7 +106,6 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
         on: {
           stepRefused: { actions: 'recordStepRefusal' },
           noteClosed: { actions: 'closeNote' },
-          pageHidden: { guard: isRunGoing, actions: 'saveRun' },
         },
         states: {
           run: {
@@ -164,7 +166,6 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
               },
             },
           },
-          keeping: keepingState,
         },
       },
     },

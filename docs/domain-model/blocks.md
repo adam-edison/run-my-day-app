@@ -103,7 +103,7 @@ Friday     -> Water plants once
 
 A task view can have a limit: a number of tasks or a number of minutes. The limit belongs to the view, as tasks.md describes. Each run of the view in a block or a routine ends when its limit is reached. A minutes limit works like the end of a block. Each step starts while the view has time left, also when the step needs more time than that. The run screen then shows the line above the countdown, as Look-ahead and buffer describes. It has the name of the view, the time that the view has left, and the time that the step needs. You can open the page of the step from the run screen. When the time of the view is up, the running step is interrupted, and it keeps its elapsed time. The view's next run continues it. A task that a limit stops partway resumes at its next step with the Ready or Interrupted status in the view's next run. A task that a limit stopped partway, and that you finish somewhere else before the view's next run, is passed over in that run. A task that a limit stopped in the view's last position in the block stays partly done and due.
 
-Overtime and an extension do not give the view more time. The view's time counts only while you play it, so a pause does not use it. A step in the background keeps running when the view ends.
+Overtime and an extension do not give the view more time. A pause does not use the view's time. The time goes on while the app is closed, as app-downtime.md describes. A step in the background keeps running when the view ends.
 
 ```text
 Work block 09:00-10:00: 1. Errands view (limit 10 min)  2. Email view
