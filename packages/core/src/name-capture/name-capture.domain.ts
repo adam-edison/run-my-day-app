@@ -1,6 +1,9 @@
+export type AfterAdd = 'stay' | 'close' | 'open';
+
 export interface CapturedItem {
   id: string;
-  isEditorWanted: boolean;
+  name: string;
+  afterAdd: AfterAdd;
 }
 
 export interface NameCaptureRequest {
@@ -25,7 +28,7 @@ export interface NameCaptureEffects {
 
 export interface NameCaptureContext {
   request: NameCaptureRequest;
-  isEditorWanted: boolean;
+  afterAdd: AfterAdd;
   unconfirmedRequest: NameCaptureRequest | null;
   isSaveUnconfirmed: boolean;
   nameError: string | null;
@@ -34,7 +37,7 @@ export interface NameCaptureContext {
 
 export type NameCaptureEvent =
   | { type: 'nameChanged' }
-  | { type: 'submitted'; name: string; operationId: string; isEditorWanted: boolean }
+  | { type: 'submitted'; name: string; operationId: string; afterAdd: AfterAdd }
   | { type: 'saved'; id: string }
   | { type: 'saveRefused'; rejection: NameCaptureRejection }
   | { type: 'saveUnconfirmed' };
@@ -51,7 +54,7 @@ export interface NameCapturePieceInput {
 
 export const initialNameCaptureContents: NameCaptureContext = {
   request: { name: '' },
-  isEditorWanted: false,
+  afterAdd: 'stay',
   unconfirmedRequest: null,
   isSaveUnconfirmed: false,
   nameError: null,

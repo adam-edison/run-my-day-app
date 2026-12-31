@@ -5,7 +5,7 @@ import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { createDeviceAppClients } from '../../_fixtures/device-data/device-app-clients';
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
 import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
-import { readEntryNames, toRoutine } from '../../_fixtures/routine/routine-editor';
+import { openAddPicker, readEntryNames, toRoutine } from '../../_fixtures/routine/routine-editor';
 import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 
 const showerId = '6e9d7c1f-9e4b-4b54-9e3f-1b2a5a8b0d22';
@@ -114,6 +114,23 @@ describe('an open routine while another device makes changes', () => {
     expect(screen.getByRole('button', { name: 'Restore' })).toBeOnTheScreen();
     expect(screen.queryByText('Archive this routine?')).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('closes the picker when another device archives the routine', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const server = new DeviceServerFake({
+      routines: [toRoutine(morningId, 'Morning routine', [])],
+    });
+    const database = await openDeviceDatabase();
+    await openSignedInScreens(createDeviceAppClients(database, server), `/routines/${morningId}`);
+    await user.type(await openAddPicker(user), 'Stre');
+    await server.routineApi.archiveRoutine({ id: morningId });
+
+    await act(async () => server.changeStream.sendSignal({ type: 'changed', area: 'copy' }));
+    await act(() => jest.advanceTimersByTimeAsync(2000));
+
+    expect(screen.queryByLabelText('Task, routine, or view')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Restore' })).toBeOnTheScreen();
   });
 
   it('says that a new name is not saved when the routine was archived elsewhere', async () => {

@@ -14,7 +14,8 @@ import { useOutlineMenu } from '../../outline/hooks/use-outline-menu.hook';
 import { useRoutineEditor } from '../hooks/use-routine-editor.hook';
 import type { RoutineEditorScreenProps } from '../routine.domain';
 import { toRoutineMenuItems } from '../routine-menu.helpers';
-import { toCreatedTaskError, toRoutineEditorError, toTaskAddError } from '../routine.messages';
+import { toTaskAddError } from '../routine-add.messages';
+import { toCreatedTaskError, toRoutineEditorError } from '../routine.messages';
 import { AddEntryForm } from './AddEntryForm.component';
 import { EntryList } from './EntryList.component';
 import { RoutineLastRun } from './RoutineLastRun.component';
@@ -102,11 +103,12 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           routineName={state.name}
           title={editor.taskTitle}
           titleError={state.taskTitleError}
-          saveError={toTaskAddError(state.taskAddProblem)}
+          saveError={toTaskAddError(state.taskAddProblem, editor.isPickerOpen)}
           editorError={reasons.picker}
           matches={editor.matches}
           canAdd={canEdit}
           isAdding={state.isAddingTask}
+          addedName={editor.addedName}
           onChangeTitle={editor.changeTaskTitle}
           onChooseEntry={editor.chooseEntry}
           onSubmitTitle={editor.submitTaskTitle}

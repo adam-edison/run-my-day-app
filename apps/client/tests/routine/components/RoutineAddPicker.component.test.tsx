@@ -62,7 +62,8 @@ describe('the picker of the routine editor', () => {
     await act(() => fireEvent(field, 'keyPress', up));
     await user.type(field, '', { submitEditing: true });
 
-    await waitFor(() => expect(screen.queryByLabelText('Task, routine, or view')).toBeNull());
+    expect(screen.getByText('Added "Shower".')).toBeOnTheScreen();
+    expect(field).toHaveDisplayValue('');
     expect(readEntryNames()).toEqual(['Shower']);
     expect(taskApi.tasks).toHaveLength(2);
   });
@@ -121,6 +122,20 @@ describe('the picker of the routine editor', () => {
     expect(taskApi.tasks.map(task => task.title)).toEqual(['Shower', 'Shower']);
     await openAddPicker(user);
     expect(screen.getAllByRole('option', { name: 'Add Shower' })).toHaveLength(2);
+  });
+
+  it('adds a task and closes when its row is pressed', async () => {
+    const shower = toTask('shower', 'Shower', [5]);
+    const morning = toRoutine('morning', 'Morning routine', []);
+    const { clients } = createRoutineClients([morning], [shower]);
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup();
+    await openAddPicker(user);
+
+    await user.press(screen.getByRole('option', { name: 'Add Shower' }));
+
+    await waitFor(() => expect(screen.queryByLabelText('Task, routine, or view')).toBeNull());
+    expect(readEntryNames()).toEqual(['Shower']);
   });
 
   it('shows one refusal inside the open picker when the open routine is picked', async () => {

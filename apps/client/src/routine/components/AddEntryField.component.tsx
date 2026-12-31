@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { AddedMessage } from '../../form/components/AddedMessage.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
 import { SaveStatus } from '../../form/components/SaveStatus.component';
@@ -7,7 +8,7 @@ import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import { cardPadding } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import type { AddEntryFieldProps } from '../routine.domain';
-import { ADD_ENTRY_TEXTS } from '../routine.messages';
+import { ADD_ENTRY_TEXTS } from '../routine-add.messages';
 
 export function AddEntryField({
   title,
@@ -16,6 +17,7 @@ export function AddEntryField({
   editorError,
   canAdd,
   isAdding,
+  addedName,
   listId,
   highlightedId,
   onKeyPress,
@@ -61,6 +63,7 @@ export function AddEntryField({
         saveError={saveError}
       />
       <FormErrorMessage message={editorError} />
+      <AddedMessage name={editorError === null ? addedName : null} />
     </View>
   );
 }

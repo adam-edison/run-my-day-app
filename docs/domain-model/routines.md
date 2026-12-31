@@ -201,6 +201,8 @@ Wed  Water plants plays
 Dec 1  Pay rent plays, and keeps playing until you complete it
 ```
 
+You can add several tasks, routines, and task views to a routine in a row. You type a name and press Enter. The app adds the item to the end of the routine, and the list to choose from stays open with an empty field. When you press an item in that list, the app adds it and closes the list. Each item that you add is one change, so each Undo takes back one item.
+
 A task you create as you add it to a routine repeats daily, due today. It plays at the routine's next run, and it comes back each day after you complete it. You can still change or remove its due date and repeat.
 
 ```text

@@ -6,7 +6,7 @@ import { SaveStatus } from '../../form/components/SaveStatus.component';
 import { cardPadding } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import type { AddEntryFormProps } from '../routine.domain';
-import { ADD_ENTRY_TEXTS, toAddOpenerLabel } from '../routine.messages';
+import { ADD_ENTRY_TEXTS, toAddOpenerLabel } from '../routine-add.messages';
 import { AddEntryOpener } from './AddEntryOpener.component';
 import { AddEntryPicker } from './AddEntryPicker.component';
 

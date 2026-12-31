@@ -1,5 +1,6 @@
 import { assertEvent } from 'xstate';
 
+import { withoutAddedText } from '../name-capture/name-capture.helpers';
 import { fromAttempt } from '../screen/attempt.helpers';
 import type {
   LabelChange,
@@ -16,7 +17,7 @@ export function toOpenedDraft({ event }: LabelManagePieceInput) {
 
 export function toRequestedDraft({ event }: LabelManagePieceInput) {
   assertEvent(event, 'createRequested');
-  return { draft: event.draft };
+  return { draft: event.draft, nextColor: null };
 }
 
 export function toChangedDraft({ context, event }: LabelManagePieceInput) {
@@ -32,6 +33,20 @@ export function toOpenedDelete({ event }: LabelManagePieceInput) {
 
 export function toSaveChange({ context: { draft } }: LabelManagePieceInput) {
   return { change: draft === null ? null : { type: 'save' as const, draft }, draftProblem: null };
+}
+
+export function toNextColor({ event }: LabelManagePieceInput) {
+  assertEvent(event, 'saveRequested');
+  return { nextColor: event.nextColor };
+}
+
+export function toNextDraft({ context: { draft, change, nextColor } }: LabelManagePieceInput) {
+  if (draft === null || nextColor === null || change?.type !== 'save') {
+    return { draft: null, draftProblem: null };
+  }
+
+  const name = withoutAddedText(draft.name, change.draft.name);
+  return { draft: { ...draft, name, color: nextColor }, draftProblem: null };
 }
 
 export function toMoveChange({ event }: LabelManagePieceInput) {

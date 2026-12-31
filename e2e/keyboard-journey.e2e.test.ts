@@ -1,3 +1,4 @@
+import { createTagByKeyboard } from './_fixtures/add-in-a-row-keyboard';
 import { blocksCalendarMenu, calendarTest, openCalendarPageAsNewUser } from './_fixtures/calendar';
 import { setRepeatButton } from './_fixtures/custom-repeat';
 import { dueRow, repeatRow } from './_fixtures/detail-rows';
@@ -153,7 +154,7 @@ calendarTest(
       await page.keyboard.press('Tab');
       await expect(page.getByRole('button', { name: 'Category, None' })).toBeFocused();
       await page.keyboard.press('Tab');
-      await expect(page.getByRole('button', { name: 'Tags, None' })).toBeFocused();
+      await createTagByKeyboard(page);
       await page.keyboard.press('Tab');
       await expect(notesRow(page)).toBeFocused();
     });

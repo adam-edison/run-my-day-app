@@ -10,8 +10,7 @@ export async function useRoutinesByKeyboard(page: Page): Promise<void> {
   await page.goto(`/routines/${evening}`);
   await expect(name).toHaveValue('Evening routine');
 
-  await addEntry(page, 'Warm');
-  await addEntry(page, 'Stretch');
+  await addThreeEntries(page);
   await moveAndRemoveEntry(page);
 
   await page.getByRole('link', { name: /^Warm up, Included routine/ }).focus();
@@ -25,15 +24,30 @@ export async function useRoutinesByKeyboard(page: Page): Promise<void> {
   await archiveOpenRoutine(page);
 }
 
-async function addEntry(page: Page, start: string): Promise<void> {
+async function addThreeEntries(page: Page): Promise<void> {
   const opener = page.getByRole('button', { name: 'Add a task, routine, or view' });
   const field = page.getByRole('combobox', { name: 'Task, routine, or view' });
   await opener.focus();
   await page.keyboard.press('Enter');
   await expect(field).toBeFocused();
-  await page.keyboard.type(start);
+
+  await page.keyboard.type('Warm');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
+  await expect(page.getByText('Added "Warm up".')).toBeVisible();
+  await expect(field).toBeFocused();
+  await page.keyboard.type('Stretch');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Added "Stretch".')).toBeVisible();
+  await expect(field).toBeFocused();
+  await page.keyboard.type('Shower');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Added "Shower".')).toBeVisible();
+  await expect(field).toHaveValue('');
+  await expect(field).toBeFocused();
+
+  await page.keyboard.press('Escape');
   await expect(field).toBeHidden();
   await expect(opener).toBeFocused();
 }
@@ -43,10 +57,10 @@ async function moveAndRemoveEntry(page: Page): Promise<void> {
   const rows = list.getByRole('listitem');
   const handle = page.getByLabel('Move Stretch', { exact: true });
   const checkbox = page.getByRole('checkbox', { name: 'Select Stretch' });
-  await expect(rows).toHaveText([/Warm up/, /Stretch/]);
+  await expect(rows).toHaveText([/Warm up/, /Stretch/, /Shower/]);
   await handle.focus();
   await page.keyboard.press('Alt+ArrowUp');
-  await expect(rows).toHaveText([/Stretch/, /Warm up/]);
+  await expect(rows).toHaveText([/Stretch/, /Warm up/, /Shower/]);
 
   await page.getByRole('button', { name: 'More', exact: true }).focus();
   await page.keyboard.press('Enter');
@@ -59,7 +73,7 @@ async function moveAndRemoveEntry(page: Page): Promise<void> {
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: 'Done', exact: true }).focus();
   await page.keyboard.press('Enter');
-  await expect(rows).toHaveText([/Warm up/]);
+  await expect(rows).toHaveText([/Warm up/, /Shower/]);
 }
 
 async function archiveOpenRoutine(page: Page): Promise<void> {

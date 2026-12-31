@@ -80,7 +80,12 @@ export function TaskEditorForm({
         onChange={onChangeLabels}
       />
       <NotesRow notes={notes} commentCount={commentCount} onPress={onOpenNotes} />
-      <StepList {...stepListProps} canEdit={canEdit} isReadOnly={isReadOnly} />
+      <StepList
+        {...stepListProps}
+        saveError={errorMessage}
+        canEdit={canEdit}
+        isReadOnly={isReadOnly}
+      />
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
+import { screen, userEvent, within } from '@testing-library/react-native';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { TaskViewApiFake } from '../../_fakes/task-view/task-view-api.fake';
@@ -103,7 +103,7 @@ describe('adding a task on the Tasks page with a view chosen', () => {
     await user.press(await screen.findByRole('menuitem', { name: 'Started' }));
     await user.press(screen.getByRole('button', { name: 'Add task' }));
 
-    await waitFor(() => expect(screen.queryByLabelText('Add a task')).toBeNull());
+    expect(await screen.findByText('Added "Call bank".')).toBeOnTheScreen();
     expect(taskApi.tasks.map(task => [task.title, task.status, task.due])).toEqual([
       ['Prep slides', 'ready', null],
       ['Pay rent', 'ready', { date: '2026-12-17', time: null, isOptional: false }],
