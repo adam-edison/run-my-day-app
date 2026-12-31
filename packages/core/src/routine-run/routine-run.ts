@@ -26,6 +26,7 @@ export {
   isGoingPhase,
   listGoingRuns,
   listGoingStepRuns,
+  listPausedRunStates,
   listRunStates,
   toRoutineRunState,
   toRunListState,
