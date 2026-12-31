@@ -7,7 +7,12 @@ import type { RunListEvent } from './run-list.domain';
 import { writeRun } from './routine-run-requests.helpers';
 import { readNow } from './routine-run-steps.helpers';
 import { createBackgroundListSetup } from './run-list-background-setup.helpers';
-import { isBlockDue, listFollowedCalendars, toCalendarOutlooks } from './run-list-blocks.helpers';
+import {
+  isBlockDue,
+  listFollowedCalendars,
+  toBlocksElsewhere,
+  toCalendarOutlooks,
+} from './run-list-blocks.helpers';
 
 const BLOCK_LISTS_ID = 'blockLists';
 const BLOCK_TIMER_ID = 'blockTimer';
@@ -16,7 +21,12 @@ const LONGEST_TIMER_MILLISECONDS = 2_147_483_647;
 
 const unconfirmedEvents = new Set<RunListEvent['type']>(['itemsRead', 'calendarDue']);
 
-export const followedCalendar = ['followCalendar', 'expectNextBlock', 'tellRuns'] as const;
+export const followedCalendar = [
+  'followCalendar',
+  'recordBlocksElsewhere',
+  'expectNextBlock',
+  'tellRuns',
+] as const;
 
 export const endedBlocks = ['rememberEndedBlocks'] as const;
 
@@ -86,6 +96,10 @@ export function createBlockListSetup(apis: RoutineRunApis, clock: RoutineRunCloc
           enqueue.assign({ eventMemory });
           enqueue(() => writeRun(() => apis.runStore.saveEventMemory(eventMemory)));
         }
+      }),
+      recordBlocksElsewhere: assign(({ context }) => {
+        const now = readNow(clock);
+        return { blocksElsewhere: toBlocksElsewhere(context, now, apis.ids) };
       }),
       expectNextBlock: enqueueActions(({ context, enqueue }) => {
         const { blockLists: lists, deviceTimeZone, eventMemory } = context;

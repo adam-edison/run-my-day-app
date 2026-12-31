@@ -3,7 +3,7 @@ import type { FollowedCalendar } from './calendar-following.domain';
 import { toFollowedCalendar } from './calendar-following.helpers';
 import type { RunIdsInterface } from './inner-run.domain';
 import type { CalendarOutlook } from './run-block.domain';
-import type { ListedRun, RunListContext } from './run-list.domain';
+import type { BlocksElsewhere, ListedRun, RunListContext } from './run-list.domain';
 import { listBusyTaskIds } from './run-list-background.helpers';
 import { isGoing } from './run-list-state.helpers';
 
@@ -28,6 +28,29 @@ export function listFollowedCalendars(
   const moment = { lists, deviceTimeZone, busyTaskIds: listBusyTaskIds(context), openedAt, now };
   const goingRunIds = runs.filter(isGoing).map(({ actor }) => actor.id);
   return [toFollowedCalendar(moment, { memory, goingRunIds }, ids)];
+}
+
+export function toBlocksElsewhere(
+  context: RunListContext,
+  now: number,
+  ids: RunIdsInterface
+): BlocksElsewhere {
+  const { blockLists: lists, deviceTimeZone, elsewhere, openedAt } = context;
+
+  if (lists === null || elsewhere === null) {
+    return { waiting: [], endedRunIds: [] };
+  }
+
+  const moment = { lists, deviceTimeZone, busyTaskIds: listBusyTaskIds(context), openedAt, now };
+  const goingRunIds = elsewhere.runs.map(({ runId }) => runId);
+  const known = { memory: elsewhere.eventMemory, goingRunIds };
+  const { startedRuns, endings } = toFollowedCalendar(moment, known, ids);
+  return {
+    waiting: startedRuns.flatMap(({ name, block }) =>
+      block ? [{ runId: block.eventId, name, isPaused: false }] : []
+    ),
+    endedRunIds: endings.map(({ runId }) => runId),
+  };
 }
 
 export function isBlockDue({ startedRuns, messages }: FollowedCalendar): boolean {

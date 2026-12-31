@@ -33,7 +33,8 @@ mockup are samples.
   Comments each have an icon in their bar that collapses or expands all of their headers.
 - Home shows what runs now and what comes next. The whole day has its own page.
 - While a routine runs on another device, a bar above the bottom bar shows its name and "Run here"
-  on every page. It shows no step and no time. Pressing "Run here" moves the run to this device.
+  on every page. It shows no step and no time. Pressing "Run here" moves the run to this device. The bar also
+  shows for a block whose event is on while the running device is off.
 - Each paused run has a bar of its own below it, the newest first. That bar says "paused on another
   device". "Run here" runs that routine on this device, and the other runs wait as paused. More than
   three bars scroll.

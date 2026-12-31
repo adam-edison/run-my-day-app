@@ -1,5 +1,4 @@
 import type { RoutineRunPhase, RoutineRunState } from './routine-run.domain';
-import type { RunningDevice } from '../running-device/running-device.domain';
 import { toRunPhase, toRunState } from './routine-run-state.helpers';
 import type {
   BlockMessage,
@@ -60,7 +59,7 @@ export function toRunListState(snapshot: RunListSnapshot): RunListState {
   const isStartLoading = phase === 'loading' && context.request?.type !== 'runHere';
   return {
     waitingRuns,
-    runsElsewhere: isStartLoading ? [] : toRunsElsewhere(context.elsewhere),
+    runsElsewhere: isStartLoading ? [] : toRunsElsewhere(context),
     hasOtherRunningDevice: context.elsewhere !== null,
     message: context.message ?? blockMessage,
   };
@@ -108,12 +107,18 @@ function isInFirstStep(run: ListedRun): boolean {
   return isGoing(run) && run.snapshot.context.currentIndex === 0;
 }
 
-function toRunsElsewhere(elsewhere: RunningDevice | null): RunElsewhere[] {
-  const newestFirst = toRunsInPauseOrder(elsewhere?.runs ?? []).reverse();
+function toRunsElsewhere({
+  elsewhere,
+  blocksElsewhere,
+}: Pick<RunListContext, 'elsewhere' | 'blocksElsewhere'>): RunElsewhere[] {
+  const { waiting, endedRunIds } = blocksElsewhere;
+  const going = (elsewhere?.runs ?? []).filter(({ runId }) => !endedRunIds.includes(runId));
+  const newestFirst = toRunsInPauseOrder(going).reverse();
   const listed = newestFirst.filter((run, index) => index === 0 || !isRunWaiting(run));
-  return listed.map(({ runId, name, pausedAt }) => ({
+  const runs = listed.map(({ runId, name, pausedAt }) => ({
     runId,
     name,
     isPaused: pausedAt !== null,
   }));
+  return [...waiting, ...runs];
 }

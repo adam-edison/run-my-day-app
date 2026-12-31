@@ -15,6 +15,7 @@ const resumedRun = ['takeRuns', 'resumeRun', 'holdWaitingRuns', ...placedTasks] 
 
 const followedDevice = [
   'followDevice',
+  'recordBlocksElsewhere',
   'holdWaitingRuns',
   'endBackgroundSteps',
   'startBackgroundTimer',
@@ -99,7 +100,7 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
           blocksConfirmed: { actions: calendarFollowing },
           calendarDue: { actions: calendarFollowing },
           runsRead: [{ guard: 'isReadBeforeMove' }, { actions: followedDevice }],
-          runHere: { guard: 'hasRunsElsewhere', target: '.moving', actions: 'keepRequest' },
+          runHere: { guard: 'isShownElsewhere', target: '.moving', actions: 'keepRequest' },
           runRequested: [
             { guard: 'isRunListed', actions: resumedRun },
             { guard: 'isStarting' },

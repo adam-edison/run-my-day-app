@@ -22,6 +22,8 @@ export function createDeviceListSetup(apis: RoutineRunApis, clock: RoutineRunClo
       isReadBeforeMove,
       isRequestElsewhere,
       hasRunsElsewhere: ({ context }) => hasRunsElsewhere(context),
+      isShownElsewhere: ({ context }) =>
+        hasRunsElsewhere(context) || context.blocksElsewhere.waiting.length > 0,
     },
     actions: {
       raiseMovedRequest: enqueueActions(({ context, enqueue }) => {

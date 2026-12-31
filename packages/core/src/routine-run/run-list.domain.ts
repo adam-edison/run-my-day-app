@@ -21,6 +21,7 @@ export const emptyRunList = {
   runs: [],
   startingRun: null,
   elsewhere: null,
+  blocksElsewhere: { waiting: [], endedRunIds: [] },
   movedFromTakenAt: 0,
   request: null,
   message: null,
@@ -83,6 +84,11 @@ export interface RunElsewhere {
   isPaused: boolean;
 }
 
+export interface BlocksElsewhere {
+  waiting: RunElsewhere[];
+  endedRunIds: string[];
+}
+
 export interface RunListState {
   waitingRuns: WaitingRun[];
   runsElsewhere: RunElsewhere[];
@@ -106,6 +112,7 @@ export interface RunListContext extends RunListInput {
   runs: ListedRun[];
   startingRun: ListedRun | null;
   elsewhere: RunningDevice | null;
+  blocksElsewhere: BlocksElsewhere;
   movedFromTakenAt: number;
   request: RunRequest | null;
   message: RunMessage | null;
