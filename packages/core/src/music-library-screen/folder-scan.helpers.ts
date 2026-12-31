@@ -8,8 +8,8 @@ import type {
   FolderScanResult,
   MusicFileEntry,
   OpenedMusicFolder,
-  ScanRun,
 } from './music-library-screen.domain';
+import type { ScanRun } from './scan.domain';
 
 const FILES_AT_ONCE = 8;
 
@@ -38,6 +38,7 @@ export async function scanFolder(
     return { type: 'notOpened', folderId, problem: opened.problem };
   }
 
+  await run.catalog.startFolderScan(folderId);
   const savedFiles = await run.catalog.readSavedFiles(folderId);
   const versions = savedFiles.map(({ path, version }) => [path, version] as const);
   const savedVersions = new Map(versions);

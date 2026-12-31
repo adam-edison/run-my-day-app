@@ -19,3 +19,11 @@ export const track = pgTable(
     createSignedInUserPolicy(table.userId),
   ]
 ).enableRLS();
+
+export const trackColumns = {
+  title: track.title,
+  artist: track.artist,
+  album: track.album,
+  lengthInSeconds: track.lengthInSeconds,
+  fileName: track.fileName,
+};

@@ -68,6 +68,7 @@ mockup are samples.
   the track, the title, the artist, a slider, and buttons for previous, pause, and next. During a run,
   the music bar is above the bar of the running step.
   - The image is a music note until #915.
+  - Pressing the image, the title, or the artist opens Track details of the track that plays.
   - Only the pictures of Home and the Music pages show this music bar. The other pictures still show an
     older bar of the running step, with a music icon.
 - A track in the Library has a + button on its left, which adds it to a playlist, and a play button on
@@ -75,6 +76,10 @@ mockup are samples.
 - Pressing a track in the Library opens Track details. Holding it or right-clicking it does the same.
   - Until #761, Track details only shows the values, as text without boxes and without Save. It also
     shows the album artist, the disc number, the track number, the length, and the date added.
+  - Track details also shows how many times the track has played, and the day it last played. These two
+    values are always text.
+- A track has a red warning icon on the left of its length when its file is missing on this device.
+  A playlist and the Library both show it. The title keeps its normal color.
 - Steps move by dragging. They have no up and down buttons.
 - A step dropped anywhere on a group goes into the group. The group has an outline during the drag.
 - A row of the step list only shows its step. Pressing the row opens the step editor, which is a page

@@ -17,14 +17,16 @@ export function PlaylistTrackRow({
   onToggleSelected,
 }: PlaylistTrackRowProps) {
   const styles = useStyles();
-  const { key, track } = entry;
+  const { key, track, isMissing } = entry;
   const title = toPlaylistTrackTitle(track);
   const isCurrent = key === player.currentKey;
+  const isSkipped = isMissing && !player.isPlaying;
   const onToggle = onToggleSelected === null ? null : () => onToggleSelected(key);
+  const action = isCurrent && player.isPlaying ? 'Pause' : 'Play';
   const playProps = {
     role: 'button',
-    'aria-label': `${isCurrent && player.isPlaying ? 'Pause' : 'Play'} ${title}`,
-    onPress: () => player.togglePlace(key),
+    'aria-label': `${action} ${title}${isMissing ? ', file missing' : ''}`,
+    onPress: () => (isSkipped ? player.playFrom(key) : player.togglePlace(key)),
   } as const;
 
   return (
@@ -43,7 +45,7 @@ export function PlaylistTrackRow({
         style={styles.contents}
         {...(onToggle === null ? playProps : { tabIndex: -1, onPress: onToggle })}
       >
-        <TrackText track={track} isCurrent={isCurrent} />
+        <TrackText track={track} isCurrent={isCurrent} isMissing={isMissing} />
       </Pressable>
     </SortableEntryRow>
   );

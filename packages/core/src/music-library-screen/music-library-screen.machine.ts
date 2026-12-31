@@ -81,6 +81,7 @@ export function createMusicLibraryScreenMachine(ports: MusicLibraryPorts) {
           removeRequested: { target: 'saving', actions: 'clearNotice' },
           clearRequested: { target: 'clearing', actions: 'clearNotice' },
           scanRequested: { target: 'scanning', actions: 'clearNotice' },
+          missingFilesChanged: 'loading',
         },
       },
       picking: {

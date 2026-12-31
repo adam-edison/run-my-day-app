@@ -1,4 +1,4 @@
-import type { ByteRange, FilePart } from './music-library.domain';
+import type { ByteRange, FilePart } from './folder-files.domain';
 
 const START_BYTES = 256 * 1024;
 const END_BYTES = 16 * 1024;

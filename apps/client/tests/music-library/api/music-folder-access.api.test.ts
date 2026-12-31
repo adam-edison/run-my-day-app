@@ -174,14 +174,21 @@ describe('music folders in the browser', () => {
     expect(opened).toMatchObject({ type: 'opened', file: { name: 'song.mp3', size: 7 } });
   });
 
-  it('finds no file that is gone, and none in a folder that is not listed', async () => {
+  it('tells a file that is gone from a file in a folder that is gone or not listed', async () => {
     const music = createFolderHandleFake('Music', {});
-    const access = new MusicFolderAccessClient({ handles: new FolderHandleStoreFake({ music }) });
+    const drive = createFolderHandleFake('Drive', {});
+    vi.spyOn(drive, 'keys').mockImplementation(() => {
+      throw new DOMException('The folder could not be found.', 'NotFoundError');
+    });
+    const handles = new FolderHandleStoreFake({ music, drive });
+    const access = new MusicFolderAccessClient({ handles });
 
     const gone = await access.openFile({ folderId: 'music', path: 'Rock/song.mp3' });
+    const onGoneDrive = await access.openFile({ folderId: 'drive', path: 'song.mp3' });
     const unlisted = await access.openFile({ folderId: 'other', path: 'song.mp3' });
 
-    expect([gone, unlisted]).toEqual([{ type: 'notFound' }, { type: 'notFound' }]);
+    const types = [gone, onGoneDrive, unlisted].map(opened => opened.type);
+    expect(types).toEqual(['gone', 'notFound', 'notFound']);
   });
 
   it('opens no file when access to the folder is denied', async () => {

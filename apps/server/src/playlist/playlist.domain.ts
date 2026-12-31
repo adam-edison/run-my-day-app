@@ -2,6 +2,7 @@ import type {
   CreatePlaylistRequest,
   Playlist,
   PlaylistIdRequest,
+  PlaylistTrack,
   PlaylistUpdate,
   UpdatePlaylistRequest,
 } from '@run-my-day/core/playlist';
@@ -24,6 +25,11 @@ export interface PlaylistRepositoryInterface {
   setArchived(request: PlaylistIdRequest, isArchived: boolean, userId: string): Promise<void>;
 }
 
+export interface TrackRepositoryInterface {
+  saveTracks(tracks: PlaylistTrack[], userId: string): Promise<void>;
+  toTrackId(track: PlaylistTrack, userId: string): string;
+}
+
 export interface PlaylistServiceInterface {
   createPlaylist(request: CreatePlaylistRequest): Promise<Playlist>;
   findPlaylists(): Promise<Playlist[]>;
@@ -32,9 +38,14 @@ export interface PlaylistServiceInterface {
   setArchived(request: PlaylistIdRequest, isArchived: boolean): Promise<Playlist>;
 }
 
-export interface PlaylistRepositoryInput {
+export interface TrackRepositoryInput {
   databaseTransaction: DatabaseTransaction;
   derivedIdClient: DerivedIdClientInterface;
+}
+
+export interface PlaylistRepositoryInput {
+  databaseTransaction: DatabaseTransaction;
+  trackRepository: TrackRepositoryInterface;
 }
 
 export interface PlaylistServiceInput {

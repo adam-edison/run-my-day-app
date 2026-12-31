@@ -12,6 +12,11 @@ export function toCatalogOf(...titles: string[]): CatalogTrack[] {
   return titles.map(title => toFileOf(toTestTrack(title)));
 }
 
+export function toFilesOf(places: PlaylistPlace[]): Map<string, CatalogTrack> {
+  const pairs = places.map(({ key, track }) => [key, toFileOf(track)] as const);
+  return new Map(pairs);
+}
+
 export function toQueuedTitles({ tracks, index }: MusicQueue): (string | null)[] {
   return tracks.slice(index).map(({ track }) => track.title);
 }

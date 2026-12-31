@@ -2,22 +2,21 @@ import type {
   Playlist,
   PlaylistEntry,
   PlaylistIdRequest,
-  PlaylistTrack,
   PlaylistUpdate,
 } from '@run-my-day/core/playlist';
 import { and, eq, inArray } from 'drizzle-orm';
 
-import type { DerivedIdClientInterface } from '../activity-log/activity-log.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
   NewPlaylist,
   PlaylistRepositoryInput,
   PlaylistRepositoryInterface,
+  TrackRepositoryInterface,
 } from './playlist.domain';
 import { PlaylistNotFoundError } from './playlist.error';
 import { playlistEntry } from './playlist-entry.schema';
 import { playlist } from './playlist.schema';
-import { track } from './track.schema';
+import { track, trackColumns } from './track.schema';
 
 const playlistColumns = {
   id: playlist.id,
@@ -30,13 +29,7 @@ const playlistColumns = {
 const entryColumns = {
   id: playlistEntry.id,
   playlistId: playlistEntry.playlistId,
-  track: {
-    title: track.title,
-    artist: track.artist,
-    album: track.album,
-    lengthInSeconds: track.lengthInSeconds,
-    fileName: track.fileName,
-  },
+  track: trackColumns,
 };
 
 const ENTRIES_PER_INSERT = 1000;
@@ -47,11 +40,11 @@ type PlaylistRow = Pick<typeof playlist.$inferSelect, keyof typeof playlistColum
 
 export class PlaylistRepository implements PlaylistRepositoryInterface {
   private readonly transaction: DatabaseTransaction;
-  private readonly derivedIdClient: DerivedIdClientInterface;
+  private readonly trackRepository: TrackRepositoryInterface;
 
-  constructor({ databaseTransaction, derivedIdClient }: PlaylistRepositoryInput) {
+  constructor({ databaseTransaction, trackRepository }: PlaylistRepositoryInput) {
     this.transaction = databaseTransaction;
-    this.derivedIdClient = derivedIdClient;
+    this.trackRepository = trackRepository;
   }
 
   async createPlaylist({ operationId, ...values }: NewPlaylist): Promise<Playlist> {
@@ -129,26 +122,17 @@ export class PlaylistRepository implements PlaylistRepositoryInterface {
       id,
       playlistId,
       position,
-      trackId: this.toTrackId(values, userId),
+      trackId: this.trackRepository.toTrackId(values, userId),
       userId,
     }));
 
     for (let start = 0; start < entries.length; start += ENTRIES_PER_INSERT) {
       const end = start + ENTRIES_PER_INSERT;
-      const pageEntries = entries.slice(start, end);
+      const pageTracks = entries.slice(start, end).map(entry => entry.track);
       const pageRows = rows.slice(start, end);
-      await this.insertTracks(pageEntries, userId);
+      await this.trackRepository.saveTracks(pageTracks, userId);
       await this.insertEntryRows(pageRows);
     }
-  }
-
-  private async insertTracks(entries: PlaylistEntry[], userId: string): Promise<void> {
-    const tracks = entries.map(entry => ({
-      ...entry.track,
-      id: this.toTrackId(entry.track, userId),
-      userId,
-    }));
-    await this.transaction.insert(track).values(tracks).onConflictDoNothing({ target: track.id });
   }
 
   private async insertEntryRows(rows: NewEntryRow[]): Promise<void> {
@@ -165,14 +149,6 @@ export class PlaylistRepository implements PlaylistRepositoryInterface {
       const rowsWithNewIds = takenRows.map(row => ({ ...row, id: undefined }));
       await this.transaction.insert(playlistEntry).values(rowsWithNewIds);
     }
-  }
-
-  private toTrackId(
-    { title, artist, album, lengthInSeconds, fileName }: PlaylistTrack,
-    userId: string
-  ): string {
-    const values = JSON.stringify([title, artist, album, lengthInSeconds, fileName]);
-    return this.derivedIdClient.toDerivedId(userId, values);
   }
 
   private async withEntries(rows: PlaylistRow[], userId: string): Promise<Playlist[]> {

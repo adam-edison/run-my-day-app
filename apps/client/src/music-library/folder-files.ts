@@ -3,7 +3,7 @@ import type {
   FolderFile,
   FoundFolder,
   ListingProgress,
-} from './music-library.domain';
+} from './folder-files.domain';
 
 export async function listFolderFiles(
   root: FileSystemDirectoryHandle,

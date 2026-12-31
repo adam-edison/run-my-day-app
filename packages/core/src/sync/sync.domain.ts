@@ -24,6 +24,7 @@ import type {
 } from '../task-view/task-view.domain';
 import type { RunEndRecord, RunStartRecord } from '../routine-run/run-record.domain';
 import type { DeviceRuns, RunningDevice } from '../running-device/running-device.domain';
+import type { TrackPlay } from '../track-play/track-play.domain';
 import type { CompleteTaskRequest, SetStepReadyRequest } from '../task/task-change.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import type {
@@ -63,6 +64,7 @@ export type OutboxChange =
   | { type: 'deleteLabel'; request: DeleteLabelRequest }
   | { type: 'recordRunStart'; request: RunStartRecord }
   | { type: 'recordRunEnd'; request: RunEndRecord }
+  | { type: 'recordPlay'; request: TrackPlay }
   | { type: 'saveRunningDevice'; request: Pick<RunningDevice, 'deviceId'> };
 
 export type TaskSave = Extract<OutboxChange, { type: 'updateTask' }>;

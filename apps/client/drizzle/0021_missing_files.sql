@@ -1,0 +1,1 @@
+ALTER TABLE `catalog_tracks` ADD `is_missing` integer DEFAULT false NOT NULL;

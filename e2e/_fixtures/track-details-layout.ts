@@ -34,6 +34,7 @@ export async function checkTrackDetailsScreens(page: Page): Promise<void> {
   await checkScreen(page, 'the details of a track with few tags', async () => {
     await tracks.first().getByText('Go', { exact: true }).click();
     await expect(details.getByRole('group', { name: 'BPM' })).toHaveText('BPMNone');
+    await expect(details.getByRole('group', { name: 'Plays' })).toHaveText('Plays0');
   });
   await page.keyboard.press('Escape');
   await expect(details).toBeHidden();

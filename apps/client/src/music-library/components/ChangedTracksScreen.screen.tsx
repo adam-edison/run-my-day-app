@@ -44,7 +44,8 @@ export function ChangedTracksScreen() {
       ListHeaderComponent={
         <View style={styles.note}>
           <PageNote>
-            The last scan found a different file for these tracks. This device plays the new file.
+            The last scan found these tracks under another name or with other tags. This device
+            plays the files that it found.
           </PageNote>
         </View>
       }
