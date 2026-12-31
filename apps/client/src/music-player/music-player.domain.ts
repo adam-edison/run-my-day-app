@@ -3,12 +3,14 @@ import type {
   MusicFile,
   MusicPlayerEvent,
   MusicPlayerState,
+  MusicSoundInterface,
   PlaylistPlace,
   QueuedTrack,
 } from '@run-my-day/core/music-player';
 import type { PropsWithChildren } from 'react';
 
 import type { DeviceDataInterface } from '../device-data/device-data.domain';
+import type { FadingVolume } from './fading-volume';
 
 export interface MusicStoreClientInput {
   deviceData: DeviceDataInterface;
@@ -19,6 +21,15 @@ export type OpenedMusicFile =
 
 export interface MusicFilesInterface {
   openFile(file: MusicFile): Promise<OpenedMusicFile>;
+}
+
+export interface LoweredSoundInterface extends MusicSoundInterface {
+  setLowered(isLowered: boolean): void;
+}
+
+export interface SoundOutput {
+  element: HTMLAudioElement;
+  volume: FadingVolume;
 }
 
 export interface MusicSoundClientInput {

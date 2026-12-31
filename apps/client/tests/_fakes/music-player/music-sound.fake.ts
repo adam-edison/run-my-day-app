@@ -1,13 +1,11 @@
-import type {
-  MusicSoundInterface,
-  SoundReport,
-  SoundRequest,
-  StartedSound,
-} from '@run-my-day/core/music-player';
+import type { SoundReport, SoundRequest, StartedSound } from '@run-my-day/core/music-player';
 
-export class MusicSoundFake implements MusicSoundInterface {
+import type { LoweredSoundInterface } from '../../../src/music-player/music-player.domain';
+
+export class MusicSoundFake implements LoweredSoundInterface {
   readonly started: SoundRequest[] = [];
   readonly commands: string[] = [];
+  isLowered = false;
   private readonly answer: SoundReport;
   private readonly reports: ((event: SoundReport) => void)[] = [];
 
@@ -27,6 +25,10 @@ export class MusicSoundFake implements MusicSoundInterface {
       send: command => this.commands.push(command.type),
       stop: () => this.commands.push('stop'),
     };
+  }
+
+  setLowered(isLowered: boolean): void {
+    this.isLowered = isLowered;
   }
 
   report(event: SoundReport): void {

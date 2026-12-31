@@ -245,6 +245,14 @@ the routine ends   -> your own music goes on from where it stopped
 
 While an announcement plays, the background music ducks or pauses, by a setting on each routine, duck by default. Ducking fades the music down to a set level, 40% of its volume by default, and fades it back up when the announcement ends. Pausing fades the music out, and when the announcement ends, the music rewinds 2 seconds and fades back in.
 
+Music that starts during an announcement starts at the lower level. The music stays at the lower level between two announcements that follow each other within a second. Your own music ducks too while a routine runs.
+
+```text
+Step "Shower", music "Green Hour", volume 60%
+"Shower" starts -> the app says "Shower", and Green Hour starts at 24%
+the app is done -> Green Hour fades up to 60%
+```
+
 ```text
 Workout routine, music "Rock", during-announcement setting: pause
 1:20.0  "10 seconds left" starts -> Rock fades out, pauses at 1:20.0

@@ -5,7 +5,8 @@ import type {
   StartedSound,
 } from '@run-my-day/core/music-player';
 
-import type { OpenedMusicFile } from './music-player.domain';
+import type { FadingVolume } from './fading-volume';
+import type { OpenedMusicFile, SoundOutput } from './music-player.domain';
 
 const unopenedReports = {
   refused: 'accessRefused',
@@ -17,19 +18,21 @@ export class FileSound implements StartedSound {
   private readonly element: HTMLAudioElement;
   private readonly listening = new AbortController();
   private readonly report: (event: SoundReport) => void;
-  private readonly volume: number;
+  private readonly volume: FadingVolume;
+  private readonly fullVolume: number;
   private startSeconds: number;
   private address: string | null = null;
   private isWanted = true;
 
   constructor(
-    element: HTMLAudioElement,
+    { element, volume: fadingVolume }: SoundOutput,
     { seconds, volume }: Pick<SoundRequest, 'seconds' | 'volume'>,
     report: (event: SoundReport) => void
   ) {
     this.element = element;
     this.startSeconds = seconds;
-    this.volume = volume;
+    this.volume = fadingVolume;
+    this.fullVolume = volume;
     this.report = event => {
       if (!this.listening.signal.aborted) {
         report(event);
@@ -51,7 +54,7 @@ export class FileSound implements StartedSound {
     this.address = URL.createObjectURL(opened.file);
     this.element.src = this.address;
     this.element.currentTime = this.startSeconds;
-    this.element.volume = this.volume;
+    this.volume.start(this.fullVolume);
 
     if (this.isWanted) {
       void this.play();

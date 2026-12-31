@@ -16,5 +16,5 @@ export function startSound(
   });
   const request = { file: { folderId: 'music', path: 'green-hour.mp3' }, seconds, volume };
   const sound = client.start(request, event => reports.push(event));
-  return { audio, sound, reports };
+  return { audio, client, sound, reports };
 }

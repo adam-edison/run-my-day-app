@@ -35,6 +35,27 @@ describe('the music of a routine during its run', () => {
     expect(getMusicBar().getByText('Second Cup')).toBeOnTheScreen();
   });
 
+  it('is lowered while the app says the name of the step, and raised after that', async () => {
+    const makeBed = toRunTask('Make bed');
+    const taskApi = new TaskApiFake([makeBed]);
+    const kitchen = toTestPlaylist('Kitchen', [toTestTrack('Second Cup')]);
+    const music = { type: 'playlist' as const, playlistId: kitchen.id };
+    const morning = { ...toRoutine('morning', 'Morning routine', [makeBed]), music };
+
+    const { musicSound } = await openMusic('/routines/morning/run', {
+      titles: ['Second Cup'],
+      taskApi,
+      routineApi: new CurrentTasksRoutineApiFake([morning], taskApi),
+      playlistApi: new PlaylistApiFake([kitchen]),
+    });
+    await waitFor(() => expect(musicSound.startedPaths).toEqual(['second-cup.mp3']));
+    const isLoweredAtStart = musicSound.isLowered;
+    await waitFor(() => expect(musicSound.isLowered).toBe(false), { timeout: 4000 });
+
+    expect(isLoweredAtStart).toBe(true);
+    expect(musicSound.commands).toEqual([]);
+  });
+
   it('plays nothing from the library during the run, and says why', async () => {
     const makeBed = toRunTask('Make bed');
     const taskApi = new TaskApiFake([makeBed]);

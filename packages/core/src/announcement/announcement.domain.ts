@@ -92,6 +92,11 @@ export interface AnnouncementMoment {
 
 export type RunQueues = ReadonlyMap<string, AnnouncementQueue>;
 
+export interface VoiceMoment {
+  isSpeaking: boolean;
+  changesAt: number | null;
+}
+
 export interface PlannedSound extends AnnouncementPlay {
   key: string;
   text: string;

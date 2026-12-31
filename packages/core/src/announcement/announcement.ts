@@ -28,4 +28,5 @@ export {
   toStartsEndAt,
 } from './run-queues.helpers';
 export { toRunAnnouncements } from './run-announcements.helpers';
+export { toVoiceMoment } from './voice-moment.helpers';
 export { toRunnableTexts, toSpeechTexts, toTaskTexts } from './speech-texts.helpers';
