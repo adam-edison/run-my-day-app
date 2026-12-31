@@ -1,15 +1,11 @@
-import type { BackgroundTask, EventMemory, SavedRun } from '@run-my-day/core/routine-run';
-import { eq, sql } from 'drizzle-orm';
+import type { BackgroundTask, EventMemory } from '@run-my-day/core/routine-run';
 
 import type { DeviceTransaction } from './device-data.domain';
 import {
   deviceBackgroundTasks,
   deviceEventMemory,
-  deviceRun,
   deviceRunningDevice,
 } from './device-data.schema';
-
-const LONGEST_PIECE = 100_000;
 
 const BACKGROUND_TASKS_ID = 1;
 
@@ -49,18 +45,4 @@ export function writeMemory(transaction: DeviceTransaction, memory: EventMemory)
     .values({ id: EVENT_MEMORY_ID, memory })
     .onConflictDoUpdate({ target: deviceEventMemory.id, set: { memory } })
     .run();
-}
-
-export function readRun(transaction: DeviceTransaction, id: string): SavedRun {
-  const isRun = eq(deviceRun.id, id);
-  const length = sql<number>`length(${deviceRun.run})`;
-  const row = transaction.select({ length }).from(deviceRun).where(isRun).get();
-  const pieceCount = Math.ceil((row?.length ?? 0) / LONGEST_PIECE);
-  const pieces = Array.from({ length: pieceCount }, (_, index) => {
-    const start = index * LONGEST_PIECE + 1;
-    const text = sql<string>`substr(${deviceRun.run}, ${start}, ${LONGEST_PIECE})`;
-    return transaction.select({ text }).from(deviceRun).where(isRun).get()?.text ?? '';
-  });
-  const text = pieces.join('');
-  return JSON.parse(text) as SavedRun;
 }

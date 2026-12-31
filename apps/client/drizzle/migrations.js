@@ -28,7 +28,8 @@ import m0023 from './0023_blocks.sql';
 import m0024 from './0024_drop_older_runs.sql';
 import m0025 from './0025_early_step_ends.sql';
 import m0026 from './0026_default_sound.sql';
-import m0027 from './0027_run_music.sql';
+import m0027 from './0027_run_items.sql';
+import m0028 from './0028_run_music.sql';
 
 export default {
   journal,
@@ -61,5 +62,6 @@ export default {
     m0025,
     m0026,
     m0027,
+    m0028,
   },
 };

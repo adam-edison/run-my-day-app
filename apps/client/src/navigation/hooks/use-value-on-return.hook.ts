@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { DeviceDataEvent } from '../../device-data/device-data.domain';
+import type { DeviceDataEvent } from '../../device-data/device-data-event.domain';
 import { useRefreshOnReturn } from './use-refresh-on-return.hook';
 
 export function useValueOnReturn<T>(

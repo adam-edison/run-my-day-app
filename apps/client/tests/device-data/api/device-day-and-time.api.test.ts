@@ -2,7 +2,7 @@ import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-scree
 import { expect, it, vi } from 'vitest';
 
 import { DeviceDayAndTimeClient } from '../../../src/device-data/api/device-day-and-time.client';
-import type { DeviceDataEvent } from '../../../src/device-data/device-data.domain';
+import type { DeviceDataEvent } from '../../../src/device-data/device-data-event.domain';
 import { DayAndTimeApiFake } from '../../_fakes/day-and-time/day-and-time-api.fake';
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
 import {

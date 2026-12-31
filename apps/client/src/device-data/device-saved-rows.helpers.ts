@@ -1,11 +1,13 @@
 import type { Block } from '@run-my-day/core/block';
 import type { Playlist } from '@run-my-day/core/playlist';
 import { type RoutineRunStart, type SavedRoutine, withRunStart } from '@run-my-day/core/routine';
+import { isChangedAgain } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
 import { eq } from 'drizzle-orm';
 
-import type { DeviceTransaction } from './device-data.domain';
+import type { DeviceTransaction, TaskValuesMoment } from './device-data.domain';
+import type { ServerTask, TaskReplacementResult } from './server-task.domain';
 import {
   deviceBlock,
   devicePlaylist,
@@ -13,13 +15,36 @@ import {
   deviceTask,
   deviceTaskView,
 } from './device-data.schema';
-import { toNextPosition } from './device-store-rows.helpers';
+import { readTasksById, toNextPosition, toTaskFields } from './device-store-rows.helpers';
+import { writeTaskValues } from './device-task-values.helpers';
 
 export function saveTaskRow(transaction: DeviceTransaction, task: Task): void {
   const position = toNextPosition(transaction, deviceTask);
   const values = { id: task.id, position, task };
   const update = { set: { task }, target: deviceTask.id };
   transaction.insert(deviceTask).values(values).onConflictDoUpdate(update).run();
+}
+
+export function replaceTaskRow(
+  transaction: DeviceTransaction,
+  { task, sentEntryId, entries }: ServerTask,
+  moment: TaskValuesMoment
+): TaskReplacementResult {
+  if (isChangedAgain(entries, { sentEntryId, itemId: task.id })) {
+    return 'keptForQueuedChanges';
+  }
+
+  const [saved] = readTasksById(transaction, [task.id]);
+  const replacement = toTaskFields(task);
+
+  if (JSON.stringify(saved) === JSON.stringify(replacement)) {
+    return 'unchanged';
+  }
+
+  writeTaskValues(transaction, task, moment);
+  saveTaskRow(transaction, task);
+  const retimed = { ...saved, lastCompletedAt: replacement.lastCompletedAt };
+  return JSON.stringify(retimed) === JSON.stringify(replacement) ? 'unchanged' : 'replaced';
 }
 
 export function saveRoutineRow(transaction: DeviceTransaction, routine: SavedRoutine): void {

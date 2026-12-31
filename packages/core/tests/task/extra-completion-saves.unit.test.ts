@@ -67,7 +67,7 @@ describe('extra completions by a save', () => {
     const completed = applyTaskCompletion(
       task,
       { id: task.id },
-      { history: [], now: '2026-12-17T08:00:00.000Z', routines: [] }
+      { history: [], now: '2026-12-17T08:00:00.000Z' }
     );
 
     expect(completed).toMatchObject({ task: { status: 'ready', completionCount: 1 } });

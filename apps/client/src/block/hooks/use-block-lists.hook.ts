@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
-import type { DeviceDataEvent } from '../../device-data/device-data.domain';
+import type { DeviceDataEvent } from '../../device-data/device-data-event.domain';
 import { useRefreshOnCapture } from '../../navigation/hooks/use-refresh-on-capture.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 

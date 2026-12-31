@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { DeviceDataEvent } from '../../device-data/device-data.domain';
+import type { DeviceDataEvent } from '../../device-data/device-data-event.domain';
 import { useDeviceRead } from '../../device-data/hooks/use-device-read.hook';
 import type { DefaultSoundChoice } from '../default-sound.domain';
 

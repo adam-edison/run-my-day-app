@@ -9,12 +9,12 @@ import { useMachine } from '@xstate/react';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { DeviceDataEvent } from '../../device-data/device-data.domain';
+import type { DeviceDataEvent } from '../../device-data/device-data-event.domain';
 import { LastHistoryContext } from '../last-history.context';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import { useGoingStepRuns } from '../../routine-run/hooks/use-routine-run.hook';
 
-const historyEvents: DeviceDataEvent[] = ['copyReplaced', 'commentsChanged'];
+const historyEvents: DeviceDataEvent[] = ['copyReplaced', 'changeSent', 'commentsChanged'];
 
 export function useHistoryScreen() {
   const { historyApi, taskApi, routineApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();

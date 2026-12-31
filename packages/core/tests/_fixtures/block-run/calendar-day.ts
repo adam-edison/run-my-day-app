@@ -13,7 +13,6 @@ import {
   toRoutineRunState,
   toRunListState,
 } from '../../../src/routine-run/routine-run';
-import { toMusicChangeAt } from '../../../src/run-music/run-music';
 import { applyStepDone, applyStepInterruption, applyStepReady } from '../../../src/sync/sync';
 import type { Task } from '../../../src/task/task';
 import type { TaskView } from '../../../src/task-view/task-view.domain';
@@ -30,6 +29,7 @@ export class CalendarDay {
   readonly runStore = toRunStore();
   readonly starts: LoggedRunStart[] = [];
   readonly ends: LoggedRunEnd[] = [];
+  taskListReads = 0;
   private actor: RunListActor | null = null;
 
   constructor(lists: Partial<BlockScreenLists>) {
@@ -41,7 +41,10 @@ export class CalendarDay {
     this.actor = openRunActor({
       routineApi: { getRoutine: ({ id }) => this.loadRoutine(id) },
       taskApi: this.toTaskApi(),
-      blockApis: toBlockApis(() => this.lists),
+      blockApis: toBlockApis(
+        () => this.lists,
+        () => void (this.taskListReads += 1)
+      ),
       dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
       runLogApi: {
         recordRunStart: async record => void this.starts.push(record),
@@ -77,6 +80,12 @@ export class CalendarDay {
     await this.send({ type: 'itemsChanged' });
   }
 
+  async replaceTask(task: Task): Promise<void> {
+    const tasks = this.lists.tasks.map(saved => (saved.id === task.id ? task : saved));
+    this.lists = { ...this.lists, tasks };
+    await this.send({ type: 'itemsChanged', changedTaskId: task.id });
+  }
+
   async changeEvents(events: CalendarEvent[]): Promise<void> {
     await this.change({ calendarRead: { ...this.lists.calendarRead, events } });
   }
@@ -85,8 +94,8 @@ export class CalendarDay {
     return new BackgroundListener(this.requireActor());
   }
 
-  readMusicChange(): number {
-    return toMusicChangeAt(this.requireActor().getSnapshot());
+  get snapshot() {
+    return this.requireActor().getSnapshot();
   }
 
   get now(): string {
@@ -97,20 +106,19 @@ export class CalendarDay {
   }
 
   get state() {
-    return toRoutineRunState(this.requireActor().getSnapshot());
+    return toRoutineRunState(this.snapshot);
   }
 
   get goingStepRuns() {
-    return listGoingStepRuns(this.requireActor().getSnapshot());
+    return listGoingStepRuns(this.snapshot);
   }
 
   get message() {
-    return toRunListState(this.requireActor().getSnapshot()).message;
+    return toRunListState(this.snapshot).message;
   }
 
   get waitingNames(): string[] {
-    const { waitingRuns } = toRunListState(this.requireActor().getSnapshot());
-    return waitingRuns.map(({ name }) => name);
+    return toRunListState(this.snapshot).waitingRuns.map(({ name }) => name);
   }
 
   get stepsAhead(): string[] {
@@ -158,7 +166,12 @@ export class CalendarDay {
 
   private toTaskApi(): TaskApi {
     return {
-      getTask: vi.fn<TaskApi['getTask']>(),
+      getTask: async ({ id }) => {
+        const task = this.lists.tasks.find(saved => saved.id === id);
+        return task === undefined
+          ? { type: 'rejected', rejection: 'notFound' }
+          : { type: 'loaded', task };
+      },
       markStepDone: async request => {
         const task = this.changeTask(request.id, saved =>
           applyStepDone(saved, request, this.readMoment())
@@ -194,7 +207,7 @@ export class CalendarDay {
     const changed = apply(saved).task ?? saved;
     const tasks = this.lists.tasks.map(task => (task.id === id ? changed : task));
     this.lists = { ...this.lists, tasks };
-    this.actor?.send({ type: 'itemsChanged' });
+    this.actor?.send({ type: 'itemsChanged', changedTaskId: id });
     return changed;
   }
 }

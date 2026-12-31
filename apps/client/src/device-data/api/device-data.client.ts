@@ -4,12 +4,12 @@ import { openDatabaseAsync } from 'expo-sqlite';
 
 import deviceMigrations from '../../../drizzle/migrations';
 import type {
-  DeviceDataEvent,
   DeviceDataInterface,
   DeviceMomentSource,
   DeviceStores,
   DeviceUserInterface,
 } from '../device-data.domain';
+import type { DeviceDataEvent, DeviceDataListener } from '../device-data-event.domain';
 import { DeviceOutboxClient } from './device-outbox.client';
 import { DeviceRunStoreClient } from './device-run-store.client';
 import { DeviceStoreClient } from './device-store.client';
@@ -21,7 +21,7 @@ export class DeviceDataClient implements DeviceDataInterface {
   private readonly appVersion: string;
   private readonly momentSource: DeviceMomentSource;
   private readonly waiters = new Set<(stores: Promise<DeviceStores>) => void>();
-  private readonly listeners = new Set<(event: DeviceDataEvent) => void>();
+  private readonly listeners = new Set<DeviceDataListener>();
   private opened: { userId: string; stores: Promise<DeviceStores> } | null = null;
 
   constructor(
@@ -61,7 +61,7 @@ export class DeviceDataClient implements DeviceDataInterface {
     return stores;
   }
 
-  subscribe(listener: (event: DeviceDataEvent) => void): () => void {
+  subscribe(listener: DeviceDataListener): () => void {
     this.listeners.add(listener);
 
     return () => {
@@ -69,8 +69,8 @@ export class DeviceDataClient implements DeviceDataInterface {
     };
   }
 
-  notify(event: DeviceDataEvent): void {
-    this.listeners.forEach(listener => listener(event));
+  notify(event: DeviceDataEvent, changedTaskId?: string): void {
+    this.listeners.forEach(listener => listener(event, changedTaskId));
   }
 }
 

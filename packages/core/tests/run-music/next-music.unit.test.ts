@@ -137,7 +137,7 @@ describe('the time when the music of a run changes next', () => {
     await day.openAt('06:59');
     await day.playUntil('07:05');
 
-    expect(day.readMusicChange()).toBe(toMoment('07:15'));
+    expect(toMusicChangeAt(day.snapshot)).toBe(toMoment('07:15'));
     day.close();
   });
 

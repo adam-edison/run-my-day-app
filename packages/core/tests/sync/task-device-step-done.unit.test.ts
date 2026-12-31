@@ -40,7 +40,6 @@ describe('steps marked done on the device', () => {
     const change = applyStepDone(before, request, {
       history: [],
       now: '2026-12-16T11:00:00.000Z',
-      routines: [],
     });
 
     expect(change).toMatchObject({
@@ -98,7 +97,6 @@ describe('steps marked done on the device', () => {
     const change = applyStepDone(before, request, {
       history: [],
       now: '2026-12-16T11:00:00.000Z',
-      routines: [],
     });
 
     expect(change).toEqual({ type: 'rejected', rejection: 'alreadyDone' });

@@ -4,7 +4,7 @@ import { useMachine } from '@xstate/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { DeviceDataEvent } from '../../device-data/device-data.domain';
+import type { DeviceDataEvent } from '../../device-data/device-data-event.domain';
 import type { LoadedLabels } from '../label.domain';
 
 const changeEvents: DeviceDataEvent[] = ['copyReplaced', 'changeQueued'];
