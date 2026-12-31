@@ -119,6 +119,35 @@ describe('device store on SQLite', () => {
     expect(store.readTasks().map(task => task.title)).toEqual(changed.map(task => task.title));
   });
 
+  it('asks the database only once whether the data is loaded', async () => {
+    let executed = 0;
+    const database = await openDeviceDatabase(() => {
+      executed += 1;
+    });
+    const store = new DeviceStoreClient(database, deviceMomentSource);
+    const rest = { routines: [], taskViews: [], playlists: [], labels: [], history: [], loadedAt };
+    store.replaceWithServerCopy({ ...rest, tasks: [toDeviceTask(vitaminsId, 'Vitamins')] });
+    executed = 0;
+
+    const answers = [store.hasLoaded(), store.hasLoaded(), store.hasLoadedLabels()];
+
+    expect(answers).toEqual([true, true, true]);
+    expect(executed).toBe(1);
+  });
+
+  it('has no tasks after the server copy lost its last task', async () => {
+    const database = await openDeviceDatabase();
+    const store = new DeviceStoreClient(database, deviceMomentSource);
+    const rest = { routines: [], taskViews: [], playlists: [], labels: [], history: [], loadedAt };
+    store.replaceWithServerCopy({ ...rest, tasks: [toDeviceTask(vitaminsId, 'Vitamins')] });
+    const hadTasks = store.hasTasks();
+
+    store.replaceWithServerCopy({ ...rest, tasks: [] });
+
+    expect(hadTasks).toBe(true);
+    expect(store.hasTasks()).toBe(false);
+  });
+
   it('follows the order of the server copy when a task moved, came, or went', async () => {
     const database = await openDeviceDatabase();
     const store = new DeviceStoreClient(database, deviceMomentSource);

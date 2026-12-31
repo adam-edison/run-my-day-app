@@ -70,7 +70,7 @@ export function writeTaskValues(
   task: Task,
   moment: TaskValuesMoment
 ): void {
-  const titleOrder = toTitleOrder(transaction, task.title);
+  const titleOrder = toTitleOrder(transaction, task);
   const values = { ...toValuesRow(task, moment), titleOrder: titleOrder ?? 0 };
   const update = { set: values, target: deviceTaskValues.id };
   transaction.insert(deviceTaskValues).values(values).onConflictDoUpdate(update).run();

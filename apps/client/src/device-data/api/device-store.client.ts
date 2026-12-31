@@ -33,7 +33,6 @@ import {
 } from '../device-saved-rows.helpers';
 import {
   readHistory,
-  readLoads,
   readPlaylistRows,
   readRoutineRows,
   readTaskRows,
@@ -47,36 +46,38 @@ import {
   replaceTaskValues,
   writeTaskValues,
 } from '../device-task-values.helpers';
+import { DeviceLoadsClient } from './device-loads.client';
 import { readStoredEntries } from './device-outbox.client';
 
 export class DeviceStoreClient implements DeviceStoreInterface {
   private readonly database: DeviceDatabase;
   private readonly momentSource: DeviceMomentSource;
+  private readonly loads: DeviceLoadsClient;
 
   constructor(database: DeviceDatabase, momentSource: DeviceMomentSource) {
     this.database = database;
     this.momentSource = momentSource;
+    this.loads = new DeviceLoadsClient(database);
   }
 
   hasLoaded(): boolean {
-    return readLoads(this.database).length > 0;
+    return this.loads.readLoad() !== undefined;
   }
 
   hasLoadedTaskViews(): boolean {
-    return readLoads(this.database).some(load => load.hasTaskViews);
+    return this.loads.readLoad()?.hasTaskViews === true;
   }
 
   hasLoadedPlaylists(): boolean {
-    return readLoads(this.database).some(load => load.hasPlaylists);
+    return this.loads.readLoad()?.hasPlaylists === true;
   }
 
   hasLoadedLabels(): boolean {
-    return readLoads(this.database).some(load => load.hasLabels);
+    return this.loads.readLoad()?.hasLabels === true;
   }
 
   hasTasks(): boolean {
-    const row = this.database.select({ id: deviceTask.id }).from(deviceTask).limit(1).get();
-    return row !== undefined;
+    return this.loads.hasTasks();
   }
 
   readTasks(): Task[] {
@@ -186,6 +187,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement {
+    this.loads.forget();
     return this.database.transaction(transaction => {
       const entries = readStoredEntries(transaction);
       const queuedEntries = toSendableEntries(entries).filter(
