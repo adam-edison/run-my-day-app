@@ -35,7 +35,8 @@ export function toCodeSource(token: Token, parse: NoteParse, text: string): Note
   return { sourceOffset, isSourceExact };
 }
 
-export function locate(locator: NoteLocator, text: StyledText, needle = text.text): NoteSpan {
+export function locate(locator: NoteLocator, text: StyledText): NoteSpan {
+  const needle = text.text;
   const index = locator.notes.indexOf(needle, locator.cursor);
   const isSourceExact = index !== -1 && index + needle.length <= locator.end;
 
