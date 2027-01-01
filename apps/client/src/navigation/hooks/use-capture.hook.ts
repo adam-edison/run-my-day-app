@@ -5,7 +5,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
 import type { StepAdder } from '../../task/step-adder.domain';
-import type { CaptureKind } from '../capture.domain';
+import { listPaths, toPageKind } from '../capture-kinds.helpers';
+import type { AddedItem, CaptureInput, CaptureKind, SavedKind } from '../capture.domain';
+import { useRevealedItem } from './use-revealed-item.hook';
 
 const editorPaths = {
   task: '/tasks/[id]',
@@ -15,8 +17,10 @@ const editorPaths = {
 
 const EDITABLE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 
-export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolean) {
-  const isOnTasks = usePathname() === '/tasks';
+export function useCapture({ isShown, isPhone, isExpired }: CaptureInput) {
+  const pathname = usePathname();
+  const lastAdded = useRef<AddedItem | null>(null);
+  const { revealedItem, reveal } = useRevealedItem(pathname);
   const latestViewValues = useRef<NewTaskValues | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [chosenKind, setChosenKind] = useState<CaptureKind | null>(null);
@@ -26,11 +30,12 @@ export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolea
   const refreshLists = useCallback(() => setCapturedCount(count => count + 1), []);
   const open = useCallback(
     (openedKind: CaptureKind | null) => {
-      setChosenKind(openedKind);
-      setViewValues(isOnTasks ? latestViewValues.current : null);
+      lastAdded.current = null;
+      setChosenKind(openedKind ?? toPageKind(pathname));
+      setViewValues(pathname === listPaths.task ? latestViewValues.current : null);
       setIsOpen(true);
     },
-    [isOnTasks]
+    [pathname]
   );
   const openForFirstKind = useCallback(() => open(null), [open]);
   const shareViewValues = useCallback((values: NewTaskValues | null) => {
@@ -53,11 +58,20 @@ export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolea
     shareViewValues,
     shareStepAdder: setStepAdder,
     refreshLists,
+    revealedItem,
+    forgetAdded: () => {
+      lastAdded.current = null;
+    },
     close: () => {
       setIsOpen(false);
       stepAdder?.onClose();
+
+      if (lastAdded.current !== null) {
+        reveal(lastAdded.current);
+      }
     },
-    finish: (capturedKind: keyof typeof editorPaths, { id, afterAdd }: CapturedItem) => {
+    finish: (capturedKind: SavedKind, { id, afterAdd }: CapturedItem) => {
+      lastAdded.current = { kind: capturedKind, id };
       setIsOpen(afterAdd === 'stay');
       refreshLists();
 
