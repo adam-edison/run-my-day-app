@@ -7,6 +7,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { openBlockPages, readBlockRows, toBlock } from '../../_fixtures/block/block-pages';
 import { timed } from '../../_fixtures/day-timeline/day-pages';
+import { giveListItsHeight } from '../../_fixtures/measured-list';
 import { toTask } from '../../_fixtures/routine/routine-editor';
 import { toTaskView } from '../../_fixtures/task-view/task-view';
 
@@ -79,6 +80,7 @@ describe('blocks page', () => {
     const other = screen.getByRole('link', { name: 'Morning' });
     expect(added.parent).toHaveStyle({ backgroundColor: '#FBEEDB' });
     expect(other.parent).not.toHaveStyle({ backgroundColor: '#FBEEDB' });
+    await giveListItsHeight('Blocks');
     expect(scrollToIndex).toHaveBeenLastCalledWith(expect.objectContaining({ index: 1 }));
     scrollToIndex.mockRestore();
   });

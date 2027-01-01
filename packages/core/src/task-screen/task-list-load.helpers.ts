@@ -22,9 +22,8 @@ export function toQueriedContext({ context, event }: TaskScreenPieceInput) {
 
 export function toRevealedContext({ context, event }: TaskScreenPieceInput) {
   assertEvent(event, 'rowRevealed');
-  const { rowCount } = toQueriedContext({ context, event: { ...event, type: 'queried' } });
   const neededPages = Math.ceil((event.index + 1) / taskListPageSize);
-  return { query: event.query, rowCount: Math.max(rowCount, neededPages * taskListPageSize) };
+  return { rowCount: Math.max(context.rowCount, neededPages * taskListPageSize) };
 }
 
 export function toLoadedContext({ context, event }: TaskScreenPieceInput) {
@@ -34,7 +33,8 @@ export function toLoadedContext({ context, event }: TaskScreenPieceInput) {
 }
 
 export function toLongerRowCount({ context }: TaskScreenPieceInput) {
-  return { rowCount: toLoadedCount(context) + taskListPageSize };
+  const longerCount = toLoadedCount(context) + taskListPageSize;
+  return { rowCount: Math.max(context.rowCount, longerCount) };
 }
 
 export function hasMoreTasks({ context }: TaskScreenPieceInput): boolean {

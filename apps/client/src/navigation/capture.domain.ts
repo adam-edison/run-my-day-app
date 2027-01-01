@@ -10,6 +10,11 @@ export interface AddedItem {
   id: string;
 }
 
+export interface AwaitedItem {
+  item: AddedItem;
+  from: string;
+}
+
 export interface CaptureInput {
   isShown: boolean;
   isPhone: boolean;

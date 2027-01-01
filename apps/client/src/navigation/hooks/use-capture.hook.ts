@@ -4,12 +4,11 @@ import { router, usePathname } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
-import { useTimedValue } from '../../layout/hooks/use-timed-value.hook';
-import { highlightMilliseconds } from '../../layout/layout.domain';
 import { isRunPath } from '../../routine-run/run-paths';
 import type { StepAdder } from '../../task/step-adder.domain';
 import { listPaths, toPageKind } from '../capture-kinds.helpers';
 import type { AddedItem, CaptureInput, CaptureKind, SavedKind } from '../capture.domain';
+import { useRevealedItem } from './use-revealed-item.hook';
 
 const editorPaths = {
   task: '/tasks/[id]',
@@ -22,7 +21,7 @@ const EDITABLE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 export function useCapture({ isShown, isPhone, isExpired }: CaptureInput) {
   const pathname = usePathname();
   const lastAdded = useRef<AddedItem | null>(null);
-  const revealed = useTimedValue<AddedItem>(highlightMilliseconds);
+  const { revealedItem, reveal } = useRevealedItem(pathname);
   const latestViewValues = useRef<NewTaskValues | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [chosenKind, setChosenKind] = useState<CaptureKind | null>(null);
@@ -60,7 +59,7 @@ export function useCapture({ isShown, isPhone, isExpired }: CaptureInput) {
     shareViewValues,
     shareStepAdder: setStepAdder,
     refreshLists,
-    revealedItem: revealed.value,
+    revealedItem,
     forgetAdded: () => {
       lastAdded.current = null;
     },
@@ -69,8 +68,7 @@ export function useCapture({ isShown, isPhone, isExpired }: CaptureInput) {
       stepAdder?.onClose();
 
       if (lastAdded.current !== null && !isRunPath(pathname)) {
-        revealed.show(lastAdded.current);
-        openList(lastAdded.current.kind, pathname);
+        reveal(lastAdded.current);
       }
     },
     finish: (capturedKind: SavedKind, { id, afterAdd }: CapturedItem) => {
@@ -83,14 +81,6 @@ export function useCapture({ isShown, isPhone, isExpired }: CaptureInput) {
       }
     },
   };
-}
-
-function openList(kind: SavedKind, pathname: string): void {
-  const path = listPaths[kind];
-
-  if (pathname !== path) {
-    router.dismissTo(path);
-  }
 }
 
 function useCaptureKey(isActive: boolean, onCapture: () => void): void {

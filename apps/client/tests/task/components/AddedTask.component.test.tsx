@@ -7,6 +7,7 @@ import { TaskViewApiFake } from '../../_fakes/task-view/task-view-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { toNumberedTasks } from '../../_fixtures/device-data/numbered-tasks';
 import { readHighlightedRows } from '../../_fixtures/highlighted-rows';
+import { giveListItsHeight } from '../../_fixtures/measured-list';
 import { openAddWindow } from '../../_fixtures/task/add-window';
 import { addTask, filterByTitle } from '../../_fixtures/task/added-task';
 import { toOneStepTask } from '../../_fixtures/task/one-step-task';
@@ -142,11 +143,13 @@ describe('where the Tasks page shows a new task', () => {
     await addTask(user, 'Water the herbs');
 
     await screen.findByRole('button', { name: 'View, By title, 251 tasks' });
+    await giveListItsHeight('Tasks');
     expect(scrollToIndex).toHaveBeenLastCalledWith(expect.objectContaining({ index: 250 }));
     scrollToIndex.mockRestore();
   });
 
   it('scrolls to a new task at the end of a view with a manual order', async () => {
+    const scrollToIndex = jest.spyOn(FlatList.prototype, 'scrollToIndex');
     const taskViewApi = new TaskViewApiFake([toManualTaskView('mine', 'My order', ['b', 'a'])]);
     const taskApi = new TaskApiFake([
       toOneStepTask('a', 'Pay rent', 'ready'),
@@ -161,6 +164,9 @@ describe('where the Tasks page shows a new task', () => {
     expect(await screen.findByRole('link', { name: 'Water the herbs' })).toBeOnTheScreen();
     expect(readTaskTitles()).toEqual(['Buy milk', 'Pay rent', 'Water the herbs']);
     expect(readHighlightedRows('Tasks')).toEqual(['Water the herbs']);
+    await giveListItsHeight('Tasks');
+    expect(scrollToIndex).toHaveBeenLastCalledWith(expect.objectContaining({ index: 2 }));
+    scrollToIndex.mockRestore();
   });
 
   it('highlights a new task under "After the limit"', async () => {

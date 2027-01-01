@@ -27,7 +27,7 @@ export function DraggablePageList<Item>({
   const endReached = useEndReached(onEndReached);
   const styles = useStyles();
   const revealedIndex = data.findIndex(item => keyExtractor(item) === revealedKey);
-  useRevealedRow(list, revealedIndex);
+  const revealMeasured = useRevealedRow(list, revealedIndex);
 
   return (
     <GestureDetector gesture={gesture} touchAction="pan-y" userSelect="auto">
@@ -35,6 +35,7 @@ export function DraggablePageList<Item>({
         <Animated.FlatList
           {...pageListWindow}
           ref={list}
+          onLayout={revealMeasured}
           role="list"
           aria-label={label}
           style={styles.list}

@@ -85,7 +85,7 @@ describe('loading the task list a page at a time', () => {
     await waitFor(actor, snapshot => snapshot.matches('ready'));
 
     saved.titles = [...saved.titles, 'Pay rent'];
-    actor.send({ type: 'rowRevealed', query: allTasks, index: 250 });
+    actor.send({ type: 'rowRevealed', index: 250 });
     await waitFor(actor, snapshot => snapshot.matches('ready'));
 
     const titles = toTitles(actor.getSnapshot().context.page?.tasks ?? []);
@@ -96,16 +96,16 @@ describe('loading the task list a page at a time', () => {
     expect(titles.at(-1)).toBe('Pay rent');
   });
 
-  it('keeps the 300 tasks of a new list when the page asks for the same list again', async () => {
+  it('still shows the 251st task when more tasks are requested while it loads', async () => {
     const { taskListApi, ranges } = createTaskListApi(
       Array.from({ length: 251 }, (_, index) => `Task ${index + 1}`)
     );
     const actor = createActor(createTaskScreenMachine(taskListApi)).start();
-    actor.send({ type: 'queried', query: { ...allTasks, search: 'milk' } });
+    actor.send({ type: 'queried', query: allTasks });
     await waitFor(actor, snapshot => snapshot.matches('ready'));
 
-    actor.send({ type: 'rowRevealed', query: allTasks, index: 250 });
-    actor.send({ type: 'queried', query: allTasks });
+    actor.send({ type: 'rowRevealed', index: 250 });
+    actor.send({ type: 'moreRequested' });
     await waitFor(actor, snapshot => snapshot.matches('ready'));
 
     expect(ranges.at(-1)).toEqual({ start: 0, end: 300 });
@@ -121,7 +121,7 @@ describe('loading the task list a page at a time', () => {
     actor.send({ type: 'moreRequested' });
     await waitFor(actor, snapshot => snapshot.matches('ready'));
 
-    actor.send({ type: 'rowRevealed', query: allTasks, index: 3 });
+    actor.send({ type: 'rowRevealed', index: 3 });
     await waitFor(actor, snapshot => snapshot.matches('ready'));
 
     expect(ranges.at(-1)).toEqual({ start: 0, end: 200 });

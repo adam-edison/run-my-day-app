@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
-import { checkAddedItems } from './added-item-layout';
-import { addBlock } from './blocks';
+import { checkAddedItems, expectHighlight } from './added-item-layout';
+import { addBlock, addEmptyBlock } from './blocks';
 import type { BlockPagesSetup, CalendarBlockSetup } from './blocks.domain';
 import { keptRunControls } from './kept-run';
 import { createManualView } from './manual-views';
@@ -32,6 +32,19 @@ export async function checkBlockPages(
   });
 
   await checkAddedItems(page, { field: 'Block name', shortName: 'Lunch' });
+
+  await checkScreen(page, 'a new block in the middle of a long list, added from Home', async () => {
+    for (let number = 1; number <= 30; number += 1) {
+      await addEmptyBlock(page, number <= 15 ? `Early ${number}` : `Late ${number}`);
+    }
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Add a block' }).click();
+    await page.getByLabel('Block name', { exact: true }).fill('Garden');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Added "Garden".')).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+    await expectHighlight(page.getByRole('link', { name: 'Garden' }));
+  });
 
   await checkScreen(page, 'a block with a short name and one item', async () => {
     await page.goto(`/blocks/${shortId}`);

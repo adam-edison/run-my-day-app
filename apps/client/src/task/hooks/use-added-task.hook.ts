@@ -1,32 +1,53 @@
+import { toNewTaskPlace } from '@run-my-day/core/task-view-picker';
 import { useEffect, useRef } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useAddedItemId } from '../../navigation/hooks/use-added-item-id.hook';
 import type { AddedTaskInput } from '../added-task.domain';
-import { revealAddedTask } from '../added-task.helpers';
 
 export function useAddedTask(input: AddedTaskInput): string | null {
+  const { query, send, actorRef, revealRow } = input;
   const { taskListApi } = useAppClients();
   const addedId = useAddedItemId('task');
-  const latest = useRef(input);
+  const placedId = useRef<string | null>(null);
 
   useEffect(() => {
-    latest.current = input;
-  });
+    if (addedId === null || placedId.current === addedId) {
+      return;
+    }
 
-  useEffect(() => {
-    if (addedId === null) {
+    if (query.search !== '') {
+      send({ type: 'searched', search: '' });
       return;
     }
 
     const controller = new AbortController();
     const { signal } = controller;
-    const { current } = latest;
-    current.send({ type: 'searched', search: '' });
-    void revealAddedTask({ ...current, taskListApi, addedId, signal }).catch(() => undefined);
+    void taskListApi
+      .listPlacedTasks(query, signal)
+      .then(placedTasks => {
+        if (signal.aborted) {
+          return;
+        }
+
+        const { context } = actorRef.getSnapshot();
+        const place = toNewTaskPlace({ context, placedTasks, taskId: addedId });
+
+        if (place.type === 'allTasks') {
+          send({ type: 'viewChosen', id: null });
+          return;
+        }
+
+        placedId.current = addedId;
+
+        if (place.type === 'openList') {
+          revealRow(place.index);
+        }
+      })
+      .catch(() => undefined);
 
     return () => controller.abort();
-  }, [addedId, taskListApi]);
+  }, [addedId, query, taskListApi, send, actorRef, revealRow]);
 
   return addedId;
 }

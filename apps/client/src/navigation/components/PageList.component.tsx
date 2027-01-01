@@ -41,12 +41,13 @@ export function PageList<Item>({
   }, [scrollResetKey]);
 
   const revealedIndex = data.findIndex(item => keyExtractor(item) === revealedKey);
-  useRevealedRow(list, revealedIndex);
+  const revealMeasured = useRevealedRow(list, revealedIndex);
 
   return (
     <FlatList
       {...pageListWindow}
       ref={list}
+      onLayout={revealMeasured}
       role="list"
       aria-label={label}
       style={[styles.list, { scrollPaddingTop } as ViewStyle]}

@@ -33,7 +33,7 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
   const picker = useTaskViewPicker(taskViews, { page: state.page, query: list.query });
   const { send, actorRef } = taskViews;
   const { query, revealRow } = list;
-  const addedId = useAddedTask({ send, actorRef, query, onRevealRow: revealRow });
+  const addedId = useAddedTask({ send, actorRef, query, revealRow });
   const menu = useTaskMenu(state.page, refreshTasks);
   useScreenToast(<ClosableToast {...menu.toastProps} />);
   const openPlan = useOpenPlan(taskViews, menu.forgetChanges);

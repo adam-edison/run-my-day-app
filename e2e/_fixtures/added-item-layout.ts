@@ -29,8 +29,8 @@ export async function checkAddedItems(
   }
 }
 
-async function expectHighlight(row: Locator): Promise<void> {
-  await expect(row).toBeInViewport();
+export async function expectHighlight(row: Locator): Promise<void> {
+  await expect(row).toBeInViewport({ ratio: 1 });
   await expect
     .poll(() =>
       row.evaluate(link =>
