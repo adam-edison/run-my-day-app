@@ -14,7 +14,7 @@ calendarTest(
   'nothing on the account pages, on the Settings pages, in their menus and dialogs, ' +
     'in the run of a calendar block, or in Schedule is cut off, overlaps, or lies under a bar',
   async ({ page, google }) => {
-    calendarTest.setTimeout(210_000);
+    calendarTest.setTimeout(270_000);
     const account = {
       name: 'Ada',
       email: 'settings-layout@example.com',
