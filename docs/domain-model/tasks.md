@@ -610,7 +610,7 @@ You can add several items in a row. You type a name and press Enter. The app add
 
 The + button opens a window where you choose Task, Routine, or Block. On the Blocks page, Block is already chosen. On the Routines page, Routine is already chosen. On every other page, Task is already chosen. The page of one task is different: you choose a step, a step group, or a task there, and Step is already chosen.
 
-You add one or more items with the + button, and then you close the window. The app opens the list with the last item that you added. The list scrolls to that item and highlights it for 5 seconds. A search in that list is cleared. When you added nothing, you stay on the same page. You also stay when the last thing that you added is a step or a step group, and when you are on the page of a run.
+You add one or more items with the + button, and then you close the window. The app opens the list with the last item that you added. The list scrolls to that item and highlights it for 5 seconds. A search in that list is cleared. When you added nothing, you stay on the same page. You also stay when the last thing that you added is a step or a step group. When a routine runs, it keeps running while you see the list.
 
 When the last item is a task, the Tasks page decides where you see it. When the task matches the open view, the view stays open, and you see the task there. Otherwise the page changes to "All tasks". A filter that you did not save stays, also when it hides the new task.
 

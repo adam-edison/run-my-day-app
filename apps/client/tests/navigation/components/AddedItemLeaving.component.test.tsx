@@ -39,7 +39,7 @@ describe('leaving a page for the list with the new item', () => {
     });
   });
 
-  it('keeps you on the page of a run when you close the window there', async () => {
+  it('opens the Tasks page from the page of a run, and the routine keeps running', async () => {
     const stretch = toRunTask('Stretch', [{ title: 'Stretch', estimateSeconds: 600 }]);
     await openTimedRun([toRoutine('gym', 'Gym routine', [stretch])], [stretch]);
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
@@ -51,8 +51,12 @@ describe('leaving a page for the list with the new item', () => {
 
     await user.press(screen.getByRole('button', { name: 'Close' }));
 
-    expect(screen.queryByLabelText('Add a task')).toBeNull();
-    expect(screen).toHavePathname('/routines/gym/run');
+    expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
+    expect(screen).toHavePathname('/tasks');
+    expect(readHighlightedRows('Tasks')).toEqual(['Pay rent']);
+    expect(
+      screen.getByRole('link', { name: /^Open the run of Gym routine, Stretch/ })
+    ).toBeOnTheScreen();
   });
 
   it('scrolls to the new block as soon as the Blocks page knows the height of its list', async () => {

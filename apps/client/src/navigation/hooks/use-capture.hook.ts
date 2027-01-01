@@ -4,7 +4,6 @@ import { router, usePathname } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
-import { isRunPath } from '../../routine-run/run-paths';
 import type { StepAdder } from '../../task/step-adder.domain';
 import { listPaths, toPageKind } from '../capture-kinds.helpers';
 import type { AddedItem, CaptureInput, CaptureKind, SavedKind } from '../capture.domain';
@@ -67,7 +66,7 @@ export function useCapture({ isShown, isPhone, isExpired }: CaptureInput) {
       setIsOpen(false);
       stepAdder?.onClose();
 
-      if (lastAdded.current !== null && !isRunPath(pathname)) {
+      if (lastAdded.current !== null) {
         reveal(lastAdded.current);
       }
     },
