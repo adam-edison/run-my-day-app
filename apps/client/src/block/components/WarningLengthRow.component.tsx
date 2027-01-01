@@ -1,7 +1,7 @@
 import { formatEstimate } from '@run-my-day/core/task';
 import { useState } from 'react';
 
-import { StepValueRow } from '../../task/components/StepValueRow.component';
+import { SettingValueRow } from '../../layout/components/SettingValueRow.component';
 import type { WarningLengthRowProps } from '../block.domain';
 import { WarningLengthDialog } from './WarningLengthDialog.component';
 
@@ -10,7 +10,7 @@ export function WarningLengthRow({ warningSeconds, canEdit, onChange }: WarningL
 
   return (
     <>
-      <StepValueRow
+      <SettingValueRow
         label="How long before"
         value={formatEstimate(warningSeconds)}
         canEdit={canEdit}

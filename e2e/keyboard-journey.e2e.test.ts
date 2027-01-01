@@ -10,6 +10,7 @@ import { createManualView } from './_fixtures/manual-views';
 import { useMusicFolders } from './_fixtures/music-folders';
 import { notesRow } from './_fixtures/notes-page';
 import { setRepeatCountByKeyboard } from './_fixtures/repeat-count-keyboard';
+import { waitForRequestsLeft } from './_fixtures/request-limit';
 import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
 import { useRoutinesByKeyboard } from './_fixtures/routines-keyboard';
 import { addTabata, openTask, readOutline } from './_fixtures/step-groups';
@@ -25,7 +26,7 @@ calendarTest(
   'settings, the Library, task views, a task, its due date, a routine, and a run work ' +
     'with the keyboard alone, and keep the focus in its place',
   async ({ page, google }) => {
-    calendarTest.setTimeout(60_000);
+    calendarTest.setTimeout(120_000);
     const title = page.getByLabel('Title', { exact: true });
     await useMusicFolders(page, 'computer');
 
@@ -84,6 +85,8 @@ calendarTest(
     await calendarTest.step('use the Tasks page, a task, and History', () =>
       useTasksByKeyboard(page)
     );
+
+    await waitForRequestsLeft(page, 110);
 
     await calendarTest.step('change a routine', () => useRoutinesByKeyboard(page));
 

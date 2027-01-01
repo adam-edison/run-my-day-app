@@ -1,33 +1,9 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "f7134e89-fbab-4c6b-b3d2-c50acdb55fce",
+  "id": "8546f6d6-4fac-4191-8af2-7d66501e808d",
   "prevId": "ef5a33cc-7bf5-4749-bbc1-3d5db8dc4a4a",
   "tables": {
-    "announcement_settings": {
-      "name": "announcement_settings",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "settings": {
-          "name": "settings",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
     "announcement_volume": {
       "name": "announcement_volume",
       "columns": {
@@ -1365,9 +1341,9 @@
     "music_place": {
       "name": "music_place",
       "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
+        "layer_key": {
+          "name": "layer_key",
+          "type": "text",
           "primaryKey": true,
           "notNull": true,
           "autoincrement": false
@@ -1415,6 +1391,14 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "is_wanted": {
+          "name": "is_wanted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
         }
       },
       "indexes": {},
@@ -1426,10 +1410,17 @@
     "queued_music": {
       "name": "queued_music",
       "columns": {
+        "layer_key": {
+          "name": "layer_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
         "position": {
           "name": "position",
           "type": "integer",
-          "primaryKey": true,
+          "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
@@ -1443,7 +1434,15 @@
       },
       "indexes": {},
       "foreignKeys": {},
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "queued_music_layer_key_position_pk": {
+          "columns": [
+            "layer_key",
+            "position"
+          ],
+          "name": "queued_music_layer_key_position_pk"
+        }
+      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     }

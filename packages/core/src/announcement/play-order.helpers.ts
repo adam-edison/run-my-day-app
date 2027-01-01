@@ -33,6 +33,13 @@ export function toPlayOrder(run: AnnouncedRun): PlayOrder {
   return { steps, moments, openTaskIds };
 }
 
+export function toCurrentStepEnd(run: AnnouncedRun): number {
+  const { steps, currentIndex, currentEndsAt, viewEndsAt, pausedAt } = run;
+  const isWaiting = steps[currentIndex]?.waitForDone === true;
+  const endsAt = Math.min(isWaiting ? Number.POSITIVE_INFINITY : currentEndsAt, viewEndsAt);
+  return pausedAt === null ? endsAt : endsAt + toPauseEndsAt(run) - pausedAt;
+}
+
 function listBackgroundMoments(run: AnnouncedRun): StepMoment[] {
   const own = run.background.filter(({ hostRunId }) => hostRunId === run.runId);
   const inFirstStep = own.filter(task => task.endedAt === null && task.currentIndex === 0);
@@ -45,13 +52,6 @@ function listBackgroundMoments(run: AnnouncedRun): StepMoment[] {
 function listAwaitedIds({ runId }: AnnouncedRun, { entryKey, returned }: RunStep): string[] {
   const isAwaited = returned === undefined || returned.origin.runId === runId;
   return isAwaited ? [`${runId}:${entryKey}`] : [];
-}
-
-function toCurrentStepEnd(run: AnnouncedRun): number {
-  const { steps, currentIndex, currentEndsAt, viewEndsAt, pausedAt } = run;
-  const isWaiting = steps[currentIndex]?.waitForDone === true;
-  const endsAt = Math.min(isWaiting ? Number.POSITIVE_INFINITY : currentEndsAt, viewEndsAt);
-  return pausedAt === null ? endsAt : endsAt + toPauseEndsAt(run) - pausedAt;
 }
 
 function toPlannedMilliseconds(step: RunStep | undefined): number {

@@ -21,9 +21,9 @@ export const track = pgTable(
 ).enableRLS();
 
 export const trackColumns = {
+  fileName: track.fileName,
+  lengthInSeconds: track.lengthInSeconds,
   title: track.title,
   artist: track.artist,
   album: track.album,
-  lengthInSeconds: track.lengthInSeconds,
-  fileName: track.fileName,
 };

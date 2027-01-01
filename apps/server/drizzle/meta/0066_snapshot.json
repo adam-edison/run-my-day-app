@@ -1,5 +1,5 @@
 {
-  "id": "66f00a8b-7547-4ece-ba52-a713f2156caf",
+  "id": "603240ea-cebd-4974-8f4c-4af89da6b98d",
   "prevId": "003f4398-1faa-4389-9d29-4b3053183764",
   "version": "7",
   "dialect": "postgresql",
@@ -179,86 +179,6 @@
           ],
           "using": "\"activity_log\".\"user_id\" = signed_in_user_id()",
           "withCheck": "\"activity_log\".\"user_id\" = signed_in_user_id()"
-        }
-      },
-      "checkConstraints": {},
-      "isRLSEnabled": true
-    },
-    "public.announcement_settings": {
-      "name": "announcement_settings",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "announces_free_time": {
-          "name": "announces_free_time",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "announcement_settings_user_id_user_id_fk": {
-          "name": "announcement_settings_user_id_user_id_fk",
-          "tableFrom": "announcement_settings",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "announcement_settings_user_id_unique": {
-          "name": "announcement_settings_user_id_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "user_id"
-          ]
-        }
-      },
-      "policies": {
-        "row_of_signed_in_user": {
-          "name": "row_of_signed_in_user",
-          "as": "PERMISSIVE",
-          "for": "ALL",
-          "to": [
-            "public"
-          ],
-          "using": "\"announcement_settings\".\"user_id\" = signed_in_user_id()",
-          "withCheck": "\"announcement_settings\".\"user_id\" = signed_in_user_id()"
         }
       },
       "checkConstraints": {},
@@ -643,41 +563,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
-        },
-        "announces_start": {
-          "name": "announces_start",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "announces_overbooked": {
-          "name": "announces_overbooked",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "announces_warning": {
-          "name": "announces_warning",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "announces_end": {
-          "name": "announces_end",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "warning_seconds": {
-          "name": "warning_seconds",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 300
         }
       },
       "indexes": {
@@ -768,10 +653,6 @@
         "block_buffer_minutes_is_in_range": {
           "name": "block_buffer_minutes_is_in_range",
           "value": "\"block\".\"buffer_minutes\" between 0 and 240"
-        },
-        "block_warning_seconds_is_positive": {
-          "name": "block_warning_seconds_is_positive",
-          "value": "\"block\".\"warning_seconds\" > 0"
         }
       },
       "isRLSEnabled": true
@@ -2891,9 +2772,37 @@
           "primaryKey": false,
           "notNull": true,
           "default": true
+        },
+        "music_type": {
+          "name": "music_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'alreadyPlaying'"
+        },
+        "music_playlist_id": {
+          "name": "music_playlist_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
+        "routine_music_playlist_id_index": {
+          "name": "routine_music_playlist_id_index",
+          "columns": [
+            {
+              "expression": "music_playlist_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "routine_user_id_created_at_sequence_index": {
           "name": "routine_user_id_created_at_sequence_index",
           "columns": [
@@ -2935,6 +2844,19 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        },
+        "routine_music_playlist_id_playlist_id_fk": {
+          "name": "routine_music_playlist_id_playlist_id_fk",
+          "tableFrom": "routine",
+          "tableTo": "playlist",
+          "columnsFrom": [
+            "music_playlist_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2955,6 +2877,14 @@
         "routine_name_is_nonblank": {
           "name": "routine_name_is_nonblank",
           "value": "\"routine\".\"name\" <> ''"
+        },
+        "routine_music_type_is_known": {
+          "name": "routine_music_type_is_known",
+          "value": "\"routine\".\"music_type\" in ('alreadyPlaying', 'silence', 'playlist')"
+        },
+        "routine_music_playlist_is_set": {
+          "name": "routine_music_playlist_is_set",
+          "value": "(\"routine\".\"music_playlist_id\" IS NOT NULL) = (\"routine\".\"music_type\" = 'playlist')"
         }
       },
       "isRLSEnabled": true
@@ -3817,6 +3747,25 @@
           "notNull": true,
           "default": false
         },
+        "music_type": {
+          "name": "music_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'alreadyPlaying'"
+        },
+        "music_playlist_id": {
+          "name": "music_playlist_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "music_track_id": {
+          "name": "music_track_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "status": {
           "name": "status",
           "type": "text",
@@ -3887,6 +3836,36 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "step_music_playlist_id_index": {
+          "name": "step_music_playlist_id_index",
+          "columns": [
+            {
+              "expression": "music_playlist_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "step_music_track_id_index": {
+          "name": "step_music_track_id_index",
+          "columns": [
+            {
+              "expression": "music_track_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -3922,6 +3901,32 @@
           "tableTo": "step_group",
           "columnsFrom": [
             "group_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "step_music_playlist_id_playlist_id_fk": {
+          "name": "step_music_playlist_id_playlist_id_fk",
+          "tableFrom": "step",
+          "tableTo": "playlist",
+          "columnsFrom": [
+            "music_playlist_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "step_music_track_id_track_id_fk": {
+          "name": "step_music_track_id_track_id_fk",
+          "tableFrom": "step",
+          "tableTo": "track",
+          "columnsFrom": [
+            "music_track_id"
           ],
           "columnsTo": [
             "id"
@@ -3969,6 +3974,18 @@
         "step_status_is_known": {
           "name": "step_status_is_known",
           "value": "\"step\".\"status\" in ('ready', 'current', 'background', 'interrupted', 'done')"
+        },
+        "step_music_type_is_known": {
+          "name": "step_music_type_is_known",
+          "value": "\"step\".\"music_type\" in ('alreadyPlaying', 'silence', 'playlist', 'track')"
+        },
+        "step_music_playlist_is_set": {
+          "name": "step_music_playlist_is_set",
+          "value": "(\"step\".\"music_playlist_id\" IS NOT NULL) = (\"step\".\"music_type\" = 'playlist')"
+        },
+        "step_music_track_is_set": {
+          "name": "step_music_track_is_set",
+          "value": "(\"step\".\"music_track_id\" IS NOT NULL) = (\"step\".\"music_type\" = 'track')"
         },
         "step_time_spent_is_positive": {
           "name": "step_time_spent_is_positive",

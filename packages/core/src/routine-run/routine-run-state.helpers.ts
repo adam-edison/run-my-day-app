@@ -11,7 +11,7 @@ import { toCurrentEndsAt, toViewEndsAt } from './run-time.helpers';
 export function toRunState(snapshot: RoutineRunSnapshot): Omit<RoutineRunState, 'background'> {
   const { runId, source, name, timeZone, steps, currentIndex, notes } = snapshot.context;
   const { pausedAt, pauseSeconds, skippedIndexes, currentStartedAt } = snapshot.context;
-  const { announcesStart, announcesEnd, completedInnerRuns } = snapshot.context;
+  const { announcesStart, announcesEnd, music, completedInnerRuns } = snapshot.context;
   const { awayTaskIds, stoppedTaskIds, block, nextBlock } = snapshot.context;
   const currentEndsAt = toCurrentEndsAt(snapshot.context);
   const isPausedInOvertime = pausedAt !== null && pausedAt >= currentEndsAt;
@@ -22,6 +22,7 @@ export function toRunState(snapshot: RoutineRunSnapshot): Omit<RoutineRunState, 
     name,
     announcesStart,
     announcesEnd,
+    music,
     steps,
     currentIndex,
     skippedIndexes,

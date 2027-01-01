@@ -6,11 +6,12 @@ import { useAppClients } from '../../app.context';
 import { useSignedInActor } from '../../device-data/hooks/use-signed-in-actor.hook';
 
 export function useMusicPlayerActor(isShown: boolean): MusicPlayerActor {
-  const { musicCatalog, trackPlays, musicSound, musicStore } = useAppClients();
+  const { musicCatalog, trackPlays, playlistApi, musicSound, musicStore } = useAppClients();
   const [machine] = useState(() =>
     createMusicPlayerMachine({
       catalog: musicCatalog,
       trackPlays,
+      playlists: playlistApi,
       sound: musicSound,
       store: musicStore,
       random: () => Math.random(),

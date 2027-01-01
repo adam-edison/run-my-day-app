@@ -1,5 +1,5 @@
-import type { AnnouncementVolumes, PlannedSound } from '@run-my-day/core/announcement';
-import type { RunListActor } from '@run-my-day/core/routine-run';
+import type { AnnouncementVolumes, PlannedSound, RunQueues } from '@run-my-day/core/announcement';
+import type { RunListActor, RunListSnapshot } from '@run-my-day/core/routine-run';
 import type {
   SpeechPreparationActor,
   SpeechPreparationState,
@@ -10,6 +10,8 @@ import type { PropsWithChildren } from 'react';
 
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { SettingSwitchProps } from '../form/form.domain';
+import type { LeveledSoundInterface } from '../music-player/music-player.domain';
+import type { SoundStreamInterface } from '../sound-stream/sound-stream.domain';
 import type { TestSentence } from './announcement-volume.domain';
 import type { ChosenSound, OwnSoundStoreInterface } from './default-sound.domain';
 
@@ -56,6 +58,20 @@ export interface SpeechTextApiInterface {
   listRunnableTexts(signal: AbortSignal, changedTaskId?: string): Promise<string[]>;
 }
 
+export interface FollowedSounds {
+  snapshot: RunListSnapshot;
+  queues: RunQueues;
+}
+
+export interface RunFollowerInput {
+  announcementPlayer: AnnouncementPlayerInterface;
+  clock: ClockClientInterface;
+  musicSound: LeveledSoundInterface;
+  runList: RunListActor;
+  speech: SpeechPreparationActor;
+  readAnnouncesFreeTime: () => boolean;
+}
+
 export interface PlayerPlan {
   sounds: PlannedSound[];
   nextTexts: string[];
@@ -70,18 +86,12 @@ export interface AnnouncementPlayerInterface {
   tryOut(sound: TryableSound): void;
 }
 
-export interface RunFollowerInput {
-  announcementPlayer: AnnouncementPlayerInterface;
-  clock: ClockClientInterface;
-  runList: RunListActor;
-  speech: SpeechPreparationActor;
-  readAnnouncesFreeTime: () => boolean;
-}
-
 export interface PlayerClients {
   speechLibrary: SpeechLibraryInterface;
   ownSounds: OwnSoundStoreInterface;
   clock: ClockClientInterface;
+  soundStream: SoundStreamInterface;
+  musicSound: Pick<LeveledSoundInterface, 'isSounding' | 'followSounding'>;
 }
 
 export type SoundFiles = Pick<PlayerClients, 'speechLibrary' | 'ownSounds'>;
@@ -114,6 +124,7 @@ export interface AudioMoment {
 
 export interface SoundOutputInput {
   clock: ClockClientInterface;
+  soundStream: SoundStreamInterface;
   onRunning: () => void;
   onEnded: () => void;
 }

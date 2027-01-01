@@ -16,7 +16,7 @@ import {
   isNewTaskTitleInvalid,
   toAddedEntryChange,
   toAllSelected,
-  toAnnouncementsChange,
+  toSettingsChange,
   toCreatedTaskContents,
   toInvalidTaskTitleContents,
   toMoveChange,
@@ -101,7 +101,7 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
     },
     actions: {
       raiseNameChange: raise(toNameChange),
-      raiseAnnouncementsChange: raise(toAnnouncementsChange),
+      raiseSettingsChange: raise(toSettingsChange),
       raiseMove: raise(toMoveChange),
       raiseRestored: raise(toRestoredChange),
       raiseRemoval: raise(toRemovalChange),

@@ -5,49 +5,72 @@ import {
   createMusicPlayerMachine,
   type MusicPlayerActor,
   type MusicPlace,
+  type QueuedMusic,
   type SavedMusic,
   type SoundReport,
   type SoundRequest,
   toMusicPlayerState,
 } from '../../../src/music-player/music-player';
-import type { PlaylistTrack } from '../../../src/playlist/playlist';
+import type { Playlist, PlaylistTrack } from '../../../src/playlist/playlist';
+import type { RunMusic } from '../../../src/run-music/run-music';
 import type { TrackFile } from '../../../src/track-file/track-file';
 
 export class MusicStoreFake {
-  saved: SavedMusic | null;
+  private music: SavedMusic[] = [];
 
-  constructor(saved: SavedMusic | null = null) {
-    this.saved = saved;
+  get saved(): SavedMusic | null {
+    return this.music.find(({ layerKey }) => layerKey === null) ?? null;
+  }
+
+  get savedLayerKeys(): (string | null)[] {
+    return this.music.map(({ layerKey }) => layerKey);
   }
 
   async readMusic(): Promise<SavedMusic[]> {
-    return this.saved === null ? [] : [this.saved];
+    return this.music;
   }
 
-  async saveTracks({ source, tracks }: Pick<SavedMusic, 'source' | 'tracks'>): Promise<void> {
+  async saveTracks(queued: QueuedMusic): Promise<void> {
     const nothingHeard = { seconds: 0, heardSeconds: 0, isPlayRecorded: false };
-    this.saved = { index: 0, ...nothingHeard, heldByRun: null, source, tracks };
+    const place = { index: 0, ...nothingHeard, heldByRun: null, isWanted: false };
+    const others = this.music.filter(({ layerKey }) => layerKey !== queued.layerKey);
+    this.music = [...others, { ...place, ...queued }];
   }
 
   async savePlace(place: MusicPlace): Promise<void> {
-    this.saved = this.saved === null ? null : { ...this.saved, ...place };
+    this.music = this.music.map(music =>
+      music.layerKey === place.layerKey ? { ...music, ...place } : music
+    );
   }
 
-  async removeMusic(): Promise<void> {
-    this.saved = null;
+  async clearMusic(): Promise<void> {
+    this.music = [];
   }
+
+  async removeMusic(removedKey: string | null): Promise<void> {
+    this.music = this.music.filter(({ layerKey }) => layerKey !== removedKey);
+  }
+}
+
+export function toRun(phase: RunMusic['phase'], runIds: string[], run: Partial<RunMusic> = {}) {
+  const music = { isContinued: false, isWaiting: false, layers: [], ...run };
+  return { type: 'runMusicChanged' as const, run: { phase, runIds, ...music } };
 }
 
 export async function startMusicPlayer({
   catalog = [],
   listTracks = async () => catalog,
   savedFiles = [],
+  playlists = [],
   store = new MusicStoreFake(),
+  firstRun,
 }: {
   catalog?: CatalogTrack[];
   listTracks?: () => Promise<CatalogTrack[]>;
   savedFiles?: TrackFile[];
+  playlists?: Playlist[];
   store?: MusicStoreFake;
+  firstRun?: ReturnType<typeof toRun>;
 } = {}) {
   const started: SoundRequest[] = [];
   const commands: string[] = [];
@@ -64,6 +87,14 @@ export async function startMusicPlayer({
       },
       async restoreFile(file) {
         restored.push(file.path);
+      },
+    },
+    playlists: {
+      async getPlaylist({ id }) {
+        const playlist = playlists.find(candidate => candidate.id === id);
+        return playlist === undefined
+          ? { type: 'rejected', rejection: 'notFound' }
+          : { type: 'loaded', playlist };
       },
     },
     trackPlays: {
@@ -86,6 +117,11 @@ export async function startMusicPlayer({
   });
   const actor = createActor(machine).start();
   actor.send({ type: 'opened' });
+
+  if (firstRun !== undefined) {
+    actor.send(firstRun);
+  }
+
   await waitFor(actor, snapshot => !snapshot.matches({ open: { music: 'restoring' } }));
   return {
     actor,

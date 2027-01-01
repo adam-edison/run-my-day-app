@@ -70,6 +70,7 @@ export interface AnnouncementPlay {
 }
 
 export interface QueuedAnnouncement extends DueAnnouncement {
+  playsFrom: number;
   play: AnnouncementPlay | null;
 }
 
@@ -97,10 +98,16 @@ export interface AnnouncementSounds {
 
 export interface AnnouncementMoment {
   now: number;
+  leadMilliseconds?: number;
   sounds: AnnouncementSounds;
 }
 
 export type RunQueues = ReadonlyMap<string, AnnouncementQueue>;
+
+export interface VoiceMoment {
+  isSpeaking: boolean;
+  changesAt: number | null;
+}
 
 export interface PlannedSound extends AnnouncementPlay {
   key: string;

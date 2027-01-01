@@ -20,7 +20,7 @@ import {
 import { listPausedRun, followBackgroundTask } from './background-queue.helpers';
 import type { AnnouncedDay } from './day-announcements.domain';
 import { followDayAnnouncements } from './day-announcements.helpers';
-import { toPlannedAnnouncements } from './run-announcements.helpers';
+import { START_KEY, toPlannedAnnouncements } from './run-announcements.helpers';
 
 const NEXT_TEXTS_PER_RUN = 10;
 const DAY_ID = 'day';
@@ -41,7 +41,7 @@ export function toFollowedRuns(
 export function followRuns(
   queues: RunQueues,
   { runs, background, dayAnnouncements, isElsewhere }: FollowedRuns,
-  { openedAt, now, sounds }: AnnouncementMoment & { openedAt: number }
+  { openedAt, now, sounds, leadMilliseconds }: AnnouncementMoment & { openedAt: number }
 ): RunQueues {
   if (isElsewhere) {
     return new Map();
@@ -65,7 +65,7 @@ export function followRuns(
     const isContinued = 'run' in source && source.run.isContinued;
     const queue = queues.get(id) ?? openAnnouncementQueue(isContinued ? now : openedAt);
     const othersFreeAt = toOthersFreeAt({ id, queues, followed }, now);
-    const moment = { now, sounds, freeAt: Math.max(now, othersFreeAt) };
+    const moment = { now, sounds, leadMilliseconds, freeAt: Math.max(now, othersFreeAt) };
 
     if ('run' in source) {
       const next = followRun(queue, source.run.state, moment);
@@ -88,6 +88,15 @@ export function listPlannedSounds(queues: RunQueues): PlannedSound[] {
       play === null ? [] : [{ key: `${runId}:${key}`, text, ...play }]
     )
   );
+}
+
+export function toStartsEndAt(queues: RunQueues, now: number): number {
+  const announcements = [...queues.values()].flatMap(queue => queue.announcements);
+  const spoken = announcements.filter(
+    ({ key, dueAt }) => key.startsWith(START_KEY) && dueAt <= now
+  );
+  const ends = spoken.flatMap(({ play }) => (play === null ? [] : [play.endsAt]));
+  return Math.max(now, ...ends);
 }
 
 export function listNextTexts(
