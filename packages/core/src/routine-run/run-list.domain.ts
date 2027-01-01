@@ -19,6 +19,7 @@ import type { createRunListMachine } from './run-list.machine';
 import type { NextBlock } from './run-block.domain';
 import type { DeviceRuns, RunningDevice } from '../running-device/running-device.domain';
 import type { RunSource } from './run-source.domain';
+import type { SleepNow } from './sleep-following.domain';
 import type { StoppedStep } from './run-view-stop.domain';
 
 export const emptyRunList = {
@@ -38,6 +39,8 @@ export const emptyRunList = {
   nextBlock: null,
   dayOutlook: null,
   blockMessages: [],
+  sleep: { times: [], phase: 'unknown' as const, onSince: 0, endsAt: 0, over: [] },
+  runIdsToPause: [],
   openedAt: 0,
 };
 
@@ -60,6 +63,8 @@ export interface ListedRun {
 }
 
 export interface ListedRunState {
+  backgroundEndTimes: number[];
+  isEndedInPause: boolean;
   runId: string;
   isContinued: boolean;
   state: RoutineRunState;
@@ -69,7 +74,8 @@ export type RunActorStart = (input: RoutineRunInput) => ListedRun['actor'];
 
 export type BlockMessage =
   | { type: 'overbooked'; runId: string; name: string; overMinutes: number }
-  | { type: 'unmatched'; eventId: string; title: string };
+  | { type: 'unmatched'; eventId: string; title: string }
+  | { type: 'overlapping'; eventId: string; title: string };
 
 export type RunMessage =
   | BlockMessage
@@ -151,6 +157,8 @@ export interface RunListContext extends RunListInput {
   nextBlock: NextBlock | null;
   dayOutlook: DayOutlook | null;
   blockMessages: BlockMessage[];
+  sleep: SleepNow;
+  runIdsToPause: string[];
   openedAt: number;
 }
 

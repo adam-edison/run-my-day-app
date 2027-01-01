@@ -13,7 +13,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('task notes migration', () => {
   it('gives a task created before the migration empty notes', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0021_task_notes');
+    await migrateBefore(settings, '20261224181649_task_notes');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });

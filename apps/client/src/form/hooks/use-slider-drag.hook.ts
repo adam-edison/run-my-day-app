@@ -4,7 +4,12 @@ import type { GestureResponderEvent, LayoutChangeEvent } from 'react-native';
 import type { SliderDragInput, SliderDragProps } from '../slider.domain';
 import { toSliderValue } from '../slider.helpers';
 
-export function useSliderDrag({ value, largestValue, onChange }: SliderDragInput) {
+export function useSliderDrag({
+  value,
+  largestValue,
+  isDisabled = false,
+  onChange,
+}: SliderDragInput) {
   const [width, setWidth] = useState(0);
   const [left, setLeft] = useState(0);
   const [draggedValue, setDraggedValue] = useState<number | null>(null);
@@ -34,9 +39,13 @@ export function useSliderDrag({ value, largestValue, onChange }: SliderDragInput
     onResponderRelease({ nativeEvent }: GestureResponderEvent): void {
       const reached = toValue(nativeEvent.pageX - left);
       setDraggedValue(null);
-      onChange(reached);
+
+      if (!isDisabled) {
+        onChange(reached);
+      }
     },
     onResponderTerminate: () => setDraggedValue(null),
   };
-  return { shownValue: toSliderValue(draggedValue ?? value, largestValue), dragProps };
+  const reachedValue = isDisabled ? value : (draggedValue ?? value);
+  return { shownValue: toSliderValue(reachedValue, largestValue), dragProps };
 }

@@ -9,6 +9,7 @@ import type {
   AnnouncementPlay,
   AnnouncementQueue,
   AnnouncementSounds,
+  DueAnnouncement,
   FollowedRuns,
   PlannedSound,
   QueuedAnnouncement,
@@ -23,7 +24,9 @@ import {
 import { listPausedRun, followBackgroundTask } from './background-queue.helpers';
 import type { AnnouncedDay } from './day-announcements.domain';
 import { followDayAnnouncements } from './day-announcements.helpers';
+import { toShownMusicSettings } from './routine-path.helpers';
 import { START_KEY, toPlannedAnnouncements } from './run-announcements.helpers';
+import { withoutEndsInSleep } from './sleep-silence.helpers';
 
 const NEXT_PER_RUN = 10;
 const DAY_ID = 'day';
@@ -32,10 +35,12 @@ export function toFollowedRuns(
   snapshot: RunListSnapshot,
   { blockStarts, freeTime }: AnnouncedDay
 ): FollowedRuns {
-  const { background, elsewhere } = snapshot.context;
+  const { background, elsewhere, sleep } = snapshot.context;
+  const sleeps = [...sleep.over, ...sleep.times];
   return {
-    runs: listRunStates(snapshot),
+    runs: listRunStates(snapshot).map(run => withoutEndsInSleep(run, sleeps)),
     background,
+    sleeps,
     isElsewhere: elsewhere !== null,
     dayAnnouncements: [...blockStarts, ...freeTime],
   };
@@ -43,7 +48,7 @@ export function toFollowedRuns(
 
 export function followRuns(
   queues: RunQueues,
-  { runs, background, dayAnnouncements, isElsewhere }: FollowedRuns,
+  { runs, background, sleeps, dayAnnouncements, isElsewhere }: FollowedRuns,
   { openedAt, now, sounds, leadMilliseconds }: AnnouncementMoment & { openedAt: number }
 ): RunQueues {
   if (isElsewhere) {
@@ -54,7 +59,9 @@ export function followRuns(
   const listed = [
     ...toEndedFirst(runs, now).map(run => ({ id: run.runId, run })),
     ...background.map(task => ({ id: task.id, task })),
-    ...(isDaySilent ? [] : [{ id: DAY_ID, dayAnnouncements }]),
+    ...(isDaySilent
+      ? []
+      : [{ id: DAY_ID, dayAnnouncements: withRunMusic(dayAnnouncements, runs) }]),
   ];
   const listedIds = listed.map(({ id }) => id);
   const left = [...queues]
@@ -74,7 +81,7 @@ export function followRuns(
       const next = followRun(queue, source.run.state, moment);
       followed.set(id, next);
     } else if ('task' in source) {
-      const next = followBackgroundTask(queue, { task: source.task, runs }, moment);
+      const next = followBackgroundTask(queue, { task: source.task, runs, sleeps }, moment);
       followed.set(id, next);
     } else {
       const next = followDayAnnouncements(queue, source.dayAnnouncements, moment);
@@ -128,6 +135,14 @@ export function isSoundAhead({ runs, background }: FollowedRuns): boolean {
   const phases = runs.map(({ state }) => state.phase);
   const isPlaying = phases.includes('running') || phases.includes('waiting');
   return isPlaying || (background.length > 0 && listPausedRun(runs).length === 0);
+}
+
+function withRunMusic(
+  announcements: DueAnnouncement[],
+  runs: FollowedRuns['runs']
+): DueAnnouncement[] {
+  const music = toShownMusicSettings(runs);
+  return announcements.map(announcement => ({ ...announcement, ...music }));
 }
 
 function toEndedFirst(runs: FollowedRuns['runs'], now: number): FollowedRuns['runs'] {

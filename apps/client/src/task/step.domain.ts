@@ -5,6 +5,7 @@ import type {
   StepGroupDrop,
   StepItem,
   StepMode,
+  StepPart,
   StepPastePosition,
   StepPlace,
 } from '@run-my-day/core/task-editor';
@@ -77,6 +78,7 @@ interface StepActions {
   groupSelectedSteps: () => void;
   ungroupSelectedGroups: () => void;
   ungroup: (key: string) => void;
+  splitStep: (key: string, parts: StepPart[]) => string[];
   markStepDone: (key: string, timeSpentSeconds: number | null) => void;
   setStepReady: (key: string) => void;
 }

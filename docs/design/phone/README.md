@@ -61,6 +61,19 @@ mockup are samples.
 ### Where things are
 
 - The bottom bar has Home, Plan, the + button, Progress, and Music.
+- Home, Plan, Progress, and Music each remember the page that you left. When you press one of them in the
+  bottom bar, you see that page again.
+  - For example, you are on a step. You press Music, add a sound in Sounds, and press Plan. You then see
+    the same step, at the place where you left it.
+  - Back on the phone or in the browser also works. You are on a step, and you open Sounds. When you go
+    Back, you see the step again.
+  - When you press the one that you are already in, you see the list that you came from. For example, you
+    open a task in Tasks, and then a step. When you press Plan there, you see Tasks.
+  - Settings is never remembered. When you press Plan in Settings, you see the last page of Plan.
+  - The app still remembers these pages after you reload it, or close it and open it again. For example,
+    you close the app on a step. The next day, you open it on Home. You press Plan, and you see the step.
+  - The arrow at the top left still goes one level up, such as from a step to its task. It also does
+    this when you came back to the step from Music.
 - Plan has Schedule, Routines, Blocks, Tasks, and Notes. Only the pictures of Schedule and Blocks show
   Schedule in the upper bar. The other pictures are older.
 - Progress has Progress, Reports, Trophies, History, and Metrics.
@@ -70,6 +83,7 @@ mockup are samples.
   - A run says "Complete", "Stopped", or "In progress". A skipped step or task says "Skipped".
   - A block is one row too, with its routines and tasks inside. It says "Ended" or "In progress". A
     block that starts again has a new row.
+  - Sleep has no steps, so its row shows the time from its start to its end, such as "Ended, 8 h".
   - The run of a routine opens to its tasks. A task opens to its sets, rounds, and steps, all at once.
     A task with one step opens to that step, also when both have the same name.
   - Each level is 15 pixels further to the right, and has a thin vertical line like a step group. A row inside a run has no time of day.
@@ -119,6 +133,13 @@ mockup are samples.
     device. The chosen file then has a row like the other sounds, and is picked.
   - Only the first 6 seconds of a longer file play, with a fade-out in the last second.
   - A message says when the file is not a sound. The sound that was picked before stays.
+- "Blocks calendars" in the Calendar settings opens a sheet with all your Google calendars. Each one has
+  a checkbox, and pressing it saves at once. The sheet stays open until you close it.
+  - The row shows the name of the calendar when you chose one, a count such as "2 calendars" when you
+    chose more, and "Choose calendars" when you chose none.
+  - Below this row, each chosen calendar has its own row with the time when it was last read.
+  - A chosen calendar that is gone from Google stays in the sheet, last, with "No longer in Google",
+    until you remove it. A note at the top of the page says so too.
 - The page of a step has the row "Sounds and vibrations" below "When it starts". It shows what plays, in
   its order, and opens a page with the list. The row is hidden while "When it starts" is off.
   - Each row of the list moves by dragging, and has an X that removes it. A sound also has a play button.
@@ -137,8 +158,11 @@ mockup are samples.
   the music bar is above the bar of the running step.
   - The image is a music note until #915.
   - Pressing the image, the title, or the artist opens Track details of the track that plays.
-  - Only the pictures of Home, the Music pages, and the run screen show this music bar. The other
-    pictures still show an older bar of the running step, with a music icon.
+  - While the app speaks, every button that plays, pauses, or changes the music is gray and does
+    nothing. This includes the slider, and the play buttons on the Music pages. With "Pause the
+    music", the music bar then shows the play button.
+  - Only the pictures of Home, the Music pages, the run screen, and the Calendar settings show this
+    music bar. The other pictures still show an older bar of the running step, with a music icon.
 - A track in the Library has a + button on its left, which adds it to a playlist, and a play button on
   its right. While the track plays, the play button is a pause button.
   - While a routine runs, pressing a play button in the Library, in a list in it, or in a playlist
@@ -149,7 +173,10 @@ mockup are samples.
   change it to "No music" or a playlist, and on a step also to one track.
   - A step with a playlist shows "Start" and "When the playlist ends". A step with one track shows
     only "When the track ends".
-  - The Music page of a routine without a playlist shows only this setting.
+  - The Music page of every routine also shows "During announcements", with "Lower the music" and
+    "Pause the music". "Lower it to" shows only with "Lower the music". The switch "Rewind after
+    announcements" always shows. With it, the music rewinds by the length of the announcement.
+  - The Music page shows the other settings only when the routine has a playlist.
 - Pressing a track in the Library opens Track details. Holding it or right-clicking it does the same.
   - Until #761, Track details only shows the values, as text without boxes and without Save. It also
     shows the album artist, the disc number, the track number, the length, and the date added.
@@ -175,8 +202,11 @@ mockup are samples.
     name as its task has no row. One button raises the limit to the longest of these tasks, such as
     "Raise limit to 23 min".
   - Each row of a step has a "Split" button. It opens a sheet that already has as many equal steps as
-    the limit needs, each with a name and a length to change. Undo joins them again. The page of every
-    step has "Split" too. Until #970, the row has an arrow in its place.
+    the limit needs, each with a name and a length to change. Undo joins them again.
+  - The page of every step that is not Done has "Split" too, below "Start this step now". After the
+    split, you see the page of the task with the new steps.
+  - The arrows in the sheet change the number of steps. The lengths are then equal again, and the
+    names that you typed stay. A length over the limit is red.
   - A routine marks the row of such a view in red, such as "1 step won't fit" (#705).
 - Starting a routine by hand asks first when a step won't fit, with "Start anyway" and "Fix it"
   (#971). The question has only the step, its time, and the limit, such as "Run the cleaner": 15 min,
@@ -220,6 +250,19 @@ mockup are samples.
   - Its nested tags are hidden during the drag, and move with it.
 - A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
   no handles.
+- Every calendar that chooses a date has a small arrow after its month and year, such as "December 2026".
+  Pressing the month and year opens "Choose a year", a sheet with the year of the calendar, the 5 years
+  before it, and the 5 years after it. Pressing a year opens its months, and pressing a month shows that
+  month in the calendar.
+  - The year of the calendar has a check mark. Its month has one only in the list of that year. You see
+    every year and every month without scrolling.
+  - Closing either sheet leaves the calendar as it was. The chosen date never changes here.
+  - Only the pictures of the due date, of its time zone, and of these two sheets show the arrow. The
+    other pictures of a calendar are older.
+- On the Due page, the date field and the time field each have an X that clears the field. An empty field
+  has no X. In the time field, the X is on the left of the clock icon, which opens the
+  clock. The clock icon never moves, so you do not press the X by mistake.
+  - The clock icon looks like a button, with a filled background and a border. The X has neither.
 - The three-dot menu of a block has Plan, which opens the plan of that block. It looks like the
   plan of a task view, with the name of the block at the top.
   - It has Week and Month, and opens on Week. It has no Year, because the calendar is read at most 90
@@ -241,9 +284,13 @@ mockup are samples.
     is in the next block that plays it.
   - A block that has ended is not listed. The block that runs now has the color of what runs now.
   - Under the last day, a line says until when the calendar has been read.
-  - "Too full" lists only the overbooked blocks, under their days.
+  - "Overbooked" lists only the overbooked blocks, under their days.
+    - It shows today and the 6 days after it. A day without an overbooked block is not listed.
+    - Without an overbooked block, a message says "No block has too much work in the next 7 days."
+    - When the calendar has been read for fewer days, the line under the last day says until when. The
+      message is then "No block has too much work."
   - "Unscheduled" lists the tasks that no block reaches before their due date, under the reason.
-  - "Too full", "Unscheduled", and the plan of one block each have their own ticket.
+  - "Overbooked", "Unscheduled", and the plan of one block each have their own ticket.
 - The three-dot menu of a view that you made has Plan, which opens the plan of that view (#961). The
   other views do not have it.
   - The plan shows whether the tasks of the view work together as a schedule. It has Week, Month, and

@@ -1,6 +1,7 @@
 import { applyEntryListChanges, isSameValue } from '../change/item-changes.helpers';
 import type { TaskView } from '../task-view/task-view.domain';
 import { findRoutineUpdateRefusals } from './routine-entries.helpers';
+import { withChangedSettings } from './routine-settings.helpers';
 import type {
   RoutineEntryRequest,
   RoutineEntryUpdate,
@@ -21,10 +22,9 @@ export function toRoutineUpdate<View extends TaskView>(
     return { type: 'refused', refusal: { rejection: 'notFound', message: null } };
   }
 
-  const { id, name = before.name, music = before.music } = request;
-  const { announcesStart = before.announcesStart, announcesEnd = before.announcesEnd } = request;
+  const { id, name = before.name } = request;
   const entries = toRequestedEntries(before, request);
-  const update = { id, name, announcesStart, announcesEnd, music, entries };
+  const update = { id, name, ...withChangedSettings(before, request), entries };
   const [refusal] = findRoutineUpdateRefusals(update, saved);
   return refusal === undefined ? { type: 'update', update } : { type: 'refused', refusal };
 }

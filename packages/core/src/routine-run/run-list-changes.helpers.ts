@@ -10,7 +10,7 @@ import type {
   RunMessage,
 } from './run-list.domain';
 import { hasRunsElsewhere } from './run-list-moves.helpers';
-import { isGoing, listShownRun } from './run-list-state.helpers';
+import { isGoing, listShownRun, toWaitingRuns } from './run-list-state.helpers';
 import type { RunStep } from './run-step.domain';
 import { toStoppedSteps } from './run-view-stop.helpers';
 
@@ -94,9 +94,15 @@ export function toMovedRequests(context: RunListContext): RunListEvent[] {
   return [isListed ? request : { ...request, type: 'startConfirmed' }];
 }
 
-export function isPlainPaused({ actor }: ListedRun): boolean {
-  const { pausedAt, pauseSeconds } = actor.getSnapshot().context;
-  return pausedAt !== null && pauseSeconds === null;
+export function listRunsToPause({
+  runs,
+  runIdsToPause,
+}: Pick<RunListContext, 'runs' | 'runIdsToPause'>): ListedRun[] {
+  const waiting = toWaitingRuns(runs);
+  const inSleep = listShownRun(runs).filter(
+    run => runIdsToPause.includes(run.actor.id) && isInStep(run)
+  );
+  return [...waiting, ...inSleep].filter(run => !isPlainPaused(run));
 }
 
 export function isSettled({ snapshot }: ListedRun): boolean {
@@ -163,6 +169,17 @@ export function toStartedRuns(
   }
 
   return { runs: [...runs, starting], startingRun: null, message: null };
+}
+
+function isPlainPaused({ actor }: ListedRun): boolean {
+  const { pausedAt, pauseSeconds } = actor.getSnapshot().context;
+  return pausedAt !== null && pauseSeconds === null;
+}
+
+function isInStep({ actor }: ListedRun): boolean {
+  const snapshot = actor.getSnapshot();
+  const phase = toRunPhase(snapshot);
+  return phase === 'running' || phase === 'paused';
 }
 
 function toKeptMessage(

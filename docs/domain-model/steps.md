@@ -1012,6 +1012,43 @@ Push-up workout task, not started
   you start "Down" alone -> "Down" plays once; 29 of its 30 loops are left
 ```
 
+## Split a step
+
+You can split a step into several shorter steps. You choose how many new steps there are, and the name and the length of each one. There are at least 2, and each one is at least 1 second long. A step that is Done cannot be split, and neither can a step of a Done, Canceled, or Archived task.
+
+At first, each new step has the name of the old step and a number. The view that is chosen on the Tasks page can have a limit in minutes. There are then as few new steps as possible, with none of them longer than that limit. Without such a limit, there are 2.
+
+The new steps are about equally long. Their lengths are whole minutes when the old step has at least 1 minute for each of them. The first steps get the minutes that are left over, and the last step gets the seconds that are left over. When you change the number of steps, the lengths are equal again, and the names that you typed stay.
+
+```text
+Step "Run the cleaner", estimate 15 min
+
+limit 10 min           -> "Run the cleaner 1" 8 min, "Run the cleaner 2" 7 min
+no limit in minutes    -> "Run the cleaner 1" 8 min, "Run the cleaner 2" 7 min
+you choose 3 steps     -> 5 min, 5 min, 5 min
+
+Step "Steep tea", estimate 15 min 30 s, limit 8 min   -> 8 min, 7 min 30 s
+Step "Plank", estimate 90 s, no limit                 -> 45 s, 45 s
+Step "Drive", estimate 25 min, limit 10 min           -> 9 min, 8 min, 8 min
+```
+
+The first new step is the old step with a new name and a new length. The other new steps are below it, in the same group. Each one has every setting of the old step: its loops, its wait for done setting, its background setting, its sounds, and its music.
+
+What you already did is kept. An Interrupted step's elapsed time and its time spent stay with the first new step. The finished loops of the old step count for each new step.
+
+```text
+Step "Run the cleaner", estimate 30 min, Interrupted with 12 min elapsed
+  you split it into 15 min and 15 min
+  -> "Run the cleaner 1" has 3 min left, "Run the cleaner 2" has 15 min left
+
+Step "Push-ups", estimate 2 min, x 3 loops, 1 loop finished
+  you split it into 1 min and 1 min
+  -> "Push-ups 1" has 2 of its 3 loops left, and so does "Push-ups 2"
+  -> the next run plays "Push-ups 1" twice, then "Push-ups 2" twice
+```
+
+A run that is already going keeps the old step. The new steps play from the next run. Undo brings the old step back.
+
 ## Learned estimates
 
 A step has a learned estimate setting. With it on, a step's estimate is a trimmed average of the real times of its latest 5 completed loops: Run My Day drops the highest and the lowest time and averages the rest. Learning starts once a step has at least 3 completed loops. A task's or session's estimate stays the sum of its steps' estimates.

@@ -1,0 +1,58 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "003f4398-1faa-4389-9d29-4b3053183764",
+  "prevIds": [
+    "ad02ba0f-efa7-4c24-8978-b11c99df8b58"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "default_sound"
+      ],
+      "writes": [
+        "s|ck|public.default_sound.default_sound_volume_is_in_range",
+        "n|ck|public.default_sound.default_sound_volume_is_in_range",
+        "e|ck|public.default_sound.default_sound_volume_is_in_range",
+        "n|con|public.default_sound.default_sound_volume_is_in_range"
+      ],
+      "reads": [
+        "n|tbl|public.default_sound",
+        "n|sch|public",
+        "e|col|public.default_sound.volume"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "default_sound",
+        "volume"
+      ],
+      "writes": [
+        "s|col|public.default_sound.volume",
+        "n|col|public.default_sound.volume",
+        "e|col|public.default_sound.volume"
+      ],
+      "reads": [
+        "n|tbl|public.default_sound",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"default_sound\",\"volume\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"default_sound\",\"default_sound_volume_is_in_range\"]"
+    }
+  ]
+}

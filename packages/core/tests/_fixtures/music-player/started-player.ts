@@ -7,6 +7,7 @@ import {
   type MusicPlace,
   type QueuedMusic,
   type SavedMusic,
+  type SoundCommand,
   type SoundReport,
   type SoundRequest,
   toMusicPlayerState,
@@ -74,6 +75,7 @@ export async function startMusicPlayer({
 } = {}) {
   const started: SoundRequest[] = [];
   const commands: string[] = [];
+  const sent: SoundCommand[] = [];
   const forgotten: string[] = [];
   const restored: string[] = [];
   const plays: PlaylistTrack[] = [];
@@ -107,7 +109,10 @@ export async function startMusicPlayer({
         started.push(request);
         reports.push(report);
         return {
-          send: command => commands.push(command.type),
+          send(command) {
+            commands.push(command.type);
+            sent.push(command);
+          },
           stop: () => commands.push('stop'),
         };
       },
@@ -128,6 +133,7 @@ export async function startMusicPlayer({
     store,
     started,
     commands,
+    sent,
     forgotten,
     restored,
     plays,

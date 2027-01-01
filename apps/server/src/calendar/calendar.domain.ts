@@ -1,4 +1,5 @@
 import type {
+  BlocksCalendar,
   CalendarConnectionResult,
   CalendarConnectionStart,
   CalendarDay,
@@ -6,7 +7,8 @@ import type {
   CalendarEvent,
   CalendarEventsRead,
   CalendarStatus,
-  ChooseBlocksCalendarRequest,
+  ConnectedCalendarStatus,
+  ChooseBlocksCalendarsRequest,
   GoogleCalendar,
   ReadAhead,
 } from '@run-my-day/core/calendar';
@@ -18,6 +20,7 @@ import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { LoggerClientInterface } from '../logging/logging.domain';
+import type { BlocksCalendarRepositoryInterface } from './blocks-calendar.domain';
 import type { CalendarWatchServiceInterface, ChannelIdentity } from './calendar-watch.domain';
 
 export const GOOGLE_CALENDAR_CALLBACK_PATH = '/api/calendar/google/callback';
@@ -36,20 +39,10 @@ export interface CalendarConnection {
   encryptedRefreshToken: string;
 }
 
-export interface StoredCalendarConnection extends CalendarConnection {
-  blocksCalendar: GoogleCalendar | null;
-  lastReadAt: Date | null;
-}
-
-export interface StoredConnectionRow extends CalendarConnection {
-  blocksCalendarId: string | null;
-  blocksCalendarName: string | null;
-  lastReadAt: Date | null;
-}
-
-export interface BlocksCalendarChoice {
+export interface EventReplacement {
   userId: string;
-  blocksCalendar: GoogleCalendar;
+  calendarId: string;
+  events: CalendarEvent[];
 }
 
 export interface CalendarCallbackQuery {
@@ -69,18 +62,15 @@ export interface CodeExchange {
 }
 
 export interface CalendarConnectionRepositoryInterface {
-  findConnections(userId: string): Promise<StoredCalendarConnection[]>;
-  lockConnections(userId: string): Promise<StoredCalendarConnection[]>;
+  findConnections(userId: string): Promise<CalendarConnection[]>;
+  lockConnections(userId: string): Promise<CalendarConnection[]>;
   saveConnection(connection: CalendarConnection): Promise<void>;
-  saveBlocksCalendar(choice: BlocksCalendarChoice): Promise<void>;
-  saveLastReadAt(userId: string, lastReadAt: Date | null): Promise<void>;
   deleteConnections(userId: string): Promise<CalendarConnection[]>;
 }
 
 export interface CalendarEventRepositoryInterface {
-  replaceEvents(userId: string, events: CalendarEvent[]): Promise<void>;
+  replaceEvents(replacement: EventReplacement): Promise<void>;
   listEvents(userId: string): Promise<CalendarEvent[]>;
-  deleteEvents(userId: string): Promise<void>;
 }
 
 export interface CalendarSettingsRepositoryInterface {
@@ -145,12 +135,15 @@ export interface GoogleCalendarEventsClientInterface {
 export type UnlistedCalendarsState = 'clientRefused' | 'reconnectNeeded' | 'calendarsUnavailable';
 
 export interface CalendarListServiceInterface {
-  findConnectedStatus(connection: StoredCalendarConnection): Promise<CalendarStatus>;
+  findConnectedStatus(connection: CalendarConnection): Promise<CalendarStatus>;
+  findBlocksCalendars(calendars: GoogleCalendar[]): Promise<BlocksCalendar[]>;
+  pickCalendars(status: ConnectedCalendarStatus, calendarIds: string[]): GoogleCalendar[];
 }
 
 export interface CalendarListServiceInput {
   signedInUser: SignedInUser;
   loggerClient: LoggerClientInterface;
+  blocksCalendarRepository: BlocksCalendarRepositoryInterface;
   calendarSettingsRepository: CalendarSettingsRepositoryInterface;
   calendarAccessTokenService: CalendarAccessTokenServiceInterface;
   googleCalendarListClient: GoogleCalendarListClientInterface;
@@ -167,19 +160,20 @@ export interface CalendarAccessTokenServiceInput {
 }
 
 export interface GoogleEventsRead {
+  calendarId: string;
   events: CalendarEvent[];
-  readAt: Date;
 }
 
 export interface CalendarEventsReadServiceInterface {
   readEvents(): Promise<CalendarEventsRead>;
   readDay(day: CalendarDay): Promise<CalendarDayRead>;
-  chooseBlocksCalendar(blocksCalendar: GoogleCalendar): Promise<void>;
+  chooseBlocksCalendars(chosen: GoogleCalendar[]): Promise<void>;
 }
 
 export interface CalendarEventsReadServiceInput {
   signedInUser: SignedInUser;
   calendarConnectionRepository: CalendarConnectionRepositoryInterface;
+  blocksCalendarRepository: BlocksCalendarRepositoryInterface;
   calendarEventRepository: CalendarEventRepositoryInterface;
   calendarSettingsRepository: CalendarSettingsRepositoryInterface;
   calendarAccessTokenService: CalendarAccessTokenServiceInterface;
@@ -194,7 +188,7 @@ export interface CalendarServiceInterface {
   startConnection(): CalendarConnectionStart;
   finishConnection(query: CalendarCallbackQuery): Promise<CalendarConnectionResult>;
   disconnect(): Promise<CalendarStatus>;
-  chooseBlocksCalendar(request: ChooseBlocksCalendarRequest): Promise<CalendarStatus>;
+  chooseBlocksCalendars(request: ChooseBlocksCalendarsRequest): Promise<CalendarStatus>;
 }
 
 export interface CalendarConnectionRepositoryInput {
@@ -222,7 +216,7 @@ export interface CalendarServiceInput {
   config: AppConfig;
   signedInUser: SignedInUser;
   calendarConnectionRepository: CalendarConnectionRepositoryInterface;
-  calendarEventRepository: CalendarEventRepositoryInterface;
+  blocksCalendarRepository: BlocksCalendarRepositoryInterface;
   calendarCryptoClient: CalendarCryptoClientInterface;
   googleOAuthClient: GoogleOAuthClientInterface;
   calendarListService: CalendarListServiceInterface;

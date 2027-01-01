@@ -1,14 +1,17 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync, type SQLInputValue, type StatementSync } from 'node:sqlite';
 
+import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/expo-sqlite/driver';
-import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import journal from '../../../drizzle/meta/_journal.json';
 import type { DeviceDatabase } from '../../../src/device-data/device-data.domain';
+import { updateDeviceDatabase } from '../../../src/device-data/device-database.helpers';
 
-const migrationFolder = new URL('../../../drizzle/', import.meta.url);
+const migrationsFolder = new URL('../../../drizzle/', import.meta.url);
+export const migrationNames = readdirSync(migrationsFolder)
+  .filter(name => /^\d{14}_/.test(name))
+  .sort();
 
 export type StatementListener = (sql: string, rowCount: number, characters: number) => void;
 
@@ -29,11 +32,27 @@ export function createDeviceDatabase(): DeviceDatabase {
 
 export async function migrateDeviceDatabase(
   database: DeviceDatabase,
-  migrationCount = journal.entries.length
+  migrationCount = migrationNames.length
 ): Promise<void> {
-  const entries = journal.entries.slice(0, migrationCount);
-  const migrations = Object.fromEntries(entries.map(readMigration));
-  await migrate(database, { journal: { ...journal, entries }, migrations });
+  const names = migrationNames.slice(0, migrationCount);
+  const migrations = Object.fromEntries(names.map(readMigration));
+  await updateDeviceDatabase(database, { migrations });
+}
+
+export function giveMigrationListOfDrizzle045(database: DeviceDatabase): void {
+  database.run(sql`alter table __drizzle_migrations drop column name`);
+  database.run(sql`alter table __drizzle_migrations drop column applied_at`);
+  database.run(sql`update __drizzle_migrations set created_at = 1798475444223
+    where created_at = 1798475444000`);
+  database.run(sql`update __drizzle_migrations set created_at = 1798475444224
+    where created_at = 1798475445000`);
+}
+
+export function readMigrationList(database: DeviceDatabase): string[] {
+  const rows = database.all<{ name: string }>(
+    sql`select name from __drizzle_migrations order by name`
+  );
+  return rows.map(row => row.name);
 }
 
 async function createMigratedDatabase(): Promise<Uint8Array> {
@@ -43,9 +62,8 @@ async function createMigratedDatabase(): Promise<Uint8Array> {
   return sqlite.serialize();
 }
 
-function readMigration({ idx, tag }: { idx: number; tag: string }): [string, string] {
-  const url = new URL(`${tag}.sql`, migrationFolder);
-  const name = `m${String(idx).padStart(4, '0')}`;
+function readMigration(name: string): [string, string] {
+  const url = new URL(`${name}/migration.sql`, migrationsFolder);
   return [name, readFileSync(url, 'utf8')];
 }
 
@@ -79,7 +97,8 @@ function toExpoStatement(statement: StatementSync, onStatement: (rows: unknown[]
       statement.setReturnArrays(true);
       const rows = statement.all(...params);
       onStatement(rows);
-      return { getAllSync: () => rows };
+      return { getAllSync: () => rows, getFirstSync: () => rows[0] ?? null };
     },
+    finalizeSync: () => undefined,
   };
 }

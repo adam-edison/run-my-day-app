@@ -21,7 +21,7 @@ export const MIN_DAYS_AHEAD = 2;
 
 export const MAX_DAYS_AHEAD = 90;
 
-export const DEFAULT_DAYS_AHEAD = 2;
+export const DEFAULT_DAYS_AHEAD = 14;
 
 export const daysAheadSchema = z.int().min(MIN_DAYS_AHEAD).max(MAX_DAYS_AHEAD);
 
@@ -33,14 +33,20 @@ const missingSettingsSchema = z.array(settingNameSchema).min(1);
 
 const googleCalendarSchema = z.strictObject({ id: z.string().min(1), name: z.string() });
 
+const blocksCalendarSchema = z.strictObject({
+  ...googleCalendarSchema.shape,
+  lastReadAt: z.iso.datetime().nullable(),
+});
+
+const blocksCalendarReadSchema = blocksCalendarSchema.omit({ name: true });
+
 export const calendarStatusSchema = z.discriminatedUnion('state', [
   z.strictObject({ state: z.literal('notConfigured'), missingSettings: missingSettingsSchema }),
   z.strictObject({ state: z.literal('notConnected') }),
   z.strictObject({
     state: z.literal('connected'),
     calendars: z.array(googleCalendarSchema),
-    blocksCalendar: googleCalendarSchema.nullable(),
-    lastReadAt: z.iso.datetime().nullable(),
+    blocksCalendars: z.array(blocksCalendarSchema),
     daysAhead: daysAheadSchema,
   }),
   z.strictObject({ state: z.literal('calendarsUnavailable'), daysAhead: daysAheadSchema }),
@@ -48,7 +54,11 @@ export const calendarStatusSchema = z.discriminatedUnion('state', [
   z.strictObject({ state: z.literal('clientRefused'), daysAhead: daysAheadSchema }),
 ]);
 
-export const chooseBlocksCalendarSchema = z.strictObject({ calendarId: z.string().min(1) });
+const calendarIdSchema = z.string().min(1);
+
+export const chooseBlocksCalendarsSchema = z.strictObject({
+  calendarIds: z.array(calendarIdSchema),
+});
 
 export const calendarConnectionStartSchema = z.strictObject({ authorizationUrl: z.url() });
 
@@ -72,6 +82,7 @@ export const calendarEventSchema = z.discriminatedUnion('kind', [
 export const calendarEventsReadSchema = z.strictObject({
   events: z.array(calendarEventSchema),
   lastReadAt: z.iso.datetime().nullable(),
+  blocksCalendarReads: z.array(blocksCalendarReadSchema),
   daysAhead: daysAheadSchema,
 });
 
@@ -87,7 +98,13 @@ export type CalendarStatus = z.infer<typeof calendarStatusSchema>;
 
 export type GoogleCalendar = z.infer<typeof googleCalendarSchema>;
 
-export type ChooseBlocksCalendarRequest = z.infer<typeof chooseBlocksCalendarSchema>;
+export type BlocksCalendar = z.infer<typeof blocksCalendarSchema>;
+
+export type BlocksCalendarRead = z.infer<typeof blocksCalendarReadSchema>;
+
+export type ConnectedCalendarStatus = Extract<CalendarStatus, { state: 'connected' }>;
+
+export type ChooseBlocksCalendarsRequest = z.infer<typeof chooseBlocksCalendarsSchema>;
 
 export type ReadAhead = z.infer<typeof readAheadSchema>;
 
@@ -118,11 +135,9 @@ export interface CalendarLastReadTextInput {
   now: string;
 }
 
-export function isBlocksCalendarMissing(status: CalendarStatus): boolean {
-  if (status.state !== 'connected' || status.blocksCalendar === null) {
-    return false;
-  }
-
-  const { id } = status.blocksCalendar;
-  return !status.calendars.some(calendar => calendar.id === id);
+export function listMissingBlocksCalendars({
+  calendars,
+  blocksCalendars,
+}: ConnectedCalendarStatus): BlocksCalendar[] {
+  return blocksCalendars.filter(({ id }) => !calendars.some(calendar => calendar.id === id));
 }

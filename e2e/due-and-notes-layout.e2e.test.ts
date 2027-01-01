@@ -1,4 +1,5 @@
 import { isAbove, isInsideScreen, readBox } from './_fixtures/boxes';
+import { checkEndDateMonths } from './_fixtures/calendar-months';
 import {
   chooseCustom,
   chooseInField,
@@ -17,7 +18,8 @@ import {
   openHardestDueDialog,
   repeatCountDialog,
 } from './_fixtures/due';
-import { checkDueTimeAfterZoneChange, checkTimeZoneInDueDialog } from './_fixtures/due-time-zone';
+import { checkTimeZoneAndTimeErrorInDueDialog } from './_fixtures/due-time-field';
+import { checkDueTimeAfterZoneChange } from './_fixtures/due-time-zone';
 import {
   hasDateButtonsInOneRow,
   isShownInDialogMiddle,
@@ -57,7 +59,7 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
     await expect.poll(() => isShownInDialogMiddle(error)).toBe(true);
   });
 
-  await checkTimeZoneInDueDialog(page);
+  await checkTimeZoneAndTimeErrorInDueDialog(page);
 
   await checkScreen(page, 'the three choices for a missed due date', async () => {
     await dialog.getByRole('button', { name: 'If you miss one, Keep them all' }).click();
@@ -70,6 +72,7 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
     await page.getByRole('menuitem', { name: 'End by a date' }).click();
     await expect(endDateDialog(page)).toBeVisible();
   });
+  await checkEndDateMonths(page);
   await page.keyboard.press('Escape');
 
   await checkScreen(page, 'the window for the number of times', async () => {

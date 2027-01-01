@@ -26,8 +26,20 @@ export const trackChoices = {
   },
 } as const;
 
-export const pauses = {
+export const voices = {
+  voiceStarted: { actions: 'recordVoice' },
+  voiceEnded: { actions: 'forgetVoice' },
+} as const;
+
+export const soundChanges = {
+  voiceStarted: { actions: ['recordVoice', 'holdSound'] },
+  voiceEnded: { actions: ['releaseSound', 'forgetVoice'] },
   pauseRequested: { target: 'paused', actions: ['pauseSound', 'recordPauseWish', ...saved] },
+  sleepStarted: {
+    guard: 'isOwnMusic',
+    target: 'paused',
+    actions: ['pauseSound', 'keepOwnMusicOff', 'saveOwnPlace'],
+  },
   runMusicChanged: {
     guard: 'isMusicStopped',
     target: 'paused',
@@ -87,6 +99,7 @@ export const soundEnds = {
 } as const;
 
 export const pausedChoices = {
+  voiceEnded: { actions: ['releasePausedSound', 'forgetVoice'] },
   nextRequested: refused,
   previousRequested: refused,
   soundPlaying: playingSound,

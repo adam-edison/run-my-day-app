@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  chooseBlocksCalendar,
+  chooseBlocksCalendars,
   connectCalendar,
   createCalendarApp,
   signUpCalendarUser,
@@ -11,7 +11,7 @@ import {
 } from '../_fixtures/calendar/calendar-app';
 
 describe('Days ahead that the calendar is read, with PostgreSQL and a fake Google service', () => {
-  it('starts at 2 days and keeps a saved number', async () => {
+  it('starts at 14 days and keeps a saved number', async () => {
     const google = await startGoogleServiceFake();
     const app = createCalendarApp(google);
     const { agent } = await signUpCalendarUser(app, '203.0.113.61');
@@ -21,7 +21,7 @@ describe('Days ahead that the calendar is read, with PostgreSQL and a fake Googl
     const save = await agent.put('/api/settings/calendar/read-ahead').send({ daysAhead: 30 });
     const after = await agent.get('/api/settings/calendar');
 
-    expect(before.body).toMatchObject({ state: 'connected', daysAhead: 2 });
+    expect(before.body).toMatchObject({ state: 'connected', daysAhead: 14 });
     expect(save.status).toBe(200);
     expect(save.body).toEqual({ daysAhead: 30 });
     expect(after.body).toMatchObject({ state: 'connected', daysAhead: 30 });
@@ -74,7 +74,7 @@ describe('Days ahead that the calendar is read, with PostgreSQL and a fake Googl
       },
     ];
     await connectCalendar(agent);
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
     google.calendarEvents.requests.length = 0;
 
     await agent.put('/api/settings/calendar/read-ahead').send({ daysAhead: 30 });
@@ -102,7 +102,7 @@ describe('Days ahead that the calendar is read, with PostgreSQL and a fake Googl
     await connectCalendar(agent);
 
     await agent.put('/api/settings/calendar/read-ahead').send({ daysAhead: 90 });
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
 
     expect(google.calendarEvents.requests.map(({ timeMax }) => timeMax)).toEqual([
       '2027-03-18T10:42:00Z',

@@ -1,0 +1,72 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "8be373db-1f48-46c7-92fd-60246758bd28",
+  "prevIds": [
+    "b94be141-c7a6-4b56-9541-a53e9ffcec3c"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "routine",
+        "is_archived"
+      ],
+      "writes": [
+        "s|col|public.routine.is_archived",
+        "n|col|public.routine.is_archived",
+        "e|col|public.routine.is_archived"
+      ],
+      "reads": [
+        "n|tbl|public.routine",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_status_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.status",
+        "e|col|public.task.status"
+      ],
+      "sqlHash": "5d94310e3efc6fb9"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "is_archived",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"task\",\"task_status_is_known\"]",
+      "set": {
+        "value": "\"task\".\"status\" in ('inbox', 'ready', 'started', 'done', 'canceled', 'archived')"
+      }
+    }
+  ]
+}

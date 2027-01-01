@@ -42,9 +42,9 @@ export function PlayingMusicBar({ current, state, send }: PlayingMusicProps) {
               {artist}
             </ThemedText>
           </Pressable>
-          <MusicButtons isPlaying={state.isPlaying} send={send} />
+          <MusicButtons isPlaying={state.isPlaying} isDisabled={state.isAppSpeaking} send={send} />
         </View>
-        <SeekSlider lengthInSeconds={track.lengthInSeconds} />
+        <SeekSlider lengthInSeconds={track.lengthInSeconds} isDisabled={state.isAppSpeaking} />
       </View>
       {openedFile !== null && (
         <PlayingTrackDetails file={openedFile} onClose={() => setOpenedFile(null)} />

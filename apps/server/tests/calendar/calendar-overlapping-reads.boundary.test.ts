@@ -31,7 +31,7 @@ describe('Overlapping calendar reads with PostgreSQL and a fake Google service',
       },
     ];
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
 
     const held = google.calendarEvents.holdAnswers(2);
     const reads = [startEventsRead(agent), startEventsRead(agent)];
@@ -80,12 +80,12 @@ describe('Overlapping calendar reads with PostgreSQL and a fake Google service',
       },
     ];
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
 
     const held = google.calendarEvents.holdAnswers(1);
     const earlierRead = startEventsRead(agent);
     await held.arrived;
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'other-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['other-id'] });
     held.release();
 
     expect(toEventIds(await earlierRead)).toEqual(['evt-2']);
@@ -112,7 +112,7 @@ describe('Overlapping calendar reads with PostgreSQL and a fake Google service',
       },
     ];
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
 
     const held = google.calendarEvents.holdAnswers(1);
     const earlierRead = startEventsRead(agent);
@@ -120,7 +120,12 @@ describe('Overlapping calendar reads with PostgreSQL and a fake Google service',
     await agent.delete('/api/settings/calendar/connection');
     held.release();
 
-    expect((await earlierRead).body).toEqual({ events: [], lastReadAt: null, daysAhead: 2 });
+    expect((await earlierRead).body).toEqual({
+      events: [],
+      lastReadAt: null,
+      blocksCalendarReads: [],
+      daysAhead: 14,
+    });
   });
 
   it('keeps the newer events when an earlier read gets its answer last', async () => {
@@ -143,7 +148,7 @@ describe('Overlapping calendar reads with PostgreSQL and a fake Google service',
       },
     ];
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
 
     const held = google.calendarEvents.holdAnswers(1);
     const earlierRead = startEventsRead(agent);

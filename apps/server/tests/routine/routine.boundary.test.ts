@@ -34,6 +34,9 @@ describe('routines with PostgreSQL', () => {
         name: 'Morning routine',
         announcesStart: true,
         announcesEnd: true,
+        announcementMusic: 'lower',
+        loweredMusicPercent: 40,
+        rewindsMusic: false,
         isArchived: false,
         lastRunAt: null,
         entries: [

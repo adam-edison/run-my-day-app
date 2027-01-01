@@ -4,6 +4,7 @@ import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type { LoggerClientInterface } from '../logging/logging.domain';
 import type { CalendarReadRunnerInterface } from './calendar-check.domain';
+import type { BlocksCalendarRepositoryInterface } from './blocks-calendar.domain';
 import type {
   CalendarAccessTokenServiceInterface,
   CalendarConnectionRepositoryInterface,
@@ -20,8 +21,6 @@ export interface CalendarWatch {
   address: string;
   expiresAt: Date;
 }
-
-export type WatchTarget = Pick<CalendarWatch, 'calendarId' | 'address'>;
 
 export interface ChannelStart {
   accessToken: string;
@@ -57,9 +56,7 @@ export interface CalendarWatchRepositoryInput {
   databaseTransaction: DatabaseTransaction;
 }
 
-export interface WatchStart extends WatchTarget {
-  accessToken: string;
-}
+export type WatchStart = Pick<ChannelStart, 'accessToken' | 'calendarId' | 'address'>;
 
 export interface CalendarWatchServiceInterface {
   keepWatch(): Promise<void>;
@@ -71,6 +68,7 @@ export interface CalendarWatchServiceInput {
   config: AppConfig;
   signedInUser: SignedInUser;
   calendarConnectionRepository: CalendarConnectionRepositoryInterface;
+  blocksCalendarRepository: BlocksCalendarRepositoryInterface;
   calendarWatchRepository: CalendarWatchRepositoryInterface;
   calendarAccessTokenService: CalendarAccessTokenServiceInterface;
   calendarCryptoClient: CalendarCryptoClientInterface;

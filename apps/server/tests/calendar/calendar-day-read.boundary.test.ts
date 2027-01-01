@@ -15,7 +15,7 @@ describe('reads of one calendar day with PostgreSQL and a fake Google service', 
     const { agent } = await signUpCalendarUser(app, '203.0.113.91');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
     google.calendarEvents.calendars = [
       {
         calendarId: 'blocks-id',
@@ -63,7 +63,7 @@ describe('reads of one calendar day with PostgreSQL and a fake Google service', 
     const { agent } = await signUpCalendarUser(app, '203.0.113.92');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
     google.calendarEvents.fails = true;
 
     const failed = await agent.get('/api/calendar/days/2026-12-25');

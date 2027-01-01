@@ -11,9 +11,8 @@ describe('read ahead setting', () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
       daysAhead: 2,
-      lastReadAt: null,
       calendars: [],
-      blocksCalendar: null,
+      blocksCalendars: [],
     });
 
     await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
@@ -34,9 +33,8 @@ describe('read ahead setting', () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
       daysAhead: 2,
-      lastReadAt: null,
       calendars: [],
-      blocksCalendar: null,
+      blocksCalendars: [],
     });
 
     await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
@@ -54,9 +52,8 @@ describe('read ahead setting', () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
       daysAhead: 30,
-      lastReadAt: null,
       calendars: [],
-      blocksCalendar: null,
+      blocksCalendars: [],
     });
 
     await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
@@ -76,9 +73,8 @@ describe('read ahead setting', () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
       daysAhead: 2,
-      lastReadAt: null,
       calendars: [],
-      blocksCalendar: null,
+      blocksCalendars: [],
     });
 
     await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
@@ -97,9 +93,8 @@ describe('read ahead setting', () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
       daysAhead: 2,
-      lastReadAt: null,
       calendars: [],
-      blocksCalendar: null,
+      blocksCalendars: [],
     });
     calendarApi.failsReadAhead = true;
 
@@ -126,9 +121,8 @@ describe('read ahead setting', () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
       daysAhead: 2,
-      lastReadAt: null,
       calendars: [],
-      blocksCalendar: null,
+      blocksCalendars: [],
     });
     calendarApi.losesReadAheadAnswer = true;
 
@@ -151,9 +145,8 @@ describe('read ahead setting', () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
       daysAhead: 2,
-      lastReadAt: null,
       calendars: [],
-      blocksCalendar: null,
+      blocksCalendars: [],
     });
 
     await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');

@@ -1,3 +1,4 @@
+import { sleepBlock } from '../block/block.domain';
 import { formatEstimate } from '../task/task-estimate.helpers';
 import type { HistoryRunLevel, HistoryTreeInput, HistoryTreeStep } from './history-run-tree.domain';
 import type {
@@ -18,16 +19,17 @@ const stateTexts = {
 
 export function toHistoryRun(
   runId: string,
-  { first, state, stepRuns }: HistoryRunRecord,
+  record: HistoryRunRecord,
   { time, titleOf, taskTitleOf, toStepEntry }: HistoryTreeInput
 ): HistoryRun {
+  const { first, state, stepRuns } = record;
   const routineName = 'routineName' in first.changes ? first.changes.routineName : undefined;
   const steps = stepRuns.map(event => {
     const entry = toStepEntry(event);
     const levels = toLevels(event, first, { task: taskTitleOf(event), step: entry.title });
     return { event, entry, levels };
   });
-  const seconds = toSeconds(stepRuns);
+  const seconds = toSeconds(stepRuns) + toSleepSeconds(record);
   const isTimed = state !== 'inProgress' && seconds > 0;
   return {
     id: runId,
@@ -38,6 +40,11 @@ export function toHistoryRun(
     isOpen: false,
     parts: toParts(steps, 0, runId),
   };
+}
+
+function toSleepSeconds({ first, endedAt }: HistoryRunRecord): number {
+  const isOver = first.itemId === sleepBlock.id && endedAt !== null;
+  return isOver ? (Date.parse(endedAt) - Date.parse(first.occurredAt)) / 1000 : 0;
 }
 
 function toLevels(

@@ -16,10 +16,10 @@ describe('the volume of the music while the app speaks', () => {
     const { audio, client } = startSound({ type: 'opened', file }, { volume: 0.5 });
     await vi.advanceTimersByTimeAsync(0);
 
-    client.setLevel('lowered');
+    client.setLevel(40);
     await vi.advanceTimersByTimeAsync(100);
     const whileSpeaking = audio.volume;
-    client.setLevel('full');
+    client.setLevel(100);
     await vi.advanceTimersByTimeAsync(240);
     const halfway = audio.volume;
     await vi.advanceTimersByTimeAsync(260);
@@ -33,7 +33,7 @@ describe('the volume of the music while the app speaks', () => {
   it('rises from silence to 40% for a track that starts while the app speaks', async () => {
     const file = new Blob(['green hour']);
     const { audio, client } = startSound({ type: 'opened', file }, { volume: 0.5 });
-    client.setLevel('lowered');
+    client.setLevel(40);
 
     await vi.advanceTimersByTimeAsync(0);
     const atFirst = audio.volume;
@@ -52,7 +52,7 @@ describe('the music when another track replaces the one that plays', () => {
     await vi.advanceTimersByTimeAsync(0);
     const request = { file: { folderId: 'music', path: 'calm.mp3' }, seconds: 63, volume: 0.5 };
 
-    client.setLevel('lowered');
+    client.setLevel(40);
     sound.stop();
     client.start(request, () => undefined);
     await vi.advanceTimersByTimeAsync(30);
@@ -62,7 +62,7 @@ describe('the music when another track replaces the one that plays', () => {
     const afterFade = { isPaused: audio.paused, address: audio.src };
     await vi.advanceTimersByTimeAsync(500);
     const underTheVoice = next.volume;
-    client.setLevel('full');
+    client.setLevel(100);
     await vi.advanceTimersByTimeAsync(500);
 
     expect(fadingOut.isPaused).toBe(false);
@@ -80,12 +80,12 @@ describe('the music when another track replaces the one that plays', () => {
     await vi.advanceTimersByTimeAsync(0);
     const request = { file: { folderId: 'music', path: 'calm.mp3' }, seconds: 63, volume: 0.5 };
 
-    client.setLevel('silent');
+    client.setLevel(0);
     await vi.advanceTimersByTimeAsync(100);
     sound.stop();
     await vi.advanceTimersByTimeAsync(200);
     const beforeTheNext = { isPaused: audio.paused, volume: audio.volume };
-    client.setLevel('lowered');
+    client.setLevel(40);
     client.start(request, () => undefined);
     await vi.advanceTimersByTimeAsync(0);
     const atTheNext = { isOldPaused: audio.paused, isPaused: next.paused, volume: next.volume };

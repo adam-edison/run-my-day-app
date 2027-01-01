@@ -14,28 +14,26 @@ import { toLastEnd, toReturnStart, withoutEnds } from './run-list-background.hel
 import { isGoing, listShownRun } from './run-list-state.helpers';
 import type { SavedRun } from './saved-run.domain';
 
-export function isReturnedRunDue({
-  runs,
-  startingRun,
-  request,
-  background,
-}: RunListContext): boolean {
+export function isReturnedRunDue(
+  { runs, startingRun, request, background }: RunListContext,
+  heldTaskIds: string[]
+): boolean {
   const [shown] = listShownRun(runs);
   const isLoading = shown !== undefined && toRunPhase(shown.snapshot) === 'loading';
   const isRunAhead = startingRun !== null || request !== null || isLoading;
-  return !isRunAhead && !runs.some(isGoing) && toEndedTasks(background).length > 0;
+  return !isRunAhead && !runs.some(isGoing) && listReturnable(background, heldTaskIds).length > 0;
 }
 
 export function toReturnedRuns(
-  { runs, background }: Pick<RunListContext, 'runs' | 'background'>,
-  { runId, now }: { runId: string; now: number }
+  { runs, background, sleep }: Pick<RunListContext, 'runs' | 'background' | 'sleep'>,
+  { runId, now, heldTaskIds }: { runId: string; now: number; heldTaskIds: string[] }
 ): { savedRun: SavedRun; background: BackgroundTask[] }[] {
-  const allEnded = toEndedTasks(background);
+  const allEnded = listReturnable(background, heldTaskIds);
   const lastEnd = Math.max(0, ...allEnded.map(({ endedAt }) => endedAt ?? 0));
-  const hasReadyTask = toReadyTasks(background).length > 0;
+  const allReady = toReadyTasks(allEnded);
   const othersEnd = toLastEnd(runs, runId);
-  const returnStart = toReturnStart(background, othersEnd);
-  const startedAt = Math.min(now, hasReadyTask ? returnStart : lastEnd);
+  const returnStart = toReturnStart(allReady, othersEnd, sleep);
+  const startedAt = Math.min(now, allReady.length > 0 ? returnStart : lastEnd);
   const ended = allEnded.filter(({ endedAt }) => (endedAt ?? 0) <= startedAt);
   const ready = toReadyTasks(ended);
   const [first] = [...ready, ...ended];
@@ -75,4 +73,8 @@ export function toReturnedRuns(
   const later = others.filter(({ id }) => !endedIds.includes(id));
   const waiting = others.filter(({ id }) => endedIds.includes(id));
   return [{ savedRun, background: [...later, ...withoutEnds(waiting)] }];
+}
+
+function listReturnable(background: BackgroundTask[], heldTaskIds: string[]): BackgroundTask[] {
+  return toEndedTasks(background).filter(({ id }) => !heldTaskIds.includes(id));
 }

@@ -2,11 +2,30 @@
 
 You can connect Google Calendar in its own step after sign-in. The connection is optional. Without it, blocks do not run automatically. The connect step asks Google only for permission to read calendar events and the list of your calendars.
 
-Run My Day reads the calendar and never changes it. It reads events from 48 hours back to a set number of days ahead. How many days ahead is a setting: 2 days by default, at least 2 days, at most 90 days. Disconnecting Google Calendar keeps this setting. The app follows a changed, new, or deleted event on every page, and you never need to open Home for it. It reads the calendar when you open the app and when you return to it. It also does so when you open another page, unless it read the calendar less than a minute ago. While the app stays open on one page, the server tells it about each change that it notices. The server reads only while you are signed in on at least one device, so signing out everywhere stops every read. A failed read keeps the events from the last good read. Choosing another blocks calendar removes the events of the earlier one.
+Run My Day reads the calendar and never changes it. It reads events from 48 hours back to a set number of days ahead. How many days ahead is a setting: 14 days by default, at least 2 days, at most 90 days. Disconnecting Google Calendar keeps this setting. The app follows a changed, new, or deleted event on every page, and you never need to open Home for it. It reads the calendar when you open the app and when you return to it. It also does so when you open another page, unless it read the calendar less than a minute ago. While the app stays open on one page, the server tells it about each change that it notices. The server reads only while you are signed in on at least one device, so signing out everywhere stops every read. A failed read keeps the events from the last good read.
 
-The page of the whole day can move to any day. Each move reads that day from the calendar right then, also outside these days. When the read fails, a day that the last good read covers shows its events from that read. Any other day says that it could not be loaded.
+You can choose any number of blocks calendars, also none. An event on any of them starts its block. Removing one removes only its events.
+
+Each blocks calendar is read on its own. When one cannot be read, its events from its last good read stay, and the others still get their new events. Settings shows when each one was last read.
 
 ```text
+blocks calendars: Family and Workouts
+10:42  both are read
+10:47  Family is read, Workouts cannot be read
+       Family shows its new events, last read at 10:47
+       Workouts shows its events of 10:42, last read at 10:42
+```
+
+The same event can be on two blocks calendars, such as when you invite one calendar to an event of the other. It then shows once, and starts its block once. When the two copies differ, the copy that was read last counts. A copy without a title counts only when no copy has a title.
+
+Events that overlap follow the same rules, whether they are on one calendar or on two.
+
+A blocks calendar that you delete in Google stays chosen until you remove it in Settings.
+
+The page of the whole day can move to any day. Each move reads that day from the calendar right then, also outside these days. The read fails when one of your blocks calendars cannot be read. A day that the last good read of every blocks calendar covers then shows its events from those reads. Any other day says that it could not be loaded.
+
+```text
+days ahead: 2
 Wed 8:00  the calendar is read up to Fri 8:00
           Dentist is on Fri at 14:00
 you move to Friday  -> Friday is read right then, and Dentist shows

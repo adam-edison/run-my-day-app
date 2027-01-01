@@ -1,0 +1,77 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "db1d8cb1-c5c0-4f53-b7bb-6fe81598a886",
+  "prevIds": [
+    "22233f65-32e8-44bd-9607-e3c08e65539e"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "task",
+        "due_time_zone"
+      ],
+      "writes": [
+        "s|col|public.task.due_time_zone",
+        "n|col|public.task.due_time_zone",
+        "e|col|public.task.due_time_zone"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_due_time_zone_has_a_due_time",
+        "n|ck|public.task.task_due_time_zone_has_a_due_time",
+        "e|ck|public.task.task_due_time_zone_has_a_due_time",
+        "n|con|public.task.task_due_time_zone_has_a_due_time"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.due_time_zone",
+        "n|col|public.task.due_time"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "due_time_zone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "task_due_time_zone_has_a_due_time",
+        "value": "\"task\".\"due_time_zone\" is null or \"task\".\"due_time\" is not null",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

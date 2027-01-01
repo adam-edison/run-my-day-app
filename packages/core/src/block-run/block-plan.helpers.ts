@@ -1,5 +1,6 @@
 import type { Block } from '../block/block.domain';
 import type { Routine } from '../routine/routine.domain';
+import { toRoutineSettings } from '../routine/routine-settings.helpers';
 import type { RoutineMembers } from '../routine/routine-views.domain';
 import type { RunRoutine } from '../routine-run/run-step.domain';
 import type { TaskView } from '../task-view/task-view.domain';
@@ -74,6 +75,6 @@ function toPlannedView(view: TaskView, { id, routines }: PlanPlace): PlannedView
 }
 
 function toRunRoutine(routine: Routine, key: string): RunRoutine {
-  const { id: routineId, name, announcesStart, announcesEnd, music } = routine;
-  return { key, name, routineId, announcesStart, announcesEnd, music };
+  const { id: routineId, name } = routine;
+  return { key, name, routineId, ...toRoutineSettings(routine) };
 }

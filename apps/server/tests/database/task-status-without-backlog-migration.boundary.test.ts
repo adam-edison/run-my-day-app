@@ -11,7 +11,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('task status without Backlog migration', () => {
   it('moves a Backlog task, its status events, and saved view filters that name Backlog to Inbox', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0027_task_status_without_backlog');
+    await migrateBefore(settings, '20261230181649_task_status_without_backlog');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });
@@ -56,7 +56,7 @@ describe('task status without Backlog migration', () => {
         changes: { status: { old: 'backlog', new: null } },
       });
       const viewId = await tasks.insertTaskView({ userId, name: 'Someday', filter });
-      await migrateBefore(settings, '0051_drop_inbox_status');
+      await migrateBefore(settings, '20270103184140_drop_inbox_status');
 
       expect(await tasks.findStatuses(taskId)).toEqual([{ item: 'task', status: 'inbox' }]);
       expect(await tasks.findEventChanges(taskId)).toEqual([

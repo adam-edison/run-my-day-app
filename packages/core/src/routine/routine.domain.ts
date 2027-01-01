@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type { EstimatedStep, EstimatedStepGroup } from '../task/task-edit.domain';
+import { announcementMusicFields } from '../run-music/announcement-music.domain';
 import { routineMusicSchema } from '../run-music/music-setting.domain';
 import { createRequiredTextSchemas } from '../task/required-text.domain';
 import { type Task, taskSchema } from '../task/task.domain';
@@ -49,6 +50,7 @@ export const updateRoutineRequestSchema = routineIdRequestSchema.extend({
   announcesStart: z.boolean().optional(),
   announcesEnd: z.boolean().optional(),
   music: routineMusicSchema.optional(),
+  ...announcementMusicFields,
   entries: z.array(routineEntryRequestSchema).optional(),
   entryChanges: entryChangesSchema.optional(),
   ...changeIdShape,
@@ -80,6 +82,7 @@ export const routineSchema = z.strictObject({
   announcesStart: z.boolean().optional(),
   announcesEnd: z.boolean().optional(),
   music: routineMusicSchema.optional(),
+  ...announcementMusicFields,
   isArchived: z.boolean(),
   lastRunAt: z.iso.datetime().nullable(),
   get entries(): z.ZodArray<typeof routineEntrySchema> {
@@ -113,7 +116,12 @@ export type RoutineEntry<View extends TaskView = RoutineView> =
 
 export type RoutineSettings = Pick<
   z.infer<typeof routineSchema>,
-  'announcesStart' | 'announcesEnd' | 'music'
+  | 'announcesStart'
+  | 'announcesEnd'
+  | 'music'
+  | 'announcementMusic'
+  | 'loweredMusicPercent'
+  | 'rewindsMusic'
 >;
 
 export interface Routine<View extends TaskView = RoutineView> extends RoutineSettings {

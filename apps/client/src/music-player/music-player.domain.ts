@@ -7,7 +7,6 @@ import type {
   PlaylistPlace,
   QueuedTrack,
 } from '@run-my-day/core/music-player';
-import type { MusicLevel } from '@run-my-day/core/run-music';
 import type { PropsWithChildren } from 'react';
 
 import type { DeviceDataInterface } from '../device-data/device-data.domain';
@@ -26,7 +25,7 @@ export interface MusicFilesInterface {
 
 export interface LeveledSoundInterface extends MusicSoundInterface {
   readonly isSounding: boolean;
-  setLevel(level: MusicLevel): void;
+  setLevel(percent: number): void;
   followSounding(onChange: () => void): void;
 }
 
@@ -48,6 +47,7 @@ export interface MusicPlayer {
 export interface LibraryPlayer {
   currentKey: string | null;
   isPlaying: boolean;
+  isAppSpeaking: boolean;
   playAll: () => void;
   toggleTrack: (track: CatalogTrack) => void;
 }
@@ -55,6 +55,7 @@ export interface LibraryPlayer {
 export interface PlaylistPlayer {
   currentKey: string | null;
   isPlaying: boolean;
+  isAppSpeaking: boolean;
   playAll: () => void;
   playFrom: (key: string) => void;
   togglePlace: (key: string) => void;
@@ -72,11 +73,13 @@ export interface PlayingMusicProps extends MusicPlayer {
 
 export interface MusicButtonsProps {
   isPlaying: boolean;
+  isDisabled: boolean;
   send: SendToMusic;
 }
 
 export interface SeekSliderProps {
   lengthInSeconds: number;
+  isDisabled: boolean;
 }
 
 export interface PlayingTrackDetailsProps {

@@ -1,3 +1,4 @@
+import type { Voice } from '../announcement/announcement.domain';
 import type { BackgroundTask } from '../routine-run/background-task.domain';
 import type { StepMusic } from './music-setting.domain';
 
@@ -19,10 +20,9 @@ export interface MusicChange {
   key: string;
 }
 
-export type MusicLevel = 'full' | 'lowered' | 'silent';
-
 export interface MusicMoment {
-  level: MusicLevel;
+  levelPercent: number;
+  voice: Voice | null;
   changesAt: number | null;
 }
 

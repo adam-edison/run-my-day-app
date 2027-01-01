@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { generateDrizzleJson, generateMigration } from 'drizzle-kit/api';
+import { generateDrizzleJson, generateMigration } from 'drizzle-kit/api-postgres';
 
 import type {
   Database,
@@ -15,8 +15,8 @@ export class TestRowTableRepository {
   }
 
   async createTable(): Promise<void> {
-    const emptySchema = generateDrizzleJson({});
-    const testRowSchema = generateDrizzleJson({ testRow });
+    const emptySchema = await generateDrizzleJson({});
+    const testRowSchema = await generateDrizzleJson({ testRow });
     const statements = await generateMigration(emptySchema, testRowSchema);
 
     for (const statement of statements) {

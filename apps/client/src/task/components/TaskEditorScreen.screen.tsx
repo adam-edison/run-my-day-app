@@ -7,7 +7,6 @@ import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import { View } from 'react-native';
 
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
-import { ClosableToast } from '../../layout/components/ClosableToast.component';
 import { useScreenSaveStatus } from '../../layout/hooks/use-screen-save-status.hook';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { useScreenToast } from '../../layout/hooks/use-screen-toast.hook';
@@ -19,9 +18,9 @@ import type { OpenTask } from '../open-task.domain';
 import { useOpenTask } from '../task-editor.context';
 import type { TaskEditorScreenProps } from '../task.domain';
 import { toTaskErrorMessage } from '../task.messages';
-import { CompletionToast } from './CompletionToast.component';
 import { TaskEditorForm } from './TaskEditorForm.component';
 import { TaskLoadMessage } from './TaskLoadMessage.component';
+import { TaskEditorToast } from './TaskEditorToast.component';
 
 export function TaskEditorScreen({
   onDone,
@@ -30,7 +29,7 @@ export function TaskEditorScreen({
   onOpenSettings,
 }: TaskEditorScreenProps) {
   const { id, editor, comments } = useOpenTask();
-  const { state, completion, stepActions, dropNotice } = editor;
+  const { state, completion, stepActions } = editor;
   const { phase, saveStatus } = state;
   const access = toEditAccess(state);
   const outline = useOutlineMenu();
@@ -40,18 +39,7 @@ export function TaskEditorScreen({
     saveStatus,
     access.isReadOnly ? `${taskStatusLabels[state.status]}, read-only` : null
   );
-  useScreenToast(
-    dropNotice.message ? (
-      <ClosableToast message={dropNotice.message} onClose={dropNotice.close} />
-    ) : (
-      <CompletionToast
-        message={completion.message}
-        canUndo={state.canUndo}
-        onUndo={editor.undo}
-        onClose={editor.closeCompletion}
-      />
-    )
-  );
+  useScreenToast(<TaskEditorToast editor={editor} />);
   const undoControls = {
     canUndo: state.canUndo,
     canRedo: state.canRedo,

@@ -38,8 +38,8 @@ export async function openCalendarPageAsNewUser(page: Page, account: Account): P
   await openSettingsGroup(page, 'Calendar');
 }
 
-export function blocksCalendarMenu(page: Page): Locator {
-  return page.getByRole('menu', { name: 'Blocks calendar' });
+export function blocksCalendarsSheet(page: Page): Locator {
+  return page.getByRole('dialog', { name: 'Blocks calendars' });
 }
 
 export function readAheadDialog(page: Page): Locator {

@@ -82,19 +82,19 @@ describe('the run of a block', () => {
     expect(screen.queryByText(/is overbooked/)).toBeNull();
   });
 
-  it('names an event that matches no block, and does not name it again in a new start', async () => {
+  it('names an event without a block, and does not name it again in a new start', async () => {
     const sendAppState = watchAppState();
     const events = [timed('Mornings', '2026-12-28T12:00', '2026-12-28T13:00')];
     const day = await openBlockDay('/tasks', { tasks: [], blocks: [], events });
     await passSeconds(60);
-    const message = screen.queryByText('Mornings matches no block.');
+    const message = screen.queryByText("There is no block for the 'Mornings' calendar event.");
 
     await sendAppState('background');
     await screen.unmount();
     await openBlockApp('/tasks', day);
 
     expect(message).not.toBeNull();
-    expect(screen.queryByText(/matches no block/)).toBeNull();
+    expect(screen.queryByText(/There is no block for/)).toBeNull();
   });
 
   it('goes on to Shower while the app is closed, with the end of the block unchanged', async () => {

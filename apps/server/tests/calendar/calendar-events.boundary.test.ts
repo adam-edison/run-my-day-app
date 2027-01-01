@@ -8,7 +8,7 @@ import {
 } from '../_fixtures/calendar/calendar-app';
 
 describe('Calendar event reads with PostgreSQL and a fake Google service', () => {
-  it('reads the blocks calendar with the window from 48 hours back to 2 days ahead', async () => {
+  it('reads the blocks calendar with the window from 48 hours back to 14 days ahead', async () => {
     const google = await startGoogleServiceFake();
     const clock = { now: () => new Date('2026-12-18T10:42:00Z') };
     const app = createCalendarApp(google, { clockClient: clock });
@@ -29,14 +29,15 @@ describe('Calendar event reads with PostgreSQL and a fake Google service', () =>
     ];
 
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
     google.calendarEvents.requests.length = 0;
     const read = await agent.post('/api/calendar/events/reads').send({});
 
     expect(read.status).toBe(200);
     expect(read.body).toEqual({
       lastReadAt: '2026-12-18T10:42:00.000Z',
-      daysAhead: 2,
+      blocksCalendarReads: [{ id: 'blocks-id', lastReadAt: '2026-12-18T10:42:00.000Z' }],
+      daysAhead: 14,
       events: [
         {
           kind: 'timed',
@@ -50,7 +51,7 @@ describe('Calendar event reads with PostgreSQL and a fake Google service', () =>
     expect(google.calendarEvents.requests[0]).toMatchObject({
       calendarId: 'blocks-id',
       timeMin: '2026-12-16T10:42:00Z',
-      timeMax: '2026-12-20T10:42:00Z',
+      timeMax: '2027-01-01T10:42:00Z',
       singleEvents: 'true',
       orderBy: 'startTime',
     });
@@ -83,7 +84,7 @@ describe('Calendar event reads with PostgreSQL and a fake Google service', () =>
     ];
 
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
     const read = await agent.post('/api/calendar/events/reads').send({});
 
     expect(read.body.events.map((event: { googleEventId: string }) => event.googleEventId)).toEqual(
@@ -112,7 +113,7 @@ describe('Calendar event reads with PostgreSQL and a fake Google service', () =>
     ];
 
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
     await agent.post('/api/calendar/events/reads').send({});
     now = new Date('2026-12-18T11:00:00Z');
     google.calendarEvents.fails = true;
@@ -121,6 +122,6 @@ describe('Calendar event reads with PostgreSQL and a fake Google service', () =>
 
     expect(read.body.lastReadAt).toBe('2026-12-18T10:42:00.000Z');
     expect(read.body.events).toHaveLength(1);
-    expect(status.body.lastReadAt).toBe('2026-12-18T10:42:00.000Z');
+    expect(status.body.blocksCalendars[0].lastReadAt).toBe('2026-12-18T10:42:00.000Z');
   });
 });

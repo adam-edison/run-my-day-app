@@ -1,14 +1,12 @@
-import X from 'lucide-react-native/icons/x';
 import { StyleSheet, View } from 'react-native';
 
-import { FieldIconButton } from '../../form/components/FieldIconButton.component';
 import { FormField } from '../../form/components/FormField.component';
 import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import { cardPadding } from '../../layout/layout.domain';
-import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { DueDateFieldsProps } from '../due.domain';
+import { DueClearButton } from './DueClearButton.component';
 import { DueTimeField } from './DueTimeField.component';
 
 export function DueDateFields({
@@ -23,18 +21,12 @@ export function DueDateFields({
   onSet,
 }: DueDateFieldsProps) {
   const enterProps = useEnterKey(onSet);
-  const isPhone = useScreenSizeName() === 'phone';
   const clearButton = (
-    <FieldIconButton
+    <DueClearButton
       label="Clear the date"
-      icon={X}
-      isDisabled={!canEdit}
-      onPress={() => {
-        onClearDraft();
-        if (!isPhone) {
-          dateRef.current?.focus();
-        }
-      }}
+      canEdit={canEdit}
+      fieldRef={dateRef}
+      onClear={onClearDraft}
     />
   );
 

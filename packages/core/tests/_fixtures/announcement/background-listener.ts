@@ -43,6 +43,24 @@ export class BackgroundListener {
     return this.planned.map(toLine);
   }
 
+  readSettings(text: string) {
+    return this.listAnnouncements().find(announcement => announcement.text === text);
+  }
+
+  readAnnouncementMusic(): string[] {
+    return this.listAnnouncements().map(
+      ({ text, announcementMusic }) => `${text}: ${announcementMusic}`
+    );
+  }
+
+  readQueues(): RunQueues {
+    return this.queues;
+  }
+
+  private listAnnouncements() {
+    return [...this.queues.values()].flatMap(queue => queue.announcements);
+  }
+
   private follow(): void {
     const now = Date.now();
     this.hear(sound => sound.startsAt < now);

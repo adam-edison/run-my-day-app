@@ -49,8 +49,8 @@ describe('the music of a routine during its run', () => {
       playlistApi: new PlaylistApiFake([kitchen]),
     });
     await waitFor(() => expect(musicSound.startedPaths).toEqual(['second-cup.mp3']));
-    await waitFor(() => expect(musicSound.level).toBe('lowered'), { timeout: 2000 });
-    await waitFor(() => expect(musicSound.level).toBe('full'), { timeout: 2000 });
+    await waitFor(() => expect(musicSound.level).toBe(40), { timeout: 2000 });
+    await waitFor(() => expect(musicSound.level).toBe(100), { timeout: 2000 });
 
     expect(musicSound.commands).toEqual([]);
   });
@@ -69,13 +69,13 @@ describe('the music of a routine during its run', () => {
       routineApi: new CurrentTasksRoutineApiFake([morning], taskApi),
     });
     await screen.findByLabelText('Current step');
-    await waitFor(() => expect(musicSound.level).toBe('full'), { timeout: 2000 });
+    await waitFor(() => expect(musicSound.level).toBe(100), { timeout: 2000 });
 
     await user.press(screen.getByRole('button', { name: 'Done' }));
     await waitFor(() => expect(musicSound.startedPaths).toEqual(['green-hour.mp3']));
 
-    expect(musicSound.level).toBe('lowered');
-    await waitFor(() => expect(musicSound.level).toBe('full'), { timeout: 2000 });
+    expect(musicSound.level).toBe(40);
+    await waitFor(() => expect(musicSound.level).toBe(100), { timeout: 2000 });
   });
 
   it('plays nothing from the library during the run, and says why', async () => {
@@ -90,7 +90,9 @@ describe('the music of a routine during its run', () => {
     await screen.findByLabelText('Current step');
 
     await testRouter.push('/library');
-    await user.press(await screen.findByRole('button', { name: 'Play Green Hour' }));
+    const play = await screen.findByRole('button', { name: 'Play Green Hour' });
+    await waitFor(() => expect(play).toBeEnabled(), { timeout: 3000 });
+    await user.press(play);
 
     const message = "You can't play music from the library while a routine is running.";
     expect(await screen.findByText(message)).toBeOnTheScreen();

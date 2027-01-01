@@ -26,12 +26,16 @@ interface BlockDayItems {
 
 export const morningBlockId = '6e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a4b';
 
-export async function openBlockDay(address: string, items: BlockDayItems) {
+export async function openBlockDay(
+  address: string,
+  items: BlockDayItems,
+  fakes: Partial<AppClients> = {}
+) {
   const server = new DeviceServerFake(items);
   const calendar = new CalendarApiFake();
   calendar.events = items.events;
   const database = await openDeviceDatabase();
-  await openBlockApp(address, { server, calendar, database });
+  await openBlockApp(address, { server, calendar, database }, fakes);
   return { server, calendar, database };
 }
 

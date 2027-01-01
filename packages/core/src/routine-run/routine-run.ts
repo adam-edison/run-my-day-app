@@ -32,6 +32,7 @@ export {
   listRunStates,
   toRoutineRunState,
   toRunListState,
+  toSleepPhase,
 } from './run-list-state.helpers';
 export type { RunBarTime } from './run-bar.domain';
 export { toFillPercent, toRunBarStep, toRunBarTime } from './run-bar.helpers';
@@ -59,3 +60,4 @@ export type {
   RunStartRecord,
   StepRunRecord,
 } from './run-record.domain';
+export type { SleepPhase } from './sleep-following.domain';

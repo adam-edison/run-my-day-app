@@ -13,13 +13,16 @@ import {
   renameStepDraft,
   type SaveTiming,
   type StepDraft,
+  splitStepDraft,
   type StepGroupDrop,
+  type StepPart,
   type StepPastePosition,
   type StepPlace,
   type TaskEditorActor,
   toAllKeys,
   toCopiedItems,
   toStepAddErrors,
+  toStepSplitErrors,
 } from '@run-my-day/core/task-editor';
 import { useSyncExternalStore } from 'react';
 
@@ -29,7 +32,11 @@ import type { NewStep, StepAddResult } from '../step-adder.domain';
 import { changeDraft, readDraft } from '../task-draft.helpers';
 import { useGroupActions } from './use-group-actions.hook';
 
-export function useStepActions(actor: TaskEditorActor, onDropRefused: () => void) {
+export function useStepActions(
+  actor: TaskEditorActor,
+  onDropRefused: () => void,
+  onSplit: (count: number) => void
+) {
   const { copiedSteps: copiedStepsStore, ids } = useAppClients();
   const copiedItems = useSyncExternalStore(copiedStepsStore.subscribe, copiedStepsStore.getItems);
   const groupActions = useGroupActions(actor, onDropRefused);
@@ -54,6 +61,19 @@ export function useStepActions(actor: TaskEditorActor, onDropRefused: () => void
 
       changeDraft(actor, added, 'tapped');
       return { type: 'added', key };
+    },
+    splitStep(key: string, parts: StepPart[]): string[] {
+      const draft = readDraft(actor);
+      const split = { key, parts, toKey: () => ids.createId() };
+      const errors = toStepSplitErrors(draft, split);
+
+      if (errors.length === 0) {
+        const splitDraft = splitStepDraft(draft, split);
+        changeDraft(actor, splitDraft, 'tapped');
+        onSplit(parts.length);
+      }
+
+      return errors;
     },
     renameStep(key: string, value: string): void {
       const steps = readSteps(actor);

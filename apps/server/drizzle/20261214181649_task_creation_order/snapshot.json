@@ -1,0 +1,205 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a24b2410-0ff8-48ea-90dc-46e4c14f6a51",
+  "prevIds": [
+    "2907b98b-056d-4df1-b086-f2ed860a2cc9"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "task",
+        "task_user_id_created_at_id_index"
+      ],
+      "writes": [
+        "s|idx|public.task_user_id_created_at_id_index",
+        "n|idx|public.task_user_id_created_at_id_index",
+        "e|idx|public.task_user_id_created_at_id_index",
+        "n|rel|public.task_user_id_created_at_id_index"
+      ],
+      "reads": [
+        "e|tbl|public.task",
+        "n|sch|public",
+        "e|col|public.task.user_id",
+        "e|col|public.task.created_at",
+        "e|col|public.task.id"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "day_and_time_settings",
+        "time_zone_mode"
+      ],
+      "writes": [
+        "s|col|public.day_and_time_settings.time_zone_mode",
+        "n|col|public.day_and_time_settings.time_zone_mode",
+        "e|col|public.day_and_time_settings.time_zone_mode"
+      ],
+      "reads": [
+        "n|tbl|public.day_and_time_settings",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "task",
+        "sequence"
+      ],
+      "writes": [
+        "s|col|public.task.sequence",
+        "n|col|public.task.sequence",
+        "e|col|public.task.sequence"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "task",
+        "task_user_id_created_at_sequence_index"
+      ],
+      "writes": [
+        "s|idx|public.task_user_id_created_at_sequence_index",
+        "n|idx|public.task_user_id_created_at_sequence_index",
+        "e|idx|public.task_user_id_created_at_sequence_index",
+        "n|rel|public.task_user_id_created_at_sequence_index"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.user_id",
+        "n|col|public.task.created_at",
+        "n|col|public.task.sequence"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "day_and_time_settings"
+      ],
+      "writes": [
+        "s|ck|public.day_and_time_settings.day_and_time_settings_time_zone_mode_is_known",
+        "n|ck|public.day_and_time_settings.day_and_time_settings_time_zone_mode_is_known",
+        "e|ck|public.day_and_time_settings.day_and_time_settings_time_zone_mode_is_known",
+        "n|con|public.day_and_time_settings.day_and_time_settings_time_zone_mode_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.day_and_time_settings",
+        "n|sch|public",
+        "n|col|public.day_and_time_settings.time_zone_mode"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_and_time_settings",
+        "name": "time_zone_mode",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "sequence",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "name": "task_sequence_seq",
+          "type": "always",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "increment": "1",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "task_user_id_created_at_sequence_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "sequence",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_and_time_settings",
+        "name": "day_and_time_settings_time_zone_mode_is_known",
+        "value": "\"day_and_time_settings\".\"time_zone_mode\" in ('automatic', 'fixed')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"task_user_id_created_at_id_index\"]"
+    }
+  ]
+}

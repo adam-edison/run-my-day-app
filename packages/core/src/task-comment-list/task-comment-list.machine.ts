@@ -8,6 +8,8 @@ import {
 import { setupTaskCommentList } from './task-comment-list-setup.helpers';
 import type { TaskCommentApiInterface, TaskCommentListInput } from './task-comment-list.domain';
 
+const loadAgain = { target: 'loading', actions: 'clearRefusal' } as const;
+
 export function createTaskCommentListMachine(
   commentApi: TaskCommentApiInterface,
   input: TaskCommentListInput
@@ -38,7 +40,9 @@ export function createTaskCommentListMachine(
           changeNoticed: { target: 'loading', reenter: true },
         },
       },
-      loadFailed: { on: { retried: { target: 'loading', actions: 'clearRefusal' } } },
+      loadFailed: {
+        on: { retried: loadAgain, changeNoticed: loadAgain, refreshed: loadAgain },
+      },
       open: {
         type: 'parallel',
         states: {

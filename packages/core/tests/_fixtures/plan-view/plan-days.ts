@@ -36,7 +36,7 @@ export function toPlanMoment({
     dayAndTimeHistory: [],
     blocksOnNow: [],
     ...lists,
-    calendarRead: { events, lastReadAt, daysAhead },
+    calendarRead: { events, lastReadAt, blocksCalendarReads: [], daysAhead },
     deviceTimeZone: 'UTC',
     now: `${now}:00.000Z`,
   };
@@ -59,6 +59,12 @@ export function readPlanDay(input: PlanDaysInput, move = 0): string[] {
     ].join(' | '),
     ...rows.map(({ title, timeText }) => `- ${title}, ${timeText}`),
   ]);
+}
+
+export function readOverbooked({ days }: PlanViewPage): string[] {
+  return days.flatMap(({ title, blocks }) =>
+    blocks.map(({ time, name, overMinutes }) => `${title} | ${time} ${name} | ${overMinutes}`)
+  );
 }
 
 export function readRunningPlan({ lists, blocksOnNow }: CalendarDay, now: string): string[] {

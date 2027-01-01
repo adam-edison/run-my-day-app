@@ -1,7 +1,4 @@
-import type { MusicLevel } from '@run-my-day/core/run-music';
-
-const shares: Record<MusicLevel, number> = { full: 1, lowered: 0.4, silent: 0 };
-
+const FULL_PERCENT = 100;
 const FADE_OUT_MILLISECONDS = 50;
 const FADE_IN_MILLISECONDS = 500;
 const STEP_MILLISECONDS = 10;
@@ -12,7 +9,7 @@ export class FadingVolume {
   private fullVolume = 1;
   private share = 1;
   private target = 1;
-  private level: MusicLevel = 'full';
+  private levelShare = 1;
   private isEnding = false;
   private timer: ReturnType<typeof setInterval> | null = null;
 
@@ -24,7 +21,7 @@ export class FadingVolume {
     this.endFade();
     this.fullVolume = fullVolume;
     this.isEnding = false;
-    this.target = isAfterFade || this.level !== 'full' ? 0 : 1;
+    this.target = isAfterFade || this.levelShare < 1 ? 0 : 1;
     this.show(this.target);
     this.fadeToLevel();
   }
@@ -42,8 +39,8 @@ export class FadingVolume {
     this.isFadedOut = false;
   }
 
-  setLevel(level: MusicLevel): void {
-    this.level = level;
+  setLevel(percent: number): void {
+    this.levelShare = percent / FULL_PERCENT;
 
     if (!this.isEnding) {
       this.fadeToLevel();
@@ -51,10 +48,8 @@ export class FadingVolume {
   }
 
   private fadeToLevel(): void {
-    const share = shares[this.level];
-
-    if (share !== this.target) {
-      this.fade(share);
+    if (this.levelShare !== this.target) {
+      this.fade(this.levelShare);
     }
   }
 

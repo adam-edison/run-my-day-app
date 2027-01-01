@@ -1,7 +1,12 @@
+import type { EventTime } from '../block-run/block-schedule.domain';
 import type { SavedRoutine } from '../routine/routine.domain';
 import type { BackgroundTask } from '../routine-run/background-task.domain';
 import type { RoutineRunState } from '../routine-run/routine-run.domain';
 import type { RunStep } from '../routine-run/run-step.domain';
+import type {
+  AnnouncementMusicSettings,
+  ChosenAnnouncementMusic,
+} from '../run-music/announcement-music.domain';
 import type { AddedSound, StartSoundSettings } from '../task/start-sound.domain';
 
 export type AnnouncedRun = Pick<
@@ -11,6 +16,9 @@ export type AnnouncedRun = Pick<
   | 'name'
   | 'announcesStart'
   | 'announcesEnd'
+  | 'announcementMusic'
+  | 'loweredMusicPercent'
+  | 'rewindsMusic'
   | 'steps'
   | 'currentIndex'
   | 'currentStartedAt'
@@ -25,7 +33,7 @@ export type AnnouncedRun = Pick<
   | 'blockAnnouncements'
   | 'isBlockRepeating'
   | 'nextBlock'
->;
+> & { silentEndTimes?: number[] };
 
 export type FollowedPlace = Pick<
   AnnouncedRun,
@@ -36,10 +44,11 @@ export interface FollowedRuns {
   isElsewhere: boolean;
   runs: { runId: string; isContinued: boolean; state: AnnouncedRun }[];
   background: BackgroundTask[];
+  sleeps: EventTime[];
   dayAnnouncements: DueAnnouncement[];
 }
 
-export interface DueAnnouncement extends StartSoundSettings {
+export interface DueAnnouncement extends StartSoundSettings, AnnouncementMusicSettings {
   key: string;
   text: string;
   dueAt: number;
@@ -87,6 +96,7 @@ export interface AnnouncementPlay {
 export interface QueuedAnnouncement extends DueAnnouncement {
   playsFrom: number;
   play: AnnouncementPlay | null;
+  heardMilliseconds?: number;
 }
 
 export interface QueuePause extends PauseSpan {
@@ -121,8 +131,15 @@ export interface AnnouncementMoment {
 
 export type RunQueues = ReadonlyMap<string, AnnouncementQueue>;
 
+export interface Voice extends ChosenAnnouncementMusic {
+  key: string;
+  startsAt: number;
+  endsAt: number;
+  heardMilliseconds: number;
+}
+
 export interface VoiceMoment {
-  isSpeaking: boolean;
+  voice: Voice | null;
   changesAt: number | null;
 }
 

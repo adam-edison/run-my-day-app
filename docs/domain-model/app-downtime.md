@@ -11,6 +11,7 @@ The app is down while no device runs your day, such as when the phone's battery 
 - A step that ended during downtime is recorded with the time at which it ended. A repeating task that it completes also counts from that time.
 - A background step keeps running through downtime. When it ends, its task returns to the run at the same moment as with the app open.
 - A paused run stays paused. A timed pause ends at the time it was set to end, and the run then goes on.
+- Sleep that started during downtime pauses the run from the start of Sleep. A background step that ended during Sleep brings its task back at the moment when Sleep ended.
 - A run that waits behind another run stays paused, also when the other run completes during downtime.
 - Time on the sign-in page after the session ends counts too.
 - A block that should have started during downtime starts when the app runs again, with its end unchanged.
@@ -79,6 +80,18 @@ Dentist 09:30-09:45 (appointment)
 09:05  Stretch starts, 45 min
 09:10  the app stops
 10:00  the app runs again -> Stretch is paused since 09:30 with 25 min elapsed
+
+"Sleep" 23:00-07:00
+Reading run, on demand: Read 40 min
+22:45  Read starts
+22:50  the app stops
+07:30  the app runs again -> Read is paused since 23:00 with 15 min elapsed
+
+"Sleep" 23:00-07:00
+Laundry run, on demand: Wash 3 h in the background, Load dryer 45 min
+22:45  Wash starts
+22:50  the app stops
+07:30  the app runs again -> Wash ended at 01:45; Load dryer runs since 07:00, with 15 min left
 
 Laundry run, on demand
 14:10  paused for 30 min, until 14:40; the app stops

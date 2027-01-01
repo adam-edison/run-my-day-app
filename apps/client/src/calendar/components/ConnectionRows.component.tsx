@@ -5,14 +5,17 @@ import { IconSettingRow } from '../../layout/components/IconSettingRow.component
 import { SettingActionRow } from '../../layout/components/SettingActionRow.component';
 import type { ConnectionRowsProps } from '../calendar.domain';
 import { connectElsewhereText, connectionTexts } from '../calendar.messages';
-import { BlocksCalendarRow } from './BlocksCalendarRow.component';
+import { BlocksCalendarsRow } from './BlocksCalendarsRow.component';
 import { CalendarLine } from './CalendarLine.component';
 import { LastReadRow } from './LastReadRow.component';
 
 export function ConnectionRows({
   status,
+  blocksCalendarIds,
+  message,
   isBusy,
-  onChooseBlocksCalendar,
+  isChoosing,
+  onToggleBlocksCalendar,
   onDisconnect,
 }: ConnectionRowsProps) {
   return (
@@ -26,10 +29,18 @@ export function ConnectionRows({
         <CalendarLine text={connectElsewhereText} />
       )}
       {status.state === 'connected' && (
-        <BlocksCalendarRow status={status} isDisabled={isBusy} onChoose={onChooseBlocksCalendar} />
-      )}
-      {status.state === 'connected' && status.blocksCalendar !== null && (
-        <LastReadRow lastReadAt={status.lastReadAt} />
+        <>
+          <BlocksCalendarsRow
+            status={status}
+            chosenIds={blocksCalendarIds}
+            message={message}
+            isDisabled={isBusy && !isChoosing}
+            onToggle={onToggleBlocksCalendar}
+          />
+          {status.blocksCalendars.map(({ id, name, lastReadAt }) => (
+            <LastReadRow key={id} name={name} lastReadAt={lastReadAt} />
+          ))}
+        </>
       )}
       <SettingActionRow
         title="Disconnect Google Calendar"
