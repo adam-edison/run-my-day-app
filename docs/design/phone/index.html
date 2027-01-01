@@ -905,11 +905,11 @@ const DUE_ACTIONS = {
   pickDueZone: (_, node) => { const here = hereZone(), others = ZONES.filter((zone) => zone !== here && !zone.startsWith('Automatic')); openPick(node, 'Time zone', [{ v: '', label: 'Automatic' }, here, ...others], state.due.zone, (zone) => { state.due.zone = zone; }); state.pick.search = 'Search time zones'; },
   pickYear: (_, node) => {
     const target = state.dialog?.type === 'calendar' ? state.dialog : state.due, [shownYear, shownMonth] = target.month.split('-').map(Number);
-    openPick(node, 'Choose a year', Array.from({ length: 21 }, (_, n) => ({ v: shownYear - 10 + n, label: String(shownYear - 10 + n) })), shownYear, (year) => {
+    openPick(node, 'Choose a year', Array.from({ length: 11 }, (_, n) => ({ v: shownYear - 5 + n, label: String(shownYear - 5 + n) })), shownYear, (year) => {
       openPick(node, `Choose a month in ${year}`, MONTHS.map((label, index) => ({ v: index + 1, label })), year === shownYear ? shownMonth : null, (month) => { target.month = `${year}-${String(month).padStart(2, '0')}`; });
       state.pick.short = true;
     });
-    setTimeout(() => $('.pickrow.on')?.scrollIntoView({ block: 'center' }));
+    state.pick.short = true;
   },
   month: (n) => { const target = state.dialog?.type === 'calendar' ? state.dialog : state.due; target.month = Number(n) ? addMonths(target.month + '-01', Number(n)).slice(0, 7) : TODAY.slice(0, 7); },
   openClock: () => { state.dialog = { type: 'clock', title: 'Choose the due time', time: state.due.time.includes(':') ? state.due.time : ':', mode: 'h' }; },
