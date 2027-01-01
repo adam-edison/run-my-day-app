@@ -22,6 +22,7 @@ const replacedWholeTypes: OutboxChange['type'][] = [
   'updateTaskView',
   'renameTaskView',
   'saveManualOrder',
+  'saveAnnouncementSettings',
   'saveDefaultSound',
   'renameOwnSound',
 ];

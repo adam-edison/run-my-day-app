@@ -1,4 +1,4 @@
-import { isSoundAhead, toFollowedRuns } from '@run-my-day/core/announcement';
+import { isSoundAhead, openingDay, toFollowedRuns } from '@run-my-day/core/announcement';
 import type { CatalogTrack } from '@run-my-day/core/music-library';
 import type { RunListActor } from '@run-my-day/core/routine-run';
 import { useSelector } from '@xstate/react';
@@ -15,7 +15,7 @@ import type { RunSoundFiles } from '../announcement.domain';
 export function useRunSoundFiles(runList: RunListActor, notice: Notice): RunSoundFiles {
   const ownSounds = useOwnSounds();
   const snapshot = useSelector(runList, current => current);
-  const followed = useMemo(() => toFollowedRuns(snapshot), [snapshot]);
+  const followed = useMemo(() => toFollowedRuns(snapshot, openingDay), [snapshot]);
   const tracks = listRunTracks(followed);
   const { lookedUpIds, files } = useTrackFiles(tracks);
   const folderIds = [...files.values()].map(({ folderId }) => folderId);

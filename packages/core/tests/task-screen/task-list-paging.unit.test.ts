@@ -76,6 +76,57 @@ describe('loading the task list a page at a time', () => {
     ]);
   });
 
+  it('reads enough tasks to show the 251st task, when that task is new and the page shows it', async () => {
+    const { taskListApi, saved, ranges } = createTaskListApi(
+      Array.from({ length: 250 }, (_, index) => `Task ${index + 1}`)
+    );
+    const actor = createActor(createTaskScreenMachine(taskListApi)).start();
+    actor.send({ type: 'queried', query: allTasks });
+    await waitFor(actor, snapshot => snapshot.matches('ready'));
+
+    saved.titles = [...saved.titles, 'Pay rent'];
+    actor.send({ type: 'rowRevealed', index: 250 });
+    await waitFor(actor, snapshot => snapshot.matches('ready'));
+
+    const titles = toTitles(actor.getSnapshot().context.page?.tasks ?? []);
+    expect(ranges).toEqual([
+      { start: 0, end: 100 },
+      { start: 0, end: 300 },
+    ]);
+    expect(titles.at(-1)).toBe('Pay rent');
+  });
+
+  it('still shows the 251st task when more tasks are requested while it loads', async () => {
+    const { taskListApi, ranges } = createTaskListApi(
+      Array.from({ length: 251 }, (_, index) => `Task ${index + 1}`)
+    );
+    const actor = createActor(createTaskScreenMachine(taskListApi)).start();
+    actor.send({ type: 'queried', query: allTasks });
+    await waitFor(actor, snapshot => snapshot.matches('ready'));
+
+    actor.send({ type: 'rowRevealed', index: 250 });
+    actor.send({ type: 'moreRequested' });
+    await waitFor(actor, snapshot => snapshot.matches('ready'));
+
+    expect(ranges.at(-1)).toEqual({ start: 0, end: 300 });
+  });
+
+  it('does not show fewer tasks when the new task is near the top', async () => {
+    const { taskListApi, ranges } = createTaskListApi(
+      Array.from({ length: 250 }, (_, index) => `Task ${index + 1}`)
+    );
+    const actor = createActor(createTaskScreenMachine(taskListApi)).start();
+    actor.send({ type: 'queried', query: allTasks });
+    await waitFor(actor, snapshot => snapshot.matches('ready'));
+    actor.send({ type: 'moreRequested' });
+    await waitFor(actor, snapshot => snapshot.matches('ready'));
+
+    actor.send({ type: 'rowRevealed', index: 3 });
+    await waitFor(actor, snapshot => snapshot.matches('ready'));
+
+    expect(ranges.at(-1)).toEqual({ start: 0, end: 200 });
+  });
+
   it('shows a task that is added after the end of a list of exactly 100 tasks was reached', async () => {
     const { taskListApi, saved } = createTaskListApi(
       Array.from({ length: 100 }, (_, index) => `Task ${index + 1}`)

@@ -45,6 +45,33 @@ describe('the open block editor', () => {
     );
   });
 
+  it('shows every announcement on, with a warning of 5 minutes, in a block without settings', async () => {
+    const { actor } = await startBlockEditor(toTestBlock('Morning'));
+
+    expect(toBlockEditorState(actor.getSnapshot())).toMatchObject({
+      announcesStart: true,
+      announcesOverbooked: true,
+      announcesWarning: true,
+      announcesEnd: true,
+      warningSeconds: 300,
+    });
+  });
+
+  it('saves the switches and the warning length, and undoes the last change', async () => {
+    const { actor, readSaved } = await startBlockEditor(toTestBlock('Morning'));
+
+    actor.send({ type: 'settingsChanged', settings: { announcesStart: false } });
+    actor.send({ type: 'settingsChanged', settings: { warningSeconds: 90 } });
+    await vi.waitFor(() =>
+      expect(readSaved()).toMatchObject({ announcesStart: false, warningSeconds: 90 })
+    );
+    actor.send({ type: 'undoRequested' });
+
+    await vi.waitFor(() =>
+      expect(readSaved()).toMatchObject({ announcesStart: false, warningSeconds: 300 })
+    );
+  });
+
   it('undoes and redoes a move', async () => {
     const block = toTestBlock('Morning', { entries: [routineEntry, viewEntry] });
     const { actor, readSaved } = await startBlockEditor(block);

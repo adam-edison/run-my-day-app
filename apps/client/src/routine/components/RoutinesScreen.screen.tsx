@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { PageLine } from '../../layout/components/PageLine.component';
 import { PageLineTitle } from '../../layout/components/PageLineTitle.component';
 import { PageList } from '../../navigation/components/PageList.component';
+import { useAddedItemId } from '../../navigation/hooks/use-added-item-id.hook';
 import { useStartedRun } from '../../routine-run/hooks/use-started-run.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { rowMinHeight } from '../../theme/theme.domain';
@@ -17,6 +18,7 @@ export function RoutinesScreen() {
   const styles = useStyles();
   const { state, refreshRoutines } = useRoutineScreen();
   const { toRunPhase, openRun } = useStartedRun();
+  const addedId = useAddedItemId('routine');
   const { routines } = state;
   const view = toRoutineListView(state);
 
@@ -40,12 +42,14 @@ export function RoutinesScreen() {
         label="Routines"
         itemHeight={rowMinHeight}
         data={routines}
+        revealedKey={addedId}
         keyExtractor={routine => routine.id}
         renderItem={(routine, index) => (
           <RoutineListRow
             routine={routine}
             runPhase={toRunPhase(routine.id)}
             isStriped={index % 2 === 1}
+            isHighlighted={routine.id === addedId}
             onOpenRun={id => openRun({ type: 'routine', id })}
           />
         )}

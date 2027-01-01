@@ -14,6 +14,11 @@ export const block = pgTable(
     ...createArchivableItemColumns(),
     bufferMinutes: integer('buffer_minutes').notNull().default(0),
     isRepeating: boolean('is_repeating').notNull().default(false),
+    announcesStart: boolean('announces_start').notNull().default(true),
+    announcesOverbooked: boolean('announces_overbooked').notNull().default(true),
+    announcesWarning: boolean('announces_warning').notNull().default(true),
+    announcesEnd: boolean('announces_end').notNull().default(true),
+    warningSeconds: integer('warning_seconds').notNull().default(300),
   },
   table => [
     check('block_name_is_nonblank', sql`${table.name} <> ''`),
@@ -21,6 +26,7 @@ export const block = pgTable(
       'block_buffer_minutes_is_in_range',
       sql`${table.bufferMinutes} between 0 and ${sql.raw(String(maxBufferMinutes))}`
     ),
+    check('block_warning_seconds_is_positive', sql`${table.warningSeconds} > 0`),
     uniqueIndex(BLOCK_NAME_INDEX)
       .on(table.userId, sql`lower(${table.name})`)
       .where(sql`not ${table.isArchived}`),

@@ -2,16 +2,10 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 import { readBox } from './boxes';
 import { openSorts } from './task-view-tools';
+import { checkScreen } from './screen-fit';
 
 export function findTaskRows(page: Page): Locator {
   return page.getByRole('list', { name: 'Tasks', exact: true }).getByRole('link');
-}
-
-export async function chooseSortField(page: Page, from: string, to: string): Promise<Locator> {
-  const sorts = await openSorts(page);
-  await sorts.getByRole('button', { name: `Sort field, ${from}` }).click();
-  await page.getByRole('menuitem', { name: to, exact: true }).click();
-  return sorts;
 }
 
 export async function dragTaskOnto(page: Page, title: string, onto: string): Promise<void> {
@@ -40,4 +34,20 @@ export async function dragTaskByTouch(page: Page, title: string, onto: string): 
   }
   await devTools.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect(page.getByLabel(`Move ${title}`, { exact: true })).toHaveCount(1);
+}
+
+export async function checkLastManualOrder(page: Page): Promise<void> {
+  await checkScreen(page, 'the question about the last manual order', async () => {
+    const sorts = await chooseSortField(page, 'Manual', 'Title');
+    await sorts.getByRole('button', { name: 'Sort field, Title' }).click();
+    await page.getByRole('menuitem', { name: 'Manual', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Use your last manual order?' })).toBeVisible();
+  });
+}
+
+async function chooseSortField(page: Page, from: string, to: string): Promise<Locator> {
+  const sorts = await openSorts(page);
+  await sorts.getByRole('button', { name: `Sort field, ${from}` }).click();
+  await page.getByRole('menuitem', { name: to, exact: true }).click();
+  return sorts;
 }

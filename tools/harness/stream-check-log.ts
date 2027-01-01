@@ -8,6 +8,10 @@ export async function checkStreamsForLog(harness: Harness): Promise<string> {
   const streamLines = await listCheckLines(() => checkPageAndStreams(harness));
   const flakyTestLines = await listCheckLines(() => fileFlakyTests(harness));
   const lines = [...streamLines, ...flakyTestLines];
+  return writeLogLines(lines);
+}
+
+export function writeLogLines(lines: string[]): string {
   const time = new Date().toISOString();
   return lines.map(line => `${time} ${line}\n`).join('');
 }

@@ -2,6 +2,7 @@ import type { SavedRoutine, SavedRoutineEntry, SentRoutine } from '@run-my-day/c
 import { type DeviceCopy, toKeptCopy } from '@run-my-day/core/sync';
 
 import type { CopyArrival, DeviceTransaction, ServerCopy } from './device-data.domain';
+import { writeAnnouncementSettings } from './device-announcement-settings-rows.helpers';
 import { readBlockRows, writeBlocks } from './device-block-rows.helpers';
 import { writeDefaultSoundSettings } from './device-default-sound-rows.helpers';
 import { readLabels, writeLabels } from './device-label-rows.helpers';
@@ -34,6 +35,7 @@ export function replaceDeviceCopy(
   const kept = toKeptCopy(server, device, refusedItemIds);
   writeDeviceCopy(transaction, device, kept);
   writeHistory(transaction, copy.history);
+  writeAnnouncementSettings(transaction, copy.announcementSettings);
   writeDefaultSoundSettings(transaction, copy.defaultSound);
   const replacement = { before: device.tasks, after: kept.tasks };
   replaceTaskValues(transaction, replacement, moment);

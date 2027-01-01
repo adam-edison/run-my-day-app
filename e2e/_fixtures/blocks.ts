@@ -6,19 +6,24 @@ import type { BlockContent, BlockSetup } from './blocks.domain';
 
 const headers = { 'x-csrf-token': 'orpc' };
 
-export async function addBlock(page: Page, { name, contents }: BlockSetup): Promise<string> {
+export async function addEmptyBlock(page: Page, name: string): Promise<string> {
   const created = await page.request.post('/api/blocks', {
     data: { name },
     headers,
     failOnStatusCode: true,
   });
   const block: { id: string } = await created.json();
-  await page.request.patch(`/api/blocks/${block.id}`, {
+  return block.id;
+}
+
+export async function addBlock(page: Page, { name, contents }: BlockSetup): Promise<string> {
+  const id = await addEmptyBlock(page, name);
+  await page.request.patch(`/api/blocks/${id}`, {
     data: { entryChanges: { added: contents.map(toEntry), deletedIds: [] } },
     headers,
     failOnStatusCode: true,
   });
-  return block.id;
+  return id;
 }
 
 function toEntry(content: BlockContent) {

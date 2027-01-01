@@ -16,6 +16,11 @@ const blockColumns = {
   isArchived: block.isArchived,
   bufferMinutes: block.bufferMinutes,
   isRepeating: block.isRepeating,
+  announcesStart: block.announcesStart,
+  announcesOverbooked: block.announcesOverbooked,
+  announcesWarning: block.announcesWarning,
+  announcesEnd: block.announcesEnd,
+  warningSeconds: block.warningSeconds,
 };
 
 const entryColumns = {

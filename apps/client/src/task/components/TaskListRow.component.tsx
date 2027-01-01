@@ -2,26 +2,34 @@ import { isLockedStatus, taskStatusLabels, toShareDone } from '@run-my-day/core/
 import { StyleSheet, View } from 'react-native';
 
 import { RowDragHandle } from '../../form/components/RowDragHandle.component';
+import { HighlightOutline } from '../../navigation/components/HighlightOutline.component';
 import { RowLink } from '../../navigation/components/RowLink.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, rowMinHeight } from '../../theme/theme.domain';
-import type { TaskListRowProps } from '../task.domain';
+import type { TaskListRowProps } from '../task-list.domain';
 import { toTaskRowLabel } from '../task.messages';
 import { TaskRowSide } from './TaskRowSide.component';
 import { TaskStatusIcon } from './TaskStatusIcon.component';
 
-export function TaskListRow({ task, timeText, isStriped, onMove, onHold }: TaskListRowProps) {
+export function TaskListRow({
+  task,
+  timeText,
+  isStriped,
+  isHighlighted,
+  onMove,
+  onHold,
+}: TaskListRowProps) {
   const styles = useStyles();
   const { id, title, status, steps, dueText, dueStatus } = task;
   const isLocked = isLockedStatus(status);
-  const stripe = isStriped && styles.stripedRow;
-  const rowStyle = StyleSheet.flatten([styles.row, stripe, onMove !== null && styles.movableRow]);
+  const shade = [isStriped && styles.stripedRow, isHighlighted && styles.highlightedRow];
+  const rowStyle = StyleSheet.flatten([styles.row, shade, onMove !== null && styles.movableRow]);
 
   return (
     <View role="listitem" style={styles.item}>
       {onMove !== null && (
-        <View style={[styles.handle, stripe]}>
+        <View style={[styles.handle, shade]}>
           <RowDragHandle
             name={title}
             height={rowMinHeight}
@@ -47,6 +55,7 @@ export function TaskListRow({ task, timeText, isStriped, onMove, onHold }: TaskL
         </ThemedText>
         <TaskRowSide dueText={dueText} dueStatus={dueStatus} status={status} timeText={timeText} />
       </RowLink>
+      {isHighlighted && <HighlightOutline />}
     </View>
   );
 }
@@ -73,6 +82,7 @@ const useStyles = themedStyles(colors => ({
   },
   movableRow: { paddingLeft: 0 },
   stripedRow: { backgroundColor: colors.stripe },
+  highlightedRow: { backgroundColor: colors.now },
   status: { alignItems: 'center', justifyContent: 'center', width: 44, height: 48 },
   title: {
     flex: 1,

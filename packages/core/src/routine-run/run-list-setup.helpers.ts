@@ -79,7 +79,8 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
           spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
         );
         const { background, eventMemory, elsewhere } = read;
-        return { runs, background, eventMemory, elsewhere };
+        const restoredBlockRunIds = eventMemory.blocks.map(({ runId }) => runId);
+        return { runs, background, eventMemory, restoredBlockRunIds, elsewhere };
       }),
       dropEndedRuns: enqueueActions(({ context, enqueue }) => {
         const dropped = context.runs.filter(run => !isGoing(run) && isSettled(run));
