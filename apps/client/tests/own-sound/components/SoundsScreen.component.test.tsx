@@ -37,6 +37,17 @@ describe('the tab "Sounds" in Music', () => {
     expect(server.ownSoundApi.ownSounds).toMatchObject([{ name: 'Doorbell' }]);
   });
 
+  it('names an added sound after the title inside its file', async () => {
+    const bytes = new ArrayBuffer(4);
+    const sound = { name: 'track-07.mp3', title: 'Coach whistle', milliseconds: 900, bytes };
+    const { user } = await openSoundPage('/sounds', { files: [{ type: 'sound', sound }] });
+
+    await user.press(screen.getByRole('button', { name: 'Add a sound file' }));
+    await waitForSaves();
+
+    expect(screen.getByRole('button', { name: 'Play Coach whistle' })).toBeOnTheScreen();
+  });
+
   it('shows a message for a file that is not a sound, and adds nothing', async () => {
     const { user } = await openSoundPage('/sounds', { files: [{ type: 'notASound' }] });
 

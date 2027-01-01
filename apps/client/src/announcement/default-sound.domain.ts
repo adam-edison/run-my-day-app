@@ -8,6 +8,7 @@ import type { SpeechFile } from '@run-my-day/core/speech-preparation';
 
 import type { DeviceDataInterface, DeviceLoaderInterface } from '../device-data/device-data.domain';
 import type { IdClientInterface } from '../id/id.domain';
+import type { MusicTagsInterface } from '../music-library/music-library.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
 type AppSound = { type: 'app' } & Pick<DefaultSound, 'address' | 'milliseconds'>;
@@ -22,6 +23,7 @@ export type ChosenSound = AppSound | DeviceSound;
 
 export interface NewOwnSound extends SpeechFile {
   name: string;
+  title?: string | undefined;
 }
 
 export interface OwnSound {
@@ -47,6 +49,10 @@ export interface DefaultSoundApiInterface extends OwnSoundStoreInterface {
 }
 
 export type PickedFile = { type: 'sound'; sound: NewOwnSound } | { type: 'notASound' };
+
+export interface SoundPickerClientInput {
+  musicTags: MusicTagsInterface;
+}
 
 export interface SoundPickerInterface {
   pickSound(): Promise<PickedFile | null>;

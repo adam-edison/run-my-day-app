@@ -29,6 +29,11 @@ export const deleteOwnSoundRequestSchema = ownSoundIdRequestSchema.extend(change
 
 export type OwnSound = z.infer<typeof ownSoundSchema>;
 
+export interface SoundFileNames {
+  title: string | undefined;
+  fileName: string;
+}
+
 export type CreateOwnSoundRequest = z.infer<typeof createOwnSoundRequestSchema>;
 
 export type RenameOwnSoundRequest = z.infer<typeof renameOwnSoundRequestSchema>;

@@ -1,6 +1,10 @@
 import { toFileTitle } from '../music-library/track-title.helpers';
 import type { StartSoundSettings } from '../task/start-sound.domain';
-import type { OwnSound } from './own-sound.domain';
+import {
+  createOwnSoundRequestSchema,
+  type OwnSound,
+  type SoundFileNames,
+} from './own-sound.domain';
 
 const nameOrder = new Intl.Collator();
 
@@ -13,7 +17,13 @@ export function toOrderedOwnSounds(ownSounds: OwnSound[]): OwnSound[] {
   );
 }
 
-export function toOwnSoundName(fileName: string): string {
+export function toOwnSoundName({ title, fileName }: SoundFileNames): string {
+  const readTitle = createOwnSoundRequestSchema.shape.name.safeParse(title);
+
+  if (readTitle.success) {
+    return readTitle.data;
+  }
+
   const name = toFileTitle(fileName);
   return name === '' ? fileName : name;
 }

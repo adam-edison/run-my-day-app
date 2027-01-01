@@ -53,6 +53,7 @@ import { HistoryApiClient } from './history/api/history-api.client';
 import { IdClient } from './id/api/id.client';
 import { MusicCatalogClient } from './music-library/api/music-catalog.client';
 import { MusicFolderAccessClient } from './music-library/api/music-folder-access.client';
+import { MusicTagsClient } from './music-library/api/music-tags.client';
 import { TracksPerPageClient } from './music-library/api/tracks-per-page.client';
 import { MusicSoundClient } from './music-player/api/music-sound.client';
 import { MusicStoreClient } from './music-player/api/music-store.client';
@@ -176,6 +177,6 @@ export function createAppClients(): AppClients {
     announcementVolumeApi: new DeviceAnnouncementVolumeClient({ deviceData, deviceLoader }),
     ownSoundApi,
     stepTracks,
-    soundPicker: new SoundPickerClient(),
+    soundPicker: new SoundPickerClient({ musicTags: new MusicTagsClient() }),
   };
 }

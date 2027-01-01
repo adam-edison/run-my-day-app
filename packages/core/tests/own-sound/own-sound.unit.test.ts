@@ -17,8 +17,18 @@ describe('the sounds that you add yourself', () => {
     ['10-second-warning.mp3', '10 Second Warning'],
     ['3-2-1.mp3', '3 2 1'],
     ['.mp3', '.mp3'],
-  ])('takes the name of the file "%s"', (fileName, name) => {
-    expect(toOwnSoundName(fileName)).toBe(name);
+  ])('makes the name from the file name "%s" when the file has no title', (fileName, name) => {
+    expect(toOwnSoundName({ title: undefined, fileName })).toBe(name);
+  });
+
+  it('takes the title inside the file before the file name', () => {
+    const name = toOwnSoundName({ title: ' coach WHISTLE (long) ', fileName: 'track-07.mp3' });
+
+    expect(name).toBe('coach WHISTLE (long)');
+  });
+
+  it('makes the name from the file name when the title inside the file is empty', () => {
+    expect(toOwnSoundName({ title: '  ', fileName: 'coach-whistle.wav' })).toBe('Coach Whistle');
   });
 
   it('lists the sounds in the order of their names, and the older of two equal names first', () => {

@@ -46,7 +46,7 @@ export class DeviceOwnSoundClient implements OwnSoundApiInterface {
 
   async addOwnSound(sound: NewOwnSound, signal: AbortSignal): Promise<SaveOwnSoundResult> {
     const operationId = this.device.ids.createId();
-    const name = toOwnSoundName(sound.name);
+    const name = toOwnSoundName({ title: sound.title, fileName: sound.name });
     const parsed = createOwnSoundRequestSchema.safeParse({ name, operationId });
 
     if (!parsed.success) {
