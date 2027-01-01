@@ -11,10 +11,13 @@ import { createBackgroundListSetup } from './run-list-background-setup.helpers';
 import {
   isBlockDue,
   listFollowedCalendars,
+  listRunIdsToPause,
+  toBlockMessages,
   toBlocksElsewhere,
   toCalendarOutlooks,
   toItemsToRead,
 } from './run-list-blocks.helpers';
+import { toSleepNow } from './sleep-following.helpers';
 
 const BLOCK_LISTS_ID = 'blockLists';
 const BLOCK_TIMER_ID = 'blockTimer';
@@ -76,8 +79,15 @@ export function createBlockListSetup(apis: RoutineRunApis, clock: RoutineRunCloc
             return { runs: [...current.runs, started], message: null };
           })
         );
-        const blockMessages = [...context.blockMessages, ...followed.messages];
-        enqueue.assign({ eventMemory: followed.memory, blockMessages });
+        const blockMessages = toBlockMessages(context.blockMessages, followed);
+        const runIdsToPause = listRunIdsToPause(context, followed, now);
+        enqueue.assign({ eventMemory: followed.memory, blockMessages, runIdsToPause });
+        followed.sleep.ends.forEach(end =>
+          enqueue(() => writeRun(() => apis.runLogApi.recordRunEnd(end)))
+        );
+        followed.sleep.starts.forEach(start =>
+          enqueue(() => writeRun(() => apis.runLogApi.recordRunStart(start)))
+        );
 
         if (!isSameMemory(followed.memory, context.eventMemory)) {
           enqueue(() => writeRun(() => apis.runStore.saveEventMemory(followed.memory)));
@@ -104,7 +114,7 @@ export function createBlockListSetup(apis: RoutineRunApis, clock: RoutineRunCloc
         return { blocksElsewhere: toBlocksElsewhere(context, now, apis.ids) };
       }),
       expectNextBlock: enqueueActions(({ context, enqueue }) => {
-        const { blockLists: lists, deviceTimeZone, eventMemory } = context;
+        const { blockLists: lists, deviceTimeZone, eventMemory, openedAt } = context;
         enqueue.cancel(BLOCK_TIMER_ID);
 
         if (lists === null) {
@@ -116,7 +126,11 @@ export function createBlockListSetup(apis: RoutineRunApis, clock: RoutineRunCloc
         const { timeline, schedule } = toCalendarDay(moment, eventMemory.blocks);
         const { nextChangeAt } = schedule;
         const [nextBlock = null] = listNextBlocks(schedule);
-        enqueue.assign({ nextBlock, dayOutlook: toDayOutlook(timeline, schedule) });
+        enqueue.assign({
+          nextBlock,
+          dayOutlook: toDayOutlook(timeline, schedule),
+          sleep: toSleepNow(schedule, context.sleep, { openedAt, now }),
+        });
 
         if (nextChangeAt !== null) {
           const delay = Math.min(nextChangeAt - now, LONGEST_TIMER_MILLISECONDS);

@@ -5,6 +5,7 @@ import type { TimelineMoment } from '../day-timeline/day-timeline.domain';
 import type { EventMemory } from './event-memory.domain';
 import type { SavedRun } from './saved-run.domain';
 import type { BlockMessage } from './run-list.domain';
+import type { FollowedSleep } from './sleep-following.domain';
 
 export interface CalendarMoment {
   lists: BlockScreenLists;
@@ -24,6 +25,7 @@ export interface FollowedCalendar {
   startedRuns: SavedRun[];
   memory: EventMemory;
   messages: BlockMessage[];
+  sleep: Pick<FollowedSleep, 'starts' | 'ends' | 'isNewlyOn'>;
 }
 
 export interface BlockStart {

@@ -7,9 +7,11 @@ import {
   type RunListActor,
   type RunListEvent,
   type RunSource,
+  type SleepPhase,
   toBackgroundSteps,
   toRoutineRunState,
   toRunListState,
+  toSleepPhase,
 } from '@run-my-day/core/routine-run';
 import { useSelector } from '@xstate/react';
 import { useFocusEffect } from 'expo-router';
@@ -97,6 +99,11 @@ export function useGoingRuns(): GoingRun[] {
   const actor = useRunListActor();
   const snapshot = useSelector(actor, current => current);
   return useMemo(() => listGoingRuns(snapshot), [snapshot]);
+}
+
+export function useSleepPhase(): SleepPhase {
+  const actor = useRunListActor();
+  return useSelector(actor, toSleepPhase);
 }
 
 export function useGoingStepRuns() {

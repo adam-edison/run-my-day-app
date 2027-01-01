@@ -132,6 +132,7 @@ export interface HistoryRun {
 export interface HistoryRunRecord {
   first: HistoryRunEvent;
   state: 'complete' | 'stopped' | 'ended' | 'inProgress';
+  endedAt: string | null;
   stepRuns: HistoryStepRunEvent[];
   taskChanges: HistoryTaskEvent[];
 }

@@ -33,7 +33,11 @@ export function toRunMessageText(message: RunMessage): string {
   }
 
   if (message.type === 'unmatched') {
-    return `${toShortName(message.title)} matches no block.`;
+    return `There is no block for the '${toShortName(message.title)}' calendar event.`;
+  }
+
+  if (message.type === 'overlapping') {
+    return `The '${toShortName(message.title)}' calendar event overlaps with Sleep.`;
   }
 
   return message.type === 'notFound'

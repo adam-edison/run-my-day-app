@@ -6,6 +6,7 @@ import type { BlockEvent, BlockSchedule, ScheduledRun } from '../block-run/block
 import { toBlockSchedule, toScheduleChanges } from '../block-run/block-schedule.helpers';
 import { toRefreshedPlay } from '../block-run/block-refresh.helpers';
 import { hasNewWork } from '../block-run/block-steps.helpers';
+import { isSleepEvent } from '../block-run/sleep.helpers';
 import { toBlockMoment } from '../block-run/view-entry.helpers';
 import { toTimelineMoment } from '../day-timeline/timeline-moment.helpers';
 import {
@@ -22,8 +23,10 @@ import type {
 } from './calendar-following.domain';
 import type { EventMemory, KeptBlock } from './event-memory.domain';
 import { isSameEvent } from './event-memory.helpers';
+import { toEventWarnings } from './event-warnings.helpers';
 import type { RunIdsInterface } from './inner-run.domain';
 import type { NextBlock } from './run-block.domain';
+import { isAsleep, listGoingSleeps, toFollowedSleep } from './sleep-following.helpers';
 
 const KEPT_MILLISECONDS = 48 * 60 * 60 * 1000;
 
@@ -48,7 +51,8 @@ export function toCalendarDay(
     dayRead: null,
   });
   const blocksAsStarted = toBlocksAsStarted(blocks, keptBlocks);
-  return { timeline, schedule: toBlockSchedule(timeline.events, blocksAsStarted, now) };
+  const known = { blocks: blocksAsStarted, startedEvents: keptBlocks };
+  return { timeline, schedule: toBlockSchedule(timeline.events, known, now) };
 }
 
 export function listNextBlocks({ events, nextStartsAt }: BlockSchedule): NextBlock[] {
@@ -69,7 +73,10 @@ export function listBlockStarts(
   );
   const played = started.filter(event => {
     const startMoment = { ...moment, now: event.startsAt };
-    return listFirstStarts(event, startMoment).some(start => hasStepsToPlay(start, startMoment));
+    return (
+      isSleepEvent(event) ||
+      listFirstStarts(event, startMoment).some(start => hasStepsToPlay(start, startMoment))
+    );
   });
   return played.map(({ startsAt }) => startsAt).sort((one, other) => one - other);
 }
@@ -81,15 +88,22 @@ export function toFollowedCalendar(
 ): FollowedCalendar {
   const { now } = moment;
   const schedule = toCalendarSchedule(moment, memory.blocks);
-  const scheduled = memory.blocks.map(kept => toScheduledRun(kept, goingRunIds));
+  const goingIds = [...goingRunIds, ...listGoingSleeps(memory).map(({ runId }) => runId)];
+  const scheduled = memory.blocks.map(kept => toScheduledRun(kept, goingIds));
   const changes = toScheduleChanges(schedule, scheduled, now);
+  const {
+    started: startedSleeps,
+    endedRunIds,
+    ...sleep
+  } = toFollowedSleep(schedule, { memory, changes }, { ...moment, ids });
   const newEvents = changes.flatMap(change => (change.type === 'started' ? [change.event] : []));
   const continued = changes.flatMap(change => (change.type === 'extended' ? [change.runId] : []));
-  const starts = [
+  const possibleStarts = [
     ...memory.blocks.flatMap(kept => listKeptStarts(kept, { schedule, continued }, moment)),
     ...newEvents.flatMap(event => listFirstStarts(event, moment)),
   ];
-  const started = [...starts]
+  const starts = isAsleep(schedule) ? [] : possibleStarts;
+  const started = starts
     .sort((one, other) => one.event.startsAt - other.event.startsAt)
     .map(start => toStartedBlock(start, moment, ids));
   const startedBlocks = started.map(({ start, runId, startedRuns, play }): KeptBlock => {
@@ -99,29 +113,24 @@ export function toFollowedCalendar(
     const hasRun = start.hasRun || isGoing;
     return { eventId, blockId, blockName, endsAt, runId, state, hasRun, play };
   });
-  const others = memory.blocks.filter(
-    kept => !startedBlocks.some(block => isSameEvent(block, kept))
-  );
-  const newlyUnmatched = schedule.unmatchedOnNow.filter(
-    ({ eventId, startsAt }) => startsAt >= moment.openedAt && !memory.toldEventIds.includes(eventId)
-  );
+  const added = [...startedSleeps, ...startedBlocks];
+  const others = memory.blocks
+    .filter(kept => !added.some(block => isSameEvent(block, kept)))
+    .map(kept =>
+      endedRunIds.includes(kept.runId) ? { ...kept, state: 'finished' as const } : kept
+    );
+  const { toldEventIds, messages } = toEventWarnings(schedule, memory, moment);
   return {
     endings: changes.flatMap(change =>
       change.type === 'ended' ? [{ runId: change.runId, endedAt: change.endedAt }] : []
     ),
     startedRuns: started.flatMap(({ startedRuns }) => startedRuns),
     memory: {
-      blocks: [...listRememberedBlocks(others, schedule, now), ...startedBlocks],
-      toldEventIds: schedule.unmatchedOnNow.map(({ eventId }) => eventId),
+      blocks: [...listRememberedBlocks(others, schedule, now), ...added],
+      toldEventIds,
     },
-    messages: [
-      ...newlyUnmatched.map(({ eventId, title }) => ({
-        type: 'unmatched' as const,
-        eventId,
-        title,
-      })),
-      ...started.flatMap(listOverbookedMessages),
-    ],
+    messages: [...messages, ...started.flatMap(listOverbookedMessages)],
+    sleep,
   };
 }
 

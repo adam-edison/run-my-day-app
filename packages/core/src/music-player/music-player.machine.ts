@@ -44,6 +44,7 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
                 },
                 { target: '.sounding', actions: 'recordPlaylistTracks' },
               ],
+              sleepStarted: { actions: ['keepOwnMusicOff', 'saveOwnPlace'] },
               runMusicChanged: [
                 { guard: 'isSwitchedToSound', target: '.sounding', actions: switched },
                 { guard: 'isSwitchedToHeld', target: '.held', actions: switched },

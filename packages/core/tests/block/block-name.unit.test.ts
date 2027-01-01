@@ -34,6 +34,28 @@ describe('a block name that is used once', () => {
     expect(refusals).toEqual([{ rejection: 'nameTaken', takenName: 'Morning' }]);
   });
 
+  it('refuses "sleep" for a new, renamed, or restored block, because the app has its own', () => {
+    const evening = toTestBlock('Evening');
+    const archived = toTestBlock('Sleep', { isArchived: true });
+
+    const added = findNameRefusals([], { name: ' sleep ' });
+    const renamed = toBlockUpdate({ id: evening.id, name: 'SLEEP' }, [evening]);
+    const restored = findNameRefusals([archived], archived);
+
+    const refusal = { rejection: 'nameTaken', takenName: 'Sleep' };
+    expect(added).toEqual([refusal]);
+    expect(renamed).toEqual({ type: 'refused', refusal });
+    expect(restored).toEqual([refusal]);
+  });
+
+  it('still changes the buffer of a block that has the name "Sleep" from before', () => {
+    const sleep = toTestBlock('Sleep');
+
+    const result = toBlockUpdate({ id: sleep.id, name: 'Sleep', bufferMinutes: 5 }, [sleep]);
+
+    expect(result).toMatchObject({ type: 'update', update: { bufferMinutes: 5 } });
+  });
+
   it('refuses to rename "Evening" to "morning"', () => {
     const evening = toTestBlock('Evening');
 

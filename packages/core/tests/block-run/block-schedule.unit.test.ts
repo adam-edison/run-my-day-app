@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { toBlockSchedule, toScheduleChanges } from '../../src/block-run/block-schedule.helpers';
+import { toScheduleChanges } from '../../src/block-run/block-schedule.helpers';
 import { toTestBlock } from '../_fixtures/block/test-block';
-import { toEvents, toMoment, toTimedEvent } from '../_fixtures/block-run/timed-events';
+import {
+  toEvents,
+  toMoment,
+  toScheduleOf,
+  toTimedEvent,
+} from '../_fixtures/block-run/timed-events';
 
 const morning = toTestBlock('Morning');
 const workout = toTestBlock('Workout');
@@ -13,7 +18,7 @@ describe('the block of a calendar event', () => {
 
     const names = titles.map(title => {
       const events = toEvents([toTimedEvent('event', title, ['07:00', '08:00'])]);
-      const { eventsOnNow } = toBlockSchedule(events, [morning], toMoment('07:00'));
+      const { eventsOnNow } = toScheduleOf(events, [morning], toMoment('07:00'));
       return eventsOnNow.map(event => event.blockName);
     });
 
@@ -25,7 +30,7 @@ describe('the block of a calendar event', () => {
     const refused = toTestBlock('morning');
     const events = toEvents([toTimedEvent('event', 'Morning', ['07:00', '08:00'])]);
 
-    const schedule = toBlockSchedule(events, [accepted, refused], toMoment('07:00'));
+    const schedule = toScheduleOf(events, [accepted, refused], toMoment('07:00'));
 
     expect(schedule.eventsOnNow.map(({ blockId }) => blockId)).toEqual([accepted.id]);
   });
@@ -34,7 +39,7 @@ describe('the block of a calendar event', () => {
     const events = toEvents([toTimedEvent('event', 'Morning', ['07:00', '07:10'])]);
 
     const counts = ['06:59', '07:00', '07:09', '07:10'].map(
-      time => toBlockSchedule(events, [morning], toMoment(time)).eventsOnNow.length
+      time => toScheduleOf(events, [morning], toMoment(time)).eventsOnNow.length
     );
 
     expect(counts).toEqual([0, 1, 1, 0]);
@@ -51,7 +56,7 @@ describe('the block of a calendar event', () => {
       },
     ]);
 
-    const schedule = toBlockSchedule(events, [morning], toMoment('12:00'));
+    const schedule = toScheduleOf(events, [morning], toMoment('12:00'));
 
     expect(schedule.eventsOnNow).toEqual([]);
     expect(schedule.unmatchedOnNow).toEqual([]);
@@ -61,7 +66,7 @@ describe('the block of a calendar event', () => {
     const events = toEvents([toTimedEvent('event', 'Strech', ['10:00', '11:00'])]);
 
     const named = ['09:59', '10:00', '11:00'].map(time =>
-      toBlockSchedule(events, [morning], toMoment(time)).unmatchedOnNow.map(({ title }) => title)
+      toScheduleOf(events, [morning], toMoment(time)).unmatchedOnNow.map(({ title }) => title)
     );
 
     expect(named).toEqual([[], ['Strech'], []]);
@@ -73,7 +78,7 @@ describe('the block of a calendar event', () => {
       toTimedEvent('second', 'Workout', ['10:00', '11:00']),
     ]);
 
-    const schedule = toBlockSchedule(events, [workout], toMoment('07:00'));
+    const schedule = toScheduleOf(events, [workout], toMoment('07:00'));
 
     expect(schedule.nextStartsAt).toBe(toMoment('10:00'));
     expect(schedule.nextChangeAt).toBe(toMoment('08:00'));
@@ -84,7 +89,7 @@ describe('a change of the calendar', () => {
   it('starts the block of an event that is on, and has no run yet', () => {
     const events = toEvents([toTimedEvent('event', 'Morning', ['07:00', '08:00'])]);
     const now = toMoment('07:20');
-    const schedule = toBlockSchedule(events, [morning], now);
+    const schedule = toScheduleOf(events, [morning], now);
 
     const changes = toScheduleChanges(schedule, [], now);
 
@@ -99,7 +104,7 @@ describe('a change of the calendar', () => {
       toTimedEvent('first', 'Morning', ['07:00', '08:00']),
     ]);
     const now = toMoment('07:40');
-    const schedule = toBlockSchedule(events, [morning, workout], now);
+    const schedule = toScheduleOf(events, [morning, workout], now);
 
     const changes = toScheduleChanges(schedule, [], now);
 
@@ -119,7 +124,7 @@ describe('a change of the calendar', () => {
       endsAt: toMoment('08:00'),
       state: 'going' as const,
     };
-    const schedule = toBlockSchedule(events, [morning], now);
+    const schedule = toScheduleOf(events, [morning], now);
 
     const changes = toScheduleChanges(schedule, [run], now);
 
@@ -135,7 +140,7 @@ describe('a change of the calendar', () => {
       endsAt: toMoment('08:00'),
       state: 'going' as const,
     };
-    const schedule = toBlockSchedule([], [morning], now);
+    const schedule = toScheduleOf([], [morning], now);
 
     const changes = toScheduleChanges(schedule, [run], now);
 
@@ -152,7 +157,7 @@ describe('a change of the calendar', () => {
       endsAt: toMoment('08:00'),
       state: 'going' as const,
     };
-    const schedule = toBlockSchedule(events, [morning, workout], now);
+    const schedule = toScheduleOf(events, [morning, workout], now);
 
     const changes = toScheduleChanges(schedule, [run], now);
 
@@ -172,7 +177,7 @@ describe('a change of the calendar', () => {
       endsAt: toMoment('08:00'),
       state: 'going' as const,
     };
-    const schedule = toBlockSchedule(events, [morning], now);
+    const schedule = toScheduleOf(events, [morning], now);
 
     const changes = toScheduleChanges(schedule, [run], now);
 
@@ -189,7 +194,7 @@ describe('a change of the calendar', () => {
       endsAt: toMoment('10:00'),
       state: 'cutOff' as const,
     };
-    const schedule = toBlockSchedule(events, [workout], now);
+    const schedule = toScheduleOf(events, [workout], now);
 
     const changes = toScheduleChanges(schedule, [run], now);
 
@@ -206,7 +211,7 @@ describe('a change of the calendar', () => {
       endsAt: toMoment('08:00'),
       state: 'finished' as const,
     };
-    const schedule = toBlockSchedule(events, [morning], now);
+    const schedule = toScheduleOf(events, [morning], now);
 
     const changes = toScheduleChanges(schedule, [run], now);
 

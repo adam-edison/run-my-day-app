@@ -49,6 +49,14 @@ export function withOwnMusic(context: MusicPlayerContext): MusicPlayerContext {
   return { ...context, ...emptyMusic, ...playing, parked, request: null, message: null };
 }
 
+export function withOwnMusicOff(context: MusicPlayerContext): MusicPlayerContext {
+  const off = { isWanted: false, heldByRun: null };
+  const parked = context.parked.map(music =>
+    music.layerKey === null ? { ...music, ...off } : music
+  );
+  return context.layerKey === null ? { ...context, ...off, parked } : { ...context, parked };
+}
+
 export function isRunPlaying({ run }: MusicPlayerContext): boolean {
   return run?.phase === 'running';
 }

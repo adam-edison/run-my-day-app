@@ -26,7 +26,7 @@ import type {
   MusicPlayerMachineTypes,
   MusicPlayerPorts,
 } from './music-player.domain';
-import { emptyMusic, withOwnMusic } from './run-music-change.helpers';
+import { emptyMusic, withOwnMusic, withOwnMusicOff } from './run-music-change.helpers';
 import {
   createMusicSaves,
   readRunMusicChange,
@@ -151,6 +151,7 @@ export function createMusicPlayerSetup(ports: MusicPlayerPorts) {
       })),
       releaseFromRun: assign({ heldByRun: null }),
       recordPlayWish: assign({ isWanted: true, pausedBy: null, heldByRun: null }),
+      keepOwnMusicOff: assign(({ context }) => withOwnMusicOff(context)),
       recordPauseWish: assign({ isWanted: false, pausedBy: 'user', heldByRun: null }),
       pauseSound: sendTo('sound', { type: 'pause' }),
       resumeSound: sendTo('sound', { type: 'resume' }),

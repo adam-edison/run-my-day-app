@@ -39,10 +39,10 @@ describe('the announcements that you need first', () => {
       taskViews: [work],
       blocks: [
         toTestBlock('Work', { entries: toEntries([work]) }),
-        toTestBlock('Sleep', { entries: toEntries([evening]) }),
+        toTestBlock('Bedtime', { entries: toEntries([evening]) }),
       ],
       calendarRead: toCalendarRead([
-        toTimedEvent('late', 'Sleep', ['21:00', '22:00']),
+        toTimedEvent('late', 'Bedtime', ['21:00', '22:00']),
         toTimedEvent('early', 'Work', ['09:00', '10:00']),
       ]),
     });
@@ -67,12 +67,12 @@ describe('the announcements that you need first', () => {
       'Report',
       'Work ends in 5 minutes',
       'Work ended',
-      'Sleep',
+      'Bedtime',
       'Evening',
       'Stretch',
       'Evening complete',
-      'Sleep ends in 5 minutes',
-      'Sleep ended',
+      'Bedtime ends in 5 minutes',
+      'Bedtime ended',
       'Rent',
       'Resuming Rent',
     ]);

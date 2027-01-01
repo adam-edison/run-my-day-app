@@ -1,3 +1,4 @@
+import { toAfterSleep } from '../block-run/sleep.helpers';
 import type { RunningDevice } from '../running-device/running-device.domain';
 import type { BackgroundTask, TaskPlacement } from './background-task.domain';
 import { listSkippedLaterSteps, listSkippedSteps } from './background-skip.helpers';
@@ -11,6 +12,7 @@ import { listPlacedKeys, listStartedKeys } from './run-background.helpers';
 import type { ListedRun, RunListContext } from './run-list.domain';
 import { isGoing } from './run-list-state.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
+import type { SleepNow } from './sleep-following.domain';
 
 const LONGEST_TIMER_MILLISECONDS = 2_147_483_647;
 
@@ -55,8 +57,9 @@ export function toUnstartedTasks({
 }
 
 export function listChangedPlacements(
-  { runs, background }: Pick<RunListContext, 'runs' | 'background'>,
-  now: number
+  { runs, background, sleep }: Pick<RunListContext, 'runs' | 'background' | 'sleep'>,
+  now: number,
+  heldTaskIds: string[]
 ): (TaskPlacement & Pick<ListedRun, 'actor'>)[] {
   const going = runs.filter(isGoing);
   return going.flatMap(run => {
@@ -64,9 +67,13 @@ export function listChangedPlacements(
     const { context } = run.actor.getSnapshot();
     const othersEnd = toLastEnd(runs, runId);
     const freeFrom = Math.max(context.currentStartedAt, othersEnd);
-    const returnStart = toReturnStart(background, freeFrom);
+    const returnStart = toReturnStart(background, freeFrom, sleep);
     const startsAt = Math.min(now, returnStart);
-    const ready = run === going.at(-1) ? listReturningTasks(background, context, startsAt) : [];
+    const placedKeys = listPlacedKeys(context);
+    const free = background.filter(
+      ({ id }) => !heldTaskIds.includes(id) || placedKeys.includes(id)
+    );
+    const ready = run === going.at(-1) ? listReturningTasks(free, context, startsAt) : [];
     const awaited = background.filter(
       task => task.origin.runId === runId && !ready.includes(task) && !isTaskFinished(task)
     );
@@ -83,7 +90,6 @@ export function listChangedPlacements(
     const hosted = background.filter(task => task.hostRunId === runId);
     const skippedSteps = hosted.flatMap(listSkippedSteps);
     const returningIds = ready.map(({ id }) => id);
-    const placedKeys = listPlacedKeys(context);
     const isKept =
       ends.length === 0 &&
       skippedSteps.length === 0 &&
@@ -97,9 +103,15 @@ export function listChangedPlacements(
   });
 }
 
-export function toReturnStart(background: BackgroundTask[], freeFrom: number): number {
+export function toReturnStart(
+  background: BackgroundTask[],
+  freeFrom: number,
+  { times, endsAt }: SleepNow
+): number {
   const [first] = toReadyTasks(background);
-  return Math.max(freeFrom, first?.endedAt ?? 0);
+  const returnStart = Math.max(freeFrom, first?.endedAt ?? 0);
+  const afterSleep = toAfterSleep(returnStart, times);
+  return Math.max(afterSleep, endsAt);
 }
 
 export function toLastEnd(runs: ListedRun[], runId: string): number {

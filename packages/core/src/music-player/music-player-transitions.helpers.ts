@@ -28,6 +28,11 @@ export const trackChoices = {
 
 export const pauses = {
   pauseRequested: { target: 'paused', actions: ['pauseSound', 'recordPauseWish', ...saved] },
+  sleepStarted: {
+    guard: 'isOwnMusic',
+    target: 'paused',
+    actions: ['pauseSound', 'keepOwnMusicOff', 'saveOwnPlace'],
+  },
   runMusicChanged: {
     guard: 'isMusicStopped',
     target: 'paused',

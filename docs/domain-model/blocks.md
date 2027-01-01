@@ -21,11 +21,11 @@ restore the archived "Morning"   -> refused: You already have a block named Morn
 
 An all-day event never starts a block. A block event of any length starts its block, such as a 10-minute "Stretch" event.
 
-An event on a blocks calendar that matches no block still reserves its time: nothing runs, and the time is not free time. When the event begins, Run My Day warns you once that it matches no block. The warning goes away when you close it, and at the latest when the event ends.
+An event on a blocks calendar that matches no block still reserves its time: nothing runs, and the time is not free time. When the event begins, Run My Day warns you once that there is no block for it. The warning goes away when you close it, and at the latest when the event ends.
 
 ```text
 10:00-11:00 "Strech"  (no block has that title)
-10:00  "Strech matches no block" -> nothing runs until 11:00
+10:00  "There is no block for the 'Strech' calendar event." -> nothing runs until 11:00
 ```
 
 Run My Day has a built-in block called "Sleep". A "Sleep" event on the blocks calendar starts it. While the Sleep block runs, nothing runs and Run My Day is silent: no announcements, warnings, or notifications. A task in the background that would return during the Sleep block returns when the Sleep block ends.
@@ -34,6 +34,41 @@ Run My Day has a built-in block called "Sleep". A "Sleep" event on the blocks ca
 "Sleep" 23:00-07:00
 02:00  a background step of "Laundry" ends -> silent, nothing runs
 07:00  Sleep ends -> Laundry returns
+```
+
+The Sleep block has no list and no settings, so the list of blocks does not show it. You cannot name a block of your own "Sleep", because your own block would never start.
+
+```text
+add the block "sleep"  -> refused: You already have a block named Sleep
+```
+
+A run that is going pauses when Sleep starts, and it waits until you resume it. A pause with a length then waits for you too. The music that you started yourself also pauses, and it stays paused until you press play. This is also true when a routine had already stopped it. The music of a routine pauses with the routine, and it goes on when you resume the routine.
+
+```text
+"Sleep" 23:00-07:00
+22:50  you pause the Evening routine for 30 min
+23:20  the Evening routine is still paused
+07:05  you resume -> the Evening routine continues
+```
+
+You can start or resume something yourself during Sleep, and you hear it as usual. Sleep does not pause it again. When it is done, Run My Day is silent again until Sleep ends.
+
+Calendar events can overlap with Sleep. Run My Day stays silent then too. A block with an event that starts during Sleep starts when Sleep ends, and it ends at its usual time. When its event is over before Sleep ends, the block does not start, and its tasks stay due. A block that runs when Sleep starts pauses, and it ends when its event ends. You do not hear that it ends. You also do not hear the end of a block whose event ends at the moment when Sleep starts. The warning about an event without a block also waits until Sleep ends.
+
+```text
+"Sleep" 23:00-07:00, "Morning" 06:30-07:30, "Strech" 06:45-07:15 (no block has that title)
+06:30  silent, nothing runs
+07:00  Sleep ends -> Morning starts, 30 min left;
+       "There is no block for the 'Strech' calendar event."
+07:30  Morning ends
+```
+
+Run My Day warns you about each event that overlaps with Sleep. You see the warning 30 minutes before Sleep starts, and you do not hear it. When you add the event later than that, or open the app later, you see the warning at once. It goes away when you close it, and at the latest when Sleep starts.
+
+```text
+"Sleep" 23:00-07:00, "Morning" 06:30-07:30
+22:30  "The 'Morning' calendar event overlaps with Sleep."
+23:00  the warning goes away
 ```
 
 A block has an ordered list of routines and of task views that you made. It never offers All tasks or a built-in view. A block never has a task directly in its list. A routine in the list can have task views of its own, as routines.md describes. A task view's filter matches only tasks.
@@ -224,7 +259,7 @@ Only one run goes at a time. A run is a block from the calendar, a block you sta
        -> Shower continues with 6 min left; Buy stamps pauses
 ```
 
-Two calendar blocks can overlap. The later one starts on time and pauses the earlier one.
+Two calendar blocks can overlap. The later one starts on time and pauses the earlier one. Only Sleep is different: a block with an event that starts during Sleep starts when Sleep ends.
 
 ```text
 "Morning" 07:00-08:00, "Workout" 07:30-08:30
