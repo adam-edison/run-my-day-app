@@ -108,7 +108,8 @@ mockup are samples.
   - From 1,000 MB, every size on the page is in GB, such as "1.2 GB".
   - When the space is full, "Prepared" shows a count such as "5,000 of 5,310, 250 MB", without a
     progress bar. A note below the rows says which announcements the app keeps.
-  - Below these rows is the default sound, which plays when the voice is unavailable. Its slider sets the volume,
+  - Below these rows is the switch "When free time starts".
+  - Below that is the default sound, which plays when the voice is unavailable. Its slider sets the volume,
     from 0% to 100%.
   - Then come the "Built-in sounds". Pressing a name picks that sound, and a check mark shows it.
     The play button only plays the sound.

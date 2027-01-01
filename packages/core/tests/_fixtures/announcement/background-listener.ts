@@ -1,4 +1,7 @@
 import {
+  type AnnouncedDay,
+  openingDay,
+  followDay,
   followRuns,
   listPlannedSounds,
   type PlannedSound,
@@ -16,13 +19,16 @@ class EverySpeech extends Map<string, number> {
 const sounds = { speechMilliseconds: new EverySpeech(), defaultSoundMilliseconds: 1000 };
 
 export class BackgroundListener {
+  announcesFreeTime: boolean;
   private readonly actor: RunListActor;
   private readonly openedAt = Date.now();
   private readonly heard = new Map<string, string>();
+  private day: AnnouncedDay = openingDay;
   private queues: RunQueues = new Map();
   private planned: PlannedSound[] = [];
 
-  constructor(actor: RunListActor) {
+  constructor(actor: RunListActor, announcesFreeTime = false) {
+    this.announcesFreeTime = announcesFreeTime;
     this.actor = actor;
     this.follow();
     actor.subscribe(() => this.follow());
@@ -41,7 +47,9 @@ export class BackgroundListener {
     const now = Date.now();
     this.hear(sound => sound.startsAt < now);
     const snapshot = this.actor.getSnapshot();
-    const followed = toFollowedRuns(snapshot);
+    const { announcesFreeTime } = this;
+    this.day = followDay(this.day, snapshot, { now, announcesFreeTime });
+    const followed = toFollowedRuns(snapshot, this.day);
     this.queues = followRuns(this.queues, followed, { openedAt: this.openedAt, now, sounds });
     this.planned = listPlannedSounds(this.queues);
   }

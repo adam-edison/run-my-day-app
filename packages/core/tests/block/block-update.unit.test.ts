@@ -33,7 +33,7 @@ describe('changes of a block', () => {
   });
 
   it('saves a new buffer, and keeps the other fields', () => {
-    const morning = toTestBlock('Morning', { isRepeating: true });
+    const morning = toTestBlock('Morning', { isRepeating: true, announcesEnd: false });
 
     const result = toBlockUpdate({ id: morning.id, bufferMinutes: 10 }, [morning]);
 
@@ -45,8 +45,21 @@ describe('changes of a block', () => {
         bufferMinutes: 10,
         isRepeating: true,
         entries: [],
+        announcesStart: true,
+        announcesOverbooked: true,
+        announcesWarning: true,
+        announcesEnd: false,
+        warningSeconds: 300,
       },
     });
+  });
+
+  it('saves a new warning length, and keeps the switches', () => {
+    const morning = toTestBlock('Morning', { announcesStart: false });
+
+    const result = toBlockUpdate({ id: morning.id, warningSeconds: 90 }, [morning]);
+
+    expect(result).toMatchObject({ update: { announcesStart: false, warningSeconds: 90 } });
   });
 
   it('refuses to change an archived block', () => {

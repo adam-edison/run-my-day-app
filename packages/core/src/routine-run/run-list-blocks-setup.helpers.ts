@@ -1,6 +1,7 @@
 import { assertEvent, assign, cancel, enqueueActions } from 'xstate';
 
-import { listNextBlocks, toCalendarSchedule } from './calendar-following.helpers';
+import { listNextBlocks, toCalendarDay } from './calendar-following.helpers';
+import { toDayOutlook } from './day-outlook.helpers';
 import { isSameMemory, toMemoryAfterRuns } from './event-memory.helpers';
 import type { RoutineRunApis, RoutineRunClock } from './routine-run.domain';
 import type { RunListEvent } from './run-list.domain';
@@ -111,10 +112,11 @@ export function createBlockListSetup(apis: RoutineRunApis, clock: RoutineRunCloc
         }
 
         const now = readNow(clock);
-        const schedule = toCalendarSchedule({ lists, deviceTimeZone, now }, eventMemory.blocks);
+        const moment = { lists, deviceTimeZone, now };
+        const { timeline, schedule } = toCalendarDay(moment, eventMemory.blocks);
         const { nextChangeAt } = schedule;
         const [nextBlock = null] = listNextBlocks(schedule);
-        enqueue.assign({ nextBlock });
+        enqueue.assign({ nextBlock, dayOutlook: toDayOutlook(timeline, schedule) });
 
         if (nextChangeAt !== null) {
           const delay = Math.min(nextChangeAt - now, LONGEST_TIMER_MILLISECONDS);

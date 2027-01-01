@@ -1,4 +1,9 @@
-import type { Block, BlockApiInterface, BlockRejection } from '../block/block.domain';
+import type {
+  Block,
+  BlockApiInterface,
+  BlockRejection,
+  ChosenBlockAnnouncements,
+} from '../block/block.domain';
 import type { ArchivableEditorEvent, EditorDrafts, EditorPhase } from '../editor/editor.domain';
 import type { ListDraft, ListDraftChange } from '../editor/list-draft.domain';
 import type { SaveStatus, SaveTiming } from '../task-editor/task-editor.domain';
@@ -7,7 +12,7 @@ export type BlockEntryContent = { routineId: string } | { taskViewId: string };
 
 export type BlockEntryDraft = BlockEntryContent & { key: string };
 
-export interface BlockSettings {
+export interface BlockSettings extends ChosenBlockAnnouncements {
   bufferMinutes: number;
   isRepeating: boolean;
 }

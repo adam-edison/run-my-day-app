@@ -11,7 +11,7 @@ interface DetailRowContent {
   note?: string;
   isOneLine?: boolean;
   isLabelWide?: boolean;
-  arrow?: 'menu' | 'dialog';
+  arrow?: 'menu' | 'dialog' | 'page';
   isEmpty?: boolean;
   isCrossedOut?: boolean;
   isSlidingIn?: boolean;

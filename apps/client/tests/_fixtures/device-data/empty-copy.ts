@@ -10,5 +10,6 @@ export const emptyCopy: Omit<ServerCopy, 'loadedAt'> = {
   labels: [],
   ownSounds: [],
   history: [],
+  announcementSettings: { announcesFreeTime: true },
   defaultSound: { sound: 'correct' },
 };
