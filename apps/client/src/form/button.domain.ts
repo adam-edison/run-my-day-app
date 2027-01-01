@@ -61,6 +61,7 @@ export interface FieldIconButtonProps {
   icon: ComponentType<IconProps>;
   isDisabled?: boolean;
   isSkippedByTab?: boolean;
+  isBoxed?: boolean;
   onPress: () => void;
 }
 
