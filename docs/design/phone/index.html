@@ -863,6 +863,13 @@ const EDITOR_BINDS = {
   pickerfind: (value) => { state.overlay.find = value; state.overlay.error = null; },
 };
 const showSteps = () => setTimeout(() => { const area = $('#list'), heading = $$('.section').find((node) => node.textContent.startsWith('Steps')); if (heading) area.scrollTop += heading.getBoundingClientRect().top - area.getBoundingClientRect().top; });
+const fullTime = (text) => {
+  const [, hourText, minuteText = '00', letter] = text.trim().toLowerCase().match(/^(\d{1,2})(?::?(\d{2}))?\s*(?:([ap])m?)?$/) ?? [];
+  if (!hourText) return text;
+  const typed = Number(hourText), hour = letter ? (typed % 12) + (letter === 'p' ? 12 : 0) : typed;
+  if (hour > 23 || Number(minuteText) > 59 || (letter && (typed < 1 || typed > 12))) return text;
+  return `${String(hour).padStart(2, '0')}:${minuteText}`;
+};
 const openDueFor = (values, save) => {
   const from = clone(values);
   state.overlay = { kind: 'full', name: from.custom ? 'custom' : 'due' };
@@ -914,7 +921,7 @@ const DUE_ACTIONS = {
     state.pick.short = true;
   },
   month: (n) => { const target = state.dialog?.type === 'calendar' ? state.dialog : state.due; target.month = Number(n) ? addMonths(target.month + '-01', Number(n)).slice(0, 7) : TODAY.slice(0, 7); },
-  openClock: () => { state.dialog = { type: 'clock', title: 'Choose the due time', time: state.due.time.includes(':') ? state.due.time : ':', mode: 'h' }; },
+  openClock: () => { state.due.time = fullTime(state.due.time); state.dialog = { type: 'clock', title: 'Choose the due time', time: state.due.time.includes(':') ? state.due.time : ':', mode: 'h' }; },
   clockMode: (mode) => { state.dialog.mode = mode; },
   clockSet: (value) => { const [h, m] = state.dialog.time.split(':'); state.dialog.time = state.dialog.mode === 'h' ? `${value}:${m || '00'}` : `${h || '00'}:${value}`; state.dialog.mode = 'm'; },
   clockDone: () => { if (state.dialog.save) { const { save, time, back } = state.dialog; if (time !== ':') return save(time); state.dialog = back; return; } if (state.dialog.time !== ':') state.due.time = state.dialog.time; state.dialog = null; if (!state.due.date) state.due.date = TODAY; },
@@ -922,7 +929,7 @@ const DUE_ACTIONS = {
   pickMissed: (_, node) => openPick(node, missedLabel(state.due.repeat), missedChoices(state.due.repeat), missedChosen(state.due).v, (value) => { state.due.missed = value; }),
   pickEnds: (_, node) => openPick(node, 'Repeat ends', [{ v: 'never', label: 'Endless' }, { v: 'date', label: 'End by a date' }, { v: 'count', label: 'End by a repeat count' }], state.due.ends.type, (type) => { if (type === 'never') state.due.ends = { type }; else if (type === 'date') state.dialog = { type: 'calendar', title: 'Choose the end date', month: (state.due.ends.date ?? state.due.date ?? TODAY).slice(0, 7), date: state.due.ends.date ?? '', save: (date) => { state.due.ends = { type, date }; } }; else keypad('Number of times', 'Choose the repeat count', 'count', String(state.due.ends.count ?? ''), 'Set', (count) => { const done = state.due.ends.done ?? 0; if (count <= done || count > 999) return `Use a number from ${done + 1} to 999.`; state.due.ends = { type, count, done }; return null; }); }),
   endDate: (date) => { const { save } = state.dialog; state.dialog = null; save(date); },
-  dueSet: () => { const draft = state.due; if (draft.date && !isDate(draft.date)) { draft.error = 'This date does not exist. Use YYYY-MM-DD.'; return; } if (draft.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time)) { draft.error = 'This time does not exist. Use HH:MM.'; return; } if (draft.ends.type === 'date' && draft.ends.date < draft.date) { draft.error = 'The repeat ends before the due date.'; return; } draft.save({ due: draft.date ? due(draft.date, draft.time, draft.time ? draft.zone : '') : null, repeat: draft.date ? draft.repeat : null, ends: draft.repeat && draft.repeat.by !== 'dates' ? draft.ends : { type: 'never' }, missed: draft.missed }); state.overlay = draft.back ?? null; },
+  dueSet: () => { const draft = state.due; draft.time = fullTime(draft.time); if (draft.date && !isDate(draft.date)) { draft.error = 'This date does not exist. Use YYYY-MM-DD.'; return; } if (draft.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time)) { draft.error = 'Enter the time as hours:minutes, such as 17:00.'; return; } if (draft.ends.type === 'date' && draft.ends.date < draft.date) { draft.error = 'The repeat ends before the due date.'; return; } draft.save({ due: draft.date ? due(draft.date, draft.time, draft.time ? draft.zone : '') : null, repeat: draft.date ? draft.repeat : null, ends: draft.repeat && draft.repeat.by !== 'dates' ? draft.ends : { type: 'never' }, missed: draft.missed }); state.overlay = draft.back ?? null; },
   pickBy: (_, node) => openPick(node, 'Repeat by', [{ v: 'due', label: 'By due dates' }, { v: 'done', label: 'By completion date' }, { v: 'dates', label: 'By specific dates' }], state.due.custom.by, (by) => { state.due.custom.by = by; }),
   pickUnit: (_, node) => openPick(node, 'Unit', ['day', 'week', 'month', 'year'].map((unit) => ({ v: unit, label: unit[0].toUpperCase() + unit.slice(1) })), state.due.custom.unit, (unit) => { state.due.custom.unit = unit; if (unit === 'week' && !state.due.custom.days.length) state.due.custom.days = [day(isDate(state.due.date) ? state.due.date : TODAY).getDay()]; }),
   pickOn: (_, node) => { const start = isDate(state.due.date) ? state.due.date : TODAY; openPick(node, 'On', [{ v: 'day', label: `Day ${day(start).getDate()}` }, ...(place(start) < 5 ? [{ v: 'nth', label: `${nth(place(start))} ${WEEKLONG[day(start).getDay()]}` }] : []), ...(isLastOfMonth(start) ? [{ v: 'last', label: `Last ${WEEKLONG[day(start).getDay()]}` }] : []), { v: 'lastDay', label: 'Last day' }], state.due.custom.on, (on) => { state.due.custom.on = on; }); },
@@ -2425,6 +2432,7 @@ document.addEventListener('keydown', (event) => {
   if (id.startsWith?.('sign')) return press('sign', here() === 'SignIn' ? 'in' : 'new');
   if (event.target.matches('#phone [data-a]:not(button)')) event.target.click();
 });
+document.addEventListener('focusout', (event) => { if (event.target.id === 'duetime') setTimeout(() => { const node = $('#duetime'); if (node && document.activeElement !== node) node.value = state.due.time = fullTime(state.due.time); }); });
 document.addEventListener('input', (event) => { const { bind, v } = event.target.dataset; if (!bind) return; BINDS[bind](event.target.value, v); render(); });
 let dragged = null;
 document.addEventListener('pointerdown', (event) => { const grip = event.target.closest('[data-grip]'); if (!grip) return; event.preventDefault(); grip.releasePointerCapture?.(event.pointerId); dragged = { from: grip.dataset.grip, to: null }; grip.closest('[data-row]').classList.add('dragged'); });
