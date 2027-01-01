@@ -174,8 +174,11 @@ mockup are samples.
     name as its task has no row. One button raises the limit to the longest of these tasks, such as
     "Raise limit to 23 min".
   - Each row of a step has a "Split" button. It opens a sheet that already has as many equal steps as
-    the limit needs, each with a name and a length to change. Undo joins them again. The page of every
-    step has "Split" too. Until #970, the row has an arrow in its place.
+    the limit needs, each with a name and a length to change. Undo joins them again.
+  - The page of every step that is not Done has "Split" too, below "Start this step now". After the
+    split, you see the page of the task with the new steps.
+  - The arrows in the sheet change the number of steps. The lengths are then equal again, and the
+    names that you typed stay. A length over the limit is red.
   - A routine marks the row of such a view in red, such as "1 step won't fit" (#705).
 - Starting a routine by hand asks first when a step won't fit, with "Start anyway" and "Fix it"
   (#971). The question has only the step, its time, and the limit, such as "Run the cleaner": 15 min,
