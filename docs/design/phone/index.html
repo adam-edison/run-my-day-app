@@ -1305,7 +1305,18 @@ const nav = () => {
 const updateBar = () => (state.update ? `<div class="r updatebar" role="status"><span class="g e">A new version of Run My Day is ready.</span><button class="startbtn" style="height:30px;padding:0 10px;font-size:13px" ${act('updateApp')}>Click Here to Update</button></div>` : '');
 const otherTab = () => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--page);font-size:16px">Run My Day is open in another tab.<button class="startbtn" style="height:44px;padding:0 24px" ${act('useHere')}>Use here</button></div>`;
 const scrolls = {};
-let lastKey = '';
+let lastKey = '', lastPlace = null;
+const PLACE_KEY = 'run-my-day-mockup-place';
+const placeText = () => JSON.stringify({ area: state.area, tab: state.tab, stack: state.stack, left: state.left });
+const openPlace = (text) => { Object.assign(state, { overlay: null, dialog: null, pick: null, query: null, songPicks: null, selecting: null, inserting: false, noteEditing: false, ended: null }, JSON.parse(text)); lastPlace = placeText(); };
+function keepPlace() {
+  const text = placeText();
+  if (text === lastPlace) return;
+  if (lastPlace === null) window.history.replaceState(text, ''); else window.history.pushState(text, '');
+  lastPlace = text;
+  localStorage.setItem(PLACE_KEY, text);
+}
+window.addEventListener('popstate', (event) => { if (!event.state) return; openPlace(event.state); localStorage.setItem(PLACE_KEY, event.state); render(); });
 const key = () => here() + (top()?.id ?? '') + (here() === 'Tasks' ? state.view : '');
 function render() {
   const old = $('#list');
@@ -1328,6 +1339,7 @@ function render() {
   paintWater();
   band();
   guide();
+  keepPlace();
 }
 ACTIONS.closeToast = () => { state.toast = null; };
 function band() {
@@ -2450,7 +2462,9 @@ setInterval(() => {
 }, 1000);
 state.run = morning();
 setTimeout(() => { state.connecting = false; render(); }, 1200);
-render();
+const firstPlace = placeText();
+const keptPlace = window.history.state ?? localStorage.getItem(PLACE_KEY);
+try { if (keptPlace) openPlace(keptPlace); render(); } catch { openPlace(firstPlace); render(); }
 })();
 </script>
 </body>
