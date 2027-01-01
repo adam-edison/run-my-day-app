@@ -2437,24 +2437,23 @@ document.addEventListener('keydown', (event) => {
 });
 document.addEventListener('input', (event) => { const { bind, v } = event.target.dataset; if (!bind) return; BINDS[bind](event.target.value, v); render(); });
 let carried = null;
-const STEP_ROW = 42, GROUP_END = 24;
+const STEP_ROW = 42, SPACE_BELOW = 24;
 const heightOf = (marks) => marks.reduce((sum, mark) => sum + mark.height, 0);
-const stepMarks = (items, held, depth = 0) => items.flatMap((item) => item === held ? [] : [{ item, depth, height: STEP_ROW }, ...(item.c && item.open ? [...stepMarks(item.c, held, depth + 1), { end: item, depth, height: GROUP_END }] : [])]);
+const stepMarks = (items, held, depth = 0) => items.flatMap((item) => item === held ? [] : [{ item, depth, height: STEP_ROW + (item.c && !item.open ? SPACE_BELOW : 0) }, ...(item.c && item.open ? [...stepMarks(item.c, held, depth + 1), { end: item, depth, height: SPACE_BELOW }] : [])]);
 const stepSpot = ({ marks, start, center, item }) => {
-  const canHold = ({ item: group, depth }) => Boolean(group?.c) && depth + 1 + levels(item) <= 2;
-  const limit = (mark, isDown) => (mark.end || (isDown && canHold(mark) && mark.item.open) ? 0 : canHold(mark) ? STEP_ROW / 2 : 5);
-  const spotAt = (index) => { const next = marks[index], depth = next ? next.depth + (next.end ? 1 : 0) : 0; return depth + levels(item) > 2 ? null : { index, depth, group: next?.end ?? marks.slice(0, index).reverse().find((mark) => mark.item?.c && mark.item.open && mark.depth < depth)?.item }; };
-  const spotIn = (index) => ({ index: index + 1, depth: marks[index].depth + 1, group: marks[index].item, isInto: true });
+  const placeAt = (spot) => (spot.depth + levels(item) > 2 ? null : spot);
+  const spotAt = (index) => { const next = marks[index], depth = next ? next.depth + (next.end ? 1 : 0) : 0; return placeAt({ index, depth, edge: heightOf(marks.slice(0, index)), group: next?.end ?? marks.slice(0, index).reverse().find((mark) => mark.item?.c && mark.item.open && mark.depth < depth)?.item }); };
+  const spotIn = (index) => placeAt({ index: index + 1, depth: marks[index].depth + 1, edge: heightOf(marks.slice(0, index)) + STEP_ROW, group: marks[index].item, isInto: true });
   let index = start, edge = heightOf(marks.slice(0, start));
   if (center > edge + STEP_ROW / 2) {
-    for (const mark of marks.slice(start)) { const top = edge + STEP_ROW; if (center <= top + limit(mark, true)) return center > top && canHold(mark) ? spotIn(index) : spotAt(index); edge += mark.height; index += 1; }
+    for (const mark of marks.slice(start)) { const top = edge + STEP_ROW; if (center <= top + (mark.end || mark.item.c ? 0 : STEP_ROW / 2)) return spotAt(index); if (mark.item?.c && center <= top + STEP_ROW) return spotIn(index); edge += mark.height; index += 1; }
     return spotAt(index);
   }
-  for (const mark of marks.slice(0, start).reverse()) { if (center >= edge - limit(mark)) return center < edge && canHold(mark) ? spotIn(index - 1) : spotAt(index); edge -= mark.height; index -= 1; }
+  for (const mark of marks.slice(0, start).reverse()) { const top = edge - mark.height; if (center >= top + (mark.end ? 0 : mark.item.c ? STEP_ROW : STEP_ROW / 2)) return spotAt(index); if (mark.item?.c && center >= top) return spotIn(index - 1); edge = top; index -= 1; }
   return spotAt(index);
 };
 const showStepSpot = () => {
-  const { marks, nodes, held, line, start, spot, dy, top } = carried, index = spot?.index ?? start, edge = heightOf(marks.slice(0, index));
+  const { marks, nodes, held, line, start, spot, dy, top } = carried, index = spot?.index ?? start, edge = spot?.edge ?? 0;
   nodes.forEach((node, at) => { node.style.transform = `translateY(${at < start && index <= at ? STEP_ROW : at >= start && index > at ? -STEP_ROW : 0}px)`; node.classList.toggle('droptarget', Boolean(spot?.group) && marks[at].item === spot.group); });
   held.classList.toggle('making-room', Boolean(spot));
   held.style.transform = `translateY(${spot ? edge - heightOf(marks.slice(0, start)) : dy}px)`;
@@ -2480,7 +2479,7 @@ document.addEventListener('pointerdown', (event) => {
   const held = grip.closest('[data-row]'), box = held.parentElement, item = findStep(held.dataset.row), marks = stepMarks(currentTask().steps, item), rowOf = (one) => $(`[data-row="${idOf(one)}"]`), heldTop = held.getBoundingClientRect().top;
   box.querySelectorAll('[data-row]').forEach((row) => { if (holds(item, findStep(row.dataset.row))) row.style.display = 'none'; });
   const nodes = marks.map((mark) => {
-    if (!mark.end) return rowOf(mark.item);
+    if (!mark.end) { const row = rowOf(mark.item); row.style.marginBottom = mark.height - STEP_ROW + 'px'; return row; }
     const inside = everyItem(mark.end.c).map(({ item: one }) => rowOf(one)).filter(Boolean), node = document.createElement('div');
     node.className = 'r groupend';
     node.innerHTML = '<i class="guide"></i>'.repeat(mark.depth + 1);

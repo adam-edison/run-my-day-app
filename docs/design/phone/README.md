@@ -219,10 +219,11 @@ mockup are samples.
     place. A line that starts at the left edge of the screen means outside of every group.
   - The group that the row will be in has a yellow outline. For a place in an inner group, only the
     inner group has it.
-  - Every place has at least 20 pixels of the finger's path. Further down past the last step of an open
-    group, the row goes out of that group, one level at a time.
-  - Held over the first half of a closed group, the row goes into the group, as its last item. Past that
-    half, it goes to the other side of the group.
+  - A step dropped anywhere on a group goes into the group. It is the first item of an open group, and the
+    last item of a closed group.
+  - During the drag, each group has a space of 24 pixels below it. A row dropped there is right below the
+    group, and outside of it. So you drag a step further down to take it out of an open group.
+  - Every place has at least 20 pixels of the finger's path.
   - A place that is not allowed has no line and no outline, and the row follows the finger. When you let
     go there, the row goes back, and a message says why.
 - A row of the step list only shows its step. Pressing the row opens the step editor, which is a page
