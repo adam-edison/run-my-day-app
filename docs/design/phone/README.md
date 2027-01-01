@@ -110,6 +110,7 @@ mockup are samples.
   a checkbox, and pressing it saves at once. The sheet stays open until you close it.
   - The row shows the name of the calendar when you chose one, a count such as "2 calendars" when you
     chose more, and "Choose calendars" when you chose none.
+  - Below this row, each chosen calendar has its own row with the time when it was last read.
   - A chosen calendar that is gone from Google stays in the sheet, last, with "No longer in Google",
     until you remove it. A note at the top of the page says so too.
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
