@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "7e5bbffa-b117-4ece-b56f-1fb8d3241a08",
+  "id": "93efa9b9-9eee-47a4-94ed-79392b178e2b",
   "prevIds": [
     "0d4e2d0c-6afd-4208-bcc6-c26bf7cfe387"
   ],
@@ -158,7 +158,7 @@
         "dimensions": 0,
         "default": null,
         "generated": {
-          "as": "case when event_type = 'run' then (changes ->> 'runId')::uuid end",
+          "as": "case when event_type = 'run' then coalesce(changes ->> 'outerRunId', changes ->> 'runId')::uuid end",
           "type": "stored"
         },
         "identity": null,

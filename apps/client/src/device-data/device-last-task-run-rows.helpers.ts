@@ -46,12 +46,9 @@ export function writeLastTaskRuns(transaction: DeviceTransaction, runs: LastTask
   toPages(runs).forEach(page => transaction.insert(deviceLastTaskRun).values(page).run());
 }
 
-export function addEndedTaskRuns(
-  transaction: DeviceTransaction,
-  { runId, stepRuns }: LoggedRunEnd
-): void {
+export function addEndedTaskRuns(transaction: DeviceTransaction, record: LoggedRunEnd): void {
   const saved = readLastTaskRuns(transaction);
-  const plays = listRecordPlays(runId, stepRuns);
+  const plays = listRecordPlays(record);
   const played = toLastTaskRuns(plays);
   const newest = toNewestTaskRuns(saved, played);
   writeLastTaskRuns(transaction, newest);

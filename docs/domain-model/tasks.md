@@ -167,7 +167,7 @@ A step is not finished in three cases, and each one has its reason:
 
 A run that you stop yourself gives no reason, so the step that it was on does not count. A step that the run never reached does not count either. A step that you skip in the background counts.
 
-Only the last run with the task counts. When any step of the task plays in a new run, the task leaves the view. In one run, a step that plays again counts only as it ended the last time. Each loop of a step, in each round of its groups, counts on its own. So when you skip one loop and finish the others, the task stays.
+Only the last run with the task counts. When any step of the task plays in a new run, the task leaves the view. In one run, a step that plays again counts only as it ended the last time. When a run ends while a task is in the background, the task stays. When it comes back after that, it plays in a new run, so it leaves the view. Each loop of a step, in each round of its groups, counts on its own. So when you skip one loop and finish the others, the task stays.
 
 A task also leaves the view when you complete, cancel, or archive it. When you undo that, it comes back. The task stays when its due date moves, when you mark the skipped step Done while another step is open, and when you delete the skipped step from a task with other steps.
 

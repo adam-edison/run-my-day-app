@@ -41,7 +41,7 @@ Stretch, estimate 60 s
        Stretch's real time: 60 s
 ```
 
-A step run that ended Interrupted holds the reason when the run stopped the step: the time of its view was up, or its block ended. A step run has no reason when you stop the run yourself. A step run from before the app saved reasons has none either. A step run that ended Skipped holds how long after its start you skipped the step.
+A step run that ended Interrupted holds the reason when the run stopped the step: the time of its view was up, or its block ended. A step run has no reason when you stop the run yourself. A step run from before the app saved reasons has none either. A step run that ended Skipped holds how long after its start you skipped the step. A step run of a routine in a block also names the run of the block.
 
 ```text
 Clean the coffee machine, estimate 15 min

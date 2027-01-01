@@ -1,7 +1,7 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "6b9a9de6-b4fd-43d3-979f-fadc28e5f746",
+  "id": "259de801-b75c-4de2-9dfe-17fd876a05e2",
   "prevIds": [
     "b975e0c0-cd23-4555-a8cd-90516c99cdb7"
   ],
@@ -44,10 +44,6 @@
     },
     {
       "name": "label",
-      "entityType": "tables"
-    },
-    {
-      "name": "last_task_run",
       "entityType": "tables"
     },
     {
@@ -116,6 +112,10 @@
     },
     {
       "name": "outbox_entry",
+      "entityType": "tables"
+    },
+    {
+      "name": "last_task_run",
       "entityType": "tables"
     },
     {
@@ -379,36 +379,6 @@
       "name": "label",
       "type": "text",
       "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "last_task_run",
-      "name": "task_id",
-      "type": "text",
-      "notNull": false,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "last_task_run",
-      "name": "played_at",
-      "type": "text",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "last_task_run",
-      "name": "skip",
-      "type": "text",
-      "notNull": false,
       "autoincrement": false,
       "default": null,
       "generated": null,
@@ -1195,6 +1165,46 @@
       "entityType": "columns"
     },
     {
+      "table": "last_task_run",
+      "name": "task_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "last_task_run",
+      "name": "run_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "last_task_run",
+      "name": "played_at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "last_task_run",
+      "name": "skip",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
       "table": "catalog_tracks",
       "name": "folder_id",
       "type": "text",
@@ -1944,15 +1954,6 @@
       "entityType": "pks"
     },
     {
-      "table": "last_task_run",
-      "name": "last_task_run_pk",
-      "columns": [
-        "task_id"
-      ],
-      "nameExplicit": false,
-      "entityType": "pks"
-    },
-    {
       "table": "device_load",
       "name": "device_load_pk",
       "columns": [
@@ -2083,6 +2084,15 @@
       "name": "outbox_entry_pk",
       "columns": [
         "sequence"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "last_task_run",
+      "name": "last_task_run_pk",
+      "columns": [
+        "task_id"
       ],
       "nameExplicit": false,
       "entityType": "pks"

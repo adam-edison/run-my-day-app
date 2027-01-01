@@ -9,6 +9,7 @@ import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import {
   chooseView,
+  closeSheet,
   openFilters,
   openSorts,
   openViews,
@@ -61,6 +62,25 @@ describe('the built-in Skipped view on the Tasks page', () => {
     expect(menu).toBeNull();
     expect(screen.getByText('Nothing was skipped.')).toBeOnTheScreen();
     expect(screen.queryByText('No tasks match.')).toBeNull();
+  });
+
+  it('says "No tasks match." for a search after you clear its filter', async () => {
+    const user = userEvent.setup();
+    const taskApi = new TaskApiFake([toOneStepTask('a', 'Water plants', 'ready')]);
+    await openTasks(createAppClientsFake({ taskApi }));
+    await chooseView(user, 'Skipped');
+    const filters = within(await openFilters(user));
+
+    await user.press(filters.getByRole('button', { name: 'Clear' }));
+    await closeSheet(user);
+
+    expect(screen.getByRole('link', { name: 'Water plants' })).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Search tasks' }));
+    await user.type(screen.getByLabelText('Search tasks'), 'zzz');
+
+    expect(await screen.findByText('No tasks match.')).toBeOnTheScreen();
+    expect(screen.queryByText('Nothing was skipped.')).toBeNull();
   });
 
   it('shows its filter and its sort with the field "Skipped"', async () => {

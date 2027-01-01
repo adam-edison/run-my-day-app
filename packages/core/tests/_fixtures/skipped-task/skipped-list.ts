@@ -6,6 +6,7 @@ import {
   listSkippedTasks,
   type SkippedTask,
   toLastTaskRuns,
+  toNewestTaskRuns,
   toSkippedTaskMap,
 } from '../../../src/skipped-task/skipped-task';
 import type { Task } from '../../../src/task/task';
@@ -28,11 +29,13 @@ export function readSkippedOfDay({ lists, ends, runStore }: CalendarDay): Promis
 
 export async function readSkippedList({ tasks, ends, runStore }: PlayedTasks): Promise<string[]> {
   const { runs, background } = await runStore.readRuns();
-  const lastRuns = toLastTaskRuns([
-    ...ends.flatMap(({ runId, stepRuns }) => listRecordPlays(runId, stepRuns)),
+  const endedPlays = ends.flatMap(listRecordPlays);
+  const ended = toLastTaskRuns(endedPlays);
+  const played = toLastTaskRuns([
     ...runs.flatMap(listRunPlays),
     ...background.flatMap(listBackgroundPlays),
   ]);
+  const lastRuns = toNewestTaskRuns(ended, played);
   return toSkippedLines(tasks, listSkippedTasks(lastRuns));
 }
 

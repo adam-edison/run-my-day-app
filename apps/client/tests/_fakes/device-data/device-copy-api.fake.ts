@@ -77,9 +77,7 @@ export class DeviceCopyApiFake implements DeviceCopyApiInterface {
     const announcementSettings = await announcementSettingsApi.readAnnouncementSettings();
     const { stored: runningDevice } = this.runningDeviceApi;
     const settings = { announcementSettings, defaultSound: sound };
-    const plays = this.runLogApi.ends.flatMap(({ runId, stepRuns }) =>
-      listRecordPlays(runId, stepRuns)
-    );
+    const plays = this.runLogApi.ends.flatMap(listRecordPlays);
     const lastTaskRuns = toLastTaskRuns(plays);
     return { ...lists, ...settings, ownSounds, lastTaskRuns, runningDevice };
   }

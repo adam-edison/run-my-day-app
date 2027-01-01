@@ -37,9 +37,10 @@ describe('the last run of a task', () => {
     ]);
 
     expect(runs).toEqual([
-      { taskId: 'plants', playedAt: '2026-12-28T07:05:00.000Z', skip: null },
+      { taskId: 'plants', runId: 'newer', playedAt: '2026-12-28T07:05:00.000Z', skip: null },
       {
         taskId: 'dishes',
+        runId: 'paused',
         playedAt: '2026-12-28T07:09:00.000Z',
         skip: { reason: 'skipped', skippedAt: '2026-12-28T07:09:00.000Z' },
       },
@@ -54,16 +55,44 @@ describe('the last run of a task', () => {
       { ...play, playedAt: Date.UTC(2026, 11, 28, 7, 5), reason: null },
     ]);
 
-    expect(runs).toEqual([{ taskId: 'plants', playedAt: '2026-12-28T07:05:00.000Z', skip: null }]);
+    expect(runs).toEqual([
+      { taskId: 'plants', runId: 'run', playedAt: '2026-12-28T07:05:00.000Z', skip: null },
+    ]);
   });
 
   it('comes from this device or from the server, whichever played the task later', () => {
     const skip = { reason: 'skipped' as const, skippedAt: '2026-12-28T07:00:00.000Z' };
-    const earlier: LastTaskRun = { taskId: 'plants', playedAt: '2026-12-28T07:00:00.000Z', skip };
-    const later: LastTaskRun = { ...earlier, playedAt: '2026-12-28T09:00:00.000Z', skip: null };
+    const earlier: LastTaskRun = {
+      taskId: 'plants',
+      runId: 'morning',
+      playedAt: '2026-12-28T07:00:00.000Z',
+      skip,
+    };
+    const later: LastTaskRun = {
+      ...earlier,
+      runId: 'evening',
+      playedAt: '2026-12-28T09:00:00.000Z',
+      skip: null,
+    };
     const dishes: LastTaskRun = { ...earlier, taskId: 'dishes' };
 
     expect(toNewestTaskRuns([earlier, dishes], [later])).toEqual([later, dishes]);
     expect(toNewestTaskRuns([later], [earlier, dishes])).toEqual([later, dishes]);
+  });
+
+  it('keeps the skip of a run that ended while a later step of the task runs in the background', () => {
+    const skip = { reason: 'skipped' as const, skippedAt: '2026-12-28T07:00:00.000Z' };
+    const ended: LastTaskRun = {
+      taskId: 'laundry',
+      runId: 'morning',
+      playedAt: '2026-12-28T07:00:00.000Z',
+      skip,
+    };
+    const inBackground: LastTaskRun = { ...ended, skip: null };
+    const laterSkip = { ...skip, skippedAt: '2026-12-28T07:20:00.000Z' };
+    const skippedLater: LastTaskRun = { ...ended, playedAt: laterSkip.skippedAt, skip: laterSkip };
+
+    expect(toNewestTaskRuns([ended], [inBackground])).toEqual([ended]);
+    expect(toNewestTaskRuns([ended], [skippedLater])).toEqual([skippedLater]);
   });
 });

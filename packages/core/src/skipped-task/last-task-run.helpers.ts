@@ -15,7 +15,8 @@ export function toLastTaskRuns(plays: StepPlay[]): LastTaskRun[] {
     const runKey = toRunKey(last);
     const runPlays = playsByRun.get(runKey) ?? [];
     const skips = listSkips(runPlays);
-    return { taskId: last.taskId, playedAt: toMoment(last), skip: skips.at(-1) ?? null };
+    const { taskId, runId } = last;
+    return { taskId, runId, playedAt: toMoment(last), skip: skips.at(-1) ?? null };
   });
 }
 
@@ -23,13 +24,25 @@ export function toNewestTaskRuns(saved: LastTaskRun[], played: LastTaskRun[]): L
   const savedPairs = saved.map(run => [run.taskId, run] as const);
   const runs = new Map(savedPairs);
   played.forEach(run => {
-    const known = runs.get(run.taskId);
-
-    if (known === undefined || Date.parse(run.playedAt) >= Date.parse(known.playedAt)) {
-      runs.set(run.taskId, run);
-    }
+    const known = runs.get(run.taskId) ?? run;
+    const newest = toNewestRun(known, run);
+    runs.set(run.taskId, newest);
   });
   return [...runs.values()];
+}
+
+function toNewestRun(saved: LastTaskRun, played: LastTaskRun): LastTaskRun {
+  const later = Date.parse(played.playedAt) >= Date.parse(saved.playedAt) ? played : saved;
+
+  if (saved.runId !== played.runId) {
+    return later;
+  }
+
+  const skips = [saved.skip, played.skip].filter(skip => skip !== null);
+  const inOrder = skips.sort(
+    (first, second) => Date.parse(first.skippedAt) - Date.parse(second.skippedAt)
+  );
+  return { ...later, skip: inOrder.at(-1) ?? null };
 }
 
 function listSkips(runPlays: StepPlay[]): TaskSkip[] {

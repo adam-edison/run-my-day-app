@@ -3,6 +3,7 @@ import { bigint, index, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-or
 
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 
+const playedRun = sql`coalesce(changes ->> 'outerRunId', changes ->> 'runId')`;
 const startMoment = sql`(occurred_at at time zone 'UTC')`;
 const skippedAfterSeconds = sql`(changes ->> 'skippedAfterMilliseconds')::double precision / 1000`;
 const realSeconds = sql`(changes ->> 'realSeconds')::double precision`;
@@ -28,7 +29,7 @@ export const activityLog = pgTable.withRLS(
       sql`case when event_type = 'run' then ${startMoment} + make_interval(secs => ${playedSeconds}) end`
     ),
     playedRunId: uuid('played_run_id').generatedAlwaysAs(
-      sql`case when event_type = 'run' then (changes ->> 'runId')::uuid end`
+      sql`case when event_type = 'run' then ${playedRun}::uuid end`
     ),
   },
   table => [

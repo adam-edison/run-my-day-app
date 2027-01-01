@@ -119,7 +119,8 @@ function toTaskListView(
   {
     isNarrowed,
     viewListProps,
-  }: Pick<ReturnType<typeof useTaskViewPicker>, 'isNarrowed' | 'viewListProps'>
+    saveViewProps,
+  }: Pick<ReturnType<typeof useTaskViewPicker>, 'isNarrowed' | 'viewListProps' | 'saveViewProps'>
 ): TaskListView {
   if (phase === 'loadFailed') {
     return phase;
@@ -135,7 +136,9 @@ function toTaskListView(
 
   const { id } = skippedTaskView;
 
-  if (viewListProps.chosenViewId === id && page.viewCounts[id] === 0) {
+  const isShown = viewListProps.chosenViewId === id && !saveViewProps.isEdited;
+
+  if (isShown && page.viewCounts[id] === 0) {
     return 'noneSkipped';
   }
 

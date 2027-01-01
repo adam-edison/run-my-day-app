@@ -57,7 +57,10 @@ function toOwner(
   const inner = innerRuns.find(({ run }) => run.runId === routineRunId);
   const { routineId, routineName } = inner?.run ?? {};
   const block = { blockId: source.id, blockName: name };
-  return { runId: routineRunId ?? runId, routineId, routineName, ...block };
+  const routine = { routineId, routineName, ...block };
+  return routineRunId === undefined
+    ? { runId, ...routine }
+    : { runId: routineRunId, outerRunId: runId, ...routine };
 }
 
 function toRunFields(

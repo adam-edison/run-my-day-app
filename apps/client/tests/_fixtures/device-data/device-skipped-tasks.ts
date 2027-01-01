@@ -16,7 +16,8 @@ export function toShower(): Task {
 }
 
 export function toSkip(taskId: string, skippedAt: string): LastTaskRun {
-  return { taskId, playedAt: skippedAt, skip: { reason: 'skipped', skippedAt } };
+  const runId = '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f59';
+  return { taskId, runId, playedAt: skippedAt, skip: { reason: 'skipped', skippedAt } };
 }
 
 export async function readSkipped(taskList: DeviceTaskListClient): Promise<string[]> {

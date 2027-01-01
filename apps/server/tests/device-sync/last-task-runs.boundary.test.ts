@@ -99,6 +99,55 @@ describe('the last run of each task in the copy for a device, with PostgreSQL', 
     expect(toSkips(copy.body.lastTaskRuns)).toEqual({ [laundry.body.id]: skip });
   });
 
+  it('holds the skip of a routine in a block after the task comes back in the same block', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.234');
+    const laundry = await client.post('/api/tasks').send({ title: 'Laundry' });
+    const stepRun = toStepRun(laundry.body, '2026-12-28T09:00:00.000Z');
+    const blockRunId = '2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d41';
+    const block = { id: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c41', name: 'Chores' };
+    const routineEnd = {
+      runId: '2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d42',
+      outerRunId: blockRunId,
+      routineId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c42',
+      routineName: 'Housework',
+      block,
+      endedAt: '2026-12-28T09:25:00.000Z',
+      outcome: 'complete',
+      stepRuns: [{ ...stepRun, outcome: 'skipped', skippedAfterMilliseconds: 0 }],
+    };
+    const dryer = {
+      ...stepRun,
+      stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e43',
+      startedAt: '2026-12-28T09:20:00.000Z',
+    };
+    const blockEnd = {
+      runId: blockRunId,
+      blockId: block.id,
+      blockName: block.name,
+      endedAt: '2026-12-28T10:00:00.000Z',
+      stepRuns: [{ ...dryer, realSeconds: 300, outcome: 'done' }],
+    };
+
+    for (const json of [routineEnd, blockEnd]) {
+      await client
+        .post('/rpc/activityLog/recordRunEnd')
+        .set('X-CSRF-Token', 'orpc')
+        .send({ json })
+        .expect(200);
+    }
+    const copy = await client.get('/api/device-sync/copy');
+
+    expect(copy.body.lastTaskRuns).toEqual([
+      {
+        taskId: laundry.body.id,
+        runId: blockRunId,
+        playedAt: '2026-12-28T09:25:00.000Z',
+        skip: { reason: 'skipped', skippedAt: '2026-12-28T09:00:00.000Z' },
+      },
+    ]);
+  });
+
   it('holds nothing for another user', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.232');

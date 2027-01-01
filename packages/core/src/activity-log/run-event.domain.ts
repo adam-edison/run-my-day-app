@@ -141,7 +141,9 @@ const stepExtendedEventSchema = stepEventFieldsSchema.extend({
 
 const stepRunEventSchema = stepEventFieldsSchema.extend({
   eventType: z.literal('run'),
-  changes: stepRunChangesSchema.extend(stepRunDetailsSchema.shape).refine(hasTimeUnlessSkipped),
+  changes: stepRunChangesSchema
+    .extend({ ...stepRunDetailsSchema.shape, outerRunId: outerRunIdSchema })
+    .refine(hasTimeUnlessSkipped),
 });
 
 export function hasTimeUnlessSkipped({

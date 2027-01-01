@@ -4,17 +4,9 @@ import { toTestBlock } from '../_fixtures/block/test-block';
 import { CalendarDay, toCalendarRead, toEntries } from '../_fixtures/block-run/calendar-day';
 import { toTimedEvent } from '../_fixtures/block-run/timed-events';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
-import {
-  endByHand,
-  openRunAt,
-  playUntil,
-  startRoutine,
-  toLaundry,
-  toStepTask,
-} from '../_fixtures/routine-run/background-run';
-import { toRunStore } from '../_fixtures/routine-run/routine-run';
+import { toStepTask } from '../_fixtures/routine-run/background-run';
 import { startViewRun, toErrand, toLimitedView } from '../_fixtures/routine-run/view-run';
-import { readSkippedList, readSkippedOfDay } from '../_fixtures/skipped-task/skipped-list';
+import { readSkippedOfDay } from '../_fixtures/skipped-task/skipped-list';
 
 const MINUTE = 60 * 1000;
 
@@ -118,6 +110,21 @@ describe('the tasks in the built-in Skipped view', () => {
     day.close();
   });
 
+  it('hold a task when you skip it in one round of its group and finish it in the other round', async () => {
+    const task = toTask('Jumping jacks', 60);
+    const steps = task.steps.map(step => ({ ...step, groupId: 'round' }));
+    const groups = [{ id: 'round', name: 'Round', loopCount: 2, position: 0 }];
+    const jacks = { ...task, groups, steps };
+    const day = await startViewRun([jacks], { tasks: [jacks] });
+    await day.send({ type: 'stepSkipped' });
+
+    await vi.advanceTimersByTimeAsync(2 * MINUTE);
+
+    expect(day.ends).toHaveLength(1);
+    expect(await readSkippedOfDay(day)).toEqual(['Jumping jacks: Skipped by you']);
+    day.close();
+  });
+
   it('give a task with two unfinished steps only the newest reason', async () => {
     const errand = toErrand('Clean the coffee machine', 2);
     const [step] = errand.steps;
@@ -138,22 +145,5 @@ describe('the tasks in the built-in Skipped view', () => {
       "Clean the coffee machine: The view's time was up",
     ]);
     day.close();
-  });
-
-  it('hold "Laundry" when you skip "Wash" while it runs in the background', async () => {
-    const laundry = toLaundry();
-    const runStore = toRunStore();
-    const routines = { Housework: [laundry, toStepTask('Vacuum', [['Vacuum', 40]])] };
-    const { actor } = await openRunAt('09:00', routines, runStore);
-    await startRoutine(actor, 'Housework');
-    await playUntil('09:10');
-
-    endByHand(actor, 'backgroundSkipped');
-    await vi.advanceTimersByTimeAsync(0);
-
-    expect(await readSkippedList({ tasks: [laundry], ends: [], runStore })).toEqual([
-      'Laundry: Skipped by you',
-    ]);
-    actor.stop();
   });
 });

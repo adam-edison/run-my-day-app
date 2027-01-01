@@ -35,7 +35,9 @@ export function toRunEndedEvents(record: LoggedRunEnd): RunEvent[] {
   const owner = toStepRunOwner(record);
   const pauseEvents = record.pauseChanges.map(change => toPauseEvent(owner, change));
   const extendedEvents = record.extensions.map(extension => toExtendedEvent(owner, extension));
-  const stepRunEvents = record.stepRuns.map(stepRun => toStepRunEvent(owner, stepRun));
+  const outer = 'outerRunId' in record ? { outerRunId: record.outerRunId } : {};
+  const stepRunOwner = { ...owner, ...outer };
+  const stepRunEvents = record.stepRuns.map(stepRun => toStepRunEvent(stepRunOwner, stepRun));
   return [...pauseEvents, ...extendedEvents, ...stepRunEvents, ...toRunEndEvents(record)];
 }
 

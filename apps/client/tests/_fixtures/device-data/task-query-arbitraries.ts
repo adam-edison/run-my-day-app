@@ -124,6 +124,7 @@ export const lastTaskRunLists: fc.Arbitrary<LastTaskRun[]> = fc
   .uniqueArray(
     fc.record({
       taskId: fc.constantFrom(...taskIds),
+      runId: fc.uuid(),
       playedAt: playMoments,
       skip: fc.option(taskSkips),
     }),

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toSkippedTaskMap } from '../../src/skipped-task/skipped-task';
 import type { Task } from '../../src/task/task';
 import { toTaskViewTasks } from '../../src/task-view/task-view-tasks.helpers';
+import { complete, toCleanKitchen, undoOf } from '../_fixtures/task/task-completion';
 import { toFilter } from '../_fixtures/routine/routine-views';
 import { toSkippedLines } from '../_fixtures/skipped-task/skipped-list';
 import { toNewYorkContext, toTitles, toViewTask } from '../_fixtures/task-view/view-tasks';
@@ -54,6 +55,20 @@ describe('a skipped task in the built-in Skipped view', () => {
     const lines = toSkippedLines([plants], [{ taskId: plants.id, reason: 'skipped', skippedAt }]);
 
     expect(lines).toEqual([]);
+  });
+
+  it('leaves when you complete it, and comes back when you undo that', () => {
+    const kitchen = toCleanKitchen();
+    const skippedAt = '2026-12-17T07:00:00.000Z';
+    const skips = [{ taskId: kitchen.id, reason: 'skipped' as const, skippedAt }];
+
+    const completed = complete(kitchen);
+    const undo = undoOf(completed);
+
+    expect(toSkippedLines([completed.task], skips)).toEqual([]);
+    expect(undo).toMatchObject({ type: 'undone', task: { status: 'ready' } });
+    const undone = undo.type === 'undone' ? [undo.task] : [];
+    expect(toSkippedLines(undone, skips)).toEqual(['Clean kitchen: Skipped by you']);
   });
 
   it('comes above a task that you skipped earlier, without the tasks that you did not skip', () => {

@@ -12,6 +12,7 @@ const taskSkipSchema = z.strictObject({
 
 const lastTaskRunSchema = z.strictObject({
   taskId: z.uuid(),
+  runId: z.string(),
   playedAt: momentSchema,
   skip: taskSkipSchema.nullable(),
 });
@@ -30,8 +31,13 @@ export interface SkippedTaskApiInterface {
   listSkippedTasks(signal: AbortSignal): Promise<SkippedTask[]>;
 }
 
-export interface StepPlay extends PlacedStep, Pick<StepRunRecord, 'taskId'> {
-  runId: string;
+export interface StepPlay extends PlacedStep, Pick<LastTaskRun, 'taskId' | 'runId'> {
   playedAt: number;
   reason: SkipReason | null;
+}
+
+export interface RecordedSteps {
+  runId: string;
+  outerRunId?: string;
+  stepRuns: StepRunRecord[];
 }
