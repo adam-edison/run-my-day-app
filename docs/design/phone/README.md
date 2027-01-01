@@ -74,6 +74,8 @@ mockup are samples.
     A task with one step opens to that step, also when both have the same name.
   - Each level is 15 pixels further to the right, and has a thin vertical line like a step group. A row inside a run has no time of day.
   - Pressing a step opens its details, with the total time paused and added.
+  - When a view's time or the end of a block stopped the step, its details show the reason below the
+    result: "The view's time was up" or "The block ended" (#972).
   - A search shows only the matching steps of a run, with the rows around them.
 - The + button adds a task, a routine, or a block from any page. When you close the window, the app
   opens the list with the last item that you added, and highlights that item.

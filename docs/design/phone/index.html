@@ -497,7 +497,7 @@ const morningRun = [
 const workoutRun = [partOf('Morning workout', [ran('Warm up', 310), ran('Side plank', 120)], { isClosed: true, task: 'Morning workout' })];
 const movementRun = [
   partOf('Mobility', [partOf('Stretch', [ran('Hip opener', 240), ran('Shoulder roll', 180)], { task: 'Stretch' })]),
-  partOf('Walk the dog', [ran('Walk', 1500, { how: 'Stopped' })], { task: 'Walk the dog' }),
+  partOf('Walk the dog', [ran('Walk', 1500, { how: 'Stopped', why: 'The block ended' })], { task: 'Walk the dog' }),
 ];
 const secondsOf = (node) => (node.c ? node.c.reduce((sum, child) => sum + secondsOf(child), 0) : node.s);
 const lengthOf = (s) => [[Math.floor(s / 3600), 'h'], [Math.floor((s % 3600) / 60), 'min'], [s % 60, 's']].filter(([n]) => n).map(([n, unit]) => `${n} ${unit}`).join(' ');
@@ -2229,8 +2229,8 @@ Object.assign(ACTIONS, {
     const cut = value.lastIndexOf('|'), name = value.slice(0, cut), [index, ...places] = value.slice(cut + 1).split('-'), row = history.find(([one]) => one === name)[1][index];
     let node = { c: row[7] }, task = row[4] === 'Task' ? row[2] : '', holder = null;
     places.forEach((place) => { holder = node; node = node.c[place]; task = node.task ?? task; });
-    const isLoop = node.n.startsWith('Loop '), planned = lengthOf({ Work: 5, 'Take vitamins': 60 }[node.n] ?? node.s);
-    state.dialog = { type: 'entry', title: `<span class="r" style="gap:9px"><span class="kind">${icon('timer', 15)}</span><span style="white-space:normal">${esc(isLoop ? holder.n : node.n)}</span></span>`, info: `Step, ${name}, ${row[0]}`, fields: [['Task', task], ...(row[4] === 'Routine' ? [['Routine', row[2]]] : []), ...(isLoop ? [['Loop', node.n.slice(5)]] : []), ['Length', planned], ...(node.s ? [['Time spent', lengthOf(node.s)]] : []), ...(node.paused ? [['Paused', node.paused]] : []), ['Result', node.how ?? 'Done']] };
+    const isLoop = node.n.startsWith('Loop '), planned = lengthOf({ Work: 5, 'Take vitamins': 60, Walk: 1800 }[node.n] ?? node.s);
+    state.dialog = { type: 'entry', title: `<span class="r" style="gap:9px"><span class="kind">${icon('timer', 15)}</span><span style="white-space:normal">${esc(isLoop ? holder.n : node.n)}</span></span>`, info: `Step, ${name}, ${row[0]}`, fields: [['Task', task], ...(row[4] === 'Routine' ? [['Routine', row[2]]] : []), ...(isLoop ? [['Loop', node.n.slice(5)]] : []), ['Length', planned], ...(node.s ? [['Time spent', lengthOf(node.s)]] : []), ...(node.paused ? [['Paused', node.paused]] : []), ['Result', node.how ?? 'Done'], ...(node.why ? [['Reason', node.why]] : [])] };
   },
   entry: (value) => { openEntryDialog(value); const [name, index] = value.split('|'), row = history.find(([one]) => one === name)[1][index], isEdit = row[4] === 'Task' && row[6].some((one) => one.length > 2); if (isEdit) state.dialog.extra = `<button class="ghost" style="width:100%;margin-top:8px" ${act('entryRestore', row[2])}>Restore the earlier version</button>`; },
   entryRestore: (title) => { state.dialog = null; toast(`"${esc(title)}" is back to its earlier version.`); },
