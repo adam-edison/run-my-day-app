@@ -282,6 +282,7 @@ mockup are samples.
     - A task without a due date shows only when no block has it. These tasks are last, under "No due
       date and no block".
     - Without an unscheduled task, a message says "In the next 7 days, every task has a block in time."
+      The number is the one in the settings.
     - When the calendar has been read for fewer days, the line under the list says until when. The
       message is then "Every task has a block in time."
     - "Look for unscheduled tasks" in the Calendar settings sets the number of days.
