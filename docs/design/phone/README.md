@@ -248,7 +248,6 @@ mockup are samples.
     shows their time together.
   - A day on which the block has no work shows "0 min of 40 min", and "0 m" in Month.
   - Pressing a routine or a task opens its page.
-  - An archived block has no Plan in its menu.
   - Under the last day, a line says until when the calendar has been read.
 - Schedule shows the blocks ahead, with the work expected in each (#637). Its sample day has a block
   every half hour.
