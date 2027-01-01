@@ -45,7 +45,7 @@ export function writeProblemMessage(ticketNumber: number, reason: string): strin
 export function writeConflictMessage(ticketNumber: number): string {
   return [
     `The newest main conflicts with the branch of #${ticketNumber}, so its pull request cannot merge.`,
-    'Solve the conflict now with the script of section 1 of the hand-test skill. ' +
+    'Solve the conflict now with the script of section 4 of the hand-test skill. ' +
       'Ask for a new hand test only when the solution changes what the developer tested.',
     `Then tell the developer in one sentence that the conflict is solved. ${OPEN_QUESTION}`,
     HARNESS_LINE,

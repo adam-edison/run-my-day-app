@@ -5,6 +5,7 @@ import { readEntries } from './entry-store';
 import {
   EMPTY_ENTRY,
   isPassedBefore,
+  NEW_APP,
   type CaseLabel,
   type HandTest,
   type HandTestApp,
@@ -80,7 +81,7 @@ export function readHandTest(
     revision,
     revisedAt,
     needsApp: row.needs_app === 1,
-    app: JSON.parse(row.app) as HandTestApp,
+    app: { ...NEW_APP, ...(JSON.parse(row.app) as Partial<HandTestApp>) },
     cases,
     submission: row.submission === null ? undefined : (JSON.parse(row.submission) as Submission),
     isWaiting: isRevised && cases.some(({ entry }) => !isPassedBefore(entry)),
