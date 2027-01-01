@@ -3,7 +3,6 @@ import { expect, type Page } from '@playwright/test';
 import { addBlock } from './blocks';
 import type { CalendarBlockSetup } from './blocks.domain';
 import { toGoogleEvent } from './google-events';
-import { createManualView } from './manual-views';
 import { addRoutine, addTask } from './routine-run';
 import { checkScreen } from './screen-fit';
 
@@ -14,21 +13,24 @@ export async function checkOneBlockPlan(
   { google, longName }: CalendarBlockSetup
 ): Promise<void> {
   const name = `Plan of ${longName}`;
-  const longTitle = `Paint ${'all the walls of the garden house '.repeat(8)}`.slice(0, 200).trim();
+  const longTitle = `Paint ${'all the walls of the garden house '.repeat(8)}`.slice(0, 100).trim();
   const shortBlock = page.getByRole('link', { name: /^Evening/ });
   const overBadge = page.getByText(/^over by/).first();
   const readUntil = page.getByText(/^Your calendar has been read until/);
-  const { id: taskId } = await addTask(page, {
-    title: longTitle,
+  const paint = await addTask(page, {
+    title: 'Paint',
     steps: [{ title: 'Paint', estimateSeconds: 86_340 }],
   });
-  const lateTaskId = await addTask(page, {
+  const paintAgain = await addTask(page, {
     title: 'Paint again',
     steps: [{ title: 'Paint again', estimateSeconds: 3600 }],
   });
-  const routineId = await addRoutine(page, `Then ${longTitle}`.slice(0, 100).trim(), [lateTaskId]);
-  const taskViewId = await createManualView(page, 'Painting', [taskId]);
-  const blockId = await addBlock(page, { name, contents: [{ taskViewId }, { routineId }] });
+  const routineId = await addRoutine(page, longTitle, [paint]);
+  const lateRoutineId = await addRoutine(page, `Then ${longTitle}`.slice(0, 100).trim(), [
+    paintAgain,
+  ]);
+  const contents = [{ routineId }, { routineId: lateRoutineId }];
+  const blockId = await addBlock(page, { name, contents });
   const [calendar] = google.calendarEvents.calendars;
   const starts = [0, 60].map(minutes =>
     toGoogleEvent(name, {
