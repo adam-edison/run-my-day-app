@@ -108,6 +108,20 @@ describe('Several blocks calendars with PostgreSQL and a fake Google service', (
     });
   });
 
+  it('shows the new name of a chosen calendar that is renamed at Google', async () => {
+    const google = await startGoogleServiceFake();
+    const app = createCalendarApp(google);
+    const { agent } = await signUpCalendarUser(app, '203.0.113.109');
+    google.calendarList.calendars = [{ id: 'workouts-id', summary: 'Workouts' }];
+    await connectCalendar(agent);
+    await chooseBlocksCalendars(agent, ['workouts-id']);
+
+    google.calendarList.calendars = [{ id: 'workouts-id', summary: 'Training' }];
+    const status = await agent.get('/api/settings/calendar');
+
+    expect(status.body.blocksCalendars).toMatchObject([{ id: 'workouts-id', name: 'Training' }]);
+  });
+
   it('keeps a calendar that is gone from Google last in the list until it is removed', async () => {
     const google = await startGoogleServiceFake();
     const app = createCalendarApp(google);
