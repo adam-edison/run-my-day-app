@@ -38,20 +38,30 @@ export class DeviceCopyApiFake implements DeviceCopyApiInterface {
   async readCopy(signal: AbortSignal): Promise<DeviceCopy> {
     const { taskApi, routineApi, taskViewApi, playlistApi } = this.listApis;
     const { trackPlayApi, blockApi, labelApi, dayAndTimeApi, defaultSoundApi } = this.listApis;
-    const [tasks, routines, taskViews, playlists, playedTracks, blocks, labels, history, sound] =
-      await Promise.all([
-        taskApi.listTasks(signal),
-        routineApi.listRoutines(signal),
-        taskViewApi.listTaskViews(signal),
-        playlistApi.listPlaylists(signal),
-        trackPlayApi.listPlayedTracks(),
-        blockApi.listBlocks(signal),
-        labelApi.listLabels(signal),
-        dayAndTimeApi.listDayAndTimeHistory(signal),
-        defaultSoundApi.readDefaultSound(),
-      ]);
+    const [
+      tasks,
+      routines,
+      taskViews,
+      playlists,
+      playedTracks,
+      blocks,
+      labels,
+      history,
+      sound,
+      ownSounds,
+    ] = await Promise.all([
+      taskApi.listTasks(signal),
+      routineApi.listRoutines(signal),
+      taskViewApi.listTaskViews(signal),
+      playlistApi.listPlaylists(signal),
+      trackPlayApi.listPlayedTracks(),
+      blockApi.listBlocks(signal),
+      labelApi.listLabels(signal),
+      dayAndTimeApi.listDayAndTimeHistory(signal),
+      defaultSoundApi.readDefaultSound(),
+      this.listApis.ownSoundApi.listOwnSounds(),
+    ]);
     const lists = { tasks, routines, taskViews, playlists, playedTracks, blocks, labels, history };
-    const ownSounds = await this.listApis.ownSoundApi.listOwnSounds();
     const { stored: runningDevice } = this.runningDeviceApi;
     return { ...lists, ownSounds, defaultSound: sound, runningDevice };
   }
