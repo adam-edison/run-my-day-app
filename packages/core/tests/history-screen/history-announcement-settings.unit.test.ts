@@ -20,7 +20,13 @@ describe('announcement settings in History', () => {
           itemType: 'step',
           itemId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           eventType: 'edited',
-          changes: { announcesStart: { old: true, new: false } },
+          changes: {
+            announcesStart: { old: true, new: false },
+            startSounds: {
+              old: [],
+              new: [{ type: 'sound', name: 'Whistle' }, { type: 'announcement' }],
+            },
+          },
         },
       ],
       goingStepRuns: [],
@@ -38,6 +44,12 @@ describe('announcement settings in History', () => {
         type: 'change',
         before: { type: 'text', text: 'On' },
         after: { type: 'text', text: 'Off' },
+      },
+      {
+        label: 'Sounds and vibrations',
+        type: 'change',
+        before: { type: 'text', text: 'Nothing' },
+        after: { type: 'list', items: ['Whistle', 'Announcement'] },
       },
       {
         label: 'Announce this task when it resumes',

@@ -1,5 +1,7 @@
 import type { StepGroupAssignment } from '../activity-log/task-event-schemas.domain';
 import { toTimeZonePlace } from '../day-and-time/time-zone.helpers';
+import type { StartSoundName } from '../own-sound/start-sound-name.domain';
+import { toStartSoundText } from '../own-sound/start-sound-name.helpers';
 import { toMonthDayText } from '../task/due-text.helpers';
 import { toRepeatText } from '../task/repeat-text.helpers';
 import type { Repeat } from '../task/repeat.domain';
@@ -54,6 +56,11 @@ export function toPriority(priority: TaskPriority | null): HistoryValue {
 
 export function toTags(tags: string[] | null): HistoryValue {
   return tags === null || tags.length === 0 ? toText('No tags') : toList(tags);
+}
+
+export function toStartSoundList(sounds: StartSoundName[] | null): HistoryValue {
+  const names = (sounds ?? []).map(toStartSoundText);
+  return names.length === 0 ? toText('Nothing') : toList(names);
 }
 
 export function toRepeat(repeat: Repeat | null): HistoryValue {

@@ -9,7 +9,7 @@ export class TriedSoundClient {
     this.tried?.source?.stop();
     const pressedAt = moment.now;
     const busyUntil = pressedAt + LATEST_SOUND_MILLISECONDS;
-    const place = { source: null, startsAt: 0, endsAt: 0 };
+    const place = { source: null, listKey: null, startsAt: 0, endsAt: 0 };
     this.tried = { sound, pressedAt, busySince, busyUntil, ...place };
   }
 

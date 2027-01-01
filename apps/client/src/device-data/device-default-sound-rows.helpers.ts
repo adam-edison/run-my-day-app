@@ -8,8 +8,7 @@ import { eq } from 'drizzle-orm';
 import type { NewOwnSound, OwnSound } from '../announcement/default-sound.domain';
 import type { DeviceDatabase, DeviceTransaction } from './device-data.domain';
 import { deviceDefaultSound, deviceOwnSound, deviceOwnSoundPart } from './device-data.schema';
-
-const PART_BYTES = 50_000;
+import { fromSoundParts, toSoundParts } from './sound-parts.helpers';
 
 export function readDefaultSoundSettings(
   database: DeviceDatabase | DeviceTransaction
@@ -50,8 +49,8 @@ export function readOwnSoundBytes(database: DeviceDatabase, id: string): ArrayBu
     const isPart = eq(position, place.position);
     return database.select().from(deviceOwnSoundPart).where(isPart).all();
   });
-  const bytes = parts.flatMap(part => [...part.bytes]);
-  return new Uint8Array(bytes).buffer;
+  const bytes = parts.map(part => part.bytes);
+  return fromSoundParts(bytes);
 }
 
 export function replaceOwnSound(database: DeviceDatabase, id: string, sound: NewOwnSound): void {
@@ -60,12 +59,9 @@ export function replaceOwnSound(database: DeviceDatabase, id: string, sound: New
     transaction.delete(deviceOwnSound).run();
     transaction.delete(deviceOwnSoundPart).run();
     transaction.insert(deviceOwnSound).values({ id, name, milliseconds, isUsed: true }).run();
-
-    for (let start = 0; start < sound.bytes.byteLength; start += PART_BYTES) {
-      const part = sound.bytes.slice(start, start + PART_BYTES);
-      const bytes = new Uint8Array(part);
-      transaction.insert(deviceOwnSoundPart).values({ bytes }).run();
-    }
+    toSoundParts(sound.bytes).forEach(bytes =>
+      transaction.insert(deviceOwnSoundPart).values({ bytes }).run()
+    );
   });
 }
 

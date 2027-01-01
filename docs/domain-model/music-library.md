@@ -270,3 +270,30 @@ You rename the phone file to "Music/Gym/01 - Eye of the Tiger.mp3". The tags are
 
 Dynamic playlist "Fresh rock": genre is Rock AND not played yet, sorted by date added, limit 60 min
 ```
+
+## Your own sounds
+
+The tab "Sounds" in Music lists the sounds that you added yourself. A step can play them when it starts, as steps.md describes. They are not music, so the library and the playlists never show them.
+
+You add a sound by choosing a sound file. The title inside the file becomes the name of the sound. When the file has no title, its name comes from the file name, without the file type. Each word then starts with a capital letter, and spaces replace the hyphens and underscores. A number at the start stays: "10-second-warning.mp3" gives "10 Second Warning". You can change the name. A name must contain text, and the app trims it the same way as a task title. Two sounds can have the same name. The list is in the order of the names.
+
+The names of your sounds sync between your devices, and the files do not. A device keeps a copy of the first 6 seconds of each file that you choose on it. On another device, the tab shows each sound that has no file there as "Not on this device". You can choose its file on that device too. You can also choose another file for a sound that already has one. The new file replaces the copy on that device, and the name stays.
+
+The app refuses a file that is not a sound. The list then stays as it is.
+
+You can remove a sound. The app first asks you, and says how many steps play it. The sound then leaves the list of each of these steps. Your file stays on the device.
+
+```text
+"track-07.mp3", with the title "Coach whistle" inside  -> the sound "Coach whistle"
+"coach-whistle.wav", with no title inside              -> the sound "Coach Whistle"
+```
+
+```text
+phone   you choose "Whistle.mp3"         -> the sound "Whistle", with a copy on the phone
+laptop  you open the tab "Sounds"        -> "Whistle", not on this device
+laptop  you choose "coach-whistle.wav"   -> the laptop plays that file for "Whistle"
+phone   you rename it to "Coach"         -> "Coach" on both, each with its own file
+phone   you remove it                    -> gone on both, and from each step that played it
+```
+
+A step can also play a music track from your library. A device finds its own file for that track in the same way as for a track of a playlist, also after a scan. The Music library settings do not list a changed file of such a track.

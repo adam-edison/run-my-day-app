@@ -6,7 +6,7 @@ export function toVoiceMoment(
 ): VoiceMoment {
   const announcements = [...queues.values()].flatMap(queue => queue.announcements);
   const plays = announcements.flatMap(({ play }) => (play === null ? [] : [play]));
-  const left = plays.filter(({ endsAt }) => endsAt > now);
+  const left = plays.filter(({ sounds, endsAt }) => sounds.length > 0 && endsAt > now);
   const [first] = left.sort((one, other) => one.startsAt - other.startsAt);
 
   if (first === undefined) {

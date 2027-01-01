@@ -29,6 +29,7 @@ import { DeviceDefaultSoundClient } from './device-data/api/device-default-sound
 import { DeviceLabelClient } from './device-data/api/device-label.client';
 import { DeviceLoaderClient } from './device-data/api/device-loader.client';
 import { DeviceBlockClient } from './device-data/api/device-block.client';
+import { DeviceOwnSoundClient } from './device-data/api/device-own-sound.client';
 import { DevicePlaylistClient } from './device-data/api/device-playlist.client';
 import { DeviceRoutineClient } from './device-data/api/device-routine.client';
 import { DeviceRunClient } from './device-data/api/device-run.client';
@@ -52,9 +53,11 @@ import { HistoryApiClient } from './history/api/history-api.client';
 import { IdClient } from './id/api/id.client';
 import { MusicCatalogClient } from './music-library/api/music-catalog.client';
 import { MusicFolderAccessClient } from './music-library/api/music-folder-access.client';
+import { MusicTagsClient } from './music-library/api/music-tags.client';
 import { TracksPerPageClient } from './music-library/api/tracks-per-page.client';
 import { MusicSoundClient } from './music-player/api/music-sound.client';
 import { MusicStoreClient } from './music-player/api/music-store.client';
+import { StepTrackClient } from './own-sound/api/step-track.client';
 import { ClipboardClient } from './clipboard/api/clipboard.client';
 import { ScreenWakeLockClient } from './screen-wake-lock/api/screen-wake-lock.client';
 import { CopiedStepsClient } from './task/api/copied-steps.client';
@@ -96,7 +99,10 @@ export function createAppClients(): AppClients {
   const deviceRun = new DeviceRunClient({ deviceLoader, ids, clock });
   const speechLibrary = new SpeechLibraryClient();
   const defaultSoundApi = new DeviceDefaultSoundClient({ deviceData, deviceLoader, ids });
+  const ownSoundApi = new DeviceOwnSoundClient({ deviceData, deviceLoader, ids, clock });
   const musicFolderAccess = new MusicFolderAccessClient();
+  const musicCatalog = new MusicCatalogClient({ deviceData });
+  const stepTracks = new StepTrackClient({ musicCatalog, musicFolderAccess });
   const musicStore = new MusicStoreClient({ deviceData });
   const soundStream = new SoundStreamClient();
   const musicSound = new MusicSoundClient({ musicFiles: musicFolderAccess, soundStream });
@@ -135,7 +141,7 @@ export function createAppClients(): AppClients {
       serverApi: new CalendarApiClient({ serverConnection }),
     }),
     authorizationPage: new AuthorizationPageClient(),
-    musicCatalog: new MusicCatalogClient({ deviceData }),
+    musicCatalog,
     trackPlays: new DeviceTrackPlayClient({ deviceLoader, ids, clock }),
     musicFolderAccess,
     musicSound,
@@ -166,12 +172,16 @@ export function createAppClients(): AppClients {
     announcementPlayer: new AnnouncementPlayerClient({
       speechLibrary,
       ownSounds: defaultSoundApi,
+      soundFiles: ownSoundApi,
+      trackSounds: stepTracks,
       clock,
       soundStream,
       musicSound,
     }),
     defaultSoundApi,
     announcementVolumeApi: new DeviceAnnouncementVolumeClient({ deviceData, deviceLoader }),
-    soundPicker: new SoundPickerClient(),
+    ownSoundApi,
+    stepTracks,
+    soundPicker: new SoundPickerClient({ musicTags: new MusicTagsClient() }),
   };
 }

@@ -10,12 +10,8 @@ import { isDueDayChanged, toPostponeCount } from './postpone.helpers';
 import { toPlacedGroups } from './step-tree.helpers';
 import { isLockedTaskEdited } from './task-lock.helpers';
 import { toCompletionRecord } from './completion-record.helpers';
-import {
-  isDoneStepChanged,
-  keepStepProgress,
-  keepStepSettings,
-  toStatusAfterSteps,
-} from './task-progress.helpers';
+import { isDoneStepChanged } from './done-step.helpers';
+import { keepStepProgress, keepStepSettings, toStatusAfterSteps } from './task-progress.helpers';
 import type { Task } from './task.domain';
 import type { WholeTaskRequest } from './task-request.domain';
 

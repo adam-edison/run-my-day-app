@@ -14,7 +14,7 @@ export function AddRowButton({ ref, label, isOpen, canAdd, onPress }: AddRowButt
     <Pressable
       ref={ref}
       role="button"
-      aria-haspopup="dialog"
+      aria-haspopup={isOpen === undefined ? undefined : 'dialog'}
       aria-expanded={isOpen}
       disabled={!canAdd}
       style={[styles.row, !canAdd && styles.disabledRow]}

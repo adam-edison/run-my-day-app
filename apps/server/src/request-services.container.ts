@@ -9,6 +9,7 @@ import { DayAndTimeService } from './day-and-time/day-and-time.service';
 import { RoutineRepository } from './routine/routine.repository';
 import { RoutineService } from './routine/routine.service';
 import { StepGroupRepository } from './task/step-group.repository';
+import { StepSoundRepository } from './task/step-sound.repository';
 import { TaskTagRepository } from './task/task-tag.repository';
 import { TaskRepository } from './task/task.repository';
 import { DerivedIdClient } from './activity-log/derived-id.client';
@@ -42,6 +43,7 @@ export function addRequestServices(container: AppContainer): void {
     itemEditLogService: asClass(ItemEditLogService).scoped(),
     derivedIdClient: asClass(DerivedIdClient).singleton(),
     stepGroupRepository: asClass(StepGroupRepository).scoped(),
+    stepSoundRepository: asClass(StepSoundRepository).scoped(),
     taskTagRepository: asClass(TaskTagRepository).scoped(),
     taskRepository: asClass(TaskRepository).scoped(),
     taskImageService: asClass(TaskImageService).scoped(),

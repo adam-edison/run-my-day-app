@@ -1,18 +1,18 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ChosenMark } from '../../layout/components/ChosenMark.component';
+import { useStripedRowStyles } from '../../layout/hooks/use-striped-row-styles.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, rowMinHeight } from '../../theme/theme.domain';
+import { fontFamily } from '../../theme/theme.domain';
 import type { MusicChoiceRowProps } from '../music-setting.domain';
 
 export function MusicChoiceRow({ choice, isDisabled, onPress }: MusicChoiceRowProps) {
-  const styles = useStyles();
+  const rowStyles = useStripedRowStyles();
   const { name, detail, isChosen, isStriped } = choice;
   const label = detail === '' ? name : `${name}, ${detail}`;
 
   return (
-    <View role="listitem" style={[styles.item, isStriped && styles.stripedItem]}>
+    <View role="listitem" style={[rowStyles.item, isStriped && rowStyles.stripedItem]}>
       <Pressable
         role="button"
         aria-label={label}
@@ -33,15 +33,8 @@ export function MusicChoiceRow({ choice, isDisabled, onPress }: MusicChoiceRowPr
   );
 }
 
-const useStyles = themedStyles(colors => ({
-  item: {
-    height: rowMinHeight,
-    borderBottomWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
-  },
-  stripedItem: { backgroundColor: colors.stripe },
+const styles = StyleSheet.create({
   row: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 15 },
   name: { flex: 1, minWidth: 0, fontFamily: fontFamily.semibold },
   detail: { flexShrink: 1, maxWidth: '50%', fontSize: 13.5 },
-}));
+});

@@ -6,6 +6,7 @@ import {
   itemIdsSchema,
   itemOrderSchema,
 } from '../change/item-changes.domain';
+import { startSoundChangesSchema } from './start-sound.domain';
 import {
   stepGroupRequestSchema,
   stepRequestSchema,
@@ -20,7 +21,10 @@ const changedGroupSchema = stepGroupRequestSchema
 
 const addedStepSchema = stepRequestSchema.extend(itemIdentityShape);
 
-const changedStepSchema = stepRequestSchema.partial().extend(itemIdentityShape);
+const changedStepSchema = stepRequestSchema
+  .omit({ startSounds: true })
+  .partial()
+  .extend({ ...itemIdentityShape, startSoundChanges: startSoundChangesSchema.optional() });
 
 const groupChangesSchema = z.strictObject({
   added: z.array(stepGroupRequestSchema),
@@ -41,6 +45,10 @@ export const stepChangesSchema = z.strictObject({
 });
 
 export type StepChanges = z.infer<typeof stepChangesSchema>;
+
+export type StepItemChanges = StepChanges['steps'];
+
+export type ChangedStep = StepItemChanges['changed'][number];
 
 export type IdentifiedStepRequest = StepRequest & Identified;
 

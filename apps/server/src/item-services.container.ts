@@ -5,6 +5,7 @@ import {
   type DefaultSoundServices,
 } from './default-sound/default-sound.container';
 import { addLabelServices, type LabelServices } from './label/label.container';
+import { addOwnSoundServices, type OwnSoundServices } from './own-sound/own-sound.container';
 import { addPlaylistServices } from './playlist/playlist.container';
 import {
   addTaskCommentServices,
@@ -18,7 +19,8 @@ export type ItemServices = TaskCommentServices &
   MusicServices &
   BlockServices &
   DefaultSoundServices &
-  LabelServices;
+  LabelServices &
+  OwnSoundServices;
 
 export function addItemServices(container: AppContainer): void {
   addTaskCommentServices(container);
@@ -28,4 +30,5 @@ export function addItemServices(container: AppContainer): void {
   addBlockServices(container);
   addDefaultSoundServices(container);
   addLabelServices(container);
+  addOwnSoundServices(container);
 }
