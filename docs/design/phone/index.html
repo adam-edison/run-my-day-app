@@ -1817,7 +1817,7 @@ PAGES.MusicChoice = () => {
   return subHeader('Music', isAdding ? 'Add a playlist' : 'Choose the music') + `<div class="r view" style="padding-left:15px">${icon('search', 17, SOFT)}<span style="width:8px"></span>${field('musicfind', state.musicFind ?? '', 'Search playlists and tracks', 'musicFind', `class="g bare" placeholder="${isRoutine ? 'Search playlists' : 'Search playlists and tracks'}"`)}</div>` + list(`${isAdding || find ? '' : row([PLAYING, '']) + row(['No music', ''])}${lists.length ? '<h3>Playlists</h3>' + lists.map(row).join('') : ''}${found.length ? '<h3>Tracks</h3>' + found.map(row).join('') : ''}${lists.length + found.length ? '' : empty('No music matches.')}`);
 };
 const musicOf = (routine) => (routine.music ??= routine.name === 'Morning routine' ? ['Calm mornings', 'Focus'] : []);
-const saidRows = (key) => `${pickRow(key + '/talk', 'While something is said', ['Lower the music', 'Pause the music'])}${pref(key + '/talk', 'Lower the music') === 'Lower the music' ? countRow(key + '/duck', 'Lower it to', '%', 40, 0, 100) : ''}`;
+const saidRows = (key) => `${pickRow(key + '/talk', 'During announcements', ['Lower the music', 'Pause the music'])}${pref(key + '/talk', 'Lower the music') === 'Lower the music' ? countRow(key + '/duck', 'Lower it to', '%', 40, 0, 100) : countRow(key + '/talkBack', 'Go back by', 's', 5, 0, 60)}`;
 PAGES.RoutineMusic = () => {
   const routine = routines[top().id], key = 'routine/' + routine.id, mine = musicOf(routine);
   if (!mine.length) return subHeader(esc(routine.name), 'Music') + list(`${goRow('Music', pref(key + '/music', PLAYING), act('musicChoice', key + '/music'))}<h3>Sound</h3>${saidRows(key)}`);
