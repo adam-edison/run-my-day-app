@@ -13,7 +13,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('step loop count migration', () => {
   it('gives each saved step 1 loop, in its task and in the steps of History events', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0019_step_loop_count');
+    await migrateBefore(settings, '20261222181649_step_loop_count');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });
@@ -67,7 +67,7 @@ describe('step loop count migration', () => {
         eventType: 'edited',
         changes: { estimateSeconds: { old: 60, new: 90 } },
       });
-      await migrateBefore(settings, '0060_run_tree');
+      await migrateBefore(settings, '20270103185640_run_tree');
 
       const taskChanges = await migratedTasks.findEventChanges(taskId);
       const stepChanges = await migratedTasks.findEventChanges(stepId);

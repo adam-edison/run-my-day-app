@@ -13,7 +13,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('drop Inbox status migration', () => {
   it('moves tasks, their status before Done, and saved completions from Inbox to Ready', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0051_drop_inbox_status');
+    await migrateBefore(settings, '20270103184140_drop_inbox_status');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });
@@ -68,7 +68,7 @@ describe('drop Inbox status migration', () => {
 
   it('removes the History entries between Inbox and Ready, and names Ready in the others', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0051_drop_inbox_status');
+    await migrateBefore(settings, '20270103184140_drop_inbox_status');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });
@@ -102,7 +102,7 @@ describe('drop Inbox status migration', () => {
         itemId: toStarted,
         changes: { status: { old: 'inbox', new: 'started' } },
       });
-      await migrateBefore(settings, '0060_run_tree');
+      await migrateBefore(settings, '20270103185640_run_tree');
 
       expect(await tasks.findEventChanges(toReady)).toEqual([
         { eventType: 'added', changes: { status: { old: null, new: 'ready' } } },
@@ -118,7 +118,7 @@ describe('drop Inbox status migration', () => {
 
   it('names Ready in view filters that match Inbox, and removes the conditions that leave out Inbox', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0051_drop_inbox_status');
+    await migrateBefore(settings, '20270103184140_drop_inbox_status');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });

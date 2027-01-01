@@ -4,7 +4,7 @@ import { createSharedColumns, createSignedInUserPolicy } from '../database/user-
 import { playlist } from './playlist.schema';
 import { track } from './track.schema';
 
-export const playlistEntry = pgTable(
+export const playlistEntry = pgTable.withRLS(
   'playlist_entry',
   {
     ...createSharedColumns(),
@@ -22,4 +22,4 @@ export const playlistEntry = pgTable(
     index('playlist_entry_user_id_index').on(table.userId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

@@ -1,0 +1,140 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d2a3b4c5-6e7f-4a81-9bac-1d2e3f4a5b6c",
+  "prevIds": [
+    "c1f2a3b4-5d6e-4f70-8a9b-0c1d2e3f4a5b"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "google_calendar_connection",
+        "blocks_calendar_id"
+      ],
+      "writes": [
+        "s|col|public.google_calendar_connection.blocks_calendar_id",
+        "n|col|public.google_calendar_connection.blocks_calendar_id",
+        "e|col|public.google_calendar_connection.blocks_calendar_id"
+      ],
+      "reads": [
+        "n|tbl|public.google_calendar_connection",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "google_calendar_connection",
+        "blocks_calendar_name"
+      ],
+      "writes": [
+        "s|col|public.google_calendar_connection.blocks_calendar_name",
+        "n|col|public.google_calendar_connection.blocks_calendar_name",
+        "e|col|public.google_calendar_connection.blocks_calendar_name"
+      ],
+      "reads": [
+        "n|tbl|public.google_calendar_connection",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "google_calendar_connection"
+      ],
+      "writes": [
+        "s|ck|public.google_calendar_connection.google_calendar_connection_blocks_calendar_is_whole",
+        "n|ck|public.google_calendar_connection.google_calendar_connection_blocks_calendar_is_whole",
+        "e|ck|public.google_calendar_connection.google_calendar_connection_blocks_calendar_is_whole",
+        "n|con|public.google_calendar_connection.google_calendar_connection_blocks_calendar_is_whole"
+      ],
+      "reads": [
+        "n|tbl|public.google_calendar_connection",
+        "n|sch|public",
+        "n|col|public.google_calendar_connection.blocks_calendar_id",
+        "n|col|public.google_calendar_connection.blocks_calendar_name"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "google_calendar_connection"
+      ],
+      "writes": [
+        "s|ck|public.google_calendar_connection.google_calendar_connection_blocks_calendar_id_is_nonblank",
+        "n|ck|public.google_calendar_connection.google_calendar_connection_blocks_calendar_id_is_nonblank",
+        "e|ck|public.google_calendar_connection.google_calendar_connection_blocks_calendar_id_is_nonblank",
+        "n|con|public.google_calendar_connection.google_calendar_connection_blocks_calendar_id_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.google_calendar_connection",
+        "n|sch|public",
+        "n|col|public.google_calendar_connection.blocks_calendar_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "google_calendar_connection",
+        "name": "blocks_calendar_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "google_calendar_connection",
+        "name": "blocks_calendar_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "google_calendar_connection",
+        "name": "google_calendar_connection_blocks_calendar_is_whole",
+        "value": "(\"google_calendar_connection\".\"blocks_calendar_id\" is null) = (\"google_calendar_connection\".\"blocks_calendar_name\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "google_calendar_connection",
+        "name": "google_calendar_connection_blocks_calendar_id_is_nonblank",
+        "value": "\"google_calendar_connection\".\"blocks_calendar_id\" <> ''",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

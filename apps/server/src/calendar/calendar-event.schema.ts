@@ -12,7 +12,7 @@ import {
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 import { blocksCalendar } from './blocks-calendar.schema';
 
-export const calendarEvent = pgTable(
+export const calendarEvent = pgTable.withRLS(
   'calendar_event',
   {
     ...createSharedColumns(),
@@ -48,4 +48,4 @@ export const calendarEvent = pgTable(
     }).onDelete('cascade'),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

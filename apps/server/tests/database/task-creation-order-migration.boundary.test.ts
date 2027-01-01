@@ -13,7 +13,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('task creation order migration', () => {
   it('lists tasks created before the migration oldest first, before a task created after it', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0012_task_creation_order');
+    await migrateBefore(settings, '20261214181649_task_creation_order');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });

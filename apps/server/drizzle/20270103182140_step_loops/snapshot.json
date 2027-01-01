@@ -1,0 +1,245 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "56fd4885-0afc-424a-8a0f-7466a51cf870",
+  "prevIds": [
+    "79b67874-254f-4840-8534-4dd8304c8496"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "step_group",
+        "sequence"
+      ],
+      "writes": [
+        "s|col|public.step_group.sequence",
+        "n|col|public.step_group.sequence",
+        "e|col|public.step_group.sequence"
+      ],
+      "reads": [
+        "n|tbl|public.step_group",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "step_group",
+        "position"
+      ],
+      "writes": [
+        "s|col|public.step_group.position",
+        "n|col|public.step_group.position",
+        "e|col|public.step_group.position"
+      ],
+      "reads": [
+        "n|tbl|public.step_group",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "step",
+        "finished_rounds"
+      ],
+      "writes": [
+        "s|col|public.step.finished_rounds",
+        "n|col|public.step.finished_rounds",
+        "e|col|public.step.finished_rounds"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "step",
+        "finished_loops"
+      ],
+      "writes": [
+        "s|col|public.step.finished_loops",
+        "n|col|public.step.finished_loops",
+        "e|col|public.step.finished_loops"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step_group"
+      ],
+      "writes": [
+        "s|ck|public.step_group.step_group_position_is_in_range",
+        "n|ck|public.step_group.step_group_position_is_in_range",
+        "e|ck|public.step_group.step_group_position_is_in_range",
+        "n|con|public.step_group.step_group_position_is_in_range"
+      ],
+      "reads": [
+        "n|tbl|public.step_group",
+        "n|sch|public",
+        "n|col|public.step_group.position"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_finished_rounds_is_in_range",
+        "n|ck|public.step.step_finished_rounds_is_in_range",
+        "e|ck|public.step.step_finished_rounds_is_in_range",
+        "n|con|public.step.step_finished_rounds_is_in_range"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.finished_rounds"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_finished_loops_is_in_range",
+        "n|ck|public.step.step_finished_loops_is_in_range",
+        "e|ck|public.step.step_finished_loops_is_in_range",
+        "n|con|public.step.step_finished_loops_is_in_range"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.finished_loops"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "sequence",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "name": "step_group_sequence_seq",
+          "type": "always",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "increment": "1",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "finished_rounds",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "finished_loops",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "step_group_position_is_in_range",
+        "value": "\"step_group\".\"position\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "step_finished_rounds_is_in_range",
+        "value": "\"step\".\"finished_rounds\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "step_finished_loops_is_in_range",
+        "value": "\"step\".\"finished_loops\" >= 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

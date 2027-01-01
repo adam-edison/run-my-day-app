@@ -104,7 +104,7 @@ describe('Several blocks calendars with PostgreSQL and a fake Google service', (
       events: [],
       lastReadAt: null,
       blocksCalendarReads: [],
-      daysAhead: 2,
+      daysAhead: 14,
     });
   });
 

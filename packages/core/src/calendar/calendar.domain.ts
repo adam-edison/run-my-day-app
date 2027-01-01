@@ -21,7 +21,7 @@ export const MIN_DAYS_AHEAD = 2;
 
 export const MAX_DAYS_AHEAD = 90;
 
-export const DEFAULT_DAYS_AHEAD = 2;
+export const DEFAULT_DAYS_AHEAD = 14;
 
 export const daysAheadSchema = z.int().min(MIN_DAYS_AHEAD).max(MAX_DAYS_AHEAD);
 

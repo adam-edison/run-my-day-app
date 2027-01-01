@@ -8,6 +8,20 @@ Week view   -> Mon Mar 2 to Wed Mar 4; no forward, because the window ends in th
 Day view    -> Mon Mar 2; forward stops at Wed Mar 4, the last day read
 ```
 
+The plan view also has the list "Overbooked". It shows only the overbooked blocks of 7 days: today and the 6 days after it. Each block is under its day, and a day without an overbooked block is not shown. When your calendar has been read for fewer days, you see only those days, and the line says until when it has been read. When no block is overbooked, a message says so.
+
+```text
+Today: Monday, Mar 2; calendar read window: 14 days
+Mon Mar 2   Errands 10:00-10:20, 32 min of work
+            Evening 19:00-20:00, 15 min of work
+Tue Mar 3   Reading 19:00-20:00, 10 min of work
+Sun Mar 8   Garden 10:00-10:20, 25 min of work
+Mon Mar 9   Cleaning 10:00-10:20, 25 min of work
+
+Overbooked  -> Mon Mar 2   Errands, over by 12 min
+               Sun Mar 8   Garden, over by 5 min
+```
+
 Each block shows its time, its length, the estimated work that fits in it, and the minutes it is overbooked by. In the app, an overbooked block shows only the minutes it is overbooked by. A block's length for the plan is its length minus its buffer. The estimated work counts only the tasks that play that day. Each block lists the routines and tasks expected in it, with their estimates, in the order they run. A task that a block would not reach before it ends is listed only in the next block it lands in. The plan follows the same placement as unscheduled tasks.
 
 ```text
