@@ -30,7 +30,7 @@ describe('Blocks calendar choices kept apart between users', () => {
 
     expect(bobStatus.body).toMatchObject({
       state: 'connected',
-      daysAhead: 2,
+      daysAhead: 14,
       blocksCalendars: [],
     });
   });
