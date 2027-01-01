@@ -307,7 +307,8 @@ const state = {
 };
 const TABS = { Plan: ['Schedule', 'Routines', 'Blocks', 'Tasks', 'Notes'], Progress: ['Progress', 'Reports', 'Trophies', 'History', 'Metrics'], Music: ['Library', 'Playlists', 'Sounds'] };
 const top = () => state.stack[state.stack.length - 1];
-const pagesToKeep = () => { const at = state.stack.findIndex((page) => page.page === 'Settings'); return (at < 0 ? state.stack : state.stack.slice(0, at)).filter((page) => !['Run', 'RunSteps'].includes(page.page)); };
+const isSettings = ({ page }) => ['Settings', 'Setting'].includes(page);
+const pagesToKeep = () => { const at = state.stack.findIndex(isSettings); return (at < 0 ? state.stack : state.stack.slice(0, at)).filter((page) => !['Run', 'RunSteps'].includes(page.page)); };
 const moveTo = (area, stack) => { state.left[state.area] = pagesToKeep(); state.area = area; state.stack = stack ?? state.left[area] ?? []; };
 const here = () => state.signedOut ?? top()?.page ?? (state.area === 'Home' ? 'Home' : state.tab[state.area]);
 const account = () => `<button class="b" aria-label="Account" title="Account" ${act('menu', 'account')}><span class="av">A</span></button>`;
@@ -1293,7 +1294,7 @@ const musicBar = () => {
   const keys = `${button('previous', 'Previous track', 'song', -1)}<button class="b" aria-label="${press}" title="${press}" ${act('music')}>${icon(state.playing ? 'pause' : 'play', 22, INK, 2.25)}</button>${button('skip', 'Next track', 'song', 1)}`;
   return `<div class="r musicbar" ${act('trackEdit', state.song)}><span class="cover">${icon('music', 20)}</span><div class="g"><div class="r player">${names}${keys}</div><div class="r seek"><span class="m num">1:12</span><span class="g track"><i></i></span><span class="m num">${length}</span></div></div></div>`;
 };
-const isNow = (name) => name === state.area && !state.stack.some((page) => page.page === 'Settings');
+const isNow = (name) => name === state.area && !state.stack.some(isSettings);
 const nav = () => {
   if (onRun() || state.signedOut) return '';
   if (state.songPicks) return songTools();
@@ -1307,16 +1308,19 @@ const otherTab = () => `<div style="flex:1;display:flex;flex-direction:column;al
 const scrolls = {};
 let lastKey = '', lastPlace = null;
 const PLACE_KEY = 'run-my-day-mockup-place';
+const drawPage = () => { try { return pageHtml(); } catch (error) { if (!state.stack.length) throw error; state.stack = []; return pageHtml(); } };
+const pageOnly = (text) => { const { area, stack } = JSON.parse(text); return JSON.stringify([area, stack]); };
 const placeText = () => JSON.stringify({ area: state.area, tab: state.tab, stack: state.stack, left: state.left });
-const openPlace = (text) => { Object.assign(state, { overlay: null, dialog: null, pick: null, query: null, songPicks: null, selecting: null, inserting: false, noteEditing: false, ended: null }, JSON.parse(text)); lastPlace = placeText(); };
+const openPlace = (text) => { Object.assign(state, JSON.parse(text)); lastPlace = placeText(); };
+const goBackTo = (text) => { const { area, tab, stack } = JSON.parse(text); Object.assign(state, { overlay: null, dialog: null, pick: null, query: null, songPicks: null, selecting: null, inserting: false, noteEditing: false, ended: null }); moveTo(area, stack); state.tab[area] = tab[area]; lastPlace = placeText(); window.history.replaceState(lastPlace, ''); localStorage.setItem(PLACE_KEY, lastPlace); };
 function keepPlace() {
   const text = placeText();
   if (text === lastPlace) return;
-  if (lastPlace === null) window.history.replaceState(text, ''); else window.history.pushState(text, '');
+  if (lastPlace === null || pageOnly(text) === pageOnly(lastPlace)) window.history.replaceState(text, ''); else window.history.pushState(text, '');
   lastPlace = text;
   localStorage.setItem(PLACE_KEY, text);
 }
-window.addEventListener('popstate', (event) => { if (!event.state) return; openPlace(event.state); localStorage.setItem(PLACE_KEY, event.state); render(); });
+window.addEventListener('popstate', (event) => { if (!event.state) return; goBackTo(event.state); render(); });
 const key = () => here() + (top()?.id ?? '') + (here() === 'Tasks' ? state.view : '');
 function render() {
   const old = $('#list');
@@ -1325,7 +1329,7 @@ function render() {
   const active = $('#phone').contains(document.activeElement) ? document.activeElement : null, focused = active?.id, caret = active?.matches('input, textarea') ? active.selectionStart : null;
   $('#phone').classList.toggle('dark', state.dark);
   $('#phone').classList.toggle('calm', state.calm);
-  $('#phone').innerHTML = state.old ? tooOld() : state.otherTab ? otherTab() : `${updateBar()}${pageHtml()}${jumpButtons()}${musicBar()}${runBar()}${nav()}${overlay()}${dialogLayer()}${pickLayer()}${state.toast ? `<div class="toast r" role="status" ${onRun() ? `style="bottom:${state.toast.above ? 58 : 1}px"` : ''}><span class="g">${state.toast.text}</span>${state.toast.undo ? `<button ${act('undoDone')}>Undo</button>` : ''}<button aria-label="Close" title="Close" ${act('closeToast')}>${icon('close', 16)}</button></div>` : ''}`;
+  $('#phone').innerHTML = state.old ? tooOld() : state.otherTab ? otherTab() : `${updateBar()}${drawPage()}${jumpButtons()}${musicBar()}${runBar()}${nav()}${overlay()}${dialogLayer()}${pickLayer()}${state.toast ? `<div class="toast r" role="status" ${onRun() ? `style="bottom:${state.toast.above ? 58 : 1}px"` : ''}><span class="g">${state.toast.text}</span>${state.toast.undo ? `<button ${act('undoDone')}>Undo</button>` : ''}<button aria-label="Close" title="Close" ${act('closeToast')}>${icon('close', 16)}</button></div>` : ''}`;
   lastKey = key();
   state.quietScroll = true;
   if ($('#list')) $('#list').scrollTop = scrolls[lastKey] ?? 0;
@@ -2462,9 +2466,10 @@ setInterval(() => {
 }, 1000);
 state.run = morning();
 setTimeout(() => { state.connecting = false; render(); }, 1200);
-const firstPlace = placeText();
-const keptPlace = window.history.state ?? localStorage.getItem(PLACE_KEY);
-try { if (keptPlace) openPlace(keptPlace); render(); } catch { openPlace(firstPlace); render(); }
+const closedPlace = localStorage.getItem(PLACE_KEY);
+if (window.history.state) openPlace(window.history.state);
+else if (closedPlace) { openPlace(closedPlace); moveTo('Home', []); lastPlace = null; }
+render();
 })();
 </script>
 </body>

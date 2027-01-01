@@ -70,8 +70,10 @@ mockup are samples.
   - When you press the one that you are already in, you see the list that you came from. For example, you
     open a task in Tasks, and then a step. When you press Plan there, you see Tasks.
   - Settings is never remembered. When you press Plan in Settings, you see the last page of Plan.
-  - The app still remembers these pages after you reload it, or close it and open it again.
-  - The arrow at the top left still goes to the page before, such as from a step to its task.
+  - The app still remembers these pages after you reload it, or close it and open it again. For example,
+    you close the app on a step. The next day, you open it on Home. You press Plan, and you see the step.
+  - The arrow at the top left still goes one level up, such as from a step to its task. It also does
+    this when you came back to the step from Music.
 - Plan has Schedule, Routines, Blocks, Tasks, and Notes. Only the pictures of Schedule and Blocks show
   Schedule in the upper bar. The other pictures are older.
 - Progress has Progress, Reports, Trophies, History, and Metrics.
