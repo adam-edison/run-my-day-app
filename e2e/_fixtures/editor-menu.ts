@@ -23,9 +23,10 @@ export async function checkTaskMenu(page: Page): Promise<void> {
 }
 
 export async function checkTaskSettings(page: Page): Promise<void> {
+  const name = 'Announce this task when it resumes';
   await checkScreen(page, 'the settings of the task', async () => {
     await chooseInEditorMenu(page, 'Task settings');
-    await expect(page.getByRole('switch', { name: 'Say when it resumes' })).toBeVisible();
+    await expect(page.getByRole('switch', { name })).toBeVisible();
   });
   await page.getByRole('button', { name: 'Back to the task' }).click();
 }
