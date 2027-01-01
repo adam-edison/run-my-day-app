@@ -14,6 +14,7 @@ export function StepEditorScreen({
   onBack,
   onOpenMusic,
   onOpenSounds,
+  onOpenTask,
 }: StepEditorScreenProps) {
   const { id, editor } = useOpenTask();
   const { state, stepActions } = editor;
@@ -48,6 +49,7 @@ export function StepEditorScreen({
       onOpenSounds={onOpenSounds}
       onBack={onBack}
       onOpenMusic={onOpenMusic}
+      onOpenTask={onOpenTask}
     />
   );
 }

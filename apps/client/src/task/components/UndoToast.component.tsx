@@ -3,16 +3,16 @@ import { Pressable, Text } from 'react-native';
 import { ClosableToast } from '../../layout/components/ClosableToast.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily } from '../../theme/theme.domain';
-import type { CompletionToastProps } from '../completion.domain';
+import type { UndoToastProps } from '../toast.domain';
 
-export function CompletionToast({ message, canUndo, onUndo, onClose }: CompletionToastProps) {
+export function UndoToast({ message, undoLabel, canUndo, onUndo, onClose }: UndoToastProps) {
   const styles = useStyles();
 
   return (
     <ClosableToast message={message} onClose={onClose}>
       <Pressable
         role="button"
-        aria-label="Undo the completion"
+        aria-label={undoLabel}
         disabled={!canUndo}
         style={[styles.button, !canUndo && styles.disabled]}
         onPress={onUndo}

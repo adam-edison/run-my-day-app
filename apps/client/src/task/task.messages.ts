@@ -14,6 +14,7 @@ import type { TaskMenuNotice } from '@run-my-day/core/task-menu';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 
 import { SAVE_STATUS_TEXTS } from '../form/autosave.messages';
+import { toSplitText } from './step-split.messages';
 import type { TaskListMessageProps } from './task.domain';
 
 const TASK_SAVE_ERRORS: Record<TaskRejection, string> = {
@@ -85,6 +86,7 @@ const TASK_EDITOR_ERRORS: Record<TaskEditorRejection, string> = {
     'The due date or the repeat changed elsewhere, and they no longer fit together. ' +
     'Change one of them to save.',
   undoOutdated: 'This task changed elsewhere after your change, so it cannot be undone.',
+  stepDeleted: 'This step was deleted in the meantime, so it was not split.',
   repeatedStep: repeatedStepMessage,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
   groupTooLong: 'A group can be at most 24 hours. Shorten the group to save again.',
@@ -115,6 +117,10 @@ export function toTaskMenuNoticeText(
   if (notice.type === 'dueMoved') {
     const due = toDueHere(notice.due, moment);
     return `Due ${toNextDueText({ due, today })}.`;
+  }
+
+  if (notice.type === 'split') {
+    return `${toSplitText(notice.count)}.`;
   }
 
   return notice.type === 'refused'

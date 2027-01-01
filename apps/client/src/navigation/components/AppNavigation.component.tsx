@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import type { TaskViewLimit } from '@run-my-day/core/task-view';
+import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
@@ -11,6 +12,7 @@ import { useCapture } from '../hooks/use-capture.hook';
 import { useCurrentPlace } from '../hooks/use-current-place.hook';
 import type { AppNavigationProps } from '../navigation.domain';
 import { HasStepAdderContext, StepAdderContext } from '../step-adder.context';
+import { ViewLimitContext } from '../view-limit.context';
 import { ViewValuesContext } from '../view-values.context';
 import { BottomBar } from './BottomBar.component';
 import { CaptureDialog } from './CaptureDialog.component';
@@ -24,6 +26,8 @@ export function AppNavigation({ isShown, isExpired = false, children }: AppNavig
   const isSidebarShown = isShown && !isPhone;
   const isBottomBarShown = isShown && isPhone && !isBottomBarHidden;
   const capture = useCapture({ isShown, isPhone, isExpired });
+  const [limit, setLimit] = useState<TaskViewLimit | null>(null);
+  const viewLimit = useMemo(() => ({ limit, share: setLimit }), [limit]);
 
   return (
     <CaptureContext value={capture.open}>
@@ -34,9 +38,11 @@ export function AppNavigation({ isShown, isExpired = false, children }: AppNavig
             <CapturedCountContext value={capture.capturedCount}>
               <AddedItemContext value={capture.revealedItem}>
                 <BottomBarContext value={setIsBottomBarHidden}>
-                  <ViewValuesContext value={capture.shareViewValues}>
-                    <StepAdderContext value={capture.shareStepAdder}>{children}</StepAdderContext>
-                  </ViewValuesContext>
+                  <ViewLimitContext value={viewLimit}>
+                    <ViewValuesContext value={capture.shareViewValues}>
+                      <StepAdderContext value={capture.shareStepAdder}>{children}</StepAdderContext>
+                    </ViewValuesContext>
+                  </ViewLimitContext>
                 </BottomBarContext>
               </AddedItemContext>
             </CapturedCountContext>
