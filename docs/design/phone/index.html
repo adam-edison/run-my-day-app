@@ -120,7 +120,7 @@ nav.nav>button.now{color:var(--hereink);font-weight:600;background:var(--here)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:1px;text-align:center;font-size:14.500px}.cal span{height:20px;line-height:20px;font-size:12.5px}.cal button{height:33px;line-height:31px;text-align:center;border-radius:var(--corner);border:1px solid transparent}.cal .again{background:var(--again)}.cal .today{border-color:var(--deep);font-weight:600}.cal .chosen{background:var(--honey);color:var(--on)!important;font-weight:600}
 .dialog{position:absolute;left:14px;right:14px;top:92px;background:var(--surface);border-radius:var(--corner);padding:14px;z-index:6}
 .send{background:var(--honey);border-radius:var(--corner);width:44px}
-.toast{position:absolute;left:12px;right:12px;bottom:178px;min-height:42px;background:#2A2116;color:#FFFDF8;border:1px solid var(--line);border-radius:var(--corner);padding:0 4px 0 14px;font-size:14px;z-index:12;white-space:normal}.toast button{color:#F5C46A;font-weight:600;height:42px;padding:0 10px}
+.toast.over{position:absolute;left:12px;right:12px;margin:0;z-index:12}.toast{flex:none;margin:8px 12px;min-height:42px;background:#2A2116;color:#FFFDF8;border:1px solid var(--line);border-radius:var(--corner);padding:0 4px 0 14px;font-size:14px;z-index:12;white-space:normal}.toast button{color:#F5C46A;font-weight:600;height:42px;padding:0 10px}
 .pointed{box-shadow:inset 0 0 0 3px #1F5FBF!important;border-radius:var(--corner)}
 aside{width:400px;max-width:100%}
 .settings{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
@@ -1305,6 +1305,7 @@ const otherTab = () => `<div style="flex:1;display:flex;flex-direction:column;al
 const scrolls = {};
 let lastKey = '';
 const key = () => here() + (top()?.id ?? '') + (here() === 'Tasks' ? state.view : '');
+const toastRow = () => (state.toast ? `<div class="toast r ${onRun() ? 'over' : ''}" role="status" ${onRun() ? `style="bottom:${state.toast.above ? 58 : 1}px"` : ''}><span class="g">${state.toast.text}</span>${state.toast.undo ? `<button ${act('undoDone')}>Undo</button>` : ''}<button aria-label="Close" title="Close" ${act('closeToast')}>${icon('close', 16)}</button></div>` : '');
 function render() {
   const old = $('#list');
   if (old) scrolls[lastKey] = old.scrollTop;
@@ -1312,7 +1313,7 @@ function render() {
   const active = $('#phone').contains(document.activeElement) ? document.activeElement : null, focused = active?.id, caret = active?.matches('input, textarea') ? active.selectionStart : null;
   $('#phone').classList.toggle('dark', state.dark);
   $('#phone').classList.toggle('calm', state.calm);
-  $('#phone').innerHTML = state.old ? tooOld() : state.otherTab ? otherTab() : `${updateBar()}${pageHtml()}${jumpButtons()}${musicBar()}${runBar()}${nav()}${overlay()}${dialogLayer()}${pickLayer()}${state.toast ? `<div class="toast r" role="status" ${onRun() ? `style="bottom:${state.toast.above ? 58 : 1}px"` : ''}><span class="g">${state.toast.text}</span>${state.toast.undo ? `<button ${act('undoDone')}>Undo</button>` : ''}<button aria-label="Close" title="Close" ${act('closeToast')}>${icon('close', 16)}</button></div>` : ''}`;
+  $('#phone').innerHTML = state.old ? tooOld() : state.otherTab ? otherTab() : `${updateBar()}${pageHtml()}${jumpButtons()}${onRun() ? "" : toastRow()}${musicBar()}${runBar()}${nav()}${overlay()}${dialogLayer()}${pickLayer()}${onRun() ? toastRow() : ""}`;
   lastKey = key();
   state.quietScroll = true;
   if ($('#list')) $('#list').scrollTop = scrolls[lastKey] ?? 0;
