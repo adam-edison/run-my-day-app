@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  chooseBlocksCalendar,
+  chooseBlocksCalendars,
   connectCalendar,
   createCalendarApp,
   createCalendarContainer,
@@ -20,7 +20,7 @@ describe('Google Calendar watches with PostgreSQL and a fake Google service', ()
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
 
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
     const channels = google.calendarWatch.startedChannels;
 
     expect(channels).toMatchObject([
@@ -41,7 +41,7 @@ describe('Google Calendar watches with PostgreSQL and a fake Google service', ()
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
 
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
     await container.cradle.calendarReadRunner.keepWatchForUser(userId);
 
     expect(google.calendarWatch.startedChannels).toEqual([]);
@@ -58,7 +58,7 @@ describe('Google Calendar watches with PostgreSQL and a fake Google service', ()
     const { agent } = await signUpCalendarUser(app, '198.51.100.53');
     google.calendarList.calendars = [{ id: 'blocks-53', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
-    await chooseBlocksCalendar(agent, 'blocks-53');
+    await chooseBlocksCalendars(agent, ['blocks-53']);
     const [firstChannel] = google.calendarWatch.startedChannels;
 
     now = new Date(Date.now() + 143 * HOUR);
@@ -84,8 +84,8 @@ describe('Google Calendar watches with PostgreSQL and a fake Google service', ()
       { id: 'other-id', summary: 'Other' },
     ];
     await connectCalendar(agent);
-    await chooseBlocksCalendar(agent, 'blocks-id');
-    await chooseBlocksCalendar(agent, 'other-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
+    await chooseBlocksCalendars(agent, ['other-id']);
     const [blocksChannel, otherChannel] = google.calendarWatch.startedChannels;
 
     expect(otherChannel?.calendarId).toBe('other-id');
@@ -98,7 +98,7 @@ describe('Google Calendar watches with PostgreSQL and a fake Google service', ()
     const { agent } = await signUpCalendarUser(app, '198.51.100.58');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
     google.rejectIssuedRefreshTokens();
 
     await connectCalendar(agent);
@@ -114,7 +114,7 @@ describe('Google Calendar watches with PostgreSQL and a fake Google service', ()
     const { agent } = await signUpCalendarUser(app, '198.51.100.59');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
 
     google.calendarWatch.account = 'other-account@example.com';
     await connectCalendar(agent);
@@ -130,7 +130,7 @@ describe('Google Calendar watches with PostgreSQL and a fake Google service', ()
     const { agent, userId } = await signUpCalendarUser(app, '198.51.100.60');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
     const [firstChannel] = google.calendarWatch.startedChannels;
 
     const restarted = createCalendarContainer(google, {
@@ -152,7 +152,7 @@ describe('Google Calendar watches with PostgreSQL and a fake Google service', ()
     const { agent } = await signUpCalendarUser(app, '198.51.100.55');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
     const [channel] = google.calendarWatch.startedChannels;
 
     const disconnect = await agent.delete('/api/settings/calendar/connection');
@@ -168,7 +168,7 @@ describe('Google Calendar watches with PostgreSQL and a fake Google service', ()
     const { agent } = await signUpCalendarUser(app, '198.51.100.56');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
 
     google.calendarWatch.failsStop = true;
     const disconnect = await agent.delete('/api/settings/calendar/connection');
@@ -186,12 +186,12 @@ describe('Google Calendar watches with PostgreSQL and a fake Google service', ()
     await connectCalendar(agent);
 
     google.calendarWatch.failsStart = true;
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
     const status = await agent.get('/api/settings/calendar');
     google.calendarWatch.failsStart = false;
     await container.cradle.calendarReadRunner.keepWatchForUser(userId);
 
-    expect(status.body.blocksCalendar).toEqual({ id: 'blocks-id', name: 'Blocks' });
+    expect(status.body.blocksCalendars).toMatchObject([{ id: 'blocks-id', name: 'Blocks' }]);
     expect(google.calendarWatch.startedChannels).toMatchObject([{ calendarId: 'blocks-id' }]);
   });
 });

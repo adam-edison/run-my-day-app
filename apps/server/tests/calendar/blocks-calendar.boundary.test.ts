@@ -34,7 +34,6 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
     expect(status.body).toEqual({
       state: 'connected',
       daysAhead: 2,
-      lastReadAt: null,
       calendars: [
         { id: 'ada@example.com', name: 'ada@example.com' },
         { id: 'errands-id', name: 'Errands' },
@@ -43,7 +42,7 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
         { id: 'room-10-id', name: 'Room 10' },
         { id: 'workouts-id', name: 'Workouts' },
       ],
-      blocksCalendar: null,
+      blocksCalendars: [],
     });
   });
 
@@ -58,20 +57,19 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
 
     await connectCalendar(agent);
     const choice = await agent
-      .put('/api/settings/calendar/blocks-calendar')
-      .send({ calendarId: 'workouts-id' });
+      .put('/api/settings/calendar/blocks-calendars')
+      .send({ calendarIds: ['workouts-id'] });
     const status = await agent.get('/api/settings/calendar');
 
     expect(choice.status).toBe(200);
     expect(status.body).toEqual({
       state: 'connected',
       daysAhead: 2,
-      lastReadAt: expect.any(String),
       calendars: [
         { id: 'ada@example.com', name: 'ada@example.com' },
         { id: 'workouts-id', name: 'Workouts' },
       ],
-      blocksCalendar: { id: 'workouts-id', name: 'Workouts' },
+      blocksCalendars: [{ id: 'workouts-id', name: 'Workouts', lastReadAt: expect.any(String) }],
     });
   });
 
@@ -85,14 +83,18 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
     const { agent } = await signUpCalendarUser(app, '192.0.2.13');
 
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'workouts-id' });
+    await agent
+      .put('/api/settings/calendar/blocks-calendars')
+      .send({ calendarIds: ['workouts-id'] });
     const refused = await agent
-      .put('/api/settings/calendar/blocks-calendar')
-      .send({ calendarId: 'someone-elses-calendar' });
+      .put('/api/settings/calendar/blocks-calendars')
+      .send({ calendarIds: ['someone-elses-calendar'] });
     const status = await agent.get('/api/settings/calendar');
 
     expect(refused.status).toBe(404);
-    expect(status.body).toMatchObject({ blocksCalendar: { id: 'workouts-id', name: 'Workouts' } });
+    expect(status.body).toMatchObject({
+      blocksCalendars: [{ id: 'workouts-id', name: 'Workouts' }],
+    });
   });
 
   it('keeps a blocks calendar removed at Google, so Settings can ask for another', async () => {
@@ -105,7 +107,9 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
     const { agent } = await signUpCalendarUser(app, '192.0.2.14');
 
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'workouts-id' });
+    await agent
+      .put('/api/settings/calendar/blocks-calendars')
+      .send({ calendarIds: ['workouts-id'] });
     google.calendarList.calendars = [
       { id: 'ada@example.com', summary: 'ada@example.com', primary: true },
     ];
@@ -114,9 +118,8 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
     expect(status.body).toEqual({
       state: 'connected',
       daysAhead: 2,
-      lastReadAt: expect.any(String),
       calendars: [{ id: 'ada@example.com', name: 'ada@example.com' }],
-      blocksCalendar: { id: 'workouts-id', name: 'Workouts' },
+      blocksCalendars: [{ id: 'workouts-id', name: 'Workouts', lastReadAt: expect.any(String) }],
     });
   });
 
@@ -130,12 +133,14 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
     const { agent } = await signUpCalendarUser(app, '192.0.2.15');
 
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'workouts-id' });
+    await agent
+      .put('/api/settings/calendar/blocks-calendars')
+      .send({ calendarIds: ['workouts-id'] });
     google.rejectIssuedRefreshTokens();
     const rejected = await agent.get('/api/settings/calendar');
     const choiceWhileRejected = await agent
-      .put('/api/settings/calendar/blocks-calendar')
-      .send({ calendarId: 'ada@example.com' });
+      .put('/api/settings/calendar/blocks-calendars')
+      .send({ calendarIds: ['ada@example.com'] });
     await connectCalendar(agent);
     const reconnected = await agent.get('/api/settings/calendar');
 
@@ -144,7 +149,7 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
     expect(reconnected.body).toMatchObject({
       state: 'connected',
       daysAhead: 2,
-      blocksCalendar: { id: 'workouts-id', name: 'Workouts' },
+      blocksCalendars: [{ id: 'workouts-id', name: 'Workouts' }],
     });
   });
 
@@ -157,8 +162,8 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
     google.calendarList.fails = true;
     const status = await agent.get('/api/settings/calendar');
     const choice = await agent
-      .put('/api/settings/calendar/blocks-calendar')
-      .send({ calendarId: 'ada@example.com' });
+      .put('/api/settings/calendar/blocks-calendars')
+      .send({ calendarIds: ['ada@example.com'] });
 
     expect(status.body).toEqual({ state: 'calendarsUnavailable', daysAhead: 2 });
     expect(choice.body).toEqual({ state: 'calendarsUnavailable', daysAhead: 2 });
@@ -171,8 +176,8 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
 
     await connectCalendar(agent);
     await agent
-      .put('/api/settings/calendar/blocks-calendar')
-      .send({ calendarId: 'ada@example.com' });
+      .put('/api/settings/calendar/blocks-calendars')
+      .send({ calendarIds: ['ada@example.com'] });
     await agent.delete('/api/settings/calendar/connection');
     await connectCalendar(agent);
     const status = await agent.get('/api/settings/calendar');
@@ -180,8 +185,7 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
     expect(status.body).toMatchObject({
       state: 'connected',
       daysAhead: 2,
-      blocksCalendar: null,
-      lastReadAt: null,
+      blocksCalendars: [],
     });
   });
 

@@ -34,9 +34,8 @@ export function toReadCalendar(
   const calendarApi = new CalendarApiFake({
     state: 'connected',
     daysAhead,
-    lastReadAt,
     calendars: [blocksCalendar],
-    blocksCalendar,
+    blocksCalendars: [{ ...blocksCalendar, lastReadAt }],
   });
   calendarApi.events = events;
   return calendarApi;

@@ -35,6 +35,7 @@ interface StartRequest {
 export class GoogleCalendarWatchFake {
   account = 'ada@example.com';
   failsStart = false;
+  refusedCalendarIds: string[] = [];
   failsStop = false;
   readonly startedChannels: FakeChannel[] = [];
   readonly stoppedChannelIds: string[] = [];
@@ -69,12 +70,14 @@ export class GoogleCalendarWatchFake {
   private answerStart({ body, account, url }: StartRequest, response: ServerResponse): void {
     const { id: channelId, token: channelToken = '', address = '' } = body;
 
-    if (this.failsStart || !address.startsWith('https://')) {
+    const calendarId = decodeURIComponent(WATCH_PATTERN.exec(url.pathname)?.[1] ?? '');
+    const isRefused = this.failsStart || this.refusedCalendarIds.includes(calendarId);
+
+    if (isRefused || !address.startsWith('https://')) {
       sendJson(response, 400, { error: { code: 400, message: 'WebHook callback must be HTTPS' } });
       return;
     }
 
-    const calendarId = decodeURIComponent(WATCH_PATTERN.exec(url.pathname)?.[1] ?? '');
     const resourceId = `fake-resource-${randomUUID()}`;
     const expiration = String(Date.now() + WEEK_MILLISECONDS);
     this.startedChannels.push({

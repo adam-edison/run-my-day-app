@@ -1,9 +1,11 @@
 import { asClass } from 'awilix';
 
 import type { AppContainer } from '../app.container';
+import { BlocksCalendarRepository } from './blocks-calendar.repository';
 import { CalendarAccessTokenService } from './calendar-access-token.service';
 import { CalendarBackupCheckService } from './calendar-backup-check.service';
 import { CalendarController } from './calendar.controller';
+import type { BlocksCalendarRepositoryInterface } from './blocks-calendar.domain';
 import type {
   CalendarAccessTokenServiceInterface,
   CalendarConnectionRepositoryInterface,
@@ -57,6 +59,7 @@ export interface CalendarServices {
   calendarEventsReadService: CalendarEventsReadServiceInterface;
   calendarWatchService: CalendarWatchServiceInterface;
   calendarConnectionRepository: CalendarConnectionRepositoryInterface;
+  blocksCalendarRepository: BlocksCalendarRepositoryInterface;
   calendarWatchRepository: CalendarWatchRepositoryInterface;
   calendarEventRepository: CalendarEventRepositoryInterface;
   calendarSettingsRepository: CalendarSettingsRepositoryInterface;
@@ -81,6 +84,7 @@ export function addCalendarServices(container: AppContainer): void {
     calendarListService: asClass(CalendarListService).scoped(),
     calendarEventsReadService: asClass(CalendarEventsReadService).scoped(),
     calendarWatchService: asClass(CalendarWatchService).scoped(),
+    blocksCalendarRepository: asClass(BlocksCalendarRepository).scoped(),
     calendarWatchRepository: asClass(CalendarWatchRepository).scoped(),
     calendarConnectionRepository: asClass(CalendarConnectionRepository).scoped(),
     calendarEventRepository: asClass(CalendarEventRepository).scoped(),

@@ -8,8 +8,8 @@ import type {
   CalendarWatchServiceInterface,
   GoogleCalendarWatchClientInterface,
   WatchStart,
-  WatchTarget,
 } from './calendar-watch.domain';
+import type { BlocksCalendarRepositoryInterface } from './blocks-calendar.domain';
 import type {
   CalendarAccessTokenServiceInterface,
   CalendarConnectionRepositoryInterface,
@@ -31,6 +31,7 @@ export class CalendarWatchService implements CalendarWatchServiceInterface {
   private readonly googleCalendar: GoogleCalendarConfig;
   private readonly userId: string;
   private readonly calendarConnectionRepository: CalendarConnectionRepositoryInterface;
+  private readonly blocksCalendarRepository: BlocksCalendarRepositoryInterface;
   private readonly calendarWatchRepository: CalendarWatchRepositoryInterface;
   private readonly calendarAccessTokenService: CalendarAccessTokenServiceInterface;
   private readonly cryptoClient: CalendarCryptoClientInterface;
@@ -42,6 +43,7 @@ export class CalendarWatchService implements CalendarWatchServiceInterface {
     this.googleCalendar = input.config.googleCalendar;
     this.userId = input.signedInUser.id;
     this.calendarConnectionRepository = input.calendarConnectionRepository;
+    this.blocksCalendarRepository = input.blocksCalendarRepository;
     this.calendarWatchRepository = input.calendarWatchRepository;
     this.calendarAccessTokenService = input.calendarAccessTokenService;
     this.cryptoClient = input.calendarCryptoClient;
@@ -58,18 +60,23 @@ export class CalendarWatchService implements CalendarWatchServiceInterface {
     }
 
     const [connection] = await this.calendarConnectionRepository.lockConnections(this.userId);
-    const calendarId = connection?.blocksCalendar?.id;
 
-    if (connection === undefined || calendarId === undefined) {
+    if (connection === undefined) {
       return;
     }
 
-    const target = { calendarId, address };
+    const calendars = await this.blocksCalendarRepository.listBlocksCalendars(this.userId);
+    const calendarIds = calendars.map(calendar => calendar.id);
     const watches = await this.calendarWatchRepository.listWatches(this.userId);
-    const earlierWatches = watches.filter(watch => !this.isCurrent(watch, target));
-    const hasCurrentWatch = watches.length > earlierWatches.length;
+    const currentWatches = watches.filter(
+      watch => calendarIds.includes(watch.calendarId) && this.isCurrent(watch, address)
+    );
+    const unwatchedIds = calendarIds.filter(
+      calendarId => !currentWatches.some(watch => watch.calendarId === calendarId)
+    );
+    const earlierWatches = watches.filter(watch => !currentWatches.includes(watch));
 
-    if (hasCurrentWatch && earlierWatches.length === 0) {
+    if (unwatchedIds.length === 0 && earlierWatches.length === 0) {
       return;
     }
 
@@ -77,13 +84,10 @@ export class CalendarWatchService implements CalendarWatchServiceInterface {
       const { encryptedRefreshToken } = connection;
       const accessToken =
         await this.calendarAccessTokenService.createAccessToken(encryptedRefreshToken);
-
-      if (!hasCurrentWatch) {
-        await this.startWatch({ accessToken, ...target });
-      }
-
-      await this.calendarWatchRepository.deleteWatches(this.userId, earlierWatches);
-      await this.stopAtGoogle(accessToken, earlierWatches);
+      const refusedIds = await this.startWatches(unwatchedIds, { accessToken, address });
+      const endedWatches = earlierWatches.filter(watch => !refusedIds.includes(watch.calendarId));
+      await this.calendarWatchRepository.deleteWatches(this.userId, endedWatches);
+      await this.stopAtGoogle(accessToken, endedWatches);
     } catch (error) {
       this.reportFailure(error);
     }
@@ -125,10 +129,27 @@ export class CalendarWatchService implements CalendarWatchServiceInterface {
     }
   }
 
-  private isCurrent(watch: CalendarWatch, target: WatchTarget): boolean {
+  private isCurrent(watch: CalendarWatch, address: string): boolean {
     const renewsAt = watch.expiresAt.getTime() - RENEWAL_MILLISECONDS;
-    const isOnTarget = watch.calendarId === target.calendarId && watch.address === target.address;
-    return isOnTarget && renewsAt > this.clockClient.now().getTime();
+    return watch.address === address && renewsAt > this.clockClient.now().getTime();
+  }
+
+  private async startWatches(
+    calendarIds: string[],
+    start: Omit<WatchStart, 'calendarId'>
+  ): Promise<string[]> {
+    const refusedIds: string[] = [];
+
+    for (const calendarId of calendarIds) {
+      try {
+        await this.startWatch({ ...start, calendarId });
+      } catch (error) {
+        this.reportFailure(error);
+        refusedIds.push(calendarId);
+      }
+    }
+
+    return refusedIds;
   }
 
   private async startWatch({ accessToken, calendarId, address }: WatchStart): Promise<void> {

@@ -41,9 +41,8 @@ describe('page of a block', () => {
       blocks: [morning],
       calendarStatus: {
         state: 'connected',
-        calendars: [],
-        blocksCalendar: null,
-        lastReadAt: '2026-12-28T05:00:00.000Z',
+        calendars: [{ id: 'blocks', name: 'Blocks' }],
+        blocksCalendars: [{ id: 'blocks', name: 'Blocks', lastReadAt: '2026-12-28T05:00:00.000Z' }],
         daysAhead: 14,
       },
     });

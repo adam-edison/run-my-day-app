@@ -1,12 +1,14 @@
-import { assertEvent, assign, fromPromise, setup } from 'xstate';
+import { assign, setup } from 'xstate';
 
-import type {
-  CalendarConnectionResult,
-  CalendarConnectionStart,
-  CalendarStatus,
-  ReadAhead,
-} from '../calendar/calendar.domain';
+import type { CalendarConnectionResult } from '../calendar/calendar.domain';
 import { isDaysAheadAllowed, toDaysAhead } from '../calendar/calendar-read-ahead.helpers';
+import {
+  hasSameIds,
+  toBlocksCalendarIds,
+  toSavedChoice,
+  toToggledIds,
+} from './blocks-calendar-choice.helpers';
+import { createCalendarActors } from './calendar-screen.actors';
 import {
   emptyReadAheadDraft,
   toReadAheadDraft,
@@ -17,7 +19,6 @@ import type {
   CalendarScreenContext,
   CalendarScreenEffects,
   CalendarScreenEvent,
-  ChooseBlocksCalendarResult,
 } from './calendar-screen.domain';
 
 export function createCalendarScreenMachine(
@@ -27,40 +28,29 @@ export function createCalendarScreenMachine(
 ) {
   return setup({
     types: {} as { context: CalendarScreenContext; events: CalendarScreenEvent },
-    actors: {
-      loadStatus: fromPromise<CalendarStatus>(({ signal }) =>
-        calendarApi.findCalendarStatus(signal)
-      ),
-      startConnection: fromPromise<CalendarConnectionStart>(({ signal }) =>
-        calendarApi.startCalendarConnection(signal)
-      ),
-      disconnect: fromPromise<CalendarStatus>(({ signal }) =>
-        calendarApi.disconnectCalendar(signal)
-      ),
-      chooseBlocksCalendar: fromPromise<ChooseBlocksCalendarResult, string>(({ input, signal }) =>
-        calendarApi.chooseBlocksCalendar({ calendarId: input }, signal)
-      ),
-      saveReadAhead: fromPromise<ReadAhead, ReadAhead>(({ input, signal }) =>
-        calendarApi.saveReadAhead(input, signal)
-      ),
-    },
+    actors: createCalendarActors(calendarApi),
     guards: {
       isReadAheadAllowed: ({ context }) => {
         const daysAhead = toDaysAhead(context.readAheadDraft.text);
         return isDaysAheadAllowed(daysAhead);
       },
+      isNewChoiceWaiting: ({ context }) => !hasSameIds(context.wantedIds, context.savingIds),
       isReadAheadUnconfirmed: ({ context }) => context.readAheadDraft.problem === 'saveFailed',
     },
   }).createMachine({
     context: {
       status: null,
-      lastReadAt: null,
+      blocksCalendarReads: [],
+      savingIds: [],
+      wantedIds: [],
       message: connectionResult === 'connected' ? null : connectionResult,
       readAheadDraft: emptyReadAheadDraft,
     },
     initial: 'loading',
     on: {
-      eventsRead: { actions: assign({ lastReadAt: ({ event }) => event.lastReadAt }) },
+      eventsRead: {
+        actions: assign({ blocksCalendarReads: ({ event }) => event.blocksCalendarReads }),
+      },
     },
     states: {
       loading: {
@@ -76,7 +66,16 @@ export function createCalendarScreenMachine(
           retried: { target: 'reloading', actions: assign({ message: null }) },
           connectPressed: { target: 'connecting', actions: assign({ message: null }) },
           disconnectPressed: { target: 'disconnecting', actions: assign({ message: null }) },
-          chosen: { target: 'choosing', actions: assign({ message: null }) },
+          blocksCalendarToggled: {
+            target: 'choosing',
+            actions: assign({
+              message: null,
+              wantedIds: ({ context, event }) => {
+                const savedIds = toBlocksCalendarIds(context.status);
+                return toToggledIds(savedIds, event.calendarId);
+              },
+            }),
+          },
           readAheadOpened: {
             target: 'editingReadAhead',
             actions: assign({
@@ -107,18 +106,23 @@ export function createCalendarScreenMachine(
           src: 'disconnect',
           onDone: {
             target: 'ready',
-            actions: assign({ status: ({ event }) => event.output, lastReadAt: null }),
+            actions: assign({ status: ({ event }) => event.output, blocksCalendarReads: [] }),
           },
           onError: { target: 'ready', actions: assign({ message: 'disconnectFailed' }) },
         },
       },
       choosing: {
-        invoke: {
-          src: 'chooseBlocksCalendar',
-          input: ({ event }) => {
-            assertEvent(event, 'chosen');
-            return event.calendarId;
+        entry: assign({ savingIds: ({ context }) => context.wantedIds }),
+        on: {
+          blocksCalendarToggled: {
+            actions: assign({
+              wantedIds: ({ context, event }) => toToggledIds(context.wantedIds, event.calendarId),
+            }),
           },
+        },
+        invoke: {
+          src: 'chooseBlocksCalendars',
+          input: ({ context }) => context.wantedIds,
           onDone: [
             {
               guard: ({ event }) => event.output.type === 'calendarMissing',
@@ -126,12 +130,14 @@ export function createCalendarScreenMachine(
               actions: assign({ message: 'chosenCalendarMissing' }),
             },
             {
+              guard: 'isNewChoiceWaiting',
+              target: 'choosing',
+              reenter: true,
+              actions: assign(({ event }) => toSavedChoice(event.output)),
+            },
+            {
               target: 'ready',
-              actions: assign({
-                lastReadAt: null,
-                status: ({ context, event }) =>
-                  event.output.type === 'chosen' ? event.output.status : context.status,
-              }),
+              actions: assign(({ event }) => toSavedChoice(event.output)),
             },
           ],
           onError: { target: 'ready', actions: assign({ message: 'chooseFailed' }) },

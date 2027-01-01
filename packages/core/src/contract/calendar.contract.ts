@@ -7,7 +7,7 @@ import {
   calendarDaySchema,
   calendarEventsReadSchema,
   calendarStatusSchema,
-  chooseBlocksCalendarSchema,
+  chooseBlocksCalendarsSchema,
   readAheadSchema,
 } from '../calendar/calendar.domain';
 
@@ -36,13 +36,13 @@ export const calendarContract = {
     })
     .input(z.strictObject({}).optional())
     .output(calendarStatusSchema),
-  chooseBlocksCalendar: oc
+  chooseBlocksCalendars: oc
     .route({
       method: 'PUT',
-      path: '/settings/calendar/blocks-calendar',
-      summary: 'Choose the Google calendar whose events start blocks',
+      path: '/settings/calendar/blocks-calendars',
+      summary: 'Choose every Google calendar whose events start blocks',
     })
-    .input(chooseBlocksCalendarSchema)
+    .input(chooseBlocksCalendarsSchema)
     .output(calendarStatusSchema),
   saveReadAhead: oc
     .route({
@@ -56,7 +56,7 @@ export const calendarContract = {
     .route({
       method: 'POST',
       path: '/calendar/events/reads',
-      summary: "Read the signed-in user's blocks calendar events",
+      summary: "Read the events of the signed-in user's blocks calendars",
     })
     .input(z.strictObject({}))
     .output(calendarEventsReadSchema),
@@ -64,7 +64,7 @@ export const calendarContract = {
     .route({
       method: 'GET',
       path: '/calendar/days/{date}',
-      summary: "Read one day of the signed-in user's blocks calendar, without storing it",
+      summary: "Read one day of the signed-in user's blocks calendars, without storing it",
     })
     .input(calendarDaySchema)
     .output(calendarDayReadSchema),

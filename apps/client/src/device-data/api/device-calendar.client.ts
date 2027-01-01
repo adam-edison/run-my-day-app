@@ -4,12 +4,12 @@ import type {
   CalendarDayRead,
   CalendarEventsRead,
   CalendarStatus,
-  ChooseBlocksCalendarRequest,
+  ChooseBlocksCalendarsRequest,
   ReadAhead,
 } from '@run-my-day/core/calendar';
 import type {
   CalendarApiInterface,
-  ChooseBlocksCalendarResult,
+  ChooseBlocksCalendarsResult,
 } from '@run-my-day/core/calendar-screen';
 import type { CalendarEventsApiInterface } from '@run-my-day/core/day-timeline';
 
@@ -44,11 +44,11 @@ export class DeviceCalendarClient implements CalendarApiInterface, CalendarEvent
     return status;
   }
 
-  async chooseBlocksCalendar(
-    request: ChooseBlocksCalendarRequest,
+  async chooseBlocksCalendars(
+    request: ChooseBlocksCalendarsRequest,
     signal: AbortSignal
-  ): Promise<ChooseBlocksCalendarResult> {
-    const result = await this.serverApi.chooseBlocksCalendar(request, signal);
+  ): Promise<ChooseBlocksCalendarsResult> {
+    const result = await this.serverApi.chooseBlocksCalendars(request, signal);
 
     if (result.type === 'chosen') {
       await this.replaceSavedRead();

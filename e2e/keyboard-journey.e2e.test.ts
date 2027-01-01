@@ -1,5 +1,9 @@
 import { createTagByKeyboard } from './_fixtures/add-in-a-row-keyboard';
-import { blocksCalendarMenu, calendarTest, openCalendarPageAsNewUser } from './_fixtures/calendar';
+import {
+  blocksCalendarsSheet,
+  calendarTest,
+  openCalendarPageAsNewUser,
+} from './_fixtures/calendar';
 import { setRepeatButton } from './_fixtures/custom-repeat';
 import { dueRow, repeatRow } from './_fixtures/detail-rows';
 import { dueDateDialog } from './_fixtures/due';
@@ -42,14 +46,15 @@ calendarTest(
       });
       await page.getByRole('button', { name: 'Connect Google Calendar' }).focus();
       await page.keyboard.press('Enter');
-      await page.getByRole('button', { name: 'Blocks calendar, Choose a calendar' }).focus();
+      await page.getByRole('button', { name: 'Blocks calendars, Choose calendars' }).focus();
       await page.keyboard.press('Enter');
-      await expect(
-        blocksCalendarMenu(page).getByRole('menuitem', { name: 'ada@example.com' })
-      ).toBeFocused();
-      await page.keyboard.press('ArrowDown');
-      await page.keyboard.press('Enter');
-      await expect(page.getByRole('button', { name: 'Blocks calendar, Workouts' })).toBeVisible();
+      const workouts = blocksCalendarsSheet(page).getByRole('checkbox', { name: 'Workouts' });
+      await workouts.focus();
+      await page.keyboard.press('Space');
+      await expect(workouts).toBeChecked();
+      await expect(workouts).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('button', { name: 'Blocks calendars, Workouts' })).toBeFocused();
       await page.getByRole('button', { name: 'Back' }).focus();
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL('/settings');

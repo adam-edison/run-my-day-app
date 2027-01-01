@@ -26,9 +26,9 @@ export class CalendarController {
       disconnect: calendar.disconnect.handler(({ context }) =>
         context.scope.cradle.calendarService.disconnect()
       ),
-      chooseBlocksCalendar: calendar.chooseBlocksCalendar.handler(async ({ context, input }) => {
+      chooseBlocksCalendars: calendar.chooseBlocksCalendars.handler(async ({ context, input }) => {
         try {
-          return await context.scope.cradle.calendarService.chooseBlocksCalendar(input);
+          return await context.scope.cradle.calendarService.chooseBlocksCalendars(input);
         } catch (error) {
           throw toCalendarApiError(error);
         }

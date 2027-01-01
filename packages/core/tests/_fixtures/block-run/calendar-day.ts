@@ -228,5 +228,5 @@ export function toEntries(items: (Routine | TaskView)[]): BlockEntry[] {
 }
 
 export function toCalendarRead(events: CalendarEvent[]): BlockScreenLists['calendarRead'] {
-  return { events, lastReadAt: null, daysAhead: 2 };
+  return { events, lastReadAt: null, blocksCalendarReads: [], daysAhead: 2 };
 }

@@ -2,18 +2,18 @@ import type {
   CalendarConnectionResult,
   CalendarConnectionStart,
   CalendarStatus,
-  ChooseBlocksCalendarRequest,
+  ChooseBlocksCalendarsRequest,
 } from '@run-my-day/core/calendar';
 
 import type { GoogleCalendarConfig } from '../app-config.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { LoggerClientInterface } from '../logging/logging.domain';
+import type { BlocksCalendarRepositoryInterface } from './blocks-calendar.domain';
 import {
   type CalendarCallbackQuery,
   type CalendarConnectionRepositoryInterface,
   type CalendarCryptoClientInterface,
   type CalendarEventsReadServiceInterface,
-  type CalendarEventRepositoryInterface,
   type CalendarServiceInput,
   type CalendarServiceInterface,
   GOOGLE_CALENDAR_SCOPES,
@@ -23,7 +23,6 @@ import {
 } from './calendar.domain';
 import type { CalendarWatchServiceInterface } from './calendar-watch.domain';
 import {
-  BlocksCalendarMissingError,
   CalendarNotConfiguredError,
   ExpiredConnectionAttemptError,
   GoogleClientRefusedError,
@@ -37,7 +36,7 @@ export class CalendarService implements CalendarServiceInterface {
   private readonly userId: string;
   private readonly attemptData: string;
   private readonly repository: CalendarConnectionRepositoryInterface;
-  private readonly calendarEventRepository: CalendarEventRepositoryInterface;
+  private readonly blocksCalendarRepository: BlocksCalendarRepositoryInterface;
   private readonly cryptoClient: CalendarCryptoClientInterface;
   private readonly googleOAuthClient: GoogleOAuthClientInterface;
   private readonly calendarListService: CalendarListServiceInterface;
@@ -51,7 +50,7 @@ export class CalendarService implements CalendarServiceInterface {
     this.userId = input.signedInUser.id;
     this.attemptData = `connection-attempt:${this.userId}`;
     this.repository = input.calendarConnectionRepository;
-    this.calendarEventRepository = input.calendarEventRepository;
+    this.blocksCalendarRepository = input.blocksCalendarRepository;
     this.cryptoClient = input.calendarCryptoClient;
     this.googleOAuthClient = input.googleOAuthClient;
     this.calendarListService = input.calendarListService;
@@ -79,20 +78,17 @@ export class CalendarService implements CalendarServiceInterface {
     }
   }
 
-  async chooseBlocksCalendar({ calendarId }: ChooseBlocksCalendarRequest): Promise<CalendarStatus> {
+  async chooseBlocksCalendars({
+    calendarIds,
+  }: ChooseBlocksCalendarsRequest): Promise<CalendarStatus> {
     const status = await this.findStatus();
 
     if (status.state !== 'connected') {
       return status;
     }
 
-    const blocksCalendar = status.calendars.find(calendar => calendar.id === calendarId);
-
-    if (blocksCalendar === undefined) {
-      throw new BlocksCalendarMissingError();
-    }
-
-    await this.calendarEventsReadService.chooseBlocksCalendar(blocksCalendar);
+    const chosen = this.calendarListService.pickCalendars(status, calendarIds);
+    await this.calendarEventsReadService.chooseBlocksCalendars(chosen);
     await this.calendarWatchService.keepWatch();
     const [connection] = await this.repository.findConnections(this.userId);
 
@@ -100,7 +96,8 @@ export class CalendarService implements CalendarServiceInterface {
       return this.toUnconnectedStatus();
     }
 
-    return { ...status, blocksCalendar, lastReadAt: connection.lastReadAt?.toISOString() ?? null };
+    const blocksCalendars = await this.calendarListService.findBlocksCalendars(status.calendars);
+    return { ...status, blocksCalendars };
   }
 
   startConnection(): CalendarConnectionStart {
@@ -132,7 +129,7 @@ export class CalendarService implements CalendarServiceInterface {
 
   async disconnect(): Promise<CalendarStatus> {
     const connections = await this.repository.deleteConnections(this.userId);
-    await this.calendarEventRepository.deleteEvents(this.userId);
+    await this.blocksCalendarRepository.deleteBlocksCalendars(this.userId);
 
     for (const { encryptedRefreshToken } of connections) {
       await this.calendarWatchService.stopWatches([encryptedRefreshToken]);

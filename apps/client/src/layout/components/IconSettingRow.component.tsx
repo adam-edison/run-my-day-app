@@ -6,19 +6,30 @@ import { fontSize, iconStrokeWidth } from '../../theme/theme.domain';
 import type { IconSettingRowProps } from '../setting-row.domain';
 import { OptionLine } from './OptionLine.component';
 
-export function IconSettingRow({ icon: Icon, label, value, children }: IconSettingRowProps) {
+export function IconSettingRow({
+  icon: Icon,
+  label,
+  value,
+  isValueWhole = false,
+  children,
+}: IconSettingRowProps) {
   const { mutedForeground } = useThemeColors();
+  const isLabelWhole = value !== undefined && !isValueWhole;
 
   return (
     <OptionLine>
       <View style={styles.icon}>
         <Icon size={16} color={mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
       </View>
-      <ThemedText numberOfLines={1} style={[styles.label, value !== undefined && styles.whole]}>
+      <ThemedText numberOfLines={1} style={[styles.label, isLabelWhole && styles.whole]}>
         {label}
       </ThemedText>
       {value !== undefined && (
-        <ThemedText variant="muted" numberOfLines={1} style={styles.value}>
+        <ThemedText
+          variant="muted"
+          numberOfLines={1}
+          style={[styles.value, isValueWhole && styles.whole]}
+        >
           {value}
         </ThemedText>
       )}

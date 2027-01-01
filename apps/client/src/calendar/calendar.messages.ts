@@ -1,7 +1,9 @@
 import {
+  type BlocksCalendar,
   type CalendarStatus,
+  type ConnectedCalendarStatus,
   type GoogleCalendarSetting,
-  isBlocksCalendarMissing,
+  listMissingBlocksCalendars,
 } from '@run-my-day/core/calendar';
 import type { CalendarMessage } from '@run-my-day/core/calendar-screen';
 
@@ -19,7 +21,7 @@ export const calendarMessages: Record<CalendarMessage, string> = {
     'client ID or secret. Check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server settings.',
   connectFailed: 'Google Calendar could not be connected. Try again.',
   disconnectFailed: 'Google Calendar could not be disconnected. Try again.',
-  chooseFailed: 'Your blocks calendar was not saved. Try again.',
+  chooseFailed: 'Your blocks calendars were not saved. Try again.',
   chosenCalendarMissing: 'That calendar is no longer in your Google calendars. Choose another.',
 };
 
@@ -56,14 +58,28 @@ export function toProblemText(
     return problemTexts[status.state] ?? null;
   }
 
-  if (!isBlocksCalendarMissing(status) || choiceMessages.has(message)) {
-    return null;
+  const missing = listMissingBlocksCalendars(status);
+  return choiceMessages.has(message) ? null : toMissingText(missing);
+}
+
+export function toChoiceMessageText(message: CalendarMessage | null): string | null {
+  return message !== null && choiceMessages.has(message) ? calendarMessages[message] : null;
+}
+
+export function toBlocksCalendarsText(
+  { calendars, blocksCalendars }: ConnectedCalendarStatus,
+  chosenIds: string[]
+): string {
+  const [chosenId] = chosenIds;
+
+  if (chosenId === undefined) {
+    return 'Choose calendars';
   }
 
-  return (
-    `Your blocks calendar "${status.blocksCalendar?.name ?? ''}" is no longer in your Google ` +
-    'calendars. Choose another blocks calendar.'
-  );
+  const chosen = [...calendars, ...blocksCalendars].find(calendar => calendar.id === chosenId);
+  return chosenIds.length === 1 && chosen !== undefined
+    ? chosen.name
+    : `${chosenIds.length} calendars`;
 }
 
 export function toMissingSettingsText(missingSettings: GoogleCalendarSetting[]): string {
@@ -71,12 +87,26 @@ export function toMissingSettingsText(missingSettings: GoogleCalendarSetting[]):
   return `Google Calendar needs these server settings: ${settingList}.`;
 }
 
-function toListText(settings: GoogleCalendarSetting[]): string {
-  if (settings.length <= 2) {
-    return settings.join(' and ');
+function toMissingText(missing: BlocksCalendar[]): string | null {
+  if (missing.length === 0) {
+    return null;
   }
 
-  const last = settings.at(-1) ?? '';
-  const others = settings.slice(0, -1).join(', ');
+  const quotedNames = missing.map(calendar => `"${calendar.name}"`);
+  const names = toListText(quotedNames);
+  return missing.length === 1
+    ? `Your blocks calendar ${names} is no longer in your Google calendars. ` +
+        'Remove it from your blocks calendars.'
+    : `Your blocks calendars ${names} are no longer in your Google calendars. ` +
+        'Remove them from your blocks calendars.';
+}
+
+function toListText(names: string[]): string {
+  if (names.length <= 2) {
+    return names.join(' and ');
+  }
+
+  const last = names.at(-1) ?? '';
+  const others = names.slice(0, -1).join(', ');
   return `${others}, and ${last}`;
 }
