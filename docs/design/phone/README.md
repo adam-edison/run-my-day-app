@@ -250,6 +250,7 @@ mockup are samples.
 - On the Due page, the date field and the time field each have an X that clears the field. An empty field
   has no X. In the time field, the X is on the left of the clock icon, which opens the
   clock. The clock icon never moves, so you do not press the X by mistake.
+  - The clock icon looks like a button, with a filled background and a border. The X has neither.
 - The three-dot menu of a block has Plan, which opens the plan of that block. It looks like the
   plan of a task view, with the name of the block at the top.
   - It has Week and Month, and opens on Week. It has no Year, because the calendar is read at most 90
