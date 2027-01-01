@@ -168,9 +168,8 @@ mockup are samples.
     routine is running." While the routine is paused, the play buttons work again.
   - The track that plays now still has its pause button.
 - A step and a routine always have a music setting. It is "What is already playing" at first. You can
-  change it to "No music" or a playlist, and on a step also to one track.
-  - A step with a playlist shows "Start" and "When the playlist ends". A step with one track shows
-    only "When the track ends".
+  change it to "No music". A routine can also play a playlist, and a step can also play one track.
+  - A step never has a playlist (#44). A step with one track shows "When the track ends".
   - The Music page of every routine also shows "During announcements", with "Lower the music" and
     "Pause the music". "Lower it to" shows only with "Lower the music". The switch "Rewind after
     announcements" always shows. With it, the music rewinds by the length of the announcement.

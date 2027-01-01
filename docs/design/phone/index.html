@@ -1834,16 +1834,14 @@ PAGES.TaskSettings = () => {
 };
 const TRACK_NAMES = () => tracks.map((track) => [track[0], [track[1], track[4]].filter(Boolean).join(', ')]);
 const stepMusicRows = (key) => {
-  const music = pref(key + '/music', PLAYING), isTrack = tracks.some((track) => track[0] === music);
-  if (music === PLAYING || music === 'No music') return '';
-  if (isTrack) return pickRow(key + '/end', 'When the track ends', ['Repeat it', 'Go silent']);
-  return `${pickRow(key + '/start', 'Start', ['From the beginning', 'Where it stopped'])}${pref(key + '/start') === 'Where it stopped' ? countRow(key + '/back', 'Rewind by', 's', 10, 0, 60) : ''}${pickRow(key + '/end', 'When the playlist ends', ['Repeat it', 'Go silent'])}`;
+  const music = pref(key + '/music', PLAYING);
+  return music === PLAYING || music === 'No music' ? '' : pickRow(key + '/end', 'When the track ends', ['Repeat it', 'Go silent']);
 };
 PAGES.MusicChoice = () => {
   const key = top().id, isRoutine = key.startsWith('routine/'), find = (state.musicFind ?? '').toLowerCase(), fits = ([name, info]) => (name + ' ' + info).toLowerCase().includes(find), isAdding = isRoutine && musicOf(routines[key.split('/')[1]]).length > 0, chosen = isAdding ? null : pref(key, PLAYING);
   const row = ([name, info]) => `<div class="r row plain" ${act('musicPick', name)}><span class="g"><span class="t e" style="display:block">${esc(name)}</span></span><span class="m side">${info}</span>${chosen === name ? icon('tick', 18, DEEP, 2.25) : ''}</div>`;
-  const lists = songLists.filter((one) => !one.archived).map((one) => [one.name, plural(one.songs.length, 'track')]).filter(fits), found = isRoutine ? [] : TRACK_NAMES().filter(fits);
-  return subHeader('Music', isAdding ? 'Add a playlist' : 'Choose the music') + `<div class="r view" style="padding-left:15px">${icon('search', 17, SOFT)}<span style="width:8px"></span>${field('musicfind', state.musicFind ?? '', 'Search playlists and tracks', 'musicFind', `class="g bare" placeholder="${isRoutine ? 'Search playlists' : 'Search playlists and tracks'}"`)}</div>` + list(`${isAdding || find ? '' : row([PLAYING, '']) + row(['No music', ''])}${lists.length ? '<h3>Playlists</h3>' + lists.map(row).join('') : ''}${found.length ? '<h3>Tracks</h3>' + found.map(row).join('') : ''}${lists.length + found.length ? '' : empty('No music matches.')}`);
+  const lists = isRoutine ? songLists.filter((one) => !one.archived).map((one) => [one.name, plural(one.songs.length, 'track')]).filter(fits) : [], found = isRoutine ? [] : TRACK_NAMES().filter(fits);
+  return subHeader('Music', isAdding ? 'Add a playlist' : 'Choose the music') + `<div class="r view" style="padding-left:15px">${icon('search', 17, SOFT)}<span style="width:8px"></span>${field('musicfind', state.musicFind ?? '', isRoutine ? 'Search playlists' : 'Search tracks', 'musicFind', `class="g bare" placeholder="${isRoutine ? 'Search playlists' : 'Search tracks'}"`)}</div>` + list(`${isAdding || find ? '' : row([PLAYING, '']) + row(['No music', ''])}${lists.length ? '<h3>Playlists</h3>' + lists.map(row).join('') : ''}${found.length ? '<h3>Tracks</h3>' + found.map(row).join('') : ''}${lists.length + found.length ? '' : empty('No music matches.')}`);
 };
 const musicOf = (routine) => (routine.music ??= routine.name === 'Morning routine' ? ['Calm mornings', 'Focus'] : []);
 const saidRows = (key) => `${pickRow(key + '/talk', 'During announcements', ['Lower the music', 'Pause the music'])}${pref(key + '/talk', 'Lower the music') === 'Lower the music' ? countRow(key + '/duck', 'Lower it to', '%', 40, 0, 100) : ''}${flipRow(key + '/rewind', 'Rewind after announcements')}`;
