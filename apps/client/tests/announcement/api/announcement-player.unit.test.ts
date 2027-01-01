@@ -170,7 +170,7 @@ describe('announcement player in the browser', () => {
     vi.stubGlobal('fetch', fetchAgain);
 
     player.follow({
-      sounds: [{ ...toSpeech('Stretch', 0, 1), sound: 'default' }],
+      sounds: [{ ...toSpeech('Stretch', 0, 1), sound: { type: 'default', text: 'Stretch' } }],
       nextTexts: [],
       isRunGoing: true,
     });

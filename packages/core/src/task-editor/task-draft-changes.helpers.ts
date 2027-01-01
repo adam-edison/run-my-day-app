@@ -57,7 +57,8 @@ export function hasDraftChange({ fields, tagChanges, stepChanges }: TaskDraftCha
 export function isTextOnlyChange({ stepChanges }: TaskDraftChange): boolean {
   const { groups, steps, order } = stepChanges;
   const moved = [...groups.added, ...groups.deletedIds, ...steps.added, ...steps.deletedIds];
-  return moved.length === 0 && order === undefined;
+  const isSoundChanged = steps.changed.some(step => step.startSoundChanges !== undefined);
+  return moved.length === 0 && order === undefined && !isSoundChanged;
 }
 
 export function joinDraftChanges(older: TaskDraftChange, newer: TaskDraftChange): TaskDraftChange {
@@ -137,10 +138,10 @@ function toChangedSteps(draft: TaskDraft, changes: StepChanges) {
   const { groups, steps } = applyStepChanges(before, changes);
   const stepDrafts = steps.map((step): StepDraft => {
     const { id, title, estimateSeconds, groupId = null, progress = freshProgress } = step;
-    const { loopCount = 1, runsInBackground, announcesStart, music } = step;
+    const { loopCount = 1, runsInBackground, announcesStart, startSounds, music } = step;
     const { waitForDone = defaultStepWaitForDone } = step;
     const current = draft.steps.find(candidate => candidate.key === id);
-    const flags = { waitForDone, runsInBackground, announcesStart, music };
+    const flags = { waitForDone, runsInBackground, announcesStart, startSounds, music };
     const settings = { key: id, title, estimateSeconds, loopCount, ...flags, groupId };
 
     if (current === undefined) {

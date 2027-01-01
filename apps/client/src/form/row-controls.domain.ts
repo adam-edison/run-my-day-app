@@ -113,7 +113,7 @@ export const entryRowContentsStyle = {
 export interface AddRowButtonProps {
   ref?: Ref<ViewElement>;
   label: string;
-  isOpen: boolean;
+  isOpen?: boolean;
   canAdd: boolean;
   onPress: () => void;
 }

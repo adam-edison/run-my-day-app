@@ -1,6 +1,7 @@
 import type { Block, BlockRefusal } from '../block/block.domain';
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type { Label } from '../label/label.domain';
+import type { OwnSound } from '../own-sound/own-sound.domain';
 import type { Playlist, PlaylistRejection } from '../playlist/playlist.domain';
 import type { SavedRoutine } from '../routine/routine.domain';
 import type { RoutineEditorRejection } from '../routine-editor/routine-editor.domain';
@@ -42,4 +43,5 @@ export interface DeviceCopy {
   blocks: Block[];
   playedTracks: PlayedTrack[];
   labels: Label[];
+  ownSounds: OwnSound[];
 }

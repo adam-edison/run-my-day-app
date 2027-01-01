@@ -38,6 +38,7 @@ const SETTLED_REJECTIONS: Partial<Record<OutboxChange['type'], string[]>> = {
   updateLabel: ['notFound'],
   moveLabel: ['notFound', 'moveRefused'],
   deleteLabel: ['notFound'],
+  renameOwnSound: ['notFound'],
 };
 
 export class SyncServerClient implements SyncServerInterface {

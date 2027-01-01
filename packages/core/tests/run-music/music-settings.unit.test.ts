@@ -4,7 +4,8 @@ import { toStepChanges } from '../../src/activity-log/step-events.helpers';
 import { listHistoryEntries, toHistoryDays } from '../../src/history-screen/history-screen';
 import type { SavedRoutine } from '../../src/routine/routine';
 import { changeStepMusicDraft, pasteItems } from '../../src/task-editor/task-editor';
-import { isDoneStepChanged, keepStepSettings } from '../../src/task/task-progress.helpers';
+import { isDoneStepChanged } from '../../src/task/done-step.helpers';
+import { keepStepSettings } from '../../src/task/task-progress.helpers';
 import {
   startReadyRoutineEditor,
   toRoutine,
@@ -104,7 +105,8 @@ describe('the music of a step', () => {
     const before = toTwoDeviceTask('Clean kitchen', [{ ...dishes, music: kitchen }]);
     const after = { ...before, steps: [{ ...dishes, music: { type: 'track' as const, track } }] };
 
-    const changes = toStepChanges(before, after, [{ id: kitchen.playlistId, name: 'Kitchen' }]);
+    const playlists = [{ id: kitchen.playlistId, name: 'Kitchen' }];
+    const changes = toStepChanges({ before, after, ownSounds: [], playlists });
 
     expect(changes).toMatchObject([
       {

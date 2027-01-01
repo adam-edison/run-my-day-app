@@ -163,6 +163,8 @@ export function toTaskSaveProblem(state: TaskEditorState, isErrorShown: boolean)
     : 'Not saved. Fix the errors on the task page to save.';
 }
 
+export const STEP_NOT_FOUND = 'This step is no longer in the task.';
+
 export function toStepPageProblem(state: TaskEditorState, isErrorShown: boolean): string | null {
   return toTaskSaveProblem(state, isErrorShown) ?? toTaskErrorMessage(state);
 }

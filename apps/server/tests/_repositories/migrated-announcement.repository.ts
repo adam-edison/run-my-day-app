@@ -4,7 +4,10 @@ import type {
   Database,
   RepositoryDatabaseClientInterface,
 } from '../../src/database/database.domain';
-import type { MigratedAnnouncementSettings } from './migrated-announcement.domain';
+import type {
+  MigratedAnnouncementSettings,
+  MigratedStepSound,
+} from './migrated-announcement.domain';
 
 export class MigratedAnnouncementRepository {
   private readonly database: Database;
@@ -28,6 +31,17 @@ export class MigratedAnnouncementRepository {
         insert into "step" ("user_id", "task_id", "position", "title", "estimate_seconds", "loop_count", "wait_for_done", "status")
         select ${userId}, "id", 0, ${title}, 300, 1, false, 'ready' from "saved"`
     );
+  }
+
+  async findStepSounds(userId: string): Promise<MigratedStepSound[]> {
+    const result = await this.database.execute<MigratedStepSound>(
+      sql`select "step"."title", "step_sound"."type", "step_sound"."position",
+          "step_sound"."id" = "step"."id" as "hasIdOfStep"
+        from "step"
+        left join "step_sound" on "step_sound"."step_id" = "step"."id"
+        where "step"."user_id" = ${userId}`
+    );
+    return result.rows;
   }
 
   async findSettings(userId: string): Promise<MigratedAnnouncementSettings[]> {

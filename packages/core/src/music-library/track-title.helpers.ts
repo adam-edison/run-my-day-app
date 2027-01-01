@@ -1,9 +1,16 @@
 import type { CatalogTrack } from './music-library.domain';
 
-const titleRules: readonly (readonly [RegExp, string])[] = [
+const fileNameRules: [RegExp, string][] = [
   [/^.*\//, ''],
   [/\.[^.]*$/, ''],
-  [/^(?:0\d*(?!\d)|\d+(?=\s*[._-]))[\s._-]*(?=.*[\p{L}\p{N}])/u, ''],
+];
+
+const trackNumberRule: [RegExp, string] = [
+  /^(?:0\d*(?!\d)|\d+(?=\s*[._-]))[\s._-]*(?=.*[\p{L}\p{N}])/u,
+  '',
+];
+
+const spaceRules: [RegExp, string][] = [
   [/_/g, ' '],
   [/(\S)-(?=\S)/g, '$1 '],
   [/\s+/g, ' '],
@@ -12,14 +19,15 @@ const titleRules: readonly (readonly [RegExp, string])[] = [
 const wordStart = /(?:^|\s)[("'[]*\p{Ll}/gu;
 
 export function toShownTitle({ title, path }: Pick<CatalogTrack, 'title' | 'path'>): string {
-  return title ?? toTitleFromPath(path);
+  return title ?? toCleanName(path, [...fileNameRules, trackNumberRule, ...spaceRules]);
 }
 
-function toTitleFromPath(path: string): string {
+export function toFileTitle(fileName: string): string {
+  return toCleanName(fileName, [...fileNameRules, ...spaceRules]);
+}
+
+function toCleanName(path: string, rules: [RegExp, string][]): string {
   const typedPath = path.normalize('NFC');
-  const cleaned = titleRules.reduce(
-    (text, [pattern, value]) => text.replace(pattern, value),
-    typedPath
-  );
+  const cleaned = rules.reduce((text, [pattern, value]) => text.replace(pattern, value), typedPath);
   return cleaned.trim().replace(wordStart, start => start.toLocaleUpperCase());
 }

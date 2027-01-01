@@ -11,6 +11,9 @@ export default function StepEditor() {
     <ScreenLayout title="Step">
       <StepEditorScreen
         itemKey={step}
+        onOpenSounds={() =>
+          router.push({ pathname: '/tasks/[id]/steps/[step]/sounds', params: { id, step } })
+        }
         onBack={() => goBackOr({ pathname: '/tasks/[id]', params: { id } })}
         onOpenMusic={() =>
           router.push({ pathname: '/tasks/[id]/steps/[step]/music', params: { id, step } })
