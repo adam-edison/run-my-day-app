@@ -1,0 +1,73 @@
+import { Temporal } from 'temporal-polyfill';
+
+import { toCalendarReadWindow } from '../calendar/calendar-read-window.helpers';
+import type { CalendarEventsRead } from '../calendar/calendar.domain';
+import {
+  toCalendarDate,
+  toFirstDayOfWeekAt,
+  toTimeZoneAt,
+  toUserDate,
+} from '../day-and-time/user-date.helpers';
+import type { TimelineMoment } from '../day-timeline/day-timeline.domain';
+import { toStartText } from '../day-timeline/timeline-moment.helpers';
+import { toWeekStart } from '../task/due-picker.helpers';
+import { toDaysOfRange, toShiftedDay } from '../task-view-plan/plan-dates.helpers';
+import { toDayTitle, toShortDate } from '../task-view-plan/plan-text.helpers';
+import type { PlanViewPlace, ShownPlanDays } from './plan-view.domain';
+
+const daysPerWeek = 7;
+
+export function toReadEnd(
+  { lastReadAt, daysAhead }: CalendarEventsRead,
+  { history, now }: TimelineMoment
+): string {
+  if (lastReadAt === null) {
+    return now.toString();
+  }
+
+  const timeZone = toTimeZoneAt(history, lastReadAt);
+  return toCalendarReadWindow({ now: lastReadAt, timeZone, daysAhead }).timeMax;
+}
+
+export function toShownPlanDays(
+  { span, move }: PlanViewPlace,
+  timeline: TimelineMoment,
+  readEnd: string
+): ShownPlanDays {
+  const { today, history } = timeline;
+  const readDay = toUserDate(history, readEnd);
+  const lastDay = readDay < today ? today : readDay;
+  const length = span === 'week' ? daysPerWeek : 1;
+  const start = span === 'week' ? toWeekStartOf(timeline) : today;
+  const lastMove = Math.floor(toDaysBetween(start, lastDay) / length);
+  const shownMove = Math.min(move, lastMove);
+  const firstShown = toShiftedDay(start, shownMove * length);
+  const lastShown = toShiftedDay(firstShown, length - 1);
+  const firstDay = firstShown < today ? today : firstShown;
+  return {
+    title: span === 'week' ? `Week of ${toShortDate(firstShown)}` : toDayTitle(firstShown),
+    move: shownMove,
+    isLast: shownMove === lastMove,
+    days: toDaysOfRange({ firstDay, lastDay: lastShown < lastDay ? lastShown : lastDay }),
+  };
+}
+
+export function toReadUntilText(readEnd: string, { history }: TimelineMoment): string {
+  const timeZone = toTimeZoneAt(history, readEnd);
+  const instant = Temporal.Instant.from(readEnd);
+  const time = toStartText(instant, timeZone);
+  const day = toCalendarDate(history, readEnd);
+  const dayTitle = toDayTitle(day);
+  return `Your calendar has been read until ${dayTitle} at ${time}.`;
+}
+
+function toWeekStartOf({ today, history, now }: TimelineMoment): string {
+  const moment = now.toString();
+  const firstDayOfWeek = toFirstDayOfWeekAt(history, moment);
+  const date = Temporal.PlainDate.from(today);
+  return toWeekStart(date, firstDayOfWeek).toString();
+}
+
+function toDaysBetween(from: string, to: string): number {
+  return Temporal.PlainDate.from(from).until(to).days;
+}

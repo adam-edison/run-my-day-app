@@ -15,11 +15,11 @@ describe('blocks page', () => {
 
     expect(await screen.findByText('No blocks yet.')).toBeOnTheScreen();
     const tabs = within(screen.getByLabelText('Plan pages')).getAllByRole('tab');
-    expect(tabs).toHaveLength(3);
-    expect(tabs[0]).toHaveAccessibleName('Routines');
-    expect(tabs[1]).toHaveAccessibleName('Blocks');
-    expect(tabs[2]).toHaveAccessibleName('Tasks');
-    expect(tabs[1]).toBeSelected();
+    expect(tabs).toHaveLength(4);
+    expect(tabs[1]).toHaveAccessibleName('Routines');
+    expect(tabs[2]).toHaveAccessibleName('Blocks');
+    expect(tabs[3]).toHaveAccessibleName('Tasks');
+    expect(tabs[2]).toBeSelected();
     expect(screen.getByRole('button', { name: 'Add a block' })).toBeOnTheScreen();
   });
 

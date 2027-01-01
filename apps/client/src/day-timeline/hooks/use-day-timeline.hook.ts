@@ -6,7 +6,10 @@ import { useAppClients } from '../../app.context';
 import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import { useRunningRoutine } from '../../routine-run/hooks/use-routine-run.hook';
+import type { DeviceDataEvent } from '../../device-data/device-data-event.domain';
 import { useDayRead } from './use-day-read.hook';
+
+const listEvents = new Set<DeviceDataEvent>(['calendarRead', 'calendarDisconnected']);
 
 export function useDayTimeline(daysFromToday: number) {
   const clients = useAppClients();
@@ -39,7 +42,7 @@ export function useDayTimeline(daysFromToday: number) {
   useEffect(
     () =>
       deviceData.subscribe(event => {
-        if (event === 'calendarRead') {
+        if (listEvents.has(event)) {
           refresh();
         }
       }),
@@ -50,6 +53,7 @@ export function useDayTimeline(daysFromToday: number) {
     input: savedDay && { ...savedDay, dayRead },
     isRunGoing,
     hasFailed: snapshot.value === 'loadFailed',
+    refresh,
     retry: refreshDay,
   };
 }

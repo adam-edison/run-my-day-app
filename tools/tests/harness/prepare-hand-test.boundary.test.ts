@@ -23,7 +23,7 @@ const STATIC_CHECKS = [
 ];
 
 describe('preparing a branch for a hand test', () => {
-  describe('when main moved on and every check passes', () => {
+  describe('when it merges main and every check passes', () => {
     it('merges main, runs the checks and the tests of the branch, pushes, and reports', async () => {
       const harness = await runWithLoggedChecks(await createHarness([]));
       const repository = await createTicketRepository(harness);
@@ -34,7 +34,7 @@ describe('preparing a branch for a hand test', () => {
       const pull = makePull(801, { head: { ref: '38-scan', sha: 'abc123' } });
       answerGitHub(harness, { pulls: [pull], 'pulls/801': pull });
 
-      const output = await prepareHandTest(harness, worktree);
+      const output = await prepareHandTest(harness, worktree, { mergesMain: true });
 
       const commit = runGit(worktree, ['rev-parse', '--short', 'HEAD']).trim();
       expect(output).toBe(
@@ -50,7 +50,33 @@ describe('preparing a branch for a hand test', () => {
     });
   });
 
-  describe('when main conflicts with the branch', () => {
+  describe('when it does not merge main', () => {
+    it('checks and pushes the branch without the newest main, even when both conflict', async () => {
+      const harness = await runWithLoggedChecks(await createHarness([]));
+      const repository = await createTicketRepository(harness);
+      const { folder, gitHubFolder } = repository;
+      const worktree = await pushTicketBranch(repository, '38-scan', { 'scan.ts': 'branch' });
+      await commitFile(folder, 'scan.ts', 'main');
+      runGit(folder, ['push', '--quiet', 'origin', 'main']);
+      await commitFile(worktree, 'fix.ts', 'fix');
+
+      const output = await prepareHandTest(harness, worktree, { mergesMain: false });
+
+      const commit = runGit(worktree, ['rev-parse', '--short', 'HEAD']).trim();
+      expect(output).toBe(
+        [
+          `Pushed 38-scan at ${commit}.`,
+          'Passed: format:check, lint:check, typecheck, unused:check, duplicates:check, tests',
+          'The branch has no open pull request.',
+        ].join('\n')
+      );
+      expect(await listLoggedChecks(harness)).toEqual(['install', ...STATIC_CHECKS, 'harness']);
+      expect(runGit(gitHubFolder, ['rev-parse', '--short', '38-scan']).trim()).toBe(commit);
+      expect(runGit(worktree, ['branch', '--contains', 'main'])).not.toContain('38-scan');
+    });
+  });
+
+  describe('when it merges main and main conflicts with the branch', () => {
     it('names the files, leaves the merge open, and pushes nothing', async () => {
       const harness = await runWithLoggedChecks(await createHarness([]));
       const repository = await createTicketRepository(harness);
@@ -60,7 +86,7 @@ describe('preparing a branch for a hand test', () => {
       runGit(folder, ['push', '--quiet', 'origin', 'main']);
       const pushedCommit = runGit(gitHubFolder, ['rev-parse', '38-scan']);
 
-      const preparing = prepareHandTest(harness, worktree);
+      const preparing = prepareHandTest(harness, worktree, { mergesMain: true });
 
       await expect(preparing).rejects.toThrow(
         'The newest main conflicts with this branch, and the merge is still open. ' +
@@ -94,7 +120,7 @@ describe('preparing a branch for a hand test', () => {
       await commitFile(worktree, 'scan.unit.test.ts', 'unit');
       const pushedCommit = runGit(repository.gitHubFolder, ['rev-parse', '38-scan']);
 
-      const preparing = prepareHandTest(harness, worktree);
+      const preparing = prepareHandTest(harness, worktree, { mergesMain: false });
 
       const logPath = join(worktree, 'working-files/38', logName);
       await expect(preparing).rejects.toThrow(
@@ -114,7 +140,7 @@ describe('preparing a branch for a hand test', () => {
       const worktree = await pushTicketBranch(repository, '38-scan', { 'scan.ts': 'scan' });
       await writeFile(join(worktree, 'scan.ts'), 'changed');
 
-      const preparing = prepareHandTest(harness, worktree);
+      const preparing = prepareHandTest(harness, worktree, { mergesMain: false });
 
       await expect(preparing).rejects.toThrow(
         'Commit these files, and run this script again. Nothing was pushed:\nscan.ts'
@@ -128,7 +154,7 @@ describe('preparing a branch for a hand test', () => {
       const harness = await runWithLoggedChecks(await createHarness([]));
       const { folder } = await createTicketRepository(harness);
 
-      const preparing = prepareHandTest(harness, folder);
+      const preparing = prepareHandTest(harness, folder, { mergesMain: false });
 
       await expect(preparing).rejects.toThrow(`${folder} is not on the branch of a ticket`);
       expect(await listLoggedChecks(harness)).toEqual([]);

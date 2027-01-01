@@ -1,9 +1,4 @@
-import {
-  toBlockChoices,
-  toBlockEntryRow,
-  toBlockOutlook,
-  toPlannedBlock,
-} from '@run-my-day/core/block-screen';
+import { toBlockChoices, toBlockEntryRow } from '@run-my-day/core/block-screen';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -12,12 +7,13 @@ import { EditorConfirmations } from '../../form/components/EditorConfirmations.c
 import { EditorHeading } from '../../form/components/EditorHeading.component';
 import type { BlockEditorFormProps } from '../block-editor.domain';
 import { toBlockEditorError } from '../block.messages';
+import { useEditedBlockOutlook } from '../hooks/use-block-outlooks.hook';
 import { BlockAddSheet } from './BlockAddSheet.component';
 import { BlockDetails } from './BlockDetails.component';
 import { BlockEntryList } from './BlockEntryList.component';
 import { BlockEntrySheet } from './BlockEntrySheet.component';
 
-export function BlockEditorForm({ editor, moment }: BlockEditorFormProps) {
+export function BlockEditorForm({ id, editor, moment }: BlockEditorFormProps) {
   const { state, savedName, changeSettings } = editor;
   const { phase, isArchived, entries, problem, unconfirmedChange } = state;
   const [isAdding, setIsAdding] = useState(false);
@@ -26,7 +22,7 @@ export function BlockEditorForm({ editor, moment }: BlockEditorFormProps) {
   const rows = entries.map(entry => toBlockEntryRow(entry, moment));
   const openedEntry = entries.find(({ key }) => key === openedKey) ?? null;
   const openedRow = rows.find(({ key }) => key === openedKey);
-  const plannedBlock = toPlannedBlock(savedName, state);
+  const outlook = useEditedBlockOutlook({ id, savedName, state }, moment);
 
   return (
     <View role="form" aria-label="Edit block">
@@ -39,7 +35,7 @@ export function BlockEditorForm({ editor, moment }: BlockEditorFormProps) {
       />
       <BlockDetails
         name={savedName}
-        outlook={toBlockOutlook(plannedBlock, moment)}
+        outlook={outlook}
         bufferMinutes={state.bufferMinutes}
         isRepeating={state.isRepeating}
         canEdit={canEdit}

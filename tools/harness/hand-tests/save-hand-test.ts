@@ -2,11 +2,22 @@ import type { DatabaseSync } from 'node:sqlite';
 
 import { readEntries, removeEntry, saveEntry, saveNotes } from './entry-store';
 import { findNewKey, listCaseKeys, toLastNotesKey } from './case-keys.domain';
-import { hasContent, hasNotes, type HandTest, type ListedHandTest } from './hand-test.domain';
+import {
+  hasContent,
+  hasNotes,
+  NEW_APP,
+  type HandTest,
+  type ListedHandTest,
+} from './hand-test.domain';
 import { readHandTest, saveApp } from './hand-test-store';
 
-const NO_APP = { address: null, commit: null };
-const RESTARTED_APP = { state: 'starting', triedAt: null, refusedMain: null } as const;
+const RESTARTED_APP = {
+  state: 'starting',
+  triedAt: null,
+  refusedCommit: null,
+  refusedMain: null,
+  isMainMerged: false,
+} as const;
 
 export interface NewHandTest {
   ticketNumber: number;
@@ -41,7 +52,7 @@ export function saveHandTest(database: DatabaseSync, published: NewHandTest): vo
       VALUES (?, ?, ?, ?)`
   );
   insert.run(ticketNumber, revision, JSON.stringify(handTest), new Date().toISOString());
-  const app = { ...NO_APP, ...before?.app, ...RESTARTED_APP };
+  const app = { ...NEW_APP, ...before?.app, ...RESTARTED_APP };
   const save = database.prepare(
     `INSERT INTO hand_tests (ticket_number, needs_app, revision, app) VALUES (?, ?, ?, ?)
       ON CONFLICT (ticket_number) DO UPDATE SET

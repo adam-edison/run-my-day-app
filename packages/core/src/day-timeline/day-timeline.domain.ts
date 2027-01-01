@@ -8,6 +8,7 @@ import type {
   CalendarEventsRead,
 } from '../calendar/calendar.domain';
 import type { DayAndTimeHistory, DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type { PlanViewMoment } from '../plan-view/plan-view.domain';
 
 export interface CalendarEventsApiInterface {
   findEvents(signal: AbortSignal): Promise<CalendarEventsRead>;
@@ -33,7 +34,7 @@ export interface DayTimelineInput {
 
 export type HomeDayInput = DayTimelineInput & BlockScreenMoment;
 
-export type DayPageInput = HomeDayInput & { daysFromToday: number };
+export type DayPageInput = HomeDayInput & PlanViewMoment & { daysFromToday: number };
 
 export type ShownDayInput = DayTimelineInput & { daysFromToday: number };
 
