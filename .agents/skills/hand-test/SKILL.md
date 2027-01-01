@@ -51,6 +51,19 @@ The developer must know from the first sentence what to do. Start with "Please t
 
 When some assumptions are new, check them first, as section 2 of the `decide` skill describes. Then show them one at a time, as section 1 of that skill describes. Ask for the test only after the developer has seen every assumption.
 
+When a step of the hand test connects or uses Google Calendar, always give the developer the steps to add the address of the app copy to Google, before you ask for the test. Google refuses the connection with "Error 400: redirect_uri_mismatch" when that address is missing, and each stream has its own address. Do this in its own message:
+
+1. Sign in to the app copy in a real browser, and press "Connect Google Calendar". Read `redirect_uri` and `client_id` from the address of the request to `accounts.google.com`. Never guess them.
+2. Send a picture of where the address goes, and then these steps, with the real values filled in:
+   1. A link that opens the client: `https://console.cloud.google.com/auth/clients/<client_id>?project=<the number before the first hyphen of the client_id>`.
+   2. Under "Authorized redirect URIs", press "Add URI".
+   3. Paste the full `redirect_uri`, which you give alone in a code block.
+   4. Press "Save".
+3. Say that Google can take from 5 minutes to a few hours to accept the address, and ask the developer to tell you when they saved it. When Google already accepts the address, say that they can skip the steps, and ask for the test in the same message.
+4. After they saved it, press "Connect Google Calendar" again until Google no longer shows the error. Then ask for the test.
+
+The address is a local network address, so give it only in this chat, and never on GitHub.
+
 When a note of the developer asks something, answer it first, before the sentence above.
 
 After a fix, add one short bullet for each thing that changed. Say what the developer does and what they then see.
