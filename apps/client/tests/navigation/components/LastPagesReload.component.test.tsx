@@ -2,8 +2,6 @@ import { act, screen, userEvent } from '@testing-library/react-native';
 
 import { AuthenticationFake } from '../../_fakes/authentication/authentication.fake';
 import { SessionFake } from '../../_fakes/authentication/session.fake';
-import { DeletedTaskApiFake } from '../../_fakes/task/deleted-task-api.fake';
-import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { pressArea } from '../../_fixtures/press-area';
 import { reloadAt } from '../../_fixtures/reload-app';
@@ -66,20 +64,6 @@ describe('the last page after a reload', () => {
     await pressArea('Plan');
 
     expect(screen).toHavePathname('/tasks');
-  });
-
-  it('shows that the task could not be found when another device deleted it', async () => {
-    const taskApi = new DeletedTaskApiFake([toTask('a', 'Workout', [5])]);
-    const clients = createAppClientsFake({ taskApi });
-    await openTasks(clients, '/tasks/a');
-    await screen.findByDisplayValue('Workout');
-    await pressArea('Music');
-    taskApi.deleteOnOtherDevice();
-
-    await reloadAt(clients, '/library');
-    await pressArea('Plan');
-
-    expect(await screen.findByText('This task could not be found.')).toBeOnTheScreen();
   });
 
   it('shows the task again after the session ends and you sign in again', async () => {

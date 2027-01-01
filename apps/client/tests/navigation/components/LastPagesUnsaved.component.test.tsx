@@ -44,6 +44,20 @@ describe('going to another area from a page with an empty name', () => {
     expect(taskApi.savedRequests).toEqual([]);
   });
 
+  it('asks on a step when its task has no name', async () => {
+    const { clients } = createRoutineClients([], [toTask('a', 'Workout', [5])]);
+    await openTasks(clients, '/tasks/a');
+    const user = userEvent.setup();
+    await user.clear(await screen.findByDisplayValue('Workout'));
+    await user.press(screen.getByRole('button', { name: 'Settings of Step 1' }));
+    expect(screen).toHavePathname('/tasks/a/steps/a-step-0');
+
+    await pressArea('Music');
+
+    expect(screen.getByText(QUESTION)).toBeOnTheScreen();
+    expect(screen).toHavePathname('/tasks/a/steps/a-step-0');
+  });
+
   it('asks on the page of a routine', async () => {
     const { clients } = createRoutineClients([toRoutine('r', 'Morning', [])], []);
     await openTasks(clients, '/routines/r');

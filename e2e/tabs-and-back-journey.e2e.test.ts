@@ -142,7 +142,7 @@ test('Back of the browser leaves a step, the Notes page, a routine, a finished r
     await page.getByRole('tab', { name: 'Music' }).click();
     await expect(page).toHaveURL('/sounds');
     await page.reload();
-    await page.getByRole('tab', { name: 'Plan' }).click();
+    await page.getByRole('tab', { name: 'Plan' }).press('Enter');
     await expect(stepName).toHaveValue('Exercise 30');
     await page.goBack();
     await expect(page).toHaveURL('/sounds');

@@ -24,7 +24,7 @@ test('3,000 tasks and 999 rows of History draw only the rows near the screen, an
   await copyTaskAsNumberedTasks(testPostgres.settings, { sourceTitle: 'Seed task', count: 3000 });
   await createManualView(page, 'Long order', []);
 
-  await test.step('the list of all tasks scrolls to its last task and back', async () => {
+  await test.step('the list of all tasks scrolls to its last task, stays there after Music, and scrolls back', async () => {
     await page.reload();
     await expect(list.getByRole('link', { name: 'Task 0001', exact: true })).toBeVisible({
       timeout: 20_000,
@@ -34,6 +34,10 @@ test('3,000 tasks and 999 rows of History draw only the rows near the screen, an
     await expect(list.getByRole('link', { name: 'Task 3000', exact: true })).toBeInViewport();
     expect(mostRows).toBeLessThanOrEqual(45);
     await expect(page.getByRole('tablist', { name: 'Areas' })).toBeInViewport({ ratio: 1 });
+    await page.getByRole('tab', { name: 'Music' }).click();
+    await expect(page).toHaveURL('/library');
+    await page.getByRole('tab', { name: 'Plan' }).click();
+    await expect(list.getByRole('link', { name: 'Task 3000', exact: true })).toBeInViewport();
     await list.evaluate(scroller => {
       scroller.scrollTop = 0;
     });

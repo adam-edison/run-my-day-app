@@ -1,7 +1,10 @@
 import { act, screen, userEvent } from '@testing-library/react-native';
 
 import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
+import { DeviceDataFake } from '../../_fakes/device-data/device-data.fake';
 import { RunLogApiFake } from '../../_fakes/routine-run/run-log-api.fake';
+import { DeletedStepTaskApiFake } from '../../_fakes/task/deleted-step-task-api.fake';
+import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { readHighlightedRows } from '../../_fixtures/highlighted-rows';
 import { pressArea } from '../../_fixtures/press-area';
 import { openTimedRun, toRunTask } from '../../_fixtures/routine-run/timed-run';
@@ -69,6 +72,22 @@ describe('coming back to Plan after Music', () => {
 
     expect(screen.queryByRole('button', { name: 'Undo', disabled: false })).toBeNull();
     expect(taskApi.tasks[0]).toMatchObject({ due: { date: '2026-12-17' } });
+  });
+
+  it('shows that the step is gone when another device deleted it', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const taskApi = new DeletedStepTaskApiFake([toTask('a', 'Workout', [5, 10])]);
+    const deviceData = new DeviceDataFake();
+    const clients = { ...createAppClientsFake({ taskApi }), deviceData };
+    await openTasks(clients, '/tasks/a/steps/a-step-1');
+    await screen.findByDisplayValue('Step 2');
+    await pressArea('Music', user);
+    taskApi.deleteStepOnOtherDevice('a-step-1');
+    await act(async () => deviceData.notify('copyReplaced'));
+
+    await pressArea('Plan', user);
+
+    expect(await screen.findByText('This step is no longer in the task.')).toBeOnTheScreen();
   });
 
   it('shows Routines and not the page of the running routine, and starts no new run', async () => {
