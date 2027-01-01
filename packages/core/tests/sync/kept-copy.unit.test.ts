@@ -27,6 +27,7 @@ describe('server copy with refused items kept', () => {
       blocks: [],
       playedTracks: [],
       labels: [],
+      ownSounds: [],
     };
     const device = {
       tasks: [{ ...vitamins, title: 'Take vitamins' }, payRent],
@@ -36,6 +37,7 @@ describe('server copy with refused items kept', () => {
       blocks: [],
       playedTracks: [],
       labels: [],
+      ownSounds: [],
     };
 
     const kept = toKeptCopy(server, device, [vitamins.id]);
@@ -78,6 +80,7 @@ describe('server copy with refused items kept', () => {
     };
     const noOthers = {
       labels: [],
+      ownSounds: [],
       tasks: [],
       taskViews: [],
       playlists: [],
@@ -108,6 +111,7 @@ describe('server copy with refused items kept', () => {
     const deviceErrands = { ...errands, manualOrder: [buyMilkId, payRentId] };
     const noOthers = {
       labels: [],
+      ownSounds: [],
       tasks: [],
       routines: [],
       playlists: [],
@@ -134,6 +138,7 @@ describe('server copy with refused items kept', () => {
     const focus = { ...kitchen, id: '7a2b3c4d-0000-4000-8000-000000000002', name: 'Focus' };
     const noOthers = {
       labels: [],
+      ownSounds: [],
       tasks: [],
       routines: [],
       taskViews: [],

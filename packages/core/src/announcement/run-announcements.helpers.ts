@@ -44,7 +44,7 @@ export function toRunAnnouncements(run: AnnouncedRun): DueAnnouncement[] {
     (one, other) =>
       one.dueAt - other.dueAt || kindsInOrder.indexOf(one.kind) - kindsInOrder.indexOf(other.kind)
   );
-  return inOrder.map(({ key, text, dueAt }) => ({ key, text, dueAt }));
+  return inOrder.map(({ kind: _kind, ...announcement }) => announcement);
 }
 
 export function toPlannedAnnouncements(run: AnnouncedRun): PlannedAnnouncement[] {
@@ -77,7 +77,7 @@ export function toStepAnnouncements(
   step: RunStep,
   { index, dueAt }: Pick<StepMoment, 'index' | 'dueAt'>
 ): PlannedAnnouncement[] {
-  const { entryKey, taskTitle, stepTitle, isResumed } = step;
+  const { entryKey, taskTitle, stepTitle, isResumed, startSounds } = step;
   const key = `${index}:${entryKey}`;
   const startText = toStepStartText(stepTitle);
   const resuming = {
@@ -86,10 +86,11 @@ export function toStepAnnouncements(
     text: toResumingText(taskTitle),
     dueAt,
   };
-  const start = { kind: 'step' as const, key: `${key}:step`, text: startText, dueAt };
+  const start = { kind: 'step' as const, key: `${key}:step`, text: startText, dueAt, startSounds };
+  const isStartAnnounced = isAnnouncementOn(step.announcesStart) && startSounds?.length !== 0;
   return [
     ...(isResumed === true && isAnnouncementOn(step.announcesResuming) ? [resuming] : []),
-    ...(isAnnouncementOn(step.announcesStart) ? [start] : []),
+    ...(isStartAnnounced ? [start] : []),
   ];
 }
 

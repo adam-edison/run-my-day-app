@@ -1,4 +1,3 @@
-import type { StepMusic } from '@run-my-day/core/run-music';
 import type { ChosenTaskStatus, NewTaskDraft, TaskStatus } from '@run-my-day/core/task';
 import type { CapturedTask } from '@run-my-day/core/task-capture';
 import type {
@@ -65,21 +64,6 @@ export interface TaskLoadMessageProps {
   onRetry: () => void;
 }
 
-export interface StepMusicChoiceScreenProps {
-  itemKey: string;
-  onBack: () => void;
-}
-
-export interface StepEditorScreenProps extends StepMusicChoiceScreenProps {
-  onOpenMusic: () => void;
-}
-
-export interface StepMusicRowProps {
-  music: StepMusic | undefined;
-  canEdit: boolean;
-  onPress: () => void;
-}
-
 export type StepStatusAccess = 'locked' | 'waiting' | 'open';
 
 export interface StepStatusRowProps {
@@ -97,6 +81,7 @@ export interface StepEditorProps {
   isTaskOpen: boolean;
   statusAccess: StepStatusAccess;
   saveStatus: SaveStatus;
+  onOpenSounds: () => void;
   onBack: () => void;
   onOpenMusic: () => void;
 }
@@ -112,6 +97,7 @@ export interface StepSettingsProps extends ItemSettingsProps {
   step: StepDraft;
   statusAccess: StepStatusAccess;
   saveStatus: SaveStatus;
+  onOpenSounds: () => void;
   onOpenMusic: () => void;
 }
 

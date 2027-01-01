@@ -108,11 +108,11 @@ export interface TrackTextProps {
 }
 
 export interface TrackAdderProps {
-  notice: Notice;
   onAdd: (track: CatalogTrack) => void;
 }
 
 export interface AddTracksSheetProps extends TrackAdderProps {
+  notice: Notice;
   isOpen: boolean;
   onClose: () => void;
 }

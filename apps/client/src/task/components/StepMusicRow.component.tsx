@@ -2,7 +2,7 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 
 import { SectionHeader } from '../../layout/components/SectionHeader.component';
 import { useMusicText } from '../../music-setting/hooks/use-music-text.hook';
-import type { StepMusicRowProps } from '../task.domain';
+import type { StepMusicRowProps } from '../step-page.domain';
 import { SettingValueRow } from '../../layout/components/SettingValueRow.component';
 
 export function StepMusicRow({ music, canEdit, onPress }: StepMusicRowProps) {

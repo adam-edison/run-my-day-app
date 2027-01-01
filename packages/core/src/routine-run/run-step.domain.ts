@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { routineMusicSchema, stepMusicSchema } from '../run-music/music-setting.domain';
+import { startSoundSchema } from '../task/start-sound.domain';
 import { runSourceSchema } from './run-source.domain';
 
 const countSchema = z.int().nonnegative();
@@ -63,6 +64,7 @@ export const runStepSchema = z.strictObject({
   loopCount: countSchema,
   groups: z.array(runGroupSchema),
   announcesStart: z.boolean().optional(),
+  startSounds: z.array(startSoundSchema).optional(),
   announcesResuming: z.boolean().optional(),
   music: stepMusicSchema.optional(),
   isResumed: z.boolean().optional(),

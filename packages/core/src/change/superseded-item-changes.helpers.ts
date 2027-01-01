@@ -1,4 +1,10 @@
-import type { Identified, ItemChanges, ItemOrder, SupersededOrder } from './item-changes.domain';
+import type {
+  EntryListChanges,
+  Identified,
+  ItemChanges,
+  ItemOrder,
+  SupersededOrder,
+} from './item-changes.domain';
 import { toIds, toItemsById } from './item-changes.helpers';
 
 export function withoutFields<Value extends object>(value: Value, fields: string[]): Value {
@@ -33,4 +39,17 @@ export function withoutNewerOrder({ older, newer, hasAddedItems }: SupersededOrd
   }
 
   return older === undefined ? {} : { order: older };
+}
+
+export function withoutNewerEntryChanges<Entry extends Identified>(
+  older: EntryListChanges<Entry>,
+  newer: EntryListChanges<Entry>
+): EntryListChanges<Entry> {
+  const { added, deletedIds } = withoutNewerItemChanges(
+    { ...older, changed: [] },
+    { ...newer, changed: [] }
+  );
+  const hasAddedItems = added.length > 0;
+  const order = withoutNewerOrder({ older: older.order, newer: newer.order, hasAddedItems });
+  return { added, deletedIds, ...order };
 }

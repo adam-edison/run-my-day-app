@@ -1,22 +1,24 @@
 import { View } from 'react-native';
 
 import { OverText } from '../../block/components/OverText.component';
+import { useStripedRowStyles } from '../../layout/hooks/use-striped-row-styles.hook';
 import { cardPadding } from '../../layout/layout.domain';
 import { RowLink } from '../../navigation/components/RowLink.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, rowMinHeight } from '../../theme/theme.domain';
+import { fontFamily } from '../../theme/theme.domain';
 import type { PlanViewBlockItemProps } from '../plan-view.domain';
 import { toPlanViewBlockLabel } from '../plan-view.messages';
 
 export function PlanViewBlockItem({ block, isStriped }: PlanViewBlockItemProps) {
+  const rowStyles = useStripedRowStyles();
   const styles = useStyles();
   const { blockId, time, name, workText, overMinutes, isNow } = block;
 
   return (
     <View
       role="listitem"
-      style={[styles.item, isStriped && styles.stripedItem, isNow && styles.nowItem]}
+      style={[rowStyles.item, isStriped && rowStyles.stripedItem, isNow && styles.nowItem]}
     >
       <RowLink
         pathname="/blocks/[id]"
@@ -44,13 +46,6 @@ export function PlanViewBlockItem({ block, isStriped }: PlanViewBlockItemProps) 
 }
 
 const useStyles = themedStyles(colors => ({
-  item: {
-    height: rowMinHeight,
-    borderBottomWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
-  },
-  stripedItem: { backgroundColor: colors.stripe },
   nowItem: { backgroundColor: colors.now },
   link: {
     flex: 1,

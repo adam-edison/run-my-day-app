@@ -3,6 +3,7 @@ import type { ChosenSound } from '../default-sound.domain';
 import { firstDefaultSound } from '../default-sound.helpers';
 
 export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
+  readonly canVibrate = false;
   defaultSoundMilliseconds = firstDefaultSound.milliseconds;
 
   constructor(_clients: PlayerClients) {}
@@ -20,6 +21,10 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
   }
 
   tryOut(): void {
+    return undefined;
+  }
+
+  reloadFiles(): void {
     return undefined;
   }
 }

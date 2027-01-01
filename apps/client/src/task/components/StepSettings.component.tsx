@@ -1,9 +1,12 @@
 import { toStepStartText } from '@run-my-day/core/announcement';
-import { formatEstimate, isAnnouncementOn } from '@run-my-day/core/task';
+import { toStartSoundsText } from '@run-my-day/core/own-sound';
+import { formatEstimate, isAnnouncementOn, toStartSounds } from '@run-my-day/core/task';
 import { useState } from 'react';
 
 import { SettingSwitch } from '../../form/components/SettingSwitch.component';
+import { OpenRow } from '../../layout/components/OpenRow.component';
 import { SectionHeader } from '../../layout/components/SectionHeader.component';
+import { useOwnSounds } from '../../own-sound/hooks/use-own-sounds.hook';
 import { StepStartButton } from '../../routine-run/components/StepStartButton.component';
 import type { StepDigitEntry } from '../step-dialog.domain';
 import type { StepSettingsProps } from '../task.domain';
@@ -21,11 +24,14 @@ export function StepSettings({
   canEdit,
   statusAccess,
   saveStatus,
+  onOpenSounds,
   onOpenMusic,
 }: StepSettingsProps) {
+  const ownSounds = useOwnSounds();
   const [openEntry, setOpenEntry] = useState<StepDigitEntry | null>(null);
   const { key, title, estimateSeconds, loopCount, waitForDone, announcesStart } = step;
-  const { runsInBackground = false } = step;
+  const { runsInBackground = false, startSounds } = step;
+  const listedSounds = toStartSounds({ id: key, startSounds });
 
   return (
     <>
@@ -73,6 +79,13 @@ export function StepSettings({
         isDisabled={!canEdit}
         onChange={isOn => stepActions.changeStepAnnouncesStart(key, isOn)}
       />
+      {isAnnouncementOn(announcesStart) && (
+        <OpenRow
+          label="Sounds and vibrations"
+          value={ownSounds === null ? undefined : toStartSoundsText(listedSounds, ownSounds)}
+          onPress={onOpenSounds}
+        />
+      )}
       <StepMusicRow music={step.music} canEdit={canEdit} onPress={onOpenMusic} />
       <StepStartButton
         source={{ type: 'step', id: key, taskId }}

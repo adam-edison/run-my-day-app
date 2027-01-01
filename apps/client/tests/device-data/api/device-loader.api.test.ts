@@ -111,6 +111,7 @@ describe('first read of the device copy', () => {
       blocks: [],
       playedTracks: [],
       labels: [],
+      ownSounds: [],
       history: [],
       defaultSound: { sound: 'correct' },
       loadedAt: '2026-12-17T08:00:00.000Z',

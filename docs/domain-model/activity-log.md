@@ -2,7 +2,7 @@
 
 The activity log records each event with its time, the item it is about, and the old and new values of each field that changed. It records these events:
 
-- Steps: each add and delete, each edit of a step's title, estimate, loop count, wait for done setting, runs in the background setting, step start announcement setting, or music, each step run with its estimate at the time it ran, its real time, the time it was paused, the time added to it, its place in the run, and whether it ended Done, Skipped, or Interrupted, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
+- Steps: each add and delete, each edit of a step's title, estimate, loop count, wait for done setting, runs in the background setting, step start announcement setting, list of sounds and vibrations at its start, or music, each step run with its estimate at the time it ran, its real time, the time it was paused, the time added to it, its place in the run, and whether it ended Done, Skipped, or Interrupted, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
 - Step groups: each add and delete, and each edit of a group's name or loop count.
 - Tasks: every task status change, archives and restores included, each add, each extra completion with the due date that it left unchanged, each missed step, each due date move, each edit of a task field such as its title, each move of its steps into a new order, and each unscheduling with its reason, such as Overbooked.
 - Categories and tags: each add, each rename, and each delete. A delete is one event, not one for each task that had it.
@@ -71,7 +71,7 @@ Step "10 push-ups", estimate 2 min, x 3 loops
                                           -> event: "10 push-ups", loop 3 of 3, 2 min, the step is Done
 ```
 
-A step is an item of its own. Adding, deleting, renaming, or changing the estimate, the loop count, the wait for done setting, the runs in the background setting, the step start announcement setting, or the music of a step is an event on that step, not on its task. The task records only the new order when its steps move. A step's events in one editing session merge the same way: a step added and then renamed in one session is one added event with its last title, and a step added and then deleted in the same session leaves no event.
+A step is an item of its own. Adding, deleting, renaming, or changing the estimate, the loop count, the wait for done setting, the runs in the background setting, the step start announcement setting, the list of sounds and vibrations at the start, or the music of a step is an event on that step, not on its task. The task records only the new order when its steps move. A step's events in one editing session merge the same way: a step added and then renamed in one session is one added event with its last title, and a step added and then deleted in the same session leaves no event.
 
 ```text
 11:00  in "Clean kitchen", you add the step "Floor"
@@ -80,6 +80,13 @@ A step is an item of its own. Adding, deleting, renaming, or changing the estima
 11:03  you leave the task
     -> step "Mop floor": one added event at 11:01
     -> step "Wash dishes": one edit event at 11:02, title "Dishes" -> "Wash dishes"
+```
+
+The event of a changed list holds the whole old list and the whole new list, with the name that each sound had at that moment.
+
+```text
+11:00  in "Workout", you add the sound "Whistle" to the start of the step "Plank"
+    -> step "Plank": one edit event, "Announcement" -> "Announcement, Whistle"
 ```
 
 A step group is an item of its own, the same as a step. Adding, deleting, renaming, or changing the loop count of a group is an event on that group, not on its task. When steps move into or out of a group, the task records its new step order, with the group each step is in. A group's events in one editing session merge the same way as a step's. Ungrouping deletes the group and records the task's new step order. Deleting a group with its steps deletes the group and each of its steps. Moving a whole group records the task's new step order.

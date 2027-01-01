@@ -15,7 +15,7 @@ const defaultSoundNames = [
   'magic',
 ] as const;
 
-const defaultSoundNameSchema = z.enum(defaultSoundNames);
+export const defaultSoundNameSchema = z.enum(defaultSoundNames);
 
 export const defaultSoundSettingsSchema = z.strictObject({
   sound: defaultSoundNameSchema.catch('correct'),
