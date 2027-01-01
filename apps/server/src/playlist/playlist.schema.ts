@@ -8,7 +8,7 @@ import {
   createSignedInUserPolicy,
 } from '../database/user-data-table.schema';
 
-export const playlist = pgTable(
+export const playlist = pgTable.withRLS(
   'playlist',
   {
     ...createArchivableItemColumns(),
@@ -24,4 +24,4 @@ export const playlist = pgTable(
     ),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

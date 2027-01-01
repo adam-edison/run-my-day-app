@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3f6a2c18-5d4e-4b97-a1c3-8e0b7d9f2a64",
+  "prevIds": [
+    "d04332a6-19da-4a03-825d-468f09b1d039"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "calendar_event",
+        "calendar_event_user_id_index"
+      ],
+      "writes": [
+        "s|idx|public.calendar_event_user_id_index",
+        "n|idx|public.calendar_event_user_id_index",
+        "e|idx|public.calendar_event_user_id_index",
+        "n|rel|public.calendar_event_user_id_index"
+      ],
+      "reads": [
+        "e|tbl|public.calendar_event",
+        "n|sch|public",
+        "e|col|public.calendar_event.user_id"
+      ],
+      "sharedWrites": []
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"calendar_event_user_id_index\"]"
+    }
+  ]
+}

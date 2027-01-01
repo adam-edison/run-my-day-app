@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "427b86bf-8a9f-4063-8be2-42af8f5ce262",
+  "prevIds": [
+    "ca6d2753-6d09-47af-a0f1-bf8bcde63fa8"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "applied_change",
+        "completion"
+      ],
+      "writes": [
+        "s|col|public.applied_change.completion",
+        "n|col|public.applied_change.completion",
+        "e|col|public.applied_change.completion"
+      ],
+      "reads": [
+        "n|tbl|public.applied_change",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "applied_change",
+        "name": "completion",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

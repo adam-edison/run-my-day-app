@@ -5,7 +5,7 @@ import { createSignedInUserPolicy } from '../database/user-data-table.schema';
 import { tag } from '../label/label.schema';
 import { task } from './task.schema';
 
-export const taskTag = pgTable(
+export const taskTag = pgTable.withRLS(
   'task_tag',
   {
     taskId: uuid('task_id')
@@ -24,4 +24,4 @@ export const taskTag = pgTable(
     index('task_tag_tag_id_index').on(table.tagId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

@@ -20,7 +20,7 @@ const soundTypes: StartSound['type'][] = [
   'track',
 ];
 
-export const stepSound = pgTable(
+export const stepSound = pgTable.withRLS(
   'step_sound',
   {
     stepId: uuid('step_id')
@@ -56,4 +56,4 @@ export const stepSound = pgTable(
     index('step_sound_track_id_index').on(table.trackId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

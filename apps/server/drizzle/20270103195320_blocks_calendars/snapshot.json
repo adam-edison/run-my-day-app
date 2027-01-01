@@ -1,0 +1,550 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3d302fc1-571b-4285-ba88-ac41cb28bd42",
+  "prevIds": [
+    "b8ddf339-69bf-4448-9c0f-c021a3c8917c"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "blocks_calendar"
+      ],
+      "writes": [
+        "s|tbl|public.blocks_calendar",
+        "n|tbl|public.blocks_calendar",
+        "e|tbl|public.blocks_calendar",
+        "n|rel|public.blocks_calendar",
+        "n|type|public.blocks_calendar",
+        "n|rel|public.blocks_calendar_pkey",
+        "n|rel|public.blocks_calendar_user_id_calendar_id_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "google_calendar_connection"
+      ],
+      "writes": [
+        "s|ck|public.google_calendar_connection.google_calendar_connection_blocks_calendar_is_whole",
+        "n|ck|public.google_calendar_connection.google_calendar_connection_blocks_calendar_is_whole",
+        "e|ck|public.google_calendar_connection.google_calendar_connection_blocks_calendar_is_whole",
+        "n|con|public.google_calendar_connection.google_calendar_connection_blocks_calendar_is_whole"
+      ],
+      "reads": [
+        "n|tbl|public.google_calendar_connection",
+        "n|sch|public",
+        "e|col|public.google_calendar_connection.blocks_calendar_id",
+        "e|col|public.google_calendar_connection.blocks_calendar_name"
+      ]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "google_calendar_connection"
+      ],
+      "writes": [
+        "s|ck|public.google_calendar_connection.google_calendar_connection_blocks_calendar_id_is_nonblank",
+        "n|ck|public.google_calendar_connection.google_calendar_connection_blocks_calendar_id_is_nonblank",
+        "e|ck|public.google_calendar_connection.google_calendar_connection_blocks_calendar_id_is_nonblank",
+        "n|con|public.google_calendar_connection.google_calendar_connection_blocks_calendar_id_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.google_calendar_connection",
+        "n|sch|public",
+        "e|col|public.google_calendar_connection.blocks_calendar_id"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "calendar_event",
+        "calendar_event_user_id_google_event_id_index"
+      ],
+      "writes": [
+        "s|idx|public.calendar_event_user_id_google_event_id_index",
+        "n|idx|public.calendar_event_user_id_google_event_id_index",
+        "e|idx|public.calendar_event_user_id_google_event_id_index",
+        "n|rel|public.calendar_event_user_id_google_event_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_event",
+        "n|sch|public",
+        "e|col|public.calendar_event.user_id",
+        "e|col|public.calendar_event.google_event_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.calendar_event.google_event_id.user_id"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "calendar_event",
+        "calendar_id"
+      ],
+      "writes": [
+        "s|col|public.calendar_event.calendar_id",
+        "n|col|public.calendar_event.calendar_id",
+        "e|col|public.calendar_event.calendar_id"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_event",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "google_calendar_connection",
+        "blocks_calendar_id"
+      ],
+      "writes": [
+        "s|col|public.google_calendar_connection.blocks_calendar_id",
+        "n|col|public.google_calendar_connection.blocks_calendar_id",
+        "e|col|public.google_calendar_connection.blocks_calendar_id"
+      ],
+      "reads": [
+        "n|tbl|public.google_calendar_connection",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "google_calendar_connection",
+        "blocks_calendar_name"
+      ],
+      "writes": [
+        "s|col|public.google_calendar_connection.blocks_calendar_name",
+        "n|col|public.google_calendar_connection.blocks_calendar_name",
+        "e|col|public.google_calendar_connection.blocks_calendar_name"
+      ],
+      "reads": [
+        "n|tbl|public.google_calendar_connection",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "google_calendar_connection",
+        "last_read_at"
+      ],
+      "writes": [
+        "s|col|public.google_calendar_connection.last_read_at",
+        "n|col|public.google_calendar_connection.last_read_at",
+        "e|col|public.google_calendar_connection.last_read_at"
+      ],
+      "reads": [
+        "n|tbl|public.google_calendar_connection",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "calendar_event",
+        "calendar_event_user_id_calendar_id_google_event_id_index"
+      ],
+      "writes": [
+        "s|idx|public.calendar_event_user_id_calendar_id_google_event_id_index",
+        "n|idx|public.calendar_event_user_id_calendar_id_google_event_id_index",
+        "e|idx|public.calendar_event_user_id_calendar_id_google_event_id_index",
+        "n|rel|public.calendar_event_user_id_calendar_id_google_event_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_event",
+        "n|sch|public",
+        "n|col|public.calendar_event.user_id",
+        "n|col|public.calendar_event.calendar_id",
+        "n|col|public.calendar_event.google_event_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "blocks_calendar"
+      ],
+      "writes": [
+        "s|fk|public.blocks_calendar.blocks_calendar_user_id_user_id_fk",
+        "n|fk|public.blocks_calendar.blocks_calendar_user_id_user_id_fk",
+        "e|fk|public.blocks_calendar.blocks_calendar_user_id_user_id_fk",
+        "n|con|public.blocks_calendar.blocks_calendar_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.blocks_calendar",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.blocks_calendar.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "calendar_event"
+      ],
+      "writes": [
+        "s|fk|public.calendar_event.calendar_event_blocks_calendar_fk",
+        "n|fk|public.calendar_event.calendar_event_blocks_calendar_fk",
+        "e|fk|public.calendar_event.calendar_event_blocks_calendar_fk",
+        "n|con|public.calendar_event.calendar_event_blocks_calendar_fk"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_event",
+        "n|sch|public",
+        "n|tbl|public.blocks_calendar",
+        "n|sch|public",
+        "n|col|public.calendar_event.user_id",
+        "n|col|public.calendar_event.calendar_id",
+        "n|col|public.blocks_calendar.user_id",
+        "n|col|public.blocks_calendar.calendar_id",
+        "e|uniqueness|public.blocks_calendar.calendar_id.user_id"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "blocks_calendar"
+      ],
+      "writes": [
+        "s|pol|public.blocks_calendar.row_of_signed_in_user",
+        "n|pol|public.blocks_calendar.row_of_signed_in_user",
+        "e|pol|public.blocks_calendar.row_of_signed_in_user"
+      ],
+      "reads": [
+        "n|tbl|public.blocks_calendar",
+        "n|sch|public",
+        "e|rls|public.blocks_calendar"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "blocks_calendar",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "blocks_calendar",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "blocks_calendar",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "blocks_calendar",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "blocks_calendar",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "blocks_calendar",
+        "name": "calendar_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "blocks_calendar",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "blocks_calendar",
+        "name": "last_read_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "calendar_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "calendar_event_user_id_calendar_id_google_event_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "calendar_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "google_event_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "blocks_calendar",
+        "name": "blocks_calendar_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "calendar_event_blocks_calendar_fk",
+        "nameExplicit": true,
+        "columns": [
+          "user_id",
+          "calendar_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "blocks_calendar",
+        "columnsTo": [
+          "user_id",
+          "calendar_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "blocks_calendar",
+        "name": "blocks_calendar_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "blocks_calendar",
+        "name": "blocks_calendar_user_id_calendar_id_unique",
+        "nameExplicit": false,
+        "columns": [
+          "user_id",
+          "calendar_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "blocks_calendar",
+        "name": "blocks_calendar_calendar_id_is_nonblank",
+        "value": "\"blocks_calendar\".\"calendar_id\" <> ''",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "blocks_calendar",
+        "name": "row_of_signed_in_user",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "public"
+        ],
+        "using": "\"blocks_calendar\".\"user_id\" = signed_in_user_id()",
+        "withCheck": "\"blocks_calendar\".\"user_id\" = signed_in_user_id()",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"google_calendar_connection\",\"blocks_calendar_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"google_calendar_connection\",\"blocks_calendar_name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"google_calendar_connection\",\"last_read_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"calendar_event_user_id_google_event_id_index\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"google_calendar_connection\",\"google_calendar_connection_blocks_calendar_is_whole\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"google_calendar_connection\",\"google_calendar_connection_blocks_calendar_id_is_nonblank\"]"
+    }
+  ]
+}

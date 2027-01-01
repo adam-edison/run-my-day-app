@@ -19,7 +19,7 @@ const routineTableColumns = {
   ...createMusicColumns(),
 };
 
-export const routine = pgTable('routine', routineTableColumns, table => [
+export const routine = pgTable.withRLS('routine', routineTableColumns, table => [
   check('routine_name_is_nonblank', sql`${table.name} <> ''`),
   createKnownValueCheck('routine_music_type_is_known', table.musicType, routineMusicTypes),
   check(
@@ -33,4 +33,4 @@ export const routine = pgTable('routine', routineTableColumns, table => [
     table.sequence
   ),
   createSignedInUserPolicy(table.userId),
-]).enableRLS();
+]);

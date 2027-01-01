@@ -4,7 +4,7 @@ import { bigint, check, index, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 
-export const taskView = pgTable(
+export const taskView = pgTable.withRLS(
   'task_view',
   {
     ...createSharedColumns(),
@@ -24,4 +24,4 @@ export const taskView = pgTable(
     ),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

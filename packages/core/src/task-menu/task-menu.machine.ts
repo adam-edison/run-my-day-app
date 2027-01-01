@@ -30,6 +30,7 @@ import {
   toOpenedContents,
   toRefusedContents,
   toRequestContents,
+  toSplitRequestContents,
 } from './task-menu.helpers';
 
 const historyPresses = {
@@ -38,18 +39,21 @@ const historyPresses = {
 } as const;
 
 export function createTaskMenuMachine(taskApi: TaskMenuApiInterface, effects: TaskMenuEffects) {
+  const tools = { taskApi, createId: () => effects.createId() };
+
   return setup({
     types: {} as TaskMenuMachineTypes,
     actors: {
-      sendChange: createTaskMenuRequest(taskApi, sendMenuChange),
-      sendUndo: createTaskMenuRequest(taskApi, sendMenuUndo),
-      sendRedo: createTaskMenuRequest(taskApi, sendMenuRedo),
+      sendChange: createTaskMenuRequest(tools, sendMenuChange),
+      sendUndo: createTaskMenuRequest(tools, sendMenuUndo),
+      sendRedo: createTaskMenuRequest(tools, sendMenuRedo),
     },
     delays: { noticeDelay: taskMenuNoticeMilliseconds },
     guards: { hasUndo, hasRedo, isOpenable },
     actions: {
       recordTask: assign(toOpenedContents),
       recordRequest: assign(input => toRequestContents(effects, input)),
+      recordSplitRequest: assign(input => toSplitRequestContents(effects, input)),
       recordRedoRequest: assign(input => toRedoRequestContents(effects, input)),
       recordNotice: assign(toChangedNotice),
       recordChanged: assign(toChangedHistory),
@@ -80,6 +84,7 @@ export function createTaskMenuMachine(taskApi: TaskMenuApiInterface, effects: Ta
         initial: 'idle',
         on: {
           changeChosen: { target: '.sending', actions: 'recordRequest' },
+          splitChosen: { target: '.sending', actions: 'recordSplitRequest' },
           pageLeft: { target: '.idle', actions: 'forgetChanges' },
         },
         states: {

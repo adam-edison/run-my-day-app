@@ -4,7 +4,7 @@ import { bigint, check, index, pgTable, text, unique, uuid } from 'drizzle-orm/p
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 import { task } from '../task/task.schema';
 
-export const taskComment = pgTable(
+export const taskComment = pgTable.withRLS(
   'task_comment',
   {
     ...createSharedColumns(),
@@ -26,4 +26,4 @@ export const taskComment = pgTable(
     unique('task_comment_user_id_operation_id_unique').on(table.userId, table.operationId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

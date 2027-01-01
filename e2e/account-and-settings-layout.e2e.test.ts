@@ -1,5 +1,5 @@
 import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
-import { checkBlockRun, checkSchedulePage } from './_fixtures/block-layout';
+import { checkBlockRun, checkEmptyOverbooked, checkSchedulePage } from './_fixtures/block-layout';
 import { readBox } from './_fixtures/boxes';
 import { blocksCalendarsSheet, calendarTest, readAheadDialog } from './_fixtures/calendar';
 import { checkLabelPages } from './_fixtures/label-layout';
@@ -173,6 +173,7 @@ calendarTest(
       ).toBeVisible();
     });
 
+    await checkEmptyOverbooked(page);
     await checkBlockRun(page, { google, longName });
     await waitForRequestsLeft(page, 110);
     await checkSchedulePage(page, { google, longName });

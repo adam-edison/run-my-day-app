@@ -79,6 +79,7 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
         ...addedStep,
         runsInBackground: false,
         announcesStart: true,
+        startSounds: [{ id: addedStep.id, type: 'announcement' }],
         status: 'ready',
         timeSpentSeconds: null,
         finishedRounds: 0,

@@ -1,0 +1,65 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "74339fc9-b78d-44e5-b869-0541588aab61",
+  "prevIds": [
+    "3564f929-fc3d-421a-afb5-5cd9db00524d"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_title_is_trimmed_and_nonblank",
+        "n|ck|public.task.task_title_is_trimmed_and_nonblank",
+        "e|ck|public.task.task_title_is_trimmed_and_nonblank",
+        "n|con|public.task.task_title_is_trimmed_and_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "e|col|public.task.title"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_title_is_nonblank",
+        "n|ck|public.task.task_title_is_nonblank",
+        "e|ck|public.task.task_title_is_nonblank",
+        "n|con|public.task.task_title_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.title"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "task_title_is_nonblank",
+        "value": "\"task\".\"title\" <> ''",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"task\",\"task_title_is_trimmed_and_nonblank\"]"
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "dc921f68-b1b7-402e-8489-e12091596642",
+  "prevIds": [
+    "7c0a1ca4-c863-41f9-8c7c-14379c2dee7b"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "routine_entry",
+        "inner_routine_id"
+      ],
+      "writes": [
+        "s|col|public.routine_entry.inner_routine_id",
+        "n|col|public.routine_entry.inner_routine_id",
+        "e|col|public.routine_entry.inner_routine_id"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "routine_entry",
+        "task_id"
+      ],
+      "writes": [
+        "s|colprop|public.routine_entry.task_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public",
+        "n|col|public.routine_entry.task_id"
+      ],
+      "sqlHash": "c204d58a10aad492"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "routine_entry",
+        "routine_entry_inner_routine_id_index"
+      ],
+      "writes": [
+        "s|idx|public.routine_entry_inner_routine_id_index",
+        "n|idx|public.routine_entry_inner_routine_id_index",
+        "e|idx|public.routine_entry_inner_routine_id_index",
+        "n|rel|public.routine_entry_inner_routine_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public",
+        "n|col|public.routine_entry.inner_routine_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine_entry"
+      ],
+      "writes": [
+        "s|fk|public.routine_entry.routine_entry_inner_routine_id_routine_id_fk",
+        "n|fk|public.routine_entry.routine_entry_inner_routine_id_routine_id_fk",
+        "e|fk|public.routine_entry.routine_entry_inner_routine_id_routine_id_fk",
+        "n|con|public.routine_entry.routine_entry_inner_routine_id_routine_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public",
+        "n|tbl|public.routine",
+        "n|sch|public",
+        "n|col|public.routine_entry.inner_routine_id",
+        "n|col|public.routine.id",
+        "e|uniqueness|public.routine.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine_entry"
+      ],
+      "writes": [
+        "s|ck|public.routine_entry.routine_entry_is_task_or_routine",
+        "n|ck|public.routine_entry.routine_entry_is_task_or_routine",
+        "e|ck|public.routine_entry.routine_entry_is_task_or_routine",
+        "n|con|public.routine_entry.routine_entry_is_task_or_routine"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public",
+        "n|col|public.routine_entry.task_id",
+        "n|col|public.routine_entry.inner_routine_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "inner_routine_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "routine_entry_inner_routine_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "inner_routine_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "routine_entry_inner_routine_id_routine_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "inner_routine_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "routine",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "routine_entry_is_task_or_routine",
+        "value": "num_nonnulls(\"routine_entry\".\"task_id\", \"routine_entry\".\"inner_routine_id\") = 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"routine_entry\",\"task_id\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

@@ -25,6 +25,7 @@ export function TaskList({
   highlightedId,
   onEndReached,
   onHoldTask,
+  onSplitStep,
 }: TaskListProps) {
   const { tooLong, within, after, notDue } = parts;
   const tasks = [...tooLong, ...within, ...after, ...notDue];
@@ -39,7 +40,7 @@ export function TaskList({
     keyExtractor: toEntryKey,
     renderItem(entry: TaskListEntry) {
       if (entry.type === 'tooLongStep') {
-        return <TooLongRow step={entry.step} />;
+        return <TooLongRow step={entry.step} onSplit={() => onSplitStep(entry.step)} />;
       }
 
       if (entry.type === 'tooLong') {

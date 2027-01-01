@@ -7,7 +7,7 @@ import {
 } from '../database/user-data-table.schema';
 import { task } from '../task/task.schema';
 
-export const taskImage = pgTable(
+export const taskImage = pgTable.withRLS(
   'task_image',
   {
     ...createSharedColumns(),
@@ -26,4 +26,4 @@ export const taskImage = pgTable(
     index('task_image_user_id_index').on(table.userId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

@@ -3,7 +3,7 @@ import { bigint, jsonb, pgTable, unique, uuid } from 'drizzle-orm/pg-core';
 
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 
-export const runningDevice = pgTable(
+export const runningDevice = pgTable.withRLS(
   'running_device',
   {
     ...createSharedColumns(),
@@ -25,4 +25,4 @@ export const runningDevice = pgTable(
     unique('running_device_user_id_unique').on(table.userId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

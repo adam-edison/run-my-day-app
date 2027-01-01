@@ -13,7 +13,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('repeat completed count migration', () => {
   it('keeps the number of an end after 3 times and counts no completions, in tasks and in History', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0017_repeat_completed_count');
+    await migrateBefore(settings, '20261219181649_repeat_completed_count');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });
@@ -41,7 +41,7 @@ describe('repeat completed count migration', () => {
         old: { type: 'dueDates', ifMissed: 'oweAll', rule, ends: { type: 'afterCount', count: 3 } },
         new: { type: 'dueDates', ifMissed: 'oweAll', rule, ends: { type: 'afterCount', count: 2 } },
       });
-      await migrateBefore(settings, '0060_run_tree');
+      await migrateBefore(settings, '20270103185640_run_tree');
 
       const changes = await migratedTasks.findRepeatChanges(taskId);
       await migrateTestDatabase(settings);

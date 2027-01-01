@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "bfc886c2-9e56-4b73-ae1f-56076082c7a3",
+  "prevIds": [
+    "477dad46-87da-46ba-b88c-a7c84be66f77"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "task_view",
+        "manual_order"
+      ],
+      "writes": [
+        "s|col|public.task_view.manual_order",
+        "n|col|public.task_view.manual_order",
+        "e|col|public.task_view.manual_order"
+      ],
+      "reads": [
+        "n|tbl|public.task_view",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task_view",
+        "name": "manual_order",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

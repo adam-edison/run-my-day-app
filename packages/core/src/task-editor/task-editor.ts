@@ -1,6 +1,7 @@
 export type {
   KeptTaskDraft,
   CompletionPhase,
+  HistoryEntry,
   SaveStatus,
   SaveTiming,
   StepMode,
@@ -94,7 +95,17 @@ export {
   toGroupEndKey,
   toMovePlaces,
 } from './step-moves.helpers';
+export type { StepPart } from './step-split.domain';
+export { fewestStepParts } from './step-split.domain';
+export {
+  changeStepPartCount,
+  splitStepDraft,
+  toStepPartCount,
+  toStepParts,
+  toStepSplitErrors,
+} from './step-split.helpers';
 export { isPasteAllowed, pasteItems, toCopiedItems } from './step-paste.helpers';
 export { toDueDraft, toStepAddErrors } from './task-changes.helpers';
+export { toTaskDraft } from './task-draft-changes.helpers';
 export { deleteLastDigit } from './digit-entry.helpers';
 export { appendLoopCountDigit, toLoopCount } from './loop-count-entry.helpers';

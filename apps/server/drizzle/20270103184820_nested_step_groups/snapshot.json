@@ -1,0 +1,196 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "22233f65-32e8-44bd-9607-e3c08e65539e",
+  "prevIds": [
+    "e385562b-7510-4a44-a628-42199a1907a4"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "step_group",
+        "parent_group_id"
+      ],
+      "writes": [
+        "s|col|public.step_group.parent_group_id",
+        "n|col|public.step_group.parent_group_id",
+        "e|col|public.step_group.parent_group_id"
+      ],
+      "reads": [
+        "n|tbl|public.step_group",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "step",
+        "finished_outer_rounds"
+      ],
+      "writes": [
+        "s|col|public.step.finished_outer_rounds",
+        "n|col|public.step.finished_outer_rounds",
+        "e|col|public.step.finished_outer_rounds"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "step_group",
+        "step_group_parent_group_id_index"
+      ],
+      "writes": [
+        "s|idx|public.step_group_parent_group_id_index",
+        "n|idx|public.step_group_parent_group_id_index",
+        "e|idx|public.step_group_parent_group_id_index",
+        "n|rel|public.step_group_parent_group_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.step_group",
+        "n|sch|public",
+        "n|col|public.step_group.parent_group_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "step_group"
+      ],
+      "writes": [
+        "s|fk|public.step_group.step_group_parent_group_id_step_group_id_fk",
+        "n|fk|public.step_group.step_group_parent_group_id_step_group_id_fk",
+        "e|fk|public.step_group.step_group_parent_group_id_step_group_id_fk",
+        "n|con|public.step_group.step_group_parent_group_id_step_group_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.step_group",
+        "n|sch|public",
+        "n|tbl|public.step_group",
+        "n|sch|public",
+        "n|col|public.step_group.parent_group_id",
+        "n|col|public.step_group.id",
+        "e|uniqueness|public.step_group.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_finished_outer_rounds_is_in_range",
+        "n|ck|public.step.step_finished_outer_rounds_is_in_range",
+        "e|ck|public.step.step_finished_outer_rounds_is_in_range",
+        "n|con|public.step.step_finished_outer_rounds_is_in_range"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.finished_outer_rounds"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "parent_group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "finished_outer_rounds",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "step_group_parent_group_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "parent_group_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "step_group_parent_group_id_step_group_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "parent_group_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "step_group",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "step_finished_outer_rounds_is_in_range",
+        "value": "\"step\".\"finished_outer_rounds\" >= 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
