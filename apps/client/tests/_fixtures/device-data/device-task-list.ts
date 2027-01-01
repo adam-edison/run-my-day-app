@@ -72,6 +72,7 @@ export async function openDeviceTaskList({
     ownSounds: [],
     playedTracks: [],
     history,
+    announcementSettings: { announcesFreeTime: true },
     defaultSound: { sound: 'correct' },
     loadedAt: now,
   });

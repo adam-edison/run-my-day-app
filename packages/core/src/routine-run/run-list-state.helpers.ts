@@ -35,6 +35,8 @@ const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
   completedInnerRuns: [],
   blockEndsAt: null,
   bufferMinutes: 0,
+  blockAnnouncements: null,
+  isBlockRepeating: false,
   nextBlock: null,
 };
 
@@ -60,6 +62,7 @@ export function listRunStates({ context }: RunListSnapshot): ListedRunState[] {
     runId: snapshot.context.runId,
     isContinued: snapshot.context.isContinued,
     backgroundEndTimes: snapshot.context.backgroundEndTimes,
+    isEndedInPause: snapshot.context.isEndedInPause,
     state: { ...toRunState(snapshot), background: context.background },
   }));
 }

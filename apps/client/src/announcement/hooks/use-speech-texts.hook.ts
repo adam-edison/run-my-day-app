@@ -7,7 +7,7 @@ import { useAppClients } from '../../app.context';
 import type { DeviceDataEvent } from '../../device-data/device-data-event.domain';
 import { useDeviceRead } from '../../device-data/hooks/use-device-read.hook';
 import { useRunListActor } from '../../routine-run/hooks/use-routine-run.hook';
-import { useComingBlockTexts } from './use-coming-block-texts.hook';
+import { useDayTexts } from './use-day-texts.hook';
 
 const changeEvents: DeviceDataEvent[] = ['copyReplaced', 'changeQueued'];
 
@@ -15,7 +15,7 @@ export function useSpeechTexts(isShown: boolean): string[] | null {
   const { speechTextApi } = useAppClients();
   const runList = useRunListActor();
   const snapshot = useSelector(runList, current => current);
-  const blockTexts = useComingBlockTexts(runList);
+  const dayTexts = useDayTexts(runList);
   const read = useCallback(
     (signal: AbortSignal, changedTaskId?: string) =>
       speechTextApi.listRunnableTexts(signal, changedTaskId),
@@ -23,14 +23,14 @@ export function useSpeechTexts(isShown: boolean): string[] | null {
   );
   const runnableTexts = useDeviceRead({ read, changeEvents, isShown });
   const text = useMemo(() => {
-    if (runnableTexts === null || blockTexts === null) {
+    if (runnableTexts === null || dayTexts === null) {
       return JSON.stringify(null);
     }
 
     const run = toRoutineRunState(snapshot);
     const pausedRuns = listPausedRunStates(snapshot);
-    const texts = toSpeechTexts({ run, pausedRuns, blockTexts, runnableTexts });
+    const texts = toSpeechTexts({ run, pausedRuns, dayTexts, runnableTexts });
     return JSON.stringify(texts);
-  }, [snapshot, blockTexts, runnableTexts]);
+  }, [snapshot, dayTexts, runnableTexts]);
   return useMemo<string[] | null>(() => JSON.parse(text), [text]);
 }

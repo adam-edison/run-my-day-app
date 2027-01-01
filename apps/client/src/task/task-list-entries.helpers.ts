@@ -2,7 +2,7 @@ import type { TaskListItem } from '@run-my-day/core/task-screen';
 import { type LimitParts, listTooLongSteps, type TaskViewLimit } from '@run-my-day/core/task-view';
 
 import type { PageListMove } from '../navigation/page-list-drag.domain';
-import type { TaskListEntry } from './task.domain';
+import type { TaskListEntry } from './task-list.domain';
 
 export function toTaskListEntries(
   { tooLong, within, after, notDue }: LimitParts<TaskListItem>,

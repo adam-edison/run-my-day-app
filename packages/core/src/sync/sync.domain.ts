@@ -1,3 +1,4 @@
+import type { SaveAnnouncementSettingsRequest } from '../announcement/announcement-settings.domain';
 import type { SaveDefaultSoundRequest } from '../announcement/default-sound.domain';
 import type { BlockIdRequest, CreateBlockRequest, UpdateBlockRequest } from '../block/block.domain';
 import type { EntryListChanges, Identified } from '../change/item-changes.domain';
@@ -84,6 +85,7 @@ export type OutboxChange =
   | { type: 'recordRunStart'; request: LoggedRunStart }
   | { type: 'recordRunEnd'; request: LoggedRunEnd }
   | { type: 'recordPlay'; request: TrackPlay }
+  | { type: 'saveAnnouncementSettings'; request: SaveAnnouncementSettingsRequest }
   | { type: 'saveDefaultSound'; request: SaveDefaultSoundRequest }
   | { type: 'saveRunningDevice'; request: Pick<RunningDevice, 'deviceId'> };
 

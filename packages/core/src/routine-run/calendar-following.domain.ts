@@ -1,6 +1,7 @@
 import type { BlockPlay } from '../block-run/block-plan.domain';
-import type { BlockEvent } from '../block-run/block-schedule.domain';
+import type { BlockEvent, BlockSchedule } from '../block-run/block-schedule.domain';
 import type { BlockScreenLists } from '../block-screen/block-screen.domain';
+import type { TimelineMoment } from '../day-timeline/day-timeline.domain';
 import type { EventMemory } from './event-memory.domain';
 import type { SavedRun } from './saved-run.domain';
 import type { BlockMessage } from './run-list.domain';
@@ -12,6 +13,11 @@ export interface CalendarMoment {
   busyTaskIds: string[];
   openedAt: number;
   now: number;
+}
+
+export interface CalendarDay {
+  timeline: TimelineMoment;
+  schedule: BlockSchedule;
 }
 
 export interface FollowedCalendar {

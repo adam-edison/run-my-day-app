@@ -8,7 +8,7 @@ import { goBackFromAddWindow } from '../../_fixtures/task/add-window';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('adding a routine from the add window', () => {
-  it.each(['/tasks', '/routines', '/history', '/library'])(
+  it.each(['/tasks', '/history', '/library'])(
     'opens with Task chosen, and offers Task, Routine, and Block, on %s',
     async path => {
       await openTasks(createAppClientsFake(), path);
@@ -20,6 +20,27 @@ describe('adding a routine from the add window', () => {
       expect(screen.getByRole('tab', { name: 'Routine' })).not.toBeSelected();
       expect(screen.getByRole('tab', { name: 'Block' })).not.toBeSelected();
       expect(screen.getByLabelText('Task title')).toBeOnTheScreen();
+    }
+  );
+
+  it.each([
+    { path: '/', kind: 'Block', field: 'Block name' },
+    { path: '/routines', kind: 'Routine', field: 'Routine name' },
+    { path: '/blocks', kind: 'Block', field: 'Block name' },
+  ])(
+    'opens with $kind chosen on $path, also after another choice',
+    async ({ path, kind, field }) => {
+      await openTasks(createAppClientsFake(), path);
+      const user = userEvent.setup();
+
+      await user.press(await screen.findByRole('button', { name: 'Add' }));
+      expect(screen.getByRole('tab', { name: kind })).toBeSelected();
+      expect(screen.getByLabelText(field)).toBeOnTheScreen();
+      await user.press(screen.getByRole('tab', { name: 'Task' }));
+      await user.press(screen.getByRole('button', { name: 'Close' }));
+      await user.press(screen.getByRole('button', { name: 'Add' }));
+
+      expect(screen.getByRole('tab', { name: kind })).toBeSelected();
     }
   );
 

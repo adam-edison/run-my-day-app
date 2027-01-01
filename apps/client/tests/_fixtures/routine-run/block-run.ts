@@ -24,20 +24,18 @@ interface BlockDayItems {
   events: CalendarEvent[];
 }
 
-type MusicClients = Partial<Pick<AppClients, 'musicCatalog' | 'musicSound'>>;
-
 export const morningBlockId = '6e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a4b';
 
 export async function openBlockDay(
   address: string,
   items: BlockDayItems,
-  music: MusicClients = {}
+  fakes: Partial<AppClients> = {}
 ) {
   const server = new DeviceServerFake(items);
   const calendar = new CalendarApiFake();
   calendar.events = items.events;
   const database = await openDeviceDatabase();
-  await openBlockApp(address, { server, calendar, database, music });
+  await openBlockApp(address, { server, calendar, database }, fakes);
   return { server, calendar, database };
 }
 
@@ -59,18 +57,13 @@ export async function openBlockApp(
     server,
     calendar,
     database,
-    music = {},
-  }: {
-    server: DeviceServerFake;
-    calendar: CalendarApiFake;
-    database: DeviceDatabase;
-    music?: MusicClients;
-  }
+  }: { server: DeviceServerFake; calendar: CalendarApiFake; database: DeviceDatabase },
+  fakes: Partial<AppClients> = {}
 ): Promise<void> {
   const clients = createDeviceAppClients(database, server, new ClockClient());
   const { deviceData } = clients;
   const calendarApi = new DeviceCalendarClient({ deviceData, serverApi: calendar });
-  await openSignedInScreens({ ...clients, ...music, calendarApi }, address);
+  await openSignedInScreens({ ...clients, calendarApi, ...fakes }, address);
   await passSeconds(2);
 }
 
@@ -83,7 +76,7 @@ export async function noticeCalendarChange(
   await passSeconds(1);
 }
 
-function toMorningBlock(routine: Routine): Block {
+export function toMorningBlock(routine: Routine): Block {
   const entries = [{ id: '7f2a3b4c-5d6e-4f7a-9b8c-0d1e2f3a4b5c', routineId: routine.id }];
   return toBlock('Morning', { id: morningBlockId, entries });
 }

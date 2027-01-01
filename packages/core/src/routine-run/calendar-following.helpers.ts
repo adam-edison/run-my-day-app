@@ -15,7 +15,12 @@ import {
   toPlayableLists,
   toStartedBlock,
 } from './block-start.helpers';
-import type { BlockStart, CalendarMoment, FollowedCalendar } from './calendar-following.domain';
+import type {
+  BlockStart,
+  CalendarDay,
+  CalendarMoment,
+  FollowedCalendar,
+} from './calendar-following.domain';
 import type { EventMemory, KeptBlock } from './event-memory.domain';
 import { isSameEvent } from './event-memory.helpers';
 import { toEventWarnings } from './event-warnings.helpers';
@@ -26,11 +31,18 @@ import { isAsleep, listGoingSleeps, toFollowedSleep } from './sleep-following.he
 const KEPT_MILLISECONDS = 48 * 60 * 60 * 1000;
 
 export function toCalendarSchedule(
-  { lists, deviceTimeZone, now }: Omit<CalendarMoment, 'busyTaskIds' | 'openedAt'>,
+  moment: Omit<CalendarMoment, 'busyTaskIds' | 'openedAt'>,
   keptBlocks: KeptBlock[]
 ): BlockSchedule {
+  return toCalendarDay(moment, keptBlocks).schedule;
+}
+
+export function toCalendarDay(
+  { lists, deviceTimeZone, now }: Omit<CalendarMoment, 'busyTaskIds' | 'openedAt'>,
+  keptBlocks: KeptBlock[]
+): CalendarDay {
   const { calendarRead, dayAndTimeHistory, blocks } = lists;
-  const { events } = toTimelineMoment({
+  const timeline = toTimelineMoment({
     calendarRead,
     dayAndTimeHistory,
     deviceTimeZone,
@@ -39,7 +51,8 @@ export function toCalendarSchedule(
     dayRead: null,
   });
   const blocksAsStarted = toBlocksAsStarted(blocks, keptBlocks);
-  return toBlockSchedule(events, { blocks: blocksAsStarted, startedEvents: keptBlocks }, now);
+  const known = { blocks: blocksAsStarted, startedEvents: keptBlocks };
+  return { timeline, schedule: toBlockSchedule(timeline.events, known, now) };
 }
 
 export function listNextBlocks({ events, nextStartsAt }: BlockSchedule): NextBlock[] {
@@ -121,6 +134,14 @@ export function toFollowedCalendar(
   };
 }
 
+export function listFirstStarts(event: BlockEvent, moment: CalendarMoment): BlockStart[] {
+  return listPlans(event, moment).map(plan => ({
+    event,
+    play: { plan, progress: firstBlockProgress },
+    hasRun: false,
+  }));
+}
+
 function toBlocksAsStarted(blocks: Block[], keptBlocks: KeptBlock[]): Block[] {
   const going = keptBlocks.filter(({ state }) => state === 'going');
   const goingNames = going.map(({ blockName }) => toBlockNameKey(blockName));
@@ -173,14 +194,6 @@ function listKeptStarts(
     const isNew = hasNewWork(fresh, blockMoment);
     return isNew ? [{ event, play: fresh, hasRun }] : [];
   });
-}
-
-function listFirstStarts(event: BlockEvent, moment: CalendarMoment): BlockStart[] {
-  return listPlans(event, moment).map(plan => ({
-    event,
-    play: { plan, progress: firstBlockProgress },
-    hasRun: false,
-  }));
 }
 
 function listPlans({ blockId }: BlockEvent, { lists }: CalendarMoment) {

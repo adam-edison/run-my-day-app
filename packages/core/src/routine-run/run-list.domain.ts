@@ -2,6 +2,7 @@ import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
 import type { BlockScreenLists } from '../block-screen/block-screen.domain';
 import type { BackgroundStop, BackgroundTask } from './background-task.domain';
+import type { DayOutlook } from './day-outlook.domain';
 import type { EventMemory } from './event-memory.domain';
 import { emptyEventMemory } from './event-memory.helpers';
 import type {
@@ -34,7 +35,9 @@ export const emptyRunList = {
   blockLists: null,
   itemsToRead: [],
   eventMemory: emptyEventMemory,
+  restoredBlockRunIds: [],
   nextBlock: null,
+  dayOutlook: null,
   blockMessages: [],
   sleep: { times: [], phase: 'unknown' as const, onSince: 0, endsAt: 0, over: [] },
   runIdsToPause: [],
@@ -61,6 +64,7 @@ export interface ListedRun {
 
 export interface ListedRunState {
   backgroundEndTimes: number[];
+  isEndedInPause: boolean;
   runId: string;
   isContinued: boolean;
   state: RoutineRunState;
@@ -149,7 +153,9 @@ export interface RunListContext extends RunListInput {
   blockLists: BlockScreenLists | null;
   itemsToRead: ItemsToRead;
   eventMemory: EventMemory;
+  restoredBlockRunIds: string[];
   nextBlock: NextBlock | null;
+  dayOutlook: DayOutlook | null;
   blockMessages: BlockMessage[];
   sleep: SleepNow;
   runIdsToPause: string[];

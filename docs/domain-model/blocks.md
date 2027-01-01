@@ -53,7 +53,7 @@ A run that is going pauses when Sleep starts, and it waits until you resume it. 
 
 You can start or resume something yourself during Sleep, and you hear it as usual. Sleep does not pause it again. When it is done, Run My Day is silent again until Sleep ends.
 
-Calendar events can overlap with Sleep. Run My Day stays silent then too. A block with an event that starts during Sleep starts when Sleep ends, and it ends at its usual time. When its event is over before Sleep ends, the block does not start, and its tasks stay due. A block that runs when Sleep starts pauses, and it ends when its event ends. The warning about an event without a block also waits until Sleep ends.
+Calendar events can overlap with Sleep. Run My Day stays silent then too. A block with an event that starts during Sleep starts when Sleep ends, and it ends at its usual time. When its event is over before Sleep ends, the block does not start, and its tasks stay due. A block that runs when Sleep starts pauses, and it ends when its event ends. You do not hear that it ends. You also do not hear the end of a block whose event ends at the moment when Sleep starts. The warning about an event without a block also waits until Sleep ends.
 
 ```text
 "Sleep" 23:00-07:00, "Morning" 06:30-07:30, "Strech" 06:45-07:15 (no block has that title)

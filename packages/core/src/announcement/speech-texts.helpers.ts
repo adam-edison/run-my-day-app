@@ -18,19 +18,20 @@ import {
   toRoutineStartText,
   toStepStartText,
 } from './announcement-texts.helpers';
+import { listLateWarningTexts } from './block-announcements.helpers';
 import { toPlannedAnnouncements, toStepAnnouncements } from './run-announcements.helpers';
 
 export function toSpeechTexts({
   run,
   pausedRuns,
-  blockTexts,
+  dayTexts,
   runnableTexts,
 }: SpeechTextSources): string[] {
   const texts = [
     ...toPlannedTexts(run),
     ...run.background.flatMap(toReturningTexts),
     ...pausedRuns.flatMap(toPlannedTexts),
-    ...blockTexts,
+    ...dayTexts,
     ...runnableTexts,
   ];
   return [...new Set(texts)];
@@ -62,7 +63,7 @@ export function toTaskTexts(task: Task): string[] {
 
 function toPlannedTexts(run: AnnouncedRun): string[] {
   const planned = toPlannedAnnouncements(run);
-  return toSpokenTexts(planned);
+  return [...toSpokenTexts(planned), ...listLateWarningTexts(run)];
 }
 
 function toReturningTexts(task: BackgroundTask): string[] {

@@ -93,6 +93,7 @@ describe('task list from SQL and from the task view engine', () => {
           labels: queriedLabels,
           ownSounds: [],
           history: [newYorkVersion],
+          announcementSettings: { announcesFreeTime: true },
           defaultSound: { sound: 'correct' },
           loadedAt: now,
         });

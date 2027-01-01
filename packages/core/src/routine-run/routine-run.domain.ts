@@ -12,7 +12,12 @@ import type { DeviceRuns } from '../running-device/running-device.domain';
 import type { BackgroundTask } from './background-task.domain';
 import type { EventMemory } from './event-memory.domain';
 import type { CompletedInnerRun, InnerRun, RunIdsInterface } from './inner-run.domain';
-import type { BlockContents, BlockStepEnd, NextBlock } from './run-block.domain';
+import type {
+  BlockContents,
+  BlockStepEnd,
+  NextBlock,
+  RunBlockAnnouncements,
+} from './run-block.domain';
 import type { RoutineRunEvent } from './routine-run-event.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type {
@@ -86,6 +91,7 @@ export interface RoutineRunContext
   innerRunRecords: InnerRunRecord[];
   completedInnerRuns: CompletedInnerRun[];
   backgroundEndTimes: number[];
+  isEndedInPause: boolean;
   isRestored: boolean;
   isContinued: boolean;
   isStartRecorded: boolean;
@@ -138,6 +144,8 @@ export interface RoutineRunState extends RoutineSettings {
   background: BackgroundTask[];
   blockEndsAt: number | null;
   bufferMinutes: number;
+  blockAnnouncements: RunBlockAnnouncements | null;
+  isBlockRepeating: boolean;
   nextBlock: NextBlock | null;
 }
 

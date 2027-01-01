@@ -23,8 +23,10 @@ export type AnnouncedRun = Pick<
   | 'completedInnerRuns'
   | 'background'
   | 'blockEndsAt'
+  | 'blockAnnouncements'
+  | 'isBlockRepeating'
   | 'nextBlock'
->;
+> & { silentEndTimes?: number[] };
 
 export type FollowedPlace = Pick<
   AnnouncedRun,
@@ -36,6 +38,7 @@ export interface FollowedRuns {
   runs: { runId: string; isContinued: boolean; state: AnnouncedRun }[];
   background: BackgroundTask[];
   sleeps: EventTime[];
+  dayAnnouncements: DueAnnouncement[];
 }
 
 export interface DueAnnouncement extends StartSoundSettings {
@@ -44,7 +47,8 @@ export interface DueAnnouncement extends StartSoundSettings {
   dueAt: number;
 }
 
-export type AnnouncementKind = 'end' | 'start' | 'resuming' | 'step';
+export type AnnouncementKind =
+  'blockEnd' | 'blockStart' | 'overbooked' | 'end' | 'start' | 'resuming' | 'step' | 'blockWarning';
 
 export interface PlannedAnnouncement extends DueAnnouncement {
   kind: AnnouncementKind;
@@ -87,15 +91,20 @@ export interface QueuedAnnouncement extends DueAnnouncement {
   play: AnnouncementPlay | null;
 }
 
-export interface QueuePause {
+export interface QueuePause extends PauseSpan {
   stepIndex: number;
+}
+
+export interface PauseSpan {
   startedAt: number;
+  heldFrom: number;
   endsAt: number;
 }
 
 export interface AnnouncementQueue {
   openedAt: number;
   pause: QueuePause | null;
+  pastPauses: PauseSpan[];
   announcements: QueuedAnnouncement[];
 }
 
@@ -127,7 +136,7 @@ export interface PlannedSound extends TimedSound {
 export interface SpeechTextSources {
   run: AnnouncedRun;
   pausedRuns: AnnouncedRun[];
-  blockTexts: string[];
+  dayTexts: string[];
   runnableTexts: string[];
 }
 

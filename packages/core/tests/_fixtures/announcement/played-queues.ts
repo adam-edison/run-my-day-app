@@ -15,5 +15,5 @@ export function toQueues(
         ? { ...play, sounds: [{ ...play, sound: { type: play.sound, text: 'Shower' } }] }
         : play,
   }));
-  return new Map([['morning', { openedAt: 0, pause: null, announcements }]]);
+  return new Map([['morning', { openedAt: 0, pause: null, pastPauses: [], announcements }]]);
 }

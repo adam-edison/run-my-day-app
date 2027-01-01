@@ -88,6 +88,7 @@ export async function createHarness(
     },
     containers: await createContainerPrograms(stateFolder),
     github: connectToFake(fake),
+    caffeinate: { path: 'caffeinate', timeoutMilliseconds: 0 },
     claude: toProgram(programs.claude),
     git: toProgram('git'),
     npm: toProgram(programs.npm),

@@ -176,6 +176,7 @@ describe('the texts that a run says next', () => {
         background: [],
         sleeps: [],
         isElsewhere: false,
+        dayAnnouncements: [],
       },
       { speechMilliseconds, defaultSoundMilliseconds: 500 }
     );

@@ -13,7 +13,9 @@ export async function openDevicePlaylists(playlists: Playlist[] = []) {
   const loadedAt = '2026-12-27T08:00:00.000Z';
   const noItems = { tasks: [], routines: [], taskViews: [], blocks: [], labels: [], ownSounds: [] };
   const defaultSound = { sound: 'correct' } as const;
-  const emptyCopy = { ...noItems, playedTracks: [], history: [], defaultSound, loadedAt };
+  const announcementSettings = { announcesFreeTime: true };
+  const settings = { announcementSettings, defaultSound };
+  const emptyCopy = { ...noItems, playedTracks: [], history: [], ...settings, loadedAt };
   store.replaceWithServerCopy({ ...emptyCopy, playlists });
   const queueChange = vi.fn();
   const deviceLoader = createOpenDeviceLoader(deviceData, queueChange);

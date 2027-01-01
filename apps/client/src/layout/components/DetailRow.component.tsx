@@ -31,7 +31,7 @@ export function DetailRow({
           role="button"
           aria-label={name}
           {...errorProps}
-          aria-haspopup={arrow}
+          aria-haspopup={arrow === 'page' ? undefined : arrow}
           aria-expanded={isMenuOpen}
           onPress={onPress}
         >
