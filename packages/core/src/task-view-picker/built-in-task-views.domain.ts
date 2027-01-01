@@ -20,6 +20,17 @@ export const recentlyAddedTaskView: BuiltInTaskView = {
   sorts: [{ property: 'createdAt', direction: 'descending' }],
 };
 
+export const skippedTaskView: BuiltInTaskView = {
+  id: 'skipped',
+  name: 'Skipped',
+  filter: {
+    type: 'group',
+    match: 'all',
+    conditions: [{ type: 'condition', property: 'skippedAt', operator: 'isNotEmpty' }],
+  },
+  sorts: [{ property: 'skippedAt', direction: 'descending' }],
+};
+
 export const archivedTaskView: BuiltInTaskView = {
   id: 'archived',
   name: 'Archived',
@@ -31,4 +42,8 @@ export const archivedTaskView: BuiltInTaskView = {
   sorts: [],
 };
 
-export const builtInTaskViews: BuiltInTaskView[] = [recentlyAddedTaskView, archivedTaskView];
+export const builtInTaskViews: BuiltInTaskView[] = [
+  recentlyAddedTaskView,
+  skippedTaskView,
+  archivedTaskView,
+];

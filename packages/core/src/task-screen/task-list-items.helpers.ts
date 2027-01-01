@@ -1,4 +1,5 @@
 import { toDayAndTimeHistory, toUserDate, toVersionAt } from '../day-and-time/user-date.helpers';
+import { skipReasonTexts } from '../skipped-task/skipped-task.helpers';
 import { toDueStatus } from '../task/due-status.helpers';
 import { toRowDueText } from '../task/due-text.helpers';
 import { toDueHere } from '../task/due-zone.helpers';
@@ -8,6 +9,7 @@ import type { TaskListItem, TaskListItemsInput, TaskListMoment } from './task-sc
 
 export function toTaskListItems({
   tasks,
+  skippedTasks,
   dayAndTimeHistory,
   deviceTimeZone,
   now,
@@ -15,13 +17,20 @@ export function toTaskListItems({
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
   const today = toUserDate(history, now);
   const { dayStartsAt } = toVersionAt(history, now);
-  return tasks.map(task => toTaskListItem(task, { history, now, today, dayStartsAt }));
+  const skipPairs = skippedTasks.map(
+    ({ taskId, reason }) => [taskId, skipReasonTexts[reason]] as const
+  );
+  const skipTexts = new Map(skipPairs);
+  return tasks.map(task => ({
+    ...toDatedTask(task, { history, now, today, dayStartsAt }),
+    skipText: skipTexts.get(task.id) ?? null,
+  }));
 }
 
-function toTaskListItem(
+function toDatedTask(
   task: Task,
   { history, now, today, dayStartsAt }: TaskListMoment
-): TaskListItem {
+): Omit<TaskListItem, 'skipText'> {
   const { status, due } = task;
   const dueHere = due === null ? null : toDueHere(due, { history, now });
   const isNeverDue = due === null || isLockedStatus(status);

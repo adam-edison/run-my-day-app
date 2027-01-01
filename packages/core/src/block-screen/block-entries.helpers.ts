@@ -10,6 +10,7 @@ import type { MatchingView } from '../routine/routine-views.domain';
 import { listMatchingTasks } from '../routine/routine-views.helpers';
 import { formatEstimate, toCountText } from '../task/task-estimate.helpers';
 import type { TaskStatus } from '../task/task.domain';
+import { toSkippedTaskMap } from '../skipped-task/skipped-task.helpers';
 import type {
   BlockChoices,
   BlockEntryRow,
@@ -72,9 +73,11 @@ function toRoutineText(entries: Parameters<typeof toRoutineEstimateSeconds>[0]):
 
 function toOpenTasksText(view: MatchingView, input: BlockScreenMoment): string {
   const { tasks, routines, labels, dayAndTimeHistory, deviceTimeZone, now } = input;
+  const skippedTasks = toSkippedTaskMap(input.skippedTasks);
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
   const members = listRoutineMembers(routines);
-  const viewTasks = listMatchingTasks(view, { tasks, members, history, now, labels });
+  const source = { tasks, members, skippedTasks, history, now, labels };
+  const viewTasks = listMatchingTasks(view, source);
   const open = viewTasks.filter(({ status }) => !closedStatuses.includes(status));
   return toCountText(open.length, 'task');
 }
@@ -84,7 +87,9 @@ function toViewWorkText({ key, ...content }: ViewDraft, input: BlockScreenMoment
   const block = { isRepeating: false, entries: [{ id: key, ...content }] };
   const plan = toBlockPlan(block, { routines, taskViews });
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
-  const lists = { tasks, members: listRoutineMembers(routines), labels, history, now };
+  const skippedTasks = toSkippedTaskMap(input.skippedTasks);
+  const members = listRoutineMembers(routines);
+  const lists = { tasks, members, skippedTasks, labels, history, now };
   const moment = toBlockMoment(plan, lists);
   const steps = listStepsAhead({ plan, progress: firstBlockProgress }, moment);
   const seconds = toWorkSeconds(steps);

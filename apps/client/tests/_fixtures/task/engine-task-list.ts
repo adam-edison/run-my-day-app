@@ -4,6 +4,7 @@ import {
   toUserDate,
 } from '@run-my-day/core/day-and-time';
 import type { Label } from '@run-my-day/core/label';
+import { type SkippedTask, listTaskSkips, toSkippedTaskMap } from '@run-my-day/core/skipped-task';
 import type { Task } from '@run-my-day/core/task';
 import {
   type TaskListPage,
@@ -31,6 +32,7 @@ export interface EngineTasks {
   dayAndTimeHistory: DayAndTimeVersion[];
   routineTaskIds: string[];
   labels: Label[];
+  skippedTasks: SkippedTask[];
   deviceTimeZone: string;
   now: string;
 }
@@ -84,6 +86,7 @@ export function toEngineTaskList(
     sorts,
   }));
   const choices = toTaskViewChoices(views, { ...input, tasks: engineTasks.tasks });
+  const tasks = [...tooLong, ...within, ...after, ...notDue].slice(start, end);
   return {
     savedCount: engineTasks.tasks.length,
     allTasksCount: toUnarchivedTasks(shownTasks).length,
@@ -96,10 +99,17 @@ export function toEngineTaskList(
     viewCounts: Object.fromEntries(choices.map(({ id, count }) => [id, count])),
     fittingLimit,
     limitUse,
-    tasks: [...tooLong, ...within, ...after, ...notDue].slice(start, end),
+    tasks,
+    skippedTasks: listSkippedOf(tasks, engineTasks.skippedTasks),
     dayAndTimeHistory: engineTasks.dayAndTimeHistory,
     today: toEngineMoment(engineTasks).today,
   };
+}
+
+function listSkippedOf(tasks: Task[], skippedTasks: SkippedTask[]): SkippedTask[] {
+  const skippedById = toSkippedTaskMap(skippedTasks);
+  const shownSkips = new Set(tasks.flatMap(task => listTaskSkips(task, skippedById)));
+  return skippedTasks.filter(skip => shownSkips.has(skip));
 }
 
 function toEngineMoment({ dayAndTimeHistory, deviceTimeZone, now }: EngineTasks) {

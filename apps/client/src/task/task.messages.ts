@@ -37,6 +37,7 @@ export const TASK_LIST_MESSAGES: Record<TaskListMessageProps['view'], string> = 
   empty: 'No tasks yet.',
   allHidden: 'Every task is Done, Canceled, or Archived.',
   noMatch: 'No tasks match.',
+  noneSkipped: 'Nothing was skipped.',
 };
 
 export function toTaskRowLabel(

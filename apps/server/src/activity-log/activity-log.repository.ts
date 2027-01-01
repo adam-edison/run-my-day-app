@@ -5,9 +5,10 @@ import {
   newActivityEventSchema,
 } from '@run-my-day/core/activity-log';
 import type { RoutineRunStart } from '@run-my-day/core/routine';
-import { and, desc, eq, inArray, max, notInArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, max, notInArray, sql } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
+import { task } from '../task/task.schema';
 import {
   type ActivityLogRepositoryInput,
   type ActivityLogRepositoryInterface,
@@ -102,6 +103,31 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
     return rows.flatMap(({ routineId, startedAt }) =>
       startedAt === null ? [] : [{ routineId, startedAt: startedAt.toISOString() }]
     );
+  }
+
+  async findLastStepRuns(userId: string): Promise<ActivityEvent[]> {
+    const ownedByUser = eq(activityLog.userId, userId);
+    const isOfTask = eq(activityLog.playedTaskId, task.id);
+    const isPlayOfTask = and(ownedByUser, isOfTask);
+    const latestFirst = [desc(activityLog.playedAt), desc(activityLog.sequence)];
+    const lastRun = this.transaction
+      .select({ runId: activityLog.playedRunId })
+      .from(activityLog)
+      .where(isPlayOfTask)
+      .orderBy(...latestFirst)
+      .limit(1)
+      .as('last_run');
+    const isOfRun = eq(activityLog.playedRunId, lastRun.runId);
+    const isStepOfRun = and(ownedByUser, isOfRun, isOfTask);
+    const isOwnTask = eq(task.userId, userId);
+    const rows = await this.transaction
+      .select(eventColumns)
+      .from(task)
+      .innerJoinLateral(lastRun, sql`true`)
+      .innerJoin(activityLog, isStepOfRun)
+      .where(isOwnTask)
+      .orderBy(activityLog.playedAt, activityLog.sequence);
+    return rows.map(this.toEvent);
   }
 
   async replaceEvent(event: ActivityEvent, userId: string): Promise<void> {

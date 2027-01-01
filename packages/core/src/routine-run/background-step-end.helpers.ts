@@ -112,6 +112,7 @@ function toStepEnd(
       pausedSeconds: 0,
       addedSeconds: toAddedSeconds(extensions),
       place: toPlaceInBackground(task, step),
+      ...(isDone ? {} : { skippedAfterMilliseconds: Math.max(0, endedAt - startedAt) }),
     },
     extensions,
     ...(isDone ? { save: { request, stepTitle } } : {}),

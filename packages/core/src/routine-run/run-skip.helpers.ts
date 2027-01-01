@@ -74,6 +74,7 @@ function toSkippedTaskContents(context: RoutineRunContext, endedAt: number) {
     pausedSeconds: 0,
     addedSeconds: 0,
     place: toPlaceInRun(context, step, currentIndex + loopsLeft.indexOf(step)),
+    skippedAfterMilliseconds: 0,
     ...toRoutineOwner(step),
   }));
   return {

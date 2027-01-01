@@ -1,3 +1,4 @@
+import type { LastTaskRun } from '@run-my-day/core/skipped-task';
 import type { Repeat, Task } from '@run-my-day/core/task';
 import type {
   TaskViewCondition,
@@ -107,6 +108,29 @@ export const taskLists: fc.Arbitrary<Task[]> = fc
   .array(taskFields, { minLength: 1, maxLength: taskIds.length })
   .map(fields => fields.map((task, index) => ({ ...task, id: taskIds[index] ?? '' })));
 
+const playMoments = fc.constantFrom(
+  '2026-12-10T08:59:59.999Z',
+  '2026-12-10T09:00:00.000Z',
+  '2026-12-14T03:00:00.000Z',
+  '2026-12-17T18:00:00.000Z'
+);
+
+const taskSkips = fc.record({
+  reason: fc.constantFrom('skipped' as const, 'viewTimeUp' as const, 'blockEnded' as const),
+  skippedAt: playMoments,
+});
+
+export const lastTaskRunLists: fc.Arbitrary<LastTaskRun[]> = fc
+  .uniqueArray(
+    fc.record({
+      taskId: fc.constantFrom(...taskIds),
+      playedAt: playMoments,
+      skip: fc.option(taskSkips),
+    }),
+    { maxLength: taskIds.length, selector: run => run.taskId }
+  )
+  .map(runs => [...runs].sort((first, second) => (first.taskId < second.taskId ? -1 : 1)));
+
 const idLists = fc.uniqueArray(fc.constantFrom(...taskIds), { minLength: 1, maxLength: 5 });
 
 const relativeDates = fc.integer({ min: -9, max: 9 }).map(daysFromToday => ({ daysFromToday }));
@@ -122,6 +146,7 @@ const properties: fc.Arbitrary<TaskViewProperty> = fc.constantFrom(
   'estimate',
   'steps',
   'createdAt',
+  'skippedAt',
   'id',
   'routine'
 );

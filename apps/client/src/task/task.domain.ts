@@ -34,7 +34,8 @@ export interface TasksScreenProps {
   openedViewId: string | null;
 }
 
-export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'noMatch' | 'tasks';
+export type TaskListView =
+  'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'noMatch' | 'noneSkipped' | 'tasks';
 
 export type TaskEditorProviderProps = PropsWithChildren<{ id: string; onDone: () => void }>;
 

@@ -44,6 +44,7 @@ describe('due text in task list items', () => {
 
     const items = toTaskListItems({
       tasks,
+      skippedTasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'America/New_York',
       now: '2026-12-18T15:00:00.000Z',
@@ -91,6 +92,7 @@ describe('due text in task list items', () => {
 
     const items = toTaskListItems({
       tasks: [task],
+      skippedTasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'America/New_York',
       now: '2026-12-18T15:00:00.000Z',
@@ -132,6 +134,7 @@ describe('due text in task list items', () => {
 
     const items = toTaskListItems({
       tasks: [task],
+      skippedTasks: [],
       dayAndTimeHistory: [
         {
           effectiveFrom: '2026-12-01T00:00:00.000Z',
@@ -181,6 +184,7 @@ describe('due text in task list items', () => {
 
     const items = toTaskListItems({
       tasks: [task],
+      skippedTasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'America/New_York',
       now: '2026-12-18T15:00:00.000Z',

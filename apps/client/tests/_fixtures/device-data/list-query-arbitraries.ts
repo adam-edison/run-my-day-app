@@ -13,6 +13,7 @@ const sortProperties: fc.Arbitrary<TaskViewSort['property']> = fc.constantFrom(
   'estimate',
   'steps',
   'createdAt',
+  'skippedAt',
   'routine'
 );
 

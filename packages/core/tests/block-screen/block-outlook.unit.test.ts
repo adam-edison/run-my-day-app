@@ -12,6 +12,7 @@ const emptyLists = {
   tasks: [],
   taskViews: [],
   labels: [],
+  skippedTasks: [],
   dayAndTimeHistory: [],
   blocksOnNow: [],
 };

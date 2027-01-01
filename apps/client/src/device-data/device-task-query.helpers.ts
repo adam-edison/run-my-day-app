@@ -1,3 +1,4 @@
+import { toUserDate } from '@run-my-day/core/day-and-time';
 import { withNestedTags } from '@run-my-day/core/label';
 import {
   type ListOperator,
@@ -5,6 +6,7 @@ import {
   resolveListOperand,
   toNumberRange,
 } from '@run-my-day/core/list-query';
+import type { SkippedTask } from '@run-my-day/core/skipped-task';
 import {
   isManualSort,
   manualSortProperty,
@@ -182,7 +184,21 @@ function toLabelTest(value: SQLWrapper, operand: SqlOperand): SQL {
 }
 
 function toFilterValue(property: TaskViewProperty, moment: TaskQueryMoment) {
+  if (property === 'skippedAt') {
+    return toSkippedValue(moment, ({ skippedAt }) => toUserDate(moment.history, skippedAt));
+  }
+
   return property === 'routine' ? toRoutineCondition(moment) : deviceTaskValues[property];
+}
+
+function toSkippedValue(
+  { skippedTasks }: TaskQueryMoment,
+  toValue: (task: SkippedTask) => string
+): SQL {
+  const pairs = skippedTasks.map(task => [task.taskId, toValue(task)] as const);
+  const values = Object.fromEntries(pairs);
+  const valuesByTask = JSON.stringify(values);
+  return sql`(select value from json_each(${valuesByTask}) where key = ${deviceTaskValues.id})`;
 }
 
 function toRoutineCondition({ readRoutineTaskIds }: TaskQueryMoment): SQL {
@@ -203,5 +219,9 @@ function toSortValue(
   property: Exclude<TaskViewSort['property'], typeof manualSortProperty>,
   moment: TaskQueryMoment
 ) {
+  if (property === 'skippedAt') {
+    return toSkippedValue(moment, ({ skippedAt }) => skippedAt);
+  }
+
   return property === 'routine' ? toRoutineCondition(moment) : deviceTaskValues[`${property}Order`];
 }

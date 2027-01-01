@@ -30,6 +30,7 @@ export async function openDeviceMusic(database: DeviceDatabase) {
         blocks: [],
         labels: [],
         ownSounds: [],
+        lastTaskRuns: [],
       };
       const others = { ...noItems, history: [] };
       return store.replaceWithServerCopy({

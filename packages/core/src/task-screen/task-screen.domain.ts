@@ -1,4 +1,5 @@
 import type { DayAndTimeHistory, DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type { SkippedTask } from '../skipped-task/skipped-task.domain';
 import type { DueStatus, Task } from '../task/task.domain';
 import type { TaskCreateApiInterface } from '../task/task-create.domain';
 import type {
@@ -58,6 +59,7 @@ export interface TaskListCounts {
 
 export interface TaskListPage extends TaskListCounts {
   tasks: Task[];
+  skippedTasks: SkippedTask[];
   dayAndTimeHistory: DayAndTimeVersion[];
   today: string;
 }
@@ -75,6 +77,7 @@ export const emptyTaskListPage: TaskListPage = {
   fittingLimit: null,
   limitUse: null,
   tasks: [],
+  skippedTasks: [],
   dayAndTimeHistory: [],
   today: '',
 };
@@ -84,10 +87,12 @@ export type TaskTitle = Pick<Task, 'id' | 'title'>;
 export interface TaskListItem extends Task {
   dueStatus: DueStatus | null;
   dueText: string | null;
+  skipText: string | null;
 }
 
 export interface TaskListItemsInput {
   tasks: Task[];
+  skippedTasks: SkippedTask[];
   dayAndTimeHistory: DayAndTimeVersion[];
   deviceTimeZone: string;
   now: string;

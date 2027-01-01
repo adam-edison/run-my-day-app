@@ -10,6 +10,7 @@ import { isReached, toTimelineMoment } from '../day-timeline/timeline-moment.hel
 import type { SentRoutine } from '../routine/routine.domain';
 import { isTaskRunnable } from '../routine-run/run-task.helpers';
 import type { Task } from '../task/task.domain';
+import { toSkippedTaskMap } from '../skipped-task/skipped-task.helpers';
 import type {
   EventAhead,
   EventPlan,
@@ -62,7 +63,7 @@ function planEvent(
   tasks: Task[],
   { input, timeline }: Pick<PlanViewSource, 'input' | 'timeline'>
 ): EventPlan {
-  const { routines, labels } = input;
+  const { routines, skippedTasks, labels } = input;
   const { history, now } = timeline;
   const { bufferMinutes } = block;
   const endsAt = event.endsAt.epochMilliseconds;
@@ -74,6 +75,7 @@ function planEvent(
   const moment = toEventMoment(play, {
     tasks,
     members: listRoutineMembers(routines),
+    skippedTasks: toSkippedTaskMap(skippedTasks),
     labels,
     history,
     now: new Date(startsAt).toISOString(),

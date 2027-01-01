@@ -5,10 +5,12 @@ import {
   toSavedEntries,
   type ViewTaskSource,
 } from '@run-my-day/core/routine';
+import { toSkippedTaskMap } from '@run-my-day/core/skipped-task';
 import type { Task } from '@run-my-day/core/task';
 
 import type { DeviceDatabase, DeviceMomentSource } from './device-data.domain';
 import { readLabels } from './device-label-rows.helpers';
+import { readSkippedTasks } from './device-last-task-run-rows.helpers';
 import {
   readHistory,
   readRoutineRows,
@@ -42,12 +44,14 @@ function readViewTaskSource(
 ): ViewTaskSource {
   const versions = readHistory(database);
   const { history, now } = toTaskValuesMoment(versions, momentSource);
+  const skippedTasks = readSkippedTasks(database);
   const tasks = readTaskRows(database).map(row => toTaskFields(row.task));
   return {
     tasks: tasks.map(task => toCurrentDeviceTask(task, { versions, now })),
     routines: readRoutineRows(database).map(row => row.routine),
     views: readTaskViewRows(database).map(row => row.taskView),
     labels: readLabels(database),
+    skippedTasks: toSkippedTaskMap(skippedTasks),
     history,
     now,
   };

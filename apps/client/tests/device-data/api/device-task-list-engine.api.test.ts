@@ -1,3 +1,4 @@
+import { listSkippedTasks } from '@run-my-day/core/skipped-task';
 import { toCurrentTask } from '@run-my-day/core/task';
 import { toJoinRequests } from '@run-my-day/core/task-view-picker';
 import fc from 'fast-check';
@@ -10,7 +11,7 @@ import {
   manualViews,
   unlimitedQueries,
 } from '../../_fixtures/device-data/list-query-arbitraries';
-import { taskLists } from '../../_fixtures/device-data/task-query-arbitraries';
+import { lastTaskRunLists, taskLists } from '../../_fixtures/device-data/task-query-arbitraries';
 import {
   toEngineTaskList,
   toListedTasks,
@@ -31,7 +32,6 @@ const moment = { history: [newYorkVersion] as [typeof newYorkVersion], now };
 const engineMoment = {
   dayAndTimeHistory: [newYorkVersion],
   labels: queriedLabels,
-  ownSounds: [],
   deviceTimeZone: 'America/New_York',
   now,
 };
@@ -44,42 +44,53 @@ describe('task list from SQL and from the task view engine', () => {
     'gives the same tasks, order, and counts for any tasks, filter, sort, and search in $views',
     async ({ listQueries, queryCount }) => {
       const queryLists = fc.array(listQueries, { minLength: queryCount, maxLength: queryCount });
-      const property = fc.asyncProperty(taskLists, queryLists, async (tasks, queries) => {
-        const routineTasks = tasks.slice(0, 4);
-        const entries = routineTasks.map(task => ({ id: task.id, task }));
-        const routines = [{ ...routine, entries }];
-        const { taskList } = await openDeviceTaskList({
-          tasks,
-          routines,
-          labels: queriedLabels,
-          now,
-        });
-        const { signal } = new AbortController();
-        const engineTasks = {
-          ...engineMoment,
-          tasks: tasks.map(task => toCurrentTask(task, moment)),
-          routineTaskIds: routineTasks.map(task => task.id),
-        };
+      const property = fc.asyncProperty(
+        taskLists,
+        queryLists,
+        lastTaskRunLists,
+        async (tasks, queries, lastTaskRuns) => {
+          const routineTasks = tasks.slice(0, 4);
+          const entries = routineTasks.map(task => ({ id: task.id, task }));
+          const routines = [{ ...routine, entries }];
+          const { taskList } = await openDeviceTaskList({
+            tasks,
+            routines,
+            labels: queriedLabels,
+            lastTaskRuns,
+            now,
+          });
+          const { signal } = new AbortController();
+          const engineTasks = {
+            ...engineMoment,
+            tasks: tasks.map(task => toCurrentTask(task, moment)),
+            routineTaskIds: routineTasks.map(task => task.id),
+            skippedTasks: listSkippedTasks(lastTaskRuns),
+          };
 
-        for (const query of queries) {
-          const page = await taskList.readTaskList(query, range, signal);
+          for (const query of queries) {
+            const page = await taskList.readTaskList(query, range, signal);
 
-          expect(page).toEqual(toEngineTaskList(engineTasks, query, range));
+            expect(page).toEqual(toEngineTaskList(engineTasks, query, range));
+          }
         }
-      });
+      );
 
       await fc.assert(property, { numRuns: 50 });
     }
   );
 
   it('gives the same tasks, order, counts, and joined tasks after a newer server copy', async () => {
-    const copies = fc.record({ tasks: taskLists, earlierTasks: taskLists });
+    const copies = fc.record({
+      tasks: taskLists,
+      earlierTasks: taskLists,
+      lastTaskRuns: lastTaskRunLists,
+    });
     const listQueries = fc.oneof(unlimitedQueries, limitedQueries);
     const property = fc.asyncProperty(
       copies,
       listQueries,
       manualViews,
-      async ({ tasks, earlierTasks }, anyQuery, view) => {
+      async ({ tasks, earlierTasks, lastTaskRuns }, anyQuery, view) => {
         const routineTasks = tasks.slice(0, 4);
         const entries = routineTasks.map(task => ({ id: task.id, task }));
         const { taskList, store } = await openDeviceTaskList({ tasks: earlierTasks, now });
@@ -92,6 +103,7 @@ describe('task list from SQL and from the task view engine', () => {
           playedTracks: [],
           labels: queriedLabels,
           ownSounds: [],
+          lastTaskRuns,
           history: [newYorkVersion],
           announcementSettings: { announcesFreeTime: true },
           defaultSound: { sound: 'correct' },
@@ -102,6 +114,7 @@ describe('task list from SQL and from the task view engine', () => {
           ...engineMoment,
           tasks: tasks.map(task => toCurrentTask(task, moment)),
           routineTaskIds: routineTasks.map(task => task.id),
+          skippedTasks: listSkippedTasks(lastTaskRuns),
         };
         const query = { ...anyQuery, search: '' };
         const page = await taskList.readTaskList(query, range, signal);

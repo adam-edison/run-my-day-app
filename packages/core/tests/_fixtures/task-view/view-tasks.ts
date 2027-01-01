@@ -52,7 +52,13 @@ export function toTimedTask(title: string, minutes: number): Task {
 
 export function toNewYorkContext(now: string, routineTasks: Task[] = []): TaskViewContext {
   const routineTaskIds = routineTasks.map(task => task.id);
-  return { history: newYorkHistory, now, routineTaskIds: new Set(routineTaskIds), labels: [] };
+  return {
+    history: newYorkHistory,
+    now,
+    routineTaskIds: new Set(routineTaskIds),
+    skippedTasks: new Map(),
+    labels: [],
+  };
 }
 
 export function toTitles(tasks: Task[]): string[] {
@@ -69,6 +75,7 @@ export function toNewYorkPickedInput(
     view,
     search: '',
     routineTaskIds: [],
+    skippedTasks: [],
     labels: [],
     dayAndTimeHistory: [],
     deviceTimeZone: 'America/New_York',

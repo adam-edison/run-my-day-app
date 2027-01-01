@@ -15,6 +15,7 @@ import { toWorkText } from '../plan-view/plan-view-page.helpers';
 import { toPlanTimeline, toPlanViewSource } from '../plan-view/planned-events.helpers';
 import { toMonthDayText } from '../task/due-text.helpers';
 import { formatEstimate } from '../task/task-estimate.helpers';
+import { toSkippedTaskMap } from '../skipped-task/skipped-task.helpers';
 import type { BlockOutlook, PlannedBlock } from './block-screen.domain';
 
 const DAYS_WITH_NAMES = 6;
@@ -87,13 +88,14 @@ function toEventOutlook(
 }
 
 function toOutlookWithoutEvent(block: PlannedBlock, input: PlanViewMoment): BlockOutlook {
-  const { routines, taskViews, tasks, labels, calendarRead } = input;
+  const { routines, taskViews, tasks, skippedTasks, labels, calendarRead } = input;
   const { lastReadAt, daysAhead } = calendarRead;
   const { history, now } = toPlanTimeline(input);
   const plan = toBlockPlan(block, { routines, taskViews });
   const moment = toBlockMoment(plan, {
     tasks,
     members: listRoutineMembers(routines),
+    skippedTasks: toSkippedTaskMap(skippedTasks),
     labels,
     history,
     now: now.toString(),

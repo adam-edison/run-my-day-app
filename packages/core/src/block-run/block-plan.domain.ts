@@ -11,6 +11,7 @@ import {
   runStepSchema,
 } from '../routine-run/run-step.domain';
 import { taskViewSchema } from '../task-view/task-view.domain';
+import type { SkippedTask } from '../skipped-task/skipped-task.domain';
 import type { Task } from '../task/task.domain';
 
 const countSchema = z.int().nonnegative();
@@ -98,6 +99,7 @@ export type BlockPlay = z.infer<typeof blockPlaySchema>;
 export interface BlockLists {
   tasks: Task[];
   members: RoutineMembers;
+  skippedTasks: ReadonlyMap<string, SkippedTask>;
   labels: Label[];
   history: DayAndTimeHistory;
   now: string;

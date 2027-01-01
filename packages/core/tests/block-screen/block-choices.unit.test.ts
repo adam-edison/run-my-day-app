@@ -20,6 +20,7 @@ describe('what you can add to a block', () => {
       tasks,
       taskViews: [toTestView('Everything')],
       labels: [],
+      skippedTasks: [],
       calendarRead: { events: [], lastReadAt: null, blocksCalendarReads: [], daysAhead: 2 },
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',

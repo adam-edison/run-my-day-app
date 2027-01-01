@@ -65,6 +65,7 @@ describe('the copy of a user’s data for a device', () => {
       playedTracks: [{ track, playCount: 1, lastPlayedAt: playedAt }],
       labels: [expect.objectContaining({ ...tag, id: operationId, parentId: null })],
       ownSounds: [expect.objectContaining({ id: soundId, name: 'Whistle' })],
+      lastTaskRuns: [],
       history: [expect.objectContaining({ timeZone: 'UTC' })],
       announcementSettings: { announcesFreeTime: false },
       defaultSound: { sound: 'magic' },

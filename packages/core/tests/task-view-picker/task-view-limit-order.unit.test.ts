@@ -23,6 +23,7 @@ describe('the manual order of a view with a limit', () => {
       deviceTimeZone: 'America/New_York',
       now: '2026-12-16T15:00:00.000Z',
       routineTaskIds: [],
+      skippedTasks: [],
       labels,
     });
 

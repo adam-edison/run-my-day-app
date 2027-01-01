@@ -25,6 +25,7 @@ describe('a day with a blocks calendar that was never read', () => {
       tasks: [],
       taskViews: [],
       labels: [],
+      skippedTasks: [],
       blocksOnNow: [],
     });
 

@@ -49,7 +49,7 @@ describe('the end of a block', () => {
         block: { name: 'Morning' },
         stepRuns: [
           { realSeconds: 1620, outcome: 'done' },
-          { realSeconds: 180, outcome: 'interrupted' },
+          { realSeconds: 180, outcome: 'interrupted', stopReason: 'blockEnded' },
         ],
       },
       { blockName: 'Morning', endedAt: '2026-12-28T07:30:00.000Z', stepRuns: [] },

@@ -1,6 +1,7 @@
 import { Temporal } from 'temporal-polyfill';
 
 import { toDayAndTimeHistory, toUserDate, toVersionAt } from '../day-and-time/user-date.helpers';
+import { toSkippedTaskMap } from '../skipped-task/skipped-task.helpers';
 import type { TaskViewContext } from '../task-view/task-view.domain';
 import type { PlanMoment, TaskViewPlanInput } from './task-view-plan.domain';
 
@@ -9,6 +10,7 @@ export function toPlanMoment({
   deviceTimeZone,
   now,
   routineTaskIds,
+  skippedTasks,
   labels,
 }: TaskViewPlanInput): PlanMoment {
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
@@ -17,6 +19,7 @@ export function toPlanMoment({
     history,
     now,
     routineTaskIds: new Set(routineTaskIds),
+    skippedTasks: toSkippedTaskMap(skippedTasks),
     labels,
     today: toUserDate(history, now),
     timeZone,

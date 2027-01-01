@@ -96,7 +96,7 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
   async recordRunEnd(request: LoggedRunEnd): Promise<void> {
     const { store } = await this.openAfterPaint();
     const change = this.toDeviceChange({ type: 'recordRunEnd', request });
-    store.queueChange(change);
+    store.saveRunEnd(request, change);
     this.deviceLoader.queueRuns();
   }
 

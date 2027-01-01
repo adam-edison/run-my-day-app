@@ -6,6 +6,8 @@ import {
   toRunStartedEvent,
 } from '@run-my-day/core/routine-run';
 
+import { type LastTaskRun, toLastTaskRuns, toStepPlay } from '@run-my-day/core/skipped-task';
+
 import type {
   ActivityLogRepositoryInterface,
   ActivityLogServiceInput,
@@ -26,6 +28,12 @@ export class ActivityLogService implements ActivityLogServiceInterface {
 
   findEvents(): Promise<ActivityEvent[]> {
     return this.activityLogRepository.findEvents(this.userId);
+  }
+
+  async findLastTaskRuns(): Promise<LastTaskRun[]> {
+    const stepRuns = await this.activityLogRepository.findLastStepRuns(this.userId);
+    const plays = stepRuns.flatMap(event => (event.eventType === 'run' ? [toStepPlay(event)] : []));
+    return toLastTaskRuns(plays);
   }
 
   async recordRunStart(record: LoggedRunStart): Promise<void> {

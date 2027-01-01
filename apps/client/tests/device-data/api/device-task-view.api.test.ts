@@ -124,6 +124,7 @@ describe('device task views on SQLite', () => {
       playedTracks: [],
       labels: [],
       ownSounds: [],
+      lastTaskRuns: [],
       history: [],
       announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct' },

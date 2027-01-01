@@ -4,6 +4,7 @@ import type {
   DayOfTheWeek,
 } from '../day-and-time/day-and-time.domain';
 import type { Label } from '../label/label.domain';
+import type { SkippedTask } from '../skipped-task/skipped-task.domain';
 import type { Due, Task } from '../task/task.domain';
 import type { TaskView, TaskViewContext } from '../task-view/task-view.domain';
 import type { TaskViewApiInterface } from '../task-view-picker/task-view-picker.domain';
@@ -15,6 +16,7 @@ export type PlanSpan = (typeof planSpans)[number];
 export interface OpenTasks {
   tasks: Task[];
   routineTaskIds: string[];
+  skippedTasks: SkippedTask[];
   labels: Label[];
   dayAndTimeHistory: DayAndTimeVersion[];
   today: string;

@@ -13,6 +13,7 @@ interface LoggedStep {
   place: LoggedPlace;
   realSeconds: number;
   outcome?: 'done' | 'skipped' | 'interrupted';
+  stopReason?: 'viewTimeUp' | 'blockEnded';
   pausedSeconds?: number;
   addedSeconds?: number;
 }

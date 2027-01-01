@@ -1,5 +1,6 @@
 import { isManualSort } from '@run-my-day/core/task-view';
 import { type TaskScreenState, toListedCount } from '@run-my-day/core/task-screen';
+import { skippedTaskView } from '@run-my-day/core/task-view-picker';
 import { useState } from 'react';
 
 import { useLabelChange } from '../../label/hooks/use-label-change.hook';
@@ -45,7 +46,7 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
   useShareViewValues(picker.newTaskValues);
   const { matchCount, conditionCount, sortListProps, viewLimitProps } = picker;
   useShareViewLimit(viewLimitProps.limit);
-  const view = toTaskListView(state, picker.isNarrowed);
+  const view = toTaskListView(state, picker);
 
   if (view === 'loading' || view === 'loadFailed' || view === 'empty') {
     return <TaskListMessage view={view} onRetry={refreshTasks} />;
@@ -113,7 +114,13 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
   );
 }
 
-function toTaskListView({ phase, page }: TaskScreenState, isNarrowed: boolean): TaskListView {
+function toTaskListView(
+  { phase, page }: TaskScreenState,
+  {
+    isNarrowed,
+    viewListProps,
+  }: Pick<ReturnType<typeof useTaskViewPicker>, 'isNarrowed' | 'viewListProps'>
+): TaskListView {
   if (phase === 'loadFailed') {
     return phase;
   }
@@ -124,6 +131,12 @@ function toTaskListView({ phase, page }: TaskScreenState, isNarrowed: boolean): 
 
   if (toListedCount(page) > 0) {
     return 'tasks';
+  }
+
+  const { id } = skippedTaskView;
+
+  if (viewListProps.chosenViewId === id && page.viewCounts[id] === 0) {
+    return 'noneSkipped';
   }
 
   return isNarrowed ? 'noMatch' : 'allHidden';

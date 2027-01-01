@@ -26,7 +26,14 @@ export async function openDeviceLabels({
   const announcementSettings = { announcesFreeTime: true };
   const settings = { announcementSettings, defaultSound };
   const others = { ...music, routines: [], blocks: [], history: [], ...settings, loadedAt };
-  store.replaceWithServerCopy({ ...others, tasks, taskViews, labels, ownSounds: [] });
+  store.replaceWithServerCopy({
+    ...others,
+    tasks,
+    taskViews,
+    labels,
+    ownSounds: [],
+    lastTaskRuns: [],
+  });
   const queueChange = vi.fn();
   const deviceLoader = createOpenDeviceLoader(deviceData, queueChange);
   const clock = { now: () => new Date('2026-12-28T08:00:00.000Z') };

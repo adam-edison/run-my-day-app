@@ -6,6 +6,7 @@ import { writeAnnouncementSettings } from './device-announcement-settings-rows.h
 import { readBlockRows, writeBlocks } from './device-block-rows.helpers';
 import { writeDefaultSoundSettings } from './device-default-sound-rows.helpers';
 import { readLabels, writeLabels } from './device-label-rows.helpers';
+import { writeLastTaskRuns } from './device-last-task-run-rows.helpers';
 import { writeLoad } from './device-load-rows.helpers';
 import { readOwnSounds, writeOwnSounds } from './device-own-sound-rows.helpers';
 import { readPlayedTracks, writePlayedTracks } from './device-played-track-rows.helpers';
@@ -35,6 +36,7 @@ export function replaceDeviceCopy(
   const kept = toKeptCopy(server, device, refusedItemIds);
   writeDeviceCopy(transaction, device, kept);
   writeHistory(transaction, copy.history);
+  writeLastTaskRuns(transaction, copy.lastTaskRuns);
   writeAnnouncementSettings(transaction, copy.announcementSettings);
   writeDefaultSoundSettings(transaction, copy.defaultSound);
   const replacement = { before: device.tasks, after: kept.tasks };

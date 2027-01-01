@@ -65,6 +65,7 @@ function toInput({
     routines: [],
     taskViews,
     labels: [],
+    skippedTasks: [],
     blocksOnNow: [],
   };
 }

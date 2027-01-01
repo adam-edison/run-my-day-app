@@ -34,12 +34,13 @@ describe('task list items', () => {
 
     const items = toTaskListItems({
       tasks: [task],
+      skippedTasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'America/New_York',
       now: '2026-12-18T06:00:00.000Z',
     });
 
-    expect(items).toEqual([{ ...task, dueStatus: 'dueToday', dueText: 'Today' }]);
+    expect(items).toEqual([{ ...task, dueStatus: 'dueToday', dueText: 'Today', skipText: null }]);
   });
 
   it('converts a device time zone alias before deciding the day', () => {
@@ -73,6 +74,7 @@ describe('task list items', () => {
 
     const items = toTaskListItems({
       tasks: [task],
+      skippedTasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'Asia/Calcutta',
       now: '2026-12-17T22:30:00.000Z',
@@ -112,6 +114,7 @@ describe('task list items', () => {
 
     const items = toTaskListItems({
       tasks: [task],
+      skippedTasks: [],
       dayAndTimeHistory: [
         {
           effectiveFrom: '2026-12-01T00:00:00.000Z',
@@ -159,6 +162,7 @@ describe('task list items', () => {
 
     const items = toTaskListItems({
       tasks: [task],
+      skippedTasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'America/New_York',
       now: '2026-12-18T15:00:00.000Z',
@@ -191,6 +195,7 @@ describe('task list items', () => {
         { ...payRent, status: 'done' },
         { ...payRent, status: 'archived' },
       ],
+      skippedTasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'America/New_York',
       now: '2026-12-22T15:00:00.000Z',

@@ -1,0 +1,5 @@
+ALTER TABLE "activity_log" ADD COLUMN "played_task_id" uuid GENERATED ALWAYS AS (case when event_type = 'run' then (changes ->> 'taskId')::uuid end) STORED;--> statement-breakpoint
+ALTER TABLE "activity_log" ADD COLUMN "played_at" timestamp GENERATED ALWAYS AS (case when event_type = 'run' then (occurred_at at time zone 'UTC') + make_interval(secs => coalesce((changes ->> 'skippedAfterMilliseconds')::double precision / 1000, (changes ->> 'realSeconds')::double precision + (changes ->> 'pausedSeconds')::double precision)) end) STORED;--> statement-breakpoint
+ALTER TABLE "activity_log" ADD COLUMN "played_run_id" uuid GENERATED ALWAYS AS (case when event_type = 'run' then (changes ->> 'runId')::uuid end) STORED;--> statement-breakpoint
+CREATE INDEX "activity_log_played_task_index" ON "activity_log" ("user_id","played_task_id","played_at","sequence") WHERE "played_task_id" is not null;--> statement-breakpoint
+CREATE INDEX "activity_log_played_run_index" ON "activity_log" ("user_id","played_run_id","played_task_id") WHERE "played_run_id" is not null;

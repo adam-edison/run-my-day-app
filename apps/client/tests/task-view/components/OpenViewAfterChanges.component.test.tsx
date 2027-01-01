@@ -41,6 +41,7 @@ describe('the open task view when views are renamed and deleted', () => {
     expect(await readViewRows(user)).toEqual([
       'All tasks1',
       'Recently Added0',
+      'Skipped0',
       'Archived0',
       'Errands1',
       'Reading1',
@@ -79,6 +80,7 @@ describe('the open task view when views are renamed and deleted', () => {
     expect(await readViewRows(user)).toEqual([
       'All tasks1',
       'Recently Added0',
+      'Skipped0',
       'Archived0',
       'Chores1',
       'Books to read1',

@@ -17,6 +17,7 @@ import type { PlaylistApiInterface } from '@run-my-day/core/playlist';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { RunLogApiInterface, RunStoreInterface } from '@run-my-day/core/routine-run';
+import type { SkippedTaskApiInterface } from '@run-my-day/core/skipped-task';
 import type { SignInEffects } from '@run-my-day/core/authentication';
 import type { VoiceInterface } from '@run-my-day/core/speech-preparation';
 import type { SignOutEffects } from '@run-my-day/core/sign-out';
@@ -72,7 +73,7 @@ import type { ThemeChoiceInterface } from './theme/theme.domain';
 
 export interface AppClients {
   taskApi: TaskApiInterface & TaskEditorApiInterface & RunStepApiInterface & TaskMenuApiInterface;
-  taskListApi: TaskListApiInterface & OpenTaskApiInterface;
+  taskListApi: TaskListApiInterface & OpenTaskApiInterface & SkippedTaskApiInterface;
   copiedSteps: CopiedStepsInterface;
   taskViewApi: TaskViewApiInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;

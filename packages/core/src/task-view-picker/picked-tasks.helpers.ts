@@ -1,6 +1,7 @@
 import { assertEvent } from 'xstate';
 
 import { toDayAndTimeHistory } from '../day-and-time/user-date.helpers';
+import { toSkippedTaskMap } from '../skipped-task/skipped-task.helpers';
 import type { Task } from '../task/task.domain';
 import {
   emptyTaskViewFilter,
@@ -123,6 +124,7 @@ export function toViewTasks<PickedTask extends Task>({
   tasks,
   view,
   routineTaskIds,
+  skippedTasks,
   labels,
   dayAndTimeHistory,
   deviceTimeZone,
@@ -133,7 +135,13 @@ export function toViewTasks<PickedTask extends Task>({
   }
 
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
-  const context = { history, now, routineTaskIds: new Set(routineTaskIds), labels };
+  const context = {
+    history,
+    now,
+    routineTaskIds: new Set(routineTaskIds),
+    skippedTasks: toSkippedTaskMap(skippedTasks),
+    labels,
+  };
   return toTaskViewTasks(view, tasks, context);
 }
 

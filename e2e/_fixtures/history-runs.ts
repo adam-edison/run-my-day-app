@@ -55,6 +55,13 @@ export async function checkRunsInHistory(page: Page, longName: string): Promise<
     await expect(page.getByRole('dialog').getByRole('group', { name: 'Result' })).toBeAttached();
   });
   await page.keyboard.press('Escape');
+
+  await checkScreen(page, 'the details of a stopped step with every field', async () => {
+    await page.getByRole('button', { name: 'Loop 2 of 2, Stopped at 23 h 59 min' }).click();
+    const reason = page.getByRole('dialog').getByRole('group', { name: 'Reason' });
+    await expect(reason.getByText("The view's time was up")).toBeAttached();
+  });
+  await page.keyboard.press('Escape');
   await historyRow(page, { title: longName, change: 'Stopped, 47 h 59 min' }).click();
 
   await test.step(`a run of ${LOOP_COUNT} loops draws only the rows near the screen`, async () => {
@@ -66,6 +73,27 @@ export async function checkRunsInHistory(page: Page, longName: string): Promise<
     await scrollList(list, 0);
     await historyRow(page, { title: 'Jump', change: 'Complete, 16 min 39 s' }).click();
   });
+}
+
+export async function logRun(
+  page: Page,
+  { runId, source, outcome, steps }: LoggedRun
+): Promise<void> {
+  const startedAt = new Date().toISOString();
+  const run = { runId, ...source };
+  const stepRuns = steps.map(({ task, place, ...step }, position) => ({
+    taskId: task.id,
+    stepId: task.steps[0]?.id,
+    startedAt,
+    estimateSeconds: 60,
+    outcome: 'done',
+    pausedSeconds: 0,
+    addedSeconds: 0,
+    ...step,
+    place: { position, routines: [], groups: [], loopNumber: 1, loopCount: 1, ...place },
+  }));
+  await postRun(page, 'start', { ...run, startedAt });
+  await postRun(page, 'end', { ...run, endedAt: startedAt, outcome, stepRuns });
 }
 
 async function addShortRun(page: Page): Promise<void> {
@@ -111,7 +139,10 @@ async function addLongRun(page: Page, longName: string): Promise<void> {
         task,
         place: { ...place, loopNumber: 2 },
         realSeconds: 86_340,
+        pausedSeconds: 86_399,
+        addedSeconds: 43_200,
         outcome: 'interrupted',
+        stopReason: 'viewTimeUp',
       },
     ],
   });
@@ -130,24 +161,6 @@ async function addLoopedRun(page: Page): Promise<void> {
       realSeconds: 1,
     })),
   });
-}
-
-async function logRun(page: Page, { runId, source, outcome, steps }: LoggedRun): Promise<void> {
-  const startedAt = new Date().toISOString();
-  const run = { runId, ...source };
-  const stepRuns = steps.map(({ task, place, ...step }, position) => ({
-    taskId: task.id,
-    stepId: task.steps[0]?.id,
-    startedAt,
-    estimateSeconds: 60,
-    outcome: 'done',
-    pausedSeconds: 0,
-    addedSeconds: 0,
-    ...step,
-    place: { position, routines: [], groups: [], loopNumber: 1, loopCount: 1, ...place },
-  }));
-  await postRun(page, 'start', { ...run, startedAt });
-  await postRun(page, 'end', { ...run, endedAt: startedAt, outcome, stepRuns });
 }
 
 async function postRun(page: Page, moment: 'start' | 'end', data: object): Promise<void> {

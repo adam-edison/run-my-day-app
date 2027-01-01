@@ -26,6 +26,7 @@ describe('due times with a time zone in task list items', () => {
         { ...task, due: morning },
         { ...task, due: evening },
       ],
+      skippedTasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'Europe/London',
       now: '2026-12-22T12:00:00.000Z',

@@ -1,4 +1,5 @@
 import { toUserDate } from '../day-and-time/user-date.helpers';
+import { listTaskSkips } from '../skipped-task/skipped-task.helpers';
 import { toDueMoment } from '../task/due-status.helpers';
 import { toDueHere } from '../task/due-zone.helpers';
 import { taskPrioritySchema } from '../task/task-priority.domain';
@@ -35,6 +36,13 @@ export const taskViewProperties: Record<TaskViewProperty, TaskViewPropertyDefini
   createdAt: dateField(
     (task, moment) => toUserDate(moment.history, task.createdAt),
     task => task.createdAt
+  ),
+  skippedAt: dateField(
+    (task, { history, skippedTasks }) => {
+      const [skip] = listTaskSkips(task, skippedTasks);
+      return skip === undefined ? null : toUserDate(history, skip.skippedAt);
+    },
+    (task, { skippedTasks }) => listTaskSkips(task, skippedTasks)[0]?.skippedAt ?? null
   ),
   id: idField(task => task.id),
   routine: checkboxField((task, moment) => moment.routineTaskIds.has(task.id)),

@@ -34,6 +34,7 @@ import m0030 from './20270101005025_own_sounds/migration.sql';
 import m0031 from './20270101144546_announcement_settings/migration.sql';
 import m0032 from './20270101163152_blocks_calendar_reads/migration.sql';
 import m0033 from './20270101180838_rules_for_drizzle_1/migration.sql';
+import m0034 from './20270101223032_last_task_runs/migration.sql';
 
 export default {
   migrations: {
@@ -71,5 +72,6 @@ export default {
     '20270101144546_announcement_settings': m0031,
     '20270101163152_blocks_calendar_reads': m0032,
     '20270101180838_rules_for_drizzle_1': m0033,
+    '20270101223032_last_task_runs': m0034,
   },
 };

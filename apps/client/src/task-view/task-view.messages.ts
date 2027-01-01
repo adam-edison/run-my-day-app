@@ -17,6 +17,7 @@ export const FILTER_PROPERTY_LABELS: Record<TaskViewProperty, string> = {
   estimate: 'Estimate',
   steps: 'Steps',
   createdAt: 'Created',
+  skippedAt: 'Skipped',
   id: 'Task',
   routine: 'In a routine',
 };
@@ -32,6 +33,7 @@ export const FILTER_PROPERTY_ORDER: readonly TaskViewProperty[] = [
   'estimate',
   'steps',
   'createdAt',
+  'skippedAt',
   'routine',
   'id',
 ];
@@ -55,6 +57,7 @@ export const SORT_PROPERTY_ORDER: readonly TaskViewSort['property'][] = [
   'estimate',
   'steps',
   'createdAt',
+  'skippedAt',
   'routine',
 ];
 

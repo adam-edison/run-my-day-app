@@ -192,6 +192,7 @@ describe('the rows of the whole day', () => {
       tasks: [],
       taskViews: [],
       labels: [],
+      skippedTasks: [],
       blocksOnNow: [],
     });
 

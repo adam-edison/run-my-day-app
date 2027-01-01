@@ -16,6 +16,8 @@ export const stepRunResultSchema = z.strictObject({
   outcome: z.enum(['done', 'skipped', 'interrupted']),
 });
 
+export const stopReasonSchema = z.enum(['viewTimeUp', 'blockEnded']);
+
 const routinePlaceSchema = z.strictObject({ key: z.string().min(1), name: routineNameSchema });
 
 const groupPlaceSchema = z.strictObject({
@@ -38,6 +40,8 @@ export const stepRunDetailsSchema = stepRunResultSchema.extend({
   pausedSeconds: z.int().nonnegative(),
   addedSeconds: z.int().nonnegative(),
   place: stepRunPlaceSchema,
+  skippedAfterMilliseconds: z.int().nonnegative().optional(),
+  stopReason: stopReasonSchema.optional(),
 });
 
 export const outerRunIdSchema = z.uuid().optional();

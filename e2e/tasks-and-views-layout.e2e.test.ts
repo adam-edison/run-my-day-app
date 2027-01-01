@@ -8,7 +8,9 @@ import { createManualView } from './_fixtures/manual-views';
 import { expectTallRows } from './_fixtures/parts-fit';
 import { waitForRequestsLeft } from './_fixtures/request-limit';
 import { addTask } from './_fixtures/routine-run';
+import type { CreatedTask } from './_fixtures/routine-run.domain';
 import { checkScreen } from './_fixtures/screen-fit';
+import { checkSkippedView } from './_fixtures/skipped-view-layout';
 import { readTaskViewsLayout, viewsLaidOut } from './_fixtures/task-view-layout';
 import {
   chooseView,
@@ -43,6 +45,7 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     expect(emptyText.x + emptyText.width / 2).toBeCloseTo(393 / 2, 0);
   });
 
+  let longTask: CreatedTask = { id: '', steps: [] };
   const first = await addTask(page, { title: 'Water the plants', status: 'ready' });
   await checkScreen(page, 'the list of views without a saved view', async () => {
     await page.reload();
@@ -60,8 +63,8 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     }
     const taxes = await addTask(page, { title: 'File taxes', status: 'ready', due: late });
     await completeTaskThroughApi(page, taxes.id);
-    const last = await addTask(page, { title: longTitle, status: 'ready', due: late });
-    await createManualView(page, longView, [first.id, last.id]);
+    longTask = await addTask(page, { title: longTitle, status: 'ready', due: late });
+    await createManualView(page, longView, [first.id, longTask.id]);
     await page.reload();
     await showDoneAndCanceled(page);
     await expect(taskList).toBeVisible();
@@ -101,6 +104,7 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await expect(taskList.getByRole('link').first()).toHaveAccessibleName('Call the dentist');
     await expect(taskList.getByRole('link').first().getByLabel('Ready')).toBeVisible();
   });
+  await checkSkippedView(page, { shortTask: first, longTask });
   await chooseView(page, 'All tasks');
 
   await checkScreen(page, 'the window to capture a task', async () => {
@@ -143,7 +147,7 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
   await (await openFilters(page)).getByRole('button', { name: 'Clear' }).click();
   await closeSheet(page);
 
-  await checkScreen(page, 'the list of 32 views, one with a name of 200 letters', async () => {
+  await checkScreen(page, 'the list of 33 views, one with a name of 200 letters', async () => {
     const names = Array.from({ length: 28 }, (_, index) => `View ${index + 1}`);
     for (const name of names) {
       await createEmptyTaskView(page, name);
@@ -152,7 +156,7 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await openViews(page);
     const list = page.getByLabel('Views', { exact: true });
     const rows = list.getByRole('button').filter({ hasText: /\S/ });
-    await expect(rows).toHaveCount(32);
+    await expect(rows).toHaveCount(33);
     await expect
       .poll(() => readTaskViewsLayout(page, { parts: [viewDialog], list, rows }))
       .toEqual(viewsLaidOut);
