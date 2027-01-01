@@ -31,9 +31,9 @@ describe('A Google client that Google refuses, with PostgreSQL and a fake Google
     await connectCalendar(agent);
     const status = await request(appWithWrongSecret).get('/api/settings/calendar').set(headers);
     const choice = await request(appWithWrongSecret)
-      .put('/api/settings/calendar/blocks-calendar')
+      .put('/api/settings/calendar/blocks-calendars')
       .set(headers)
-      .send({ calendarId: 'ada@example.com' });
+      .send({ calendarIds: ['ada@example.com'] });
     const statusWithRightSecret = await agent.get('/api/settings/calendar');
 
     expect(status.body).toEqual({ state: 'clientRefused', daysAhead: 2 });
@@ -41,8 +41,7 @@ describe('A Google client that Google refuses, with PostgreSQL and a fake Google
     expect(statusWithRightSecret.body).toMatchObject({
       state: 'connected',
       daysAhead: 2,
-      blocksCalendar: null,
-      lastReadAt: null,
+      blocksCalendars: [],
     });
   });
 

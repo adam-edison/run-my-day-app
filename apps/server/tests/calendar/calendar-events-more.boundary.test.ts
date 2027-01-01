@@ -30,7 +30,7 @@ describe('Calendar event reads with PostgreSQL and a fake Google service, part 2
     ];
 
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
     await agent.post('/api/calendar/events/reads').send({});
     google.rejectIssuedRefreshTokens();
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
@@ -75,8 +75,8 @@ describe('Calendar event reads with PostgreSQL and a fake Google service, part 2
     ];
 
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'other-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['other-id'] });
     const read = await agent.post('/api/calendar/events/reads').send({});
     const ids = read.body.events.map((event: { googleEventId: string }) => event.googleEventId);
     expect(ids).toEqual(['evt-2']);
@@ -85,7 +85,12 @@ describe('Calendar event reads with PostgreSQL and a fake Google service, part 2
     const after = await agent.get('/api/settings/calendar');
     const readAfterDisconnect = await agent.post('/api/calendar/events/reads').send({});
     expect(after.body.state).toBe('notConnected');
-    expect(readAfterDisconnect.body).toEqual({ events: [], lastReadAt: null, daysAhead: 2 });
+    expect(readAfterDisconnect.body).toEqual({
+      events: [],
+      lastReadAt: null,
+      blocksCalendarReads: [],
+      daysAhead: 2,
+    });
   });
 
   it('does not read without a signed-in request', async () => {
@@ -137,12 +142,12 @@ describe('Calendar event reads with PostgreSQL and a fake Google service, part 2
 
     await connectCalendar(alice.agent);
     await alice.agent
-      .put('/api/settings/calendar/blocks-calendar')
-      .send({ calendarId: 'alice-blocks' });
+      .put('/api/settings/calendar/blocks-calendars')
+      .send({ calendarIds: ['alice-blocks'] });
     await connectCalendar(bob.agent);
     await bob.agent
-      .put('/api/settings/calendar/blocks-calendar')
-      .send({ calendarId: 'bob-blocks' });
+      .put('/api/settings/calendar/blocks-calendars')
+      .send({ calendarIds: ['bob-blocks'] });
 
     google.calendarEvents.fails = true;
     const aliceRead = await alice.agent.post('/api/calendar/events/reads').send({});

@@ -20,7 +20,7 @@ describe('the next event of a block', () => {
   it('says the time today, the day this week, the date later, and the end while it is on', () => {
     const morning = toTestBlock('Morning');
     const events = [toTimedEvent('event', ' morning ', ['14:00', '15:00'])];
-    const calendarRead = { events, lastReadAt: null, daysAhead: 2 };
+    const calendarRead = { events, lastReadAt: null, blocksCalendarReads: [], daysAhead: 2 };
     const moments = [
       '2026-12-28T09:00:00.000Z',
       '2026-12-22T09:00:00.000Z',
@@ -51,7 +51,7 @@ describe('the planned time of a block', () => {
       tasks,
       routines: [routine],
       blocks: [morning],
-      calendarRead: { events, lastReadAt: null, daysAhead: 2 },
+      calendarRead: { events, lastReadAt: null, blocksCalendarReads: [], daysAhead: 2 },
       deviceTimeZone: 'UTC',
       now: '2026-12-28T06:00:00.000Z',
     });
@@ -77,7 +77,7 @@ describe('the planned time of a block', () => {
       tasks: [task],
       taskViews: [everything],
       blocks: [focus],
-      calendarRead: { events, lastReadAt: null, daysAhead: 2 },
+      calendarRead: { events, lastReadAt: null, blocksCalendarReads: [], daysAhead: 2 },
       deviceTimeZone: 'UTC',
       now: '2026-12-28T06:00:00.000Z',
     });
@@ -97,7 +97,7 @@ describe('the planned time of a block', () => {
       tasks,
       routines: [routine],
       blocks: [morning],
-      calendarRead: { events, lastReadAt: null, daysAhead: 2 },
+      calendarRead: { events, lastReadAt: null, blocksCalendarReads: [], daysAhead: 2 },
       deviceTimeZone: 'UTC',
       now: '2026-12-27T20:00:00.000Z',
     });
@@ -116,7 +116,7 @@ describe('the planned time of a block', () => {
       tasks: [task],
       routines: [routine],
       blocks: [morning],
-      calendarRead: { events: [], lastReadAt: null, daysAhead: 2 },
+      calendarRead: { events: [], lastReadAt: null, blocksCalendarReads: [], daysAhead: 2 },
       deviceTimeZone: 'UTC',
       now: '2026-12-28T06:00:00.000Z',
     });

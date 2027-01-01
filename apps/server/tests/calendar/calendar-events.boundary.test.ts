@@ -29,13 +29,14 @@ describe('Calendar event reads with PostgreSQL and a fake Google service', () =>
     ];
 
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
     google.calendarEvents.requests.length = 0;
     const read = await agent.post('/api/calendar/events/reads').send({});
 
     expect(read.status).toBe(200);
     expect(read.body).toEqual({
       lastReadAt: '2026-12-18T10:42:00.000Z',
+      blocksCalendarReads: [{ id: 'blocks-id', lastReadAt: '2026-12-18T10:42:00.000Z' }],
       daysAhead: 2,
       events: [
         {
@@ -83,7 +84,7 @@ describe('Calendar event reads with PostgreSQL and a fake Google service', () =>
     ];
 
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
     const read = await agent.post('/api/calendar/events/reads').send({});
 
     expect(read.body.events.map((event: { googleEventId: string }) => event.googleEventId)).toEqual(
@@ -112,7 +113,7 @@ describe('Calendar event reads with PostgreSQL and a fake Google service', () =>
     ];
 
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
     await agent.post('/api/calendar/events/reads').send({});
     now = new Date('2026-12-18T11:00:00Z');
     google.calendarEvents.fails = true;
@@ -121,6 +122,6 @@ describe('Calendar event reads with PostgreSQL and a fake Google service', () =>
 
     expect(read.body.lastReadAt).toBe('2026-12-18T10:42:00.000Z');
     expect(read.body.events).toHaveLength(1);
-    expect(status.body.lastReadAt).toBe('2026-12-18T10:42:00.000Z');
+    expect(status.body.blocksCalendars[0].lastReadAt).toBe('2026-12-18T10:42:00.000Z');
   });
 });
