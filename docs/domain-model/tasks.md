@@ -347,6 +347,19 @@ Day starts at 4:00. It is 1:00 on calendar Friday, and you are still up from Thu
 "due Fri 02:00"   (time)     -> due in 1 hour, by the clock
 ```
 
+You can type a due time in a short form. One or two digits are an hour, and three or four digits are an hour and minutes. The colon is optional. After the digits, you can type "a", "am", "p", or "pm", in upper or lower case. A time without one of them is on the 24-hour clock. The short form becomes the full time when you leave the field, press Enter, press "Set date", or open the clock. Text that is not a time stays as you typed it, and the app refuses to save it.
+
+```text
+you type                             you see
+930, 0930, 9:30                   -> 09:30
+130                               -> 01:30; for 13:30, you type 130p or 1330
+134p, 134pm, 1:34p, 1:34 PM       -> 13:34
+8, 8a, 8 AM                       -> 08:00
+12a                               -> 00:00
+12p                               -> 12:00
+2570, 24, 960, 13p, 0a, lunch     -> refused; the text stays
+```
+
 The words "Today" and "Tomorrow" for a due date follow your day too, so they change when your day starts, not at midnight. Where you add or edit a task, they name their date. A task in a list or in a routine shows only the word. There, a due time before "day starts at" shows its weekday instead of the word, because "Tomorrow 02:00" could be only an hour away.
 
 ```text
