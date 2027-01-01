@@ -132,7 +132,7 @@ mockup are samples.
   - Only the first 6 seconds of a longer file play, with a fade-out in the last second.
   - A message says when the file is not a sound. The sound that was picked before stays.
 - The page "Music library" in Settings starts with the slider "Music volume". It always shows the same
-  volume as the slider in the music bar. It is gray too while the app speaks.
+  volume as the slider of the music bar. It is gray too while the app speaks.
 - "Blocks calendars" in the Calendar settings opens a sheet with all your Google calendars. Each one has
   a checkbox, and pressing it saves at once. The sheet stays open until you close it.
   - The row shows the name of the calendar when you chose one, a count such as "2 calendars" when you
@@ -157,10 +157,10 @@ mockup are samples.
   the track, the title, the artist, a slider, and buttons for previous, pause, and next. During a run,
   the music bar is above the bar of the running step.
   - The image is a music note until #915.
-  - On the right of the slider of the track is a small speaker, and a shorter slider for the volume of
-    the music. It goes from 0% to 100%, and it is always there.
-  - Only the pictures of the run screen and of the Music library settings show the slider for the
-    volume. The other pictures with a music bar are older.
+  - The button with the speaker opens a wide slider for the volume of the music, from 0% to 100%. It
+    lies over the page, right above the music bar. Pressing the button again closes it.
+  - Only the pictures of the run screen and of the Music library settings show the button with the
+    speaker. The other pictures with a music bar are older.
   - Pressing the image, the title, or the artist opens Track details of the track that plays.
   - While the app speaks, every button that plays, pauses, or changes the music is gray and does
     nothing. This includes the sliders, and the play buttons on the Music pages. With "Pause the

@@ -98,9 +98,9 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .dot{width:12px;height:12px;border-radius:2px;background:var(--line)}.dot.on{background:var(--honey)}
 .bar{height:44px;border-top:1px solid var(--line);background:var(--page);flex:none;padding-left:12px;gap:9px}.bar b{font-size:14.500px}
 .runbar{background:var(--now)}
-#phone.speaking :is(.seek,.musicvolume .detail){opacity:.42}
-.loudness{height:18px;width:72px;flex:none}
-.musicbar{flex:none;height:66px;gap:10px;padding:0 4px 0 8px;border-top:1px solid var(--line);background:var(--page)}
+#phone.speaking :is(.seek,.volumepanel>*,.musicvolume .detail){opacity:.42}
+.musicbar [data-a="volumeToggle"][aria-expanded="true"]{background:var(--tint);color:var(--deep)}.volumepanel{position:absolute;left:8px;right:8px;bottom:74px;height:60px;padding:0 16px;display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px -8px rgba(42,33,22,.38);z-index:6;font-size:15px;font-weight:600}.volumepanel .num{width:42px;text-align:right}.loudness{height:44px}.loudness .track{height:6px;border-radius:3px}.loudness .track i{top:-7px;width:20px;height:20px;margin-left:-10px}
+.musicbar{position:relative;flex:none;height:66px;gap:10px;padding:0 4px 0 8px;border-top:1px solid var(--line);background:var(--page)}
 .player{height:40px;gap:8px}.names b{display:block;font-size:14.500px;line-height:19px}.names .m{display:block;line-height:16px}.player .b{width:40px;height:40px}.player .b+.b{margin-left:-8px}
 .cover{width:48px;height:48px;border-radius:var(--corner);background:var(--tint);color:var(--deep);display:inline-flex;align-items:center;justify-content:center;flex:none}
 .seek{height:18px;gap:9px;padding-right:11px}.seek .num{font-size:12px}.track{position:relative;height:4px;border-radius:2px;background:linear-gradient(to right,var(--honey) 32%,var(--rail) 32%)}.track i{position:absolute;left:32%;top:-4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--honey)}
@@ -306,7 +306,7 @@ const endLong = (ends) => !ends || ends.type === 'never' ? 'Endless' : ends.type
 const state = {
   schedule: { span: 'Day', move: 0 }, area: 'Plan', tab: { Plan: 'Tasks', Progress: 'Progress', Music: 'Library' }, stack: [], left: {}, overlay: null, dialog: null, pick: null, query: null, view: 'All tasks', showDone: false,
   chip: {}, metricList: 'My metrics', calm: true, run: null, elsewhere: null, ended: null, paused: [], waits: false, background: [{ name: 'Dishwasher', left: 24 }, { name: 'Laundry', left: 41 }], song: 6, playing: true, offline: false, connecting: true, update: false, otherTab: false, signedOut: null, selecting: null, inserting: false, copied: [], toast: null,
-  drafts: {}, closedHeads: [], theme: 'System', dark: false, awake: true, range: 'Last 7 days', undo: {}, zone: 'Automatic: (GMT-5) Eastern Time', dayStart: '04:00', firstDay: 'Monday', perPage: 100, spaceLimit: 600, sound: 'Correct', ownSound: null, soundVolume: 100, voiceVolume: 100, musicVolume: 100, page: 1, calendar: true, blocksCalendars: ['Family', 'Run My Day blocks'], gone: false, scan: null, comment: '', noteEditing: false, editingComment: null,
+  drafts: {}, closedHeads: [], theme: 'System', dark: false, awake: true, range: 'Last 7 days', undo: {}, zone: 'Automatic: (GMT-5) Eastern Time', dayStart: '04:00', firstDay: 'Monday', perPage: 100, spaceLimit: 600, sound: 'Correct', ownSound: null, soundVolume: 100, voiceVolume: 100, musicVolume: 100, volumeOpen: false, page: 1, calendar: true, blocksCalendars: ['Family', 'Run My Day blocks'], gone: false, scan: null, comment: '', noteEditing: false, editingComment: null,
   folders: [{ name: 'Music', tracks: 2104 }, { name: 'Workout mixes', tracks: 314 }, { name: 'Old phone', problem: 'Not found', tracks: 0 }],
 };
 const TABS = { Plan: ['Schedule', 'Routines', 'Blocks', 'Tasks', 'Notes'], Progress: ['Progress', 'Reports', 'Trophies', 'History', 'Metrics'], Music: ['Library', 'Playlists', 'Sounds'] };
@@ -1054,6 +1054,7 @@ const RUN_ACTIONS = {
   openRunStep: () => { const { item, path } = state.run.plays[state.run.i], name = path.findLast((node) => node.k === 'check')?.n, task = tasks.find((one) => one.title === name), found = task && everyItem(task.steps).find((one) => one.item.n === item.n || task.steps.length === 1); if (found) enter('StepSettings', `${task.id}|${found.id}`); },
   voiceRetry: () => { state.voice = 'loading'; },
   soundPick: (name) => { state.sound = name; }, soundPlay: () => {}, soundFile: () => { if (state.ownSound) return toast('This file is not a sound. Choose another file.'); state.ownSound = 'Doorbell.mp3'; state.sound = state.ownSound; },
+  volumeToggle: () => { state.volumeOpen = !state.volumeOpen; },
   volume: (key, node, event) => { const { left, width } = node.getBoundingClientRect(); state[key] = Math.round(Math.min(1, Math.max(0, (event.clientX - left) / width)) * 20) * 5; },
   runHere: (index) => { takeRun(); if (Number(index) > 0) RUN_ACTIONS.resume(state.paused.length - Number(index)); else state.run.paused = false; state.stack.push({ page: 'Run' }); },
 };
@@ -1304,9 +1305,9 @@ const musicBar = () => {
   if (state.song === null || state.signedOut) return '';
   const [title, artist, , , length] = tracks[state.song], isOn = state.playing && !isHeldByVoice(), press = (isOn ? 'Pause' : 'Play') + ' the music';
   const names = `<span class="g names"><b class="e">${title}</b><span class="m e">${artist || 'No artist'}</span></span>`;
-  const keys = `${button('previous', 'Previous track', 'song', -1)}<button class="b" aria-label="${press}" title="${press}" ${act('music')}>${icon(isOn ? 'pause' : 'play', 22, INK, 2.25)}</button>${button('skip', 'Next track', 'song', 1)}`;
-  const volume = `<span class="r" style="gap:7px">${icon('volume', 14, SOFT)}<span class="r loudness" role="slider" aria-label="Music volume" aria-valuemax="100" aria-valuenow="${state.musicVolume}" ${act('volume', 'musicVolume')}><span class="g track" style="background:linear-gradient(to right,var(--honey) ${state.musicVolume}%,var(--rail) ${state.musicVolume}%)"><i style="left:${state.musicVolume}%"></i></span></span></span>`;
-  return `<div class="r musicbar" ${act('trackEdit', state.song)}><span class="cover">${icon('music', 20)}</span><div class="g"><div class="r player">${names}${keys}</div><div class="r seek"><span class="m num">1:12</span><span class="g track"><i></i></span><span class="m num">${length}</span>${volume}</div></div></div>`;
+  const keys = `${button('previous', 'Previous track', 'song', -1)}<button class="b" aria-label="${press}" title="${press}" ${act('music')}>${icon(isOn ? 'pause' : 'play', 22, INK, 2.25)}</button>${button('skip', 'Next track', 'song', 1)}${button('volume', 'Music volume', 'volumeToggle', undefined, `aria-expanded="${state.volumeOpen}"`)}`;
+  const volume = state.volumeOpen ? `<div class="volumepanel">${icon('volume', 20, SOFT)}<span class="r g loudness" role="slider" aria-label="Music volume" aria-valuemax="100" aria-valuenow="${state.musicVolume}" ${act('volume', 'musicVolume')}><span class="g track" style="background:linear-gradient(to right,var(--honey) ${state.musicVolume}%,var(--rail) ${state.musicVolume}%)"><i style="left:${state.musicVolume}%"></i></span></span><span class="num">${state.musicVolume}%</span></div>` : '';
+  return `<div class="r musicbar" ${act('trackEdit', state.song)}><span class="cover">${icon('music', 20)}</span><div class="g"><div class="r player">${names}${keys}</div><div class="r seek"><span class="m num">1:12</span><span class="g track"><i></i></span><span class="m num">${length}</span></div></div>${volume}</div>`;
 };
 const isNow = (name) => name === state.area && !state.stack.some(isSettings);
 const nav = () => {
@@ -1354,7 +1355,7 @@ function render() {
   $$('#phone textarea').forEach((node) => { if (node.closest('.dialog')) return; node.style.height = '0'; node.style.height = node.scrollHeight + 'px'; });
   $$('#phone [data-a]').forEach((node) => { if (node.tagName !== 'BUTTON' && !node.classList.contains('scrim')) { node.setAttribute('role', 'button'); node.tabIndex = 0; } });
   if (focused && $('#' + CSS.escape(focused))) { const node = $('#' + CSS.escape(focused)); node.focus({ preventScroll: true }); if (caret !== null && node.type !== 'email') node.setSelectionRange?.(caret, caret); }
-  if (isSpeaking()) $$('#phone :is([data-a="music"], [data-a="song"], [data-a="play"], [data-a="playGroup"], [data-a="playlistPlay"], .loudness, .musicvolume [data-a])').forEach((node) => { if (node.tagName === 'BUTTON') node.disabled = true; else node.style.pointerEvents = 'none'; });
+  if (isSpeaking()) $$('#phone :is([data-a="music"], [data-a="song"], [data-a="play"], [data-a="playGroup"], [data-a="playlistPlay"], [data-a="volumeToggle"], .loudness, .musicvolume [data-a])').forEach((node) => { if (node.tagName === 'BUTTON') node.disabled = true; else node.style.pointerEvents = 'none'; });
   const pressed = { calm: state.calm, speaking: isSpeaking(), run: Boolean(state.run), noFit: Boolean(state.noFit), elsewhere: Boolean(state.elsewhere), waits: state.waits, music: state.song !== null, offline: state.offline, dark: state.dark, update: state.update, otherTab: state.otherTab, old: Boolean(state.old), loading: state.mode === 'loading', failed: state.mode === 'failed', empty: state.mode === 'empty', shortRead: Boolean(state.shortRead), problems: state.mode === 'problems', voice: state.voice === 'loading', noVoice: state.voice === 'failed', preparing: state.voice === 'preparing', fullSpace: state.voice === 'full', gone: state.gone };
   $$('[data-setting]').forEach((node) => node.setAttribute('aria-pressed', pressed[node.dataset.setting]));
   paintWater();
