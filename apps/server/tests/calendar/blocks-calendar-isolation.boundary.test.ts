@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CalendarConnectionRepository } from '../../src/calendar/calendar-connection.repository';
+import { BlocksCalendarRepository } from '../../src/calendar/blocks-calendar.repository';
 import {
   connectCalendar,
   createCalendarApp,
@@ -24,15 +24,14 @@ describe('Blocks calendar choices kept apart between users', () => {
     await connectCalendar(alice.agent);
     await connectCalendar(bob.agent);
     await alice.agent
-      .put('/api/settings/calendar/blocks-calendar')
-      .send({ calendarId: 'workouts-id' });
+      .put('/api/settings/calendar/blocks-calendars')
+      .send({ calendarIds: ['workouts-id'] });
     const bobStatus = await bob.agent.get('/api/settings/calendar');
 
     expect(bobStatus.body).toMatchObject({
       state: 'connected',
       daysAhead: 2,
-      blocksCalendar: null,
-      lastReadAt: null,
+      blocksCalendars: [],
     });
   });
 
@@ -42,59 +41,70 @@ describe('Blocks calendar choices kept apart between users', () => {
     const database = createAppDatabaseClient();
     await database.runAsUser({
       userId: otherUserId,
-      run: async transaction => {
-        const repository = new CalendarConnectionRepository({ databaseTransaction: transaction });
-        await repository.saveConnection({
-          userId: otherUserId,
-          encryptedRefreshToken: 'v1.iv.tag.ciphertext',
-        });
-        await repository.saveBlocksCalendar({
-          userId: otherUserId,
-          blocksCalendar: { id: 'workouts-id', name: 'Workouts' },
-        });
-      },
+      run: transaction =>
+        new BlocksCalendarRepository({ databaseTransaction: transaction }).replaceBlocksCalendars(
+          otherUserId,
+          [{ id: 'workouts-id', name: 'Workouts' }]
+        ),
     });
 
-    const connections = await database.runAsUser({
+    const calendars = await database.runAsUser({
       userId,
       run: transaction =>
-        new CalendarConnectionRepository({ databaseTransaction: transaction }).findConnections(
+        new BlocksCalendarRepository({ databaseTransaction: transaction }).listBlocksCalendars(
           otherUserId
         ),
     });
 
-    expect(connections).toEqual([]);
+    expect(calendars).toEqual([]);
   });
 
-  it("changes no row when one user saves a blocks calendar on another's connection", async () => {
+  it("keeps a user's blocks calendars when another user's query removes them", async () => {
     const userId = await createTestUser();
     const otherUserId = await createTestUser();
     const database = createAppDatabaseClient();
     await database.runAsUser({
       userId: otherUserId,
       run: transaction =>
-        new CalendarConnectionRepository({ databaseTransaction: transaction }).saveConnection({
-          userId: otherUserId,
-          encryptedRefreshToken: 'v1.iv.tag.ciphertext',
-        }),
+        new BlocksCalendarRepository({ databaseTransaction: transaction }).replaceBlocksCalendars(
+          otherUserId,
+          [{ id: 'workouts-id', name: 'Workouts' }]
+        ),
     });
 
     await database.runAsUser({
       userId,
       run: transaction =>
-        new CalendarConnectionRepository({ databaseTransaction: transaction }).saveBlocksCalendar({
-          userId: otherUserId,
-          blocksCalendar: { id: 'workouts-id', name: 'Workouts' },
-        }),
+        new BlocksCalendarRepository({ databaseTransaction: transaction }).replaceBlocksCalendars(
+          otherUserId,
+          []
+        ),
     });
-    const [otherConnection] = await database.runAsUser({
+    const calendars = await database.runAsUser({
       userId: otherUserId,
       run: transaction =>
-        new CalendarConnectionRepository({ databaseTransaction: transaction }).findConnections(
+        new BlocksCalendarRepository({ databaseTransaction: transaction }).listBlocksCalendars(
           otherUserId
         ),
     });
 
-    expect(otherConnection?.blocksCalendar).toBeNull();
+    expect(calendars).toEqual([{ id: 'workouts-id', name: 'Workouts', lastReadAt: null }]);
+  });
+
+  it('refuses a blocks calendar that one user saves for another', async () => {
+    const userId = await createTestUser();
+    const otherUserId = await createTestUser();
+    const database = createAppDatabaseClient();
+
+    const saving = database.runAsUser({
+      userId,
+      run: transaction =>
+        new BlocksCalendarRepository({ databaseTransaction: transaction }).replaceBlocksCalendars(
+          otherUserId,
+          [{ id: 'workouts-id', name: 'Workouts' }]
+        ),
+    });
+
+    await expect(saving).rejects.toThrow();
   });
 });

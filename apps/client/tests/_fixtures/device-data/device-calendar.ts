@@ -11,12 +11,11 @@ export async function openDeviceCalendar(events: CalendarEvent[] = []) {
   const server = new CalendarApiFake({
     state: 'connected',
     daysAhead: 2,
-    lastReadAt: '2026-12-23T08:00:00.000Z',
     calendars: [
       { id: 'blocks', name: 'Blocks' },
       { id: 'other', name: 'Other' },
     ],
-    blocksCalendar: { id: 'blocks', name: 'Blocks' },
+    blocksCalendars: [{ id: 'blocks', name: 'Blocks', lastReadAt: '2026-12-23T08:00:00.000Z' }],
   });
   server.events = events;
   return {

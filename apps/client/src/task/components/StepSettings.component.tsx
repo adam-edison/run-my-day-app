@@ -71,7 +71,7 @@ export function StepSettings({
         isDisabled={!canEdit}
         onChange={isOn => stepActions.changeStepRunsInBackground(key, isOn)}
       />
-      <SectionHeader title="Say" />
+      <SectionHeader title="Announce" />
       <SettingSwitch
         label="When it starts"
         note={`"${toStepStartText(title)}"`}

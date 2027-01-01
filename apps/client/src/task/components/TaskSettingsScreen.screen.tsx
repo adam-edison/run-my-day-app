@@ -41,7 +41,7 @@ export function TaskSettingsScreen({ onBack }: TaskSettingsScreenProps) {
         onChange={editor.changeExtraCompletions}
       />
       <SettingSwitch
-        label="Say when it resumes"
+        label="Announce this task when it resumes"
         note={`"${toResumingText(title)}"`}
         isOn={isAnnouncementOn(announcesResuming)}
         isDisabled={isDisabled}

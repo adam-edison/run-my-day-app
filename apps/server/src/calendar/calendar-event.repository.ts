@@ -1,11 +1,13 @@
-import { eq } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 
 import type { CalendarEvent } from '@run-my-day/core/calendar';
 
 import type { DatabaseTransaction } from '../database/database.domain';
+import { blocksCalendar } from './blocks-calendar.schema';
 import type {
   CalendarEventRepositoryInput,
   CalendarEventRepositoryInterface,
+  EventReplacement,
 } from './calendar.domain';
 import { calendarEvent } from './calendar-event.schema';
 
@@ -16,14 +18,19 @@ export class CalendarEventRepository implements CalendarEventRepositoryInterface
     this.transaction = databaseTransaction;
   }
 
-  async replaceEvents(userId: string, events: CalendarEvent[]): Promise<void> {
-    await this.deleteEvents(userId);
+  async replaceEvents({ userId, calendarId, events }: EventReplacement): Promise<void> {
+    const ownedByUser = eq(calendarEvent.userId, userId);
+    const hasCalendarId = eq(calendarEvent.calendarId, calendarId);
+    const isOnCalendar = and(ownedByUser, hasCalendarId);
+    await this.transaction.delete(calendarEvent).where(isOnCalendar);
+
     if (events.length === 0) {
       return;
     }
 
     const rows = events.map(event => ({
       userId,
+      calendarId,
       googleEventId: event.googleEventId,
       title: event.title,
       kind: event.kind,
@@ -37,8 +44,13 @@ export class CalendarEventRepository implements CalendarEventRepositoryInterface
 
   async listEvents(userId: string): Promise<CalendarEvent[]> {
     const ownedByUser = eq(calendarEvent.userId, userId);
+    const hasSameUser = eq(blocksCalendar.userId, calendarEvent.userId);
+    const hasSameCalendar = eq(blocksCalendar.calendarId, calendarEvent.calendarId);
+    const isOnCalendar = and(hasSameUser, hasSameCalendar);
+    const isUntitled = eq(calendarEvent.title, '');
+    const newestRead = sql`${desc(blocksCalendar.lastReadAt)} nulls last`;
     const rows = await this.transaction
-      .select({
+      .selectDistinctOn([calendarEvent.googleEventId], {
         googleEventId: calendarEvent.googleEventId,
         title: calendarEvent.title,
         startsAt: calendarEvent.startsAt,
@@ -47,14 +59,10 @@ export class CalendarEventRepository implements CalendarEventRepositoryInterface
         endDate: calendarEvent.endDate,
       })
       .from(calendarEvent)
-      .where(ownedByUser);
+      .innerJoin(blocksCalendar, isOnCalendar)
+      .where(ownedByUser)
+      .orderBy(calendarEvent.googleEventId, isUntitled, newestRead, calendarEvent.calendarId);
     return rows.map(toCalendarEvent);
-  }
-
-  async deleteEvents(userId: string): Promise<void> {
-    const ownedByUser = eq(calendarEvent.userId, userId);
-    const deletion = this.transaction.delete(calendarEvent);
-    await deletion.where(ownedByUser);
   }
 }
 

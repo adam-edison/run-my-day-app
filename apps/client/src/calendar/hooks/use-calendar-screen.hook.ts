@@ -2,7 +2,8 @@ import { CALENDAR_RESULT_PARAMETER, calendarConnectionResults } from '@run-my-da
 import {
   type CalendarScreenState,
   createCalendarScreenMachine,
-  toStatusWithLastRead,
+  toBlocksCalendarIds,
+  toStatusWithLastReads,
 } from '@run-my-day/core/calendar-screen';
 import { useMachine } from '@xstate/react';
 import { useLocalSearchParams, useNavigation } from 'expo-router';
@@ -23,10 +24,11 @@ export function useCalendarScreen() {
     return createCalendarScreenMachine(calendarApi, authorizationPage, result);
   });
   const [snapshot, send] = useMachine(machine);
-  const { status, lastReadAt, message, readAheadDraft } = snapshot.context;
+  const { status, blocksCalendarReads, wantedIds, message, readAheadDraft } = snapshot.context;
   const state: CalendarScreenState = {
     phase: snapshot.value,
-    status: status === null ? null : toStatusWithLastRead(status, lastReadAt),
+    status: status === null ? null : toStatusWithLastReads(status, blocksCalendarReads),
+    blocksCalendarIds: snapshot.matches('choosing') ? wantedIds : toBlocksCalendarIds(status),
     message,
     readAheadDraft,
   };
@@ -36,7 +38,7 @@ export function useCalendarScreen() {
 
   useEffect(() => {
     if (calendarRead !== null && calendarRead !== readBeforeOpening) {
-      send({ type: 'eventsRead', lastReadAt: calendarRead.lastReadAt });
+      send({ type: 'eventsRead', blocksCalendarReads: calendarRead.blocksCalendarReads });
     }
   }, [calendarRead, readBeforeOpening, send]);
 
@@ -57,8 +59,8 @@ export function useCalendarScreen() {
     disconnect(): void {
       send({ type: 'disconnectPressed' });
     },
-    chooseBlocksCalendar(calendarId: string): void {
-      send({ type: 'chosen', calendarId });
+    toggleBlocksCalendar(calendarId: string): void {
+      send({ type: 'blocksCalendarToggled', calendarId });
     },
     openReadAhead(): void {
       send({ type: 'readAheadOpened' });

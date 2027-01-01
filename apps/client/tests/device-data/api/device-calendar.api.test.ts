@@ -15,6 +15,7 @@ describe('device calendar events on SQLite', () => {
     expect(await calendar.findEvents()).toEqual({
       events: [morning],
       lastReadAt: '2026-12-23T08:00:00.000Z',
+      blocksCalendarReads: [{ id: 'blocks', lastReadAt: '2026-12-23T08:00:00.000Z' }],
       daysAhead: 2,
     });
   });
@@ -87,7 +88,7 @@ describe('device calendar events on SQLite', () => {
     await calendar.readEvents();
     server.events = [work];
 
-    await calendar.chooseBlocksCalendar({ calendarId: 'other' }, new AbortController().signal);
+    await calendar.chooseBlocksCalendars({ calendarIds: ['other'] });
 
     expect((await calendar.findEvents()).events).toEqual([work]);
   });
@@ -122,9 +123,14 @@ describe('device calendar events on SQLite', () => {
     vi.spyOn(server, 'readEvents').mockReturnValueOnce(heldRead.promise);
     const earlierRead = calendar.readEvents();
 
-    await calendar.chooseBlocksCalendar({ calendarId: 'other' }, new AbortController().signal);
+    await calendar.chooseBlocksCalendars({ calendarIds: ['other'] });
     await calendar.readEvents();
-    heldRead.resolve({ events: [morning], lastReadAt: null, daysAhead: 2 });
+    heldRead.resolve({
+      events: [morning],
+      lastReadAt: null,
+      blocksCalendarReads: [],
+      daysAhead: 2,
+    });
     await earlierRead;
 
     expect((await calendar.findEvents()).events).toEqual([work]);
@@ -150,7 +156,12 @@ describe('device calendar events on SQLite', () => {
     ada.server.events = [work];
 
     const graceRead = await ada.calendar.findEvents();
-    adaAnswer.resolve({ events: [morning], lastReadAt: null, daysAhead: 2 });
+    adaAnswer.resolve({
+      events: [morning],
+      lastReadAt: null,
+      blocksCalendarReads: [],
+      daysAhead: 2,
+    });
     await adaRead;
 
     expect(graceRead.events).toEqual([work]);

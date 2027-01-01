@@ -9,7 +9,7 @@ import { openStep } from '../../_fixtures/task/step-list';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('announcement switches', () => {
-  it('turns off the end of a routine on its settings page, and saves it', async () => {
+  it('turns off the end of a routine under "Announce" on its settings page, and saves it', async () => {
     const shower = toTask('shower', 'Shower', [10]);
     const routine = toRoutine('morning', 'Morning routine', [shower]);
     const { clients, routineApi } = createRoutineClients([routine], [shower]);
@@ -18,6 +18,7 @@ describe('announcement switches', () => {
 
     await chooseInEditorMenu(user, 'Routine settings');
     expect(await screen.findByText('"Morning routine complete"')).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'Announce' })).toBeOnTheScreen();
     await user.press(screen.getByRole('switch', { name: 'When it ends' }));
 
     expect(screen.getByRole('switch', { name: 'When it ends' })).not.toBeChecked();
@@ -47,25 +48,27 @@ describe('announcement switches', () => {
     );
   });
 
-  it('turns off "Say when it resumes" on the settings page of a task, and saves it', async () => {
+  it('turns off "Announce this task when it resumes" on the settings page of a task, and saves it', async () => {
+    const name = 'Announce this task when it resumes';
     const taskApi = new TaskApiFake([toGymTask('ready')]);
     const user = userEvent.setup();
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
 
     await chooseInEditorMenu(user, 'Task settings');
-    await user.press(await screen.findByRole('switch', { name: 'Say when it resumes' }));
+    await user.press(await screen.findByRole('switch', { name }));
 
-    expect(screen.getByRole('switch', { name: 'Say when it resumes' })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name })).not.toBeChecked();
     await waitFor(() => expect(taskApi.tasks[0]).toMatchObject({ announcesResuming: false }));
   });
 
-  it('turns off the start of a step on the page of the step, and saves it', async () => {
+  it('turns off the start of a step under "Announce" on the page of the step, and saves it', async () => {
     const taskApi = new TaskApiFake([toGymTask('ready')]);
     const user = userEvent.setup();
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
 
     await openStep(user, 'Pack gym bag');
     expect(await screen.findByText('"Pack gym bag"')).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'Announce' })).toBeOnTheScreen();
     await user.press(screen.getByRole('switch', { name: 'When it starts' }));
 
     expect(screen.getByRole('switch', { name: 'When it starts' })).not.toBeChecked();
@@ -75,11 +78,12 @@ describe('announcement switches', () => {
   });
 
   it('locks the switch on the settings page of a Done task', async () => {
+    const name = 'Announce this task when it resumes';
     const taskApi = new TaskApiFake([{ ...toGymTask('ready'), status: 'done' }]);
 
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a/settings');
 
-    expect(await screen.findByRole('switch', { name: 'Say when it resumes' })).toBeDisabled();
+    expect(await screen.findByRole('switch', { name })).toBeDisabled();
   });
 
   it('locks the switch of a Done step', async () => {

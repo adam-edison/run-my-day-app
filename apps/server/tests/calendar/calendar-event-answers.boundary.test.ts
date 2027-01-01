@@ -32,17 +32,23 @@ describe('Calendar event answers with PostgreSQL and a fake Google service', () 
       },
     ];
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
 
     google.calendarEvents.fails = true;
     const choice = await agent
-      .put('/api/settings/calendar/blocks-calendar')
-      .send({ calendarId: 'other-id' });
+      .put('/api/settings/calendar/blocks-calendars')
+      .send({ calendarIds: ['other-id'] });
     const read = await agent.post('/api/calendar/events/reads').send({});
 
-    expect(choice.body.blocksCalendar).toEqual({ id: 'other-id', name: 'Other' });
-    expect(choice.body.lastReadAt).toBeNull();
-    expect(read.body).toEqual({ events: [], lastReadAt: null, daysAhead: 2 });
+    expect(choice.body.blocksCalendars).toEqual([
+      { id: 'other-id', name: 'Other', lastReadAt: null },
+    ]);
+    expect(read.body).toEqual({
+      events: [],
+      lastReadAt: null,
+      blocksCalendarReads: [{ id: 'other-id', lastReadAt: null }],
+      daysAhead: 2,
+    });
   });
 
   it('keeps the events when the same calendar is chosen again and its read fails', async () => {
@@ -66,15 +72,15 @@ describe('Calendar event answers with PostgreSQL and a fake Google service', () 
       },
     ];
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
 
     google.calendarEvents.fails = true;
     const choice = await agent
-      .put('/api/settings/calendar/blocks-calendar')
-      .send({ calendarId: 'blocks-id' });
+      .put('/api/settings/calendar/blocks-calendars')
+      .send({ calendarIds: ['blocks-id'] });
     const read = await agent.post('/api/calendar/events/reads').send({});
 
-    expect(choice.body.lastReadAt).toBe('2026-12-18T10:42:00.000Z');
+    expect(choice.body.blocksCalendars[0].lastReadAt).toBe('2026-12-18T10:42:00.000Z');
     expect(read.body.events).toHaveLength(1);
   });
 
@@ -107,7 +113,7 @@ describe('Calendar event answers with PostgreSQL and a fake Google service', () 
     ];
 
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
     const read = await agent.post('/api/calendar/events/reads').send({});
 
     expect(read.body.events).toEqual([

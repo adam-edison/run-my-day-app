@@ -33,6 +33,7 @@ import m0028 from './0028_announcement_volume.sql';
 import m0029 from './0029_run_music.sql';
 import m0030 from './0030_own_sounds.sql';
 import m0031 from './0031_announcement_settings.sql';
+import m0032 from './0032_blocks_calendar_reads.sql';
 
 export default {
   journal,
@@ -69,5 +70,6 @@ export default {
     m0029,
     m0030,
     m0031,
+    m0032,
   },
 };
