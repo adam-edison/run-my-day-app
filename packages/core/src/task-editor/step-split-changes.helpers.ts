@@ -15,7 +15,7 @@ export function toLatestStepSplit(latest: Task, split: StepSplit): LatestStepSpl
   const step = latest.steps.find(({ id }) => id === split.key);
 
   if (step === undefined) {
-    return { type: 'refused', refusal: 'stepChanged' };
+    return { type: 'refused', refusal: 'stepDeleted' };
   }
 
   if (step.status === 'done') {
@@ -23,14 +23,6 @@ export function toLatestStepSplit(latest: Task, split: StepSplit): LatestStepSpl
   }
 
   return { type: 'split', stepChanges: toStepSplitChanges(latest, split) };
-}
-
-export function isStepReshaped(before: Task, latest: Task, stepId: string): boolean {
-  const shapes = [before, latest].map(({ steps }) => {
-    const step = steps.find(({ id }) => id === stepId);
-    return [step?.title, step?.estimateSeconds];
-  });
-  return !isSameValue(shapes[0], shapes[1]);
 }
 
 export function toStepSplitUndo(

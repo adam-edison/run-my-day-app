@@ -23,7 +23,7 @@ export type StepSplitUndo =
 
 export type LatestStepSplit =
   | { type: 'split'; stepChanges: StepChanges }
-  | { type: 'refused'; refusal: 'doneStepLocked' | 'stepChanged' };
+  | { type: 'refused'; refusal: 'doneStepLocked' | 'stepDeleted' };
 
 export interface SavedStepSplit {
   stepId: string;

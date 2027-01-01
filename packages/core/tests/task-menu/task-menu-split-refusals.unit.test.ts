@@ -44,7 +44,7 @@ describe('refusing a split, its Undo, or its Redo on the Tasks page', () => {
     ]);
   });
 
-  it('says that the step changed when it was deleted before Redo', async () => {
+  it('says that the step was deleted when you press Redo after that', async () => {
     const task = toDishwasher();
     const taskApi = new KeptTasksFake([task], moment);
     const actor = startKeptMenu(taskApi);
@@ -62,37 +62,9 @@ describe('refusing a split, its Undo, or its Redo on the Tasks page', () => {
 
     expect(actor.getSnapshot().context.notice).toEqual({
       type: 'refused',
-      rejection: 'stepChanged',
+      rejection: 'stepDeleted',
     });
     expect(readDishwasherSteps(taskApi)).toEqual([['Floor', 300]]);
-  });
-
-  it('refuses Redo of a split when the step was split in another way since then', async () => {
-    const task = toDishwasher();
-    const taskApi = new KeptTasksFake([task], moment);
-    const actor = startKeptMenu(taskApi);
-
-    actor.send({ type: 'splitChosen', task, split });
-    await vi.advanceTimersByTimeAsync(0);
-    actor.send({ type: 'undoPressed' });
-    await vi.advanceTimersByTimeAsync(0);
-    changeDishwasher(taskApi, saved => ({
-      ...saved,
-      steps: saved.steps.map(step =>
-        step.id === cleanerId ? { ...step, title: 'Load', estimateSeconds: 300 } : step
-      ),
-    }));
-    actor.send({ type: 'redoPressed' });
-    await vi.advanceTimersByTimeAsync(0);
-
-    expect(actor.getSnapshot().context.notice).toEqual({
-      type: 'refused',
-      rejection: 'stepChanged',
-    });
-    expect(readDishwasherSteps(taskApi)).toEqual([
-      ['Load', 300],
-      ['Floor', 300],
-    ]);
   });
 
   it('refuses to split a step that was done elsewhere while you chose the new steps', async () => {

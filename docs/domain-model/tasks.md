@@ -786,7 +786,7 @@ you redo                        -> "Pay rent" is due Dec 17, postpone count 1
 you move "Fix sink" to Dec 18   -> due Dec 18; Redo has nothing to make again
 ```
 
-Undo of a split puts the old step back with its name and its length, and it removes the other new steps. When one of the new steps changed after the split, such as a new name or a finished loop, the split can no longer be undone. When the old step got another name or length after the Undo, or was deleted, Redo leaves it as it is, and the page says so.
+Undo of a split puts the old step back with its name and its length, and it removes the other new steps. When one of the new steps changed after the split, such as a new name or a finished loop, the split can no longer be undone. Redo is your newest change, so it splits the old step again, even when the step got another name or length after the Undo. The next Undo then brings back that newer name and length. When the old step was deleted, the page says so.
 
 ```text
 Kitchen care view, limit 10 minutes: Clean dishwasher, with its step Run the cleaner 15 min
@@ -796,6 +796,13 @@ you undo                                 -> Run the cleaner, 15 min
 you redo                                 -> Run the cleaner 1, 8 min; Run the cleaner 2, 7 min
 "Run the cleaner 2" is done elsewhere
 you undo                                 -> the page says that it cannot be undone
+```
+
+```text
+you split "Run the cleaner", and undo it
+you rename the step to "Run the strong cleaner"
+you redo                                 -> Run the cleaner 1, 8 min; Run the cleaner 2, 7 min
+you undo                                 -> Run the strong cleaner, 15 min
 ```
 
 Skipping a task exists only during a run, and it means "not now", for every task, one-time or recurring. A skip changes nothing on the task: its due date and its postpone count stay the same, and a task without a due date stays without one.

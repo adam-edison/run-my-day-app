@@ -83,6 +83,38 @@ describe('a split on the Tasks page after other changes', () => {
     ]);
     expect(readDishwasherSteps(taskApi)).toEqual(splitSteps);
   });
+
+  it('splits a step that you renamed after Undo with Redo, and brings the new name back with Undo', async () => {
+    const task = toDishwasher();
+    const taskApi = new KeptTasksFake([task], moment);
+    const actor = startKeptMenu(taskApi);
+
+    actor.send({ type: 'splitChosen', task, split });
+    await vi.advanceTimersByTimeAsync(0);
+    actor.send({ type: 'undoPressed' });
+    await vi.advanceTimersByTimeAsync(0);
+    changeDishwasher(taskApi, saved => ({
+      ...saved,
+      steps: saved.steps.map(step =>
+        step.id === cleanerId ? { ...step, title: 'Run the strong cleaner' } : step
+      ),
+    }));
+    actor.send({ type: 'redoPressed' });
+    await vi.advanceTimersByTimeAsync(0);
+    const redoneSteps = readDishwasherSteps(taskApi);
+    actor.send({ type: 'undoPressed' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(redoneSteps).toEqual([
+      ['Run the cleaner 1', 480],
+      ['Run the cleaner 2', 420],
+      ['Floor', 300],
+    ]);
+    expect(readDishwasherSteps(taskApi)).toEqual([
+      ['Run the strong cleaner', 900],
+      ['Floor', 300],
+    ]);
+  });
 });
 
 describe('the next run after a split', () => {

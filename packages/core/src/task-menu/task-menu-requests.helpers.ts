@@ -1,10 +1,6 @@
 import { fromCallback } from 'xstate';
 
-import {
-  isStepReshaped,
-  toLatestStepSplit,
-  toStepSplitUndo,
-} from '../task-editor/step-split-changes.helpers';
+import { toLatestStepSplit, toStepSplitUndo } from '../task-editor/step-split-changes.helpers';
 import type { TaskEditorRefusal } from '../task-editor/task-editor-api.domain';
 import type {
   TaskMenuEntry,
@@ -76,18 +72,10 @@ export async function sendMenuRedo(
   request: TaskMenuRequest,
   signal: AbortSignal
 ): Promise<TaskMenuEvent> {
-  const { task, change } = request;
-  const result = await tools.taskApi.getTask({ id: task.id }, signal);
-
-  if (result.type !== 'loaded') {
-    return toRefusal(result);
-  }
-
-  if (change.type === 'split' && isStepReshaped(task, result.task, change.stepId)) {
-    return { type: 'refused', rejection: 'stepChanged' };
-  }
-
-  return sendMenuChange(tools, { ...request, task: result.task }, signal);
+  const result = await tools.taskApi.getTask({ id: request.task.id }, signal);
+  return result.type === 'loaded'
+    ? sendMenuChange(tools, { ...request, task: result.task }, signal)
+    : toRefusal(result);
 }
 
 async function sendSplit(

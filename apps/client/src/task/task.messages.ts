@@ -86,7 +86,7 @@ const TASK_EDITOR_ERRORS: Record<TaskEditorRejection, string> = {
     'The due date or the repeat changed elsewhere, and they no longer fit together. ' +
     'Change one of them to save.',
   undoOutdated: 'This task changed elsewhere after your change, so it cannot be undone.',
-  stepChanged: 'This step changed in the meantime, so it was not split.',
+  stepDeleted: 'This step was deleted in the meantime, so it was not split.',
   repeatedStep: repeatedStepMessage,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
   groupTooLong: 'A group can be at most 24 hours. Shorten the group to save again.',

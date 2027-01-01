@@ -22,7 +22,7 @@ type TaskConflict =
   | 'lastStepDeleted'
   | 'repeatDoesNotFit'
   | 'undoOutdated'
-  | 'stepChanged';
+  | 'stepDeleted';
 
 export type TaskEditorRejection = TaskRejection | 'notFound' | TaskConflict | TaskLimitRefusal;
 
