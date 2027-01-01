@@ -1,4 +1,4 @@
-import { screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent, within } from '@testing-library/react-native';
 
 import { toBlock } from '../../_fixtures/block/block-pages';
 import { timed } from '../../_fixtures/day-timeline/day-pages';
@@ -153,12 +153,21 @@ describe('the plan of one block', () => {
   });
 
   it('has the same "over by" time as the Schedule page', async () => {
+    const user = userEvent.setup();
     await openMorningPlan({}, '/schedule');
-
-    await screen.findByRole('link', { name: /Morning/ });
-
+    const morning = await screen.findByRole('link', { name: /Morning/ });
     expect(readScheduleRows('Monday, Dec 28')).toEqual([
       '7:00, Morning, over by 15 min',
+      'Stretch routine, 20 min',
+      'Call the bank, 10 min of 25 min',
+    ]);
+
+    await user.press(morning);
+    await chooseInEditorMenu(user, 'Plan');
+
+    const today = within(await screen.findByLabelText('Today 28'));
+    expect(today.getByText('over by 15 min')).toBeOnTheScreen();
+    expect(readDay('Today 28')).toEqual([
       'Stretch routine, 20 min',
       'Call the bank, 10 min of 25 min',
     ]);

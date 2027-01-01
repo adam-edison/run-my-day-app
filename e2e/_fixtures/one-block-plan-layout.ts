@@ -45,6 +45,10 @@ export async function checkOneBlockPlan(
 
   await checkScreen(page, 'the plan of a block with a short name as a month', async () => {
     await page.getByRole('radio', { name: 'Month' }).click();
+    await page
+      .getByRole('button', { name: /, 5 min$/ })
+      .first()
+      .click();
     await expect(page.getByRole('link', { name: 'Calls, 5 min' })).toBeVisible();
   });
 

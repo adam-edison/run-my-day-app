@@ -55,11 +55,14 @@ describe('signed-in screens', () => {
       expect(screen.queryByText('Task editor screen')).toBeNull();
     });
 
-    it('shows sign-in when the user opens the URL of the plan of a view', async () => {
+    it.each([
+      ['a view', '/tasks/views/a/plan'],
+      ['a block', '/blocks/a/plan'],
+    ])('shows sign-in when the user opens the URL of the plan of %s', async (_name, address) => {
       const session = new SessionFake('signed-out');
       const clients = createAppClientsFake({ session });
 
-      await openProtectedApp(clients, '/tasks/views/a/plan');
+      await openProtectedApp(clients, address);
 
       expect(screen.getByText('Sign-in screen')).toBeOnTheScreen();
       expect(screen.queryByText('Plan screen')).toBeNull();
