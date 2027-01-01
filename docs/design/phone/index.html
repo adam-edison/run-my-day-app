@@ -302,13 +302,16 @@ function nextDate(r, start) {
 }
 const endLong = (ends) => !ends || ends.type === 'never' ? 'Endless' : ends.type === 'date' ? `On ${dateText(ends.date)}` : `After ${plural(ends.count, 'time')}, ${ends.count - (ends.done ?? 0)} left`;
 const state = {
-  schedule: { span: 'Day', move: 0 }, area: 'Plan', tab: { Plan: 'Tasks', Progress: 'Progress', Music: 'Library' }, stack: [], overlay: null, dialog: null, pick: null, query: null, view: 'All tasks', showDone: false,
+  schedule: { span: 'Day', move: 0 }, area: 'Plan', tab: { Plan: 'Tasks', Progress: 'Progress', Music: 'Library' }, stack: [], left: {}, overlay: null, dialog: null, pick: null, query: null, view: 'All tasks', showDone: false,
   chip: {}, metricList: 'My metrics', calm: true, run: null, elsewhere: null, ended: null, paused: [], waits: false, background: [{ name: 'Dishwasher', left: 24 }, { name: 'Laundry', left: 41 }], song: 6, playing: true, offline: false, connecting: true, update: false, otherTab: false, signedOut: null, selecting: null, inserting: false, copied: [], toast: null,
   drafts: {}, closedHeads: [], theme: 'System', dark: false, awake: true, range: 'Last 7 days', undo: {}, zone: 'Automatic: (GMT-5) Eastern Time', dayStart: '04:00', firstDay: 'Monday', perPage: 100, spaceLimit: 600, sound: 'Correct', ownSound: null, soundVolume: 100, voiceVolume: 100, page: 1, calendar: true, blocksCalendars: ['Family', 'Run My Day blocks'], gone: false, scan: null, comment: '', noteEditing: false, editingComment: null,
   folders: [{ name: 'Music', tracks: 2104 }, { name: 'Workout mixes', tracks: 314 }, { name: 'Old phone', problem: 'Not found', tracks: 0 }],
 };
 const TABS = { Plan: ['Schedule', 'Routines', 'Blocks', 'Tasks', 'Notes'], Progress: ['Progress', 'Reports', 'Trophies', 'History', 'Metrics'], Music: ['Library', 'Playlists', 'Sounds'] };
 const top = () => state.stack[state.stack.length - 1];
+const isSettings = ({ page }) => ['Settings', 'Setting'].includes(page);
+const pagesToKeep = () => { const at = state.stack.findIndex(isSettings); return (at < 0 ? state.stack : state.stack.slice(0, at)).filter((page) => !['Run', 'RunSteps'].includes(page.page)); };
+const moveTo = (area, stack) => { state.left[state.area] = pagesToKeep(); state.area = area; state.stack = stack ?? state.left[area] ?? []; };
 const here = () => state.signedOut ?? top()?.page ?? (state.area === 'Home' ? 'Home' : state.tab[state.area]);
 const account = () => `<button class="b" aria-label="Account" title="Account" ${act('menu', 'account')}><span class="av">A</span></button>`;
 const offline = () => state.offline ? `<button class="off" ${act('menu', 'offline')}>${icon('offline', 14)}<span>Offline</span></button>` : state.connecting ? `<span class="off" style="border:0;background:none"><i class="spin"></i><span>Connecting…</span></span>` : '';
@@ -665,7 +668,7 @@ const LIST_ACTIONS = {
   sWay: (value, node) => { const [key, index] = value.split('|'); const sort = queries[key].sorts[index]; openPick(node, 'Direction', ['Ascending', 'Descending'], sort.down ? 'Descending' : 'Ascending', (way) => touch(key, () => { sort.down = way === 'Descending'; })); },
   sRemove: (value) => { const [key, index] = value.split('|'); touch(key, () => queries[key].sorts.splice(index, 1)); },
   clearQuery: (key) => { queries[key] = query(); },
-  setView: (name) => { setView(name); state.overlay = null; }, openView: (name) => { state.area = 'Plan'; state.tab.Plan = 'Tasks'; state.stack = []; setView(name); state.overlay = null; },
+  setView: (name) => { setView(name); state.overlay = null; }, openView: (name) => { moveTo('Plan', []); state.tab.Plan = 'Tasks'; setView(name); state.overlay = null; },
   saveView: () => nameDialog('Save view', '', (name) => { views.push({ name, query: clone(queries.tasks) }); setView(name); toast(`Saved the view "${esc(name)}".`); }),
   resetView: () => { const view = savedView(); view.query = view.base; delete view.base; queries.tasks = clone(view.query); },
   viewMore: (name, node) => openPick(node, 'More for ' + name, ['Rename', 'Delete'], null, (choice) => { const view = views.find((one) => one.name === name); if (choice === 'Rename') return nameDialog('Rename view', name, (next) => { if (state.view === name) state.view = next; view.name = next; }); ask('Delete this view?', esc(name), [cancelButton, ['Delete', 'danger', () => { views.splice(views.indexOf(view), 1); if (state.view === name) setView('All tasks'); }]]); }),
@@ -1024,7 +1027,7 @@ function startRun(name, tree) {
 }
 const RUN_ACTIONS = {
   openRun: () => { state.overlay = null; if (here() !== 'Run') { state.stack = state.stack.filter((page) => !page.page.startsWith('Run')); state.stack.push({ page: 'Run' }); } },
-  minimize: () => leaveRun(), leaveRun: () => { leaveRun(); state.area = 'Plan'; state.tab.Plan = 'Routines'; state.stack = []; },
+  minimize: () => leaveRun(), leaveRun: () => { leaveRun(); moveTo('Plan', []); state.tab.Plan = 'Routines'; },
   done: () => { nextPlay('done'); showNow(); }, skip: () => { nextPlay('skipped'); showNow(); },
   pauseRun: () => { state.run.paused = !state.run.paused; delete state.run.pausedFor; },
   stopRun: () => ask(`Stop ${esc(state.run.name)}?`, '', [['Stop', 'danger', () => endRun('stopped')], ['Keep running', 'fill', () => {}]]),
@@ -1123,7 +1126,7 @@ function addPart(page, title, draft, isOpened) {
 const openAdder = (page, at = null) => { state.adding = page; state.addAt = at; state.overlay = { kind: 'add' }; draftOf(page); focusLater('new'); };
 const enter = (page, id) => { state.songPicks = null; state.stack.push({ page, id }); state.query = null; state.overlay = null; state.selecting = null; state.inserting = false; state.noteEditing = false; state.comment = ''; if (page === 'Task') state.closedHeads = []; };
 const REST_ACTIONS = {
-  area: (name) => { state.overlay = null; state.songPicks = null; state.area = name; state.stack = []; state.query = null; state.selecting = null; state.inserting = false; },
+  area: (name) => { state.overlay = null; state.songPicks = null; moveTo(name, isNow(name) ? [] : undefined); state.query = null; state.selecting = null; state.inserting = false; },
   tab: (name) => { state.overlay = null; state.tab[state.area] = name; state.query = null; },
   crumb: (index) => { state.overlay = null; if (here() === 'Session' && Number(index)) { state.stack = state.stack.slice(0, 1); return; } state.stack = state.stack.filter((page) => page.page !== 'Run').slice(0, Math.max(0, Number(index) - 1)); state.selecting = null; state.inserting = false; },
   back: () => { state.overlay = null; state.songPicks = null; if (state.ended) return RUN_ACTIONS.leaveRun(); state.stack.pop(); state.selecting = null; state.inserting = false; },
@@ -1293,7 +1296,7 @@ const musicBar = () => {
   const keys = `${button('previous', 'Previous track', 'song', -1)}<button class="b" aria-label="${press}" title="${press}" ${act('music')}>${icon(state.playing ? 'pause' : 'play', 22, INK, 2.25)}</button>${button('skip', 'Next track', 'song', 1)}`;
   return `<div class="r musicbar" ${act('trackEdit', state.song)}><span class="cover">${icon('music', 20)}</span><div class="g"><div class="r player">${names}${keys}</div><div class="r seek"><span class="m num">1:12</span><span class="g track"><i></i></span><span class="m num">${length}</span></div></div></div>`;
 };
-const isNow = (name) => name === state.area && !state.stack.some((page) => page.page === 'Settings');
+const isNow = (name) => name === state.area && !state.stack.some(isSettings);
 const nav = () => {
   if (onRun() || state.signedOut) return '';
   if (state.songPicks) return songTools();
@@ -1305,7 +1308,21 @@ const nav = () => {
 const updateBar = () => (state.update ? `<div class="r updatebar" role="status"><span class="g e">A new version of Run My Day is ready.</span><button class="startbtn" style="height:30px;padding:0 10px;font-size:13px" ${act('updateApp')}>Click Here to Update</button></div>` : '');
 const otherTab = () => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--page);font-size:16px">Run My Day is open in another tab.<button class="startbtn" style="height:44px;padding:0 24px" ${act('useHere')}>Use here</button></div>`;
 const scrolls = {};
-let lastKey = '';
+let lastKey = '', lastPlace = null;
+const PLACE_KEY = 'run-my-day-mockup-place';
+const drawPage = () => { try { return pageHtml(); } catch (error) { if (!state.stack.length) throw error; state.stack = []; return pageHtml(); } };
+const pageOnly = (text) => { const { area, stack } = JSON.parse(text); return JSON.stringify([area, stack]); };
+const placeText = () => JSON.stringify({ area: state.area, tab: state.tab, stack: state.stack, left: state.left });
+const openPlace = (text) => { Object.assign(state, JSON.parse(text)); lastPlace = placeText(); };
+const goBackTo = (text) => { const { area, tab, stack } = JSON.parse(text); Object.assign(state, { overlay: null, dialog: null, pick: null, query: null, songPicks: null, selecting: null, inserting: false, noteEditing: false, ended: null }); moveTo(area, stack); state.tab[area] = tab[area]; lastPlace = placeText(); window.history.replaceState(lastPlace, ''); localStorage.setItem(PLACE_KEY, lastPlace); };
+function keepPlace() {
+  const text = placeText();
+  if (text === lastPlace) return;
+  if (lastPlace === null || pageOnly(text) === pageOnly(lastPlace)) window.history.replaceState(text, ''); else window.history.pushState(text, '');
+  lastPlace = text;
+  localStorage.setItem(PLACE_KEY, text);
+}
+window.addEventListener('popstate', (event) => { if (!event.state) return; goBackTo(event.state); render(); });
 const key = () => here() + (top()?.id ?? '') + (here() === 'Tasks' ? state.view : '');
 const toastRow = () => (state.toast ? `<div class="toast r ${onRun() ? 'over' : ''}" role="status" ${onRun() ? `style="bottom:${state.toast.above ? 58 : 1}px"` : ''}><span class="g">${state.toast.text}</span>${state.toast.undo ? `<button ${act('undoDone')}>Undo</button>` : ''}<button aria-label="Close" title="Close" ${act('closeToast')}>${icon('close', 16)}</button></div>` : '');
 function render() {
@@ -1315,7 +1332,7 @@ function render() {
   const active = $('#phone').contains(document.activeElement) ? document.activeElement : null, focused = active?.id, caret = active?.matches('input, textarea') ? active.selectionStart : null;
   $('#phone').classList.toggle('dark', state.dark);
   $('#phone').classList.toggle('calm', state.calm);
-  $('#phone').innerHTML = state.old ? tooOld() : state.otherTab ? otherTab() : `${updateBar()}${pageHtml()}${jumpButtons()}${onRun() ? "" : toastRow()}${musicBar()}${runBar()}${nav()}${overlay()}${dialogLayer()}${pickLayer()}${onRun() ? toastRow() : ""}`;
+  $('#phone').innerHTML = state.old ? tooOld() : state.otherTab ? otherTab() : `${updateBar()}${drawPage()}${jumpButtons()}${onRun() ? "" : toastRow()}${musicBar()}${runBar()}${nav()}${overlay()}${dialogLayer()}${pickLayer()}${onRun() ? toastRow() : ""}`;
   lastKey = key();
   state.quietScroll = true;
   if ($('#list')) $('#list').scrollTop = scrolls[lastKey] ?? 0;
@@ -1329,6 +1346,7 @@ function render() {
   paintWater();
   band();
   guide();
+  keepPlace();
 }
 ACTIONS.closeToast = () => { state.toast = null; };
 function band() {
@@ -1506,9 +1524,9 @@ SHEETS.missed = () => ['2 steps missed', [['Take vitamins', 0], ['Check calendar
 let freshTimer;
 function goTo(page, id) {
   clearTimeout(freshTimer);
-  state.area = { Metrics: 'Progress', Reports: 'Progress', Playlists: 'Music' }[page] ?? 'Plan';
+  moveTo({ Metrics: 'Progress', Reports: 'Progress', Playlists: 'Music' }[page] ?? 'Plan', []);
   state.tab[state.area] = page;
-  state.stack = []; state.query = null; state.overlay = null; state.selecting = null; state.inserting = false;
+  state.query = null; state.overlay = null; state.selecting = null; state.inserting = false;
   if (page === 'Tasks' && !matchingTasks().some((task) => task.id === id)) {
     if (!savedView() && countFilters(queries.tasks.filter)) return;
     setView('All tasks');
@@ -2451,6 +2469,9 @@ setInterval(() => {
 }, 1000);
 state.run = morning();
 setTimeout(() => { state.connecting = false; render(); }, 1200);
+const closedPlace = localStorage.getItem(PLACE_KEY);
+if (window.history.state) openPlace(window.history.state);
+else if (closedPlace) { openPlace(closedPlace); moveTo('Home', []); lastPlace = null; }
 render();
 })();
 </script>
