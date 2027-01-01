@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { changeIdShape } from '../change/change-id.domain';
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import type { Label } from '../label/label.domain';
+import type { SkippedTask } from '../skipped-task/skipped-task.domain';
 import { createRequiredTextSchemas } from '../task/required-text.domain';
 import type { Task } from '../task/task.domain';
 import { taskViewProperties } from './task-view-properties.helpers';
@@ -38,6 +39,7 @@ export const taskViewPropertySchema = z.enum([
   'estimate',
   'steps',
   'createdAt',
+  'skippedAt',
   'id',
   'routine',
 ]);
@@ -227,14 +229,12 @@ export interface TaskViewContext {
   history: DayAndTimeHistory;
   now: string;
   routineTaskIds: ReadonlySet<string>;
+  skippedTasks: ReadonlyMap<string, SkippedTask>;
   labels: Label[];
 }
 
-export interface TaskViewMoment {
-  history: DayAndTimeHistory;
-  now: string;
+export interface TaskViewMoment extends Omit<TaskViewContext, 'labels'> {
   today: string;
-  routineTaskIds: ReadonlySet<string>;
 }
 
 export type TaskViewPropertyDefinition = ListFieldDefinition<Task, TaskViewMoment>;

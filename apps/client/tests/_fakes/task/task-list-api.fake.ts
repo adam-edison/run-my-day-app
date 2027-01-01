@@ -1,3 +1,4 @@
+import type { SkippedTask, SkippedTaskApiInterface } from '@run-my-day/core/skipped-task';
 import type {
   TaskApiInterface,
   TaskListApiInterface,
@@ -27,7 +28,9 @@ const everyTask: TaskListQuery = {
   countedViews: [],
 };
 
-export class TaskListApiFake implements TaskListApiInterface, OpenTaskApiInterface {
+export class TaskListApiFake
+  implements TaskListApiInterface, OpenTaskApiInterface, SkippedTaskApiInterface
+{
   readonly readRanges: TaskListRange[] = [];
   private readonly clients: Pick<
     AppClients,
@@ -36,8 +39,11 @@ export class TaskListApiFake implements TaskListApiInterface, OpenTaskApiInterfa
     taskApi: TaskApiInterface;
   };
 
-  constructor(clients: TaskListApiFake['clients']) {
+  private readonly skippedTasks: SkippedTask[];
+
+  constructor(clients: TaskListApiFake['clients'], skippedTasks: SkippedTask[] = []) {
     this.clients = clients;
+    this.skippedTasks = skippedTasks;
   }
 
   async readTaskList(
@@ -76,6 +82,10 @@ export class TaskListApiFake implements TaskListApiInterface, OpenTaskApiInterfa
     return tasks.map(({ id, title }) => ({ id, title }));
   }
 
+  listSkippedTasks(): Promise<SkippedTask[]> {
+    return Promise.resolve(this.skippedTasks);
+  }
+
   private async readEngineTasks(signal: AbortSignal): Promise<EngineTasks> {
     const { taskApi, labelApi, dayAndTimeApi, deviceTimeZone, clock } = this.clients;
     const [tasks, labels, dayAndTimeHistory] = await Promise.all([
@@ -88,6 +98,7 @@ export class TaskListApiFake implements TaskListApiInterface, OpenTaskApiInterfa
       dayAndTimeHistory,
       labels,
       routineTaskIds: [],
+      skippedTasks: this.skippedTasks,
       deviceTimeZone: deviceTimeZone.readTimeZone(),
       now: clock.now().toISOString(),
     };

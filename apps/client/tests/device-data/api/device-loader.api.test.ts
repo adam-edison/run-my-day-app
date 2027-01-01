@@ -112,6 +112,7 @@ describe('first read of the device copy', () => {
       playedTracks: [],
       labels: [],
       ownSounds: [],
+      lastTaskRuns: [],
       history: [],
       announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct' },

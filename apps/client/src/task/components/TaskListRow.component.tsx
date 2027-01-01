@@ -21,7 +21,8 @@ export function TaskListRow({
   onHold,
 }: TaskListRowProps) {
   const styles = useStyles();
-  const { id, title, status, steps, dueText, dueStatus } = task;
+  const { id, title, status, steps, skipText } = task;
+  const { dueText, dueStatus } = skipText === null ? task : { dueText: skipText, dueStatus: null };
   const isLocked = isLockedStatus(status);
   const shade = [isStriped && styles.stripedRow, isHighlighted && styles.highlightedRow];
   const rowStyle = StyleSheet.flatten([styles.row, shade, onMove !== null && styles.movableRow]);
@@ -42,7 +43,7 @@ export function TaskListRow({
       <RowLink
         pathname="/tasks/[id]"
         id={id}
-        label={toTaskRowLabel(task, timeText)}
+        label={toTaskRowLabel({ title, dueText, dueStatus }, timeText)}
         isDisabled={false}
         onHold={onHold}
         style={rowStyle}

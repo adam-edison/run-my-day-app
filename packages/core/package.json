@@ -43,6 +43,7 @@
     "./running-device": "./src/running-device/running-device.ts",
     "./sign-in": "./src/sign-in/sign-in.ts",
     "./sign-out": "./src/sign-out/sign-out.ts",
+    "./skipped-task": "./src/skipped-task/skipped-task.ts",
     "./speech-preparation": "./src/speech-preparation/speech-preparation.ts",
     "./sync": "./src/sync/sync.ts",
     "./task": "./src/task/task.ts",

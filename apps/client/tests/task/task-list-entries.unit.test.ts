@@ -8,6 +8,7 @@ const limit = { unit: 'tasks' as const, count: 2 };
 
 const items = toTaskListItems({
   tasks: ['Dust', 'Mop', 'Sweep', 'Wash'].map(title => toOneStepTask(title, title, 'ready')),
+  skippedTasks: [],
   dayAndTimeHistory: [],
   deviceTimeZone: 'America/New_York',
   now: '2026-12-31T15:00:00.000Z',

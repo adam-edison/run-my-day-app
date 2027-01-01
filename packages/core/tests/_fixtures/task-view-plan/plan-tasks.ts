@@ -51,6 +51,7 @@ export function toPlanInput(
     view: planView,
     tasks,
     routineTaskIds: [],
+    skippedTasks: [],
     labels: [],
     dayAndTimeHistory: [],
     today: '2026-12-23',

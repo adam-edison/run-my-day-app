@@ -99,7 +99,7 @@ export class DeviceServerFake {
       ownSoundApi: this.toAnswering(this.ownSoundApi),
       dayAndTimeApi: this.toAnswering(new DayAndTimeApiFake()),
     };
-    const deviceCopyApi = new DeviceCopyApiFake(listApis, this.runningDeviceApi);
+    const deviceCopyApi = new DeviceCopyApiFake(listApis, this.runningDeviceApi, this.runLogApi);
     const runApis = {
       runLogApi: this.toAnswering(this.runLogApi),
       runningDeviceApi: this.toAnswering(this.runningDeviceApi),

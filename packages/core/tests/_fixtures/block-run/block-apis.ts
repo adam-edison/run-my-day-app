@@ -6,6 +6,7 @@ export const emptyLists: BlockScreenLists = {
   tasks: [],
   taskViews: [],
   labels: [],
+  skippedTasks: [],
   calendarRead: { events: [], lastReadAt: null, blocksCalendarReads: [], daysAhead: 2 },
   dayAndTimeHistory: [],
 };
@@ -25,6 +26,7 @@ export function toBlockApis(
     },
     taskViewApi: { listTaskViews: () => Promise.resolve(readLists().taskViews) },
     labelApi: { listLabels: () => Promise.resolve(readLists().labels) },
+    taskListApi: { listSkippedTasks: () => Promise.resolve(readLists().skippedTasks) },
     calendarApi: { findEvents: () => Promise.resolve(readLists().calendarRead) },
     dayAndTimeApi: {
       listDayAndTimeHistory: () => Promise.resolve(readLists().dayAndTimeHistory),

@@ -42,7 +42,7 @@ const LIMIT_PAGE_SIZE = 100;
 
 export function createRoutineTaskRead(
   database: DeviceDatabase,
-  { today, labels }: Pick<TaskListMoment, 'today' | 'labels'>
+  moment: Omit<TaskQueryMoment, 'readRoutineTaskIds'>
 ): RoutineTaskRead {
   const knownIds = new Map<string | null, string[]>();
 
@@ -59,7 +59,7 @@ export function createRoutineTaskRead(
     const reachedIds = toRoutineTaskIds(
       members,
       ({ filter }, routineTaskIds) => {
-        const queryMoment = { today, labels, readRoutineTaskIds: () => [...routineTaskIds] };
+        const queryMoment = { ...moment, readRoutineTaskIds: () => [...routineTaskIds] };
         const isInView = toViewCondition(filter, queryMoment);
         return readMatchingIds(database, isInView);
       },
@@ -72,10 +72,10 @@ export function createRoutineTaskRead(
 }
 
 export function toQueryMoment(
-  { today, labels, readRoutineTaskIds }: TaskListMoment,
+  { readRoutineTaskIds, ...moment }: TaskListMoment,
   viewId: string | null
 ): TaskQueryMoment {
-  return { today, labels, readRoutineTaskIds: () => readRoutineTaskIds(viewId) };
+  return { ...moment, readRoutineTaskIds: () => readRoutineTaskIds(viewId) };
 }
 
 export function toWithinLimitCondition(

@@ -6,6 +6,7 @@ import { toBlockMoment } from '../block-run/view-entry.helpers';
 import type { BlockScreenLists } from '../block-screen/block-screen.domain';
 import { listRoutineMembers } from '../block-run/block-plan.helpers';
 import { toDayAndTimeHistory, toTimeZoneAt } from '../day-and-time/user-date.helpers';
+import { toSkippedTaskMap } from '../skipped-task/skipped-task.helpers';
 import type { BlockStart, CalendarMoment, StartedBlock } from './calendar-following.domain';
 import type { RunIdsInterface } from './inner-run.domain';
 import { withInnerRunIds } from './inner-run.helpers';
@@ -16,12 +17,13 @@ import type { BlockMessage } from './run-list.domain';
 const LATEST_START_MILLISECONDS = 60_000;
 
 export function toPlayableLists(
-  { routines, labels, dayAndTimeHistory, tasks }: BlockScreenLists,
+  { routines, labels, dayAndTimeHistory, tasks, skippedTasks }: BlockScreenLists,
   { deviceTimeZone, busyTaskIds }: Pick<CalendarMoment, 'deviceTimeZone' | 'busyTaskIds'>
 ): PlayableLists {
   return {
     tasks: tasks.filter(({ id }) => !busyTaskIds.includes(id)),
     members: listRoutineMembers(routines),
+    skippedTasks: toSkippedTaskMap(skippedTasks),
     labels,
     history: toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone),
   };

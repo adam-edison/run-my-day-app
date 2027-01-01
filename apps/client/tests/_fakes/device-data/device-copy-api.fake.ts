@@ -4,12 +4,14 @@ import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { LabelApiInterface } from '@run-my-day/core/label';
 import type { OwnSound } from '@run-my-day/core/own-sound';
 import type { PlaylistApiInterface } from '@run-my-day/core/playlist';
+import { listRecordPlays, toLastTaskRuns } from '@run-my-day/core/skipped-task';
 import type { PlayedTrack } from '@run-my-day/core/track-play';
 
 import type {
   DeviceCopyApiInterface,
   DeviceServerApis,
 } from '../../../src/device-data/device-server.domain';
+import type { RunLogServerFake } from '../routine-run/run-log-server.fake';
 import type { RunningDeviceServerFake } from '../routine-run/running-device-server.fake';
 
 interface ListApis extends Omit<
@@ -32,10 +34,16 @@ interface ListApis extends Omit<
 export class DeviceCopyApiFake implements DeviceCopyApiInterface {
   private readonly listApis: ListApis;
   private readonly runningDeviceApi: Pick<RunningDeviceServerFake, 'stored'>;
+  private readonly runLogApi: Pick<RunLogServerFake, 'ends'>;
 
-  constructor(listApis: ListApis, runningDeviceApi: Pick<RunningDeviceServerFake, 'stored'>) {
+  constructor(
+    listApis: ListApis,
+    runningDeviceApi: Pick<RunningDeviceServerFake, 'stored'>,
+    runLogApi: Pick<RunLogServerFake, 'ends'>
+  ) {
     this.listApis = listApis;
     this.runningDeviceApi = runningDeviceApi;
+    this.runLogApi = runLogApi;
   }
 
   async readCopy(signal: AbortSignal): Promise<DeviceCopy> {
@@ -69,6 +77,8 @@ export class DeviceCopyApiFake implements DeviceCopyApiInterface {
     const announcementSettings = await announcementSettingsApi.readAnnouncementSettings();
     const { stored: runningDevice } = this.runningDeviceApi;
     const settings = { announcementSettings, defaultSound: sound };
-    return { ...lists, ...settings, ownSounds, runningDevice };
+    const plays = this.runLogApi.ends.flatMap(listRecordPlays);
+    const lastTaskRuns = toLastTaskRuns(plays);
+    return { ...lists, ...settings, ownSounds, lastTaskRuns, runningDevice };
   }
 }

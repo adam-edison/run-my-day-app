@@ -9,6 +9,7 @@ import type { CalendarEventsApiInterface } from '../day-timeline/day-timeline.do
 import type { Label, LabelApiInterface } from '../label/label.domain';
 import type { Routine } from '../routine/routine.domain';
 import type { RoutineEditorApiInterface } from '../routine-editor/routine-editor.domain';
+import type { SkippedTask, SkippedTaskApiInterface } from '../skipped-task/skipped-task.domain';
 import type { Task } from '../task/task.domain';
 import type { TaskApiInterface } from '../task-screen/task-screen.domain';
 import type { TaskViewApiInterface } from '../task-view-picker/task-view-picker.domain';
@@ -20,6 +21,7 @@ export interface BlockScreenApis {
   taskApi: Pick<TaskApiInterface, 'listTasks'>;
   taskViewApi: Pick<TaskViewApiInterface, 'listTaskViews'>;
   labelApi: Pick<LabelApiInterface, 'listLabels'>;
+  taskListApi: SkippedTaskApiInterface;
   calendarApi: Pick<CalendarEventsApiInterface, 'findEvents'>;
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
 }
@@ -30,6 +32,7 @@ export interface BlockScreenLists {
   tasks: Task[];
   taskViews: TaskView[];
   labels: Label[];
+  skippedTasks: SkippedTask[];
   calendarRead: CalendarEventsRead;
   dayAndTimeHistory: DayAndTimeVersion[];
 }

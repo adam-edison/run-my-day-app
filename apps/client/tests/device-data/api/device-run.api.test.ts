@@ -217,6 +217,7 @@ describe('device run on SQLite', () => {
       playedTracks: [],
       labels: [],
       ownSounds: [],
+      lastTaskRuns: [],
       history: [],
       announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct' },

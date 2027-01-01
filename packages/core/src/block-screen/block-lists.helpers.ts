@@ -47,13 +47,15 @@ async function loadListsBesideBlocks(
   apis: BlockScreenApis,
   signal: AbortSignal
 ): Promise<Omit<BlockScreenLists, 'blocks'>> {
-  const [routines, tasks, taskViews, labels, calendarRead, dayAndTimeHistory] = await Promise.all([
-    apis.routineApi.listRoutines(signal),
-    apis.taskApi.listTasks(signal),
-    apis.taskViewApi.listTaskViews(signal),
-    apis.labelApi.listLabels(signal),
-    apis.calendarApi.findEvents(signal),
-    apis.dayAndTimeApi.listDayAndTimeHistory(signal),
-  ] as const);
-  return { routines, tasks, taskViews, labels, calendarRead, dayAndTimeHistory };
+  const [routines, tasks, taskViews, labels, skippedTasks, calendarRead, dayAndTimeHistory] =
+    await Promise.all([
+      apis.routineApi.listRoutines(signal),
+      apis.taskApi.listTasks(signal),
+      apis.taskViewApi.listTaskViews(signal),
+      apis.labelApi.listLabels(signal),
+      apis.taskListApi.listSkippedTasks(signal),
+      apis.calendarApi.findEvents(signal),
+      apis.dayAndTimeApi.listDayAndTimeHistory(signal),
+    ] as const);
+  return { routines, tasks, taskViews, labels, skippedTasks, calendarRead, dayAndTimeHistory };
 }

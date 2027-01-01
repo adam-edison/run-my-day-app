@@ -101,7 +101,7 @@ export function readFirstSave(context: RoutineRunContext): StepSave {
 
 export function toStepRunContents(
   context: RoutineRunContext,
-  { outcome, realSeconds, endedAt }: StepEnd
+  { outcome, realSeconds, endedAt, stopReason }: StepEnd
 ) {
   const step = context.steps[context.currentIndex];
 
@@ -111,6 +111,7 @@ export function toStepRunContents(
 
   const { taskId, stepId, estimateSeconds } = step;
   const startedAt = new Date(context.currentStartedAt).toISOString();
+  const skippedAfterMilliseconds = Math.max(0, endedAt - context.currentStartedAt);
   const stepRun = {
     taskId,
     stepId,
@@ -121,6 +122,8 @@ export function toStepRunContents(
     pausedSeconds: toPausedSeconds(context, endedAt),
     addedSeconds: toAddedSeconds(context, step),
     place: toPlaceInRun(context, step, context.currentIndex),
+    ...(outcome === 'skipped' ? { skippedAfterMilliseconds } : {}),
+    ...(stopReason === undefined ? {} : { stopReason }),
     ...toRoutineOwner(step),
   };
   return {

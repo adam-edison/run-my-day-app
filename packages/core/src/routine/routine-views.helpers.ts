@@ -69,10 +69,10 @@ function createMatchList(source: MatchSource): MatchList {
 
 function toMatchingTasks(
   { filter, sorts, manualOrder }: MatchingView,
-  { tasks, history, now, labels }: MatchSource,
+  { tasks, history, now, labels, skippedTasks }: MatchSource,
   routineTaskIds: ReadonlySet<string>
 ): Task[] {
-  const context: TaskViewContext = { history, now, labels, routineTaskIds };
+  const context: TaskViewContext = { history, now, labels, routineTaskIds, skippedTasks };
   return toTaskViewTasks({ filter, sorts, manualOrder }, tasks, context);
 }
 

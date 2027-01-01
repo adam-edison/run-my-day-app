@@ -122,7 +122,7 @@ export type LoggedRunEnd = z.infer<typeof runEndRecordSchema>;
 
 export type StepRunOwner = Pick<
   StepRunEvent['changes'],
-  'runId' | 'routineId' | 'routineName' | 'blockId' | 'blockName'
+  'runId' | 'outerRunId' | 'routineId' | 'routineName' | 'blockId' | 'blockName'
 >;
 
 export type InnerRunRecord = z.infer<typeof innerRunRecordSchema>;

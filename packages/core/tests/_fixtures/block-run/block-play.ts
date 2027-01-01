@@ -52,7 +52,8 @@ export function toPlan(entries: PlannedEntry[], isRepeating = false): BlockPlan 
 
 export function toLists(tasks: Task[], now: string): BlockLists {
   const members = { taskIds: [], views: [] };
-  return { tasks, members, labels: [], history: newYorkHistory, now };
+  const skippedTasks = new Map();
+  return { tasks, members, skippedTasks, labels: [], history: newYorkHistory, now };
 }
 
 export function toSteppedTask(title: string, estimates: number[]): Task {

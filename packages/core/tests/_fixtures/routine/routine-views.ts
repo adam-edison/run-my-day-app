@@ -40,8 +40,7 @@ export function listViewTitles(
     context,
   }: { tasks: Task[]; routines: SavedRoutine[]; context: TaskViewContext }
 ): string[][] {
-  const { history, now, labels } = context;
-  const source = { tasks, routines, views, history, now, labels };
+  const source = { ...context, tasks, routines, views };
   return toRoutineViews(views, source).map(view => view.tasks.map(task => task.title));
 }
 
@@ -71,8 +70,7 @@ export function toRoutineWithViews(
       return { id, routine: content };
     }
 
-    const { history, now, labels } = context;
-    const source = { tasks, history, now, labels, routines: [], views: [] };
+    const source = { ...context, tasks, routines: [], views: [] };
     const [view] = toRoutineViews([content], source);
     return { id, view: view! };
   });

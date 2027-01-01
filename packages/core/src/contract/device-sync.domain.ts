@@ -9,6 +9,7 @@ import { ownSoundListSchema } from '../own-sound/own-sound.domain';
 import { playlistListSchema } from '../playlist/playlist.domain';
 import { routineListSchema } from '../routine/routine.domain';
 import { runningDeviceSchema } from '../running-device/running-device.domain';
+import { lastTaskRunListSchema } from '../skipped-task/skipped-task.domain';
 import { taskViewListSchema } from '../task-view/task-view.domain';
 import { taskListSchema } from '../task/task.domain';
 import { playedTrackListSchema } from '../track-play/track-play.domain';
@@ -31,6 +32,7 @@ export const deviceCopySchema = z.strictObject({
   playlists: playlistListSchema,
   blocks: blockListSchema,
   playedTracks: playedTrackListSchema,
+  lastTaskRuns: lastTaskRunListSchema,
   labels: labelListSchema,
   ownSounds: ownSoundListSchema,
   history: dayAndTimeHistorySchema,

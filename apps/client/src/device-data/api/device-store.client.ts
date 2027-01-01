@@ -9,6 +9,7 @@ import type {
   SavedRoutine,
 } from '@run-my-day/core/routine';
 import { type CopyReplacement, findRefusedItemIds, hasWaitingChange } from '@run-my-day/core/sync';
+import type { LoggedRunEnd } from '@run-my-day/core/routine-run';
 import type { Task } from '@run-my-day/core/task';
 import type { PlayedTrack, TrackPlay } from '@run-my-day/core/track-play';
 import type { TaskView } from '@run-my-day/core/task-view';
@@ -19,12 +20,14 @@ import type {
   DeviceDatabase,
   DeviceMomentSource,
   DeviceStoreInterface,
+  DeviceTransaction,
   ServerCopy,
 } from '../device-data.domain';
 import type { TaskReplacementResult } from '../server-task.domain';
 import { deviceTask } from '../device-data.schema';
 import { readBlockRows, takeViewFromBlocks } from '../device-block-rows.helpers';
 import { replaceDeviceCopy } from '../device-copy-rows.helpers';
+import { addEndedTaskRuns } from '../device-last-task-run-rows.helpers';
 import { readSavedEntries, readViewTasks } from '../device-view-source.helpers';
 import { readLabelledTasks, readLabels, saveLabelRows } from '../device-label-rows.helpers';
 import { addPlayRow, readPlayedTracks } from '../device-played-track-rows.helpers';
@@ -142,24 +145,19 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   saveRoutine(routine: SavedRoutine, change: DeviceChange): void {
-    this.database.transaction(transaction => {
-      saveRoutineRow(transaction, routine);
-      queueChange(transaction, change);
-    });
+    this.saveWithChange(change, transaction => saveRoutineRow(transaction, routine));
   }
 
   saveRunStart(runStart: RoutineRunStart, change: DeviceChange): void {
-    this.database.transaction(transaction => {
-      saveRunStartRow(transaction, runStart);
-      queueChange(transaction, change);
-    });
+    this.saveWithChange(change, transaction => saveRunStartRow(transaction, runStart));
+  }
+
+  saveRunEnd(runEnd: LoggedRunEnd, change: DeviceChange): void {
+    this.saveWithChange(change, transaction => addEndedTaskRuns(transaction, runEnd));
   }
 
   saveTaskView(taskView: TaskView, change: DeviceChange): void {
-    this.database.transaction(transaction => {
-      saveTaskViewRow(transaction, taskView);
-      queueChange(transaction, change);
-    });
+    this.saveWithChange(change, transaction => saveTaskViewRow(transaction, taskView));
   }
 
   deleteTaskView(change: DeviceChange): void {
@@ -171,17 +169,11 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   savePlaylist(playlist: Playlist, change: DeviceChange): void {
-    this.database.transaction(transaction => {
-      savePlaylistRow(transaction, playlist);
-      queueChange(transaction, change);
-    });
+    this.saveWithChange(change, transaction => savePlaylistRow(transaction, playlist));
   }
 
   savePlay(play: TrackPlay, change: DeviceChange): void {
-    this.database.transaction(transaction => {
-      addPlayRow(transaction, play);
-      queueChange(transaction, change);
-    });
+    this.saveWithChange(change, transaction => addPlayRow(transaction, play));
   }
 
   saveLabels(saved: LabelsAfterChange, change: DeviceChange): void {
@@ -194,10 +186,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   saveBlock(block: Block, change: DeviceChange): void {
-    this.database.transaction(transaction => {
-      saveBlockRow(transaction, block);
-      queueChange(transaction, change);
-    });
+    this.saveWithChange(change, transaction => saveBlockRow(transaction, block));
   }
 
   queueChange(change: DeviceChange): void {
@@ -230,6 +219,16 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       const moment = toTaskValuesMoment(copy.history, this.momentSource);
       replaceDeviceCopy(transaction, { copy, refusedItemIds, moment });
       return 'replaced';
+    });
+  }
+
+  private saveWithChange(
+    change: DeviceChange,
+    save: (transaction: DeviceTransaction) => void
+  ): void {
+    this.database.transaction(transaction => {
+      save(transaction);
+      queueChange(transaction, change);
     });
   }
 }

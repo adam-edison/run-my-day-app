@@ -4,6 +4,7 @@ import type {
   NewActivityEvent,
 } from '@run-my-day/core/activity-log';
 import type { OwnSound } from '@run-my-day/core/own-sound';
+import type { LastTaskRun } from '@run-my-day/core/skipped-task';
 import type { RoutineRunStart } from '@run-my-day/core/routine';
 import type { LoggedRunEnd, LoggedRunStart } from '@run-my-day/core/routine-run';
 import type { Task } from '@run-my-day/core/task';
@@ -30,6 +31,7 @@ export interface ActivityLogRepositoryInterface {
   findLatestChanges(itemId: string, userId: string): Promise<ActivityEvent[]>;
   findItemEvents(itemIds: string[], userId: string): Promise<ActivityEvent[]>;
   findLatestRunStarts(userId: string): Promise<RoutineRunStart[]>;
+  findLastStepRuns(userId: string): Promise<ActivityEvent[]>;
   replaceEvent(event: ActivityEvent, userId: string): Promise<void>;
   deleteEvent(id: string, userId: string): Promise<void>;
 }
@@ -107,6 +109,7 @@ export interface ActivityLogServiceInterface {
   findEvents(): Promise<ActivityEvent[]>;
   recordRunStart(record: LoggedRunStart): Promise<void>;
   recordRunEnd(record: LoggedRunEnd): Promise<void>;
+  findLastTaskRuns(): Promise<LastTaskRun[]>;
   findEndedRunIds(runIds: string[]): Promise<string[]>;
 }
 

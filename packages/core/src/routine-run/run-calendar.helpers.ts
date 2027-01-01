@@ -76,7 +76,12 @@ function toBlockEndContents(
   const realSeconds = toCurrentRealSeconds(played, endedAt);
   return {
     ...played,
-    ...toStepRunContents(played, { outcome: 'interrupted', realSeconds, endedAt }),
+    ...toStepRunContents(played, {
+      outcome: 'interrupted',
+      stopReason: 'blockEnded',
+      realSeconds,
+      endedAt,
+    }),
     ...toBlockAfterInterruption(played, { realSeconds, endedAt }),
     saves: [...played.saves, toInterruptSave(played.runId, step, realSeconds)],
     isEndedInPause,

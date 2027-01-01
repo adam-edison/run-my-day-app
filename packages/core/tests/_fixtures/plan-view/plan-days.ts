@@ -33,6 +33,7 @@ export function toPlanMoment({
     tasks: [],
     taskViews: [],
     labels: [],
+    skippedTasks: [],
     dayAndTimeHistory: [],
     blocksOnNow: [],
     ...lists,

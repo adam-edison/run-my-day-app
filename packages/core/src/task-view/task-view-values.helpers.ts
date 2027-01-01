@@ -14,7 +14,11 @@ import type {
 export function toTaskViewValues(task: Task, valuesMoment: TaskViewValuesMoment): TaskViewValues {
   const { due, status } = task;
   const isMovingOn = due !== null && due.isOptional && !isLockedStatus(status);
-  const moment: TaskViewMoment = { ...valuesMoment, routineTaskIds: new Set() };
+  const moment: TaskViewMoment = {
+    ...valuesMoment,
+    routineTaskIds: new Set(),
+    skippedTasks: new Map(),
+  };
   const filterValues = toPropertyValues(property => {
     const value = taskViewProperties[property].read(task, moment);
     return toComparedValue(value);

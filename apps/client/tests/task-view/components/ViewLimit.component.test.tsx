@@ -169,18 +169,21 @@ describe('the limit of a task view', () => {
     ]);
   });
 
-  it.each(['All tasks', 'Recently Added', 'Archived'])('offers no limit for %s', async name => {
-    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    const taskApi = new TaskApiFake([toOneStepTask('dust', 'Dust', 'ready')]);
-    await openTasks(createAppClientsFake({ taskApi }));
-    await chooseView(user, name);
-    await screen.findByRole('button', { name: new RegExp(`^View, ${name}, `) });
+  it.each(['All tasks', 'Recently Added', 'Skipped', 'Archived'])(
+    'offers no limit for %s',
+    async name => {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+      const taskApi = new TaskApiFake([toOneStepTask('dust', 'Dust', 'ready')]);
+      await openTasks(createAppClientsFake({ taskApi }));
+      await chooseView(user, name);
+      await screen.findByRole('button', { name: new RegExp(`^View, ${name}, `) });
 
-    await user.press(screen.getByRole('button', { name: 'More' }));
+      await user.press(screen.getByRole('button', { name: 'More' }));
 
-    expect(screen.getByRole('menuitem', { name: /^Sort/ })).toBeOnTheScreen();
-    expect(screen.queryByRole('menuitem', { name: /^Limit/ })).toBeNull();
-  });
+      expect(screen.getByRole('menuitem', { name: /^Sort/ })).toBeOnTheScreen();
+      expect(screen.queryByRole('menuitem', { name: /^Limit/ })).toBeNull();
+    }
+  );
 
   it('names the routines that have the view before it is deleted', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });

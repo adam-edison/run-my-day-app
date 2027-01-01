@@ -11,6 +11,7 @@ import type {
   SavedEntries,
   SavedRoutine,
 } from '@run-my-day/core/routine';
+import type { LoggedRunEnd } from '@run-my-day/core/routine-run';
 import type {
   CopyReplacement,
   DeviceMoment,
@@ -102,6 +103,7 @@ export interface DeviceStoreInterface {
   saveTask(task: Task, change: DeviceChange): void;
   saveRoutine(routine: SavedRoutine, change: DeviceChange): void;
   saveRunStart(runStart: RoutineRunStart, change: DeviceChange): void;
+  saveRunEnd(runEnd: LoggedRunEnd, change: DeviceChange): void;
   saveTaskView(taskView: TaskView, change: DeviceChange): void;
   deleteTaskView(change: DeviceChange): void;
   savePlaylist(playlist: Playlist, change: DeviceChange): void;

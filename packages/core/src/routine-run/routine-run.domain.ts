@@ -34,6 +34,7 @@ import type { SavedRun } from './saved-run.domain';
 
 export interface StepEnd extends BlockStepEnd {
   outcome: StepRunRecord['outcome'];
+  stopReason?: StepRunRecord['stopReason'];
 }
 
 export type OwnedByRoutine<Item> = Item & { routineRunId?: string };

@@ -80,7 +80,12 @@ function toViewStopContents(context: RoutineRunContext, now: number): Partial<Ro
   const stopped = { ...step, stoppedAfterSeconds: realSeconds };
   return {
     ...context,
-    ...toStepRunContents(context, { outcome: 'interrupted', realSeconds, endedAt }),
+    ...toStepRunContents(context, {
+      outcome: 'interrupted',
+      stopReason: 'viewTimeUp',
+      realSeconds,
+      endedAt,
+    }),
     ...toBlockAfterViewStop(context, { realSeconds, endedAt }),
     steps: steps.map((other, index) => (index === currentIndex ? stopped : other)),
     currentIndex: currentIndex + 1,

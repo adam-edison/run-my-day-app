@@ -21,6 +21,7 @@ describe('task list due status on a device time zone outside the list', () => {
 
     const items = toTaskListItems({
       tasks: [task],
+      skippedTasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'Etc/GMT+11',
       now: '2026-12-18T10:00:00.000Z',
@@ -47,6 +48,7 @@ describe('task list due status on a device time zone outside the list', () => {
 
     const items = toTaskListItems({
       tasks: [task],
+      skippedTasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'Etc/Unknown',
       now: '2026-12-18T06:00:00.000Z',
@@ -73,6 +75,7 @@ describe('task list due status on a device time zone outside the list', () => {
 
     const items = toTaskListItems({
       tasks: [task],
+      skippedTasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'Etc/GMT-14',
       now: '2026-12-17T16:00:00.000Z',

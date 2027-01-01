@@ -29,7 +29,7 @@ describe('opening the plan of a view from the menu of the Tasks page', () => {
     ]);
     await openTasks(clients);
 
-    for (const name of ['All tasks', 'Recently Added', 'Archived']) {
+    for (const name of ['All tasks', 'Recently Added', 'Skipped', 'Archived']) {
       await chooseView(user, name);
       await user.press(screen.getByRole('button', { name: 'More' }));
       expect(screen.getByRole('menuitem', { name: /^Filter/ })).toBeOnTheScreen();

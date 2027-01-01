@@ -88,6 +88,8 @@ mockup are samples.
     A task with one step opens to that step, also when both have the same name.
   - Each level is 15 pixels further to the right, and has a thin vertical line like a step group. A row inside a run has no time of day.
   - Pressing a step opens its details, with the total time paused and added.
+  - When a view's time or the end of a block stopped the step, its details show the reason below the
+    result: "The view's time was up" or "The block ended" (#972).
   - A search shows only the matching steps of a run, with the rows around them.
 - The + button adds a task, a routine, or a block from any page. When you close the window, the app
   opens the list with the last item that you added, and highlights that item.
@@ -219,6 +221,7 @@ mockup are samples.
   view stopped, with the time that it has left (#705). "Did not play" lists each skipped step (#940).
 - "Skipped" is a built-in view (#972). Each row shows the reason in the place of the date: "Skipped by
   you", "The view's time was up", or "The block ended". You never put a task in it or take one out.
+  The filter and the sort of every view offer "Skipped", which is the date of the skip or the stop.
 - Steps move by dragging. They have no up and down buttons.
 - A step dropped anywhere on a group goes into the group. The group has an outline during the drag.
 - A row of the step list only shows its step. Pressing the row opens the step editor, which is a page

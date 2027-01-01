@@ -1,3 +1,4 @@
+import type { SkippedTask, SkippedTaskApiInterface } from '@run-my-day/core/skipped-task';
 import type {
   TaskListApiInterface,
   TaskListPage,
@@ -14,6 +15,7 @@ import type {
   DeviceStores,
   DeviceTaskListInput,
 } from '../device-data.domain';
+import { readShownSkippedTasks, readSkippedTasks } from '../device-last-task-run-rows.helpers';
 import { readTasksById, toCurrentDeviceTask } from '../device-store-rows.helpers';
 import {
   readJoinRequest,
@@ -26,7 +28,9 @@ import {
 import { refreshTaskValues, toTaskValuesMoment } from '../device-task-values.helpers';
 import { createRoutineTaskRead, listLimitedViews } from '../device-view-tasks.helpers';
 
-export class DeviceTaskListClient implements TaskListApiInterface, OpenTaskApiInterface {
+export class DeviceTaskListClient
+  implements TaskListApiInterface, OpenTaskApiInterface, SkippedTaskApiInterface
+{
   private readonly deviceLoader: DeviceLoaderInterface;
   private readonly momentSource: DeviceMomentSource;
 
@@ -50,6 +54,7 @@ export class DeviceTaskListClient implements TaskListApiInterface, OpenTaskApiIn
     return {
       ...readTaskListCounts(database, read),
       tasks: tasks.map(task => toCurrentDeviceTask(task, moment)),
+      skippedTasks: moment.skippedTasks.filter(({ taskId }) => ids.includes(taskId)),
       dayAndTimeHistory: moment.versions,
       today: moment.today,
     };
@@ -76,10 +81,11 @@ export class DeviceTaskListClient implements TaskListApiInterface, OpenTaskApiIn
     const { database, moment } = this.toCurrentValues(stores);
     const ids = readOpenTaskIds(database);
     const tasks = readTasksById(database, ids);
-    const { labels, versions: dayAndTimeHistory, today } = moment;
+    const { labels, skippedTasks, versions: dayAndTimeHistory, today } = moment;
     return {
       tasks: tasks.map(task => toCurrentDeviceTask(task, moment)),
       routineTaskIds: moment.readRoutineTaskIds(null),
+      skippedTasks,
       labels,
       dayAndTimeHistory,
       today,
@@ -91,12 +97,19 @@ export class DeviceTaskListClient implements TaskListApiInterface, OpenTaskApiIn
     return readTaskTitles(database);
   }
 
+  async listSkippedTasks(signal: AbortSignal): Promise<SkippedTask[]> {
+    const { database } = await this.deviceLoader.whenLoaded(signal);
+    return readSkippedTasks(database);
+  }
+
   private toCurrentValues({ database, store }: DeviceStores) {
     const versions = store.readHistory();
     const moment = toTaskValuesMoment(versions, this.momentSource);
     refreshTaskValues(database, moment);
     const labels = store.readLabels();
-    const readRoutineTaskIds = createRoutineTaskRead(database, { today: moment.today, labels });
-    return { database, moment: { ...moment, labels, readRoutineTaskIds } };
+    const skippedTasks = readShownSkippedTasks(database, moment);
+    const listMoment = { ...moment, labels, skippedTasks };
+    const readRoutineTaskIds = createRoutineTaskRead(database, listMoment);
+    return { database, moment: { ...listMoment, readRoutineTaskIds } };
   }
 }

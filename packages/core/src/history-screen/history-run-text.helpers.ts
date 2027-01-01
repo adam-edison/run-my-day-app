@@ -1,5 +1,6 @@
 import { formatEstimate } from '../task/task-estimate.helpers';
 import { stepStatusLabels } from '../task/task.domain';
+import { skipReasonTexts } from '../skipped-task/skipped-task.helpers';
 import { toDueFormat, toTaskStatus } from './history-entry-format.helpers';
 import type {
   HistoryDetailsMoment,
@@ -48,6 +49,7 @@ export function toStepRunFields(
   const { taskId, routineName, blockName } = changes;
   const { estimateSeconds, realSeconds, pausedSeconds, addedSeconds } = changes;
   const { loopNumber, loopCount } = changes.place;
+  const reason = changes.stopReason && skipReasonTexts[changes.stopReason];
   const length = formatEstimate(estimateSeconds);
   return [
     ...toKnownField('Task', relatedTitles.get(taskId) ?? ''),
@@ -59,6 +61,7 @@ export function toStepRunFields(
     ...toTimeField('Paused', pausedSeconds),
     ...toTimeField('Time added', addedSeconds),
     toTextField('Result', stepRunOutcomeLabels[changes.outcome]),
+    ...toKnownField('Reason', reason ?? ''),
     ...toCompletionFields(completion, today),
   ];
 }

@@ -62,6 +62,16 @@ export class ActivityLogRepositoryFake implements ActivityLogRepositoryInterface
     return [...new Map(latestPairs)].map(([routineId, startedAt]) => ({ routineId, startedAt }));
   }
 
+  async findLastStepRuns(userId: string): Promise<ActivityEvent[]> {
+    const events = await this.findEvents(userId);
+    const stepRuns = events
+      .flatMap(event => (event.eventType === 'run' ? [event] : []))
+      .sort((first, second) => Date.parse(first.occurredAt) - Date.parse(second.occurredAt));
+    const runPairs = stepRuns.map(({ changes }) => [changes.taskId, changes.runId] as const);
+    const lastRunIds = new Map(runPairs);
+    return stepRuns.filter(({ changes }) => lastRunIds.get(changes.taskId) === changes.runId);
+  }
+
   async replaceEvent(event: ActivityEvent, userId: string): Promise<void> {
     const events = await this.findEvents(userId);
     const replaced = events.map(saved => (saved.id === event.id ? event : saved));

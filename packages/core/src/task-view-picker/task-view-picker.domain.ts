@@ -2,6 +2,7 @@ import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type { Label } from '../label/label.domain';
+import type { SkippedTask } from '../skipped-task/skipped-task.domain';
 import type { Task } from '../task/task.domain';
 import type {
   CreateTaskViewRequest,
@@ -165,6 +166,7 @@ export interface PickedTasksInput<PickedTask extends Task> {
   view: OrderedTaskViewQuery | null;
   search: string;
   routineTaskIds: string[];
+  skippedTasks: SkippedTask[];
   labels: Label[];
   dayAndTimeHistory: DayAndTimeVersion[];
   deviceTimeZone: string;

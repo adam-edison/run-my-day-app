@@ -1,10 +1,12 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Label } from '@run-my-day/core/label';
 import type { Routine } from '@run-my-day/core/routine';
+import type { LastTaskRun } from '@run-my-day/core/skipped-task';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskListQuery } from '@run-my-day/core/task-screen';
 import type { TaskView, TaskViewCondition, TaskViewQuery } from '@run-my-day/core/task-view';
 
+import { DeviceRunClient } from '../../../src/device-data/api/device-run.client';
 import { DeviceRoutineClient } from '../../../src/device-data/api/device-routine.client';
 import { DeviceSpeechTextClient } from '../../../src/device-data/api/device-speech-text.client';
 import { DeviceStoreClient } from '../../../src/device-data/api/device-store.client';
@@ -49,6 +51,7 @@ export async function openDeviceTaskList({
   routines = [],
   taskViews = [],
   labels = [],
+  lastTaskRuns = [],
   now = '2026-12-18T15:00:00.000Z',
   onStatement,
 }: {
@@ -56,6 +59,7 @@ export async function openDeviceTaskList({
   routines?: Routine[];
   taskViews?: TaskView[];
   labels?: Label[];
+  lastTaskRuns?: LastTaskRun[];
   now?: string;
   onStatement?: StatementListener;
 }) {
@@ -70,6 +74,7 @@ export async function openDeviceTaskList({
     blocks: [],
     labels,
     ownSounds: [],
+    lastTaskRuns,
     playedTracks: [],
     history,
     announcementSettings: { announcesFreeTime: true },
@@ -113,5 +118,6 @@ function createDeviceTaskList(database: DeviceDatabase, now: string) {
   const routineApi = new DeviceRoutineClient({ deviceLoader, ids: new IdClientFake(), clock });
   const taskViewApi = new DeviceTaskViewClient({ deviceLoader, ids: new IdClientFake(), clock });
   const store = new DeviceStoreClient(database, momentSource);
-  return { taskList, speechTextApi, routineApi, taskViewApi, store, clock };
+  const runs = new DeviceRunClient({ deviceLoader, ids: new IdClientFake(), clock });
+  return { taskList, runs, speechTextApi, routineApi, taskViewApi, store, clock };
 }

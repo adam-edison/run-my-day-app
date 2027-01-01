@@ -582,6 +582,12 @@ Skip it is a choice of If you miss one under which a missed date is dropped, and
 
 Example: "Stretch" is set to "Skip it" and repeats Monday, Wednesday, and Friday. You miss Monday, and on Tuesday it is due Wednesday.
 
+### Skipped
+
+Skipped is a built-in task view. It shows each task with a step that its last run did not finish, and the reason. It cannot be deleted, renamed, or have its filter edited.
+
+Example: You skip "Water plants" in a run, and it shows in Skipped with "Skipped by you" until a run plays it again or you complete it.
+
 ### Sleep block
 
 The Sleep block is a built-in block. While it runs, nothing runs and Run My Day is silent.

@@ -11,7 +11,15 @@ export async function openDevicePlaylists(playlists: Playlist[] = []) {
   const deviceData = createOpenDeviceData(database);
   const { store, outbox } = await deviceData.whenOpen();
   const loadedAt = '2026-12-27T08:00:00.000Z';
-  const noItems = { tasks: [], routines: [], taskViews: [], blocks: [], labels: [], ownSounds: [] };
+  const noItems = {
+    tasks: [],
+    routines: [],
+    taskViews: [],
+    blocks: [],
+    labels: [],
+    ownSounds: [],
+    lastTaskRuns: [],
+  };
   const defaultSound = { sound: 'correct' } as const;
   const announcementSettings = { announcesFreeTime: true };
   const settings = { announcementSettings, defaultSound };
