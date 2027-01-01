@@ -152,8 +152,8 @@ mockup are samples.
   - A step with a playlist shows "Start" and "When the playlist ends". A step with one track shows
     only "When the track ends".
   - The Music page of every routine also shows "During announcements", with "Lower the music" and
-    "Pause the music". "Lower it to" shows only with "Lower the music". "Go back by" shows only with
-    "Pause the music". It is the time that the music goes back after the app speaks.
+    "Pause the music". "Lower it to" shows only with "Lower the music". "Rewind by" shows only with
+    "Pause the music". It is the time that the music rewinds after the app speaks.
   - The Music page shows the other settings only when the routine has a playlist.
 - Pressing a track in the Library opens Track details. Holding it or right-clicking it does the same.
   - Until #761, Track details only shows the values, as text without boxes and without Save. It also
