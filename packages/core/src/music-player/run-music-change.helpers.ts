@@ -19,6 +19,21 @@ export const emptyMusic = {
   heldByRun: null,
 };
 
+export const noMusic: MusicPlayerContext = {
+  ...emptyMusic,
+  layerKey: null,
+  parked: [],
+  run: null,
+  nextRun: null,
+  topKey: null,
+  isAudible: true,
+  pausedBy: null,
+  wasPlaying: false,
+  request: null,
+  message: null,
+  voice: null,
+};
+
 export function toRunMusicChange(context: MusicPlayerContext, run: RunMusic): RunMusicChange {
   const started = withRunStart(context, run);
   const ready = withoutEndedHolds(started, run);

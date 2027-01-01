@@ -162,10 +162,10 @@ describe('due time clearing in the task editor', () => {
     const dialog = within(screen.getByLabelText('Choose the due date'));
     await user.type(dialog.getByLabelText('Time'), '25:99');
     await user.press(dialog.getByRole('button', { name: 'Set date' }));
-    expect(dialog.getByText(/^Enter the time as/)).toBeOnTheScreen();
+    expect(dialog.getByText(/^Enter a time, /)).toBeOnTheScreen();
     await user.press(dialog.getByRole('button', { name: 'Clear the time' }));
 
-    expect(dialog.queryByText(/^Enter the time as/)).toBeNull();
+    expect(dialog.queryByText(/^Enter a time, /)).toBeNull();
   });
 
   it('keeps the chosen time zone when another time is typed after the X', async () => {

@@ -1,8 +1,9 @@
-import type {
-  SoundCommand,
-  SoundReport,
-  SoundRequest,
-  StartedSound,
+import {
+  type SoundCommand,
+  type SoundReport,
+  type SoundRequest,
+  type StartedSound,
+  toSecondsAfterVoice,
 } from '@run-my-day/core/music-player';
 
 import type { FadingVolume } from './fading-volume';
@@ -23,8 +24,10 @@ export class FileSound implements StartedSound {
   private readonly volume: FadingVolume;
   private readonly fullVolume: number;
   private startSeconds: number;
+  private earliestSeconds: number;
   private address: string | null = null;
   private isWanted = true;
+  private heldAt: number | null = null;
 
   constructor(
     output: MusicOutput,
@@ -34,6 +37,7 @@ export class FileSound implements StartedSound {
     this.output = output;
     this.element = output.element;
     this.startSeconds = seconds;
+    this.earliestSeconds = seconds;
     this.volume = output.volume;
     this.fullVolume = volume;
     this.report = event => {
@@ -68,10 +72,25 @@ export class FileSound implements StartedSound {
   send(command: SoundCommand): void {
     if (command.type === 'seek') {
       this.seek(command.seconds);
-      return;
+    } else if (command.type === 'hold') {
+      this.hold();
+    } else if (command.type === 'release') {
+      this.release(command.rewindSeconds);
+    } else {
+      this.playOrPause(command.type === 'resume');
     }
+  }
 
-    this.isWanted = command.type === 'resume';
+  stop(): void {
+    this.listening.abort();
+
+    if (this.address !== null) {
+      this.output.freed = this.close(this.address);
+    }
+  }
+
+  private playOrPause(isWanted: boolean): void {
+    this.isWanted = isWanted;
 
     if (this.address === null) {
       return;
@@ -84,11 +103,36 @@ export class FileSound implements StartedSound {
     }
   }
 
-  stop(): void {
-    this.listening.abort();
+  private hold(): void {
+    if (this.heldAt !== null) {
+      return;
+    }
 
-    if (this.address !== null) {
-      this.output.freed = this.close(this.address);
+    if (this.address === null) {
+      this.heldAt = this.startSeconds;
+      return;
+    }
+
+    this.reportPlace();
+    this.heldAt = this.element.currentTime;
+    this.earliestSeconds = 0;
+  }
+
+  private release(rewindSeconds: number): void {
+    const { ended, currentTime } = this.element;
+    const stoppedAt = this.heldAt ?? currentTime;
+    this.heldAt = null;
+
+    if (this.address === null) {
+      return;
+    }
+
+    const place = { stoppedAt, earliest: this.earliestSeconds };
+    const seconds = toSecondsAfterVoice(place, rewindSeconds);
+    this.seek(seconds);
+
+    if (ended && this.isWanted) {
+      void this.play();
     }
   }
 
@@ -115,6 +159,7 @@ export class FileSound implements StartedSound {
 
   private seek(seconds: number): void {
     this.startSeconds = seconds;
+    this.earliestSeconds = 0;
 
     if (this.address !== null) {
       this.element.currentTime = seconds;
@@ -125,7 +170,7 @@ export class FileSound implements StartedSound {
     const { element, report } = this;
     const { signal } = this.listening;
     element.addEventListener('playing', () => report({ type: 'soundPlaying' }), { signal });
-    element.addEventListener('ended', () => report({ type: 'soundEnded' }), { signal });
+    element.addEventListener('ended', () => this.reportEnd(), { signal });
     element.addEventListener('error', () => report({ type: 'fileUnplayable' }), { signal });
     element.addEventListener('pause', () => this.reportPause(), { signal });
     element.addEventListener('timeupdate', () => this.reportPlace(), { signal });
@@ -133,8 +178,16 @@ export class FileSound implements StartedSound {
   }
 
   private reportPlace(): void {
-    const { seeking, currentTime } = this.element;
-    this.report({ type: seeking ? 'soundJumped' : 'soundMoved', seconds: currentTime });
+    if (this.heldAt === null) {
+      const { seeking, currentTime } = this.element;
+      this.report({ type: seeking ? 'soundJumped' : 'soundMoved', seconds: currentTime });
+    }
+  }
+
+  private reportEnd(): void {
+    if (this.heldAt === null) {
+      this.report({ type: 'soundEnded' });
+    }
   }
 
   private reportPause(): void {

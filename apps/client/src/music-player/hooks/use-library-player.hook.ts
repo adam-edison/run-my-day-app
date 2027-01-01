@@ -6,12 +6,13 @@ import { useMusicPlayer } from './use-music-player.hook';
 
 export function useLibraryPlayer(tracks: CatalogTrack[]): LibraryPlayer {
   const { state, send } = useMusicPlayer();
-  const { current, isPlaying } = state;
+  const { current, isPlaying, isAppSpeaking } = state;
   const currentKey = current === null ? null : toFileKey(current.file);
 
   return {
     currentKey,
     isPlaying,
+    isAppSpeaking,
     playAll: () => send({ type: 'tracksRequested', tracks, index: 0 }),
     toggleTrack(track: CatalogTrack): void {
       if (toFileKey(track) === currentKey) {

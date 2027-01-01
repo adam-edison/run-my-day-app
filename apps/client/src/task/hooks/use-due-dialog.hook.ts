@@ -70,6 +70,7 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     isClockOpen: snapshot.matches({ open: 'clock' }),
     clockMode,
     onChange: (changed: string) => send({ type: 'timeChanged', time: changed }),
+    onLeave: () => send({ type: 'timeLeft' }),
     onOpenClock: () => send({ type: 'clockOpened' }),
     onChooseHour: (hour: number) => send({ type: 'hourChosen', hour }),
     onChooseMinute: (minute: number) => send({ type: 'minuteChosen', minute }),

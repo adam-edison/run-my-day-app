@@ -9,6 +9,7 @@ import type {
   QueuedTrack,
 } from '../music-queue/music-queue.domain';
 import type { PlaylistApiInterface } from '../playlist/playlist.domain';
+import type { AnnouncementMusic } from '../run-music/announcement-music.domain';
 import type { MusicLayer, RunMusic } from '../run-music/run-music.domain';
 import type { LibraryFilesInterface } from '../track-file/track-file.domain';
 import type { TrackPlayRecorderInterface } from '../track-play/track-play.domain';
@@ -59,7 +60,11 @@ export type SoundReport =
   | { type: 'accessRefused' };
 
 export type SoundCommand =
-  { type: 'pause' } | { type: 'resume' } | { type: 'seek'; seconds: number };
+  | { type: 'pause' }
+  | { type: 'resume' }
+  | { type: 'seek'; seconds: number }
+  | { type: 'hold' }
+  | { type: 'release'; rewindSeconds: number };
 
 export interface StartedSound {
   send(command: SoundCommand): void;
@@ -129,6 +134,7 @@ export interface MusicPlayerContext extends ParkedMusic {
   wasPlaying: boolean;
   request: MusicRequest | null;
   message: MusicMessage | null;
+  voice: AnnouncementMusic | null;
 }
 
 export interface RunMusicChange {
@@ -152,6 +158,8 @@ export type MusicPlayerEvent =
   | { type: 'seekRequested'; seconds: number }
   | { type: 'runMusicChanged'; run: RunMusic }
   | { type: 'sleepStarted' }
+  | { type: 'voiceStarted'; music: AnnouncementMusic }
+  | { type: 'voiceEnded'; rewindSeconds: number }
   | { type: 'pageHidden' }
   | { type: 'messageClosed' }
   | SoundReport;
@@ -171,6 +179,7 @@ export interface MusicPlayerState {
   current: QueuedTrack | null;
   source: MusicSource;
   isPlaying: boolean;
+  isAppSpeaking: boolean;
   message: MusicMessage | null;
 }
 

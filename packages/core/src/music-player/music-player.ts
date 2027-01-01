@@ -26,3 +26,4 @@ export type {
 export { toFileKey } from '../music-queue/music-queue.helpers';
 export { createMusicPlayerMachine } from './music-player.machine';
 export { isSameMusic, toMusicPlayerState } from './music-player-state.helpers';
+export { toSecondsAfterVoice } from './heard-part.helpers';

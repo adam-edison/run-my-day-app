@@ -6,6 +6,7 @@ import type {
   RoutineChangeRequest,
   RoutineIdRequest,
   RoutineRejection,
+  RoutineSettings,
   SentRoutine,
   UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
@@ -93,6 +94,12 @@ export interface RoutineMusicRowProps {
 export interface RoutineMusicScreenProps {
   onBack: () => void;
   onOpenChoice: () => void;
+}
+
+export interface RoutineMusicSoundProps {
+  settings: RoutineSettings;
+  canEdit: boolean;
+  onChange: (settings: RoutineSettings) => void;
 }
 
 export interface RoutinePlaylistProps {

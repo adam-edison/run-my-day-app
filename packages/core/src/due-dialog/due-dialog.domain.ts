@@ -59,6 +59,7 @@ type DueDialogEvent =
   | { type: 'draftChanged'; draft: string }
   | { type: 'dateCleared' }
   | { type: 'timeChanged'; time: string }
+  | { type: 'timeLeft' }
   | { type: 'timeZoneChosen'; timeZone: string | null }
   | { type: 'missedChosen'; choice: MissedChoice }
   | { type: 'clockOpened' }
@@ -173,6 +174,8 @@ export interface DueCalendarSettings {
 export const automaticDueTimeZone = 'automatic';
 
 export const lastTimeNote = 'This will be the last time this task comes due.';
+
+export const unreadTimeNote = 'Enter a time, such as 17:00, 1700, 5 PM, or 5p.';
 
 export const noDateNote = 'A repeating task needs a due date. Enter a date, or remove the repeat.';
 

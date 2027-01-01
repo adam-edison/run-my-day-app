@@ -26,6 +26,7 @@ export function PlaylistTrackRow({
   const playProps = {
     role: 'button',
     'aria-label': `${action} ${title}${isMissing ? ', file missing' : ''}`,
+    disabled: player.isAppSpeaking,
     onPress: () => (isSkipped ? player.playFrom(key) : player.togglePlace(key)),
   } as const;
 

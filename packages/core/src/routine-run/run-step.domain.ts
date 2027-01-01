@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { announcementMusicFields } from '../run-music/announcement-music.domain';
 import { routineMusicSchema, stepMusicSchema } from '../run-music/music-setting.domain';
 import { startSoundSchema } from '../task/start-sound.domain';
 import { runSourceSchema } from './run-source.domain';
@@ -22,6 +23,7 @@ export const routineSettingFields = {
   announcesStart: z.boolean().optional(),
   announcesEnd: z.boolean().optional(),
   music: routineMusicSchema.optional(),
+  ...announcementMusicFields,
 };
 
 export const runRoutineSchema = z.strictObject({

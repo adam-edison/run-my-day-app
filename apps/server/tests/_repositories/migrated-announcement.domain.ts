@@ -11,3 +11,10 @@ export interface MigratedStepSound extends Record<string, unknown> {
   hasIdOfStep: boolean;
   position: number;
 }
+
+export interface MigratedAnnouncementMusic extends Record<string, unknown> {
+  name: string;
+  announcementMusic: string;
+  loweredMusicPercent: number;
+  rewindsMusic: boolean;
+}

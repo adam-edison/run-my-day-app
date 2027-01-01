@@ -1,17 +1,19 @@
-import { createMusicPlayerSetup, noMusic } from './music-player-setup.helpers';
+import { createMusicPlayerSetup } from './music-player-setup.helpers';
+import { noMusic } from './run-music-change.helpers';
 import { toSoundRequest } from './music-player-requests.helpers';
 import {
   pausedChoices,
   pausedSound,
-  pauses,
   playingSound,
   refused,
   refusedChoices,
   requestState,
   saved,
+  soundChanges,
   soundEnds,
   switched,
   trackChoices,
+  voices,
 } from './music-player-transitions.helpers';
 import type { MusicPlayerPorts } from './music-player.domain';
 
@@ -21,10 +23,11 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
     context: noMusic,
     initial: 'closed',
     states: {
-      closed: { on: { opened: 'open', runMusicChanged: { actions: 'keepRunMusic' } } },
+      closed: { on: { ...voices, opened: 'open', runMusicChanged: { actions: 'keepRunMusic' } } },
       open: {
         type: 'parallel',
         on: {
+          ...voices,
           closed: { target: 'closed', actions: 'reset' },
           messageClosed: { actions: 'closeMessage' },
         },
@@ -114,10 +117,11 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
                 },
                 states: {
                   starting: {
-                    on: { ...pauses, soundPlaying: playingSound, soundPaused: pausedSound },
+                    entry: 'holdSound',
+                    on: { ...soundChanges, soundPlaying: playingSound, soundPaused: pausedSound },
                   },
                   playing: {
-                    on: { ...pauses, soundPlaying: playingSound, soundPaused: pausedSound },
+                    on: { ...soundChanges, soundPlaying: playingSound, soundPaused: pausedSound },
                   },
                   paused: { on: pausedChoices },
                 },

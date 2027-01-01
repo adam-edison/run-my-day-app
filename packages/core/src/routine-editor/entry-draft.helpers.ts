@@ -1,4 +1,5 @@
 import type { Routine } from '../routine/routine.domain';
+import { toRoutineSettings } from '../routine/routine-settings.helpers';
 import { toUnarchivedTasks } from '../task-view/task-view-tasks.helpers';
 import {
   type EntryContent,
@@ -9,8 +10,8 @@ import {
 } from './routine-editor.domain';
 
 export function toRoutineDraft(routine: Routine): RoutineDraft {
-  const { name, announcesStart, announcesEnd, music, entries } = routine;
-  return { name, announcesStart, announcesEnd, music, entries: toEntryDrafts(entries) };
+  const { name, entries } = routine;
+  return { name, ...toRoutineSettings(routine), entries: toEntryDrafts(entries) };
 }
 
 export function addEntryDraft(

@@ -1,5 +1,4 @@
 import type { SoundReport, SoundRequest, StartedSound } from '@run-my-day/core/music-player';
-import type { MusicLevel } from '@run-my-day/core/run-music';
 
 import type { LeveledSoundInterface, MusicSoundClientInput } from '../music-player.domain';
 
@@ -13,7 +12,7 @@ export class MusicSoundClient implements LeveledSoundInterface {
     return { send: () => undefined, stop: () => clearTimeout(refusal) };
   }
 
-  setLevel(_level: MusicLevel): void {
+  setLevel(_percent: number): void {
     return;
   }
 

@@ -21,6 +21,13 @@ export function isPlayDueAtEnd(context: MusicPlayerContext): boolean {
   return context.heardSeconds > 0 && hasHeardPlay(context, context.seconds);
 }
 
+export function toSecondsAfterVoice(
+  { stoppedAt, earliest }: { stoppedAt: number; earliest: number },
+  rewindSeconds: number
+): number {
+  return Math.max(earliest, stoppedAt - rewindSeconds);
+}
+
 export function toPlayedTrack({ queue }: MusicPlayerContext): PlaylistTrack {
   const { playlistTrack, track } = toCurrentTrack(queue);
   return playlistTrack ?? track;
