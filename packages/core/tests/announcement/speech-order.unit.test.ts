@@ -103,7 +103,6 @@ describe('the announcements that you need first', () => {
 
     expect(texts).toEqual([
       'Chores',
-      'Chores is overbooked by 20 minutes',
       'Dishes',
       'Laundry',
       'Vacuum',

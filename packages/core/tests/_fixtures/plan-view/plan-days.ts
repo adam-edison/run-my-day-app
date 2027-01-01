@@ -12,7 +12,7 @@ import type { Task } from '../../../src/task/task';
 import type { CalendarDay } from '../block-run/calendar-day';
 import { toTask } from '../routine-editor/ready-routine-editor';
 
-interface PlanDaysInput extends Partial<Omit<BlockScreenLists, 'calendarRead'>> {
+export interface PlanDaysInput extends Partial<Omit<BlockScreenLists, 'calendarRead'>> {
   now: string;
   events: CalendarEvent[];
   lastReadAt?: string | null;

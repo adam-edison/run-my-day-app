@@ -29,16 +29,23 @@ export interface PlannedStep {
 export interface PlannedWork {
   steps: PlannedStep[];
   passSteps: RunStep[];
+  stepsNotReached: PlannedStep[];
 }
 
 export interface PlannedPass {
   steps: PlannedStep[];
+  stepsNotReached: PlannedStep[];
   leftSeconds: number;
 }
 
-export interface PlannedRow {
-  key: string;
+export interface PlannedRowName {
   title: string;
+  routineId: string | null;
+  taskId: string | null;
+}
+
+export interface PlannedRow extends PlannedRowName {
+  key: string;
   plannedSeconds: number;
   neededSeconds: number;
 }
@@ -59,6 +66,7 @@ export interface PlannedEvent extends EventAhead {
   workSeconds: number;
   overMinutes: number;
   rows: PlannedRow[];
+  rowsNotReached: PlannedRow[];
 }
 
 export interface EventPlan {
@@ -86,9 +94,8 @@ export interface ShownPlanDays {
   days: string[];
 }
 
-export interface PlanViewRow {
+export interface PlanViewRow extends PlannedRowName {
   key: string;
-  title: string;
   timeText: string;
 }
 

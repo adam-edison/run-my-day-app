@@ -3,12 +3,12 @@ import { act, screen, userEvent } from '@testing-library/react-native';
 import { toBlock } from '../../_fixtures/block/block-pages';
 import { timed } from '../../_fixtures/day-timeline/day-pages';
 import { openSchedule, readScheduleRows } from '../../_fixtures/plan-view/schedule-page';
-import { toTask } from '../../_fixtures/routine/routine-editor';
-import { toTaskView } from '../../_fixtures/task-view/task-view';
+import { toRoutine, toTask } from '../../_fixtures/routine/routine-editor';
 
 const title = 'Blocks with too much work';
-const entries = [{ id: 'every-task', taskViewId: 'everything' }];
-const taskViews = [toTaskView('everything', 'Everything')];
+const entries = [{ id: 'writing-entry', routineId: 'writing' }];
+const write = toTask('write', 'Write', [45]);
+const routines = [toRoutine('writing', 'Writing', [write])];
 
 describe('"Overbooked" on the Schedule page', () => {
   it('comes after "Day" and "Week", and lists only the blocks with too much work, under their day', async () => {
@@ -16,8 +16,8 @@ describe('"Overbooked" on the Schedule page', () => {
     await openSchedule({
       daysAhead: 14,
       blocks: [toBlock('Focus', { entries }), toBlock('Evening')],
-      taskViews,
-      tasks: [toTask('write', 'Write', [45])],
+      routines,
+      tasks: [write],
       events: [
         timed('Evening', '2026-12-28T19:00', '2026-12-28T20:00'),
         timed('Focus', '2026-12-29T09:00', '2026-12-29T09:30'),
@@ -45,8 +45,8 @@ describe('"Overbooked" on the Schedule page', () => {
     const focus = toBlock('Focus', { entries });
     await openSchedule({
       blocks: [focus],
-      taskViews,
-      tasks: [toTask('write', 'Write', [45])],
+      routines,
+      tasks: [write],
       events: [timed('Focus', '2026-12-29T09:00', '2026-12-29T09:30')],
     });
     await user.press(await screen.findByRole('radio', { name: 'Overbooked' }));
@@ -91,13 +91,13 @@ describe('"Overbooked" on the Schedule page', () => {
     ).toBeOnTheScreen();
   });
 
-  it('no longer lists a block after its event gets long enough, and lists it again after a task is added', async () => {
+  it('no longer lists a block after its event gets long enough, and lists it again after the event gets shorter', async () => {
     const user = userEvent.setup();
-    const { calendarApi, clients, deviceData } = await openSchedule({
+    const { calendarApi, deviceData } = await openSchedule({
       daysAhead: 14,
       blocks: [toBlock('Focus', { entries })],
-      taskViews,
-      tasks: [toTask('write', 'Write', [45])],
+      routines,
+      tasks: [write],
       events: [timed('Focus', '2026-12-29T09:00', '2026-12-29T09:30')],
     });
     await user.press(await screen.findByRole('radio', { name: 'Overbooked' }));
@@ -109,12 +109,11 @@ describe('"Overbooked" on the Schedule page', () => {
       await screen.findByText('No block has too much work in the next 7 days.')
     ).toBeOnTheScreen();
 
-    await clients.taskApi.createTask(
-      { title: 'Pay rent', status: 'ready' },
-      new AbortController().signal
-    );
-    await act(async () => deviceData.notify('copyReplaced'));
+    calendarApi.events = [timed('Focus', '2026-12-29T09:00', '2026-12-29T09:40')];
+    await act(async () => deviceData.notify('calendarRead'));
 
-    expect(await screen.findByRole('link', { name: /^9:00, Focus, over by/ })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('link', { name: '9:00, Focus, over by 5 min' })
+    ).toBeOnTheScreen();
   });
 });

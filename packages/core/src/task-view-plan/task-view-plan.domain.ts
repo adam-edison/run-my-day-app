@@ -76,10 +76,19 @@ export interface PlanSource {
   anyDayTasks: Task[];
 }
 
-export interface PlanCellSource {
+type PlanTimeTone = 'strong' | 'plain' | 'over';
+
+export interface PlanCellName {
   id: string;
   name: string;
   title: string;
+}
+
+export interface PlanCellSource extends PlanCellName {
+  detail: string | null;
+  seconds: number | null;
+  timeTone: PlanTimeTone;
+  isDisabled: boolean;
 }
 
 export interface PlanRow {
@@ -103,9 +112,10 @@ export interface PlanCell {
   name: string;
   label: string;
   timeText: string | null;
+  timeTone: PlanTimeTone;
   shareOfBusiest: number;
   isToday: boolean;
-  isPast: boolean;
+  isDisabled: boolean;
   isChosen: boolean;
 }
 

@@ -33,6 +33,7 @@ export interface LoadedPlanProps extends PlanActions {
 export interface PlanArrowsProps {
   span: PlanSpan;
   canMoveBack: boolean;
+  canMoveForward: boolean;
   onMove: (by: number) => void;
 }
 

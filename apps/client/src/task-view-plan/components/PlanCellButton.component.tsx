@@ -11,7 +11,7 @@ const tintRange = 0.34;
 
 export function PlanCellButton({ cell, onPress }: PlanCellButtonProps) {
   const styles = useStyles();
-  const { name, label, timeText, shareOfBusiest, isToday, isPast, isChosen } = cell;
+  const { name, label, timeText, timeTone, shareOfBusiest, isToday, isDisabled, isChosen } = cell;
   const opacity = shareOfBusiest === 0 ? 0 : lightestTint + tintRange * shareOfBusiest;
 
   return (
@@ -20,15 +20,15 @@ export function PlanCellButton({ cell, onPress }: PlanCellButtonProps) {
       aria-label={label}
       aria-pressed={isChosen}
       aria-current={isToday ? 'date' : undefined}
-      disabled={isPast}
-      style={[styles.cell, isPast && styles.pastCell]}
+      disabled={isDisabled}
+      style={[styles.cell, isDisabled && styles.disabledCell]}
       onPress={onPress}
     >
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.tint, { opacity }]} />
       <ThemedText variant="muted" numberOfLines={1} style={[styles.name, isToday && styles.today]}>
         {name}
       </ThemedText>
-      <ThemedText numberOfLines={1} style={styles.time}>
+      <ThemedText numberOfLines={1} style={[styles.time, styles[`${timeTone}Time`]]}>
         {timeText}
       </ThemedText>
       {isChosen && <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.outline]} />}
@@ -48,15 +48,17 @@ const useStyles = themedStyles(colors => ({
     borderBottomWidth: 1,
     borderColor: colors.border,
   },
-  pastCell: { opacity: 0.4 },
+  disabledCell: { opacity: 0.4 },
   tint: { backgroundColor: colors.focus },
   name: { fontSize: 12, lineHeight: 16 },
   today: { color: colors.foreground, fontFamily: fontFamily.bold },
   time: {
-    fontFamily: fontFamily.semibold,
     fontSize: 12.5,
     lineHeight: 16,
     letterSpacing: -0.2,
   },
+  strongTime: { fontFamily: fontFamily.semibold },
+  plainTime: { fontFamily: fontFamily.regular },
+  overTime: { color: colors.destructive, fontFamily: fontFamily.semibold },
   outline: { borderWidth: 2, borderColor: colors.foreground },
 }));

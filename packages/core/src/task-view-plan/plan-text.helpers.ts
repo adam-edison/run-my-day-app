@@ -1,7 +1,7 @@
 import { Temporal } from 'temporal-polyfill';
 
 import { dayNames, shortMonthNames } from '../day-and-time/day-and-time.domain';
-import { toDayOfTheWeek } from '../day-and-time/user-date.helpers';
+import { toDayOfTheWeek, toShortDayName } from '../day-and-time/user-date.helpers';
 import { toMonthDayText } from '../task/due-text.helpers';
 import { formatEstimate } from '../task/task-estimate.helpers';
 import type { PlanRange, PlanSpan } from './task-view-plan.domain';
@@ -19,6 +19,10 @@ export function toRangeTitle({ firstDay, lastDay }: PlanRange, span: PlanSpan): 
 export function toDayTitle(day: string): string {
   const dayOfTheWeek = toDayOfTheWeek(day);
   return `${dayNames[dayOfTheWeek]}, ${toShortDate(day)}`;
+}
+
+export function toDayName(day: string, today: string): string {
+  return day === today ? 'Today' : toShortDayName(day);
 }
 
 export function toShortDate(day: string): string {

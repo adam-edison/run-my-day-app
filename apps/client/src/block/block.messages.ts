@@ -25,12 +25,14 @@ export const BLOCK_UNCONFIRMED_MESSAGE = 'The block was not added. Try again.';
 
 const NAME_TAKEN_ELSEWHERE = 'You already have a block with this name.';
 
+export const BLOCK_NOT_FOUND_MESSAGE = 'This block could not be found.';
+
 const EDITOR_ERRORS: Record<BlockRejection, string> = {
   invalidBlock: 'The server rejected this change. Edit the block to save again.',
   nameTaken: NAME_TAKEN_ELSEWHERE,
   unauthorized: 'Your session has expired. Sign out and sign in again to change this block.',
   forbidden: 'You do not have permission to change this block.',
-  notFound: 'This block could not be found.',
+  notFound: BLOCK_NOT_FOUND_MESSAGE,
   blockLocked: 'This block was archived elsewhere. Your changes are not saved.',
 };
 

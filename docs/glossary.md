@@ -21,7 +21,7 @@ An announcement is a spoken message that Run My Day plays. The kinds of announce
 - **Block start:** plays when a block starts.
 - **Block end:** plays when a block ends.
 - **Block-end warning:** plays a set lead time before a block ends.
-- **Overbooked:** plays when a block starts with more work than room.
+- **Overbooked:** plays when a block starts and a routine in it does not fit.
 - **Routine start:** plays when a routine run starts.
 - **Routine complete:** plays when a routine run completes.
 - **Step start:** plays when a step starts.
@@ -424,6 +424,12 @@ A pause stops the run.
 
 Example: Dishes pauses at 4 minutes elapsed and resumes at 4 minutes elapsed with 6 minutes left.
 
+### Plan of a block
+
+The plan of a block shows only that block, for a week or a month. Each day shows when the block starts, its routines and tasks with their estimates, and the minutes it is overbooked by.
+
+Example: The plan of the Morning block shows that it is overbooked by 15 min on Thursday, and not on Friday.
+
 ### Plan of a task view
 
 The plan of a task view shows on which days the tasks of the view come up, and how much time each day takes. It shows a week, a month, or a year.
@@ -434,7 +440,7 @@ Example: The plan of the Cleaning view shows that Wash the windows, Clean the ov
 
 The plan view shows the blocks ahead for a day or a week, with the routines and tasks expected in each block and their estimates.
 
-Example: On Monday, the plan view shows Thursday's Morning block with 60 min planned, overbooked by 15 min. "Call bank" is listed in Thursday's Evening block.
+Example: On Monday, the plan view shows Thursday's Morning block with 60 min planned, overbooked by 15 min. "Calls routine" is listed in Thursday's Evening block.
 
 ### Postpone count
 

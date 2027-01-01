@@ -34,9 +34,8 @@ export function toShownPlanDays(
   timeline: TimelineMoment,
   readEnd: string
 ): ShownPlanDays {
-  const { today, history } = timeline;
-  const readDay = toUserDate(history, readEnd);
-  const lastDay = readDay < today ? today : readDay;
+  const { today } = timeline;
+  const lastDay = toLastReadDay(timeline, readEnd);
   const length = span === 'day' ? 1 : daysPerWeek;
   const start = span === 'week' ? toWeekStartOf(timeline) : today;
   const lastMove = Math.floor(toDaysBetween(start, lastDay) / length);
@@ -50,6 +49,15 @@ export function toShownPlanDays(
     isLast: shownMove === lastMove,
     days: toDaysOfRange({ firstDay, lastDay: lastShown < lastDay ? lastShown : lastDay }),
   };
+}
+
+export function toLastReadDay({ today, history }: TimelineMoment, readEnd: string): string {
+  const readDay = toUserDate(history, readEnd);
+  return readDay < today ? today : readDay;
+}
+
+export function toDaysBetween(from: string, to: string): number {
+  return Temporal.PlainDate.from(from).until(to).days;
 }
 
 export function toReadUntilText(readEnd: string, { history }: TimelineMoment): string {
@@ -74,8 +82,4 @@ function toWeekStartOf({ today, history, now }: TimelineMoment): string {
   const firstDayOfWeek = toFirstDayOfWeekAt(history, moment);
   const date = Temporal.PlainDate.from(today);
   return toWeekStart(date, firstDayOfWeek).toString();
-}
-
-function toDaysBetween(from: string, to: string): number {
-  return Temporal.PlainDate.from(from).until(to).days;
 }

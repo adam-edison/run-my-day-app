@@ -42,7 +42,7 @@ describe('the Schedule page', () => {
     expect(readScheduleRows('Monday, Dec 28')).toEqual([
       '7:00, Morning, 20 min of 1 h',
       'Stretching, 20 min',
-      '9:00, Focus, over by 15 min',
+      '9:00, Focus, 30 min of 30 min',
       'Write, 30 min of 45 min',
     ]);
   });

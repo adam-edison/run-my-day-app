@@ -81,12 +81,20 @@ Housework block 09:00-10:00
 09:10  Home view: Wipe mirror, Water plants, ... for 30 min
 ```
 
-A block starts at its event's start time. No confirmation from you is needed for it to start. When a block starts with more work than time, Run My Day notifies you that it is overbooked and by how much, and the first step starts anyway. The notification goes away when you close it, and at the latest when the first step ends or the block ends. A newer notification shows over an older one. The overbooked check counts only the work that plays that day, against the block's length minus its buffer. Tasks not reached before the block ends stay due.
+A block starts at its event's start time. No confirmation from you is needed for it to start. When a block starts and a routine in it does not fit, Run My Day notifies you that the block is overbooked and by how much, and the first step starts anyway. The notification goes away when you close it, and at the latest when the first step ends or the block ends. A newer notification shows over an older one. The overbooked check counts only the work that plays that day, against the block's length minus its buffer. Tasks not reached before the block ends stay due.
+
+The tasks of a task view never make a block overbooked, with or without a limit, because the block takes only as many of them as fit. This also holds for a view inside a routine. The time that the tasks of a view take still counts, so a routine after the view can be the one that does not fit.
 
 ```text
-Morning block 07:00-07:30 (30 min), 45 min of steps
+Morning block 07:00-07:30 (30 min): Morning routine, 45 min of steps
 07:00  "Morning block is overbooked by 15 minutes" -> the first step starts
 07:30  block ends -> the unreached steps stay due
+```
+
+```text
+Work block 09:00-10:00 (60 min): Work view, 200 tasks of 15 min
+09:00  the first task starts, and no message says that the block is overbooked
+10:00  block ends after 4 tasks -> the other 196 tasks stay due
 ```
 
 The time of a block counts from the start of its event, also when the app needs a few seconds to start it. When the app starts a block a minute or more after its event started, the first step gets its whole time from that moment.
@@ -363,7 +371,7 @@ A calendar block that starts during your own run starts on time. Your run pauses
 You can start a block by hand, with a length, without a calendar event. It keeps the length you choose: it ends at its start time plus that length. A block started by hand follows every block rule for its length: the overbooked announcement, the block-end warning, the block end, and unfinished tasks staying due.
 
 ```text
-09:00  you start "Housework" for 60 minutes; 75 min of work
+09:00  you start "Housework" for 60 minutes; its routine has 75 min of work
        -> "Housework is overbooked by 15 minutes."
 09:55  block-end warning
 10:00  Housework ends; unreached tasks stay due

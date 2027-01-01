@@ -44,6 +44,7 @@ export async function openProtectedApp(clients: AppClients, initialUrl = '/'): P
       'tasks/[id]/_layout': () => <Slot />,
       'tasks/[id]/index': () => <Text>Task editor screen</Text>,
       'tasks/views/[id]/plan': () => <Text>Plan screen</Text>,
+      'blocks/[id]/plan': () => <Text>Plan screen</Text>,
       'sign-in': () => <Text>Sign-in screen</Text>,
       'create-account': () => <Text>Create account screen</Text>,
       'unsupported-build': UnsupportedBuildMessage,

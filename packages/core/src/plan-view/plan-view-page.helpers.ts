@@ -48,7 +48,21 @@ export function toPlanViewPage(
 }
 
 export function toWorkText(seconds: number): string {
-  return formatEstimate(Math.ceil(seconds / secondsPerMinute) * secondsPerMinute);
+  const wholeMinutes = toWholeMinutes(seconds);
+  return formatEstimate(wholeMinutes);
+}
+
+export function toWholeMinutes(seconds: number): number {
+  return Math.ceil(seconds / secondsPerMinute) * secondsPerMinute;
+}
+
+export function toPlanViewRow({ plannedSeconds, neededSeconds, ...row }: PlannedRow): PlanViewRow {
+  const plannedWhole = Math.ceil(plannedSeconds);
+  const neededWhole = Math.ceil(neededSeconds);
+  const plannedText = formatEstimate(plannedWhole);
+  const isWhole = plannedSeconds >= neededSeconds;
+  const timeText = isWhole ? plannedText : `${plannedText} of ${formatEstimate(neededWhole)}`;
+  return { ...row, timeText };
 }
 
 function toOverbookedDays(days: PlanViewDay[]): PlanViewDay[] {
@@ -77,17 +91,8 @@ function toDayBlock(
     workText: `${toWorkText(plannedSeconds)} of ${toWorkText(lengthSeconds)}`,
     overMinutes,
     isNow,
-    rows: rows.map(toRow),
+    rows: rows.map(toPlanViewRow),
   };
-}
-
-function toRow({ key, title, plannedSeconds, neededSeconds }: PlannedRow): PlanViewRow {
-  const plannedWhole = Math.ceil(plannedSeconds);
-  const neededWhole = Math.ceil(neededSeconds);
-  const plannedText = formatEstimate(plannedWhole);
-  const isWhole = plannedSeconds >= neededSeconds;
-  const timeText = isWhole ? plannedText : `${plannedText} of ${formatEstimate(neededWhole)}`;
-  return { key, title, timeText };
 }
 
 function toEmptyText(

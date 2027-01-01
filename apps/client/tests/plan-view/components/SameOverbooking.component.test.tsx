@@ -3,10 +3,10 @@ import { screen, userEvent } from '@testing-library/react-native';
 import { toBlock } from '../../_fixtures/block/block-pages';
 import { timed } from '../../_fixtures/day-timeline/day-pages';
 import { openSchedule } from '../../_fixtures/plan-view/schedule-page';
-import { toTask } from '../../_fixtures/routine/routine-editor';
-import { toTaskView } from '../../_fixtures/task-view/task-view';
+import { toRoutine, toTask } from '../../_fixtures/routine/routine-editor';
 
-const entries = [{ id: 'every-task', taskViewId: 'everything' }];
+const entries = [{ id: 'cleaning-entry', routineId: 'cleaning' }];
+const tasks = [toTask('vacuum', 'Vacuum', [15]), toTask('dust', 'Dust', [25])];
 
 describe('the "over by" time of a block after another block with the same tasks', () => {
   it.each([
@@ -18,8 +18,8 @@ describe('the "over by" time of a block after another block with the same tasks'
     await openSchedule(
       {
         blocks: [toBlock('Early', { entries }), toBlock('Late', { entries })],
-        taskViews: [toTaskView('everything', 'Everything')],
-        tasks: [toTask('vacuum', 'Vacuum', [15]), toTask('dust', 'Dust', [25])],
+        routines: [toRoutine('cleaning', 'Cleaning', tasks)],
+        tasks,
         events: [
           timed('Early', '2026-12-28T07:00', '2026-12-28T07:15'),
           timed('Late', '2026-12-28T09:00', '2026-12-28T09:15'),

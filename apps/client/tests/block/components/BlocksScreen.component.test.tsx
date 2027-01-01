@@ -8,8 +8,7 @@ import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { openBlockPages, readBlockRows, toBlock } from '../../_fixtures/block/block-pages';
 import { timed } from '../../_fixtures/day-timeline/day-pages';
 import { giveListItsHeight } from '../../_fixtures/measured-list';
-import { toTask } from '../../_fixtures/routine/routine-editor';
-import { toTaskView } from '../../_fixtures/task-view/task-view';
+import { toRoutine, toTask } from '../../_fixtures/routine/routine-editor';
 
 describe('blocks page', () => {
   it('stands between Routines and Tasks in the Plan tabs, and offers to add the first block', async () => {
@@ -26,8 +25,8 @@ describe('blocks page', () => {
   });
 
   it('lists the blocks by name with their next event, and with the time that does not fit', async () => {
-    const everyTask = { id: 'every-task', taskViewId: 'everything' };
-    const focus = toBlock('Focus', { entries: [everyTask] });
+    const write = toTask('write', 'Write', [45]);
+    const focus = toBlock('Focus', { entries: [{ id: 'first', routineId: 'writing' }] });
     const blocks = [toBlock('Morning'), focus, toBlock('Evening')];
     const events = [
       timed('morning', '2026-12-28T07:00', '2026-12-28T08:00'),
@@ -37,8 +36,8 @@ describe('blocks page', () => {
     await openBlockPages('/blocks', {
       blocks,
       events,
-      tasks: [toTask('write', 'Write', [45])],
-      taskViews: [toTaskView('everything', 'Everything')],
+      tasks: [write],
+      routines: [toRoutine('writing', 'Writing', [write])],
     });
 
     await screen.findByLabelText('3 blocks');

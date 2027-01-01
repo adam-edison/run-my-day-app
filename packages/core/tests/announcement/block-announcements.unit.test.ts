@@ -100,9 +100,8 @@ describe('the announcements during a block', () => {
     expect(day.stepsAhead).toEqual(['Shower', 'Dishes']);
     expect(listener.readPlanned()).toEqual([
       '07:00:00 Morning',
-      '07:00:01 Morning is overbooked by 15 minutes',
-      '07:00:03 Shower',
-      '07:00:04 Morning ends in 5 minutes',
+      '07:00:01 Shower',
+      '07:00:03 Morning ends in 5 minutes',
       '07:05:00 Morning ended',
     ]);
     day.close();
@@ -160,8 +159,7 @@ describe('the announcements during a block', () => {
 
     expect(listener.readHeard()).toEqual([
       '07:00:00 Work',
-      '07:00:01 Work is overbooked by 18 minutes',
-      '07:00:03 Draft',
+      '07:00:01 Draft',
       '07:07:00 Work ends in 5 minutes',
       '07:12:00 Work ended',
       '08:00:00 Work',
