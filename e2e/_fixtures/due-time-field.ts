@@ -14,13 +14,13 @@ export async function checkTimeZoneAndTimeErrorInDueDialog(page: Page): Promise<
   await checkTimeZoneInDueDialog(page);
 
   await field.fill('09:00');
-  expect(await isTimeLeftOfItsButtons(page)).toBe(true);
+  expect(await isTimeFieldLaidOut(page)).toBe(true);
 
   await checkScreen(page, 'the due dialog with an error under the time', async () => {
     await field.fill('25:99');
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(dialog.getByText(/^Enter the time as/)).toBeVisible();
-    expect(await isTimeLeftOfItsButtons(page)).toBe(true);
+    expect(await isTimeFieldLaidOut(page)).toBe(true);
   });
 
   await field.press('Tab');
@@ -29,7 +29,7 @@ export async function checkTimeZoneAndTimeErrorInDueDialog(page: Page): Promise<
   await expect(field).toHaveValue('');
 }
 
-async function isTimeLeftOfItsButtons(page: Page): Promise<boolean> {
+async function isTimeFieldLaidOut(page: Page): Promise<boolean> {
   const dialog = dueDateDialog(page);
   const input = dialog.getByLabel('Time', { exact: true });
   const field = await readBox(input);
