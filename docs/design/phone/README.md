@@ -241,7 +241,8 @@ mockup are samples.
   - Week shows when the block starts on each day, and its routines and tasks with their times. Month
     shows the time that its work takes on each day. Pressing a day shows its routines and tasks below.
   - A day shows the time that the work takes and the time that the block has, such as "1 h 42 min of
-    1 h 50 min". An overbooked day also shows "over by 12 min" above that, and its time in Month is red.
+    1 h 50 min". An overbooked day also shows "over by 12 min" above that. In Month, the time of an
+    overbooked day is red and bold. The time of every other day is not bold.
   - A task that the block starts but does not finish shows both times, such as "3 min of 15 min".
   - A day without the block says "Not on this day". Today says "Ended" after the block has ended.
   - When the block starts twice on one day, both starts are on that day, one below the other. Month
