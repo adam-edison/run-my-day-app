@@ -7,6 +7,7 @@ const creationTypes = [
   'createPlaylist',
   'createBlock',
   'createLabel',
+  'createOwnSound',
 ] as const;
 
 const DEFAULT_SOUND_ITEM_ID = 'default-sound';

@@ -1,8 +1,9 @@
 import type { StepMusic } from '../run-music/music-setting.domain';
+import type { StartSoundSettings } from '../task/start-sound.domain';
 import type { StepTreeItem } from '../task/step-group.domain';
 import type { StepProgress } from '../task/step-loops.domain';
 
-export interface StepDraft extends StepProgress {
+export interface StepDraft extends StepProgress, StartSoundSettings {
   key: string;
   title: string;
   estimateSeconds: number;

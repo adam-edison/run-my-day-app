@@ -1,4 +1,8 @@
-import { type AnnouncementVolumes, LARGEST_VOLUME } from '@run-my-day/core/announcement';
+import {
+  type AnnouncementVolumes,
+  LARGEST_VOLUME,
+  VIBRATION_MILLISECONDS,
+} from '@run-my-day/core/announcement';
 
 import type { ClockClientInterface } from '../../clock/clock.domain';
 import type { SoundStreamInterface } from '../../sound-stream/sound-stream.domain';
@@ -52,15 +56,19 @@ export class SoundOutputClient {
     }
   }
 
-  place(placed: PlacedSound, { buffer, isSpeech }: ReadySound, startsAt: number): void {
+  place(
+    placed: PlacedSound,
+    { buffer, loudness, isVibration }: ReadySound,
+    startsAt: number
+  ): void {
     const { context, voice, defaultSound } = this.open();
-    const output = isSpeech ? voice : defaultSound;
+    const outputs = { voice, defaultSound, full: context.destination };
     const source = context.createBufferSource();
     source.buffer = buffer;
-    source.connect(output);
+    source.connect(outputs[loudness]);
     source.addEventListener('ended', this.onEnded);
     source.start(startsAt);
-    placed.source = source;
+    placed.source = isVibration ? withBuzz(source, startsAt - context.currentTime) : source;
     placed.startsAt = startsAt;
     placed.endsAt = startsAt + buffer.duration;
   }
@@ -89,6 +97,17 @@ export class SoundOutputClient {
       defaultSound: createGain(context, this.volumes.defaultSound),
     };
   }
+}
+
+function withBuzz(source: AudioBufferSourceNode, waitSeconds: number): PlacedSound['source'] {
+  const waitMilliseconds = waitSeconds * MILLISECONDS_PER_SECOND;
+  const timer = setTimeout(() => navigator.vibrate(VIBRATION_MILLISECONDS), waitMilliseconds);
+  return {
+    stop: () => {
+      clearTimeout(timer);
+      source.stop();
+    },
+  };
 }
 
 function createGain(context: AudioContext, volume: number): GainNode {

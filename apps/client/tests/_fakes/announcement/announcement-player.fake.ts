@@ -10,6 +10,8 @@ import type { ChosenSound } from '../../../src/announcement/default-sound.domain
 export class AnnouncementPlayerFake implements AnnouncementPlayerInterface {
   defaultSoundMilliseconds = 500;
   plan: PlayerPlan = { sounds: [], nextTexts: [], isRunGoing: false };
+  canVibrate = false;
+  reloadCount = 0;
   volumes: AnnouncementVolumes = { voice: 100, defaultSound: 100 };
   readonly triedSounds: TryableSound[] = [];
 
@@ -29,7 +31,11 @@ export class AnnouncementPlayerFake implements AnnouncementPlayerInterface {
     this.triedSounds.push(sound);
   }
 
+  reloadFiles(): void {
+    this.reloadCount += 1;
+  }
+
   readTexts(): string[] {
-    return this.plan.sounds.map(({ text }) => text);
+    return this.plan.sounds.flatMap(({ sound }) => ('text' in sound ? [sound.text] : []));
   }
 }

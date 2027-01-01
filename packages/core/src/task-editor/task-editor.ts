@@ -52,6 +52,7 @@ export {
   changeStepLoopCountDraft,
   changeStepMusicDraft,
   changeStepRunsInBackgroundDraft,
+  changeStepStartSoundsDraft,
   changeStepWaitForDoneDraft,
   renameStepDraft,
   toEstimatedGroups,

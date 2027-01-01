@@ -14,10 +14,10 @@ import type { TrackRepositoryInterface } from '../playlist/playlist.domain';
 import { track, trackColumns } from '../playlist/track.schema';
 import type {
   NewTask,
-  SavedStepGroup,
   TaskRepositoryInput,
   TaskCreation,
   StepGroupRepositoryInterface,
+  StepSoundRepositoryInterface,
   TaskRepositoryInterface,
   TaskTagRepositoryInterface,
   TaskUpdate,
@@ -27,23 +27,32 @@ import { step } from './step.schema';
 import { ownedOperation, ownedStepsOf, ownedTask, ownedTasks } from './task-ownership.schema';
 import { task } from './task.schema';
 import { stepColumns, taskColumns, toDueColumns } from './task-columns.schema';
-import { toStep, toTask } from './task-rows.schema';
+import {
+  toSavedSteps,
+  toStepsByTask,
+  toStepsOfSavedGroups,
+  toTask,
+  withSounds,
+} from './task-rows.schema';
 
 export class TaskRepository implements TaskRepositoryInterface {
   private readonly transaction: DatabaseTransaction;
   private readonly stepGroups: StepGroupRepositoryInterface;
+  private readonly stepSounds: StepSoundRepositoryInterface;
   private readonly taskTags: TaskTagRepositoryInterface;
   private readonly trackRepository: TrackRepositoryInterface;
 
   constructor({
     databaseTransaction,
     stepGroupRepository,
+    stepSoundRepository,
     taskTagRepository,
     trackRepository,
   }: TaskRepositoryInput) {
     this.trackRepository = trackRepository;
     this.transaction = databaseTransaction;
     this.stepGroups = stepGroupRepository;
+    this.stepSounds = stepSoundRepository;
     this.taskTags = taskTagRepository;
   }
 
@@ -183,8 +192,9 @@ export class TaskRepository implements TaskRepositoryInterface {
     const rowsWithNewIds = takenRows.map(row => ({ ...row, id: undefined }));
     const newRows = takenRows.length === 0 ? [] : await this.insertFreeSteps(rowsWithNewIds);
     const savedRows = [...keptRows, ...newRows];
-    const orderedRows = savedRows.sort((first, second) => first.position - second.position);
-    return orderedRows.map(row => toStep(row, tracks[row.position] ?? null));
+    const savedSteps = toSavedSteps({ rows: savedRows, steps, tracks });
+    await this.stepSounds.insertStartSounds(savedSteps, userId);
+    return savedSteps;
   }
 
   private insertFreeSteps(rows: (typeof step.$inferInsert)[]) {
@@ -202,30 +212,16 @@ export class TaskRepository implements TaskRepositoryInterface {
       .leftJoin(track, trackOfStep)
       .where(matchesTasks)
       .orderBy(task.createdAt, task.sequence, step.position);
-    const found = new Map<string, { row: (typeof rows)[number]['task']; steps: Step[] }>();
-
-    for (const { task: taskRow, step: stepRow, track: trackRow } of rows) {
-      const entry = found.get(taskRow.id) ?? { row: taskRow, steps: [] };
-      found.set(taskRow.id, entry);
-
-      if (stepRow !== null) {
-        const savedStep = toStep(stepRow, trackRow);
-        entry.steps.push(savedStep);
-      }
-    }
-
+    const found = toStepsByTask(rows);
+    const stepIds = rows.flatMap(row => (row.step === null ? [] : [row.step.id]));
+    const soundsByStep = await this.stepSounds.findStartSounds(stepIds, userId);
     const groupsByTask = await this.stepGroups.findGroups([...found.keys()], userId);
     const tagIdsByTask = await this.taskTags.findTagIds([...found.keys()], userId);
     return [...found].map(([id, { row, steps }]) => {
       const groups = groupsByTask.get(id) ?? [];
-      return toTask(row, { groups, steps, tagIds: tagIdsByTask.get(id) ?? [] });
+      const stepsWithSounds = withSounds(steps, soundsByStep);
+      const tagIds = tagIdsByTask.get(id) ?? [];
+      return toTask(row, { groups, steps: stepsWithSounds, tagIds });
     });
   }
-}
-
-function toStepsOfSavedGroups(steps: StepUpdate[], savedGroups: SavedStepGroup[]): StepUpdate[] {
-  return steps.map(step => {
-    const saved = savedGroups.find(({ requestedId }) => requestedId === step.groupId);
-    return saved === undefined ? step : { ...step, groupId: saved.group.id };
-  });
 }

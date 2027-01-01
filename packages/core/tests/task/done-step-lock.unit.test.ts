@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isDoneStepChanged } from '../../src/task/task-progress.helpers';
+import { isDoneStepChanged } from '../../src/task/done-step.helpers';
 
 describe('a done step cannot be changed', () => {
   it('refuses renaming the done "Dishes", and allows moving it, deleting it, and renaming "Counters"', () => {

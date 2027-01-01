@@ -13,6 +13,7 @@ import {
   stepLoopCountSchema,
   timeSpentSecondsSchema,
 } from './step-limits.domain';
+import { startSoundListSchema } from './start-sound.domain';
 import { taskPrioritySchema } from './task-priority.domain';
 
 const titleSchemas = createRequiredTextSchemas('title');
@@ -104,6 +105,7 @@ export const stepSchema = z.strictObject({
   loopCount: stepLoopCountSchema,
   waitForDone: z.boolean(),
   announcesStart: z.boolean().optional(),
+  startSounds: startSoundListSchema.optional(),
   music: stepMusicSchema.optional(),
   runsInBackground: z.boolean().optional(),
   status: stepStatusSchema,

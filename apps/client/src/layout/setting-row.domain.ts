@@ -23,6 +23,12 @@ export type IconSettingRowProps = PropsWithChildren<{
   value?: string;
 }>;
 
+export interface OpenRowProps {
+  label: string;
+  value?: string;
+  onPress: () => void;
+}
+
 export interface ProgressRowProps {
   icon?: ComponentType<IconProps>;
   label?: string;

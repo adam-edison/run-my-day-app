@@ -96,6 +96,15 @@ phone   you rename Floor to "Mop floor"
 the phone is online again  -> Dishes; Floor stays deleted
 ```
 
+Each sound, vibration, and announcement in the list of a step is an item of its own too, the same as a track in a playlist. When both devices add the announcement again, the list keeps one.
+
+```text
+"Plank" plays only its announcement when it starts. The phone is offline.
+laptop  you add the sound "Whistle"
+phone   you add the sound "Magic"
+the phone is online again  -> "Plank" plays the announcement, Magic, Whistle on both
+```
+
 When the moves of two devices together would put a group inside a group that is already inside a group, the change that the server receives last is refused.
 
 ```text
@@ -141,6 +150,15 @@ Tags: Home, Work. The phone is offline.
 laptop  you move Home into Work
 phone   you move Work into Home
 the phone is online again  -> the phone's move is refused; Work/Home on both
+```
+
+The name of a sound of your own is one field. When one device removes a sound that another device renames, the sound stays removed. A sound that you remove also leaves the list of each step that plays it, on every device. The file of a sound never leaves its device.
+
+```text
+The phone is offline. The step "Plank" plays the sound "Whistle".
+laptop  you remove the sound "Whistle"
+phone   you rename it to "Coach"
+the phone is online again  -> the sound is gone on both, and "Plank" does not play it
 ```
 
 ## Open editors

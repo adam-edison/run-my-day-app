@@ -1,5 +1,8 @@
 import type { RunListSnapshot } from '../routine-run/run-list.domain';
 import { listRunStates } from '../routine-run/run-list-state.helpers';
+import type { AddedSound } from '../task/start-sound.domain';
+import { isSpoken } from '../task/start-sound.helpers';
+import { withLaterStart } from './announcement-play.helpers';
 import type {
   AnnouncementMoment,
   AnnouncementPlay,
@@ -19,7 +22,7 @@ import {
 import { listPausedRun, followBackgroundTask } from './background-queue.helpers';
 import { START_KEY, toPlannedAnnouncements } from './run-announcements.helpers';
 
-const NEXT_TEXTS_PER_RUN = 10;
+const NEXT_PER_RUN = 10;
 
 export function toFollowedRuns(snapshot: RunListSnapshot): FollowedRuns {
   const { background, elsewhere } = snapshot.context;
@@ -64,9 +67,11 @@ export function followRuns(
 
 export function listPlannedSounds(queues: RunQueues): PlannedSound[] {
   return [...queues].flatMap(([runId, { announcements }]) =>
-    announcements.flatMap(({ key, text, play }) =>
-      play === null ? [] : [{ key: `${runId}:${key}`, text, ...play }]
-    )
+    announcements.flatMap(({ key, play }) => {
+      const listKey = `${runId}:${key}`;
+      const sounds = play?.sounds ?? [];
+      return sounds.map((timed, index) => ({ ...timed, key: `${listKey}:${index}`, listKey }));
+    })
   );
 }
 
@@ -84,10 +89,19 @@ export function listNextTexts(
   { speechMilliseconds }: AnnouncementSounds
 ): string[] {
   const texts = runs.flatMap(({ state }) => {
-    const planned = toPlannedAnnouncements(state).map(({ text }) => text);
-    return planned.filter(text => speechMilliseconds.has(text)).slice(0, NEXT_TEXTS_PER_RUN);
+    const planned = toPlannedAnnouncements(state).filter(isSpoken);
+    const plannedTexts = planned.map(({ text }) => text);
+    return plannedTexts.filter(text => speechMilliseconds.has(text)).slice(0, NEXT_PER_RUN);
   });
   return [...new Set(texts)];
+}
+
+export function listNextSounds({ runs }: FollowedRuns): AddedSound[] {
+  return runs.flatMap(({ state }) => {
+    const planned = toPlannedAnnouncements(state).slice(0, NEXT_PER_RUN);
+    const sounds = planned.flatMap(({ startSounds = [] }) => startSounds);
+    return sounds.filter(sound => sound.type !== 'announcement');
+  });
 }
 
 export function isSoundAhead({ runs, background }: FollowedRuns): boolean {
@@ -109,16 +123,18 @@ function toOthersFreeAt(
 
 function withoutOverlaps(queues: RunQueues, now: number): RunQueues {
   const announcements = [...queues.values()].flatMap(queue => queue.announcements);
-  const planned = announcements.flatMap(({ play }) => (play === null ? [] : [play]));
+  const planned = announcements.flatMap(({ play }) =>
+    play === null || play.sounds.length === 0 ? [] : [play]
+  );
   const inOrder = planned.sort((one, other) => one.startsAt - other.startsAt);
   const plays = new Map<AnnouncementPlay, AnnouncementPlay>();
   let freeAt = 0;
 
   for (const play of inOrder) {
     const wait = play.startsAt > now ? Math.max(0, freeAt - play.startsAt) : 0;
-    const endsAt = play.endsAt + wait;
-    plays.set(play, { ...play, startsAt: play.startsAt + wait, endsAt });
-    freeAt = Math.max(freeAt, endsAt + ANNOUNCEMENT_GAP_MILLISECONDS);
+    const moved = withLaterStart(play, wait);
+    plays.set(play, moved);
+    freeAt = Math.max(freeAt, moved.endsAt + ANNOUNCEMENT_GAP_MILLISECONDS);
   }
 
   const entries = [...queues].map(([id, queue]) => {

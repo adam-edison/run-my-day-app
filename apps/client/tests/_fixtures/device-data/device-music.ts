@@ -23,7 +23,14 @@ export async function openDeviceMusic(database: DeviceDatabase) {
     trackPlays,
     savePlaylists(playlists: Playlist[], playedTracks: PlayedTrack[] = []) {
       const loadedAt = '2026-12-27T08:00:00.000Z';
-      const noItems = { tasks: [], routines: [], taskViews: [], blocks: [], labels: [] };
+      const noItems = {
+        tasks: [],
+        routines: [],
+        taskViews: [],
+        blocks: [],
+        labels: [],
+        ownSounds: [],
+      };
       const others = { ...noItems, history: [] };
       return store.replaceWithServerCopy({
         ...others,
