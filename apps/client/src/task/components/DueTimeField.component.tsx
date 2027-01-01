@@ -1,11 +1,15 @@
-import Timer from 'lucide-react-native/icons/timer';
+import Clock from 'lucide-react-native/icons/clock';
+import { type ComponentRef, useRef } from 'react';
+import { StyleSheet, type TextInput, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { FieldIconButton } from '../../form/components/FieldIconButton.component';
 import { FormField } from '../../form/components/FormField.component';
 import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import { Dialog } from '../../layout/components/Dialog.component';
+import { spacing } from '../../theme/theme.domain';
 import type { DueTimeFieldProps } from '../due.domain';
+import { DueClearButton } from './DueClearButton.component';
 import { DueClock } from './DueClock.component';
 
 export function DueTimeField({
@@ -24,10 +28,12 @@ export function DueTimeField({
   onSet,
 }: DueTimeFieldProps) {
   const enterProps = useEnterKey(onSet);
+  const timeRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   return (
     <>
       <FormField
+        ref={timeRef}
         label="Time"
         isLabelShown={false}
         placeholder="HH:MM"
@@ -39,13 +45,23 @@ export function DueTimeField({
         onChangeText={onChange}
         {...enterProps}
         trailing={
-          <FieldIconButton
-            label="Open the clock"
-            icon={Timer}
-            isDisabled={!canEdit}
-            isSkippedByTab
-            onPress={onOpenClock}
-          />
+          <View style={styles.buttons}>
+            {draft !== '' && (
+              <DueClearButton
+                label="Clear the time"
+                canEdit={canEdit}
+                fieldRef={timeRef}
+                onClear={() => onChange('')}
+              />
+            )}
+            <FieldIconButton
+              label="Open the clock"
+              icon={Clock}
+              isDisabled={!canEdit}
+              isSkippedByTab
+              onPress={onOpenClock}
+            />
+          </View>
         }
       />
       {isClockOpen && (
@@ -64,3 +80,7 @@ export function DueTimeField({
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  buttons: { flexDirection: 'row', gap: spacing.xs },
+});
