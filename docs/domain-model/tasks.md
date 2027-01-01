@@ -363,6 +363,17 @@ At 4:00 your Friday starts.
 Fri, December 25            Today            Today (Fri 25th)
 ```
 
+Every calendar where you choose a date lets you go to any month. You choose a year, and then you choose a month of that year. The list of years has the year that the calendar shows, the 5 years before it, and the 5 years after it. The calendar goes to another month only after you choose the month. The chosen date stays the same until you choose a day. This works the same way for a due date, for the end date of a repeat, and for the dates of a repeat by specific dates.
+
+```text
+The due date is April 10, 2025, and the calendar shows April 2025.
+
+you open the list of years   -> 2020 to 2030
+you choose 2027              -> the months of 2027; the calendar still shows April 2025
+you choose June              -> the calendar shows June 2027; the due date is still April 10, 2025
+you open the list again      -> 2022 to 2032
+```
+
 A "first day of the week" setting, Monday by default, sets where each week starts for every weekly rule, such as a weekly window or a week-over-week report.
 
 A change to "day starts at" takes effect at once: today ends at the new time. Past days keep the boundaries they had.

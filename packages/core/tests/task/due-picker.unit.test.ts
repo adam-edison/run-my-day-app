@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import {
   isInMonth,
+  toCalendarMonths,
   toCalendarWeeks,
+  toCalendarYears,
   toDateLabel,
   toDayOfMonth,
+  toMonthChange,
   toMonthTitle,
   toShiftedMonth,
   toShortcutDate,
@@ -63,6 +66,58 @@ describe('calendar weeks', () => {
 
     expect(headers.map(({ letter }) => letter)).toEqual(['S', 'M', 'T', 'W', 'T', 'F', 'S']);
     expect(headers[0]?.day).toBe('sunday');
+  });
+});
+
+describe('calendar years and months', () => {
+  it('lists 2020 to 2030 for April 2025, and marks 2025', () => {
+    const years = toCalendarYears('2025-04');
+
+    expect(years.map(({ label }) => label)).toEqual([
+      '2020',
+      '2021',
+      '2022',
+      '2023',
+      '2024',
+      '2025',
+      '2026',
+      '2027',
+      '2028',
+      '2029',
+      '2030',
+    ]);
+    expect(years.filter(({ isShown }) => isShown).map(({ value }) => value)).toEqual(['2025']);
+  });
+
+  it('lists 2022 to 2032 for June 2027', () => {
+    const years = toCalendarYears('2027-06');
+
+    expect([years[0]?.label, years.at(-1)?.label]).toEqual(['2022', '2032']);
+  });
+
+  it('lists the 12 months of 2027 without a mark while the calendar shows April 2025', () => {
+    const months = toCalendarMonths('2025-04', '2027');
+
+    expect(months).toHaveLength(12);
+    expect(months[0]).toEqual({ value: '2027-01', label: 'January', isShown: false });
+    expect(months[11]).toEqual({ value: '2027-12', label: 'December', isShown: false });
+    expect(months.some(({ isShown }) => isShown)).toBe(false);
+  });
+
+  it('marks June in the months of 2027 while the calendar shows June 2027', () => {
+    const months = toCalendarMonths('2027-06', '2027');
+
+    expect(months.filter(({ isShown }) => isShown).map(({ label }) => label)).toEqual(['June']);
+  });
+
+  it('moves from April 2025 to June 2027 by 26 months, and back by 26 months', () => {
+    expect([toMonthChange('2025-04', '2027-06'), toMonthChange('2027-06', '2025-04')]).toEqual([
+      26, -26,
+    ]);
+  });
+
+  it('moves from June 2027 to June 2027 by 0 months', () => {
+    expect(toMonthChange('2027-06', '2027-06')).toBe(0);
   });
 });
 

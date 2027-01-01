@@ -15,9 +15,12 @@ export type * from './step-changes.domain';
 export * from './task-priority.domain';
 export {
   isInMonth,
+  toCalendarMonths,
   toCalendarWeeks,
+  toCalendarYears,
   toDateLabel,
   toDayOfMonth,
+  toMonthChange,
   toMonthTitle,
   toWeekdayHeaders,
   toShortcutDate,

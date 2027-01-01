@@ -1,7 +1,7 @@
 import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
 import type { TimeZoneOption } from '@run-my-day/core/day-and-time-screen';
 import type { ClockMode, DueCalendarSettings } from '@run-my-day/core/due-dialog';
-import type { DateShortcut, DueDraft, Repeat } from '@run-my-day/core/task';
+import type { CalendarChoice, DateShortcut, DueDraft, Repeat } from '@run-my-day/core/task';
 import type { SaveTiming, TaskEditorDetails } from '@run-my-day/core/task-editor';
 import type { ComponentRef, ComponentType, RefObject } from 'react';
 import type { TextInput, View } from 'react-native';
@@ -174,6 +174,23 @@ export interface CalendarHeaderProps {
   month: string;
   onShiftMonth: (change: number) => void;
   onShowThisMonth: () => void;
+}
+
+export type CalendarMonthButtonProps = Pick<CalendarHeaderProps, 'month' | 'onShiftMonth'>;
+
+export interface CalendarMonthListInput extends CalendarMonthButtonProps {
+  onClose: () => void;
+}
+
+export interface CalendarMonthSheetProps extends CalendarMonthListInput {
+  isOpen: boolean;
+}
+
+export interface CalendarChoicesProps {
+  label: string;
+  choices: CalendarChoice[];
+  canFocus: boolean;
+  onChoose: (value: string) => void;
 }
 
 export interface CalendarDayProps {
