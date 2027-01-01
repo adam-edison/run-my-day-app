@@ -4,6 +4,7 @@ import { BlockApiClient } from '../block/api/block-api.client';
 import { DayAndTimeApiClient } from '../day-and-time/api/day-and-time-api.client';
 import { LabelApiClient } from '../label/api/label-api.client';
 import { TrackPlayApiClient } from '../music-library/api/track-play-api.client';
+import { OwnSoundApiClient } from '../own-sound/api/own-sound-api.client';
 import { PlaylistApiClient } from '../playlist/api/playlist-api.client';
 import { RoutineApiClient } from '../routine/api/routine-api.client';
 import { RunLogApiClient } from '../routine-run/api/run-log-api.client';
@@ -29,6 +30,7 @@ export function createDeviceServerApis(
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
     announcementSettingsApi: new AnnouncementSettingsApiClient({ serverConnection }),
     defaultSoundApi: new DefaultSoundApiClient({ serverConnection }),
+    ownSoundApi: new OwnSoundApiClient({ serverConnection }),
     runLogApi: new RunLogApiClient({ serverConnection }),
     runningDeviceApi: new RunningDeviceApiClient({ serverConnection }),
   };

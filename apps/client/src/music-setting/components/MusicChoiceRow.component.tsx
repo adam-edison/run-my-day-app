@@ -1,17 +1,18 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ChosenMark } from '../../layout/components/ChosenMark.component';
-import { RowListItem } from '../../layout/components/RowListItem.component';
+import { useStripedRowStyles } from '../../layout/hooks/use-striped-row-styles.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { fontFamily, rowMinHeight } from '../../theme/theme.domain';
+import { fontFamily } from '../../theme/theme.domain';
 import type { MusicChoiceRowProps } from '../music-setting.domain';
 
 export function MusicChoiceRow({ choice, isDisabled, onPress }: MusicChoiceRowProps) {
+  const rowStyles = useStripedRowStyles();
   const { name, detail, isChosen, isStriped } = choice;
   const label = detail === '' ? name : `${name}, ${detail}`;
 
   return (
-    <RowListItem index={isStriped ? 1 : 0} style={styles.item}>
+    <View role="listitem" style={[rowStyles.item, isStriped && rowStyles.stripedItem]}>
       <Pressable
         role="button"
         aria-label={label}
@@ -28,12 +29,11 @@ export function MusicChoiceRow({ choice, isDisabled, onPress }: MusicChoiceRowPr
         </ThemedText>
         <ChosenMark isShown={isChosen} />
       </Pressable>
-    </RowListItem>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  item: { height: rowMinHeight, paddingHorizontal: 0 },
   row: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 15 },
   name: { flex: 1, minWidth: 0, fontFamily: fontFamily.semibold },
   detail: { flexShrink: 1, maxWidth: '50%', fontSize: 13.5 },

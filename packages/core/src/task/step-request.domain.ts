@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { stepMusicSchema } from '../run-music/music-setting.domain';
 import { createRequiredTextSchemas } from './required-text.domain';
+import { startSoundListSchema } from './start-sound.domain';
 import {
   elapsedSecondsSchema,
   finishedLoopsSchema,
@@ -43,6 +44,7 @@ export const stepRequestSchema = z.strictObject({
   loopCount: stepLoopCountSchema.optional(),
   waitForDone: z.boolean().optional(),
   announcesStart: z.boolean().optional(),
+  startSounds: startSoundListSchema.optional(),
   music: stepMusicSchema.optional(),
   runsInBackground: z.boolean().optional(),
   groupId: z.uuid().nullable().optional(),

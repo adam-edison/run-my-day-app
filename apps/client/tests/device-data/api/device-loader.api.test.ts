@@ -111,6 +111,7 @@ describe('first read of the device copy', () => {
       blocks: [],
       playedTracks: [],
       labels: [],
+      ownSounds: [],
       history: [],
       announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct' },

@@ -70,7 +70,7 @@ export function followDuringMusic(queues: RunQueues, runs: StartedRuns, now: num
 
 export function toLines(queues: RunQueues): string[] {
   return listPlannedSounds(queues).map(
-    ({ startsAt, sound, text }) => `${startsAt} ${sound === 'speech' ? text : 'default sound'}`
+    ({ startsAt, sound }) => `${startsAt} ${sound.type === 'speech' ? sound.text : 'default sound'}`
   );
 }
 

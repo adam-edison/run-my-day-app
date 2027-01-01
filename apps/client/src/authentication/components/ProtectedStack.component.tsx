@@ -75,6 +75,7 @@ export function ProtectedStack() {
                           <Stack.Screen name="playlists/index" />
                           <Stack.Screen name="playlists/archived" />
                           <Stack.Screen name="playlists/[id]" dangerouslySingular={toScreenId} />
+                          <Stack.Screen name="sounds" />
                           <Stack.Screen name="settings/index" />
                           <Stack.Screen name="settings/announcements" />
                           <Stack.Screen name="settings/calendar" />

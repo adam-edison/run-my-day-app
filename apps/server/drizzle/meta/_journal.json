@@ -439,8 +439,15 @@
     {
       "idx": 63,
       "version": "7",
+      "when": 1799004100000,
+      "tag": "0067_step_sound",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
       "when": 1799005000000,
-      "tag": "0067_block_announcements",
+      "tag": "0068_block_announcements",
       "breakpoints": true
     }
   ]

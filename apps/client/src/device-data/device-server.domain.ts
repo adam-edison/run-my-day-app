@@ -14,6 +14,7 @@ import type { DefaultSoundServerInterface } from '../announcement/default-sound.
 import type { BlockServerInterface } from '../block/block.domain';
 import type { LabelServerInterface } from '../label/label.domain';
 import type { TrackPlayServerInterface } from '../music-library/track-play.domain';
+import type { OwnSoundServerInterface } from '../own-sound/own-sound.domain';
 import type { PlaylistServerInterface } from '../playlist/playlist.domain';
 import type { RoutineServerInterface } from '../routine/routine.domain';
 import type { RunLogServerInterface } from '../routine-run/run-log.domain';
@@ -45,6 +46,7 @@ export interface DeviceServerApis {
   dayAndTimeApi: DayAndTimeApiInterface;
   announcementSettingsApi: AnnouncementSettingsServerInterface;
   defaultSoundApi: DefaultSoundServerInterface;
+  ownSoundApi: OwnSoundServerInterface;
   runLogApi: RunLogServerInterface;
   runningDeviceApi: RunningDeviceServerInterface;
 }

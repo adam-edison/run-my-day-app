@@ -9,7 +9,7 @@ export function sendChange(
   signal: AbortSignal
 ): Promise<ServerResult> {
   const { taskApi, routineApi, taskViewApi, blockApi, labelApi } = serverApis;
-  const { playlistApi, runLogApi, trackPlayApi, defaultSoundApi } = serverApis;
+  const { playlistApi, runLogApi, trackPlayApi, defaultSoundApi, ownSoundApi } = serverApis;
   const { announcementSettingsApi } = serverApis;
   const senders: ChangeSenders = {
     createTask: request => taskApi.createTask(request, signal),
@@ -43,6 +43,9 @@ export function sendChange(
     updateLabel: request => labelApi.updateLabel(request, signal),
     moveLabel: request => labelApi.moveLabel(request, signal),
     deleteLabel: request => labelApi.deleteLabel(request, signal),
+    createOwnSound: request => ownSoundApi.createOwnSound(request, signal),
+    renameOwnSound: request => ownSoundApi.renameOwnSound(request, signal),
+    deleteOwnSound: request => ownSoundApi.deleteOwnSound(request, signal),
     recordRunStart: request => runLogApi.recordRunStart(request, signal),
     recordRunEnd: request => runLogApi.recordRunEnd(request, signal),
     recordPlay: request => trackPlayApi.recordPlay(request, signal),

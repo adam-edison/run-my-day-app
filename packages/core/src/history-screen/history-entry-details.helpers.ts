@@ -28,6 +28,7 @@ import {
   toLoops,
   toPriority,
   toRepeat,
+  toStartSoundList,
   toStepGroupsFormat,
   toStepOrderFormat,
   toStepStatus,
@@ -176,7 +177,7 @@ function toStepFields(event: HistoryStepEvent, toField: HistoryFieldMaker): Hist
   }
 
   const { estimateSeconds, loopCount } = event.changes;
-  const { waitForDone, runsInBackground, announcesStart, music } = event.changes;
+  const { waitForDone, runsInBackground, announcesStart, startSounds, music } = event.changes;
   const title = event.eventType === 'edited' ? event.changes.title : undefined;
   const toTitle = toTextOr('');
   return [
@@ -186,6 +187,7 @@ function toStepFields(event: HistoryStepEvent, toField: HistoryFieldMaker): Hist
     toField('Wait for done', waitForDone, toOnOff),
     toField('Runs in the background', runsInBackground, toOnOff),
     toField('Say when it starts', announcesStart, toOnOff),
+    toField('Sounds and vibrations', startSounds, toStartSoundList),
     toField('Music', music, toMusic),
   ].flat();
 }

@@ -1,16 +1,12 @@
 import { hasItemChanges, isSameValue } from '../change/item-changes.helpers';
-import type { EntryListChanges, Identified } from '../change/item-changes.domain';
-import {
-  withoutFields,
-  withoutNewerItemChanges,
-  withoutNewerOrder,
-} from '../change/superseded-item-changes.helpers';
+import type { Identified } from '../change/item-changes.domain';
+import { withoutFields, withoutNewerEntryChanges } from '../change/superseded-item-changes.helpers';
 import { hasTagChanges } from '../label/label-references.helpers';
 import type { TagChanges } from '../label/label.domain';
-import type { StepChanges } from '../task/step-changes.domain';
 import { hasStepChanges } from '../task/step-changes.helpers';
 import type { UpdateTaskRequest } from '../task/task-request.domain';
 import { findRefusedEntryIds, toItemId } from './refused-entries.helpers';
+import { toStepChangesLeft } from './refused-step-changes.helpers';
 import type {
   Acceptance,
   EntryListSave,
@@ -28,6 +24,7 @@ const replacedWholeTypes: OutboxChange['type'][] = [
   'saveManualOrder',
   'saveAnnouncementSettings',
   'saveDefaultSound',
+  'renameOwnSound',
 ];
 
 const listSaveTypes: ListSave['type'][] = ['updateRoutine', 'updatePlaylist', 'updateBlock'];
@@ -143,29 +140,9 @@ function toListFieldsLeft(
     return left;
   }
 
-  const entryChanges = toEntryChangesLeft(refused.entryChanges, accepted.entryChanges);
+  const entryChanges = withoutNewerEntryChanges(refused.entryChanges, accepted.entryChanges);
   const hasEntries = hasItemChanges({ ...entryChanges, changed: [] });
   return hasEntries || entryChanges.order !== undefined ? { ...left, entryChanges } : left;
-}
-
-function toStepChangesLeft(refused: StepChanges, accepted: StepChanges): StepChanges {
-  const groups = withoutNewerItemChanges(refused.groups, accepted.groups);
-  const steps = withoutNewerItemChanges(refused.steps, accepted.steps);
-  const hasAddedItems = groups.added.length + steps.added.length > 0;
-  const order = withoutNewerOrder({ older: refused.order, newer: accepted.order, hasAddedItems });
-  return { groups, steps, ...order };
-}
-
-function toEntryChangesLeft(
-  refused: EntryListChanges<Identified>,
-  accepted: EntryListChanges<Identified>
-): EntryListChanges<Identified> {
-  const older = { ...refused, changed: [] };
-  const newer = { ...accepted, changed: [] };
-  const { added, deletedIds } = withoutNewerItemChanges(older, newer);
-  const hasAddedItems = added.length > 0;
-  const order = withoutNewerOrder({ older: refused.order, newer: accepted.order, hasAddedItems });
-  return { added, deletedIds, ...order };
 }
 
 function listReplacedFields(accepted: object, listFields: string[]): string[] {

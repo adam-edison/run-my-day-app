@@ -270,7 +270,7 @@ Breathing task
 13 s  "In"
 ```
 
-Each of a step's announcements plays an ordered list that you build on that step: any number of sounds, the announcement's speech, and vibrations, in any order. Each item starts when the one before it ends. The first item plays on the announcement's mark. A sound is a sound file. Run My Day ships a set of sounds to choose from. You can also pick your own sound file from a device's folders. Each device finds its own file for your sound in the same way as for a track of a playlist, as the music library describes. It skips a sound when it has no file for it. These lists are separate from background music.
+Each of a step's announcements plays an ordered list that you build on that step: any number of sounds, the announcement's speech, and vibrations, in any order. The first item plays on the announcement's mark. Each next item starts when the one before it ends. The app calls the speech in this list "Announcement". The list holds it at most once. You can remove it, and add it again. A new step plays only the announcement when it starts. A step with an empty list plays nothing when it starts. These lists are separate from background music.
 
 ```text
 Step "Plank", step start announcement
@@ -278,6 +278,34 @@ Step "Plank", step start announcement
 0.8 s  "Plank"
 2.1 s  sound "ticking clock"
 ```
+
+A sound in the list is one of these:
+
+- one of the ten built-in sounds, which are the same ten that you pick the default sound from
+- a sound of your own, from the tab "Sounds" in Music, as the music library describes
+- a music track from your library
+
+A sound of your own and a music track stop after 6 seconds, in the same way as your own default sound. A device skips a sound when it has no file for it, and the next item plays at once. In the list, a track without a file has a red warning icon, as in a playlist. A sound of your own without a file shows "Not on this device". The volume of the voice changes how loud the announcement in the list is. The sounds in the list always play at full loudness.
+
+A vibration is one short buzz of half a second. You feel it on an Android phone while the app is on the screen. Another device skips it, and the next item plays at once.
+
+An announcement that falls due while a list plays starts half a second after the whole list ends. When the speech is not ready at the moment the list starts, the default sound plays in the place of the speech.
+
+```text
+Step "Plank" plays: sound "whistle", its announcement, sound "ticking clock"
+
+This device has no file for "whistle"  -> 0.0 s  "Plank"
+                                          1.3 s  sound "ticking clock"
+The speech is not ready                -> 0.0 s  sound "whistle"
+                                          0.8 s  the default sound
+                                          then   sound "ticking clock"
+```
+
+A pause stops the list. When you resume, the list plays again from its first item. The list plays again in each loop of the step. A change to the list during a run applies from the next run.
+
+When you turn off the step start announcement, nothing in the list plays. The step keeps its list for when you turn the announcement on again. You cannot change the list of a done step, or of a step in a Done, Canceled, or Archived task.
+
+Background music goes on while the list plays, in the way that routines.md describes for an announcement. An empty list does not change the music. A music track that plays in a list is not in the music bar, and it does not count as a play.
 
 The block-end warning gives the time that is left. Its length can be any positive length, with no upper limit. When the block has less time than that length from the start, the warning plays at the start of the block, with the time that the block has. When you change the calendar during the block, so that less time is left than the length of the warning, the warning plays at once. A warning that plays late gives whole minutes, rounded down. With less than a minute left, it is "Morning ends in less than 1 minute".
 

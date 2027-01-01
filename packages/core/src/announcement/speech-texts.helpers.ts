@@ -2,10 +2,12 @@ import type { SavedRoutine } from '../routine/routine.domain';
 import type { BackgroundTask } from '../routine-run/background-task.domain';
 import { toReturnedSteps } from '../routine-run/background-task.helpers';
 import { isAnnouncementOn } from '../task/announcement-setting.helpers';
+import { isSpoken } from '../task/start-sound.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Task } from '../task/task.domain';
 import type {
   AnnouncedRun,
+  PlannedAnnouncement,
   RunnableItems,
   RunnableTextSources,
   SpeechTextSources,
@@ -50,7 +52,9 @@ export function toTaskTexts(task: Task): string[] {
     return [];
   }
 
-  const announcedSteps = task.steps.filter(step => isAnnouncementOn(step.announcesStart));
+  const announcedSteps = task.steps.filter(
+    step => isAnnouncementOn(step.announcesStart) && isSpoken(step)
+  );
   return [
     ...announcedSteps.map(step => toStepStartText(step.title)),
     ...(isAnnouncementOn(task.announcesResuming) ? [toResumingText(task.title)] : []),
@@ -58,8 +62,8 @@ export function toTaskTexts(task: Task): string[] {
 }
 
 function toPlannedTexts(run: AnnouncedRun): string[] {
-  const planned = toPlannedAnnouncements(run).map(({ text }) => text);
-  return [...planned, ...listLateWarningTexts(run)];
+  const planned = toPlannedAnnouncements(run);
+  return [...toSpokenTexts(planned), ...listLateWarningTexts(run)];
 }
 
 function toReturningTexts(task: BackgroundTask): string[] {
@@ -67,7 +71,11 @@ function toReturningTexts(task: BackgroundTask): string[] {
   const announcements = returning.flatMap((step, index) =>
     toStepAnnouncements(step, { index, dueAt: 0 })
   );
-  return announcements.map(({ text }) => text);
+  return toSpokenTexts(announcements);
+}
+
+function toSpokenTexts(announcements: PlannedAnnouncement[]): string[] {
+  return announcements.filter(isSpoken).map(({ text }) => text);
 }
 
 function toRoutineTexts(

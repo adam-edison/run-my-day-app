@@ -17,10 +17,10 @@ export class StepEditLogService implements StepEditLogServiceInterface {
     this.itemEditLogService = itemEditLogService;
   }
 
-  async recordStepEdits({ before, after, editEventId, occurredAt }: StepEditRecord): Promise<void> {
-    const steps = [...before.steps, ...after.steps];
+  async recordStepEdits({ editEventId, occurredAt, ...save }: StepEditRecord): Promise<void> {
+    const steps = [...save.before.steps, ...save.after.steps];
     const playlists = await this.musicSettingService.findNamedPlaylists(steps);
-    const changes = toStepChanges(before, after, playlists);
+    const changes = toStepChanges({ ...save, playlists });
 
     for (const change of changes) {
       await this.itemEditLogService.recordItemEdit({

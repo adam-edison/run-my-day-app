@@ -123,6 +123,7 @@ describe('device task views on SQLite', () => {
       blocks: [],
       playedTracks: [],
       labels: [],
+      ownSounds: [],
       history: [],
       announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct' },

@@ -19,7 +19,7 @@ export class DeviceSyncController {
       readCopy: readCopy.handler(async ({ context }) => {
         const { taskService, routineService, taskViewService } = context.scope.cradle;
         const { playlistService, trackPlayService, blockService } = context.scope.cradle;
-        const { labelService, dayAndTimeService } = context.scope.cradle;
+        const { labelService, ownSoundService, dayAndTimeService } = context.scope.cradle;
         const { defaultSoundService, runningDeviceService } = context.scope.cradle;
         const { announcementSettingsService } = context.scope.cradle;
         const tasks = await taskService.findTasks();
@@ -29,12 +29,14 @@ export class DeviceSyncController {
         const playedTracks = await trackPlayService.findPlayedTracks();
         const blocks = await blockService.findBlocks();
         const labels = await labelService.findLabels();
+        const ownSounds = await ownSoundService.findOwnSounds();
         const history = await dayAndTimeService.findHistory();
         const defaultSound = await defaultSoundService.findDefaultSound();
         const announcementSettings = await announcementSettingsService.findAnnouncementSettings();
         const [runningDevice = null] = await runningDeviceService.findRunningDevices();
         const items = { tasks, routines, taskViews, playlists, playedTracks, blocks, labels };
-        return { ...items, history, announcementSettings, defaultSound, runningDevice };
+        const settings = { announcementSettings, defaultSound };
+        return { ...items, ...settings, ownSounds, history, runningDevice };
       }),
       watchChanges: watchChanges.handler(({ context }) =>
         changeNoticeClient.watch({

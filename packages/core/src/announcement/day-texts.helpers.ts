@@ -16,6 +16,7 @@ import { isSameEvent } from '../routine-run/event-memory.helpers';
 import { toCurrentEndsAt, toViewEndsAt } from '../routine-run/run-time.helpers';
 import type { RunStep } from '../routine-run/run-step.domain';
 import type { SavedRun } from '../routine-run/saved-run.domain';
+import { isSpoken } from '../task/start-sound.helpers';
 import { toBlockStartText, toFreeTimeText, toRestOfDayText } from './announcement-texts.helpers';
 import type { DayMoment, DayTextPart, DayTextSources } from './day-announcements.domain';
 import { toFreeTimeEnd } from './free-time.helpers';
@@ -106,7 +107,7 @@ function toBlockTexts(event: BlockEvent, moment: CalendarMoment): string[] {
     isBlockRepeating: false,
     nextBlock: null,
   });
-  return planned.map(({ text }) => text);
+  return planned.filter(isSpoken).map(({ text }) => text);
 }
 
 function listStepsThatFit({ event, play }: BlockStart, atStart: CalendarMoment): RunStep[] {

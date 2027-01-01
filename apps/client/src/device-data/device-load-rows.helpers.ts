@@ -6,7 +6,8 @@ export function readLoads(database: DeviceDatabase | DeviceTransaction) {
 }
 
 export function writeLoad(transaction: DeviceTransaction, loadedAt: string): void {
-  const loaded = { hasTaskViews: true, hasPlaylists: true, hasBlocks: true, hasLabels: true };
+  const lists = { hasTaskViews: true, hasPlaylists: true, hasBlocks: true };
+  const loaded = { ...lists, hasLabels: true, hasOwnSounds: true };
   transaction.delete(deviceLoad).run();
   transaction
     .insert(deviceLoad)

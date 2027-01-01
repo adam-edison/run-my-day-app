@@ -69,6 +69,7 @@ export async function openDeviceTaskList({
     playlists: [],
     blocks: [],
     labels,
+    ownSounds: [],
     playedTracks: [],
     history,
     announcementSettings: { announcesFreeTime: true },

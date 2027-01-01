@@ -215,8 +215,15 @@
     {
       "idx": 30,
       "version": "6",
-      "when": 1798765313749,
-      "tag": "0030_announcement_settings",
+      "when": 1798764625594,
+      "tag": "0030_own_sounds",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1798814746285,
+      "tag": "0031_announcement_settings",
       "breakpoints": true
     }
   ]

@@ -2,6 +2,7 @@ import type { SavedRoutine } from '../routine/routine.domain';
 import type { BackgroundTask } from '../routine-run/background-task.domain';
 import type { RoutineRunState } from '../routine-run/routine-run.domain';
 import type { RunStep } from '../routine-run/run-step.domain';
+import type { AddedSound, StartSoundSettings } from '../task/start-sound.domain';
 
 export type AnnouncedRun = Pick<
   RoutineRunState,
@@ -38,7 +39,7 @@ export interface FollowedRuns {
   dayAnnouncements: DueAnnouncement[];
 }
 
-export interface DueAnnouncement {
+export interface DueAnnouncement extends StartSoundSettings {
   key: string;
   text: string;
   dueAt: number;
@@ -63,10 +64,24 @@ export interface PlayOrder {
   openTaskIds: string[];
 }
 
-export interface AnnouncementPlay {
-  sound: 'speech' | 'default';
+export type PlayableSound =
+  { type: 'speech'; text: string } | { type: 'default'; text: string } | AddedSound;
+
+export interface LengthOfSound {
+  sound: PlayableSound;
+  milliseconds: number;
+}
+
+export interface TimedSound {
+  sound: PlayableSound;
   startsAt: number;
   endsAt: number;
+}
+
+export interface AnnouncementPlay {
+  startsAt: number;
+  endsAt: number;
+  sounds: TimedSound[];
 }
 
 export interface QueuedAnnouncement extends DueAnnouncement {
@@ -94,6 +109,8 @@ export interface AnnouncementQueue {
 export interface AnnouncementSounds {
   speechMilliseconds: ReadonlyMap<string, number>;
   defaultSoundMilliseconds: number;
+  fileMilliseconds?: ReadonlyMap<string, number>;
+  canVibrate?: boolean;
 }
 
 export interface AnnouncementMoment {
@@ -109,9 +126,9 @@ export interface VoiceMoment {
   changesAt: number | null;
 }
 
-export interface PlannedSound extends AnnouncementPlay {
+export interface PlannedSound extends TimedSound {
   key: string;
-  text: string;
+  listKey: string;
 }
 
 export interface SpeechTextSources {

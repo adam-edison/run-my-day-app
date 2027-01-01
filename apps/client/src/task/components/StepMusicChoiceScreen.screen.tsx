@@ -11,7 +11,7 @@ import { MusicChoiceList } from '../../music-setting/components/MusicChoiceList.
 import { usePlaylists } from '../../playlist/hooks/use-playlists.hook';
 import { useTrackSearch } from '../../playlist/hooks/use-track-search.hook';
 import { useOpenTask } from '../task-editor.context';
-import type { StepMusicChoiceScreenProps } from '../task.domain';
+import type { StepMusicChoiceScreenProps } from '../step-page.domain';
 import { toStepPageProblem } from '../task.messages';
 import { TaskLoadMessage } from './TaskLoadMessage.component';
 

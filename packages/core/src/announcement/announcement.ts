@@ -1,9 +1,11 @@
 export type {
   AnnouncedRun,
+  FollowedRuns,
   AnnouncementPlay,
   AnnouncementQueue,
   AnnouncementSounds,
   PlannedSound,
+  PlayableSound,
   RunQueues,
   DueAnnouncement,
   QueuedAnnouncement,
@@ -24,6 +26,7 @@ export type { AnnouncementVolumes } from './announcement-volume.domain';
 export { LARGEST_VOLUME } from './announcement-volume.domain';
 export { toAnnouncementVolumes } from './announcement-volume.helpers';
 export { defaultSounds, findDefaultSound, toDefaultSoundSettings } from './default-sound.helpers';
+export { toSoundFileIds, VIBRATION_MILLISECONDS } from './announcement-play.helpers';
 export { toOwnSoundFile } from './own-sound.helpers';
 export {
   toBlockEndText,
@@ -45,6 +48,7 @@ export { openingDay, followDay } from './day-announcements.helpers';
 export {
   followRuns,
   isSoundAhead,
+  listNextSounds,
   listNextTexts,
   listPlannedSounds,
   toFollowedRuns,

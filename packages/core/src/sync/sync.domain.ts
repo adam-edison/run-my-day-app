@@ -9,6 +9,11 @@ import type {
   UpdateLabelRequest,
 } from '../label/label.domain';
 import type {
+  CreateOwnSoundRequest,
+  DeleteOwnSoundRequest,
+  RenameOwnSoundRequest,
+} from '../own-sound/own-sound.domain';
+import type {
   CreatePlaylistRequest,
   PlaylistIdRequest,
   UpdatePlaylistRequest,
@@ -74,6 +79,9 @@ export type OutboxChange =
   | { type: 'updateLabel'; request: UpdateLabelRequest }
   | { type: 'moveLabel'; request: MoveLabelRequest }
   | { type: 'deleteLabel'; request: DeleteLabelRequest }
+  | { type: 'createOwnSound'; request: CreateOwnSoundRequest }
+  | { type: 'renameOwnSound'; request: RenameOwnSoundRequest }
+  | { type: 'deleteOwnSound'; request: DeleteOwnSoundRequest }
   | { type: 'recordRunStart'; request: LoggedRunStart }
   | { type: 'recordRunEnd'; request: LoggedRunEnd }
   | { type: 'recordPlay'; request: TrackPlay }

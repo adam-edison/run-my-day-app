@@ -7,6 +7,7 @@ const creationTypes = [
   'createPlaylist',
   'createBlock',
   'createLabel',
+  'createOwnSound',
 ] as const;
 
 const ANNOUNCEMENT_SETTINGS_ITEM_ID = 'announcement-settings';

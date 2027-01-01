@@ -1,7 +1,7 @@
 import { type AnnouncementSettings, toAnnouncementSettings } from '@run-my-day/core/announcement';
 
 import type { DeviceDatabase, DeviceTransaction } from './device-data.domain';
-import { deviceAnnouncementSettings } from './device-data.schema';
+import { deviceAnnouncementSettings } from './device-announcement-settings.schema';
 
 export function readAnnouncementSettings(database: DeviceDatabase): AnnouncementSettings {
   const row = database.select().from(deviceAnnouncementSettings).get();

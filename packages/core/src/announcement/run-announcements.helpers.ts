@@ -101,7 +101,7 @@ export function toStepAnnouncements(
   step: RunStep,
   { index, dueAt }: Pick<StepMoment, 'index' | 'dueAt'>
 ): PlannedAnnouncement[] {
-  const { entryKey, taskTitle, stepTitle, isResumed } = step;
+  const { entryKey, taskTitle, stepTitle, isResumed, startSounds } = step;
   const key = `${index}:${entryKey}`;
   const startText = toStepStartText(stepTitle);
   const resuming = {
@@ -110,15 +110,16 @@ export function toStepAnnouncements(
     text: toResumingText(taskTitle),
     dueAt,
   };
-  const start = { kind: 'step' as const, key: `${key}:step`, text: startText, dueAt };
+  const start = { kind: 'step' as const, key: `${key}:step`, text: startText, dueAt, startSounds };
+  const isStartAnnounced = isAnnouncementOn(step.announcesStart) && startSounds?.length !== 0;
   return [
     ...(isResumed === true && isAnnouncementOn(step.announcesResuming) ? [resuming] : []),
-    ...(isAnnouncementOn(step.announcesStart) ? [start] : []),
+    ...(isStartAnnounced ? [start] : []),
   ];
 }
 
-function toDue({ key, text, dueAt }: PlannedAnnouncement): DueAnnouncement {
-  return { key, text, dueAt };
+function toDue({ kind: _kind, ...announcement }: PlannedAnnouncement): DueAnnouncement {
+  return announcement;
 }
 
 function toStopsAt({ blockEndsAt, nextBlock }: AnnouncedRun): number {

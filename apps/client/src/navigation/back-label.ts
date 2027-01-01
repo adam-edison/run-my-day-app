@@ -16,6 +16,7 @@ const placeNames: Partial<Record<string, string>> = {
   'library/index': 'the library',
   'playlists/index': 'playlists',
   'playlists/archived': 'the archived playlists',
+  sounds: 'sounds',
   'settings/index': 'settings',
 };
 

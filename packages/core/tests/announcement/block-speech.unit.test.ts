@@ -47,6 +47,33 @@ describe('the speech of a block', () => {
     day.close();
   });
 
+  it('leaves out the name of a step that plays only a sound', async () => {
+    const toast = { id: 'toast', type: 'builtInSound', name: 'toast' } as const;
+    const shower = toTaskWithSteps('Shower', [
+      { title: 'Undress', estimateSeconds: 300 },
+      { title: 'Wash', estimateSeconds: 300 },
+    ]);
+    const steps = shower.steps.map(step =>
+      step.title === 'Wash' ? { ...step, startSounds: [toast] } : step
+    );
+    const home = toViewOf('Home', ['Shower']);
+    const day = new CalendarDay({
+      tasks: [{ ...shower, steps }],
+      taskViews: [home],
+      blocks: [toTestBlock('Morning', { entries: toEntries([home]) })],
+      calendarRead: toCalendarRead([toTimedEvent('morning', 'Morning', ['07:00', '07:30'])]),
+    });
+    await day.openAt('06:59');
+
+    expect(readDayTexts(day, { announcesFreeTime: false })).toEqual([
+      'Morning',
+      'Undress',
+      'Morning ends in 5 minutes',
+      'Morning ended',
+    ]);
+    day.close();
+  });
+
   it('is prepared for each number of minutes that a changed event can leave', async () => {
     const day = toMorningDay(['07:00', '07:30'], 180);
     await day.openAt('06:59');

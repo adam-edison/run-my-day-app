@@ -2,6 +2,7 @@ import type { AnnouncementSettings, DefaultSoundSettings } from '@run-my-day/cor
 import type { BlockApiInterface } from '@run-my-day/core/block';
 import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { LabelApiInterface } from '@run-my-day/core/label';
+import type { OwnSound } from '@run-my-day/core/own-sound';
 import type { PlaylistApiInterface } from '@run-my-day/core/playlist';
 import type { PlayedTrack } from '@run-my-day/core/track-play';
 
@@ -24,6 +25,7 @@ interface ListApis extends Omit<
   defaultSoundApi: DeviceServerApis['defaultSoundApi'] & {
     readDefaultSound(): Promise<DefaultSoundSettings>;
   };
+  ownSoundApi: DeviceServerApis['ownSoundApi'] & { listOwnSounds(): Promise<OwnSound[]> };
   labelApi: DeviceServerApis['labelApi'] & Pick<LabelApiInterface, 'listLabels'>;
 }
 
@@ -39,22 +41,34 @@ export class DeviceCopyApiFake implements DeviceCopyApiInterface {
   async readCopy(signal: AbortSignal): Promise<DeviceCopy> {
     const { taskApi, routineApi, taskViewApi, playlistApi } = this.listApis;
     const { trackPlayApi, blockApi, labelApi, dayAndTimeApi, defaultSoundApi } = this.listApis;
-    const [tasks, routines, taskViews, playlists, playedTracks, blocks, labels, history, sound] =
-      await Promise.all([
-        taskApi.listTasks(signal),
-        routineApi.listRoutines(signal),
-        taskViewApi.listTaskViews(signal),
-        playlistApi.listPlaylists(signal),
-        trackPlayApi.listPlayedTracks(),
-        blockApi.listBlocks(signal),
-        labelApi.listLabels(signal),
-        dayAndTimeApi.listDayAndTimeHistory(signal),
-        defaultSoundApi.readDefaultSound(),
-      ]);
+    const [
+      tasks,
+      routines,
+      taskViews,
+      playlists,
+      playedTracks,
+      blocks,
+      labels,
+      history,
+      sound,
+      ownSounds,
+    ] = await Promise.all([
+      taskApi.listTasks(signal),
+      routineApi.listRoutines(signal),
+      taskViewApi.listTaskViews(signal),
+      playlistApi.listPlaylists(signal),
+      trackPlayApi.listPlayedTracks(),
+      blockApi.listBlocks(signal),
+      labelApi.listLabels(signal),
+      dayAndTimeApi.listDayAndTimeHistory(signal),
+      defaultSoundApi.readDefaultSound(),
+      this.listApis.ownSoundApi.listOwnSounds(),
+    ]);
     const lists = { tasks, routines, taskViews, playlists, playedTracks, blocks, labels, history };
     const { announcementSettingsApi } = this.listApis;
     const announcementSettings = await announcementSettingsApi.readAnnouncementSettings();
     const { stored: runningDevice } = this.runningDeviceApi;
-    return { ...lists, announcementSettings, defaultSound: sound, runningDevice };
+    const settings = { announcementSettings, defaultSound: sound };
+    return { ...lists, ...settings, ownSounds, runningDevice };
   }
 }

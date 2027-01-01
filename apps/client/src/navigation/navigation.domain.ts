@@ -9,6 +9,7 @@ import ListMusic from 'lucide-react-native/icons/list-music';
 import Music from 'lucide-react-native/icons/music';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
+import Volume2 from 'lucide-react-native/icons/volume-2';
 import type { Href } from 'expo-router';
 import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
@@ -19,13 +20,7 @@ import type {
   ScreenSaveStatus,
   ScreenTitleNote,
 } from '../layout/screen.domain';
-
-interface NavigationPage {
-  name: string;
-  path:
-    '/' | '/schedule' | '/routines' | '/blocks' | '/tasks' | '/history' | '/library' | '/playlists';
-  icon: ComponentType<IconProps>;
-}
+import type { NavigationPage } from './navigation-page.domain';
 
 export interface NavigationArea {
   name: string;
@@ -72,6 +67,7 @@ export const navigationAreas: NavigationArea[] = [
     pages: [
       { name: 'Library', path: '/library', icon: LibraryBig },
       { name: 'Playlists', path: '/playlists', icon: ListMusic },
+      { name: 'Sounds', path: '/sounds', icon: Volume2 },
     ],
   },
 ];
