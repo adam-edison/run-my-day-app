@@ -1,5 +1,6 @@
 import { copyTaskAsNumberedTasks } from '../apps/server/tests/_fixtures/task/many-tasks';
 import { createAccount } from './_fixtures/account';
+import { checkAddedItems } from './_fixtures/added-item-layout';
 import { checkBlockPages } from './_fixtures/block-layout';
 import { addInARow } from './_fixtures/add-in-a-row-keyboard';
 import { readBox } from './_fixtures/boxes';
@@ -183,8 +184,15 @@ test('nothing on the Routines and Blocks pages, in their editors, or around the 
   await waitForRequestsLeft(page, 110);
   await checkTooLongStepInRoutine(page, `Long ${longEnd}`.slice(0, 200).trim());
   await waitForRequestsLeft(page, 110);
+  await page.goto('/routines');
+  await checkAddedItems(page, { field: 'Routine name', shortName: 'Garden' });
   await checkBlockPages(page, { longName: morning, routineId: morningId });
   await waitForRequestsLeft(page, 110);
+
+  await checkScreen(page, 'Home on a day with nothing planned', async () => {
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Add a block' })).toBeVisible();
+  });
 
   await checkScreen(page, 'the bar of a run in overtime on the Tasks page', async () => {
     await startRoutine(page, morning);

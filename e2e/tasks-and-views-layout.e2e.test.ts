@@ -1,8 +1,9 @@
 import { createAccount } from './_fixtures/account';
+import { checkAddedItems } from './_fixtures/added-item-layout';
 import { isAbove, readBox } from './_fixtures/boxes';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
-import { chooseSortField } from './_fixtures/manual-order';
+import { checkLastManualOrder } from './_fixtures/manual-order';
 import { createManualView } from './_fixtures/manual-views';
 import { expectTallRows } from './_fixtures/parts-fit';
 import { waitForRequestsLeft } from './_fixtures/request-limit';
@@ -181,6 +182,7 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await chooseView(page, longView);
     await expect(page.getByLabel(`Move ${longTitle}`, { exact: true })).toBeAttached();
   });
+  await checkAddedItems(page, { field: 'Task title', shortName: 'Mow the lawn' });
 
   await checkViewPlan(page, longView, { taskOfToday: 'Task 1', taskOfTomorrow: longTitle });
 
@@ -213,12 +215,7 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
   await checkScreen(page, 'the Sort sheet with Manual', () => openSorts(page));
   await closeSheet(page);
 
-  await checkScreen(page, 'the question about the last manual order', async () => {
-    const sorts = await chooseSortField(page, 'Manual', 'Title');
-    await sorts.getByRole('button', { name: 'Sort field, Title' }).click();
-    await page.getByRole('menuitem', { name: 'Manual', exact: true }).click();
-    await expect(page.getByRole('dialog', { name: 'Use your last manual order?' })).toBeVisible();
-  });
+  await checkLastManualOrder(page);
 
   await waitForRequestsLeft(page, 60);
   await checkViewDeletion(page, longView, [longView, `B ${longView}`.slice(0, 200)]);

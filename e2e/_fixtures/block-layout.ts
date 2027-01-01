@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
+import { checkAddedItems } from './added-item-layout';
 import { addBlock } from './blocks';
 import type { BlockPagesSetup, CalendarBlockSetup } from './blocks.domain';
 import { keptRunControls } from './kept-run';
@@ -29,6 +30,8 @@ export async function checkBlockPages(
     await page.reload();
     await expect(page.getByRole('link', { name: /^Evening/ })).toBeVisible();
   });
+
+  await checkAddedItems(page, { field: 'Block name', shortName: 'Lunch' });
 
   await checkScreen(page, 'a block with a short name and one item', async () => {
     await page.goto(`/blocks/${shortId}`);
