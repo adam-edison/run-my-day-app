@@ -7,7 +7,7 @@ import { RowLink } from '../../navigation/components/RowLink.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, rowMinHeight } from '../../theme/theme.domain';
-import type { TaskListRowProps } from '../task.domain';
+import type { TaskListRowProps } from '../task-list.domain';
 import { toTaskRowLabel } from '../task.messages';
 import { TaskRowSide } from './TaskRowSide.component';
 import { TaskStatusIcon } from './TaskStatusIcon.component';

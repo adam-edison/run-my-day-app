@@ -2,7 +2,7 @@ import { dragHandleWidth } from '../../form/row-controls.domain';
 import { DraggablePageList } from '../../navigation/components/DraggablePageList.component';
 import { PageList } from '../../navigation/components/PageList.component';
 import { rowMinHeight } from '../../theme/theme.domain';
-import type { TaskListEntry, TaskListProps } from '../task.domain';
+import type { TaskListEntry, TaskListProps } from '../task-list.domain';
 import {
   AFTER_LIMIT_TITLE,
   NOT_DUE_TITLE,

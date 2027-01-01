@@ -7,8 +7,7 @@ import type {
   TaskEditorActor,
   TaskEditorState,
 } from '@run-my-day/core/task-editor';
-import type { TaskListItem } from '@run-my-day/core/task-screen';
-import type { LimitParts, LimitUse, TaskViewLimit, TooLongStep } from '@run-my-day/core/task-view';
+import type { TaskViewLimit, TooLongStep } from '@run-my-day/core/task-view';
 import type { NewTaskValueField, NewTaskValues } from '@run-my-day/core/task-view-picker';
 import type { PropsWithChildren, ReactNode } from 'react';
 
@@ -16,7 +15,6 @@ import type { AddedName } from '../form/quick-add.domain';
 import type { TaskLabelValues } from '../label/label.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { TaskCommentControls } from '../task-comment/task-comment.domain';
-import type { TaskMoveHandler } from '../task-view/task-view.domain';
 import type { OpenStepsChoice } from './completion.domain';
 import type { DueFieldsProps } from './due.domain';
 import type { NotesRowProps } from './notes.domain';
@@ -188,36 +186,4 @@ export interface TooLongRowProps {
 export interface LimitHeaderProps {
   title: string;
   text: string | null;
-}
-
-export type TaskListEntry =
-  | { type: 'task'; task: TaskListItem; isStriped: boolean }
-  | { type: 'tooLongStep'; step: TooLongStep }
-  | { type: 'tooLong' }
-  | { type: 'within' }
-  | { type: 'afterLimit' }
-  | { type: 'notDue' };
-
-export interface TaskListProps {
-  parts: LimitParts<TaskListItem>;
-  limitUse: LimitUse | null;
-  fittingLimit: TaskViewLimit | null;
-  onRaiseLimit: (limit: TaskViewLimit) => void;
-  moveTask: TaskMoveHandler | null;
-  highlightedId: string | null;
-  onEndReached: () => void;
-  onHoldTask: (task: TaskListItem) => void;
-}
-
-export interface TaskRowSideProps extends Pick<TaskListItem, 'dueText' | 'dueStatus' | 'status'> {
-  timeText: string | null;
-}
-
-export interface TaskListRowProps {
-  task: TaskListItem;
-  timeText: string | null;
-  isStriped: boolean;
-  isHighlighted: boolean;
-  onMove: ((offset: number) => void) | null;
-  onHold: () => void;
 }
