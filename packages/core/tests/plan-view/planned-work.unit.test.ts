@@ -25,14 +25,15 @@ describe('the work planned in a block', () => {
   });
 
   it('plans 0 min when the buffer is as long as the event, and is over by all of the work', () => {
-    const view = toViewOf('Home', ['Mop']);
+    const mop = toTask('Mop', 900);
+    const cleaning = toRoutine('Cleaning', [mop]);
 
     const rows = readPlanDay({
       now: '2026-03-02T06:00',
       events: [timed('Home', '2026-03-02T09:00', '2026-03-02T09:30')],
-      blocks: [toTestBlock('Home', { bufferMinutes: 30, entries: toEntries([view]) })],
-      taskViews: [view],
-      tasks: [toTask('Mop', 900)],
+      blocks: [toTestBlock('Home', { bufferMinutes: 30, entries: toEntries([cleaning]) })],
+      routines: [cleaning],
+      tasks: [mop],
     });
 
     expect(rows).toEqual(['9:00 Home | 0 min of 0 min | over by 15']);
@@ -157,7 +158,7 @@ describe('the work planned in a block', () => {
     });
 
     expect(rows).toEqual([
-      '9:00 Work | 15 min of 15 min | over by 15',
+      '9:00 Work | 15 min of 15 min',
       '- Report, 15 min of 30 min',
       '14:00 Late work | 15 min of 1 h',
       '- Report, 15 min',

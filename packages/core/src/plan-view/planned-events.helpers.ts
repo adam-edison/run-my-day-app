@@ -3,7 +3,11 @@ import { findBlocksOfTitle } from '../block/block-name.helpers';
 import type { BlockLists, BlockMoment, BlockPlay } from '../block-run/block-plan.domain';
 import { listRoutineMembers, toBlockPlan } from '../block-run/block-plan.helpers';
 import { firstBlockProgress } from '../block-run/block-progress.helpers';
-import { toOverbookedMinutes, toWorkSeconds } from '../block-run/block-room.helpers';
+import {
+  toMissedSeconds,
+  toOverbookedMinutes,
+  toWorkSeconds,
+} from '../block-run/block-room.helpers';
 import { toBlockMoment } from '../block-run/view-entry.helpers';
 import type { TimelineEvent, TimelineMoment } from '../day-timeline/day-timeline.domain';
 import { isReached, toTimelineMoment } from '../day-timeline/timeline-moment.helpers';
@@ -85,12 +89,14 @@ function planEvent(
   });
   const { steps, passSteps, stepsNotReached } = toPlannedWork(play, moment, roomSeconds);
   const length = { startsAt, endsAt, bufferMinutes };
+  const passSeconds = toWorkSeconds(passSteps);
+  const missedSeconds = toMissedSeconds(passSteps, roomSeconds);
   const plannedEvent = {
     event,
     block,
     lengthSeconds: Math.max(0, lengthSeconds),
     plannedSeconds: toPlannedSeconds(steps),
-    workSeconds: toWorkSeconds(passSteps),
+    workSeconds: Math.min(passSeconds, roomSeconds) + missedSeconds,
     roomSeconds,
     overMinutes: play.progress.passCount > 0 ? 0 : toOverbookedMinutes(passSteps, length),
     rows: toPlannedRows(steps),

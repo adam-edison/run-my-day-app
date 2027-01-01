@@ -13,7 +13,7 @@ import {
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 
 describe('the examples of the plan of one block', () => {
-  it('shows "Errands" from Mar 2 to Mar 8, over by 12 min on Monday, twice on Thursday, and without work on Saturday', () => {
+  it('shows "Errands" from Mar 2 to Mar 8, full on Monday, twice on Thursday, and without work on Saturday', () => {
     const { errands, input } = toErrandsExample();
 
     const page = openBlockPlan(input, errands);
@@ -25,7 +25,7 @@ describe('the examples of the plan of one block', () => {
       readUntilText: null,
     });
     expect(readBlockWeek(page)).toEqual([
-      'Today 2 | 10:00 | 32 min of 20 min | over by 12',
+      'Today 2 | 10:00 | 20 min of 20 min',
       '- Buy stamps, 17 min',
       '- Return the book, 3 min of 15 min',
       'Tue 3 | Not on this day',
@@ -40,11 +40,13 @@ describe('the examples of the plan of one block', () => {
     ]);
   });
 
-  it('shows all the work of "Morning" on Thursday, and says that "Call the bank" does not fit', () => {
+  it('shows all the work of "Morning" on Thursday, and says that "Calls routine" does not fit', () => {
     const stretch = toTask('Stretch', 1200);
     const stretching = toRoutine('Stretch routine', [stretch]);
-    const work = toViewOf('Work', ['Prep slides', 'Call the bank']);
-    const morning = toTestBlock('Morning', { entries: toEntries([stretching, work]) });
+    const work = toViewOf('Work', ['Prep slides']);
+    const bank = toTask('Call the bank', 900);
+    const calling = toRoutine('Calls routine', [bank]);
+    const morning = toTestBlock('Morning', { entries: toEntries([stretching, work, calling]) });
     const input = {
       now: '2026-03-05T06:00',
       daysAhead: 2,
@@ -53,20 +55,25 @@ describe('the examples of the plan of one block', () => {
         timed('Morning', '2026-03-06T07:00', '2026-03-06T08:00'),
       ],
       blocks: [morning],
-      routines: [stretching],
+      routines: [stretching, calling],
       taskViews: [work],
-      tasks: [stretch, toTask('Prep slides', 2400), toTask('Call the bank', 900)],
+      tasks: [stretch, toTask('Prep slides', 2400), bank],
     };
 
     expect(readBlockWeek(openBlockPlan(input, morning)).slice(0, 6)).toEqual([
       'Today 5 | 7:00 | 1 h 15 min of 1 h | over by 15',
       '- Stretch routine, 20 min',
       '- Prep slides, 40 min',
-      '- Call the bank, 15 min, does not fit',
+      '- Calls routine, 15 min, does not fit',
       'Fri 6 | 7:00 | 15 min of 1 h',
-      '- Call the bank, 15 min',
+      '- Calls routine, 15 min',
     ]);
-    expect(openBlockMonth(input, morning).chosen.title).toBe('Thursday, Mar 5 · 1 h 15 min');
+    const { chosen, cells } = openBlockMonth(input, morning);
+    expect(chosen.title).toBe('Thursday, Mar 5 · 1 h 15 min');
+    expect(cells.find(({ id }) => id === '2026-03-05')).toMatchObject({
+      label: 'Thursday, Mar 5, 1 h 15 min, overbooked',
+      timeTone: 'over',
+    });
   });
 
   it('shows the time of each day of "Errands" in Month, and lets you choose the days up to Mar 16', () => {
@@ -84,7 +91,7 @@ describe('the examples of the plan of one block', () => {
         .filter(({ timeText }) => timeText !== null)
         .map(({ id, timeText, timeTone }) => [id, timeText, timeTone])
     ).toEqual([
-      ['2026-03-02', '32 m', 'over'],
+      ['2026-03-02', '20 m', 'plain'],
       ['2026-03-04', '12 m', 'plain'],
       ['2026-03-05', '5 m', 'plain'],
       ['2026-03-07', '0 m', 'plain'],
@@ -104,7 +111,7 @@ describe('the days of the plan of one block', () => {
     const tuesday = openBlockMonth(input, errands, { chosenDay: '2026-03-03' }).chosen;
     const afterReadEnd = openBlockMonth(input, errands, { chosenDay: '2026-03-17' }).chosen;
 
-    expect(first.title).toBe('Monday, Mar 2 · 32 min');
+    expect(first.title).toBe('Monday, Mar 2 · 20 min');
     expect(thursday.title).toBe('Thursday, Mar 5 · 5 min');
     expect(readBlockDay(thursday)).toEqual([
       'Thu 5 | 10:00 | 5 min of 20 min',
@@ -113,7 +120,7 @@ describe('the days of the plan of one block', () => {
     ]);
     expect(tuesday.title).toBe('Tuesday, Mar 3');
     expect(readBlockDay(tuesday)).toEqual(['Tue 3 | Not on this day']);
-    expect(afterReadEnd.title).toBe('Monday, Mar 2 · 32 min');
+    expect(afterReadEnd.title).toBe('Monday, Mar 2 · 20 min');
   });
 
   it('says what each day of Month has in the label of its cell', () => {
@@ -125,7 +132,7 @@ describe('the days of the plan of one block', () => {
     expect(labels.slice(1, 6)).toEqual([
       'Tuesday, Mar 3',
       'Wednesday, Mar 4, ended',
-      'Thursday, Mar 5, 37 min, overbooked',
+      'Thursday, Mar 5, 37 min',
       'Friday, Mar 6, not on this day',
       'Saturday, Mar 7, 0 min',
     ]);

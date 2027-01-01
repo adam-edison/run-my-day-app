@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { toBlockOutlook } from '../../src/block-screen/block-screen';
 import { toDayPage } from '../../src/day-timeline/day-timeline';
 import { toTestBlock } from '../_fixtures/block/test-block';
-import { toEntries, toViewOf } from '../_fixtures/block-run/calendar-day';
+import { toEntries } from '../_fixtures/block-run/calendar-day';
 import { timed } from '../_fixtures/day-timeline/utc-day';
 import {
   openPlanView,
@@ -11,6 +11,7 @@ import {
   toDatedTask,
   toPlanMoment,
 } from '../_fixtures/plan-view/plan-days';
+import { toRoutine } from '../_fixtures/routine-editor/ready-routine-editor';
 
 describe('the days of the plan view', () => {
   it('hides a block that has ended, and tells a day that is over from a day without blocks', () => {
@@ -83,7 +84,9 @@ describe('the days of the plan view', () => {
 
 describe('the "over by" number of one block', () => {
   it('is the same in the plan view, for the block, and on the whole day, after the work of an earlier block', () => {
-    const home = toViewOf('Home', ['Vacuum', 'Dust']);
+    const vacuum = toDatedTask('Vacuum', 15, '2026-03-02');
+    const dust = toDatedTask('Dust', 25, '2026-03-02');
+    const home = toRoutine('Home', [vacuum, dust]);
     const late = toTestBlock('Late', { entries: toEntries([home]) });
     const events = [
       timed('Early', '2026-03-02T09:00', '2026-03-02T09:15'),
@@ -93,8 +96,8 @@ describe('the "over by" number of one block', () => {
       now: '2026-03-02T06:00',
       events,
       blocks: [toTestBlock('Early', { entries: toEntries([home]) }), late],
-      taskViews: [home],
-      tasks: [toDatedTask('Vacuum', 15, '2026-03-02'), toDatedTask('Dust', 25, '2026-03-02')],
+      routines: [home],
+      tasks: [vacuum, dust],
     };
     const moment = toPlanMoment(input);
 

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { toTestBlock } from '../_fixtures/block/test-block';
+import { toEntries } from '../_fixtures/block-run/calendar-day';
 import { readDayPage, readHomeDay, timed } from '../_fixtures/day-timeline/utc-day';
-import { toTask } from '../_fixtures/routine-editor/ready-routine-editor';
+import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 import { toTestView } from '../_fixtures/task-view/test-view';
 
 const everything = toTestView('Everything');
@@ -10,14 +11,16 @@ const anyTask = [{ id: '7d2bb3d7-0f1c-4b4c-9d8d-1d7f7a0c2f11', taskViewId: every
 
 describe('the blocks of the whole day', () => {
   it('says that a block with 45 minutes of work is over by 15 min in an event of 30 minutes', () => {
-    const deepWork = toTestBlock('Deep work', { entries: anyTask });
+    const write = toTask('Write', 2700);
+    const writing = toRoutine('Writing', [write]);
+    const deepWork = toTestBlock('Deep work', { entries: toEntries([writing]) });
 
     const { rows } = readDayPage({
       now: '2026-12-23T08:00',
       events: [timed('deep work', '2026-12-23T14:00', '2026-12-23T14:30')],
       blocks: [deepWork],
-      taskViews: [everything],
-      tasks: [toTask('Write', 2700)],
+      routines: [writing],
+      tasks: [write],
     });
 
     expect(rows[1]).toMatchObject({

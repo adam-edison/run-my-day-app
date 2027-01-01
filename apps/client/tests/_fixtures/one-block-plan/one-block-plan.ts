@@ -12,6 +12,15 @@ export const morningPlan = `/blocks/${morningId}/plan`;
 
 export const stretchId = '3f0a9e52-7f43-4a53-9d0e-1c5b8a6d2e01';
 
+export const dishesId = '9c4e2d71-5b6a-4f08-8e3d-2a7b1c9f0d42';
+
+const callFilter = {
+  type: 'condition' as const,
+  property: 'title' as const,
+  operator: 'contains' as const,
+  value: 'Call',
+};
+
 const callsId = '7d2bb3d7-0f1c-4b4c-9d8d-1d7f7a0c2f11';
 
 export function toMorning() {
@@ -20,15 +29,21 @@ export function toMorning() {
     ...toTask('bank', 'Call the bank', [25]),
     due: { date: '2026-12-28', time: null, isOptional: false },
   };
+  const dishes = toTask('dishes', 'Dishes', [15]);
   const entries = [
     { id: 'stretching', routineId: stretchId },
     { id: 'calls', taskViewId: callsId },
+    { id: 'washing', routineId: dishesId },
   ];
+  const calls = toTaskView(callsId, 'Calls');
   return {
     blocks: [toBlock('Morning', { id: morningId, entries })],
-    routines: [toRoutine(stretchId, 'Stretch routine', [stretch])],
-    taskViews: [toTaskView(callsId, 'Calls')],
-    tasks: [stretch, bank],
+    routines: [
+      toRoutine(stretchId, 'Stretch routine', [stretch]),
+      toRoutine(dishesId, 'Dishes routine', [dishes]),
+    ],
+    taskViews: [{ ...calls, filter: { ...calls.filter, conditions: [callFilter] } }],
+    tasks: [stretch, bank, dishes],
     events: [
       timed('Morning', '2026-12-28T07:00', '2026-12-28T07:30'),
       timed('Morning', '2026-12-30T07:00', '2026-12-30T08:00'),

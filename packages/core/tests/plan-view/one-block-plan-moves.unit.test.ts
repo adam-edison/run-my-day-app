@@ -75,7 +75,9 @@ describe('moving in the plan of one block', () => {
 
 describe('the work in the plan of one block', () => {
   it('leaves out a task that fits in an earlier block, and is over by the same minutes as the plan view', () => {
-    const home = toViewOf('Home', ['Vacuum', 'Dust']);
+    const vacuum = toDatedTask('Vacuum', 15, '2026-03-02');
+    const dust = toDatedTask('Dust', 25, '2026-03-02');
+    const home = toRoutine('Cleaning', [vacuum, dust]);
     const early = toTestBlock('Early', { entries: toEntries([home]) });
     const late = toTestBlock('Late', { entries: toEntries([home]) });
     const input = {
@@ -86,8 +88,8 @@ describe('the work in the plan of one block', () => {
         timed('Late', '2026-03-03T09:00', '2026-03-03T09:15'),
       ],
       blocks: [early, late],
-      taskViews: [home],
-      tasks: [toDatedTask('Vacuum', 15, '2026-03-02'), toDatedTask('Dust', 25, '2026-03-02')],
+      routines: [home],
+      tasks: [vacuum, dust],
     };
 
     const [inPlanView] = openPlanView(input, 'day', 1).days[0]?.blocks ?? [];
@@ -95,28 +97,31 @@ describe('the work in the plan of one block', () => {
     expect(readBlockWeek(openBlockPlan(input, late))).toEqual([
       'Today 2 | Not on this day',
       'Tue 3 | 9:00 | 25 min of 15 min | over by 10',
-      '- Dust, 15 min of 25 min',
+      '- Cleaning, 15 min of 25 min',
       'Wed 4 | Not on this day',
     ]);
     expect(inPlanView).toMatchObject({ overMinutes: 10 });
   });
 
   it('counts all the work of a running block against the time that is left', () => {
-    const home = toViewOf('Home', ['Vacuum', 'Dust']);
-    const housework = toTestBlock('Housework', { entries: toEntries([home]) });
+    const vacuum = toDatedTask('Vacuum', 50, '2026-03-02');
+    const dust = toDatedTask('Dust', 15, '2026-03-02');
+    const floors = toRoutine('Floors', [vacuum]);
+    const shelves = toRoutine('Shelves', [dust]);
+    const housework = toTestBlock('Housework', { entries: toEntries([floors, shelves]) });
     const input = {
       now: '2026-03-02T09:20',
       daysAhead: 2,
       events: [timed('Housework', '2026-03-02T09:00', '2026-03-02T10:00')],
       blocks: [housework],
-      taskViews: [home],
-      tasks: [toDatedTask('Vacuum', 50, '2026-03-02'), toDatedTask('Dust', 15, '2026-03-02')],
+      routines: [floors, shelves],
+      tasks: [vacuum, dust],
     };
 
     expect(readBlockWeek(openBlockPlan(input, housework)).slice(0, 3)).toEqual([
       'Today 2 | 9:00 | 1 h 5 min of 40 min left | over by 25',
-      '- Vacuum, 40 min of 50 min',
-      '- Dust, 15 min, does not fit',
+      '- Floors, 40 min of 50 min',
+      '- Shelves, 15 min, does not fit',
     ]);
   });
 

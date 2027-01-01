@@ -30,11 +30,12 @@ describe('the examples of the plan view', () => {
     ]);
   });
 
-  it('plans 60 min in "Morning", over by 15 min, and lists "Call bank" only in "Evening"', () => {
+  it('plans 60 min in "Morning", over by 15 min, and lists "Calls routine" only in "Evening"', () => {
     const stretch = toTask('Stretch', 1200);
     const stretching = toRoutine('Stretch routine', [stretch]);
     const work = toViewOf('Work', ['Prep slides']);
-    const calls = toViewOf('Calls', ['Call bank']);
+    const bank = toTask('Call bank', 900);
+    const calling = toRoutine('Calls routine', [bank]);
 
     const rows = readPlanDay({
       now: '2026-03-05T06:00',
@@ -43,12 +44,12 @@ describe('the examples of the plan view', () => {
         timed('Evening', '2026-03-05T19:00', '2026-03-05T20:00'),
       ],
       blocks: [
-        toTestBlock('Morning', { entries: toEntries([stretching, work, calls]) }),
-        toTestBlock('Evening', { entries: toEntries([calls]) }),
+        toTestBlock('Morning', { entries: toEntries([stretching, work, calling]) }),
+        toTestBlock('Evening', { entries: toEntries([calling]) }),
       ],
-      routines: [stretching],
-      taskViews: [work, calls],
-      tasks: [stretch, toTask('Prep slides', 2400), toTask('Call bank', 900)],
+      routines: [stretching, calling],
+      taskViews: [work],
+      tasks: [stretch, toTask('Prep slides', 2400), bank],
     });
 
     expect(rows).toEqual([
@@ -56,7 +57,7 @@ describe('the examples of the plan view', () => {
       '- Stretch routine, 20 min',
       '- Prep slides, 40 min',
       '19:00 Evening | 15 min of 1 h',
-      '- Call bank, 15 min',
+      '- Calls routine, 15 min',
     ]);
   });
 
@@ -109,7 +110,7 @@ describe('the examples of the plan view', () => {
     });
 
     expect(rows).toEqual([
-      '10:00 Errands | 20 min of 20 min | over by 12',
+      '10:00 Errands | 20 min of 20 min',
       '- Buy stamps, 17 min',
       '- Return the book, 3 min of 15 min',
       '19:00 Evening | 12 min of 1 h',

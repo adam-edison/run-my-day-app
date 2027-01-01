@@ -4,7 +4,7 @@ import { addBlock } from './blocks';
 import type { CalendarBlockSetup } from './blocks.domain';
 import { toGoogleEvent } from './google-events';
 import { createManualView } from './manual-views';
-import { addTask } from './routine-run';
+import { addRoutine, addTask } from './routine-run';
 import { checkScreen } from './screen-fit';
 
 const minutesPerDay = 1440;
@@ -22,12 +22,13 @@ export async function checkOneBlockPlan(
     title: longTitle,
     steps: [{ title: 'Paint', estimateSeconds: 86_340 }],
   });
-  const { id: lateTaskId } = await addTask(page, {
-    title: `Then ${longTitle}`.slice(0, 200).trim(),
+  const lateTaskId = await addTask(page, {
+    title: 'Paint again',
     steps: [{ title: 'Paint again', estimateSeconds: 3600 }],
   });
-  const taskViewId = await createManualView(page, 'Painting', [taskId, lateTaskId]);
-  const blockId = await addBlock(page, { name, contents: [{ taskViewId }] });
+  const routineId = await addRoutine(page, `Then ${longTitle}`.slice(0, 100).trim(), [lateTaskId]);
+  const taskViewId = await createManualView(page, 'Painting', [taskId]);
+  const blockId = await addBlock(page, { name, contents: [{ taskViewId }, { routineId }] });
   const [calendar] = google.calendarEvents.calendars;
   const starts = [0, 60].map(minutes =>
     toGoogleEvent(name, {

@@ -24,10 +24,10 @@ afterEach(() => {
 describe('the speech of a block', () => {
   it('stays prepared at 07:00 while the app waits for the server before it starts the block', async () => {
     const shower = toTaskWithSteps('Shower', [{ title: 'Shower', estimateSeconds: 2700 }]);
-    const home = toViewOf('Home', ['Shower']);
+    const home = toRoutine('Home', [shower]);
     const day = new CalendarDay({
       tasks: [shower],
-      taskViews: [home],
+      routines: [home],
       blocks: [toTestBlock('Morning', { entries: toEntries([home]) })],
       calendarRead: toCalendarRead([toTimedEvent('morning', 'Morning', ['07:00', '07:30'])]),
     });
@@ -40,7 +40,9 @@ describe('the speech of a block', () => {
     expect(readDayTexts(day, { announcesFreeTime: false })).toEqual([
       'Morning',
       'Morning is overbooked by 15 minutes',
+      'Home',
       'Shower',
+      'Home complete',
       'Morning ends in 5 minutes',
       'Morning ended',
     ]);

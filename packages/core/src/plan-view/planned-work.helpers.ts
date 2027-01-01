@@ -4,7 +4,7 @@ import type {
   BlockProgress,
   PassAhead,
 } from '../block-run/block-plan.domain';
-import { toWorkSeconds } from '../block-run/block-room.helpers';
+import { isFromView, toWorkSeconds } from '../block-run/block-room.helpers';
 import { toPassAhead } from '../block-run/block-steps.helpers';
 import type { RunStep } from '../routine-run/run-step.domain';
 import { isStoppedByView } from '../routine-run/run-time.helpers';
@@ -95,8 +95,27 @@ function isPassStart({ position, entryRun }: BlockProgress): boolean {
 }
 
 function planPass(pass: PassAhead, roomSeconds: number): PlannedPass {
+  const { steps: startedSteps, leftSeconds } = toStartedSteps(pass, roomSeconds);
+  const laterSteps = pass.steps.slice(startedSteps.length).filter(({ step }) => !isFromView(step));
+  const missedSteps = laterSteps.map(({ step, openSteps }) => ({
+    step,
+    itemSeconds: toWorkSeconds(openSteps),
+    plannedSeconds: 0,
+    isFinished: false,
+  }));
+  const routineSeconds = toRoutineSeconds([...startedSteps, ...missedSteps]);
+  return {
+    steps: startedSteps.map(one => withRoutineSeconds(one, routineSeconds)),
+    stepsNotReached: missedSteps.map(one => withRoutineSeconds(one, routineSeconds)),
+    leftSeconds,
+  };
+}
+
+function toStartedSteps(
+  pass: PassAhead,
+  roomSeconds: number
+): Pick<PlannedPass, 'steps' | 'leftSeconds'> {
   const steps: PlannedStep[] = [];
-  const routineSeconds = toRoutineSeconds(pass);
   let leftSeconds = roomSeconds;
 
   for (const { step, openSteps } of pass.steps) {
@@ -109,33 +128,27 @@ function planPass(pass: PassAhead, roomSeconds: number): PlannedPass {
 
     const plannedSeconds = Math.min(neededSeconds, leftSeconds);
     const isFinished = plannedSeconds === neededSeconds && !isStoppedByView(step);
-    const itemSeconds = toItemSeconds({ step, openSteps }, routineSeconds);
-    steps.push({ step, itemSeconds, plannedSeconds, isFinished });
+    steps.push({ step, itemSeconds: toWorkSeconds(openSteps), plannedSeconds, isFinished });
     leftSeconds -= plannedSeconds;
   }
 
-  const stepsNotReached = pass.steps.slice(steps.length).map(stepAhead => ({
-    step: stepAhead.step,
-    itemSeconds: toItemSeconds(stepAhead, routineSeconds),
-    plannedSeconds: 0,
-    isFinished: false,
-  }));
-  return { steps, stepsNotReached, leftSeconds };
+  return { steps, leftSeconds };
 }
 
-function toItemSeconds(
-  { step, openSteps }: PassAhead['steps'][number],
+function withRoutineSeconds(
+  planned: PlannedStep,
   routineSeconds: ReadonlyMap<string, number>
-): number {
-  const [routine] = step.routines;
-  return routineSeconds.get(routine?.key ?? '') ?? toWorkSeconds(openSteps);
+): PlannedStep {
+  const [routine] = planned.step.routines;
+  const itemSeconds = routineSeconds.get(routine?.key ?? '') ?? planned.itemSeconds;
+  return { ...planned, itemSeconds };
 }
 
-function toRoutineSeconds({ steps }: PassAhead): ReadonlyMap<string, number> {
+function toRoutineSeconds(steps: PlannedStep[]): ReadonlyMap<string, number> {
   const seconds = new Map<string, number>();
 
-  for (const { step } of steps) {
-    const stepSeconds = toWorkSeconds([step]);
+  for (const { step, plannedSeconds } of steps) {
+    const stepSeconds = isFromView(step) ? plannedSeconds : toWorkSeconds([step]);
     step.routines.slice(0, 1).forEach(({ key }) => {
       seconds.set(key, (seconds.get(key) ?? 0) + stepSeconds);
     });
