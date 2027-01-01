@@ -4,12 +4,12 @@ import type {
   CalendarDayRead,
   CalendarEventsRead,
   CalendarStatus,
-  ChooseBlocksCalendarRequest,
+  ChooseBlocksCalendarsRequest,
   ReadAhead,
 } from '@run-my-day/core/calendar';
 import type {
   CalendarApiInterface,
-  ChooseBlocksCalendarResult,
+  ChooseBlocksCalendarsResult,
 } from '@run-my-day/core/calendar-screen';
 import type { CalendarEventsApiInterface } from '@run-my-day/core/day-timeline';
 
@@ -22,6 +22,8 @@ export class DeviceCalendarClient implements CalendarApiInterface, CalendarEvent
   private readonly deviceData: DeviceDataInterface;
   private readonly serverApi: CalendarApiInterface;
   private openRead: OpenCalendarRead | null = null;
+  private openChoice: Promise<ChooseBlocksCalendarsResult> | null = null;
+  private newestChoice: ChooseBlocksCalendarsRequest = { calendarIds: [] };
   private lastReadNumber = 0;
 
   constructor({ deviceData, serverApi }: DeviceCalendarClientInput) {
@@ -44,17 +46,14 @@ export class DeviceCalendarClient implements CalendarApiInterface, CalendarEvent
     return status;
   }
 
-  async chooseBlocksCalendar(
-    request: ChooseBlocksCalendarRequest,
-    signal: AbortSignal
-  ): Promise<ChooseBlocksCalendarResult> {
-    const result = await this.serverApi.chooseBlocksCalendar(request, signal);
-
-    if (result.type === 'chosen') {
-      await this.replaceSavedRead();
-    }
-
-    return result;
+  chooseBlocksCalendars(
+    request: ChooseBlocksCalendarsRequest
+  ): Promise<ChooseBlocksCalendarsResult> {
+    this.newestChoice = request;
+    this.openChoice ??= this.saveNewestChoice().finally(() => {
+      this.openChoice = null;
+    });
+    return this.openChoice;
   }
 
   saveReadAhead(readAhead: ReadAhead, signal: AbortSignal): Promise<ReadAhead> {
@@ -74,6 +73,18 @@ export class DeviceCalendarClient implements CalendarApiInterface, CalendarEvent
     const { database } = await this.deviceData.whenOpen();
     const saved = database.select().from(deviceCalendarRead).get();
     return saved?.read ?? Promise.race([this.shareRead(database), whenAborted(signal)]);
+  }
+
+  private async saveNewestChoice(): Promise<ChooseBlocksCalendarsResult> {
+    const choice = this.newestChoice;
+    const { signal } = new AbortController();
+    const result = await this.serverApi.chooseBlocksCalendars(choice, signal);
+
+    if (result.type === 'chosen') {
+      await this.replaceSavedRead();
+    }
+
+    return choice === this.newestChoice ? result : this.saveNewestChoice();
   }
 
   private async replaceSavedRead(): Promise<void> {

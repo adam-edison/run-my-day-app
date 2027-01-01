@@ -6,7 +6,7 @@ Each setting controls only its own behavior. No setting changes what another set
 
 ```mermaid
 flowchart LR
-    Calendar["Blocks calendar<br/>(read-only)"] -->|title match| Block
+    Calendar["Blocks calendars<br/>(read-only)"] -->|title match| Block
     Appointments["Appointments calendar<br/>(read-only)"] -->|takes time out of| Block
     Block -->|has, in order| Routine
     Block -->|has, in order| TaskView["Task view"]

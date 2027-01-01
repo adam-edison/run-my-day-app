@@ -36,7 +36,7 @@ export function toPlanMoment({
     dayAndTimeHistory: [],
     blocksOnNow: [],
     ...lists,
-    calendarRead: { events, lastReadAt, daysAhead },
+    calendarRead: { events, lastReadAt, blocksCalendarReads: [], daysAhead },
     deviceTimeZone: 'UTC',
     now: `${now}:00.000Z`,
   };

@@ -5,12 +5,12 @@ import type {
   CalendarDayRead,
   CalendarEventsRead,
   CalendarStatus,
-  ChooseBlocksCalendarRequest,
+  ChooseBlocksCalendarsRequest,
   ReadAhead,
 } from '@run-my-day/core/calendar';
 import type {
   CalendarApiInterface,
-  ChooseBlocksCalendarResult,
+  ChooseBlocksCalendarsResult,
 } from '@run-my-day/core/calendar-screen';
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
@@ -35,12 +35,12 @@ export class CalendarApiClient implements CalendarApiInterface {
     return this.serverConnection.rpc.calendar.disconnect({}, { signal });
   }
 
-  async chooseBlocksCalendar(
-    request: ChooseBlocksCalendarRequest,
+  async chooseBlocksCalendars(
+    request: ChooseBlocksCalendarsRequest,
     signal: AbortSignal
-  ): Promise<ChooseBlocksCalendarResult> {
+  ): Promise<ChooseBlocksCalendarsResult> {
     try {
-      const status = await this.serverConnection.rpc.calendar.chooseBlocksCalendar(request, {
+      const status = await this.serverConnection.rpc.calendar.chooseBlocksCalendars(request, {
         signal,
       });
       return { type: 'chosen', status };

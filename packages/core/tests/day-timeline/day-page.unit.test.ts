@@ -170,6 +170,7 @@ describe('the rows of the whole day', () => {
       calendarRead: {
         events: [timed('Dinner', '2026-12-24T00:00', '2026-12-24T01:00')],
         lastReadAt: null,
+        blocksCalendarReads: [],
         daysAhead: 2,
       },
       dayAndTimeHistory: [

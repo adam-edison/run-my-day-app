@@ -25,14 +25,14 @@ describe('calendar API client', () => {
       }),
     });
 
-    const result = await calendarApi.chooseBlocksCalendar(
-      { calendarId: 'errands-id' },
+    const result = await calendarApi.chooseBlocksCalendars(
+      { calendarIds: ['errands-id'] },
       new AbortController().signal
     );
 
     expect(result).toEqual({ type: 'calendarMissing' });
     expect(receive.mock.calls).toEqual([
-      ['/rpc/calendar/chooseBlocksCalendar', { json: { calendarId: 'errands-id' } }],
+      ['/rpc/calendar/chooseBlocksCalendars', { json: { calendarIds: ['errands-id'] } }],
     ]);
   });
 });

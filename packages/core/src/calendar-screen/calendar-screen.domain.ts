@@ -1,25 +1,26 @@
 import type {
+  BlocksCalendarRead,
   CalendarConnectionResult,
   CalendarConnectionStart,
   CalendarDay,
   CalendarDayRead,
   CalendarEventsRead,
   CalendarStatus,
-  ChooseBlocksCalendarRequest,
+  ChooseBlocksCalendarsRequest,
   ReadAhead,
 } from '../calendar/calendar.domain';
 
-export type ChooseBlocksCalendarResult =
+export type ChooseBlocksCalendarsResult =
   { type: 'chosen'; status: CalendarStatus } | { type: 'calendarMissing' };
 
 export interface CalendarApiInterface {
   findCalendarStatus(signal: AbortSignal): Promise<CalendarStatus>;
   startCalendarConnection(signal: AbortSignal): Promise<CalendarConnectionStart>;
   disconnectCalendar(signal: AbortSignal): Promise<CalendarStatus>;
-  chooseBlocksCalendar(
-    request: ChooseBlocksCalendarRequest,
+  chooseBlocksCalendars(
+    request: ChooseBlocksCalendarsRequest,
     signal: AbortSignal
-  ): Promise<ChooseBlocksCalendarResult>;
+  ): Promise<ChooseBlocksCalendarsResult>;
   saveReadAhead(readAhead: ReadAhead, signal: AbortSignal): Promise<ReadAhead>;
   readEvents(): Promise<CalendarEventsRead>;
   readDay(day: CalendarDay, signal: AbortSignal): Promise<CalendarDayRead>;
@@ -53,29 +54,32 @@ type CalendarScreenPhase =
   | 'connecting'
   | 'disconnecting'
   | 'choosing'
+  | 'checkingChoice'
   | 'editingReadAhead'
   | 'savingReadAhead';
 
 export interface CalendarScreenState {
   phase: CalendarScreenPhase;
   status: CalendarStatus | null;
+  blocksCalendarIds: string[];
   message: CalendarMessage | null;
   readAheadDraft: ReadAheadDraft;
 }
 
 export interface CalendarScreenContext {
   status: CalendarStatus | null;
-  lastReadAt: string | null;
+  blocksCalendarReads: BlocksCalendarRead[];
+  wantedIds: string[];
   message: CalendarMessage | null;
   readAheadDraft: ReadAheadDraft;
 }
 
 export type CalendarScreenEvent =
   | { type: 'retried' }
-  | { type: 'eventsRead'; lastReadAt: string | null }
+  | { type: 'eventsRead'; blocksCalendarReads: BlocksCalendarRead[] }
   | { type: 'connectPressed' }
   | { type: 'disconnectPressed' }
-  | { type: 'chosen'; calendarId: string }
+  | { type: 'blocksCalendarToggled'; calendarId: string }
   | { type: 'readAheadOpened' }
   | { type: 'readAheadChanged'; text: string }
   | { type: 'readAheadClosed' }

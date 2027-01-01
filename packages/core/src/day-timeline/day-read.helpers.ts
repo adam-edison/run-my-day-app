@@ -17,9 +17,12 @@ export function toShownDay({
   const today = toUserDate(history, now);
   const date = Temporal.PlainDate.from(today).add({ days: daysFromToday }).toString();
   const isToday = daysFromToday === 0;
-  const { lastReadAt } = calendarRead;
+  const { lastReadAt, blocksCalendarReads } = calendarRead;
+  const hasNoCalendar = blocksCalendarReads.length === 0;
   const isCovered =
-    lastReadAt === null ? isToday : isInsideRead({ ...calendarRead, lastReadAt }, history, date);
+    lastReadAt === null
+      ? isToday && hasNoCalendar
+      : isInsideRead({ ...calendarRead, lastReadAt }, history, date);
   return { date, isToday, isCovered, needsRead: !(isToday && isCovered) };
 }
 

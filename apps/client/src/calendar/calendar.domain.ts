@@ -1,4 +1,4 @@
-import type { CalendarStatus } from '@run-my-day/core/calendar';
+import type { CalendarStatus, ConnectedCalendarStatus } from '@run-my-day/core/calendar';
 import type {
   CalendarMessage,
   CalendarScreenEffects,
@@ -28,15 +28,33 @@ export interface ConnectRowProps {
 
 export interface ConnectionRowsProps {
   status: CalendarStatus;
+  blocksCalendarIds: string[];
+  message: CalendarMessage | null;
   isBusy: boolean;
-  onChooseBlocksCalendar: (calendarId: string) => void;
+  isChoosing: boolean;
+  onToggleBlocksCalendar: (calendarId: string) => void;
   onDisconnect: () => void;
 }
 
-export interface BlocksCalendarRowProps {
-  status: Extract<CalendarStatus, { state: 'connected' }>;
+export interface BlocksCalendarsRowProps {
+  status: ConnectedCalendarStatus;
+  chosenIds: string[];
+  message: CalendarMessage | null;
   isDisabled: boolean;
-  onChoose: (calendarId: string) => void;
+  onToggle: (calendarId: string) => void;
+}
+
+export interface BlocksCalendarsSheetProps extends BlocksCalendarsRowProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export interface CalendarCheckRowProps {
+  name: string;
+  note?: string;
+  isChecked: boolean;
+  isDisabled: boolean;
+  onPress: () => void;
 }
 
 export interface CalendarLineProps {
@@ -44,6 +62,7 @@ export interface CalendarLineProps {
 }
 
 export interface LastReadRowProps {
+  name: string;
   lastReadAt: string | null;
 }
 

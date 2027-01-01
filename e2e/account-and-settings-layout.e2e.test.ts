@@ -1,7 +1,7 @@
 import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
 import { checkBlockRun, checkSchedulePage } from './_fixtures/block-layout';
 import { readBox } from './_fixtures/boxes';
-import { blocksCalendarMenu, calendarTest, readAheadDialog } from './_fixtures/calendar';
+import { blocksCalendarsSheet, calendarTest, readAheadDialog } from './_fixtures/calendar';
 import { checkLabelPages } from './_fixtures/label-layout';
 import { waitForRequestsLeft } from './_fixtures/request-limit';
 import { checkScreen } from './_fixtures/screen-fit';
@@ -24,7 +24,7 @@ calendarTest(
     const calendarLink = page.getByRole('link', { name: /^Calendar/ });
     const signIn = page.getByRole('form', { name: 'Sign in' });
     const connect = page.getByRole('button', { name: 'Connect Google Calendar' });
-    const emptyField = page.getByRole('button', { name: 'Blocks calendar, Choose a calendar' });
+    const emptyField = page.getByRole('button', { name: 'Blocks calendars, Choose calendars' });
     google.calendarList.calendars = [
       { id: 'ada@example.com', summary: 'ada@example.com', primary: true },
       ...Array.from({ length: 30 }, (_, index) => ({
@@ -160,15 +160,16 @@ calendarTest(
       google.refusedClientError = null;
       await connect.click();
       await emptyField.click();
-      await expect(blocksCalendarMenu(page).getByRole('menuitem')).toHaveCount(31);
+      await expect(blocksCalendarsSheet(page).getByRole('checkbox')).toHaveCount(31);
     });
 
     await checkScreen(page, 'the Calendar page with a long calendar name', async () => {
-      await blocksCalendarMenu(page)
-        .getByRole('menuitem', { name: `${longName} 29` })
+      await blocksCalendarsSheet(page)
+        .getByRole('checkbox', { name: `${longName} 29` })
         .click();
+      await page.keyboard.press('Escape');
       await expect(
-        page.getByRole('button', { name: `Blocks calendar, ${longName} 29` })
+        page.getByRole('button', { name: `Blocks calendars, ${longName} 29` })
       ).toBeVisible();
     });
 
