@@ -200,6 +200,14 @@ mockup are samples.
   - Its nested tags are hidden during the drag, and move with it.
 - A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
   no handles.
+- Every calendar that chooses a date has a small arrow after its month and year, such as "December 2026".
+  Pressing the month and year opens "Choose a year", a sheet with the 10 years before and the 10 years
+  after the year of the calendar. Pressing a year opens its months, and pressing a month shows that
+  month in the calendar.
+  - The year and the month of the calendar have a check mark. The list opens with that year in view.
+  - Closing either sheet leaves the calendar as it was. The chosen date never changes here.
+  - Only the pictures of the due date and of these two sheets show the arrow. The other pictures of a
+    calendar are older.
 - The three-dot menu of a block has Plan, which opens the plan of that block. It looks like the
   plan of a task view, with the name of the block at the top.
   - It has Week and Month, and opens on Week. It has no Year, because the calendar is read at most 90
