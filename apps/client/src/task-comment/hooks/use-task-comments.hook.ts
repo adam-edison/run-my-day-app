@@ -32,6 +32,10 @@ export function useTaskComments(taskId: string) {
         if (event === 'commentsChanged') {
           send({ type: 'changeNoticed' });
         }
+
+        if (event === 'copyReplaced') {
+          send({ type: 'refreshed' });
+        }
       }),
     [deviceData, send]
   );
