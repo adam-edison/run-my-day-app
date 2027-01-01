@@ -47,7 +47,7 @@ describe('Events of several blocks calendars with PostgreSQL and a fake Google s
     const status = await agent.get('/api/settings/calendar');
 
     expect(toEventIds(read)).toEqual(['lunch', 'squats']);
-    expect(read.body.lastReadAt).toBe('2026-12-18T10:47:00.000Z');
+    expect(read.body.lastReadAt).toBe('2026-12-18T10:42:00.000Z');
     expect(status.body.blocksCalendars).toEqual([
       { id: 'family-id', name: 'Family', lastReadAt: '2026-12-18T10:47:00.000Z' },
       { id: 'workouts-id', name: 'Workouts', lastReadAt: '2026-12-18T10:42:00.000Z' },
@@ -164,5 +164,30 @@ describe('Events of several blocks calendars with PostgreSQL and a fake Google s
 
     expect(toEventIds(day)).toEqual(['run', 'squats']);
     expect(failedDay.status).toBe(502);
+  });
+
+  it('uses the copy with a title when another calendar hides the title of the same event', async () => {
+    const google = await startGoogleServiceFake();
+    const app = createCalendarApp(google, {
+      clockClient: { now: () => new Date('2026-12-18T10:42:00Z') },
+    });
+    const { agent } = await signUpCalendarUser(app, '203.0.113.111');
+    google.calendarList.calendars = [
+      { id: 'a-shared-id', summary: 'Shared' },
+      { id: 'family-id', summary: 'Family' },
+    ];
+    const run = toGoogleEvent('run', 'Run', '2026-12-19T07:00:00Z/2026-12-19T08:00:00Z');
+    google.calendarEvents.calendars = [
+      { calendarId: 'a-shared-id', events: [{ id: run.id, start: run.start, end: run.end }] },
+      { calendarId: 'family-id', events: [run] },
+    ];
+    await connectCalendar(agent);
+
+    await chooseBlocksCalendars(agent, ['a-shared-id', 'family-id']);
+    const read = await startEventsRead(agent);
+    const day = await agent.get('/api/calendar/days/2026-12-19');
+
+    expect(read.body.events).toMatchObject([{ googleEventId: 'run', title: 'Run' }]);
+    expect(day.body.events).toMatchObject([{ googleEventId: 'run', title: 'Run' }]);
   });
 });

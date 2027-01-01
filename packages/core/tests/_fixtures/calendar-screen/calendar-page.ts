@@ -8,11 +8,12 @@ import {
 
 export async function openCalendarPage(
   status: CalendarStatus,
-  chooseBlocksCalendars: CalendarApiInterface['chooseBlocksCalendars']
+  chooseBlocksCalendars: CalendarApiInterface['chooseBlocksCalendars'],
+  findCalendarStatus: CalendarApiInterface['findCalendarStatus'] = () => Promise.resolve(status)
 ) {
   const calendarApi: CalendarApiInterface = {
     chooseBlocksCalendars,
-    findCalendarStatus: () => Promise.resolve(status),
+    findCalendarStatus,
     startCalendarConnection: () => Promise.reject(new Error('Not used')),
     disconnectCalendar: () => Promise.reject(new Error('Not used')),
     saveReadAhead: () => Promise.reject(new Error('Not used')),

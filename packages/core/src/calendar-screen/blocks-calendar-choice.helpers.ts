@@ -12,7 +12,3 @@ export function toToggledIds(ids: string[], calendarId: string): string[] {
 export function toSavedChoice(result: ChooseBlocksCalendarsResult): Partial<CalendarScreenContext> {
   return result.type === 'chosen' ? { status: result.status, blocksCalendarReads: [] } : {};
 }
-
-export function hasSameIds(ids: string[], otherIds: string[]): boolean {
-  return ids.length === otherIds.length && ids.every(id => otherIds.includes(id));
-}

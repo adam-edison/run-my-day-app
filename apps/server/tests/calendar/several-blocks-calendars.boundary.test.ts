@@ -185,4 +185,27 @@ describe('Several blocks calendars with PostgreSQL and a fake Google service', (
 
     expect(toEventIds(await earlierRead)).toEqual(['dinner']);
   });
+
+  it('sends no last read for all calendars while one of them was never read', async () => {
+    const google = await startGoogleServiceFake();
+    const app = createCalendarApp(google, {
+      clockClient: { now: () => new Date('2026-12-18T10:42:00Z') },
+    });
+    const { agent } = await signUpCalendarUser(app, '203.0.113.110');
+    google.calendarList.calendars = [
+      { id: 'family-id', summary: 'Family' },
+      { id: 'workouts-id', summary: 'Workouts' },
+    ];
+    await connectCalendar(agent);
+    google.calendarEvents.failingCalendarIds = ['workouts-id'];
+
+    await chooseBlocksCalendars(agent, ['family-id', 'workouts-id']);
+    const read = await startEventsRead(agent);
+
+    expect(read.body.lastReadAt).toBeNull();
+    expect(read.body.blocksCalendarReads).toEqual([
+      { id: 'family-id', lastReadAt: '2026-12-18T10:42:00.000Z' },
+      { id: 'workouts-id', lastReadAt: null },
+    ]);
+  });
 });

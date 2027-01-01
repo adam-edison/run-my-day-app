@@ -206,7 +206,8 @@ export class CalendarEventsReadService implements CalendarEventsReadServiceInter
       lastReadAt: lastReadAt?.toISOString() ?? null,
     }));
     const readTimes = blocksCalendarReads.flatMap(({ lastReadAt }) => lastReadAt ?? []);
-    const lastReadAt = readTimes.sort().at(-1) ?? null;
+    const [oldestReadAt = null] = readTimes.sort();
+    const lastReadAt = readTimes.length === calendars.length ? oldestReadAt : null;
     return { events, lastReadAt, blocksCalendarReads, daysAhead };
   }
 }
@@ -215,7 +216,9 @@ function toDistinctEvents(reads: GoogleEventsRead[]): CalendarEvent[] {
   const events = new Map<string, CalendarEvent>();
 
   for (const event of reads.flatMap(read => read.events)) {
-    if (!events.has(event.googleEventId)) {
+    const earlier = events.get(event.googleEventId);
+
+    if (earlier === undefined || earlier.title === '') {
       events.set(event.googleEventId, event);
     }
   }

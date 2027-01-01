@@ -54,6 +54,7 @@ type CalendarScreenPhase =
   | 'connecting'
   | 'disconnecting'
   | 'choosing'
+  | 'checkingChoice'
   | 'editingReadAhead'
   | 'savingReadAhead';
 
@@ -68,7 +69,6 @@ export interface CalendarScreenState {
 export interface CalendarScreenContext {
   status: CalendarStatus | null;
   blocksCalendarReads: BlocksCalendarRead[];
-  savingIds: string[];
   wantedIds: string[];
   message: CalendarMessage | null;
   readAheadDraft: ReadAheadDraft;

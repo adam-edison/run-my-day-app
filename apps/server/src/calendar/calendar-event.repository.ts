@@ -47,6 +47,7 @@ export class CalendarEventRepository implements CalendarEventRepositoryInterface
     const hasSameUser = eq(blocksCalendar.userId, calendarEvent.userId);
     const hasSameCalendar = eq(blocksCalendar.calendarId, calendarEvent.calendarId);
     const isOnCalendar = and(hasSameUser, hasSameCalendar);
+    const isUntitled = eq(calendarEvent.title, '');
     const newestRead = sql`${desc(blocksCalendar.lastReadAt)} nulls last`;
     const rows = await this.transaction
       .selectDistinctOn([calendarEvent.googleEventId], {
@@ -60,7 +61,7 @@ export class CalendarEventRepository implements CalendarEventRepositoryInterface
       .from(calendarEvent)
       .innerJoin(blocksCalendar, isOnCalendar)
       .where(ownedByUser)
-      .orderBy(calendarEvent.googleEventId, newestRead, calendarEvent.calendarId);
+      .orderBy(calendarEvent.googleEventId, isUntitled, newestRead, calendarEvent.calendarId);
     return rows.map(toCalendarEvent);
   }
 }

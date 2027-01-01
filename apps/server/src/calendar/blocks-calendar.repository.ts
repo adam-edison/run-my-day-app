@@ -58,10 +58,4 @@ export class BlocksCalendarRepository implements BlocksCalendarRepositoryInterfa
     const isCalendar = and(ownedByUser, hasId);
     await this.transaction.update(blocksCalendar).set({ lastReadAt }).where(isCalendar);
   }
-
-  async deleteBlocksCalendars(userId: string): Promise<void> {
-    const ownedByUser = eq(blocksCalendar.userId, userId);
-    const deletion = this.transaction.delete(blocksCalendar);
-    await deletion.where(ownedByUser);
-  }
 }

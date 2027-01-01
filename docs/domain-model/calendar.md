@@ -16,13 +16,13 @@ blocks calendars: Family and Workouts
        Workouts shows its events of 10:42, last read at 10:42
 ```
 
-The same event can be on two blocks calendars, such as when you invite one calendar to an event of the other. It then shows once, and starts its block once. When the two copies differ, the copy that was read last counts.
+The same event can be on two blocks calendars, such as when you invite one calendar to an event of the other. It then shows once, and starts its block once. When the two copies differ, the copy that was read last counts. A copy without a title counts only when no copy has a title.
 
 Events that overlap follow the same rules, whether they are on one calendar or on two.
 
 A blocks calendar that you delete in Google stays chosen until you remove it in Settings.
 
-The page of the whole day can move to any day. Each move reads that day from the calendar right then, also outside these days. The read fails when one of your blocks calendars cannot be read. A day that the last good read covers then shows its events from that read. Any other day says that it could not be loaded.
+The page of the whole day can move to any day. Each move reads that day from the calendar right then, also outside these days. The read fails when one of your blocks calendars cannot be read. A day that the last good read of every blocks calendar covers then shows its events from those reads. Any other day says that it could not be loaded.
 
 ```text
 Wed 8:00  the calendar is read up to Fri 8:00

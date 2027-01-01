@@ -129,7 +129,7 @@ export class CalendarService implements CalendarServiceInterface {
 
   async disconnect(): Promise<CalendarStatus> {
     const connections = await this.repository.deleteConnections(this.userId);
-    await this.blocksCalendarRepository.deleteBlocksCalendars(this.userId);
+    await this.blocksCalendarRepository.replaceBlocksCalendars(this.userId, []);
 
     for (const { encryptedRefreshToken } of connections) {
       await this.calendarWatchService.stopWatches([encryptedRefreshToken]);

@@ -88,7 +88,7 @@ describe('device calendar events on SQLite', () => {
     await calendar.readEvents();
     server.events = [work];
 
-    await calendar.chooseBlocksCalendars({ calendarIds: ['other'] }, new AbortController().signal);
+    await calendar.chooseBlocksCalendars({ calendarIds: ['other'] });
 
     expect((await calendar.findEvents()).events).toEqual([work]);
   });
@@ -123,7 +123,7 @@ describe('device calendar events on SQLite', () => {
     vi.spyOn(server, 'readEvents').mockReturnValueOnce(heldRead.promise);
     const earlierRead = calendar.readEvents();
 
-    await calendar.chooseBlocksCalendars({ calendarIds: ['other'] }, new AbortController().signal);
+    await calendar.chooseBlocksCalendars({ calendarIds: ['other'] });
     await calendar.readEvents();
     heldRead.resolve({
       events: [morning],

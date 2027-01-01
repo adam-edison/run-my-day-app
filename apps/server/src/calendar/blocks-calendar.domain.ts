@@ -16,7 +16,6 @@ export interface BlocksCalendarRepositoryInterface {
   listBlocksCalendars(userId: string): Promise<StoredBlocksCalendar[]>;
   replaceBlocksCalendars(userId: string, calendars: GoogleCalendar[]): Promise<void>;
   saveLastReadAt(lastRead: CalendarLastRead): Promise<void>;
-  deleteBlocksCalendars(userId: string): Promise<void>;
 }
 
 export interface BlocksCalendarRepositoryInput {

@@ -138,21 +138,30 @@ export class CalendarWatchService implements CalendarWatchServiceInterface {
     calendarIds: string[],
     start: Omit<WatchStart, 'calendarId'>
   ): Promise<string[]> {
-    const refusedIds: string[] = [];
+    const answers = calendarIds.map(calendarId => this.startAtGoogle({ ...start, calendarId }));
+    const started = (await Promise.all(answers)).flat();
 
-    for (const calendarId of calendarIds) {
-      try {
-        await this.startWatch({ ...start, calendarId });
-      } catch (error) {
-        this.reportFailure(error);
-        refusedIds.push(calendarId);
-      }
+    for (const watch of started) {
+      await this.calendarWatchRepository.saveWatch(watch);
     }
 
-    return refusedIds;
+    return calendarIds.filter(id => !started.some(({ calendarId }) => calendarId === id));
   }
 
-  private async startWatch({ accessToken, calendarId, address }: WatchStart): Promise<void> {
+  private async startAtGoogle(start: WatchStart): Promise<CalendarWatch[]> {
+    try {
+      return [await this.startWatch(start)];
+    } catch (error) {
+      this.reportFailure(error);
+      return [];
+    }
+  }
+
+  private async startWatch({
+    accessToken,
+    calendarId,
+    address,
+  }: WatchStart): Promise<CalendarWatch> {
     const { channelId, channelToken } = this.cryptoClient.createChannel(this.userId);
     const now = this.clockClient.now().getTime();
     const { resourceId, expiresAt } = await this.googleCalendarWatchClient.startChannel({
@@ -162,27 +171,27 @@ export class CalendarWatchService implements CalendarWatchServiceInterface {
       channelToken,
       address,
     });
-    await this.calendarWatchRepository.saveWatch({
+    return {
       userId: this.userId,
       calendarId,
       channelId,
       resourceId,
       address,
       expiresAt: expiresAt ?? new Date(now + DEFAULT_LIFETIME_MILLISECONDS),
-    });
+    };
   }
 
   private async stopAtGoogle(accessToken: string, watches: CalendarWatch[]): Promise<void> {
     const now = this.clockClient.now();
     const runningWatches = watches.filter(watch => watch.expiresAt > now);
-
-    for (const { channelId, resourceId } of runningWatches) {
+    const answers = runningWatches.map(async ({ channelId, resourceId }) => {
       try {
         await this.googleCalendarWatchClient.stopChannel({ accessToken, channelId, resourceId });
       } catch (error) {
         this.reportFailure(error);
       }
-    }
+    });
+    await Promise.all(answers);
   }
 
   private reportFailure(error: unknown): void {

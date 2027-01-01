@@ -2,12 +2,7 @@ import { assign, setup } from 'xstate';
 
 import type { CalendarConnectionResult } from '../calendar/calendar.domain';
 import { isDaysAheadAllowed, toDaysAhead } from '../calendar/calendar-read-ahead.helpers';
-import {
-  hasSameIds,
-  toBlocksCalendarIds,
-  toSavedChoice,
-  toToggledIds,
-} from './blocks-calendar-choice.helpers';
+import { toBlocksCalendarIds, toSavedChoice, toToggledIds } from './blocks-calendar-choice.helpers';
 import { createCalendarActors } from './calendar-screen.actors';
 import {
   emptyReadAheadDraft,
@@ -34,14 +29,12 @@ export function createCalendarScreenMachine(
         const daysAhead = toDaysAhead(context.readAheadDraft.text);
         return isDaysAheadAllowed(daysAhead);
       },
-      isNewChoiceWaiting: ({ context }) => !hasSameIds(context.wantedIds, context.savingIds),
       isReadAheadUnconfirmed: ({ context }) => context.readAheadDraft.problem === 'saveFailed',
     },
   }).createMachine({
     context: {
       status: null,
       blocksCalendarReads: [],
-      savingIds: [],
       wantedIds: [],
       message: connectionResult === 'connected' ? null : connectionResult,
       readAheadDraft: emptyReadAheadDraft,
@@ -112,9 +105,10 @@ export function createCalendarScreenMachine(
         },
       },
       choosing: {
-        entry: assign({ savingIds: ({ context }) => context.wantedIds }),
         on: {
           blocksCalendarToggled: {
+            target: 'choosing',
+            reenter: true,
             actions: assign({
               wantedIds: ({ context, event }) => toToggledIds(context.wantedIds, event.calendarId),
             }),
@@ -130,17 +124,18 @@ export function createCalendarScreenMachine(
               actions: assign({ message: 'chosenCalendarMissing' }),
             },
             {
-              guard: 'isNewChoiceWaiting',
-              target: 'choosing',
-              reenter: true,
-              actions: assign(({ event }) => toSavedChoice(event.output)),
-            },
-            {
               target: 'ready',
               actions: assign(({ event }) => toSavedChoice(event.output)),
             },
           ],
-          onError: { target: 'ready', actions: assign({ message: 'chooseFailed' }) },
+          onError: { target: 'checkingChoice', actions: assign({ message: 'chooseFailed' }) },
+        },
+      },
+      checkingChoice: {
+        invoke: {
+          src: 'loadStatus',
+          onDone: { target: 'ready', actions: assign({ status: ({ event }) => event.output }) },
+          onError: 'ready',
         },
       },
       editingReadAhead: {
