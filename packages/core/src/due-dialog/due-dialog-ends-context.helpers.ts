@@ -5,23 +5,7 @@ import type { DueDialogPieceInput } from './due-dialog.domain';
 import { readDialogEndsIssues, toDraftCompletedCount, toDraftMonth } from './due-dialog.helpers';
 import { readCountIssues, toEditedEnds } from './due-dialog-ends.helpers';
 
-export function isEndsInvalid(piece: DueDialogPieceInput): boolean {
-  return readDialogEndsIssues(piece).length > 0;
-}
-
-export function isEndDateChosen({ event }: DueDialogPieceInput): boolean {
-  assertEvent(event, 'endsChosen');
-  return event.choice === 'onDate';
-}
-
-export function isEndCountChosen({ event }: DueDialogPieceInput): boolean {
-  assertEvent(event, 'endsChosen');
-  return event.choice === 'afterCount';
-}
-
-export function isEndCountInvalid({ context }: DueDialogPieceInput): boolean {
-  return readContextCountIssues(context).length > 0;
-}
+export const endsGuards = { isEndsInvalid, isEndDateChosen, isEndCountChosen, isEndCountInvalid };
 
 export function toCountErrorContents({ context }: DueDialogPieceInput) {
   const [issue] = readContextCountIssues(context);
@@ -84,6 +68,24 @@ export function toShiftedEndMonthContents({ context, event }: DueDialogPieceInpu
 export function toEndThisMonthContents({ event }: DueDialogPieceInput) {
   assertEvent(event, 'endThisMonthPressed');
   return { endMonth: toCalendarMonth(event.today) };
+}
+
+function isEndsInvalid(piece: DueDialogPieceInput): boolean {
+  return readDialogEndsIssues(piece).length > 0;
+}
+
+function isEndDateChosen({ event }: DueDialogPieceInput): boolean {
+  assertEvent(event, 'endsChosen');
+  return event.choice === 'onDate';
+}
+
+function isEndCountChosen({ event }: DueDialogPieceInput): boolean {
+  assertEvent(event, 'endsChosen');
+  return event.choice === 'afterCount';
+}
+
+function isEndCountInvalid({ context }: DueDialogPieceInput): boolean {
+  return readContextCountIssues(context).length > 0;
 }
 
 function readContextCountIssues(context: DueDialogPieceInput['context']): string[] {

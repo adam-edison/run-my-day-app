@@ -4,6 +4,7 @@ import {
   listPlannedSounds,
   type RunQueues,
 } from '../../../src/announcement/announcement';
+import type { DueAnnouncement } from '../../../src/announcement/announcement.domain';
 
 const sounds = {
   speechMilliseconds: new Map([
@@ -68,6 +69,14 @@ export function followDuringMusic(queues: RunQueues, runs: StartedRuns, now: num
   return follow(queues, runs, { now, leadMilliseconds: 100 });
 }
 
+export function followDayAt(
+  runs: StartedRuns,
+  dayAnnouncements: DueAnnouncement[],
+  now: number
+): RunQueues {
+  return follow(new Map(), runs, { now, leadMilliseconds: 0, dayAnnouncements });
+}
+
 export function toLines(queues: RunQueues): string[] {
   return listPlannedSounds(queues).map(
     ({ startsAt, sound }) => `${startsAt} ${sound.type === 'speech' ? sound.text : 'default sound'}`
@@ -77,12 +86,15 @@ export function toLines(queues: RunQueues): string[] {
 function follow(
   queues: RunQueues,
   runs: StartedRuns,
-  moment: { now: number; leadMilliseconds: number }
+  {
+    dayAnnouncements = [],
+    ...moment
+  }: { now: number; leadMilliseconds: number; dayAnnouncements?: DueAnnouncement[] }
 ): RunQueues {
   const listed = runs.map(run => ({ ...run, isContinued: false }));
   return followRuns(
     queues,
-    { runs: listed, background: [], sleeps: [], isElsewhere: false, dayAnnouncements: [] },
+    { runs: listed, background: [], sleeps: [], isElsewhere: false, dayAnnouncements },
     { openedAt: 0, sounds, ...moment }
   );
 }

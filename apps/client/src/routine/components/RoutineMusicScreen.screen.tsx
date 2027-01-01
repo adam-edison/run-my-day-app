@@ -16,9 +16,11 @@ import { SettingValueRow } from '../../layout/components/SettingValueRow.compone
 import { useRoutineMusic } from '../hooks/use-routine-music.hook';
 import type { RoutineMusicScreenProps, RoutinePlaylistProps } from '../routine.domain';
 import { RoutineLoadMessage } from './RoutineLoadMessage.component';
+import { RoutineMusicSound } from './RoutineMusicSound.component';
 
 export function RoutineMusicScreen({ onBack, onOpenChoice }: RoutineMusicScreenProps) {
-  const { name, music, isLoaded, canEdit, changeMusic } = useRoutineMusic();
+  const routineMusic = useRoutineMusic();
+  const { name, music, settings, isLoaded, canEdit, changeMusic, changeSettings } = routineMusic;
   const { playlists } = usePlaylists();
   useScreenTitleNote({ text: name, place: 'above' });
   useScreenHeaderActions({
@@ -30,26 +32,27 @@ export function RoutineMusicScreen({ onBack, onOpenChoice }: RoutineMusicScreenP
     return <RoutineLoadMessage />;
   }
 
-  if (music?.type === 'playlist') {
-    return (
-      <RoutinePlaylist
-        id={music.playlistId}
-        name={toMusicText(music, playlists)}
-        playlist={playlists.find(({ id }) => id === music.playlistId)}
-        canEdit={canEdit}
-        onRemove={() => changeMusic(defaultMusic)}
-      />
-    );
-  }
-
   return (
-    <SettingValueRow
-      label="Music"
-      value={toMusicText(music, playlists)}
-      arrow={ChevronRight}
-      canEdit={canEdit}
-      onPress={onOpenChoice}
-    />
+    <>
+      {music?.type === 'playlist' ? (
+        <RoutinePlaylist
+          id={music.playlistId}
+          name={toMusicText(music, playlists)}
+          playlist={playlists.find(({ id }) => id === music.playlistId)}
+          canEdit={canEdit}
+          onRemove={() => changeMusic(defaultMusic)}
+        />
+      ) : (
+        <SettingValueRow
+          label="Music"
+          value={toMusicText(music, playlists)}
+          arrow={ChevronRight}
+          canEdit={canEdit}
+          onPress={onOpenChoice}
+        />
+      )}
+      <RoutineMusicSound settings={settings} canEdit={canEdit} onChange={changeSettings} />
+    </>
   );
 }
 

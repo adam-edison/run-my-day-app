@@ -156,6 +156,9 @@ mockup are samples.
   the music bar is above the bar of the running step.
   - The image is a music note until #915.
   - Pressing the image, the title, or the artist opens Track details of the track that plays.
+  - While the app speaks, every button that plays, pauses, or changes the music is gray and does
+    nothing. This includes the slider, and the play buttons on the Music pages. With "Pause the
+    music", the music bar then shows the play button.
   - Only the pictures of Home, the Music pages, the run screen, and the Calendar settings show this
     music bar. The other pictures still show an older bar of the running step, with a music icon.
 - A track in the Library has a + button on its left, which adds it to a playlist, and a play button on
@@ -168,7 +171,10 @@ mockup are samples.
   change it to "No music" or a playlist, and on a step also to one track.
   - A step with a playlist shows "Start" and "When the playlist ends". A step with one track shows
     only "When the track ends".
-  - The Music page of a routine without a playlist shows only this setting.
+  - The Music page of every routine also shows "During announcements", with "Lower the music" and
+    "Pause the music". "Lower it to" shows only with "Lower the music". The switch "Rewind after
+    announcements" always shows. With it, the music rewinds by the length of the announcement.
+  - The Music page shows the other settings only when the routine has a playlist.
 - Pressing a track in the Library opens Track details. Holding it or right-clicking it does the same.
   - Until #761, Track details only shows the values, as text without boxes and without Save. It also
     shows the album artist, the disc number, the track number, the length, and the date added.
@@ -266,6 +272,8 @@ mockup are samples.
   has no X. In the time field, the X is on the left of the clock icon, which opens the
   clock. The clock icon never moves, so you do not press the X by mistake.
   - The clock icon looks like a button, with a filled background and a border. The X has neither.
+  - You can type a time in a short form, such as 930, 134p, or 8a. When you leave the field, it shows the
+    full time, such as 09:30, 13:34, or 08:00.
 - The three-dot menu of a block has Plan, which opens the plan of that block. It looks like the
   plan of a task view, with the name of the block at the top.
   - It has Week and Month, and opens on Week. It has no Year, because the calendar is read at most 90

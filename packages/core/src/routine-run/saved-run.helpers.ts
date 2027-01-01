@@ -1,3 +1,4 @@
+import { toRoutineSettings } from '../routine/routine-settings.helpers';
 import type { RoutineRunContext } from './routine-run.domain';
 import type { RunPosition, SavedRun } from './saved-run.domain';
 import { toContentsAtPlannedPause, withPlannedPause } from './run-catch-up.helpers';
@@ -39,9 +40,7 @@ export function toSavedRun(current: RoutineRunContext, savedAt: number): SavedRu
     runId: context.runId,
     source: context.source,
     name: context.name,
-    announcesStart: context.announcesStart,
-    announcesEnd: context.announcesEnd,
-    music: context.music,
+    ...toRoutineSettings(context),
     timeZone: context.timeZone,
     steps: context.steps,
     currentIndex: context.currentIndex,

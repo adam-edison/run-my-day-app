@@ -48,7 +48,7 @@ describe('due dialog clock choices, errors, and closed clock', () => {
       today: '2026-12-13',
       repeat: null,
     });
-    actor.send({ type: 'timeChanged', time: '8' });
+    actor.send({ type: 'timeChanged', time: '2570' });
     actor.send({
       type: 'setPressed',
       repeat: null,
@@ -58,8 +58,8 @@ describe('due dialog clock choices, errors, and closed clock', () => {
     actor.send({ type: 'clockClosed' });
 
     expect(actor.getSnapshot().context).toMatchObject({
-      timeDraft: '8',
-      timeError: 'Enter the time as hours:minutes, such as 17:00.',
+      timeDraft: '2570',
+      timeError: 'Enter a time, such as 17:00, 1700, 5 PM, or 5p.',
     });
   });
 

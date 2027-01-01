@@ -27,7 +27,12 @@ export function TrackGroupTracks({ title, group, items, trackDay }: TrackGroupTr
         <ThemedText variant="muted" numberOfLines={1} style={styles.summary}>
           {toGroupTracksText(group)}
         </ThemedText>
-        <WordButton text="Play all" icon={Play} onPress={player.playAll} />
+        <WordButton
+          text="Play all"
+          icon={Play}
+          isDisabled={player.isAppSpeaking}
+          onPress={player.playAll}
+        />
       </PageLine>
       <PageList
         label={title}

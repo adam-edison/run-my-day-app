@@ -1,4 +1,5 @@
 import { toPauseEndsAt } from '../routine-run/run-pause.helpers';
+import { toAnnouncementMusicSettings } from '../run-music/announcement-music.helpers';
 import { toAnnouncementPlay } from './announcement-play.helpers';
 import type {
   AnnouncedRun,
@@ -53,7 +54,8 @@ export function followAnnouncements(
   const nextFreeAt = Math.max(pause?.endsAt ?? freeAt, startedFreeAt);
   const next = [...waitingLonger, ...unsaid].map(announcement => {
     const playsFrom = toPlaysFrom(announcement, queue, { now, leadMilliseconds });
-    return { ...announcement, playsFrom };
+    const heardMilliseconds = toHeardMilliseconds(announcement, queue, pause);
+    return { ...announcement, playsFrom, heardMilliseconds };
   });
   const announcements = [...started, ...lineUp(next, nextFreeAt, sounds)];
   return { openedAt, pause, pastPauses, announcements };
@@ -98,6 +100,16 @@ function toPlaysFrom(
 ): number {
   const known = announcements.find(queued => queued.key === key && queued.dueAt === dueAt);
   return known?.playsFrom ?? (dueAt > now ? dueAt : now + leadMilliseconds);
+}
+
+function toHeardMilliseconds(
+  { key }: DueAnnouncement,
+  { announcements }: AnnouncementQueue,
+  pause: QueuePause | null
+): number {
+  const known = announcements.find(queued => queued.key === key);
+  const cutOff = pause !== null && known?.play ? pause.startedAt - known.play.startsAt : 0;
+  return (known?.heardMilliseconds ?? 0) + Math.max(0, cutOff);
 }
 
 function isPausedAt(place: FollowedPlace, now: number): boolean {
@@ -168,8 +180,11 @@ function lineUp(
   sounds: AnnouncementSounds
 ): QueuedAnnouncement[] {
   let nextFreeAt = freeAt;
-  return announcements.map(({ key, text, dueAt, startSounds, playsFrom }) => {
-    const announcement = { key, text, dueAt, startSounds, playsFrom };
+  return announcements.map(queued => {
+    const { key, text, dueAt, startSounds, playsFrom, heardMilliseconds } = queued;
+    const music = toAnnouncementMusicSettings(queued);
+    const sound = { key, text, dueAt, startSounds, ...music };
+    const announcement = { ...sound, playsFrom, heardMilliseconds };
     const startsAt = Math.max(playsFrom, nextFreeAt);
 
     if (!Number.isFinite(startsAt)) {
