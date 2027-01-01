@@ -50,4 +50,40 @@ describe('announcement settings with PostgreSQL', () => {
       announcesEnd: false,
     });
   });
+
+  it('creates a routine that lowers its music to 40%, and keeps each changed setting', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.238');
+    const created = await client.post('/api/routines').send({ name: 'Morning' });
+    const path = `/api/routines/${created.body.id}`;
+
+    await client.patch(path).send({ announcementMusic: 'pause' });
+    await client.patch(path).send({ loweredMusicPercent: 0 });
+    await client.patch(path).send({ rewindsMusic: true });
+    const saved = await client.get(path);
+
+    expect(created.body).toMatchObject({
+      announcementMusic: 'lower',
+      loweredMusicPercent: 40,
+      rewindsMusic: false,
+    });
+    expect(saved.body).toMatchObject({
+      announcementMusic: 'pause',
+      loweredMusicPercent: 0,
+      rewindsMusic: true,
+    });
+  });
+
+  it.each([-1, 101, 40.5])('refuses to lower the music to %s%', async loweredMusicPercent => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.239');
+    const created = await client.post('/api/routines').send({ name: 'Morning' });
+    const path = `/api/routines/${created.body.id}`;
+
+    const refused = await client.patch(path).send({ loweredMusicPercent });
+    const saved = await client.get(path);
+
+    expect(refused.status).toBe(400);
+    expect(saved.body).toMatchObject({ loweredMusicPercent: 40 });
+  });
 });

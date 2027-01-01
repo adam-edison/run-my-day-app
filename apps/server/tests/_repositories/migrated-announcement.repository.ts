@@ -5,6 +5,7 @@ import type {
   RepositoryDatabaseClientInterface,
 } from '../../src/database/database.domain';
 import type {
+  MigratedAnnouncementMusic,
   MigratedAnnouncementSettings,
   MigratedStepSound,
 } from './migrated-announcement.domain';
@@ -54,6 +55,21 @@ export class MigratedAnnouncementRepository {
         join "step" on "step"."task_id" = "task"."id"
         join "routine" on "routine"."user_id" = "task"."user_id"
         where "task"."user_id" = ${userId}`
+    );
+    return result.rows;
+  }
+
+  async setLoweredMusicPercent(userId: string, percent: number): Promise<void> {
+    await this.database.execute(
+      sql`update "routine" set "lowered_music_percent" = ${percent} where "user_id" = ${userId}`
+    );
+  }
+
+  async findAnnouncementMusic(userId: string): Promise<MigratedAnnouncementMusic[]> {
+    const result = await this.database.execute<MigratedAnnouncementMusic>(
+      sql`select "name", "announcement_music" as "announcementMusic",
+          "lowered_music_percent" as "loweredMusicPercent", "rewinds_music" as "rewindsMusic"
+        from "routine" where "user_id" = ${userId}`
     );
     return result.rows;
   }

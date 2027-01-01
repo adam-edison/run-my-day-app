@@ -14,6 +14,7 @@ export function Slider({
   largestValue,
   valueText,
   height,
+  isDisabled = false,
   dragProps,
   onChange,
 }: SliderProps) {
@@ -23,10 +24,12 @@ export function Slider({
 
   const moveBy = useCallback(
     (move: number) => {
-      const target = toSliderValue(value + move, largestValue);
-      onChange(target);
+      if (!isDisabled) {
+        const target = toSliderValue(value + move, largestValue);
+        onChange(target);
+      }
     },
-    [value, largestValue, onChange]
+    [value, largestValue, isDisabled, onChange]
   );
 
   useElementKeyDown({
@@ -51,7 +54,8 @@ export function Slider({
       aria-valuemax={Math.round(largestValue)}
       aria-valuenow={Math.floor(value)}
       aria-valuetext={valueText}
-      focusable
+      aria-disabled={isDisabled}
+      focusable={!isDisabled}
       accessibilityActions={moveActions}
       onAccessibilityAction={({ nativeEvent }) => {
         const move = toActionMove(nativeEvent.actionName);
@@ -59,6 +63,7 @@ export function Slider({
       }}
       style={[styles.slider, { height }]}
       {...dragProps}
+      pointerEvents={isDisabled ? 'none' : 'auto'}
     >
       <View pointerEvents="none" style={styles.rail}>
         <View style={[styles.passed, { width: left }]} />

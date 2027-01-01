@@ -1,5 +1,6 @@
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import type { Routine, RoutineSettings } from '../routine/routine.domain';
+import { toRoutineSettings } from '../routine/routine-settings.helpers';
 import type { RoundCounts } from '../task/step-loops.domain';
 import { toLoopsLeft, toRoundCounts } from '../task/step-loops.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
@@ -24,8 +25,7 @@ export function toRunSettings(content: RunContent): RoutineSettings {
     return { announcesStart: false, announcesEnd: false };
   }
 
-  const { announcesStart, announcesEnd, music } = content.routine;
-  return { announcesStart, announcesEnd, music };
+  return toRoutineSettings(content.routine);
 }
 
 export function toRunPlan(content: RunContent, history: DayAndTimeHistory, now: string): RunPlan {
@@ -137,9 +137,8 @@ function toEntryTasks(
     }
 
     const { id: routineId, name, isArchived } = entry.routine;
-    const { announcesStart, announcesEnd, music } = entry.routine;
     const key = `${index}:${routineId}`;
-    const inner = { key, name, routineId, announcesStart, announcesEnd, music };
+    const inner = { key, name, routineId, ...toRoutineSettings(entry.routine) };
     return isArchived ? [] : toEntryTasks(entry.routine, [...routines, inner]);
   });
 }

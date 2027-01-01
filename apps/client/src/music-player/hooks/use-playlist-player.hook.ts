@@ -3,7 +3,7 @@ import { useMusicPlayer } from './use-music-player.hook';
 
 export function usePlaylistPlayer({ id, order, places }: PlaylistPlayerInput): PlaylistPlayer {
   const { state, send } = useMusicPlayer();
-  const { current, source, isPlaying } = state;
+  const { current, source, isPlaying, isAppSpeaking } = state;
   const isSource = source.type === 'playlist' && source.playlistId === id;
   const currentKey = isSource && current !== null ? current.key : null;
 
@@ -12,6 +12,7 @@ export function usePlaylistPlayer({ id, order, places }: PlaylistPlayerInput): P
   return {
     currentKey,
     isPlaying,
+    isAppSpeaking,
     playAll: () => send({ type: 'playlistRequested', playlist: { ...playlist, startKey: null } }),
     playFrom: key => send({ type: 'playlistRequested', playlist: { ...playlist, startKey: key } }),
     togglePlace(key: string): void {

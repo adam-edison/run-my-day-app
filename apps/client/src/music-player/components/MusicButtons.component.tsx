@@ -11,16 +11,18 @@ import type { MusicButtonsProps } from '../music-player.domain';
 const smallIcon = { size: 19, strokeWidth: iconStrokeWidth };
 const largeIcon = { size: 22, strokeWidth: 2.25 };
 
-export function MusicButtons({ isPlaying, send }: MusicButtonsProps) {
+export function MusicButtons({ isPlaying, isDisabled, send }: MusicButtonsProps) {
   const { foreground } = useThemeColors();
   const ToggleIcon = isPlaying ? Pause : Play;
+  const buttonStyle = [styles.button, isDisabled && styles.disabledButton];
 
   return (
     <View style={styles.buttons}>
       <Pressable
         role="button"
         aria-label="Previous track"
-        style={styles.button}
+        disabled={isDisabled}
+        style={buttonStyle}
         onPress={() => send({ type: 'previousRequested' })}
       >
         <SkipBack {...smallIcon} color={foreground} aria-hidden />
@@ -28,7 +30,8 @@ export function MusicButtons({ isPlaying, send }: MusicButtonsProps) {
       <Pressable
         role="button"
         aria-label={isPlaying ? 'Pause the music' : 'Play the music'}
-        style={styles.button}
+        disabled={isDisabled}
+        style={buttonStyle}
         onPress={() => send({ type: isPlaying ? 'pauseRequested' : 'playRequested' })}
       >
         <ToggleIcon {...largeIcon} color={foreground} aria-hidden />
@@ -36,7 +39,8 @@ export function MusicButtons({ isPlaying, send }: MusicButtonsProps) {
       <Pressable
         role="button"
         aria-label="Next track"
-        style={styles.button}
+        disabled={isDisabled}
+        style={buttonStyle}
         onPress={() => send({ type: 'nextRequested' })}
       >
         <SkipForward {...smallIcon} color={foreground} aria-hidden />
@@ -48,4 +52,5 @@ export function MusicButtons({ isPlaying, send }: MusicButtonsProps) {
 const styles = StyleSheet.create({
   buttons: { flexDirection: 'row', flexShrink: 0 },
   button: { alignItems: 'center', justifyContent: 'center', width: 40, height: 40 },
+  disabledButton: { opacity: 0.42 },
 });

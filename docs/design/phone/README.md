@@ -167,6 +167,9 @@ mockup are samples.
   the music bar is above the bar of the running step.
   - The image is a music note until #915.
   - Pressing the image, the title, or the artist opens Track details of the track that plays.
+  - While the app speaks, every button that plays, pauses, or changes the music is gray and does
+    nothing. This includes the slider, and the play buttons on the Music pages. With "Pause the
+    music", the music bar then shows the play button.
   - Only the pictures of Home, the Music pages, the run screen, and the Calendar settings show this
     music bar. The other pictures still show an older bar of the running step, with a music icon.
 - A track in the Library has a + button on its left, which adds it to a playlist, and a play button on
@@ -179,7 +182,10 @@ mockup are samples.
   change it to "No music" or a playlist, and on a step also to one track.
   - A step with a playlist shows "Start" and "When the playlist ends". A step with one track shows
     only "When the track ends".
-  - The Music page of a routine without a playlist shows only this setting.
+  - The Music page of every routine also shows "During announcements", with "Lower the music" and
+    "Pause the music". "Lower it to" shows only with "Lower the music". The switch "Rewind after
+    announcements" always shows. With it, the music rewinds by the length of the announcement.
+  - The Music page shows the other settings only when the routine has a playlist.
 - Pressing a track in the Library opens Track details. Holding it or right-clicking it does the same.
   - Until #761, Track details only shows the values, as text without boxes and without Save. It also
     shows the album artist, the disc number, the track number, the length, and the date added.

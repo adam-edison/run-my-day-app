@@ -1,17 +1,16 @@
-import { maxBufferMinutes } from '@run-my-day/core/block';
 import { useState } from 'react';
 
-import { isWholeNumberBetween } from '../../form/whole-number.helpers';
-import { BUFFER_ERROR } from '../block.messages';
+import type { WholeNumberDialogInput } from '../number-dialog.domain';
+import { isWholeNumberBetween } from '../whole-number.helpers';
 
-export function useBufferDialog(bufferMinutes: number, onSave: (minutes: number) => void) {
+export function useWholeNumberDialog({ value, largestValue, onSave }: WholeNumberDialogInput) {
   const [isOpen, setIsOpen] = useState(false);
   const [text, setText] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   return {
     open(): void {
-      setText(`${bufferMinutes}`);
+      setText(`${value}`);
       setErrorMessage(null);
       setIsOpen(true);
     },
@@ -19,21 +18,21 @@ export function useBufferDialog(bufferMinutes: number, onSave: (minutes: number)
       isOpen,
       text,
       errorMessage,
-      onChange(value: string): void {
-        setText(value);
+      onChange(changed: string): void {
+        setText(changed);
         setErrorMessage(null);
       },
       onClose: () => setIsOpen(false),
       onSave(): void {
         const typed = text.trim();
 
-        if (!isWholeNumberBetween(typed, 0, maxBufferMinutes)) {
-          setErrorMessage(BUFFER_ERROR);
+        if (!isWholeNumberBetween(typed, 0, largestValue)) {
+          setErrorMessage(`Use a number from 0 to ${largestValue}.`);
           return;
         }
 
-        const minutes = Number(typed);
-        onSave(minutes);
+        const number = Number(typed);
+        onSave(number);
         setIsOpen(false);
       },
     },
