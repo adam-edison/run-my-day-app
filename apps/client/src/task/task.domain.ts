@@ -82,6 +82,7 @@ export interface StepEditorProps {
   onOpenSounds: () => void;
   onBack: () => void;
   onOpenMusic: () => void;
+  onOpenTask: () => void;
 }
 
 interface ItemSettingsProps {
@@ -97,6 +98,7 @@ export interface StepSettingsProps extends ItemSettingsProps {
   saveStatus: SaveStatus;
   onOpenSounds: () => void;
   onOpenMusic: () => void;
+  onOpenTask: () => void;
 }
 
 export interface StepGroupSettingsProps extends ItemSettingsProps {
@@ -180,6 +182,7 @@ export interface TooLongHeaderProps {
 
 export interface TooLongRowProps {
   step: TooLongStep;
+  onSplit: () => void;
 }
 
 export interface LimitHeaderProps {

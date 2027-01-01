@@ -1,8 +1,7 @@
 import { assertEvent } from 'xstate';
 
 import { isTaskChange } from '../task/completion-undo.helpers';
-import { toTaskProgress } from '../task/task-progress.helpers';
-import { readRequest } from './task-menu.helpers';
+import { readRequest, toMenuCompletion } from './task-menu.helpers';
 import type { TaskMenuEffects, TaskMenuEntry, TaskMenuPieceInput } from './task-menu.domain';
 
 export function hasUndo({ context }: Pick<TaskMenuPieceInput, 'context'>): boolean {
@@ -50,8 +49,11 @@ export function toRedoDroppedHistory({ context }: Pick<TaskMenuPieceInput, 'cont
 
 function toMadeEntries({ context, event }: TaskMenuPieceInput): TaskMenuEntry[] {
   assertEvent(event, 'changed');
-  const completion = { before: toTaskProgress(event.before), after: toTaskProgress(event.task) };
-  return isTaskChange(completion) ? [{ request: readRequest({ context }), completion }] : [];
+  const request = readRequest({ context });
+  const entry = { request, before: event.before, after: event.task };
+  const completion = toMenuCompletion(entry);
+  const isKept = request.change.type === 'split' || isTaskChange(completion);
+  return isKept ? [entry] : [];
 }
 
 function readLastEntry(entries: TaskMenuEntry[]): TaskMenuEntry {

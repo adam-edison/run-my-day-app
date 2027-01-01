@@ -20,6 +20,7 @@ export interface TaskListProps {
   highlightedId: string | null;
   onEndReached: () => void;
   onHoldTask: (task: TaskListItem) => void;
+  onSplitStep: (step: TooLongStep) => void;
 }
 
 export interface TaskRowSideProps extends Pick<TaskListItem, 'dueText' | 'dueStatus' | 'status'> {

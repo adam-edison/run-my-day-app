@@ -5,6 +5,7 @@ export type {
   TaskMenuChoices,
   TaskMenuNotice,
   TaskMenuShortcut,
+  TaskMenuSplit,
 } from './task-menu.domain';
 export { toPickedDateChange, toTaskMenuChoices } from './task-menu-choices.helpers';
 export { hasRedo, hasUndo } from './task-menu-history.helpers';

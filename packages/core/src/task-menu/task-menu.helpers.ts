@@ -1,7 +1,10 @@
 import { assertEvent } from 'xstate';
 
+import type { Completion } from '../task/completion-undo.domain';
+import { toTaskProgress } from '../task/task-progress.helpers';
 import type {
   TaskMenuEffects,
+  TaskMenuEntry,
   TaskMenuNotice,
   TaskMenuPieceInput,
   TaskMenuRequest,
@@ -31,8 +34,22 @@ export function toRequestContents(
   return { request: { task: context.task, changeId: effects.createId(), change }, notice: null };
 }
 
-export function toChangedNotice({ event }: TaskMenuPieceInput): { notice: TaskMenuNotice } {
+export function toSplitRequestContents(effects: TaskMenuEffects, { event }: TaskMenuPieceInput) {
+  assertEvent(event, 'splitChosen');
+  const { task, split } = event;
+  return { request: { task, changeId: effects.createId(), change: split }, notice: null };
+}
+
+export function toChangedNotice({ context, event }: TaskMenuPieceInput): {
+  notice: TaskMenuNotice;
+} {
   assertEvent(event, 'changed');
+  const { change } = readRequest({ context });
+
+  if (change.type === 'split') {
+    return { notice: { type: 'split', count: change.parts.length } };
+  }
+
   const { status, due } = event.task;
 
   if (status === 'archived') {
@@ -54,4 +71,11 @@ export function readRequest({ context }: Pick<TaskMenuPieceInput, 'context'>): T
   }
 
   return context.request;
+}
+
+export function toMenuCompletion({
+  before,
+  after,
+}: Pick<TaskMenuEntry, 'before' | 'after'>): Completion {
+  return { before: toTaskProgress(before), after: toTaskProgress(after) };
 }

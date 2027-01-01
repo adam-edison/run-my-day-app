@@ -1,7 +1,7 @@
-import type { Completion } from '../task/completion-undo.domain';
 import type { TaskChangeRequest } from '../task/task-change.domain';
 import type { UpdateTaskRequest } from '../task/task-request.domain';
 import type { Due, Task } from '../task/task.domain';
+import type { StepPart } from '../task-editor/step-split.domain';
 import type {
   TaskEditorApiInterface,
   TaskEditorRefusal,
@@ -26,14 +26,22 @@ export interface TaskMenuChoices {
   canRemoveDate: boolean;
 }
 
+export interface TaskMenuSplit {
+  type: 'split';
+  stepId: string;
+  parts: StepPart[];
+}
+
 export type TaskMenuChange =
   | { type: 'save'; fields: Pick<UpdateTaskRequest, 'due' | 'repeat' | 'status'> }
-  | { type: 'nextDate' };
+  | { type: 'nextDate' }
+  | TaskMenuSplit;
 
 export type TaskMenuNotice =
   | { type: 'dueMoved'; due: Due }
   | { type: 'dateRemoved' }
   | { type: 'archived' }
+  | { type: 'split'; count: number }
   | { type: 'refused'; rejection: TaskEditorRejection }
   | { type: 'failed' };
 
@@ -51,6 +59,11 @@ export interface TaskMenuEffects {
   refreshTasks(): void;
 }
 
+export interface TaskMenuTools {
+  taskApi: TaskMenuApiInterface;
+  createId: TaskMenuEffects['createId'];
+}
+
 export interface TaskMenuRequest {
   task: Task;
   changeId: string;
@@ -59,7 +72,8 @@ export interface TaskMenuRequest {
 
 export interface TaskMenuEntry {
   request: TaskMenuRequest;
-  completion: Completion;
+  before: Task;
+  after: Task;
 }
 
 interface TaskMenuContext {
@@ -74,6 +88,7 @@ export type TaskMenuEvent =
   | { type: 'opened'; task: Task }
   | { type: 'closed' }
   | { type: 'changeChosen'; change: TaskMenuChange }
+  | { type: 'splitChosen'; task: Task; split: TaskMenuSplit }
   | { type: 'undoPressed' }
   | { type: 'redoPressed' }
   | { type: 'noticeClosed' }

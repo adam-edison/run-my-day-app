@@ -13,6 +13,7 @@ import type { StepSettingsProps } from '../task.domain';
 import { StepDigitDialogs } from './StepDigitDialogs.component';
 import { StepMusicRow } from './StepMusicRow.component';
 import { StepNameField } from './StepNameField.component';
+import { StepSplitButton } from './StepSplitButton.component';
 import { StepStatusRow } from './StepStatusRow.component';
 import { SettingValueRow } from '../../layout/components/SettingValueRow.component';
 
@@ -26,6 +27,7 @@ export function StepSettings({
   saveStatus,
   onOpenSounds,
   onOpenMusic,
+  onOpenTask,
 }: StepSettingsProps) {
   const ownSounds = useOwnSounds();
   const [openEntry, setOpenEntry] = useState<StepDigitEntry | null>(null);
@@ -93,6 +95,7 @@ export function StepSettings({
         saveStatus={saveStatus}
         isSettled={statusAccess === 'open'}
       />
+      {canEdit && <StepSplitButton step={step} stepActions={stepActions} onOpenTask={onOpenTask} />}
       <StepDigitDialogs
         openEntry={openEntry}
         name={title}

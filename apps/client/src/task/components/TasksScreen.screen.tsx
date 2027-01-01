@@ -5,8 +5,8 @@ import { useState } from 'react';
 import { useLabelChange } from '../../label/hooks/use-label-change.hook';
 import { QuerySheets } from '../../list-query/components/QuerySheets.component';
 import type { QuerySheet } from '../../list-query/list-query.domain';
-import { ClosableToast } from '../../layout/components/ClosableToast.component';
 import { useScreenToast } from '../../layout/hooks/use-screen-toast.hook';
+import { useShareViewLimit } from '../../navigation/hooks/use-share-view-limit.hook';
 import { useShareViewValues } from '../../navigation/hooks/use-share-view-values.hook';
 import { OrderQuestion } from '../../task-view/components/OrderQuestion.component';
 import { TaskViewDialogs } from '../../task-view/components/TaskViewDialogs.component';
@@ -17,13 +17,16 @@ import { useOpenPlan } from '../../task-view/hooks/use-open-plan.hook';
 import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.hook';
 import { useTaskViews } from '../../task-view/hooks/use-task-views.hook';
 import { useAddedTask } from '../hooks/use-added-task.hook';
+import { useLongStepSplit } from '../hooks/use-long-step-split.hook';
 import { useTaskMenu } from '../hooks/use-task-menu.hook';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
 import type { TaskListView, TasksScreenProps } from '../task.domain';
 import { DueDialog } from './DueDialog.component';
+import { StepSplitSheet } from './StepSplitSheet.component';
 import { TaskListMessage } from './TaskListMessage.component';
 import { TaskList } from './TaskList.component';
 import { TaskMenu } from './TaskMenu.component';
+import { TaskMenuToast } from './TaskMenuToast.component';
 
 export function TasksScreen({ openedViewId }: TasksScreenProps) {
   const taskViews = useTaskViews(openedViewId);
@@ -35,11 +38,13 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
   const { query, revealRow } = list;
   const addedId = useAddedTask({ send, actorRef, query, revealRow });
   const menu = useTaskMenu(state.page, refreshTasks);
-  useScreenToast(<ClosableToast {...menu.toastProps} />);
+  useScreenToast(<TaskMenuToast {...menu.toastProps} />);
+  const longStepSplit = useLongStepSplit(state.page, menu.splitStep);
   const openPlan = useOpenPlan(taskViews, menu.forgetChanges);
   const [openSheet, setOpenSheet] = useState<QuerySheet | null>(null);
   useShareViewValues(picker.newTaskValues);
   const { matchCount, conditionCount, sortListProps, viewLimitProps } = picker;
+  useShareViewLimit(viewLimitProps.limit);
   const view = toTaskListView(state, picker.isNarrowed);
 
   if (view === 'loading' || view === 'loadFailed' || view === 'empty') {
@@ -82,6 +87,7 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
           highlightedId={addedId}
           onEndReached={list.loadMoreTasks}
           onHoldTask={menu.open}
+          onSplitStep={longStepSplit.open}
         />
       ) : (
         <TaskListMessage view={view} onRetry={refreshTasks} />
@@ -96,6 +102,7 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
         onClose={() => setOpenSheet(null)}
       />
       <TaskViewLimitSheet {...viewLimitProps} />
+      <StepSplitSheet {...longStepSplit.sheetProps} limit={viewLimitProps.limit} />
       <TaskViewDialogs
         saveViewProps={picker.saveViewProps}
         renameViewProps={picker.renameViewProps}

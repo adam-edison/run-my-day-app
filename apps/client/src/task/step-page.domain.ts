@@ -17,6 +17,7 @@ export interface StepPageInput {
 export interface StepEditorScreenProps extends StepMusicChoiceScreenProps {
   onOpenSounds: () => void;
   onOpenMusic: () => void;
+  onOpenTask: () => void;
 }
 
 export interface StepMusicRowProps {

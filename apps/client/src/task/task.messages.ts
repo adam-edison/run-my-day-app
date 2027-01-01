@@ -14,6 +14,7 @@ import type { TaskMenuNotice } from '@run-my-day/core/task-menu';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 
 import { SAVE_STATUS_TEXTS } from '../form/autosave.messages';
+import { toSplitText } from './step-split.messages';
 import type { TaskListMessageProps } from './task.domain';
 
 const TASK_SAVE_ERRORS: Record<TaskRejection, string> = {
@@ -115,6 +116,10 @@ export function toTaskMenuNoticeText(
   if (notice.type === 'dueMoved') {
     const due = toDueHere(notice.due, moment);
     return `Due ${toNextDueText({ due, today })}.`;
+  }
+
+  if (notice.type === 'split') {
+    return `${toSplitText(notice.count)}.`;
   }
 
   return notice.type === 'refused'
