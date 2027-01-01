@@ -284,10 +284,10 @@ mockup are samples.
       task, such as "Full, today at 17:30". Pressing a block there opens its page.
     - A task without a due date shows only when no block has it. These tasks are last, under "No due
       date and no block".
-    - Without an unscheduled task, a message says "In the next 7 days, every task has a block in time."
+    - Without an unscheduled task, a message says "In the next 7 days, every task has a block."
       The number is the one in the settings.
     - When the calendar has been read for fewer days, the line under the list says until when. The
-      message is then "Every task has a block in time."
+      message is then "Every task has a block."
     - "Look for unscheduled tasks" in the Calendar settings sets the number of days.
   - "Overbooked", "Unscheduled", and the plan of one block each have their own ticket.
 - The three-dot menu of a view that you made has Plan, which opens the plan of that view (#961). The
