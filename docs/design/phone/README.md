@@ -247,6 +247,10 @@ mockup are samples.
   - Its nested tags are hidden during the drag, and move with it.
 - A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
   no handles.
+- The page "Create an account" has the field "Invitation code" below the password when the server asks
+  for a code (#1070). An invitation link fills in the code. When the server asks for no code, the page
+  has no such field.
+  - A code that does not work shows a message above the button. Everything that you typed stays.
 - Every calendar that chooses a date has a small arrow after its month and year, such as "December 2026".
   Pressing the month and year opens "Choose a year", a sheet with the year of the calendar, the 5 years
   before it, and the 5 years after it. Pressing a year opens its months, and pressing a month shows that
