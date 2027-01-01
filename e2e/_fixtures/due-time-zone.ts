@@ -22,7 +22,7 @@ export async function checkTimeZoneInDueDialog(page: Page): Promise<void> {
       .getByRole('radio', { name: /Port-au-Prince/ })
       .click();
     const button = dialog.getByRole('button', { name: 'Time zone, Port-au-Prince' });
-    const line = dialog.getByText(/^Jun 1 2027 \d\d:45 in /);
+    const line = dialog.getByText(/^Jun 1 2083 \d\d:45 in /);
     await expect(line).toBeVisible();
     expect(await isAbove(line, button)).toBe(true);
     expect(await isAbove(button, dialog.getByRole('button', { name: /^Repeat, / }))).toBe(true);

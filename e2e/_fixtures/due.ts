@@ -43,16 +43,16 @@ export async function openHardestDueDialog(page: Page, email: string): Promise<v
   const dialog = dueDateDialog(page);
   const endCalendar = endDateDialog(page);
 
-  await openDueDialogOnDate(page, email, '2027-05-10');
+  await openDueDialogOnDate(page, email, '2083-05-10');
   await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
   await page.getByRole('menuitem', { name: /^Every weekday/ }).click();
   await chooseRepeatEnds(page, 'Endless', 'End by a date');
-  await expect(endCalendar.getByText('Choose a date on or after May 10 2027')).toBeVisible();
-  await endCalendar.getByRole('button', { name: 'May 30, 2027' }).click();
+  await expect(endCalendar.getByText('Choose a date on or after May 10 2083')).toBeVisible();
+  await endCalendar.getByRole('button', { name: 'May 30, 2083' }).click();
   await expect(endCalendar).toBeHidden();
-  await expect(repeatEndsBox(page, 'On May 30 2027')).toBeVisible();
+  await expect(repeatEndsBox(page, 'On May 30 2083')).toBeVisible();
 
-  await dialog.getByRole('button', { name: /^May 31, 2027/ }).click();
+  await dialog.getByRole('button', { name: /^May 31, 2083/ }).click();
   await dialog.getByRole('button', { name: 'Set date' }).click();
   await expect(dialog.getByText('Choose an end date after the due date.')).toBeVisible();
 }
