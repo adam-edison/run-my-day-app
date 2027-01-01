@@ -76,8 +76,8 @@ mockup are samples.
   - A search shows only the matching steps of a run, with the rows around them.
 - The + button adds a task, a routine, or a block from any page. When you close the window, the app
   opens the list with the last item that you added, and highlights that item.
-  - The window starts with Block on the Blocks page, and with Routine on the Routines page. On every
-    other page it starts with Task, except on the page of one task.
+  - The window starts with Block on Home and on the Blocks page, and with Routine on the Routines
+    page. On every other page it starts with Task, except on the page of one task.
   - The highlight goes away after 5 seconds. A search in that list is cleared.
   - A new task that matches the open view shows in that view. Any other new task shows in "All tasks".
   - A filter that you did not save stays, also when it hides the new task.

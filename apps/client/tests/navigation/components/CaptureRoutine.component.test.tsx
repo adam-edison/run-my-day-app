@@ -8,7 +8,7 @@ import { goBackFromAddWindow } from '../../_fixtures/task/add-window';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('adding a routine from the add window', () => {
-  it.each(['/', '/tasks', '/history', '/library'])(
+  it.each(['/tasks', '/history', '/library'])(
     'opens with Task chosen, and offers Task, Routine, and Block, on %s',
     async path => {
       await openTasks(createAppClientsFake(), path);
@@ -24,6 +24,7 @@ describe('adding a routine from the add window', () => {
   );
 
   it.each([
+    { path: '/', kind: 'Block', field: 'Block name' },
     { path: '/routines', kind: 'Routine', field: 'Routine name' },
     { path: '/blocks', kind: 'Block', field: 'Block name' },
   ])(

@@ -7,9 +7,14 @@ export const listPaths = {
   block: '/blocks',
 } as const;
 
+const pageKinds: Partial<Record<string, SavedKind>> = {
+  '/': 'block',
+  [listPaths.block]: 'block',
+  [listPaths.routine]: 'routine',
+};
+
 export function toPageKind(pathname: string): SavedKind | null {
-  const kinds = ['routine', 'block'] as const;
-  return kinds.find(kind => listPaths[kind] === pathname) ?? null;
+  return pageKinds[pathname] ?? null;
 }
 
 export function toCaptureKinds(stepAdder: StepAdder | null): CaptureKind[] {

@@ -1510,7 +1510,7 @@ Object.assign(ACTIONS, {
   select: closing(ACTIONS.select), inserting: closing(ACTIONS.inserting), archiveTask: closing(ACTIONS.archiveTask), archiveRoutine: closing(ACTIONS.archiveRoutine),
   commentImage: () => { state.comment = `${state.comment}${state.comment ? '\n' : ''}![photo.jpg](photo.jpg)`; },
   missedMore: (index, node) => openPick(node, 'Missed step', ['Run now', 'Make a task', 'Dismiss'], null, (choice) => { state.dismissed = [...(state.dismissed ?? []), Number(index)]; const name = ['Take vitamins', 'Check calendar'][index]; if (choice === 'Run now') startRun(name, [{ k: 'timer', n: name, s: 60 }]); if (choice === 'Make a task') { const task = newTask({ title: name, due: due(TODAY) }); goTo('Tasks', task.id); } }),
-  adder: () => openAdder(canAddSteps() ? 'Step' : ['Routines', 'Blocks'].includes(here()) ? here() : 'Tasks'),
+  adder: () => openAdder(canAddSteps() ? 'Step' : ({ Home: 'Blocks', Blocks: 'Blocks', Routines: 'Routines' })[here()] ?? 'Tasks'),
   draftLength: () => { const draft = draftOf(state.adding); keypad('Step length', '', 'time', toDigits(draft.t ?? 300), 'OK', (n) => { if (!n) return 'Enter at least 1 second.'; if (n > 86400) return 'A step can be up to 24 hours long.'; draft.t = n; return null; }); },
   draftLoops: () => { const draft = draftOf(state.adding); keypad('Loops', '', 'count', String(draft.loops ?? 1), 'OK', (n) => { if (n < 1 || n > 999) return 'Use a number from 1 to 999.'; draft.loops = n; return null; }); },
   addKind: (page) => { const { title } = draftOf(state.adding); state.adding = page; draftOf(page).title = title; focusLater('new'); },
