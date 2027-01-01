@@ -224,8 +224,9 @@ mockup are samples.
   - During the drag, each group has a space of 24 pixels below it. A row dropped there is right below the
     group, and outside of it. So you drag a step further down to take it out of an open group.
   - Every place has at least 20 pixels of the finger's path.
-  - A place that is not allowed has no line and no outline, and the row follows the finger. When you let
-    go there, the row goes back, and a message says why.
+  - A place that is not allowed has no line and no outline. The row follows the finger, and has a red
+    "not allowed" sign to the right of its name. When you let go there, the row goes back, and a message
+    says why.
 - A row of the step list only shows its step. Pressing the row opens the step editor, which is a page
   of its own. A step group has the same kind of page.
 - The form of the + button has no boxes. Each value is an icon with text, two on a line, and "Add" is
