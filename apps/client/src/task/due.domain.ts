@@ -106,6 +106,13 @@ export interface DueTimeZoneRowProps extends DueTimeZoneControls {
   canEdit: boolean;
 }
 
+export interface DueClearButtonProps {
+  label: string;
+  canEdit: boolean;
+  fieldRef: RefObject<ComponentRef<typeof TextInput> | null>;
+  onClear: () => void;
+}
+
 export interface DueTimeFieldProps extends DueTimeControls {
   canEdit: boolean;
   onSet: () => void;

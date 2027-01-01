@@ -232,8 +232,11 @@ mockup are samples.
   - The year of the calendar has a check mark. Its month has one only in the list of that year. You see
     every year and every month without scrolling.
   - Closing either sheet leaves the calendar as it was. The chosen date never changes here.
-  - Only the pictures of the due date and of these two sheets show the arrow. The other pictures of a
-    calendar are older.
+  - Only the pictures of the due date, of its time zone, and of these two sheets show the arrow. The
+    other pictures of a calendar are older.
+- On the Due page, the date field and the time field each have an X that clears the field. An empty field
+  has no X. In the time field, the X is on the left of the clock icon, which opens the
+  clock. The clock icon never moves, so you do not press the X by mistake.
 - The three-dot menu of a block has Plan, which opens the plan of that block. It looks like the
   plan of a task view, with the name of the block at the top.
   - It has Week and Month, and opens on Week. It has no Year, because the calendar is read at most 90
