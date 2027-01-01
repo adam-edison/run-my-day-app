@@ -78,6 +78,7 @@ export type BlockEditorEvent =
     }
   | { type: 'undoRequested' }
   | { type: 'redoRequested' }
+  | { type: 'pageLeft' }
   | { type: 'saved'; block: Block }
   | { type: 'saveRefused'; problem: BlockProblem }
   | { type: 'saveUnconfirmed' }

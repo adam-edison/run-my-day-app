@@ -7,6 +7,7 @@
   "type": "module",
   "exports": {
     "./activity-log": "./src/activity-log/activity-log.ts",
+    "./area-pages": "./src/area-pages/area-pages.ts",
     "./announcement": "./src/announcement/announcement.ts",
     "./authentication": "./src/authentication/authentication.ts",
     "./block": "./src/block/block.ts",
