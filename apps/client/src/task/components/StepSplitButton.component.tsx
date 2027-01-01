@@ -19,7 +19,7 @@ export function StepSplitButton({ step, stepActions, onOpenTask }: StepSplitButt
       <Button
         title="Split"
         icon={Scissors}
-        disabled={estimateSeconds < fewestStepParts}
+        disabled={title.trim() === '' || estimateSeconds < fewestStepParts}
         onPress={() => setOpenStep({ key, title, estimateSeconds })}
       />
       <StepSplitSheet

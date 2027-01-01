@@ -3,7 +3,7 @@ import { Pressable, Text } from 'react-native';
 import { ClosableToast } from '../../layout/components/ClosableToast.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily } from '../../theme/theme.domain';
-import type { UndoToastProps } from '../step-split.domain';
+import type { UndoToastProps } from '../toast.domain';
 
 export function UndoToast({ message, undoLabel, canUndo, onUndo, onClose }: UndoToastProps) {
   const styles = useStyles();

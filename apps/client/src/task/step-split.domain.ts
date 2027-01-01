@@ -1,10 +1,7 @@
-import type { DueCalendarSettings } from '@run-my-day/core/due-dialog';
 import type { Task } from '@run-my-day/core/task';
 import type { HistoryEntry, StepDraft, StepPart } from '@run-my-day/core/task-editor';
-import type { TaskMenuNotice } from '@run-my-day/core/task-menu';
 import type { TaskViewLimit } from '@run-my-day/core/task-view';
 
-import type { UndoControls } from '../form/editor.domain';
 import type { StepListProps } from './step.domain';
 
 export interface SplitStep extends StepPart {
@@ -55,19 +52,4 @@ export interface StepSplitButtonProps {
   step: StepDraft;
   stepActions: StepListProps['stepActions'];
   onOpenTask: () => void;
-}
-
-export interface UndoToastProps {
-  message: string | null;
-  undoLabel: string;
-  canUndo: boolean;
-  onUndo: () => void;
-  onClose: () => void;
-}
-
-export interface TaskMenuToastProps {
-  notice: TaskMenuNotice | null;
-  calendarSettings: DueCalendarSettings;
-  undoControls: Pick<UndoControls, 'canUndo' | 'onUndo'>;
-  onClose: () => void;
 }

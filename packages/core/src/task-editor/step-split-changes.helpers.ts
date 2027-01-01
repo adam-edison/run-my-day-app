@@ -11,22 +11,26 @@ import type {
 import { splitStepDraft } from './step-split.helpers';
 import { toDraftChange, toTaskDraft } from './task-draft-changes.helpers';
 
-export function toLatestStepSplit(shown: Task, latest: Task, split: StepSplit): LatestStepSplit {
-  const shownStep = shown.steps.find(({ id }) => id === split.key);
+export function toLatestStepSplit(latest: Task, split: StepSplit): LatestStepSplit {
   const step = latest.steps.find(({ id }) => id === split.key);
 
   if (step === undefined) {
-    return { type: 'refused', refusal: 'notFound' };
-  }
-
-  const isSameStep =
-    step.title === shownStep?.title && step.estimateSeconds === shownStep.estimateSeconds;
-
-  if (!isSameStep || step.status === 'done') {
     return { type: 'refused', refusal: 'stepChanged' };
   }
 
+  if (step.status === 'done') {
+    return { type: 'refused', refusal: 'doneStepLocked' };
+  }
+
   return { type: 'split', stepChanges: toStepSplitChanges(latest, split) };
+}
+
+export function isStepReshaped(before: Task, latest: Task, stepId: string): boolean {
+  const shapes = [before, latest].map(({ steps }) => {
+    const step = steps.find(({ id }) => id === stepId);
+    return [step?.title, step?.estimateSeconds];
+  });
+  return !isSameValue(shapes[0], shapes[1]);
 }
 
 export function toStepSplitUndo(

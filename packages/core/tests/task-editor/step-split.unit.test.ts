@@ -43,6 +43,13 @@ describe('the new steps that a split offers', () => {
     }
   );
 
+  it('leaves out the space at the end of the old name', () => {
+    expect(toStepParts({ title: 'Run the cleaner ', estimateSeconds: 900 }, 2)).toMatchObject([
+      { title: 'Run the cleaner 1' },
+      { title: 'Run the cleaner 2' },
+    ]);
+  });
+
   it('makes the lengths equal again with 3 steps, and keeps the name that you typed', () => {
     const typed = [
       { title: 'Load the cleaner', estimateSeconds: 60 },

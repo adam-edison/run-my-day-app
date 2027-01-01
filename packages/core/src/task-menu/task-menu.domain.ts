@@ -1,7 +1,7 @@
 import type { TaskChangeRequest } from '../task/task-change.domain';
 import type { UpdateTaskRequest } from '../task/task-request.domain';
 import type { Due, Task } from '../task/task.domain';
-import type { StepPart } from '../task-editor/step-split.domain';
+import type { StepSplitPart } from '../task-editor/step-split.domain';
 import type {
   TaskEditorApiInterface,
   TaskEditorRefusal,
@@ -29,7 +29,7 @@ export interface TaskMenuChoices {
 export interface TaskMenuSplit {
   type: 'split';
   stepId: string;
-  parts: StepPart[];
+  parts: StepSplitPart[];
 }
 
 export type TaskMenuChange =

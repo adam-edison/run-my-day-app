@@ -44,7 +44,7 @@ describe('refusing a split, its Undo, or its Redo on the Tasks page', () => {
     ]);
   });
 
-  it('says that the step is missing when it was deleted before Redo', async () => {
+  it('says that the step changed when it was deleted before Redo', async () => {
     const task = toDishwasher();
     const taskApi = new KeptTasksFake([task], moment);
     const actor = startKeptMenu(taskApi);
@@ -60,7 +60,10 @@ describe('refusing a split, its Undo, or its Redo on the Tasks page', () => {
     actor.send({ type: 'redoPressed' });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(actor.getSnapshot().context.notice).toEqual({ type: 'refused', rejection: 'notFound' });
+    expect(actor.getSnapshot().context.notice).toEqual({
+      type: 'refused',
+      rejection: 'stepChanged',
+    });
     expect(readDishwasherSteps(taskApi)).toEqual([['Floor', 300]]);
   });
 
@@ -108,7 +111,7 @@ describe('refusing a split, its Undo, or its Redo on the Tasks page', () => {
 
     expect(actor.getSnapshot().context.notice).toEqual({
       type: 'refused',
-      rejection: 'stepChanged',
+      rejection: 'doneStepLocked',
     });
     expect(readDishwasherSteps(taskApi)).toEqual([
       ['Run the cleaner', 900],

@@ -37,7 +37,9 @@ export function toRequestContents(
 export function toSplitRequestContents(effects: TaskMenuEffects, { event }: TaskMenuPieceInput) {
   assertEvent(event, 'splitChosen');
   const { task, split } = event;
-  return { request: { task, changeId: effects.createId(), change: split }, notice: null };
+  const parts = split.parts.map(part => ({ ...part, key: effects.createId() }));
+  const change = { ...split, parts };
+  return { request: { task, changeId: effects.createId(), change }, notice: null };
 }
 
 export function toChangedNotice({ context, event }: TaskMenuPieceInput): {

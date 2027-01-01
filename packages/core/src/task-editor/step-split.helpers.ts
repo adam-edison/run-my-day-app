@@ -12,7 +12,7 @@ import {
   withStepItems,
 } from './step-items.helpers';
 import { fewestStepParts, type StepPart, type StepSplit } from './step-split.domain';
-import { toStepAddErrors } from './task-changes.helpers';
+import { toLengthErrors } from './task-changes.helpers';
 import type { TaskDraft } from './task-editor.domain';
 
 const SECONDS_PER_MINUTE = 60;
@@ -32,7 +32,7 @@ export function toStepParts({ title, estimateSeconds }: StepPart, count: number)
     const units = index < longerCount ? fewestUnits + 1 : fewestUnits;
     const secondsLeftOver = index === count - 1 ? estimateSeconds % unitSeconds : 0;
     return {
-      title: `${title} ${index + 1}`,
+      title: `${title.trim()} ${index + 1}`,
       estimateSeconds: units * unitSeconds + secondsLeftOver,
     };
   });
@@ -54,8 +54,8 @@ export function splitStepDraft(draft: TaskDraft, { key, parts, toKey }: StepSpli
     return draft;
   }
 
-  const added = parts.map(({ title, estimateSeconds }, index) => {
-    const kept = index === 0 ? step : toNextPart(step, toKey);
+  const added = parts.map(({ title, estimateSeconds, key: partKey }, index) => {
+    const kept = index === 0 ? step : toNextPart(step, partKey ?? toKey(), toKey);
     return {
       type: 'step' as const,
       step: { ...kept, title: title.trim(), estimateSeconds },
@@ -77,11 +77,10 @@ export function toStepSplitErrors(draft: TaskDraft, split: StepSplit): string[] 
   }
 
   const splitDraft = splitStepDraft(draft, split);
-  return toStepAddErrors(splitDraft);
+  return toLengthErrors(splitDraft);
 }
 
-function toNextPart(step: StepDraft, toKey: () => string): StepDraft {
-  const key = toKey();
+function toNextPart(step: StepDraft, key: string, toKey: () => string): StepDraft {
   const { status, timeSpentSeconds, elapsedSeconds } = freshProgress;
   const startSounds = toCopiedStartSounds(step, key, toKey);
   return { ...step, ...startSounds, key, status, timeSpentSeconds, elapsedSeconds };

@@ -1,5 +1,5 @@
 import { ClosableToast } from '../../layout/components/ClosableToast.component';
-import type { TaskMenuToastProps } from '../step-split.domain';
+import type { TaskMenuToastProps } from '../toast.domain';
 import { UNDO_SPLIT_LABEL } from '../step-split.messages';
 import { toTaskMenuNoticeText } from '../task.messages';
 import { UndoToast } from './UndoToast.component';

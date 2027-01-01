@@ -17,8 +17,8 @@ export function readUndoEntry({ context }: Pick<TaskMenuPieceInput, 'context'>):
 }
 
 export function toRedoRequestContents(effects: TaskMenuEffects, { context }: TaskMenuPieceInput) {
-  const { request } = readLastEntry(context.redoEntries);
-  return { request: { ...request, changeId: effects.createId() } };
+  const { request, before } = readLastEntry(context.redoEntries);
+  return { request: { ...request, task: before, changeId: effects.createId() } };
 }
 
 export function toChangedHistory(input: TaskMenuPieceInput) {

@@ -1,7 +1,6 @@
 import { ClosableToast } from '../../layout/components/ClosableToast.component';
 import type { OpenTask } from '../open-task.domain';
 import { UNDO_SPLIT_LABEL } from '../step-split.messages';
-import { CompletionToast } from './CompletionToast.component';
 import { UndoToast } from './UndoToast.component';
 
 export function TaskEditorToast({ editor }: Pick<OpenTask, 'editor'>) {
@@ -24,7 +23,8 @@ export function TaskEditorToast({ editor }: Pick<OpenTask, 'editor'>) {
   }
 
   return (
-    <CompletionToast
+    <UndoToast
+      undoLabel="Undo the completion"
       message={completion.message}
       canUndo={state.canUndo}
       onUndo={editor.undo}

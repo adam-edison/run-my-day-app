@@ -8,9 +8,13 @@ export interface StepPart {
   estimateSeconds: number;
 }
 
+export interface StepSplitPart extends StepPart {
+  key?: string;
+}
+
 export interface StepSplit {
   key: string;
-  parts: StepPart[];
+  parts: StepSplitPart[];
   toKey: () => string;
 }
 
@@ -19,7 +23,7 @@ export type StepSplitUndo =
 
 export type LatestStepSplit =
   | { type: 'split'; stepChanges: StepChanges }
-  | { type: 'refused'; refusal: 'notFound' | 'stepChanged' };
+  | { type: 'refused'; refusal: 'doneStepLocked' | 'stepChanged' };
 
 export interface SavedStepSplit {
   stepId: string;

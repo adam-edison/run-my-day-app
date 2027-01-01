@@ -129,6 +129,18 @@ describe('"Split" on the page of a step', () => {
     expect(await screen.findByRole('button', { name: 'Split' })).toBeDisabled();
   });
 
+  it('is off while the step has no name', async () => {
+    const taskApi = new TaskApiFake([toGymTask('ready')]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await openStep(user, 'Pack gym bag');
+    expect(await screen.findByRole('button', { name: 'Split' })).toBeEnabled();
+
+    await user.clear(screen.getByDisplayValue('Pack gym bag'));
+
+    expect(screen.getByRole('button', { name: 'Split' })).toBeDisabled();
+  });
+
   it('is missing on the page of a step of an Archived task', async () => {
     const taskApi = new TaskApiFake([{ ...toGymTask('ready'), status: 'archived' }]);
     await openTasks(

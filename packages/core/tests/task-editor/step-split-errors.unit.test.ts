@@ -41,4 +41,19 @@ describe('the errors of a split', () => {
     expect(tooLong).toEqual(['A task can be at most 24 hours.']);
     expect(fitting).toEqual([]);
   });
+
+  it('ignores another step without a name', () => {
+    const draft = toTaskDraft([{ ...cleaner, key: 'unnamed', title: '' }, cleaner]);
+
+    const errors = toStepSplitErrors(draft, {
+      key: 'cleaner',
+      parts: [
+        { title: 'Load', estimateSeconds: 480 },
+        { title: 'Run', estimateSeconds: 420 },
+      ],
+      toKey: toKeyMaker('new'),
+    });
+
+    expect(errors).toEqual([]);
+  });
 });
