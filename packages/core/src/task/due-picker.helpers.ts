@@ -8,6 +8,8 @@ const daysPerWeek = 7;
 const calendarWeeks = 6;
 
 const yearsOnEachSide = 5;
+const firstCalendarYear = 1;
+const lastCalendarYear = 9999;
 
 const monthNames = [
   'January',
@@ -58,8 +60,9 @@ export function toShiftedMonth(month: string, change: number): string {
 
 export function toCalendarYears(month: string): CalendarChoice[] {
   const shownYear = Temporal.PlainYearMonth.from(month).year;
-  const firstYear = shownYear - yearsOnEachSide;
-  return Array.from({ length: yearsOnEachSide * 2 + 1 }, (_, index) => {
+  const firstYear = Math.max(shownYear - yearsOnEachSide, firstCalendarYear);
+  const lastYear = Math.min(shownYear + yearsOnEachSide, lastCalendarYear);
+  return Array.from({ length: lastYear - firstYear + 1 }, (_, index) => {
     const year = firstYear + index;
     return { value: `${year}`, label: `${year}`, isShown: year === shownYear };
   });

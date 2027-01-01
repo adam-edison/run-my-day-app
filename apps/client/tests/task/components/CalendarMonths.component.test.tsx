@@ -25,7 +25,7 @@ describe('lists of years and months in the calendars', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     const dialog = await openDueDialog(user);
-    await user.press(dialog.getByText('April 2025'));
+    await user.press(dialog.getByRole('button', { name: 'April 2025, choose a year and a month' }));
 
     expect(screen.getByText('Choose a year')).toBeOnTheScreen();
     expect(screen.getAllByRole('radio')).toHaveLength(11);
@@ -55,7 +55,7 @@ describe('lists of years and months in the calendars', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     const dialog = await openDueDialog(user);
-    await user.press(dialog.getByText('June 2027'));
+    await user.press(dialog.getByRole('button', { name: 'June 2027, choose a year and a month' }));
     await user.press(screen.getByRole('radio', { name: '2027' }));
 
     expect(screen.getByRole('radio', { checked: true })).toHaveTextContent('June');
@@ -68,7 +68,7 @@ describe('lists of years and months in the calendars', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const dialog = await openDueDialog(user);
 
-    await user.press(dialog.getByText('June 2027'));
+    await user.press(dialog.getByRole('button', { name: 'June 2027, choose a year and a month' }));
     await user.press(screen.getByRole('radio', { name: '2028' }));
     const modals = screen.container.queryAll(
       node => typeof node.props.onRequestClose === 'function'
@@ -77,7 +77,7 @@ describe('lists of years and months in the calendars', () => {
     expect(screen.queryAllByRole('radio')).toEqual([]);
     expect(dialog.getByText('June 2027')).toBeOnTheScreen();
 
-    await user.press(dialog.getByText('June 2027'));
+    await user.press(dialog.getByRole('button', { name: 'June 2027, choose a year and a month' }));
     await user.press(screen.getByRole('radio', { name: '2028' }));
     await user.press(
       getOnlyHostElement(
@@ -87,13 +87,13 @@ describe('lists of years and months in the calendars', () => {
     expect(screen.queryAllByRole('radio')).toEqual([]);
     expect(dialog.getByText('June 2027')).toBeOnTheScreen();
 
-    await user.press(dialog.getByText('June 2027'));
+    await user.press(dialog.getByRole('button', { name: 'June 2027, choose a year and a month' }));
     await user.press(screen.getByRole('radio', { name: '2028' }));
     await user.press(screen.getAllByRole('button', { name: 'Close' }).at(-1)!);
     expect(screen.queryAllByRole('radio')).toEqual([]);
     expect(dialog.getByText('June 2027')).toBeOnTheScreen();
 
-    await user.press(dialog.getByText('June 2027'));
+    await user.press(dialog.getByRole('button', { name: 'June 2027, choose a year and a month' }));
     expect(screen.getByText('Choose a year')).toBeOnTheScreen();
   });
 
@@ -104,10 +104,10 @@ describe('lists of years and months in the calendars', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     const dialog = await openDueDialog(user);
-    await user.press(dialog.getByText('June 2027'));
+    await user.press(dialog.getByRole('button', { name: 'June 2027, choose a year and a month' }));
     await user.press(screen.getByRole('radio', { name: '2032' }));
     await user.press(screen.getByRole('radio', { name: 'June' }));
-    await user.press(dialog.getByText('June 2032'));
+    await user.press(dialog.getByRole('button', { name: 'June 2032, choose a year and a month' }));
 
     const years = screen.getAllByRole('radio');
     expect(years[0]).toHaveTextContent('2027');
@@ -124,12 +124,16 @@ describe('lists of years and months in the calendars', () => {
     await chooseInDueDialog(user, "Repeat, Doesn't repeat", 'Daily');
     await chooseInDueDialog(user, 'Repeat ends, Endless', 'End by a date');
     const endCalendar = within(screen.getByLabelText('Choose the end date'));
-    await user.press(endCalendar.getByText('December 2026'));
+    await user.press(
+      endCalendar.getByRole('button', { name: 'December 2026, choose a year and a month' })
+    );
     await user.press(screen.getByRole('radio', { name: '2025' }));
     await user.press(screen.getByRole('radio', { name: 'May' }));
     expect(endCalendar.getByText('May 2025')).toBeOnTheScreen();
     expect(endCalendar.getByRole('button', { name: 'May 20, 2025' })).toBeDisabled();
-    await user.press(endCalendar.getByText('May 2025'));
+    await user.press(
+      endCalendar.getByRole('button', { name: 'May 2025, choose a year and a month' })
+    );
     await user.press(screen.getByRole('radio', { name: '2028' }));
     await user.press(screen.getByRole('radio', { name: 'March' }));
     await user.press(endCalendar.getByRole('button', { name: 'March 3, 2028' }));
@@ -145,7 +149,9 @@ describe('lists of years and months in the calendars', () => {
     await chooseInDueDialog(user, 'Repeat by, By due dates', 'By specific dates');
     await user.press(getDueDialog().getByRole('button', { name: 'December 20, 2026' }));
 
-    await user.press(getDueDialog().getByText('December 2026'));
+    await user.press(
+      getDueDialog().getByRole('button', { name: 'December 2026, choose a year and a month' })
+    );
     await user.press(screen.getByRole('radio', { name: '2028' }));
     await user.press(screen.getByRole('radio', { name: 'March' }));
     await user.press(getDueDialog().getByRole('button', { name: 'March 3, 2028' }));

@@ -3,6 +3,7 @@ import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 
+import { hiddenHeading } from '../../layout/layout.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -26,7 +27,7 @@ export function CalendarMonthButton({ month, onShiftMonth }: CalendarMonthButton
         style={styles.button}
         onPress={() => setIsOpen(true)}
       >
-        <ThemedText aria-live="polite" numberOfLines={1} style={styles.title}>
+        <ThemedText aria-hidden numberOfLines={1} style={styles.title}>
           {title}
         </ThemedText>
         <ChevronDown
@@ -36,6 +37,9 @@ export function CalendarMonthButton({ month, onShiftMonth }: CalendarMonthButton
           aria-hidden
         />
       </Pressable>
+      <ThemedText aria-live="polite" style={hiddenHeading}>
+        {title}
+      </ThemedText>
       <CalendarMonthSheet
         month={month}
         isOpen={isOpen}

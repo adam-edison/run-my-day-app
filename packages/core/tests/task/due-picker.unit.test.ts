@@ -95,6 +95,14 @@ describe('calendar years and months', () => {
     expect([years[0]?.label, years.at(-1)?.label]).toEqual(['2022', '2032']);
   });
 
+  it('lists no year before 1 and no year after 9999', () => {
+    const first = toCalendarYears('0003-01');
+    const last = toCalendarYears('9998-01');
+
+    expect([first[0]?.label, first.at(-1)?.label]).toEqual(['1', '8']);
+    expect([last[0]?.label, last.at(-1)?.label]).toEqual(['9993', '9999']);
+  });
+
   it('lists the 12 months of 2027 without a mark while the calendar shows April 2025', () => {
     const months = toCalendarMonths('2025-04', '2027');
 
