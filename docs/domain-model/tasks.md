@@ -92,7 +92,7 @@ A search narrows each part. It changes neither the limit nor the time that the t
 
 A step can be longer than the whole limit. It still plays, and one run of the view cannot finish it. A step that an earlier run stopped needs only the time that it has left. A step that runs in the background is never too long, because it does not use the minutes of the limit.
 
-The page shows such a step below its task, with its time. It opens its step. A step with the same title as its task has no row of its own. The page can raise the limit to the time of the longest task under "Longer than the limit", in whole minutes. A search also narrows the tasks that this button counts.
+The page shows such a step below its task, with its time. It opens its step, and its "Split" button splits the step, as steps.md describes. A step with the same title as its task has no row of its own. The page can raise the limit to the time of the longest task under "Longer than the limit", in whole minutes. A search also narrows the tasks that this button counts.
 
 ```text
 Kitchen care view, limit 10 minutes:
@@ -773,7 +773,7 @@ Next date, Keep just one  -> due next Monday, 0 of 3 steps done, postpone count 
                          -> it has no Next date
 ```
 
-The Tasks page has its own Undo and Redo. They cover the changes that you make there to a held task: each move of its due date, a removed date, and an archive. Undo reverses the latest change first, and there is no time limit. Opening a task and coming back keeps them. Leaving for another page, such as Routines, or a reload forgets them, the same as leaving an editor. Redo makes the latest undone change again. A new change clears what Redo could make again. When a change can no longer be undone, because the task changed elsewhere, the page says so, and the next Undo reverses the change before it.
+The Tasks page has its own Undo and Redo. They cover each split of a step there, and the changes that you make there to a held task: each move of its due date, a removed date, and an archive. Undo reverses the latest change first, and there is no time limit. Opening a task and coming back keeps them. Leaving for another page, such as Routines, or a reload forgets them, the same as leaving an editor. Redo makes the latest undone change again. A new change clears what Redo could make again. When a change can no longer be undone, because the task changed elsewhere, the page says so, and the next Undo reverses the change before it.
 
 ```text
 "Pay rent" and "Fix sink" are due Dec 16, today is Dec 16
@@ -784,6 +784,18 @@ you undo                        -> "Fix sink" is Ready again
 you undo                        -> "Pay rent" is due Dec 16, postpone count 0
 you redo                        -> "Pay rent" is due Dec 17, postpone count 1
 you move "Fix sink" to Dec 18   -> due Dec 18; Redo has nothing to make again
+```
+
+Undo of a split puts the old step back with its name and its length, and it removes the other new steps. When one of the new steps changed after the split, such as a new name or a finished loop, the split can no longer be undone.
+
+```text
+Kitchen care view, limit 10 minutes: Clean dishwasher, with its step Run the cleaner 15 min
+
+you split the step                       -> Run the cleaner 1, 8 min; Run the cleaner 2, 7 min
+you undo                                 -> Run the cleaner, 15 min
+you redo                                 -> Run the cleaner 1, 8 min; Run the cleaner 2, 7 min
+"Run the cleaner 2" is done elsewhere
+you undo                                 -> the page says that it cannot be undone
 ```
 
 Skipping a task exists only during a run, and it means "not now", for every task, one-time or recurring. A skip changes nothing on the task: its due date and its postpone count stay the same, and a task without a due date stays without one.
