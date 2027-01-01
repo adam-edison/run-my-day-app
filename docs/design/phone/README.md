@@ -61,6 +61,15 @@ mockup are samples.
 ### Where things are
 
 - The bottom bar has Home, Plan, the + button, Progress, and Music.
+- Home, Plan, Progress, and Music each remember the page that you left. When you press one of them in the
+  bottom bar, you see that page again.
+  - For example, you are on a step. You press Music, add a sound in Sounds, and press Plan. You then see
+    the same step, at the place where you left it.
+  - When you press the one that you are already in, you see its list. On a step, pressing Plan shows
+    Tasks.
+  - Settings is never remembered. When you press Plan in Settings, you see the last page of Plan.
+  - When you close or reload the app, the other pages are forgotten.
+  - The arrow at the top left still goes to the page before, such as from a step to its task.
 - Plan has Schedule, Routines, Blocks, Tasks, and Notes. Only the pictures of Schedule and Blocks show
   Schedule in the upper bar. The other pictures are older.
 - Progress has Progress, Reports, Trophies, History, and Metrics.
