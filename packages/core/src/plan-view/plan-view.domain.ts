@@ -36,9 +36,14 @@ export interface PlannedPass {
   leftSeconds: number;
 }
 
-export interface PlannedRow {
-  key: string;
+export interface PlannedRowName {
   title: string;
+  routineId: string | null;
+  taskId: string | null;
+}
+
+export interface PlannedRow extends PlannedRowName {
+  key: string;
   plannedSeconds: number;
   neededSeconds: number;
 }
@@ -86,9 +91,8 @@ export interface ShownPlanDays {
   days: string[];
 }
 
-export interface PlanViewRow {
+export interface PlanViewRow extends PlannedRowName {
   key: string;
-  title: string;
   timeText: string;
 }
 

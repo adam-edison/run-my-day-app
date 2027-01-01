@@ -82,3 +82,43 @@ Housework 09:00-10:00  60 min: Vacuum 20 min, Dust 15 min, Mop 15 min
          15 min planned
          Mop                  15 min
 ```
+
+## Plan of one block
+
+Each block has a plan of its own. It shows only that block, with the same work, lengths, and overbooked minutes as the plan view. Every other block still counts, so a task that fits in an earlier block is not in the plan of a later block.
+
+Week shows 7 days, starting today. Month shows 5 weeks, starting with the week of today. You can move forward by one span at a time, up to the end of the calendar read window, and back as far as today. The days after the calendar read window are not shown in Week, and you cannot choose them in Month.
+
+Each day shows when the block starts, the work that fits in it, its length, and its routines and tasks with their estimates. An overbooked start also shows the minutes it is overbooked by. When the block starts more than once on a day, the day shows each start. A day without the block says so, and today says when the block has already ended.
+
+In Month, each day with the block shows the time of its work, added up for all its starts. A day on which the block has no work shows 0 minutes. When you choose a day, you see its starts with their routines and tasks.
+
+```text
+Today: Monday, Mar 2, 8:00; calendar read window: 14 days
+Errands block: Errands view, sorted by title
+Buy stamps 17 min and Return the book 15 min, both due Mon; Water the plants 5 min, due Thu
+Errands events, 20 min each: Mon 10:00, Wed 10:00, Thu 10:00 and 16:00, Sat 10:00
+
+Week, Mar 2 to Mar 8
+Mon Mar 2   10:00   20 min of 20 min, overbooked by 12 min
+                    Buy stamps        17 min
+                    Return the book   3 min of 15 min
+Tue Mar 3   not on this day
+Wed Mar 4   10:00   12 min of 20 min
+                    Return the book   12 min
+Thu Mar 5   10:00   5 min of 20 min
+                    Water the plants  5 min
+            16:00   0 min of 20 min
+Fri Mar 6   not on this day
+Sat Mar 7   10:00   0 min of 20 min
+Sun Mar 8   not on this day
+```
+
+```text
+The same block, in Month, Mar 2 to Apr 5
+Mon Mar 2    20 min, overbooked
+Wed Mar 4    12 min
+Thu Mar 5    5 min, for both starts
+Sat Mar 7    0 min
+Mon Mar 16   the last day that you can choose
+```

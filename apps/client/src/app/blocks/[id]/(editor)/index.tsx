@@ -17,6 +17,7 @@ export default function BlockEditor() {
         onOpenAnnouncements={() =>
           router.push({ pathname: '/blocks/[id]/announcements', params: { id } })
         }
+        onOpenPlan={() => router.push({ pathname: '/blocks/[id]/plan', params: { id } })}
       />
     </ScreenLayout>
   );

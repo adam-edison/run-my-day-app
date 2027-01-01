@@ -106,7 +106,7 @@ describe('the days of a span', () => {
       chosenId: '2026-12-22',
     });
 
-    expect(cells.filter(cell => cell.isPast).map(cell => cell.id)).toEqual([
+    expect(cells.filter(cell => cell.isDisabled).map(cell => cell.id)).toEqual([
       '2026-12-21',
       '2026-12-22',
     ]);

@@ -6,8 +6,15 @@ import type {
 } from '../block-run/block-plan.domain';
 import { toWorkSeconds } from '../block-run/block-room.helpers';
 import { toPassAhead } from '../block-run/block-steps.helpers';
+import type { RunStep } from '../routine-run/run-step.domain';
 import { isStoppedByView } from '../routine-run/run-time.helpers';
-import type { PlannedPass, PlannedRow, PlannedStep, PlannedWork } from './plan-view.domain';
+import type {
+  PlannedPass,
+  PlannedRow,
+  PlannedRowName,
+  PlannedStep,
+  PlannedWork,
+} from './plan-view.domain';
 
 export function toPlannedWork(
   { plan, progress }: BlockPlay,
@@ -54,7 +61,7 @@ export function toPlannedRows(steps: PlannedStep[]): PlannedRow[] {
     } else {
       rows.push({
         key: `${rows.length} ${itemKey}`,
-        title: routine?.name ?? step.taskTitle,
+        ...toRowName(step),
         plannedSeconds,
         neededSeconds: itemSeconds,
       });
@@ -62,6 +69,13 @@ export function toPlannedRows(steps: PlannedStep[]): PlannedRow[] {
   }
 
   return rows;
+}
+
+function toRowName({ routines, taskId, taskTitle }: RunStep): PlannedRowName {
+  const [routine] = routines;
+  return routine === undefined
+    ? { title: taskTitle, routineId: null, taskId }
+    : { title: routine.name, routineId: routine.routineId ?? null, taskId: null };
 }
 
 function isPassStart({ position, entryRun }: BlockProgress): boolean {

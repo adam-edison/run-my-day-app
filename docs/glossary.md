@@ -424,6 +424,12 @@ A pause stops the run.
 
 Example: Dishes pauses at 4 minutes elapsed and resumes at 4 minutes elapsed with 6 minutes left.
 
+### Plan of a block
+
+The plan of a block shows only that block, for a week or a month. Each day shows when the block starts, its routines and tasks with their estimates, and the minutes it is overbooked by.
+
+Example: The plan of the Errands block shows that it is overbooked by 12 min on Monday, and that it is not on Tuesday.
+
 ### Plan of a task view
 
 The plan of a task view shows on which days the tasks of the view come up, and how much time each day takes. It shows a week, a month, or a year.

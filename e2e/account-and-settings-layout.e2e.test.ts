@@ -1,5 +1,6 @@
 import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
 import { checkBlockRun, checkEmptyOverbooked, checkSchedulePage } from './_fixtures/block-layout';
+import { checkOneBlockPlan } from './_fixtures/one-block-plan-layout';
 import { readBox } from './_fixtures/boxes';
 import { blocksCalendarsSheet, calendarTest, readAheadDialog } from './_fixtures/calendar';
 import { checkLabelPages } from './_fixtures/label-layout';
@@ -177,6 +178,8 @@ calendarTest(
     await checkBlockRun(page, { google, longName });
     await waitForRequestsLeft(page, 110);
     await checkSchedulePage(page, { google, longName });
+    await waitForRequestsLeft(page, 110);
+    await checkOneBlockPlan(page, { google, longName });
     await waitForRequestsLeft(page, 110);
 
     await checkScreen(page, 'the window for days to read ahead, with an error', async () => {

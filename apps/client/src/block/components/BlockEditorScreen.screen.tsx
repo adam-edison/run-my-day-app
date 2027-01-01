@@ -11,7 +11,12 @@ import { useBlockLists } from '../hooks/use-block-lists.hook';
 import { BlockEditorForm } from './BlockEditorForm.component';
 import { BlockEditorMessage } from './BlockEditorMessage.component';
 
-export function BlockEditorScreen({ id, onDone, onOpenAnnouncements }: BlockEditorScreenProps) {
+export function BlockEditorScreen({
+  id,
+  onDone,
+  onOpenAnnouncements,
+  onOpenPlan,
+}: BlockEditorScreenProps) {
   const editor = useOpenBlock();
   const { hasFailed, moment, refresh } = useBlockLists();
   const { state } = editor;
@@ -33,7 +38,7 @@ export function BlockEditorScreen({ id, onDone, onOpenAnnouncements }: BlockEdit
         phase={phase}
         backLabel={backLabel}
         undoControls={isArchived ? null : editor.undoControls}
-        menuItems={toBlockMenuItems(editor)}
+        menuItems={toBlockMenuItems(editor, onOpenPlan)}
         onLeave={editor.requestLeave}
         onClose={onDone}
       />

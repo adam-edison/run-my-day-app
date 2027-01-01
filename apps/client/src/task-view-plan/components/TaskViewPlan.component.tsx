@@ -1,11 +1,8 @@
-import { View } from 'react-native';
-
-import { SegmentField } from '../../form/components/SegmentField.component';
+import { SegmentBar } from '../../form/components/SegmentBar.component';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
 import { BackButton } from '../../navigation/components/BackButton.component';
 import { PageList } from '../../navigation/components/PageList.component';
-import { themedStyles } from '../../theme/themed-styles.hook';
 import { usePlanPage } from '../hooks/use-plan-page.hook';
 import { toPlanItemHeight, toPlanItems } from '../plan-items.helpers';
 import type { LoadedPlanProps } from '../task-view-plan.domain';
@@ -22,7 +19,6 @@ export function TaskViewPlan({
   onMove,
   onChooseCell,
 }: LoadedPlanProps) {
-  const styles = useStyles();
   const page = usePlanPage({ read, place, moment });
   const { title, canMoveBack, content } = page;
   const { span } = content;
@@ -33,16 +29,14 @@ export function TaskViewPlan({
     <>
       <BackButton
         fallback="/tasks"
-        end={<PlanArrows span={span} canMoveBack={canMoveBack} onMove={onMove} />}
+        end={<PlanArrows span={span} canMoveBack={canMoveBack} canMoveForward onMove={onMove} />}
       />
-      <View style={styles.spans}>
-        <SegmentField
-          label="Plan by"
-          choices={PLAN_SPAN_CHOICES}
-          chosenValue={span}
-          onChoose={onChooseSpan}
-        />
-      </View>
+      <SegmentBar
+        label="Plan by"
+        choices={PLAN_SPAN_CHOICES}
+        chosenValue={span}
+        onChoose={onChooseSpan}
+      />
       <PageList
         label="Planned tasks"
         itemHeight={toPlanItemHeight}
@@ -65,14 +59,3 @@ export function TaskViewPlan({
     </>
   );
 }
-
-const useStyles = themedStyles(colors => ({
-  spans: {
-    justifyContent: 'center',
-    height: 44,
-    paddingHorizontal: 12,
-    borderBottomWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.background,
-  },
-}));

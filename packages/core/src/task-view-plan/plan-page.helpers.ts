@@ -1,10 +1,9 @@
-import { toShortDayName } from '../day-and-time/user-date.helpers';
 import { toDayOfMonth } from '../task/due-picker.helpers';
 import { toMonthContent, toYearContent } from './plan-cells.helpers';
 import { toDaysOfRange, toPlanRange } from './plan-dates.helpers';
 import { toPlanMoment } from './plan-moment.helpers';
 import { toDayRow, toTotalSeconds } from './plan-rows.helpers';
-import { toRangeTitle, toRoundedTimeText } from './plan-text.helpers';
+import { toDayName, toRangeTitle, toRoundedTimeText } from './plan-text.helpers';
 import { toPlannedTasks, toTasksOnDay, toTasksWithoutDay } from './planned-tasks.helpers';
 import type {
   PlanContent,
@@ -61,13 +60,12 @@ function toPlanDay(source: PlanSource, day: string): PlanDay {
   const { moment } = source;
   const tasks = toTasksOnDay(source, day);
   const seconds = toTotalSeconds(tasks);
-  const isToday = day === moment.today;
   return {
     date: day,
-    name: isToday ? 'Today' : toShortDayName(day),
+    name: toDayName(day, moment.today),
     dayOfMonth: toDayOfMonth(day),
     timeText: tasks.length === 0 ? null : toRoundedTimeText(seconds),
-    isToday,
+    isToday: day === moment.today,
     rows: tasks.map(toDayRow),
   };
 }

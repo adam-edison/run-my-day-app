@@ -8,6 +8,7 @@ import type {
   TaskViewPlanRead,
   TaskViewPlanState,
 } from '@run-my-day/core/task-view-plan';
+import type { PropsWithChildren } from 'react';
 
 export interface TaskViewPlanScreenProps {
   viewId: string;
@@ -33,6 +34,7 @@ export interface LoadedPlanProps extends PlanActions {
 export interface PlanArrowsProps {
   span: PlanSpan;
   canMoveBack: boolean;
+  canMoveForward: boolean;
   onMove: (by: number) => void;
 }
 
@@ -51,6 +53,12 @@ export interface PlanCellButtonProps {
 
 export interface PlanDayItemProps {
   day: PlanDay;
+}
+
+export interface PlanDayFrameProps extends PropsWithChildren {
+  day: Pick<PlanDay, 'name' | 'dayOfMonth' | 'isToday'>;
+  timeText: string | null;
+  height: number;
 }
 
 export interface PlanTaskItemProps {

@@ -1,4 +1,13 @@
 export type {
+  ChosenOneBlockDay,
+  OneBlockDay,
+  OneBlockPage,
+  OneBlockPlace,
+  OneBlockSpan,
+  OneBlockStart,
+} from './one-block-plan.domain';
+export { toOneBlockPage } from './one-block-plan.helpers';
+export type {
   BlockOnNow,
   PlanViewBlock,
   PlanViewDay,

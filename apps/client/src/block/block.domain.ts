@@ -44,6 +44,7 @@ export interface BlockEditorScreenProps {
   id: string;
   onDone: () => void;
   onOpenAnnouncements: () => void;
+  onOpenPlan: () => void;
 }
 
 export interface BlockAnnouncementsScreenProps {

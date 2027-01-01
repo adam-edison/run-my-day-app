@@ -21,7 +21,7 @@ export function toMonthOfDay(day: string): string {
 
 export function toPlanRange(
   { span, move }: Pick<PlanPlace, 'span' | 'move'>,
-  moment: PlanMoment
+  moment: Pick<PlanMoment, 'today' | 'firstDayOfWeek'>
 ): PlanRange {
   if (span === 'week') {
     const firstDay = toShiftedDay(moment.today, move * daysPerWeek);
