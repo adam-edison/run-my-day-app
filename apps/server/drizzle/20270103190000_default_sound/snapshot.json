@@ -1,0 +1,262 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d8a83fc3-d19e-4c43-810c-e2a12648a96a",
+  "prevIds": [
+    "c7bbf2cf-a3ca-4bb6-bd9a-1cf07b84bd11"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "default_sound"
+      ],
+      "writes": [
+        "s|tbl|public.default_sound",
+        "n|tbl|public.default_sound",
+        "e|tbl|public.default_sound",
+        "n|rel|public.default_sound",
+        "n|type|public.default_sound",
+        "n|rel|public.default_sound_pkey",
+        "n|rel|public.default_sound_user_id_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "default_sound"
+      ],
+      "writes": [
+        "s|fk|public.default_sound.default_sound_user_id_user_id_fk",
+        "n|fk|public.default_sound.default_sound_user_id_user_id_fk",
+        "e|fk|public.default_sound.default_sound_user_id_user_id_fk",
+        "n|con|public.default_sound.default_sound_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.default_sound",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.default_sound.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "default_sound"
+      ],
+      "writes": [
+        "s|pol|public.default_sound.row_of_signed_in_user",
+        "n|pol|public.default_sound.row_of_signed_in_user",
+        "e|pol|public.default_sound.row_of_signed_in_user"
+      ],
+      "reads": [
+        "n|tbl|public.default_sound",
+        "n|sch|public",
+        "e|rls|public.default_sound"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "default_sound",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "default_sound",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "default_sound",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "default_sound",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "default_sound",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "default_sound",
+        "name": "sound",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'correct'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "default_sound",
+        "name": "volume",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "100",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "default_sound",
+        "name": "default_sound_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "default_sound",
+        "name": "default_sound_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "default_sound",
+        "name": "default_sound_user_id_unique",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "default_sound",
+        "name": "default_sound_sound_is_nonblank",
+        "value": "\"default_sound\".\"sound\" <> ''",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "default_sound",
+        "name": "default_sound_volume_is_in_range",
+        "value": "\"default_sound\".\"volume\" between 0 and 100",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "default_sound",
+        "name": "row_of_signed_in_user",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "public"
+        ],
+        "using": "\"default_sound\".\"user_id\" = signed_in_user_id()",
+        "withCheck": "\"default_sound\".\"user_id\" = signed_in_user_id()",
+        "entityType": "policies"
+      }
+    }
+  ]
+}

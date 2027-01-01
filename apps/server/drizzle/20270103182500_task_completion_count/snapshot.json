@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "64b7b320-9c28-4d9e-b7f3-d58f1d62d0d1",
+  "prevIds": [
+    "ece5e867-44fb-4c1a-91bc-2281d62a72ee"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "task",
+        "completion_count"
+      ],
+      "writes": [
+        "s|col|public.task.completion_count",
+        "n|col|public.task.completion_count",
+        "e|col|public.task.completion_count"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "completion_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

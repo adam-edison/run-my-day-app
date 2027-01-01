@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c7bbf2cf-a3ca-4bb6-bd9a-1cf07b84bd11",
+  "prevIds": [
+    "400d27c8-3cb4-4736-89ef-6929244ed327"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "running_device",
+        "early_step_ends"
+      ],
+      "writes": [
+        "s|col|public.running_device.early_step_ends",
+        "n|col|public.running_device.early_step_ends",
+        "e|col|public.running_device.early_step_ends"
+      ],
+      "reads": [
+        "n|tbl|public.running_device",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "running_device",
+        "name": "early_step_ends",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

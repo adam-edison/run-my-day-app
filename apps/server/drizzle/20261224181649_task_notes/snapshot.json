@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "34ad2fba-9cec-43a8-ae8d-eb1372094fa1",
+  "prevIds": [
+    "b82e8d38-73b2-47c4-a5b4-db0ba3b75525"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "task",
+        "notes"
+      ],
+      "writes": [
+        "s|col|public.task.notes",
+        "n|col|public.task.notes",
+        "e|col|public.task.notes"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "notes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

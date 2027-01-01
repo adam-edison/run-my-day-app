@@ -1,0 +1,356 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "058160af-e6f5-45e3-bdc3-e014eba05e0a",
+  "prevIds": [
+    "db1d8cb1-c5c0-4f53-b7bb-6fe81598a886"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "track_play"
+      ],
+      "writes": [
+        "s|tbl|public.track_play",
+        "n|tbl|public.track_play",
+        "e|tbl|public.track_play",
+        "n|rel|public.track_play",
+        "n|type|public.track_play",
+        "n|rel|public.track_play_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "track_play",
+        "track_play_track_id_index"
+      ],
+      "writes": [
+        "s|idx|public.track_play_track_id_index",
+        "n|idx|public.track_play_track_id_index",
+        "e|idx|public.track_play_track_id_index",
+        "n|rel|public.track_play_track_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.track_play",
+        "n|sch|public",
+        "n|col|public.track_play.track_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "track_play",
+        "track_play_user_id_index"
+      ],
+      "writes": [
+        "s|idx|public.track_play_user_id_index",
+        "n|idx|public.track_play_user_id_index",
+        "e|idx|public.track_play_user_id_index",
+        "n|rel|public.track_play_user_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.track_play",
+        "n|sch|public",
+        "n|col|public.track_play.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "track_play"
+      ],
+      "writes": [
+        "s|fk|public.track_play.track_play_user_id_user_id_fk",
+        "n|fk|public.track_play.track_play_user_id_user_id_fk",
+        "e|fk|public.track_play.track_play_user_id_user_id_fk",
+        "n|con|public.track_play.track_play_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.track_play",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.track_play.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "track_play"
+      ],
+      "writes": [
+        "s|fk|public.track_play.track_play_track_id_track_id_fk",
+        "n|fk|public.track_play.track_play_track_id_track_id_fk",
+        "e|fk|public.track_play.track_play_track_id_track_id_fk",
+        "n|con|public.track_play.track_play_track_id_track_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.track_play",
+        "n|sch|public",
+        "n|tbl|public.track",
+        "n|sch|public",
+        "n|col|public.track_play.track_id",
+        "n|col|public.track.id",
+        "e|uniqueness|public.track.id"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "track_play"
+      ],
+      "writes": [
+        "s|pol|public.track_play.row_of_signed_in_user",
+        "n|pol|public.track_play.row_of_signed_in_user",
+        "e|pol|public.track_play.row_of_signed_in_user"
+      ],
+      "reads": [
+        "n|tbl|public.track_play",
+        "n|sch|public",
+        "e|rls|public.track_play"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "track_play",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "track_play",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "track_play",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "track_play",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "track_play",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "track_play",
+        "name": "track_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "track_play",
+        "name": "played_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "track_play",
+        "name": "track_play_track_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "track_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "track_play",
+        "name": "track_play_user_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "track_play",
+        "name": "track_play_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "track_play",
+        "name": "track_play_track_id_track_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "track_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "track",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "track_play",
+        "name": "track_play_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "track_play",
+        "name": "row_of_signed_in_user",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "public"
+        ],
+        "using": "\"track_play\".\"user_id\" = signed_in_user_id()",
+        "withCheck": "\"track_play\".\"user_id\" = signed_in_user_id()",
+        "entityType": "policies"
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3564f929-fc3d-421a-afb5-5cd9db00524d",
+  "prevIds": [
+    "09f6f168-a328-4e6e-93d6-d927e19276e2"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "task",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.task.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.id"
+      ],
+      "sqlHash": "97c895343da59760"
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_title_is_trimmed_and_nonblank",
+        "n|ck|public.task.task_title_is_trimmed_and_nonblank",
+        "e|ck|public.task.task_title_is_trimmed_and_nonblank",
+        "n|con|public.task.task_title_is_trimmed_and_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.title"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "task_title_is_trimmed_and_nonblank",
+        "value": "\"task\".\"title\" <> '' AND \"task\".\"title\" = btrim(\"task\".\"title\", U&'\\0009\\000A\\000B\\000C\\000D\\0020\\00A0\\1680\\2000\\2001\\2002\\2003\\2004\\2005\\2006\\2007\\2008\\2009\\200A\\2028\\2029\\202F\\205F\\3000\\FEFF')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"task\",\"id\"]",
+      "set": {
+        "default": "gen_random_uuid()"
+      }
+    }
+  ]
+}

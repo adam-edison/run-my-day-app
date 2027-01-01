@@ -1,0 +1,149 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "964f0e17-c758-455c-b0e3-aaa836aea470",
+  "prevIds": [
+    "058160af-e6f5-45e3-bdc3-e014eba05e0a"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "routine",
+        "announces_start"
+      ],
+      "writes": [
+        "s|col|public.routine.announces_start",
+        "n|col|public.routine.announces_start",
+        "e|col|public.routine.announces_start"
+      ],
+      "reads": [
+        "n|tbl|public.routine",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "routine",
+        "announces_end"
+      ],
+      "writes": [
+        "s|col|public.routine.announces_end",
+        "n|col|public.routine.announces_end",
+        "e|col|public.routine.announces_end"
+      ],
+      "reads": [
+        "n|tbl|public.routine",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "step",
+        "announces_start"
+      ],
+      "writes": [
+        "s|col|public.step.announces_start",
+        "n|col|public.step.announces_start",
+        "e|col|public.step.announces_start"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "task",
+        "announces_resuming"
+      ],
+      "writes": [
+        "s|col|public.task.announces_resuming",
+        "n|col|public.task.announces_resuming",
+        "e|col|public.task.announces_resuming"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "announces_start",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "announces_end",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "announces_start",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "announces_resuming",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

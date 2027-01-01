@@ -71,12 +71,14 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "@esbuild-kit/esm-loader": "npm:tsx@^4.23.15",
     "glob": "^14.0.9",
     "jsdom": "^31.3.0",
     "test-exclude": "^8.0.0",
     "@types/jsdom": "^30.0.0",
-    "domutils": "^4.1.2"
+    "domutils": "^4.1.2",
+    "drizzle-orm": {
+      "@sinclair/typebox": ">=0.27.0"
+    }
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
