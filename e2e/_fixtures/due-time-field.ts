@@ -5,11 +5,16 @@ import { dueDateDialog } from './due';
 import { checkTimeZoneInDueDialog } from './due-time-zone';
 import { checkScreen } from './screen-fit';
 
+const SMALLEST_PRESS_AREA = 24;
+
 export async function checkTimeZoneAndTimeErrorInDueDialog(page: Page): Promise<void> {
   const dialog = dueDateDialog(page);
   const field = dialog.getByLabel('Time', { exact: true });
 
   await checkTimeZoneInDueDialog(page);
+
+  await field.fill('09:00');
+  expect(await isTimeLeftOfItsButtons(page)).toBe(true);
 
   await checkScreen(page, 'the due dialog with an error under the time', async () => {
     await field.fill('25:99');
@@ -34,7 +39,10 @@ async function isTimeLeftOfItsButtons(page: Page): Promise<boolean> {
 
   const isEachInField = isBoxWithin(clear, field) && isBoxWithin(clock, field);
   const isInOrder = isBoxLeftOf(text, clear) && isBoxLeftOf(clear, clock);
-  return isEachInField && isInOrder && hasLevelCenters([field, clear, clock]);
+  const isEachLargeEnough = [clear, clock].every(
+    ({ width, height }) => width >= SMALLEST_PRESS_AREA && height >= SMALLEST_PRESS_AREA
+  );
+  return isEachInField && isInOrder && isEachLargeEnough && hasLevelCenters([field, clear, clock]);
 }
 
 async function readTextEnd(input: Locator): Promise<number> {
