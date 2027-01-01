@@ -5,7 +5,8 @@ import { listHistoryEntries, toHistoryDays } from '../../src/history-screen/hist
 import { toStepListRows } from '../../src/task-editor/step-list-rows.helpers';
 import { pasteItems } from '../../src/task-editor/step-paste.helpers';
 import { applyStepChanges, toStepChanges } from '../../src/task/step-changes.helpers';
-import { isDoneStepChanged, keepStepSettings } from '../../src/task/task-progress.helpers';
+import { isDoneStepChanged } from '../../src/task/done-step.helpers';
+import { keepStepSettings } from '../../src/task/task-progress.helpers';
 import { toKeyMaker, toPlainItems, toTaskDraft } from '../_fixtures/task-editor/task-draft';
 
 const washId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';

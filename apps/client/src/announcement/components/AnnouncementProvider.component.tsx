@@ -1,5 +1,7 @@
+import { useNotice } from '../../layout/hooks/use-notice.hook';
 import {
   FollowedSoundsContext,
+  SoundNoticeContext,
   SpaceLimitContext,
   SpeechPreparationContext,
 } from '../announcement.context';
@@ -11,12 +13,15 @@ import { useSpeechPreparationActor } from '../hooks/use-speech-preparation-actor
 export function AnnouncementProvider({ isShown, children }: AnnouncementProviderProps) {
   const spaceLimitState = useSpaceLimitState();
   const actor = useSpeechPreparationActor(isShown, spaceLimitState.spaceLimit);
-  const followed = useRunAnnouncements(actor);
+  const notice = useNotice();
+  const followed = useRunAnnouncements(actor, notice);
 
   return (
     <SpaceLimitContext value={spaceLimitState}>
       <SpeechPreparationContext value={actor}>
-        <FollowedSoundsContext value={followed}>{children}</FollowedSoundsContext>
+        <SoundNoticeContext value={notice}>
+          <FollowedSoundsContext value={followed}>{children}</FollowedSoundsContext>
+        </SoundNoticeContext>
       </SpeechPreparationContext>
     </SpaceLimitContext>
   );

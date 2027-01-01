@@ -5,7 +5,8 @@ import { toStepRequests } from '../../src/task-editor/step-draft.helpers';
 import { addStepItem } from '../../src/task-editor/step-group-draft.helpers';
 import { pasteItems } from '../../src/task-editor/step-paste.helpers';
 import { toKeyMaker, toPlainItems, toTaskDraft } from '../_fixtures/task-editor/task-draft';
-import { isDoneStepChanged, keepStepSettings } from '../../src/task/task-progress.helpers';
+import { isDoneStepChanged } from '../../src/task/done-step.helpers';
+import { keepStepSettings } from '../../src/task/task-progress.helpers';
 
 describe('wait for done on a step', () => {
   it('gives a new step in the task editor wait for done on', () => {

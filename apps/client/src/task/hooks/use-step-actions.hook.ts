@@ -1,4 +1,5 @@
 import type { StepMusic } from '@run-my-day/core/run-music';
+import { toStartSounds } from '@run-my-day/core/task';
 import {
   addStepItem,
   changeStepAnnouncesStartDraft,
@@ -6,6 +7,7 @@ import {
   changeStepLoopCountDraft,
   changeStepMusicDraft,
   changeStepRunsInBackgroundDraft,
+  changeStepStartSoundsDraft,
   changeStepWaitForDoneDraft,
   pasteItems,
   renameStepDraft,
@@ -22,6 +24,7 @@ import {
 import { useSyncExternalStore } from 'react';
 
 import { useAppClients } from '../../app.context';
+import type { StartSoundsChange } from '../step.domain';
 import type { NewStep, StepAddResult } from '../step-adder.domain';
 import { changeDraft, readDraft } from '../task-draft.helpers';
 import { useGroupActions } from './use-group-actions.hook';
@@ -77,6 +80,19 @@ export function useStepActions(actor: TaskEditorActor, onDropRefused: () => void
       const changed = changeStepAnnouncesStartDraft(steps, key, announcesStart);
       changeSteps(actor, changed, 'tapped');
     },
+    changeStepStartSounds(key: string, change: StartSoundsChange): void {
+      const steps = readSteps(actor);
+      const step = steps.find(draft => draft.key === key);
+
+      if (step === undefined) {
+        return;
+      }
+
+      const startSounds = toStartSounds({ id: key, startSounds: step.startSounds });
+      const changedSounds = change(startSounds);
+      const changed = changeStepStartSoundsDraft(steps, key, changedSounds);
+      changeSteps(actor, changed, 'tapped');
+    },
     changeStepMusic(key: string, music: StepMusic): void {
       const steps = readSteps(actor);
       const changed = changeStepMusicDraft(steps, key, music);
@@ -89,6 +105,9 @@ export function useStepActions(actor: TaskEditorActor, onDropRefused: () => void
     },
     startDrag(): void {
       actor.send({ type: 'dragStarted' });
+    },
+    stopDrag(): void {
+      actor.send({ type: 'dragEnded' });
     },
     endDrag(key: string, rowKeys: string[], groupDrop: StepGroupDrop | null): boolean {
       actor.send({ type: 'dragEnded' });

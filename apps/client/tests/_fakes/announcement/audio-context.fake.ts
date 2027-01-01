@@ -5,6 +5,7 @@ export class AudioContextFake extends EventTarget {
   readonly states: string[] = [];
   readonly connected: unknown[] = [];
   readonly outputs: { gain: { value: number } }[] = [];
+  readonly sampleRate = 44_100;
   state = 'suspended';
   stalledSeconds = 0;
 
@@ -36,6 +37,10 @@ export class AudioContextFake extends EventTarget {
   async decodeAudioData(bytes: ArrayBuffer): Promise<{ name: string; duration: number }> {
     const [name = '', duration = ''] = new TextDecoder().decode(bytes).split('|');
     return { name, duration: Number(duration) };
+  }
+
+  createBuffer(_channels: number, length: number, sampleRate: number) {
+    return { name: 'still', duration: length / sampleRate };
   }
 
   createMediaElementSource(element: unknown) {

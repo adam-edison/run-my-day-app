@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { startSoundNameSchema } from '../own-sound/start-sound-name.domain';
 import { stepMusicValueSchema } from '../run-music/music-setting.domain';
 import { stepLoopCountSchema, timeSpentSecondsSchema } from '../task/step-limits.domain';
 import { stepStatusSchema } from '../task/task.domain';
@@ -7,6 +8,7 @@ import { eventFieldsSchema } from './event-fields.domain';
 
 const taskTitleValueSchema = z.string().min(1);
 const stepEstimateValueSchema = z.int().positive();
+const startSoundNamesSchema = z.array(startSoundNameSchema);
 
 const stepEventFieldsSchema = eventFieldsSchema.extend({ itemType: z.literal('step') });
 
@@ -30,6 +32,7 @@ export const stepAddedEventSchema = stepEventFieldsSchema.extend({
     loopCount: z.strictObject({ old: z.null(), new: stepLoopCountSchema }),
     waitForDone: z.strictObject({ old: z.null(), new: z.boolean() }),
     announcesStart: z.strictObject({ old: z.null(), new: z.boolean() }).optional(),
+    startSounds: z.strictObject({ old: z.null(), new: startSoundNamesSchema }).optional(),
     music: z.strictObject({ old: z.null(), new: stepMusicValueSchema }).optional(),
     runsInBackground: z.strictObject({ old: z.null(), new: z.boolean() }).optional(),
   }),
@@ -43,6 +46,7 @@ export const stepDeletedEventSchema = stepEventFieldsSchema.extend({
     loopCount: z.strictObject({ old: stepLoopCountSchema, new: z.null() }),
     waitForDone: z.strictObject({ old: z.boolean(), new: z.null() }),
     announcesStart: z.strictObject({ old: z.boolean(), new: z.null() }).optional(),
+    startSounds: z.strictObject({ old: startSoundNamesSchema, new: z.null() }).optional(),
     music: z.strictObject({ old: stepMusicValueSchema, new: z.null() }).optional(),
     runsInBackground: z.strictObject({ old: z.boolean(), new: z.null() }).optional(),
   }),
@@ -59,6 +63,9 @@ export const stepEditedEventSchema = stepEventFieldsSchema.extend({
       loopCount: z.strictObject({ old: stepLoopCountSchema, new: stepLoopCountSchema }).optional(),
       waitForDone: z.strictObject({ old: z.boolean(), new: z.boolean() }).optional(),
       announcesStart: z.strictObject({ old: z.boolean(), new: z.boolean() }).optional(),
+      startSounds: z
+        .strictObject({ old: startSoundNamesSchema, new: startSoundNamesSchema })
+        .optional(),
       music: z.strictObject({ old: stepMusicValueSchema, new: stepMusicValueSchema }).optional(),
       runsInBackground: z.strictObject({ old: z.boolean(), new: z.boolean() }).optional(),
     })

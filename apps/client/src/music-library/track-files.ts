@@ -11,7 +11,7 @@ import { asc } from 'drizzle-orm';
 
 import type { DeviceDatabase, DeviceTransaction } from '../device-data/device-data.domain';
 import { readLoads } from '../device-data/device-load-rows.helpers';
-import { readPlaylistRows } from '../device-data/device-store-rows.helpers';
+import { readPlaylistRows, readTaskRows } from '../device-data/device-store-rows.helpers';
 import { readInPages, ROWS_PER_READ, toPages } from '../device-data/table-pages';
 import { readPlayableTracks } from './catalog-tracks';
 import { saveEarlierDetails } from './earlier-details';
@@ -53,7 +53,11 @@ function updateTrackFiles(
     return;
   }
 
-  const entries = readPlaylistRows(transaction).flatMap(row => row.playlist.entries);
+  const playlistEntries = readPlaylistRows(transaction).flatMap(row => row.playlist.entries);
+  const steps = readTaskRows(transaction).flatMap(row => row.task.steps);
+  const startSounds = steps.flatMap(step => step.startSounds ?? []);
+  const stepTracks = startSounds.filter(sound => sound.type === 'track');
+  const entries = [...playlistEntries, ...stepTracks];
   const savedFiles = readTrackFiles(transaction);
   const files = findFiles({ entries, savedFiles, before, after });
   transaction.delete(trackFiles).run();

@@ -3,6 +3,7 @@ import type { Block } from '@run-my-day/core/block';
 import type { CalendarEventsRead } from '@run-my-day/core/calendar';
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Label } from '@run-my-day/core/label';
+import type { OwnSound } from '@run-my-day/core/own-sound';
 import type { Playlist, PlaylistTrack } from '@run-my-day/core/playlist';
 import type { SavedRoutine } from '@run-my-day/core/routine';
 import type { BackgroundTask, EventMemory, SavedRun } from '@run-my-day/core/routine-run';
@@ -135,6 +136,27 @@ export const deviceOwnSoundPart = sqliteTable('own_sound_part', {
   bytes: soundBytes('bytes').notNull(),
 });
 
+export const deviceSound = sqliteTable('sound', {
+  id: text('id').primaryKey(),
+  position: integer('position').notNull(),
+  sound: text('sound', { mode: 'json' }).$type<OwnSound>().notNull(),
+});
+
+export const deviceSoundFile = sqliteTable('sound_file', {
+  id: text('id').primaryKey(),
+  milliseconds: integer('milliseconds').notNull(),
+});
+
+export const deviceSoundFilePart = sqliteTable(
+  'sound_file_part',
+  {
+    soundId: text('sound_id').notNull(),
+    position: integer('position').notNull(),
+    bytes: soundBytes('bytes').notNull(),
+  },
+  table => [primaryKey({ columns: [table.soundId, table.position] })]
+);
+
 export const deviceCalendarRead = sqliteTable('calendar_read', {
   id: integer('id').primaryKey(),
   read: text('read', { mode: 'json' }).$type<CalendarEventsRead>().notNull(),
@@ -199,4 +221,5 @@ export const deviceLoad = sqliteTable('device_load', {
   hasPlaylists: integer('has_playlists', { mode: 'boolean' }).notNull().default(false),
   hasBlocks: integer('has_blocks', { mode: 'boolean' }).notNull().default(false),
   hasLabels: integer('has_labels', { mode: 'boolean' }).notNull().default(false),
+  hasOwnSounds: integer('has_own_sounds', { mode: 'boolean' }).notNull().default(false),
 });

@@ -4,6 +4,7 @@ import { IconButton } from '../../form/components/IconButton.component';
 import { useMenuAnchor } from '../hooks/use-menu-anchor.hook';
 import type { RowMenuProps } from '../row-menu.domain';
 import { Menu } from './Menu.component';
+import { MenuIcon } from './MenuIcon.component';
 import { MenuItem } from './MenuItem.component';
 
 export function RowMenu({ name, actions, isInBar, buttonRef }: RowMenuProps) {
@@ -31,6 +32,7 @@ export function RowMenu({ name, actions, isInBar, buttonRef }: RowMenuProps) {
           <MenuItem
             key={action.label}
             label={action.label}
+            leading={action.icon && <MenuIcon icon={action.icon} />}
             onPress={() => {
               menu.close();
               action.onPress();

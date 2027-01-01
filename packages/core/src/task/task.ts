@@ -8,6 +8,8 @@ export * from './task-change.domain';
 export * from './task-create.domain';
 export * from './task-edit.domain';
 export * from './step-limits.domain';
+export * from './start-sound.domain';
+export { isSpoken, toStartSounds, withoutOwnSounds } from './start-sound.helpers';
 export * from './step-request.domain';
 export type * from './step-changes.domain';
 export * from './task-priority.domain';
@@ -47,10 +49,10 @@ export type { StepProgress } from './step-loops.domain';
 export { toCompletionRecord, toRestoredRecord } from './completion-record.helpers';
 export type { CompletedTask } from './extra-completion.domain';
 export { isCompleted, isExtraCompletion, restartCompletedTask } from './extra-completion.helpers';
+export { isDoneStepChanged } from './done-step.helpers';
 export {
   applyStepProgress,
   completeAllSteps,
-  isDoneStepChanged,
   isStepDone,
   keepStepSettings,
   keepStepProgress,
