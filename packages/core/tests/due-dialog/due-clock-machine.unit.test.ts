@@ -105,7 +105,7 @@ describe('due dialog clock', () => {
     );
   });
 
-  it('keeps the time from before the clock opened when the clock is closed', () => {
+  it('shows the typed 8 as 08:00 when the clock closes without Set time', () => {
     const { actor, effects } = startDueDialog();
 
     actor.send({
@@ -121,7 +121,7 @@ describe('due dialog clock', () => {
 
     expect(actor.getSnapshot()).toMatchObject({
       value: { open: 'date' },
-      context: { timeDraft: '8' },
+      context: { timeDraft: '08:00' },
     });
     expect(effects.setDue).not.toHaveBeenCalled();
   });
