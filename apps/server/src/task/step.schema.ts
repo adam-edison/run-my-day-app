@@ -16,7 +16,7 @@ import { track } from '../playlist/track.schema';
 import { stepGroup } from './step-group.schema';
 import { task } from './task.schema';
 
-export const step = pgTable(
+export const step = pgTable.withRLS(
   'step',
   {
     ...createSharedColumns(),
@@ -66,4 +66,4 @@ export const step = pgTable(
     index('step_music_track_id_index').on(table.musicTrackId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

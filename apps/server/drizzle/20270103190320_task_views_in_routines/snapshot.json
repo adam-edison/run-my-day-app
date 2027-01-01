@@ -1,0 +1,222 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ad02ba0f-efa7-4c24-8978-b11c99df8b58",
+  "prevIds": [
+    "5f0a2d0a-b881-4f65-a69f-bfdd9d798b72"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine_entry"
+      ],
+      "writes": [
+        "s|ck|public.routine_entry.routine_entry_is_task_or_routine",
+        "n|ck|public.routine_entry.routine_entry_is_task_or_routine",
+        "e|ck|public.routine_entry.routine_entry_is_task_or_routine",
+        "n|con|public.routine_entry.routine_entry_is_task_or_routine"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public",
+        "e|col|public.routine_entry.task_id",
+        "e|col|public.routine_entry.inner_routine_id"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "routine_entry",
+        "task_view_id"
+      ],
+      "writes": [
+        "s|col|public.routine_entry.task_view_id",
+        "n|col|public.routine_entry.task_view_id",
+        "e|col|public.routine_entry.task_view_id"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "task_view",
+        "limit"
+      ],
+      "writes": [
+        "s|col|public.task_view.limit",
+        "n|col|public.task_view.limit",
+        "e|col|public.task_view.limit"
+      ],
+      "reads": [
+        "n|tbl|public.task_view",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "routine_entry",
+        "routine_entry_task_view_id_index"
+      ],
+      "writes": [
+        "s|idx|public.routine_entry_task_view_id_index",
+        "n|idx|public.routine_entry_task_view_id_index",
+        "e|idx|public.routine_entry_task_view_id_index",
+        "n|rel|public.routine_entry_task_view_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public",
+        "n|col|public.routine_entry.task_view_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine_entry"
+      ],
+      "writes": [
+        "s|fk|public.routine_entry.routine_entry_task_view_id_task_view_id_fk",
+        "n|fk|public.routine_entry.routine_entry_task_view_id_task_view_id_fk",
+        "e|fk|public.routine_entry.routine_entry_task_view_id_task_view_id_fk",
+        "n|con|public.routine_entry.routine_entry_task_view_id_task_view_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public",
+        "n|tbl|public.task_view",
+        "n|sch|public",
+        "n|col|public.routine_entry.task_view_id",
+        "n|col|public.task_view.id",
+        "e|uniqueness|public.task_view.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine_entry"
+      ],
+      "writes": [
+        "s|ck|public.routine_entry.routine_entry_is_task_routine_or_view",
+        "n|ck|public.routine_entry.routine_entry_is_task_routine_or_view",
+        "e|ck|public.routine_entry.routine_entry_is_task_routine_or_view",
+        "n|con|public.routine_entry.routine_entry_is_task_routine_or_view"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public",
+        "n|col|public.routine_entry.task_id",
+        "n|col|public.routine_entry.inner_routine_id",
+        "n|col|public.routine_entry.task_view_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "task_view_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task_view",
+        "name": "limit",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "routine_entry_task_view_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "task_view_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "routine_entry_task_view_id_task_view_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "task_view_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "task_view",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "routine_entry_is_task_routine_or_view",
+        "value": "num_nonnulls(\"routine_entry\".\"task_id\", \"routine_entry\".\"inner_routine_id\", \"routine_entry\".\"task_view_id\") = 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"routine_entry\",\"routine_entry_is_task_or_routine\"]"
+    }
+  ]
+}

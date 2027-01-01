@@ -1,0 +1,2072 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "8bec62b0-7195-46fe-9a48-eb8695754344",
+  "prevIds": [
+    "3d302fc1-571b-4285-ba88-ac41cb28bd42"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "activity_log",
+        "activity_log_run_started_index"
+      ],
+      "writes": [
+        "s|idx|public.activity_log_run_started_index",
+        "n|idx|public.activity_log_run_started_index",
+        "e|idx|public.activity_log_run_started_index",
+        "n|rel|public.activity_log_run_started_index"
+      ],
+      "reads": [
+        "n|tbl|public.activity_log",
+        "n|sch|public",
+        "n|col|public.activity_log.user_id",
+        "n|col|public.activity_log.item_id",
+        "n|col|public.activity_log.occurred_at"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "11aa94ac4353214d"
+    },
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "block",
+        "block_user_id_name_index"
+      ],
+      "writes": [
+        "s|idx|public.block_user_id_name_index",
+        "n|idx|public.block_user_id_name_index",
+        "e|idx|public.block_user_id_name_index",
+        "n|rel|public.block_user_id_name_index"
+      ],
+      "reads": [
+        "n|tbl|public.block",
+        "n|sch|public",
+        "n|col|public.block.user_id"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "c4a180b753492309"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "backup_status"
+      ],
+      "writes": [
+        "s|ck|public.backup_status.backup_status_one_row"
+      ],
+      "reads": [
+        "n|tbl|public.backup_status",
+        "n|sch|public",
+        "n|col|public.backup_status.id",
+        "e|col|public.backup_status.id"
+      ],
+      "sqlHash": "3509c033b17e18ed"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_title_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.title",
+        "e|col|public.task.title"
+      ],
+      "sqlHash": "74f0b08286a87356"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_title_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.title",
+        "e|col|public.step.title"
+      ],
+      "sqlHash": "627f92b27f103cb4"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_estimate_is_positive"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.estimate_seconds",
+        "e|col|public.step.estimate_seconds"
+      ],
+      "sqlHash": "0d96b81e37f547c4"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "day_and_time_settings"
+      ],
+      "writes": [
+        "s|ck|public.day_and_time_settings.day_and_time_settings_time_zone_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.day_and_time_settings",
+        "n|sch|public",
+        "n|col|public.day_and_time_settings.time_zone",
+        "e|col|public.day_and_time_settings.time_zone"
+      ],
+      "sqlHash": "33b308f8c2c3efdb"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "day_and_time_settings"
+      ],
+      "writes": [
+        "s|ck|public.day_and_time_settings.day_and_time_settings_first_day_of_week_is_a_day"
+      ],
+      "reads": [
+        "n|tbl|public.day_and_time_settings",
+        "n|sch|public",
+        "n|col|public.day_and_time_settings.first_day_of_week",
+        "e|col|public.day_and_time_settings.first_day_of_week"
+      ],
+      "sqlHash": "33cadbaa1c4c083e"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_due_time_has_a_due_date"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.due_time",
+        "n|col|public.task.due_date",
+        "e|col|public.task.due_time",
+        "e|col|public.task.due_date"
+      ],
+      "sqlHash": "ef5d72b0ac525805"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_status_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.status",
+        "e|col|public.step.status"
+      ],
+      "sqlHash": "e43273d3d27a042f"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_time_spent_is_positive"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.time_spent_seconds",
+        "e|col|public.step.time_spent_seconds"
+      ],
+      "sqlHash": "f4d39ca05054cd99"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_status_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.status",
+        "e|col|public.task.status"
+      ],
+      "sqlHash": "42447cb7b981f0cc"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_repeat_has_a_due_date"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.repeat",
+        "n|col|public.task.due_date",
+        "e|col|public.task.repeat",
+        "e|col|public.task.due_date"
+      ],
+      "sqlHash": "621db603678a44a3"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "day_and_time_settings"
+      ],
+      "writes": [
+        "s|ck|public.day_and_time_settings.day_and_time_settings_time_zone_mode_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.day_and_time_settings",
+        "n|sch|public",
+        "n|col|public.day_and_time_settings.time_zone_mode",
+        "e|col|public.day_and_time_settings.time_zone_mode"
+      ],
+      "sqlHash": "bb5df88daa3fe223"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine"
+      ],
+      "writes": [
+        "s|ck|public.routine.routine_name_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.routine",
+        "n|sch|public",
+        "n|col|public.routine.name",
+        "e|col|public.routine.name"
+      ],
+      "sqlHash": "c32cfe57605dd3e0"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_priority_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.priority",
+        "e|col|public.task.priority"
+      ],
+      "sqlHash": "cae53128deb250bf"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task_view"
+      ],
+      "writes": [
+        "s|ck|public.task_view.task_view_name_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.task_view",
+        "n|sch|public",
+        "n|col|public.task_view.name",
+        "e|col|public.task_view.name"
+      ],
+      "sqlHash": "4d085ccb668272de"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_loop_count_is_in_range"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.loop_count",
+        "e|col|public.step.loop_count"
+      ],
+      "sqlHash": "97f5dc1ff9e3747a"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task_comment"
+      ],
+      "writes": [
+        "s|ck|public.task_comment.task_comment_text_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.task_comment",
+        "n|sch|public",
+        "n|col|public.task_comment.text",
+        "e|col|public.task_comment.text"
+      ],
+      "sqlHash": "233edefe3a6d409b"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "google_calendar_connection"
+      ],
+      "writes": [
+        "s|ck|public.google_calendar_connection.google_calendar_connection_encrypted_refresh_token_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.google_calendar_connection",
+        "n|sch|public",
+        "n|col|public.google_calendar_connection.encrypted_refresh_token",
+        "e|col|public.google_calendar_connection.encrypted_refresh_token"
+      ],
+      "sqlHash": "d7aa4f1ed4e16991"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task_image"
+      ],
+      "writes": [
+        "s|ck|public.task_image.task_image_content_type_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.task_image",
+        "n|sch|public",
+        "n|col|public.task_image.content_type",
+        "e|col|public.task_image.content_type"
+      ],
+      "sqlHash": "306d2c7ac2be5acf"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_optional_due_has_a_due_date"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.is_due_optional",
+        "n|col|public.task.due_date",
+        "e|col|public.task.is_due_optional",
+        "e|col|public.task.due_date"
+      ],
+      "sqlHash": "31f593fec59c9627"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "calendar_event"
+      ],
+      "writes": [
+        "s|ck|public.calendar_event.calendar_event_google_event_id_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_event",
+        "n|sch|public",
+        "n|col|public.calendar_event.google_event_id",
+        "e|col|public.calendar_event.google_event_id"
+      ],
+      "sqlHash": "9d17d806a6e707d1"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "calendar_event"
+      ],
+      "writes": [
+        "s|ck|public.calendar_event.calendar_event_kind_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_event",
+        "n|sch|public",
+        "n|col|public.calendar_event.kind",
+        "e|col|public.calendar_event.kind"
+      ],
+      "sqlHash": "db6b02c06912066d"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "calendar_event"
+      ],
+      "writes": [
+        "s|ck|public.calendar_event.calendar_event_times_match_kind"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_event",
+        "n|sch|public",
+        "n|col|public.calendar_event.kind",
+        "n|col|public.calendar_event.starts_at",
+        "n|col|public.calendar_event.ends_at",
+        "n|col|public.calendar_event.start_date",
+        "n|col|public.calendar_event.end_date",
+        "e|col|public.calendar_event.kind",
+        "e|col|public.calendar_event.starts_at",
+        "e|col|public.calendar_event.ends_at",
+        "e|col|public.calendar_event.start_date",
+        "e|col|public.calendar_event.end_date"
+      ],
+      "sqlHash": "be18d082d06204f7"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step_group"
+      ],
+      "writes": [
+        "s|ck|public.step_group.step_group_name_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.step_group",
+        "n|sch|public",
+        "n|col|public.step_group.name",
+        "e|col|public.step_group.name"
+      ],
+      "sqlHash": "7f0f1079196cffbf"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step_group"
+      ],
+      "writes": [
+        "s|ck|public.step_group.step_group_loop_count_is_in_range"
+      ],
+      "reads": [
+        "n|tbl|public.step_group",
+        "n|sch|public",
+        "n|col|public.step_group.loop_count",
+        "e|col|public.step_group.loop_count"
+      ],
+      "sqlHash": "9e93e2529502a657"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step_group"
+      ],
+      "writes": [
+        "s|ck|public.step_group.step_group_position_is_in_range"
+      ],
+      "reads": [
+        "n|tbl|public.step_group",
+        "n|sch|public",
+        "n|col|public.step_group.position",
+        "e|col|public.step_group.position"
+      ],
+      "sqlHash": "be46473c61ce4b34"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_finished_rounds_is_in_range"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.finished_rounds",
+        "e|col|public.step.finished_rounds"
+      ],
+      "sqlHash": "7acb224a4ed8f700"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_finished_loops_is_in_range"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.finished_loops",
+        "e|col|public.step.finished_loops"
+      ],
+      "sqlHash": "b785219f3c0dbf43"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "calendar_watch"
+      ],
+      "writes": [
+        "s|ck|public.calendar_watch.calendar_watch_calendar_id_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_watch",
+        "n|sch|public",
+        "n|col|public.calendar_watch.calendar_id",
+        "e|col|public.calendar_watch.calendar_id"
+      ],
+      "sqlHash": "486485658ca56376"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "calendar_watch"
+      ],
+      "writes": [
+        "s|ck|public.calendar_watch.calendar_watch_channel_id_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_watch",
+        "n|sch|public",
+        "n|col|public.calendar_watch.channel_id",
+        "e|col|public.calendar_watch.channel_id"
+      ],
+      "sqlHash": "86fda413a028896b"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "calendar_watch"
+      ],
+      "writes": [
+        "s|ck|public.calendar_watch.calendar_watch_resource_id_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_watch",
+        "n|sch|public",
+        "n|col|public.calendar_watch.resource_id",
+        "e|col|public.calendar_watch.resource_id"
+      ],
+      "sqlHash": "0bb588713d73209b"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "calendar_watch"
+      ],
+      "writes": [
+        "s|ck|public.calendar_watch.calendar_watch_address_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_watch",
+        "n|sch|public",
+        "n|col|public.calendar_watch.address",
+        "e|col|public.calendar_watch.address"
+      ],
+      "sqlHash": "8553e2286a9df95c"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "calendar_settings"
+      ],
+      "writes": [
+        "s|ck|public.calendar_settings.calendar_settings_days_ahead_is_allowed"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_settings",
+        "n|sch|public",
+        "n|col|public.calendar_settings.days_ahead",
+        "e|col|public.calendar_settings.days_ahead"
+      ],
+      "sqlHash": "e9adc59c9b24b176"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_status_before_done_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.status_before_done",
+        "e|col|public.task.status_before_done"
+      ],
+      "sqlHash": "9be7bb4cfa9f150f"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "playlist"
+      ],
+      "writes": [
+        "s|ck|public.playlist.playlist_name_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.playlist",
+        "n|sch|public",
+        "n|col|public.playlist.name",
+        "e|col|public.playlist.name"
+      ],
+      "sqlHash": "bc83d188020e97d7"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "track"
+      ],
+      "writes": [
+        "s|ck|public.track.track_length_is_positive"
+      ],
+      "reads": [
+        "n|tbl|public.track",
+        "n|sch|public",
+        "n|col|public.track.length_in_seconds",
+        "e|col|public.track.length_in_seconds"
+      ],
+      "sqlHash": "5d40f977d2d6d906"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "category"
+      ],
+      "writes": [
+        "s|ck|public.category.category_name_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.category",
+        "n|sch|public",
+        "n|col|public.category.name",
+        "e|col|public.category.name"
+      ],
+      "sqlHash": "03505f824719ee11"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "category"
+      ],
+      "writes": [
+        "s|ck|public.category.category_color_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.category",
+        "n|sch|public",
+        "n|col|public.category.color",
+        "e|col|public.category.color"
+      ],
+      "sqlHash": "8c045775e3faeb1b"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "tag"
+      ],
+      "writes": [
+        "s|ck|public.tag.tag_name_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.tag",
+        "n|sch|public",
+        "n|col|public.tag.name",
+        "e|col|public.tag.name"
+      ],
+      "sqlHash": "659ab1041d043c38"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "tag"
+      ],
+      "writes": [
+        "s|ck|public.tag.tag_is_not_inside_itself"
+      ],
+      "reads": [
+        "n|tbl|public.tag",
+        "n|sch|public",
+        "n|col|public.tag.parent_id",
+        "n|col|public.tag.id",
+        "e|col|public.tag.parent_id",
+        "e|col|public.tag.id"
+      ],
+      "sqlHash": "c7c2c03587fb3847"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "tag"
+      ],
+      "writes": [
+        "s|ck|public.tag.tag_color_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.tag",
+        "n|sch|public",
+        "n|col|public.tag.color",
+        "e|col|public.tag.color"
+      ],
+      "sqlHash": "95b6268d7e7a2736"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "playlist"
+      ],
+      "writes": [
+        "s|ck|public.playlist.playlist_order_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.playlist",
+        "n|sch|public",
+        "n|col|public.playlist.order",
+        "e|col|public.playlist.order"
+      ],
+      "sqlHash": "a18ca43dc55978b4"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_finished_outer_rounds_is_in_range"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.finished_outer_rounds",
+        "e|col|public.step.finished_outer_rounds"
+      ],
+      "sqlHash": "1ebc242f2a38bc3a"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_due_time_zone_has_a_due_time"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.due_time_zone",
+        "n|col|public.task.due_time",
+        "e|col|public.task.due_time_zone",
+        "e|col|public.task.due_time"
+      ],
+      "sqlHash": "afff3aa80cf23074"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "block_entry"
+      ],
+      "writes": [
+        "s|ck|public.block_entry.block_entry_is_routine_or_view"
+      ],
+      "reads": [
+        "n|tbl|public.block_entry",
+        "n|sch|public",
+        "n|col|public.block_entry.routine_id",
+        "n|col|public.block_entry.task_view_id",
+        "e|col|public.block_entry.routine_id",
+        "e|col|public.block_entry.task_view_id"
+      ],
+      "sqlHash": "4c3e69eaaa1c7cd5"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "block"
+      ],
+      "writes": [
+        "s|ck|public.block.block_name_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.block",
+        "n|sch|public",
+        "n|col|public.block.name",
+        "e|col|public.block.name"
+      ],
+      "sqlHash": "ca522852d113e379"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "block"
+      ],
+      "writes": [
+        "s|ck|public.block.block_buffer_minutes_is_in_range"
+      ],
+      "reads": [
+        "n|tbl|public.block",
+        "n|sch|public",
+        "n|col|public.block.buffer_minutes",
+        "e|col|public.block.buffer_minutes"
+      ],
+      "sqlHash": "9a487999f20717b4"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_elapsed_is_not_negative"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.elapsed_seconds",
+        "e|col|public.step.elapsed_seconds"
+      ],
+      "sqlHash": "ee3d495fb856cfb8"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "default_sound"
+      ],
+      "writes": [
+        "s|ck|public.default_sound.default_sound_sound_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.default_sound",
+        "n|sch|public",
+        "n|col|public.default_sound.sound",
+        "e|col|public.default_sound.sound"
+      ],
+      "sqlHash": "94a7f8800983d046"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine_entry"
+      ],
+      "writes": [
+        "s|ck|public.routine_entry.routine_entry_is_task_routine_or_view"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public",
+        "n|col|public.routine_entry.task_id",
+        "n|col|public.routine_entry.inner_routine_id",
+        "n|col|public.routine_entry.task_view_id",
+        "e|col|public.routine_entry.task_id",
+        "e|col|public.routine_entry.inner_routine_id",
+        "e|col|public.routine_entry.task_view_id"
+      ],
+      "sqlHash": "8250c773436aa967"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine"
+      ],
+      "writes": [
+        "s|ck|public.routine.routine_music_type_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.routine",
+        "n|sch|public",
+        "n|col|public.routine.music_type",
+        "e|col|public.routine.music_type"
+      ],
+      "sqlHash": "c4b5d4bd22759660"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine"
+      ],
+      "writes": [
+        "s|ck|public.routine.routine_music_playlist_is_set"
+      ],
+      "reads": [
+        "n|tbl|public.routine",
+        "n|sch|public",
+        "n|col|public.routine.music_playlist_id",
+        "n|col|public.routine.music_type",
+        "e|col|public.routine.music_playlist_id",
+        "e|col|public.routine.music_type"
+      ],
+      "sqlHash": "c05b3234d3daf963"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_music_type_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.music_type",
+        "e|col|public.step.music_type"
+      ],
+      "sqlHash": "bd8e2b4bfcea8d9e"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_music_playlist_is_set"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.music_playlist_id",
+        "n|col|public.step.music_type",
+        "e|col|public.step.music_playlist_id",
+        "e|col|public.step.music_type"
+      ],
+      "sqlHash": "c3783e2bef5d0e83"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_music_track_is_set"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.music_track_id",
+        "n|col|public.step.music_type",
+        "e|col|public.step.music_track_id",
+        "e|col|public.step.music_type"
+      ],
+      "sqlHash": "ecd5412d0b1baa30"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "own_sound"
+      ],
+      "writes": [
+        "s|ck|public.own_sound.own_sound_name_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.own_sound",
+        "n|sch|public",
+        "n|col|public.own_sound.name",
+        "e|col|public.own_sound.name"
+      ],
+      "sqlHash": "f766610ac7a9860a"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step_sound"
+      ],
+      "writes": [
+        "s|ck|public.step_sound.step_sound_type_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.step_sound",
+        "n|sch|public",
+        "n|col|public.step_sound.type",
+        "e|col|public.step_sound.type"
+      ],
+      "sqlHash": "c9281b05deeb34cf"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step_sound"
+      ],
+      "writes": [
+        "s|ck|public.step_sound.step_sound_built_in_sound_fits_its_type"
+      ],
+      "reads": [
+        "n|tbl|public.step_sound",
+        "n|sch|public",
+        "n|col|public.step_sound.type",
+        "n|col|public.step_sound.built_in_sound",
+        "e|col|public.step_sound.type",
+        "e|col|public.step_sound.built_in_sound"
+      ],
+      "sqlHash": "c8da70a90cccc29f"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step_sound"
+      ],
+      "writes": [
+        "s|ck|public.step_sound.step_sound_own_sound_fits_its_type"
+      ],
+      "reads": [
+        "n|tbl|public.step_sound",
+        "n|sch|public",
+        "n|col|public.step_sound.type",
+        "n|col|public.step_sound.own_sound_id",
+        "e|col|public.step_sound.type",
+        "e|col|public.step_sound.own_sound_id"
+      ],
+      "sqlHash": "f45a46ccd01cc66c"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step_sound"
+      ],
+      "writes": [
+        "s|ck|public.step_sound.step_sound_track_fits_its_type"
+      ],
+      "reads": [
+        "n|tbl|public.step_sound",
+        "n|sch|public",
+        "n|col|public.step_sound.type",
+        "n|col|public.step_sound.track_id",
+        "e|col|public.step_sound.type",
+        "e|col|public.step_sound.track_id"
+      ],
+      "sqlHash": "b08e1b3406ca44dc"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "block"
+      ],
+      "writes": [
+        "s|ck|public.block.block_warning_seconds_is_positive"
+      ],
+      "reads": [
+        "n|tbl|public.block",
+        "n|sch|public",
+        "n|col|public.block.warning_seconds",
+        "e|col|public.block.warning_seconds"
+      ],
+      "sqlHash": "fbb6499c6b8b8c3f"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "blocks_calendar"
+      ],
+      "writes": [
+        "s|ck|public.blocks_calendar.blocks_calendar_calendar_id_is_nonblank"
+      ],
+      "reads": [
+        "n|tbl|public.blocks_calendar",
+        "n|sch|public",
+        "n|col|public.blocks_calendar.calendar_id",
+        "e|col|public.blocks_calendar.calendar_id"
+      ],
+      "sqlHash": "64d80fd0475af9bd"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"account_user_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"session_user_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"verification_identifier_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"step_user_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"activity_log_user_id_occurred_at_sequence_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"day_and_time_settings_user_id_effective_from_sequence_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"task_user_id_created_at_sequence_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"routine_user_id_created_at_sequence_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"routine_entry_task_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"routine_entry_user_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"task_view_user_id_created_at_sequence_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"routine_entry_inner_routine_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"task_comment_task_id_created_at_sequence_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"task_comment_user_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"google_calendar_connection_user_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"task_image_task_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"task_image_user_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"step_group_user_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"step_group_task_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"step_group_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"calendar_watch_user_id_calendar_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"calendar_settings_user_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"activity_log_run_started_index\"]",
+      "set": {
+        "where": "\"event_type\" = 'runStarted'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"playlist_entry_track_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"playlist_entry_user_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"playlist_user_id_created_at_sequence_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"track_user_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"category_user_id_position_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"tag_user_id_position_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"tag_parent_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"task_tag_user_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"task_tag_tag_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"task_category_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"step_group_parent_group_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"track_play_track_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"track_play_user_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"block_entry_routine_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"block_entry_task_view_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"block_entry_user_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"block_user_id_name_index\"]",
+      "set": {
+        "where": "not \"is_archived\""
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"block_user_id_created_at_sequence_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"routine_entry_task_view_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"routine_music_playlist_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"step_music_playlist_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"step_music_track_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"own_sound_user_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"step_sound_user_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"step_sound_own_sound_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"step_sound_track_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"calendar_event_user_id_calendar_id_google_event_id_index\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"step\",\"step_task_id_position_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"routine_entry\",\"routine_entry_routine_id_position_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"task\",\"task_user_id_operation_id_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"task_comment\",\"task_comment_user_id_operation_id_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"applied_change\",\"applied_change_user_id_change_id_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"playlist_entry\",\"playlist_entry_playlist_id_position_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"running_device\",\"running_device_user_id_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"block_entry\",\"block_entry_block_id_position_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"default_sound\",\"default_sound_user_id_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"announcement_settings\",\"announcement_settings_user_id_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"blocks_calendar\",\"blocks_calendar_user_id_calendar_id_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"backup_status\",\"backup_status_one_row\"]",
+      "set": {
+        "value": "\"id\" = 1"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"task\",\"task_title_is_nonblank\"]",
+      "set": {
+        "value": "\"title\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step\",\"step_title_is_nonblank\"]",
+      "set": {
+        "value": "\"title\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step\",\"step_estimate_is_positive\"]",
+      "set": {
+        "value": "\"estimate_seconds\" > 0"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"day_and_time_settings\",\"day_and_time_settings_time_zone_is_nonblank\"]",
+      "set": {
+        "value": "\"time_zone\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"day_and_time_settings\",\"day_and_time_settings_first_day_of_week_is_a_day\"]",
+      "set": {
+        "value": "\"first_day_of_week\" in ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"task\",\"task_due_time_has_a_due_date\"]",
+      "set": {
+        "value": "\"due_time\" is null or \"due_date\" is not null"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step\",\"step_status_is_known\"]",
+      "set": {
+        "value": "\"status\" in ('ready', 'current', 'background', 'interrupted', 'done')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step\",\"step_time_spent_is_positive\"]",
+      "set": {
+        "value": "\"time_spent_seconds\" > 0"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"task\",\"task_status_is_known\"]",
+      "set": {
+        "value": "\"status\" in ('ready', 'started', 'done', 'canceled', 'archived')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"task\",\"task_repeat_has_a_due_date\"]",
+      "set": {
+        "value": "\"repeat\" is null or \"due_date\" is not null"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"day_and_time_settings\",\"day_and_time_settings_time_zone_mode_is_known\"]",
+      "set": {
+        "value": "\"time_zone_mode\" in ('automatic', 'fixed')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"routine\",\"routine_name_is_nonblank\"]",
+      "set": {
+        "value": "\"name\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"task\",\"task_priority_is_known\"]",
+      "set": {
+        "value": "\"priority\" in ('none', 'low', 'medium', 'high', 'urgent')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"task_view\",\"task_view_name_is_nonblank\"]",
+      "set": {
+        "value": "\"name\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step\",\"step_loop_count_is_in_range\"]",
+      "set": {
+        "value": "\"loop_count\" BETWEEN 1 AND 999"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"task_comment\",\"task_comment_text_is_nonblank\"]",
+      "set": {
+        "value": "\"text\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"google_calendar_connection\",\"google_calendar_connection_encrypted_refresh_token_is_nonblank\"]",
+      "set": {
+        "value": "\"encrypted_refresh_token\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"task_image\",\"task_image_content_type_is_known\"]",
+      "set": {
+        "value": "\"content_type\" in ('image/jpeg', 'image/png')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"task\",\"task_optional_due_has_a_due_date\"]",
+      "set": {
+        "value": "not \"is_due_optional\" or \"due_date\" is not null"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"calendar_event\",\"calendar_event_google_event_id_is_nonblank\"]",
+      "set": {
+        "value": "\"google_event_id\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"calendar_event\",\"calendar_event_kind_is_known\"]",
+      "set": {
+        "value": "\"kind\" in ('timed', 'allDay')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"calendar_event\",\"calendar_event_times_match_kind\"]",
+      "set": {
+        "value": "case\n        when \"kind\" = 'timed' then \"starts_at\" is not null and \"ends_at\" is not null and \"start_date\" is null and \"end_date\" is null\n        when \"kind\" = 'allDay' then \"start_date\" is not null and \"end_date\" is not null and \"starts_at\" is null and \"ends_at\" is null\n        else false\n      end"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step_group\",\"step_group_name_is_nonblank\"]",
+      "set": {
+        "value": "\"name\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step_group\",\"step_group_loop_count_is_in_range\"]",
+      "set": {
+        "value": "\"loop_count\" BETWEEN 1 AND 999"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step_group\",\"step_group_position_is_in_range\"]",
+      "set": {
+        "value": "\"position\" >= 0"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step\",\"step_finished_rounds_is_in_range\"]",
+      "set": {
+        "value": "\"finished_rounds\" >= 0"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step\",\"step_finished_loops_is_in_range\"]",
+      "set": {
+        "value": "\"finished_loops\" >= 0"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"calendar_watch\",\"calendar_watch_calendar_id_is_nonblank\"]",
+      "set": {
+        "value": "\"calendar_id\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"calendar_watch\",\"calendar_watch_channel_id_is_nonblank\"]",
+      "set": {
+        "value": "\"channel_id\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"calendar_watch\",\"calendar_watch_resource_id_is_nonblank\"]",
+      "set": {
+        "value": "\"resource_id\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"calendar_watch\",\"calendar_watch_address_is_nonblank\"]",
+      "set": {
+        "value": "\"address\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"calendar_settings\",\"calendar_settings_days_ahead_is_allowed\"]",
+      "set": {
+        "value": "\"days_ahead\" between 2 and 90"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"task\",\"task_status_before_done_is_known\"]",
+      "set": {
+        "value": "\"status_before_done\" in ('ready', 'started', 'done', 'canceled', 'archived')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"playlist\",\"playlist_name_is_nonblank\"]",
+      "set": {
+        "value": "\"name\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"track\",\"track_length_is_positive\"]",
+      "set": {
+        "value": "\"length_in_seconds\" > 0"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"category\",\"category_name_is_nonblank\"]",
+      "set": {
+        "value": "\"name\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"category\",\"category_color_is_known\"]",
+      "set": {
+        "value": "\"color\" in ('berryRed', 'red', 'orange', 'yellow', 'oliveGreen', 'limeGreen', 'green', 'mintGreen', 'teal', 'skyBlue', 'lightBlue', 'blue', 'grape', 'violet', 'lavender', 'magenta', 'salmon', 'charcoal', 'grey', 'taupe')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"tag\",\"tag_name_is_nonblank\"]",
+      "set": {
+        "value": "\"name\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"tag\",\"tag_is_not_inside_itself\"]",
+      "set": {
+        "value": "\"parent_id\" <> \"id\""
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"tag\",\"tag_color_is_known\"]",
+      "set": {
+        "value": "\"color\" in ('berryRed', 'red', 'orange', 'yellow', 'oliveGreen', 'limeGreen', 'green', 'mintGreen', 'teal', 'skyBlue', 'lightBlue', 'blue', 'grape', 'violet', 'lavender', 'magenta', 'salmon', 'charcoal', 'grey', 'taupe')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"playlist\",\"playlist_order_is_known\"]",
+      "set": {
+        "value": "\"order\" in ('inOrder', 'shuffle')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step\",\"step_finished_outer_rounds_is_in_range\"]",
+      "set": {
+        "value": "\"finished_outer_rounds\" >= 0"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"task\",\"task_due_time_zone_has_a_due_time\"]",
+      "set": {
+        "value": "\"due_time_zone\" is null or \"due_time\" is not null"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"block_entry\",\"block_entry_is_routine_or_view\"]",
+      "set": {
+        "value": "num_nonnulls(\"routine_id\", \"task_view_id\") = 1"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"block\",\"block_name_is_nonblank\"]",
+      "set": {
+        "value": "\"name\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"block\",\"block_buffer_minutes_is_in_range\"]",
+      "set": {
+        "value": "\"buffer_minutes\" between 0 and 240"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step\",\"step_elapsed_is_not_negative\"]",
+      "set": {
+        "value": "\"elapsed_seconds\" >= 0"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"default_sound\",\"default_sound_sound_is_nonblank\"]",
+      "set": {
+        "value": "\"sound\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"routine_entry\",\"routine_entry_is_task_routine_or_view\"]",
+      "set": {
+        "value": "num_nonnulls(\"task_id\", \"inner_routine_id\", \"task_view_id\") = 1"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"routine\",\"routine_music_type_is_known\"]",
+      "set": {
+        "value": "\"music_type\" in ('alreadyPlaying', 'silence', 'playlist')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"routine\",\"routine_music_playlist_is_set\"]",
+      "set": {
+        "value": "(\"music_playlist_id\" IS NOT NULL) = (\"music_type\" = 'playlist')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step\",\"step_music_type_is_known\"]",
+      "set": {
+        "value": "\"music_type\" in ('alreadyPlaying', 'silence', 'playlist', 'track')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step\",\"step_music_playlist_is_set\"]",
+      "set": {
+        "value": "(\"music_playlist_id\" IS NOT NULL) = (\"music_type\" = 'playlist')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step\",\"step_music_track_is_set\"]",
+      "set": {
+        "value": "(\"music_track_id\" IS NOT NULL) = (\"music_type\" = 'track')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"own_sound\",\"own_sound_name_is_nonblank\"]",
+      "set": {
+        "value": "\"name\" <> ''"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step_sound\",\"step_sound_type_is_known\"]",
+      "set": {
+        "value": "\"type\" in ('announcement', 'vibration', 'builtInSound', 'ownSound', 'track')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step_sound\",\"step_sound_built_in_sound_fits_its_type\"]",
+      "set": {
+        "value": "(\"type\" = 'builtInSound') = (\"built_in_sound\" is not null)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step_sound\",\"step_sound_own_sound_fits_its_type\"]",
+      "set": {
+        "value": "(\"type\" = 'ownSound') = (\"own_sound_id\" is not null)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step_sound\",\"step_sound_track_fits_its_type\"]",
+      "set": {
+        "value": "(\"type\" = 'track') = (\"track_id\" is not null)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"block\",\"block_warning_seconds_is_positive\"]",
+      "set": {
+        "value": "\"warning_seconds\" > 0"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"blocks_calendar\",\"blocks_calendar_calendar_id_is_nonblank\"]",
+      "set": {
+        "value": "\"calendar_id\" <> ''"
+      }
+    }
+  ]
+}

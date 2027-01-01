@@ -1,0 +1,723 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "756243d7-e829-4221-be70-fd9bbc977be4",
+  "prevIds": [
+    "a24b2410-0ff8-48ea-90dc-46e4c14f6a51"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine"
+      ],
+      "writes": [
+        "s|tbl|public.routine",
+        "n|tbl|public.routine",
+        "e|tbl|public.routine",
+        "n|rel|public.routine",
+        "n|type|public.routine",
+        "n|rel|public.routine_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine_entry"
+      ],
+      "writes": [
+        "s|tbl|public.routine_entry",
+        "n|tbl|public.routine_entry",
+        "e|tbl|public.routine_entry",
+        "n|rel|public.routine_entry",
+        "n|type|public.routine_entry",
+        "n|rel|public.routine_entry_pkey",
+        "n|rel|public.routine_entry_routine_id_position_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "routine",
+        "routine_user_id_created_at_sequence_index"
+      ],
+      "writes": [
+        "s|idx|public.routine_user_id_created_at_sequence_index",
+        "n|idx|public.routine_user_id_created_at_sequence_index",
+        "e|idx|public.routine_user_id_created_at_sequence_index",
+        "n|rel|public.routine_user_id_created_at_sequence_index"
+      ],
+      "reads": [
+        "n|tbl|public.routine",
+        "n|sch|public",
+        "n|col|public.routine.user_id",
+        "n|col|public.routine.created_at",
+        "n|col|public.routine.sequence"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "routine_entry",
+        "routine_entry_task_id_index"
+      ],
+      "writes": [
+        "s|idx|public.routine_entry_task_id_index",
+        "n|idx|public.routine_entry_task_id_index",
+        "e|idx|public.routine_entry_task_id_index",
+        "n|rel|public.routine_entry_task_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public",
+        "n|col|public.routine_entry.task_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "routine_entry",
+        "routine_entry_user_id_index"
+      ],
+      "writes": [
+        "s|idx|public.routine_entry_user_id_index",
+        "n|idx|public.routine_entry_user_id_index",
+        "e|idx|public.routine_entry_user_id_index",
+        "n|rel|public.routine_entry_user_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public",
+        "n|col|public.routine_entry.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine"
+      ],
+      "writes": [
+        "s|fk|public.routine.routine_user_id_user_id_fk",
+        "n|fk|public.routine.routine_user_id_user_id_fk",
+        "e|fk|public.routine.routine_user_id_user_id_fk",
+        "n|con|public.routine.routine_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.routine",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.routine.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine_entry"
+      ],
+      "writes": [
+        "s|fk|public.routine_entry.routine_entry_user_id_user_id_fk",
+        "n|fk|public.routine_entry.routine_entry_user_id_user_id_fk",
+        "e|fk|public.routine_entry.routine_entry_user_id_user_id_fk",
+        "n|con|public.routine_entry.routine_entry_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.routine_entry.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine_entry"
+      ],
+      "writes": [
+        "s|fk|public.routine_entry.routine_entry_routine_id_routine_id_fk",
+        "n|fk|public.routine_entry.routine_entry_routine_id_routine_id_fk",
+        "e|fk|public.routine_entry.routine_entry_routine_id_routine_id_fk",
+        "n|con|public.routine_entry.routine_entry_routine_id_routine_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public",
+        "n|tbl|public.routine",
+        "n|sch|public",
+        "n|col|public.routine_entry.routine_id",
+        "n|col|public.routine.id",
+        "e|uniqueness|public.routine.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine_entry"
+      ],
+      "writes": [
+        "s|fk|public.routine_entry.routine_entry_task_id_task_id_fk",
+        "n|fk|public.routine_entry.routine_entry_task_id_task_id_fk",
+        "e|fk|public.routine_entry.routine_entry_task_id_task_id_fk",
+        "n|con|public.routine_entry.routine_entry_task_id_task_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public",
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.routine_entry.task_id",
+        "n|col|public.task.id",
+        "e|uniqueness|public.task.id"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine"
+      ],
+      "writes": [
+        "s|pol|public.routine.row_of_signed_in_user",
+        "n|pol|public.routine.row_of_signed_in_user",
+        "e|pol|public.routine.row_of_signed_in_user"
+      ],
+      "reads": [
+        "n|tbl|public.routine",
+        "n|sch|public",
+        "e|rls|public.routine"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine_entry"
+      ],
+      "writes": [
+        "s|pol|public.routine_entry.row_of_signed_in_user",
+        "n|pol|public.routine_entry.row_of_signed_in_user",
+        "e|pol|public.routine_entry.row_of_signed_in_user"
+      ],
+      "reads": [
+        "n|tbl|public.routine_entry",
+        "n|sch|public",
+        "e|rls|public.routine_entry"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "routine",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "routine_entry",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "sequence",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "name": "routine_sequence_seq",
+          "type": "always",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "increment": "1",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "routine_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "task_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "routine_user_id_created_at_sequence_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "sequence",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "routine_entry_task_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "task_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "routine_entry_user_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "routine_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "routine_entry_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "routine_entry_routine_id_routine_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "routine_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "routine",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "routine_entry_task_id_task_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "task_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "task",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "routine_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "routine_entry_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "routine_entry_routine_id_position_unique",
+        "nameExplicit": false,
+        "columns": [
+          "routine_id",
+          "position"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "routine_name_is_nonblank",
+        "value": "\"routine\".\"name\" <> ''",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "row_of_signed_in_user",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "public"
+        ],
+        "using": "\"routine\".\"user_id\" = signed_in_user_id()",
+        "withCheck": "\"routine\".\"user_id\" = signed_in_user_id()",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine_entry",
+        "name": "row_of_signed_in_user",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "public"
+        ],
+        "using": "\"routine_entry\".\"user_id\" = signed_in_user_id()",
+        "withCheck": "\"routine_entry\".\"user_id\" = signed_in_user_id()",
+        "entityType": "policies"
+      }
+    }
+  ]
+}

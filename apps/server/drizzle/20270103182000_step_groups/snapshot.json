@@ -1,0 +1,426 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "79b67874-254f-4840-8534-4dd8304c8496",
+  "prevIds": [
+    "3f6a2c18-5d4e-4b97-a1c3-8e0b7d9f2a64"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "step_group"
+      ],
+      "writes": [
+        "s|tbl|public.step_group",
+        "n|tbl|public.step_group",
+        "e|tbl|public.step_group",
+        "n|rel|public.step_group",
+        "n|type|public.step_group",
+        "n|rel|public.step_group_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "step",
+        "group_id"
+      ],
+      "writes": [
+        "s|col|public.step.group_id",
+        "n|col|public.step.group_id",
+        "e|col|public.step.group_id"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "step_group",
+        "step_group_user_id_index"
+      ],
+      "writes": [
+        "s|idx|public.step_group_user_id_index",
+        "n|idx|public.step_group_user_id_index",
+        "e|idx|public.step_group_user_id_index",
+        "n|rel|public.step_group_user_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.step_group",
+        "n|sch|public",
+        "n|col|public.step_group.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|fk|public.step.step_group_id_step_group_id_fk",
+        "n|fk|public.step.step_group_id_step_group_id_fk",
+        "e|fk|public.step.step_group_id_step_group_id_fk",
+        "n|con|public.step.step_group_id_step_group_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|tbl|public.step_group",
+        "n|sch|public",
+        "n|col|public.step.group_id",
+        "n|col|public.step_group.id",
+        "e|uniqueness|public.step_group.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "step_group"
+      ],
+      "writes": [
+        "s|fk|public.step_group.step_group_user_id_user_id_fk",
+        "n|fk|public.step_group.step_group_user_id_user_id_fk",
+        "e|fk|public.step_group.step_group_user_id_user_id_fk",
+        "n|con|public.step_group.step_group_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.step_group",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.step_group.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "step_group"
+      ],
+      "writes": [
+        "s|fk|public.step_group.step_group_task_id_task_id_fk",
+        "n|fk|public.step_group.step_group_task_id_task_id_fk",
+        "e|fk|public.step_group.step_group_task_id_task_id_fk",
+        "n|con|public.step_group.step_group_task_id_task_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.step_group",
+        "n|sch|public",
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.step_group.task_id",
+        "n|col|public.task.id",
+        "e|uniqueness|public.task.id"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "step_group"
+      ],
+      "writes": [
+        "s|pol|public.step_group.row_of_signed_in_user",
+        "n|pol|public.step_group.row_of_signed_in_user",
+        "e|pol|public.step_group.row_of_signed_in_user"
+      ],
+      "reads": [
+        "n|tbl|public.step_group",
+        "n|sch|public",
+        "e|rls|public.step_group"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "step_group",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "task_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "loop_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "step_group_user_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "step_group_id_step_group_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "group_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "step_group",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "step_group_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "step_group_task_id_task_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "task_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "task",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "step_group_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "step_group_name_is_nonblank",
+        "value": "\"step_group\".\"name\" <> ''",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "step_group_loop_count_is_in_range",
+        "value": "\"step_group\".\"loop_count\" BETWEEN 1 AND 999",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "row_of_signed_in_user",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "public"
+        ],
+        "using": "\"step_group\".\"user_id\" = signed_in_user_id()",
+        "withCheck": "\"step_group\".\"user_id\" = signed_in_user_id()",
+        "entityType": "policies"
+      }
+    }
+  ]
+}

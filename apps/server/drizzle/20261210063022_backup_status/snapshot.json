@@ -1,0 +1,96 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0543e136-c5b8-45b3-9827-338bf0927e0f",
+  "prevIds": [
+    "5b1a46f1-b1a9-450c-87e2-6b88ea25991f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "backup_status"
+      ],
+      "writes": [
+        "s|tbl|public.backup_status",
+        "n|tbl|public.backup_status",
+        "e|tbl|public.backup_status",
+        "n|rel|public.backup_status",
+        "n|type|public.backup_status",
+        "n|rel|public.backup_status_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "backup_status",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "backup_status",
+        "name": "id",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "backup_status",
+        "name": "backed_up_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "backup_status",
+        "name": "backup_status_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "backup_status",
+        "name": "backup_status_one_row",
+        "value": "\"backup_status\".\"id\" = 1",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

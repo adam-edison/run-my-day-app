@@ -13,7 +13,7 @@ import {
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 import { task } from './task.schema';
 
-export const stepGroup = pgTable(
+export const stepGroup = pgTable.withRLS(
   'step_group',
   {
     ...createSharedColumns(),
@@ -35,4 +35,4 @@ export const stepGroup = pgTable(
     index('step_group_parent_group_id_index').on(table.parentGroupId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

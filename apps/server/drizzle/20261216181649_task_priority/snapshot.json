@@ -1,0 +1,76 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "8807e9ec-9ce6-4698-a0fa-fbb4ecfc6f76",
+  "prevIds": [
+    "756243d7-e829-4221-be70-fd9bbc977be4"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "task",
+        "priority"
+      ],
+      "writes": [
+        "s|col|public.task.priority",
+        "n|col|public.task.priority",
+        "e|col|public.task.priority"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_priority_is_known",
+        "n|ck|public.task.task_priority_is_known",
+        "e|ck|public.task.task_priority_is_known",
+        "n|con|public.task.task_priority_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.priority"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "priority",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "task_priority_is_known",
+        "value": "\"task\".\"priority\" in ('none', 'low', 'medium', 'high', 'urgent')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

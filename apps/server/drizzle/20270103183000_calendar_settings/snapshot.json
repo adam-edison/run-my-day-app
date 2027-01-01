@@ -1,0 +1,264 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ca6d2753-6d09-47af-a0f1-bf8bcde63fa8",
+  "prevIds": [
+    "bfc886c2-9e56-4b73-ae1f-56076082c7a3"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "calendar_settings"
+      ],
+      "writes": [
+        "s|tbl|public.calendar_settings",
+        "n|tbl|public.calendar_settings",
+        "e|tbl|public.calendar_settings",
+        "n|rel|public.calendar_settings",
+        "n|type|public.calendar_settings",
+        "n|rel|public.calendar_settings_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "calendar_settings",
+        "calendar_settings_user_id_index"
+      ],
+      "writes": [
+        "s|idx|public.calendar_settings_user_id_index",
+        "n|idx|public.calendar_settings_user_id_index",
+        "e|idx|public.calendar_settings_user_id_index",
+        "n|rel|public.calendar_settings_user_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_settings",
+        "n|sch|public",
+        "n|col|public.calendar_settings.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "calendar_settings"
+      ],
+      "writes": [
+        "s|fk|public.calendar_settings.calendar_settings_user_id_user_id_fk",
+        "n|fk|public.calendar_settings.calendar_settings_user_id_user_id_fk",
+        "e|fk|public.calendar_settings.calendar_settings_user_id_user_id_fk",
+        "n|con|public.calendar_settings.calendar_settings_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_settings",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.calendar_settings.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "calendar_settings"
+      ],
+      "writes": [
+        "s|pol|public.calendar_settings.row_of_signed_in_user",
+        "n|pol|public.calendar_settings.row_of_signed_in_user",
+        "e|pol|public.calendar_settings.row_of_signed_in_user"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_settings",
+        "n|sch|public",
+        "e|rls|public.calendar_settings"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "calendar_settings",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_settings",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_settings",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_settings",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_settings",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_settings",
+        "name": "days_ahead",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_settings",
+        "name": "calendar_settings_user_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_settings",
+        "name": "calendar_settings_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_settings",
+        "name": "calendar_settings_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_settings",
+        "name": "calendar_settings_days_ahead_is_allowed",
+        "value": "\"calendar_settings\".\"days_ahead\" between 2 and 90",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_settings",
+        "name": "row_of_signed_in_user",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "public"
+        ],
+        "using": "\"calendar_settings\".\"user_id\" = signed_in_user_id()",
+        "withCheck": "\"calendar_settings\".\"user_id\" = signed_in_user_id()",
+        "entityType": "policies"
+      }
+    }
+  ]
+}

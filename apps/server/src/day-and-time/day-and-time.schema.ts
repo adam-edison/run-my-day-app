@@ -3,7 +3,7 @@ import { bigint, check, index, pgTable, text, time, timestamp } from 'drizzle-or
 
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 
-export const dayAndTimeSettings = pgTable(
+export const dayAndTimeSettings = pgTable.withRLS(
   'day_and_time_settings',
   {
     ...createSharedColumns(),
@@ -31,4 +31,4 @@ export const dayAndTimeSettings = pgTable(
     ),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

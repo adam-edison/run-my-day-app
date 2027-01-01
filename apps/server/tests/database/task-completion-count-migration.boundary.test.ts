@@ -13,7 +13,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('task completion count migration', () => {
   it('counts each Done event of a task in History, and gives a task never done 0 completions', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0041_task_completion_count');
+    await migrateBefore(settings, '20270103182500_task_completion_count');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });

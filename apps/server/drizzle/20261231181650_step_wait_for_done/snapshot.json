@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6d09fbaa-ddd2-43ac-ab15-3e682cdcb272",
+  "prevIds": [
+    "8be373db-1f48-46c7-92fd-60246758bd28"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "step",
+        "wait_for_done"
+      ],
+      "writes": [
+        "s|col|public.step.wait_for_done",
+        "n|col|public.step.wait_for_done",
+        "e|col|public.step.wait_for_done"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "wait_for_done",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

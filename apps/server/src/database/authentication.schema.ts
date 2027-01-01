@@ -2,7 +2,7 @@ import { boolean, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-c
 
 import { createCreatedAtColumn, createUpdatedAtColumn } from './timestamp-columns.schema';
 
-export const user = pgTable('user', {
+export const user = pgTable.withRLS('user', {
   id: uuid('id').primaryKey().defaultRandom(),
   name: text('name').notNull(),
   email: text('email').notNull().unique(),
@@ -10,9 +10,9 @@ export const user = pgTable('user', {
   image: text('image'),
   createdAt: createCreatedAtColumn(),
   updatedAt: createUpdatedAtColumn(),
-}).enableRLS();
+});
 
-export const session = pgTable(
+export const session = pgTable.withRLS(
   'session',
   {
     id: uuid('id').primaryKey().defaultRandom(),
@@ -27,9 +27,9 @@ export const session = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
   },
   table => [index('session_user_id_index').on(table.userId)]
-).enableRLS();
+);
 
-export const account = pgTable(
+export const account = pgTable.withRLS(
   'account',
   {
     id: uuid('id').primaryKey().defaultRandom(),
@@ -49,9 +49,9 @@ export const account = pgTable(
     updatedAt: createUpdatedAtColumn(),
   },
   table => [index('account_user_id_index').on(table.userId)]
-).enableRLS();
+);
 
-export const verification = pgTable(
+export const verification = pgTable.withRLS(
   'verification',
   {
     id: uuid('id').primaryKey().defaultRandom(),
@@ -62,4 +62,4 @@ export const verification = pgTable(
     updatedAt: createUpdatedAtColumn(),
   },
   table => [index('verification_identifier_index').on(table.identifier)]
-).enableRLS();
+);

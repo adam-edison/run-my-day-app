@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "400d27c8-3cb4-4736-89ef-6929244ed327",
+  "prevIds": [
+    "07ab993f-02e1-4701-8043-e1cfd05b7374"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "activity_log",
+        "run_id"
+      ],
+      "writes": [
+        "s|col|public.activity_log.run_id",
+        "n|col|public.activity_log.run_id",
+        "e|col|public.activity_log.run_id"
+      ],
+      "reads": [
+        "n|tbl|public.activity_log",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activity_log",
+        "name": "run_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

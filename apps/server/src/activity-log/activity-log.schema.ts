@@ -3,7 +3,7 @@ import { bigint, index, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-or
 
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 
-export const activityLog = pgTable(
+export const activityLog = pgTable.withRLS(
   'activity_log',
   {
     ...createSharedColumns(),
@@ -27,4 +27,4 @@ export const activityLog = pgTable(
       .where(sql`${table.eventType} = 'runStarted'`),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

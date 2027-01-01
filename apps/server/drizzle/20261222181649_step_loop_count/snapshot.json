@@ -1,0 +1,76 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "13b51971-4f49-49d7-b79f-c3b6613faad9",
+  "prevIds": [
+    "dc921f68-b1b7-402e-8489-e12091596642"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "step",
+        "loop_count"
+      ],
+      "writes": [
+        "s|col|public.step.loop_count",
+        "n|col|public.step.loop_count",
+        "e|col|public.step.loop_count"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_loop_count_is_in_range",
+        "n|ck|public.step.step_loop_count_is_in_range",
+        "e|ck|public.step.step_loop_count_is_in_range",
+        "n|con|public.step.step_loop_count_is_in_range"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.loop_count"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "loop_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "step_loop_count_is_in_range",
+        "value": "\"step\".\"loop_count\" BETWEEN 1 AND 999",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

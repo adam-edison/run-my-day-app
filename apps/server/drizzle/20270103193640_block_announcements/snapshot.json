@@ -1,0 +1,425 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b8ddf339-69bf-4448-9c0f-c021a3c8917c",
+  "prevIds": [
+    "b38c40a2-0724-4c8b-aecc-b319075f5817"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "announcement_settings"
+      ],
+      "writes": [
+        "s|tbl|public.announcement_settings",
+        "n|tbl|public.announcement_settings",
+        "e|tbl|public.announcement_settings",
+        "n|rel|public.announcement_settings",
+        "n|type|public.announcement_settings",
+        "n|rel|public.announcement_settings_pkey",
+        "n|rel|public.announcement_settings_user_id_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "block",
+        "announces_start"
+      ],
+      "writes": [
+        "s|col|public.block.announces_start",
+        "n|col|public.block.announces_start",
+        "e|col|public.block.announces_start"
+      ],
+      "reads": [
+        "n|tbl|public.block",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "block",
+        "announces_overbooked"
+      ],
+      "writes": [
+        "s|col|public.block.announces_overbooked",
+        "n|col|public.block.announces_overbooked",
+        "e|col|public.block.announces_overbooked"
+      ],
+      "reads": [
+        "n|tbl|public.block",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "block",
+        "announces_warning"
+      ],
+      "writes": [
+        "s|col|public.block.announces_warning",
+        "n|col|public.block.announces_warning",
+        "e|col|public.block.announces_warning"
+      ],
+      "reads": [
+        "n|tbl|public.block",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "block",
+        "announces_end"
+      ],
+      "writes": [
+        "s|col|public.block.announces_end",
+        "n|col|public.block.announces_end",
+        "e|col|public.block.announces_end"
+      ],
+      "reads": [
+        "n|tbl|public.block",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "block",
+        "warning_seconds"
+      ],
+      "writes": [
+        "s|col|public.block.warning_seconds",
+        "n|col|public.block.warning_seconds",
+        "e|col|public.block.warning_seconds"
+      ],
+      "reads": [
+        "n|tbl|public.block",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "announcement_settings"
+      ],
+      "writes": [
+        "s|fk|public.announcement_settings.announcement_settings_user_id_user_id_fk",
+        "n|fk|public.announcement_settings.announcement_settings_user_id_user_id_fk",
+        "e|fk|public.announcement_settings.announcement_settings_user_id_user_id_fk",
+        "n|con|public.announcement_settings.announcement_settings_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.announcement_settings",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.announcement_settings.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "block"
+      ],
+      "writes": [
+        "s|ck|public.block.block_warning_seconds_is_positive",
+        "n|ck|public.block.block_warning_seconds_is_positive",
+        "e|ck|public.block.block_warning_seconds_is_positive",
+        "n|con|public.block.block_warning_seconds_is_positive"
+      ],
+      "reads": [
+        "n|tbl|public.block",
+        "n|sch|public",
+        "n|col|public.block.warning_seconds"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "announcement_settings"
+      ],
+      "writes": [
+        "s|pol|public.announcement_settings.row_of_signed_in_user",
+        "n|pol|public.announcement_settings.row_of_signed_in_user",
+        "e|pol|public.announcement_settings.row_of_signed_in_user"
+      ],
+      "reads": [
+        "n|tbl|public.announcement_settings",
+        "n|sch|public",
+        "e|rls|public.announcement_settings"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "announcement_settings",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_settings",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_settings",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_settings",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_settings",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_settings",
+        "name": "announces_free_time",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "announces_start",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "announces_overbooked",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "announces_warning",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "announces_end",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "warning_seconds",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "300",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_settings",
+        "name": "announcement_settings_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_settings",
+        "name": "announcement_settings_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_settings",
+        "name": "announcement_settings_user_id_unique",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "block_warning_seconds_is_positive",
+        "value": "\"block\".\"warning_seconds\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "announcement_settings",
+        "name": "row_of_signed_in_user",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "public"
+        ],
+        "using": "\"announcement_settings\".\"user_id\" = signed_in_user_id()",
+        "withCheck": "\"announcement_settings\".\"user_id\" = signed_in_user_id()",
+        "entityType": "policies"
+      }
+    }
+  ]
+}

@@ -6,7 +6,7 @@ import { routine } from '../routine/routine.schema';
 import { taskView } from '../task-view/task-view.schema';
 import { block } from './block.schema';
 
-export const blockEntry = pgTable(
+export const blockEntry = pgTable.withRLS(
   'block_entry',
   {
     ...createSharedColumns(),
@@ -28,4 +28,4 @@ export const blockEntry = pgTable(
     ),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

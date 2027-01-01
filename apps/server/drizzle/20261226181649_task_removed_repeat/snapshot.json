@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f6c5aa51-2b83-4003-90b8-6cc2ed0cc649",
+  "prevIds": [
+    "de2f8b22-5853-47f0-b493-2735a66de7f1"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "task",
+        "removed_repeat"
+      ],
+      "writes": [
+        "s|col|public.task.removed_repeat",
+        "n|col|public.task.removed_repeat",
+        "e|col|public.task.removed_repeat"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "removed_repeat",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
