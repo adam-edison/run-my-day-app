@@ -79,8 +79,7 @@ mockup are samples.
     other page it starts with Task, except on the page of one task.
   - The highlight goes away after 5 seconds. A search in that list is cleared.
   - A new task that matches the open view shows in that view. Any other new task shows in "All tasks".
-  - A filter that you did not save stays. When it hides the new task, a message says so, such as:
-    Your filter hides "Buy oat milk". The button "Show it" opens "All tasks" without the filter.
+  - A filter that you did not save stays, also when it hides the new task.
   - Home has the button "Add a block" on a day with nothing planned.
   - On the page of one task, it adds a step, a step group, or a task.
 - In a window that adds an item, Enter adds it and keeps the window open. The field is then empty and

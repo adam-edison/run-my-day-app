@@ -1301,7 +1301,7 @@ function render() {
   const active = $('#phone').contains(document.activeElement) ? document.activeElement : null, focused = active?.id, caret = active?.matches('input, textarea') ? active.selectionStart : null;
   $('#phone').classList.toggle('dark', state.dark);
   $('#phone').classList.toggle('calm', state.calm);
-  $('#phone').innerHTML = state.old ? tooOld() : state.otherTab ? otherTab() : `${updateBar()}${pageHtml()}${jumpButtons()}${musicBar()}${runBar()}${nav()}${overlay()}${dialogLayer()}${pickLayer()}${state.toast ? `<div class="toast r" role="status" ${onRun() ? `style="bottom:${state.toast.above ? 58 : 1}px"` : state.toast.hidden && !state.run && state.song === null ? 'style="bottom:58px"' : ''}><span class="g">${state.toast.text}</span>${state.toast.undo ? `<button ${act('undoDone')}>Undo</button>` : ''}${state.toast.hidden ? `<button ${act('showHidden')}>Show it</button>` : ''}<button aria-label="Close" title="Close" ${act('closeToast')}>${icon('close', 16)}</button></div>` : ''}`;
+  $('#phone').innerHTML = state.old ? tooOld() : state.otherTab ? otherTab() : `${updateBar()}${pageHtml()}${jumpButtons()}${musicBar()}${runBar()}${nav()}${overlay()}${dialogLayer()}${pickLayer()}${state.toast ? `<div class="toast r" role="status" ${onRun() ? `style="bottom:${state.toast.above ? 58 : 1}px"` : ''}><span class="g">${state.toast.text}</span>${state.toast.undo ? `<button ${act('undoDone')}>Undo</button>` : ''}<button aria-label="Close" title="Close" ${act('closeToast')}>${icon('close', 16)}</button></div>` : ''}`;
   lastKey = key();
   state.quietScroll = true;
   if ($('#list')) $('#list').scrollTop = scrolls[lastKey] ?? 0;
@@ -1317,7 +1317,6 @@ function render() {
   guide();
 }
 ACTIONS.closeToast = () => { state.toast = null; };
-ACTIONS.showHidden = () => { const { hidden } = state.toast; state.toast = null; setView('All tasks'); goTo('Tasks', hidden); };
 function band() {
   let odd = false;
   $$('#list > *').forEach((node) => {
@@ -1496,7 +1495,7 @@ function goTo(page, id) {
   state.tab[state.area] = page;
   state.stack = []; state.query = null; state.overlay = null; state.selecting = null; state.inserting = false;
   if (page === 'Tasks' && !matchingTasks().some((task) => task.id === id)) {
-    if (!savedView() && countFilters(queries.tasks.filter)) { clearTimeout(toastTimer); state.toast = { text: `Your filter hides "${esc(tasks.find((task) => task.id === id).title)}".`, hidden: id }; return; }
+    if (!savedView() && countFilters(queries.tasks.filter)) return;
     setView('All tasks');
   }
   if (page === 'Metrics') { state.metricList = 'My metrics'; delete state.chip.Kind; }
