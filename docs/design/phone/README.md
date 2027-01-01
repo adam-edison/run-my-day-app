@@ -167,6 +167,12 @@ mockup are samples.
     plays nothing. A message at the bottom says: "You can't play music from the library while a
     routine is running." While the routine is paused, the play buttons work again.
   - The track that plays now still has its pause button.
+- A playlist with "Where it stopped" and "Go silent" asks you what to do when it ends (#44). The run
+  pauses, and its page shows "Playlist finished. Start over, or change?" with the name of the playlist.
+  - "Start over" and "Change" are the only buttons. "Change" opens your playlists. After either one, the
+    run goes on.
+  - On every other page, the bar of the run says "Waiting for you".
+  - The music bar is gone until the music plays again.
 - A step and a routine always have a music setting. It is "What is already playing" at first. You can
   change it to "No music" or a playlist, and on a step also to one track.
   - A step with a playlist shows "Start" and "When the playlist ends". A step with one track shows
