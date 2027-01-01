@@ -1,45 +1,35 @@
 import { View } from 'react-native';
 
 import { cardPadding } from '../../layout/layout.domain';
-import { PageListHeader } from '../../navigation/components/PageListHeader.component';
-import { NoPlanTasks } from '../../task-view-plan/components/NoPlanTasks.component';
+import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { toOneBlockItemHeight } from '../one-block-items.helpers';
+import { oneBlockItemHeight } from '../one-block-items.helpers';
 import type { OneBlockItem } from '../one-block-plan.domain';
-import { OneBlockDayItem } from './OneBlockDayItem.component';
+import { NO_SECTIONS_TEXT } from '../one-block-plan.messages';
+import { OneBlockHeading } from './OneBlockHeading.component';
 import { PlannedRowLink } from './PlannedRowLink.component';
-import { StartLine } from './StartLine.component';
 
 export function OneBlockListItem({ item }: { item: OneBlockItem }) {
   const styles = useStyles();
 
-  if (item.type === 'day') {
-    return <OneBlockDayItem day={item.day} />;
-  }
-
   if (item.type === 'heading') {
-    return <PageListHeader label={item.label} />;
+    return <OneBlockHeading section={item.section} />;
   }
 
-  if (item.type === 'noStart') {
-    return <NoPlanTasks text={item.text} />;
-  }
-
-  const height = toOneBlockItemHeight(item);
   return (
-    <View role="listitem" style={[styles.item, item.isStriped && styles.stripedItem, { height }]}>
-      {item.type === 'start' ? (
-        <StartLine start={item.start} style={styles.line} />
+    <View role="listitem" style={styles.item}>
+      {item.type === 'row' ? (
+        <PlannedRowLink row={item.row} />
       ) : (
-        <PlannedRowLink row={item.row} style={styles.line} titleStyle={styles.title} />
+        <ThemedText variant="muted" style={styles.noSections}>
+          {NO_SECTIONS_TEXT}
+        </ThemedText>
       )}
     </View>
   );
 }
 
 const useStyles = themedStyles(colors => ({
-  item: { borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
-  stripedItem: { backgroundColor: colors.stripe },
-  line: { flex: 1, paddingHorizontal: cardPadding },
-  title: { lineHeight: 20 },
+  item: { justifyContent: 'center', height: oneBlockItemHeight, backgroundColor: colors.card },
+  noSections: { paddingHorizontal: cardPadding },
 }));

@@ -6,8 +6,7 @@ import { timed } from '../_fixtures/day-timeline/utc-day';
 import {
   openBlockMonth,
   openBlockPlan,
-  readBlockDay,
-  readBlockWeek,
+  readBlockPlan,
   toErrandsExample,
 } from '../_fixtures/plan-view/one-block-plan';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
@@ -24,19 +23,16 @@ describe('the examples of the plan of one block', () => {
       canMoveForward: true,
       readUntilText: null,
     });
-    expect(readBlockWeek(page)).toEqual([
-      'Today 2 | 10:00 | 20 min of 20 min',
+    expect(readBlockPlan(page)).toEqual([
+      'Today, Mar 2 | 10:00',
       '- Buy stamps, 17 min',
-      '- Return the book, 3 min of 15 min',
-      'Tue 3 | Not on this day',
-      'Wed 4 | 10:00 | 12 min of 20 min',
+      '- Return the book, 15 min',
+      'Wed, Mar 4 | 10:00',
       '- Return the book, 12 min',
-      'Thu 5 | 10:00 | 5 min of 20 min',
+      'Thu, Mar 5 | 10:00',
       '- Water the plants, 5 min',
-      'Thu 5 | 16:00 | 0 min of 20 min',
-      'Fri 6 | Not on this day',
-      'Sat 7 | 10:00 | 0 min of 20 min',
-      'Sun 8 | Not on this day',
+      'Thu, Mar 5 | 16:00 | nothing to do',
+      'Sat, Mar 7 | 10:00 | nothing to do',
     ]);
   });
 
@@ -60,16 +56,15 @@ describe('the examples of the plan of one block', () => {
       tasks: [stretch, toTask('Prep slides', 2400), bank],
     };
 
-    expect(readBlockWeek(openBlockPlan(input, morning)).slice(0, 6)).toEqual([
-      'Today 5 | 7:00 | 1 h 15 min of 1 h | over by 15',
+    expect(readBlockPlan(openBlockPlan(input, morning))).toEqual([
+      'Today, Mar 5 | 7:00 | over by 15',
       '- Stretch routine, 20 min',
       '- Prep slides, 40 min',
-      '- Calls routine, 15 min, does not fit',
-      'Fri 6 | 7:00 | 15 min of 1 h',
+      '- Calls routine, does not fit',
+      'Fri, Mar 6 | 7:00',
       '- Calls routine, 15 min',
     ]);
-    const { chosen, cells } = openBlockMonth(input, morning);
-    expect(chosen.title).toBe('Thursday, Mar 5 · 1 h 15 min');
+    const { cells } = openBlockMonth(input, morning);
     expect(cells.find(({ id }) => id === '2026-03-05')).toMatchObject({
       label: 'Thursday, Mar 5, 1 h 15 min, overbooked',
       timeTone: 'over',
@@ -103,24 +98,26 @@ describe('the examples of the plan of one block', () => {
 });
 
 describe('the days of the plan of one block', () => {
-  it('shows the starts and the total of the day that you choose in Month, and today first', () => {
+  it('shows the starts of the day that you choose in Month, and today first', () => {
     const { errands, input } = toErrandsExample();
 
-    const first = openBlockMonth(input, errands).chosen;
-    const thursday = openBlockMonth(input, errands, { chosenDay: '2026-03-05' }).chosen;
-    const tuesday = openBlockMonth(input, errands, { chosenDay: '2026-03-03' }).chosen;
-    const afterReadEnd = openBlockMonth(input, errands, { chosenDay: '2026-03-17' }).chosen;
+    const first = openBlockMonth(input, errands).plan;
+    const thursday = openBlockMonth(input, errands, { chosenDay: '2026-03-05' }).plan;
+    const tuesday = openBlockMonth(input, errands, { chosenDay: '2026-03-03' }).plan;
+    const afterReadEnd = openBlockMonth(input, errands, { chosenDay: '2026-03-17' }).plan;
 
-    expect(first.title).toBe('Monday, Mar 2 · 20 min');
-    expect(thursday.title).toBe('Thursday, Mar 5 · 5 min');
-    expect(readBlockDay(thursday)).toEqual([
-      'Thu 5 | 10:00 | 5 min of 20 min',
-      '- Water the plants, 5 min',
-      'Thu 5 | 16:00 | 0 min of 20 min',
+    expect(first).toEqual([
+      'Today, Mar 2 | 10:00',
+      '- Buy stamps, 17 min',
+      '- Return the book, 15 min',
     ]);
-    expect(tuesday.title).toBe('Tuesday, Mar 3');
-    expect(readBlockDay(tuesday)).toEqual(['Tue 3 | Not on this day']);
-    expect(afterReadEnd.title).toBe('Monday, Mar 2 · 20 min');
+    expect(thursday).toEqual([
+      'Thu, Mar 5 | 10:00',
+      '- Water the plants, 5 min',
+      'Thu, Mar 5 | 16:00 | nothing to do',
+    ]);
+    expect(tuesday).toEqual(['Tue, Mar 3 | not on this day']);
+    expect(afterReadEnd).toEqual(first);
   });
 
   it('says what each day of Month has in the label of its cell', () => {
@@ -139,7 +136,7 @@ describe('the days of the plan of one block', () => {
     expect(labels.at(-1)).toBe('Sunday, Apr 5');
   });
 
-  it('says "Ended" only for today, after the last start of the block has ended', () => {
+  it('says "ended" only for today in Month, after the last start of the block has ended', () => {
     const focus = toTestBlock('Focus');
     const events = [
       timed('Focus', '2026-03-02T07:00', '2026-03-02T08:00'),
@@ -148,11 +145,11 @@ describe('the days of the plan of one block', () => {
     const lunch = toTestBlock('Lunch');
     const input = { now: '2026-03-02T09:00', events, blocks: [focus, lunch], daysAhead: 2 };
 
-    expect(readBlockWeek(openBlockPlan(input, focus))).toEqual([
-      'Today 2 | Ended',
-      'Tue 3 | Not on this day',
-      'Wed 4 | Not on this day',
+    expect(openBlockMonth(input, focus).plan).toEqual(['Today, Mar 2 | ended']);
+    expect(openBlockMonth(input, focus, { chosenDay: '2026-03-03' }).plan).toEqual([
+      'Tue, Mar 3 | not on this day',
     ]);
+    expect(readBlockPlan(openBlockPlan(input, focus))).toEqual([]);
   });
 
   it('shows no start of an archived block', () => {
@@ -160,11 +157,7 @@ describe('the days of the plan of one block', () => {
     const events = [timed('Focus', '2026-03-02T10:00', '2026-03-02T11:00')];
     const input = { now: '2026-03-02T09:00', events, blocks: [focus], daysAhead: 2 };
 
-    expect(readBlockWeek(openBlockPlan(input, focus))).toEqual([
-      'Today 2 | Not on this day',
-      'Tue 3 | Not on this day',
-      'Wed 4 | Not on this day',
-    ]);
+    expect(readBlockPlan(openBlockPlan(input, focus))).toEqual([]);
   });
 
   it('shows a block that goes on after the start of the next day on both days', () => {
@@ -172,10 +165,9 @@ describe('the days of the plan of one block', () => {
     const events = [timed('Focus', '2026-03-02T23:00', '2026-03-03T05:00')];
     const input = { now: '2026-03-02T09:00', events, blocks: [focus], daysAhead: 2 };
 
-    expect(readBlockWeek(openBlockPlan(input, focus))).toEqual([
-      'Today 2 | 23:00 | 0 min of 6 h',
-      'Tue 3 | 23:00 | 0 min of 6 h',
-      'Wed 4 | Not on this day',
+    expect(readBlockPlan(openBlockPlan(input, focus))).toEqual([
+      'Today, Mar 2 | 23:00 | nothing to do',
+      'Tue, Mar 3 | 23:00 | nothing to do',
     ]);
   });
 });

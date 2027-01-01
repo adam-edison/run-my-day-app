@@ -6,7 +6,7 @@ import { timed } from '../_fixtures/day-timeline/utc-day';
 import {
   openBlockMonth,
   openBlockPlan,
-  readBlockWeek,
+  readBlockPlan,
 } from '../_fixtures/plan-view/one-block-plan';
 import { openPlanView, toDatedTask } from '../_fixtures/plan-view/plan-days';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
@@ -30,23 +30,20 @@ describe('moving in the plan of one block', () => {
       ['Mar 18 2026 to Mar 24 2026', 2, true, false],
       ['Mar 18 2026 to Mar 24 2026', 2, true, false],
     ]);
-    expect(readBlockWeek(openBlockPlan(input, focus, { move: 2 }))).toEqual([
-      'Wed 18 | Not on this day',
-    ]);
   });
 
   it('moves Month by 5 weeks, and chooses the first day there', () => {
     const focus = toTestBlock('Focus');
     const input = { now: '2026-03-04T08:00', events: [], blocks: [focus], daysAhead: 40 };
 
-    const { page, openCells, chosen } = openBlockMonth(input, focus, { move: 1 });
+    const { page, openCells, plan } = openBlockMonth(input, focus, { move: 1 });
 
     expect(page).toMatchObject({
       title: 'Apr 6 2026 to May 10 2026',
       canMoveBack: true,
       canMoveForward: false,
     });
-    expect(chosen.title).toBe('Monday, Apr 6');
+    expect(plan).toEqual(['Mon, Apr 6 | not on this day']);
     expect(openCells.map(({ id }) => id).at(-1)).toBe('2026-04-13');
   });
 
@@ -94,11 +91,9 @@ describe('the work in the plan of one block', () => {
 
     const [inPlanView] = openPlanView(input, 'day', 1).days[0]?.blocks ?? [];
 
-    expect(readBlockWeek(openBlockPlan(input, late))).toEqual([
-      'Today 2 | Not on this day',
-      'Tue 3 | 9:00 | 25 min of 15 min | over by 10',
-      '- Cleaning, 15 min of 25 min',
-      'Wed 4 | Not on this day',
+    expect(readBlockPlan(openBlockPlan(input, late))).toEqual([
+      'Tue, Mar 3 | 9:00 | over by 10',
+      '- Cleaning, 25 min',
     ]);
     expect(inPlanView).toMatchObject({ overMinutes: 10 });
   });
@@ -118,10 +113,10 @@ describe('the work in the plan of one block', () => {
       tasks: [vacuum, dust],
     };
 
-    expect(readBlockWeek(openBlockPlan(input, housework)).slice(0, 3)).toEqual([
-      'Today 2 | 9:00 | 1 h 5 min of 40 min left | over by 25',
-      '- Floors, 40 min of 50 min',
-      '- Shelves, 15 min, does not fit',
+    expect(readBlockPlan(openBlockPlan(input, housework))).toEqual([
+      'Today, Mar 2 | 9:00 | over by 25',
+      '- Floors, 50 min',
+      '- Shelves, does not fit',
     ]);
   });
 
@@ -140,10 +135,10 @@ describe('the work in the plan of one block', () => {
       tasks: [...cooking, ...cleaning],
     };
 
-    expect(readBlockWeek(openBlockPlan(input, evening)).slice(0, 3)).toEqual([
-      'Today 2 | 19:00 | 45 min of 25 min | over by 20',
-      '- Dinner, 25 min of 30 min',
-      '- Floors, 15 min, does not fit',
+    expect(readBlockPlan(openBlockPlan(input, evening))).toEqual([
+      'Today, Mar 2 | 19:00 | over by 20',
+      '- Dinner, 30 min',
+      '- Floors, does not fit',
     ]);
   });
 
@@ -162,7 +157,7 @@ describe('the work in the plan of one block', () => {
       tasks: [stretch, bank],
     };
 
-    const [start] = openBlockMonth(input, morning).chosen.starts;
+    const [start] = openBlockMonth(input, morning).page.sections;
 
     expect(start?.rows).toMatchObject([
       { title: 'Stretch routine', routineId: stretching.id, taskId: null },

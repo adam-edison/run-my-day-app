@@ -64,7 +64,6 @@ export interface PlannedEvent extends EventAhead {
   lengthSeconds: number;
   plannedSeconds: number;
   workSeconds: number;
-  roomSeconds: number;
   overMinutes: number;
   rows: PlannedRow[];
   rowsNotReached: PlannedRow[];

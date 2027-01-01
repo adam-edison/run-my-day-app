@@ -1,10 +1,4 @@
-import type {
-  OneBlockDay,
-  OneBlockRow,
-  OneBlockStart,
-  PlanViewMoment,
-} from '@run-my-day/core/plan-view';
-import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
+import type { OneBlockRow, OneBlockSection, PlanViewMoment } from '@run-my-day/core/plan-view';
 
 export interface OneBlockPlanScreenProps {
   blockId: string;
@@ -20,25 +14,15 @@ export interface OneBlockPlanMessageProps {
   onRetry: () => void;
 }
 
-export interface OneBlockDayItemProps {
-  day: OneBlockDay;
-}
-
-export interface StartLineProps {
-  start: OneBlockStart;
-  style: StyleProp<ViewStyle>;
-  timeStyle?: StyleProp<TextStyle>;
+export interface OneBlockHeadingProps {
+  section: OneBlockSection;
 }
 
 export interface PlannedRowLinkProps {
   row: OneBlockRow;
-  style: StyleProp<ViewStyle>;
-  titleStyle: StyleProp<TextStyle>;
 }
 
 export type OneBlockItem =
-  | { type: 'day'; key: string; day: OneBlockDay }
-  | { type: 'heading'; key: string; label: string }
-  | { type: 'start'; key: string; start: OneBlockStart; isStriped: boolean }
-  | { type: 'row'; key: string; row: OneBlockRow; isStriped: boolean }
-  | { type: 'noStart'; key: string; text: string };
+  | { type: 'heading'; key: string; section: OneBlockSection }
+  | { type: 'row'; key: string; row: OneBlockRow }
+  | { type: 'noSections'; key: string };

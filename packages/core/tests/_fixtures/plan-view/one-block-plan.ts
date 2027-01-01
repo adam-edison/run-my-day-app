@@ -1,6 +1,5 @@
 import type { Block } from '../../../src/block/block';
 import {
-  type OneBlockDay,
   type OneBlockPage,
   type OneBlockPlace,
   toOneBlockPage,
@@ -45,20 +44,13 @@ export function openBlockPlan(
   return toOneBlockPage(source, id, { span: 'week', move: 0, chosenDay: null, ...place });
 }
 
-export function readBlockWeek({ content }: OneBlockPage): string[] {
-  return content.span === 'week' ? content.days.flatMap(readBlockDay) : [];
-}
-
-export function readBlockDay({ name, dayOfMonth, emptyText, starts }: OneBlockDay): string[] {
-  const day = `${name} ${dayOfMonth}`;
-  return starts.length === 0
-    ? [`${day} | ${emptyText}`]
-    : starts.flatMap(({ time, workText, overMinutes, rows }) => [
-        [day, time, workText, ...(overMinutes > 0 ? [`over by ${overMinutes}`] : [])].join(' | '),
-        ...rows.map(({ title, timeText, doesFit }) =>
-          [`- ${title}`, timeText, ...(doesFit ? [] : ['does not fit'])].join(', ')
-        ),
-      ]);
+export function readBlockPlan({ sections }: OneBlockPage): string[] {
+  return sections.flatMap(({ title, time, noteText, overMinutes, rows }) => [
+    [title, time, noteText, overMinutes > 0 ? `over by ${overMinutes}` : null]
+      .filter(text => text !== null)
+      .join(' | '),
+    ...rows.map(row => `- ${row.title}, ${row.doesFit ? row.timeText : 'does not fit'}`),
+  ]);
 }
 
 export function openBlockMonth(
@@ -67,12 +59,12 @@ export function openBlockMonth(
   place: Omit<Partial<OneBlockPlace>, 'span'> = {}
 ) {
   const page = openBlockPlan(input, block, { ...place, span: 'month' });
-  const { content } = page;
+  const { calendar } = page;
 
-  if (content.span !== 'month') {
+  if (calendar === null) {
     throw new Error('The plan does not show a month');
   }
 
-  const openCells = content.cells.filter(({ isDisabled }) => !isDisabled);
-  return { ...content, page, openCells };
+  const openCells = calendar.cells.filter(({ isDisabled }) => !isDisabled);
+  return { ...calendar, page, openCells, plan: readBlockPlan(page) };
 }

@@ -255,20 +255,22 @@ mockup are samples.
   plan of a task view, with the name of the block at the top.
   - It has Week and Month, and opens on Week. It has no Year, because the calendar is read at most 90
     days ahead.
-  - Week shows when the block starts on each day, and its routines and tasks with their times. Month
-    shows the time that its work takes on each day. Pressing a day shows its routines and tasks below.
-  - A day shows the time that the work takes and the time that the block has, such as "1 h 42 min of
-    1 h 50 min". In Month, the time of an overbooked day is red and bold. The time of every other day is
+  - Week shows only the days that have the block. Each start has one line with the day and the time, such
+    as "Sun, Jan 3 9:00". Below it are the routines and tasks, each with one time on the right. Every
+    line starts at the same left edge.
+  - When no day of the week has the block, Week says "Not on these days".
+  - Month shows the time that the work takes on each day. Pressing a day shows its starts below, in the
+    same way as in Week. The time of an overbooked day is red and bold. The time of every other day is
     not bold.
-  - An overbooked day also shows the routines that do not fit, such as "2 h 2 min of 1 h 50 min", with
-    "over by 12 min" above that. A routine that the block does not reach says "does not fit" below its
-    name. A task of a view that the block does not reach is not listed, because a block takes only as
-    many tasks of a view as fit.
-  - A task that the block starts but does not finish shows both times, such as "3 min of 15 min".
-  - A day without the block says "Not on this day". Today says "Ended" after the block has ended.
-  - When the block starts twice on one day, both starts are on that day, one below the other. Month
-    shows their time together.
-  - A day on which the block has no work shows "0 min of 40 min", and "0 m" in Month.
+  - The line of an overbooked start shows "over by 12 min" on the right. A routine that the block does
+    not reach says "does not fit" in place of its time. A task of a view that the block does not reach
+    is not listed, because a block takes only as many tasks of a view as fit.
+  - The plan does not show the length of the block, the time that is left, or the total of a day.
+  - When the block starts twice on one day, each start has its own line. Month shows their time
+    together.
+  - A start without work says "nothing to do", and its day shows "0 m" in Month.
+  - In Month, pressing a day without the block shows "not on this day". Today says "ended" after the
+    block has ended.
   - Pressing a routine or a task opens its page.
   - Under the last day, a line says until when the calendar has been read.
 - Schedule shows the blocks ahead, with the work expected in each (#637). Its sample day has a block

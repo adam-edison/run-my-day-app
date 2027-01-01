@@ -10,7 +10,7 @@ import { ReadUntilNote } from '../../plan-view/components/ReadUntilNote.componen
 import { PlanArrows } from '../../task-view-plan/components/PlanArrows.component';
 import { PlanCalendar } from '../../task-view-plan/components/PlanCalendar.component';
 import { useOneBlockPage } from '../hooks/use-one-block-page.hook';
-import { toOneBlockItemHeight, toOneBlockItems } from '../one-block-items.helpers';
+import { oneBlockItemHeight, toOneBlockItems } from '../one-block-items.helpers';
 import type { OneBlockPlanProps } from '../one-block-plan.domain';
 import { ONE_BLOCK_SPAN_CHOICES } from '../one-block-plan.messages';
 import { OneBlockListItem } from './OneBlockListItem.component';
@@ -19,7 +19,7 @@ export function OneBlockPlan({ blockId, name, moment }: OneBlockPlanProps) {
   const [place, setPlace] = useState<OneBlockPlace>({ span: 'week', move: 0, chosenDay: null });
   const { span } = place;
   const page = useOneBlockPage({ blockId, moment }, place);
-  const { title, move, canMoveBack, canMoveForward, content, readUntilText } = page;
+  const { title, move, canMoveBack, canMoveForward, calendar, readUntilText } = page;
   useScreenTitle(title);
   useScreenTitleNote({ text: `Blocks › ${name}`, place: 'above' });
 
@@ -44,15 +44,15 @@ export function OneBlockPlan({ blockId, name, moment }: OneBlockPlanProps) {
       />
       <PageList
         label="Planned work"
-        itemHeight={toOneBlockItemHeight}
+        itemHeight={oneBlockItemHeight}
         data={toOneBlockItems(page)}
         header={
-          content.span === 'month' && (
+          calendar !== null && (
             <PlanCalendar
               label={title}
-              weekdays={content.weekdays}
-              cells={content.cells}
-              cellsPerRow={content.weekdays.length}
+              weekdays={calendar.weekdays}
+              cells={calendar.cells}
+              cellsPerRow={calendar.weekdays.length}
               onChooseCell={chosenDay => setPlace({ span, move, chosenDay })}
             />
           )

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react-native';
+import { screen } from '@testing-library/react-native';
 
 import { toBlock } from '../block/block-pages';
 import { timed } from '../day-timeline/day-pages';
@@ -58,9 +58,9 @@ export async function openMorningPlan(
   return openSchedule({ daysAhead: 14, ...toMorning(), ...items }, address);
 }
 
-export function readDay(name: string): string[] {
-  const day = screen.getByLabelText(name);
-  return within(day)
-    .queryAllByRole('link')
+export function readPlan(): string[] {
+  const list = screen.getByLabelText('Planned work');
+  return list
+    .queryAll(({ props }) => ['heading', 'link'].includes(String(props.role)))
     .map(({ props }) => String(props['aria-label'] ?? props.accessibilityLabel));
 }

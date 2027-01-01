@@ -2,20 +2,19 @@ import { findBlocksOfTitle } from '../block/block-name.helpers';
 import { toFirstDayOfWeekAt, toShortDayName } from '../day-and-time/user-date.helpers';
 import type { TimelineMoment } from '../day-timeline/day-timeline.domain';
 import { isOnDate, toStartText } from '../day-timeline/timeline-moment.helpers';
-import { toDayOfMonth } from '../task/due-picker.helpers';
 import { formatEstimate } from '../task/task-estimate.helpers';
 import { toDayCell, toPlanCells } from '../task-view-plan/plan-cells.helpers';
 import { toDaysOfRange, toPlanRange } from '../task-view-plan/plan-dates.helpers';
-import { toDayName, toDayTitle, toRangeTitle } from '../task-view-plan/plan-text.helpers';
+import { toDayName, toRangeTitle, toShortDate } from '../task-view-plan/plan-text.helpers';
 import type { PlanCellSource } from '../task-view-plan/task-view-plan.domain';
 import type {
   OneBlockContent,
-  OneBlockDay,
   OneBlockPage,
   OneBlockPlace,
   OneBlockRange,
+  OneBlockRow,
   OneBlockSource,
-  OneBlockStart,
+  OneBlockSection,
 } from './one-block-plan.domain';
 import {
   toDaysBetween,
@@ -23,8 +22,8 @@ import {
   toReadEnd,
   toReadUntilText,
 } from './plan-view-dates.helpers';
-import { toPlanViewRow, toWholeMinutes, toWorkText } from './plan-view-page.helpers';
-import type { PlannedEvent, PlannedRow, PlanViewRow, PlanViewSource } from './plan-view.domain';
+import { toPlanViewRow, toWholeMinutes } from './plan-view-page.helpers';
+import type { PlannedEvent, PlannedRow, PlanViewSource } from './plan-view.domain';
 
 const daysPerWeek = 7;
 
@@ -44,7 +43,7 @@ export function toOneBlockPage(
     move,
     canMoveBack: move > 0,
     canMoveForward: !isLast,
-    content: toContent(source, range, place),
+    ...toContent(source, range, place),
     readUntilText: isLast ? toReadUntilText(readEnd, timeline) : null,
   };
 }
@@ -81,7 +80,7 @@ function toContent(
 
   if (span === 'week') {
     const openDays = toDaysOfRange({ firstDay, lastDay: lastOpenDay });
-    return { span, days: openDays.map(day => toOneBlockDay(source, day)) };
+    return { calendar: null, sections: openDays.flatMap(day => toStartSections(source, day)) };
   }
 
   const { today } = source.timeline;
@@ -92,58 +91,64 @@ function toContent(
   const cells = days.map(day =>
     openDays.includes(day) ? toOpenCell(source, day) : toClosedCell(day)
   );
+  const chosenSections = toStartSections(source, chosenId);
   return {
-    span,
-    weekdays: days.slice(0, daysPerWeek).map(toShortDayName),
-    cells: toPlanCells(cells, { chosenId, today }),
-    chosen: { ...toOneBlockDay(source, chosenId), title: toChosenTitle(source, chosenId) },
+    calendar: {
+      weekdays: days.slice(0, daysPerWeek).map(toShortDayName),
+      cells: toPlanCells(cells, { chosenId, today }),
+    },
+    sections: chosenSections.length === 0 ? [toNoStartSection(source, chosenId)] : chosenSections,
   };
 }
 
-function toOneBlockDay(source: OneBlockSource, date: string): OneBlockDay {
-  const { today, timeZone } = source.timeline;
-  return {
-    date,
-    name: toDayName(date, today),
-    dayOfMonth: toDayOfMonth(date),
-    isToday: date === today,
-    emptyText: toNoStartText(source, date),
-    starts: toStartsOnDay(source, date).map(start => toOneBlockStart(start, { date, timeZone })),
-  };
+function toStartSections(source: OneBlockSource, date: string): OneBlockSection[] {
+  return toStartsOnDay(source, date).map(start => toStartSection(start, date, source.timeline));
 }
 
-function toOneBlockStart(
-  start: PlannedEvent,
-  { date, timeZone }: { date: string; timeZone: string }
-): OneBlockStart {
-  const { event, overMinutes, rows, rowsNotReached } = start;
+function toStartSection(
+  { event, overMinutes, rows, rowsNotReached }: PlannedEvent,
+  date: string,
+  { today, timeZone }: TimelineMoment
+): OneBlockSection {
   const extraRows = overMinutes > 0 ? rowsNotReached : [];
-  const shownSeconds = toShownSeconds(start);
-  const workText = toWorkText(shownSeconds);
+  const shownRows = [
+    ...rows.map(row => toOneBlockRow(row, true)),
+    ...extraRows.map(row => toOneBlockRow(row, false)),
+  ];
   return {
     key: `${date} ${event.id}`,
+    title: toSectionTitle(date, today),
+    isToday: date === today,
     time: toStartText(event.startsAt, timeZone),
-    workText: `${workText} of ${toRoomText(start)}`,
+    noteText: shownRows.length === 0 && overMinutes === 0 ? 'nothing to do' : null,
     overMinutes,
-    rows: [
-      ...rows.map(row => ({ ...toPlanViewRow(row), doesFit: true })),
-      ...extraRows.map(row => ({ ...toNeededRow(row), doesFit: false })),
-    ],
+    rows: shownRows,
   };
+}
+
+function toNoStartSection(source: OneBlockSource, date: string): OneBlockSection {
+  const { today } = source.timeline;
+  return {
+    key: date,
+    title: toSectionTitle(date, today),
+    isToday: date === today,
+    time: null,
+    noteText: toNoStartText(source, date),
+    overMinutes: 0,
+    rows: [],
+  };
+}
+
+function toSectionTitle(date: string, today: string): string {
+  return `${toDayName(date, today)}, ${toShortDate(date)}`;
+}
+
+function toOneBlockRow(row: PlannedRow, doesFit: boolean): OneBlockRow {
+  return { ...toPlanViewRow({ ...row, plannedSeconds: row.neededSeconds }), doesFit };
 }
 
 function toShownSeconds({ overMinutes, workSeconds, plannedSeconds }: PlannedEvent): number {
   return overMinutes > 0 ? workSeconds : plannedSeconds;
-}
-
-function toRoomText({ overMinutes, roomSeconds, lengthSeconds }: PlannedEvent): string {
-  return overMinutes > 0 && roomSeconds < lengthSeconds
-    ? `${toWorkText(roomSeconds)} left`
-    : toWorkText(lengthSeconds);
-}
-
-function toNeededRow(row: PlannedRow): PlanViewRow {
-  return toPlanViewRow({ ...row, plannedSeconds: row.neededSeconds });
 }
 
 function toOpenCell(source: OneBlockSource, day: string): PlanCellSource {
@@ -151,7 +156,7 @@ function toOpenCell(source: OneBlockSource, day: string): PlanCellSource {
   const starts = toStartsOnDay(source, day);
 
   if (starts.length === 0) {
-    const detail = toNoStartText(source, day).toLowerCase();
+    const detail = toNoStartText(source, day);
     return { ...cell, detail, seconds: null, timeTone: 'plain', isDisabled: false };
   }
 
@@ -172,13 +177,6 @@ function toClosedCell(day: string): PlanCellSource {
   return { ...cell, detail: null, seconds: null, timeTone: 'plain', isDisabled: true };
 }
 
-function toChosenTitle(source: OneBlockSource, day: string): string {
-  const starts = toStartsOnDay(source, day);
-  const title = toDayTitle(day);
-  const seconds = toDaySeconds(starts);
-  return starts.length === 0 ? title : `${title} · ${formatEstimate(seconds)}`;
-}
-
 function toStartsOnDay({ starts }: OneBlockSource, day: string): PlannedEvent[] {
   return starts.filter(({ event }) => isOnDate(event, day));
 }
@@ -196,5 +194,5 @@ function toNoStartText({ input, timeline, blockId }: OneBlockSource, day: string
   const hadBlock = events.some(
     event => isOnDate(event, day) && findBlocksOfTitle(input.blocks, event.title)[0]?.id === blockId
   );
-  return day === today && hadBlock ? 'Ended' : 'Not on this day';
+  return day === today && hadBlock ? 'ended' : 'not on this day';
 }

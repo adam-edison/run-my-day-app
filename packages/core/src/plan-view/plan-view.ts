@@ -1,11 +1,9 @@
 export type {
-  ChosenOneBlockDay,
-  OneBlockDay,
   OneBlockPage,
   OneBlockPlace,
   OneBlockRow,
   OneBlockSpan,
-  OneBlockStart,
+  OneBlockSection,
 } from './one-block-plan.domain';
 export { toOneBlockPage } from './one-block-plan.helpers';
 export type {

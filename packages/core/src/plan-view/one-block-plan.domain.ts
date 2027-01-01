@@ -24,36 +24,30 @@ export interface OneBlockRow extends PlanViewRow {
   doesFit: boolean;
 }
 
-export interface OneBlockStart {
+export interface OneBlockSection {
   key: string;
-  time: string;
-  workText: string;
+  title: string;
+  isToday: boolean;
+  time: string | null;
+  noteText: string | null;
   overMinutes: number;
   rows: OneBlockRow[];
 }
 
-export interface OneBlockDay {
-  date: string;
-  name: string;
-  dayOfMonth: number;
-  isToday: boolean;
-  emptyText: string;
-  starts: OneBlockStart[];
+export interface OneBlockCalendar {
+  weekdays: string[];
+  cells: PlanCell[];
 }
 
-export interface ChosenOneBlockDay extends OneBlockDay {
-  title: string;
+export interface OneBlockContent {
+  calendar: OneBlockCalendar | null;
+  sections: OneBlockSection[];
 }
 
-export type OneBlockContent =
-  | { span: 'week'; days: OneBlockDay[] }
-  | { span: 'month'; weekdays: string[]; cells: PlanCell[]; chosen: ChosenOneBlockDay };
-
-export interface OneBlockPage {
+export interface OneBlockPage extends OneBlockContent {
   title: string;
   move: number;
   canMoveBack: boolean;
   canMoveForward: boolean;
-  content: OneBlockContent;
   readUntilText: string | null;
 }

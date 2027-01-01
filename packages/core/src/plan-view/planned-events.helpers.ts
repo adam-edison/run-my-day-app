@@ -97,7 +97,6 @@ function planEvent(
     lengthSeconds: Math.max(0, lengthSeconds),
     plannedSeconds: toPlannedSeconds(steps),
     workSeconds: Math.min(passSeconds, roomSeconds) + missedSeconds,
-    roomSeconds,
     overMinutes: play.progress.passCount > 0 ? 0 : toOverbookedMinutes(passSteps, length),
     rows: toPlannedRows(steps),
     rowsNotReached: toRowsNotReached(steps, stepsNotReached),

@@ -85,25 +85,25 @@ Housework 09:00-10:00  60 min: Vacuum 20 min, Dust 15 min, Mop 15 min
 
 ## Plan of one block
 
-Each block has a plan of its own. It shows only that block, with the same lengths and overbooked minutes as the plan view. Every other block still counts, so a task that fits in an earlier block is not in the plan of a later block.
+Each block has a plan of its own. It shows only that block, with the same overbooked minutes as the plan view. Every other block still counts, so a task that fits in an earlier block is not in the plan of a later block.
 
 Week shows 7 days, starting today. Month shows 5 weeks, starting with the week of today. You can move forward by one span at a time, up to the end of the calendar read window, and back as far as today. The days after the calendar read window are not shown in Week, and you cannot choose them in Month.
 
-Each day shows when the block starts, the work that fits in it, its length, and its routines and tasks with their estimates. When the block starts more than once on a day, the day shows each start. A day without the block says so, and today says when the block has already ended.
+Week shows only the days with the block. Each day shows when the block starts, and its routines and tasks with their estimates. When the block starts more than once on a day, the plan shows each start. A start without work says that there is nothing to do. In Month, a day that you choose says when the block is not on that day, and today says when the block has already ended.
 
-An overbooked start also shows the routines that do not fit, so that its numbers add up. Its time counts them too, and it shows the minutes it is overbooked by. A routine that the block does not reach is listed last, and says that it does not fit. That routine is also in the next block that reaches it. The tasks of a task view are listed only when the block reaches them. When an overbooked block is running, its work is counted against the time that is left, and the plan says so.
+An overbooked start shows the minutes it is overbooked by. A routine that the block does not reach is listed last, and says that it does not fit in place of its estimate. That routine is also in the next block that reaches it. The tasks of a task view are listed only when the block reaches them. A routine or task that the block only starts shows its whole estimate. When a block is running, its work is counted against the time that is left.
 
 ```text
 Morning 07:00-08:00 on Thursday and Friday: Stretch routine, Work view, Calls routine
-Thu   7:00   1 h 15 min of 1 h, overbooked by 15 min
+Thu   7:00   overbooked by 15 min
              Stretch routine   20 min
              Prep slides       40 min
-             Calls routine     15 min, does not fit
-Fri   7:00   15 min of 1 h
+             Calls routine     does not fit
+Fri   7:00
              Calls routine     15 min
 ```
 
-In Month, each day with the block shows the time of its work, added up for all its starts. Work that moves to a later start on the same day counts once. A day on which the block has no work shows 0 minutes. When you choose a day, you see its starts with their routines and tasks.
+In Month, each day with the block shows the time of its work, added up for all its starts. The time of an overbooked day also counts the routines that do not fit. Work that moves to a later start on the same day counts once. A day on which the block has no work shows 0 minutes. When you choose a day, you see its starts with their routines and tasks.
 
 ```text
 Today: Monday, Mar 2, 8:00; calendar read window: 14 days
@@ -112,18 +112,12 @@ Buy stamps 17 min and Return the book 15 min, both due Mon; Water the plants 5 m
 Errands events, 20 min each: Mon 10:00, Wed 10:00, Thu 10:00 and 16:00, Sat 10:00
 
 Week, Mar 2 to Mar 8
-Mon Mar 2   10:00   20 min of 20 min
-                    Buy stamps        17 min
-                    Return the book   3 min of 15 min
-Tue Mar 3   not on this day
-Wed Mar 4   10:00   12 min of 20 min
-                    Return the book   12 min
-Thu Mar 5   10:00   5 min of 20 min
-                    Water the plants  5 min
-            16:00   0 min of 20 min
-Fri Mar 6   not on this day
-Sat Mar 7   10:00   0 min of 20 min
-Sun Mar 8   not on this day
+Mon Mar 2   10:00   Buy stamps        17 min
+                    Return the book   15 min
+Wed Mar 4   10:00   Return the book   12 min
+Thu Mar 5   10:00   Water the plants  5 min
+            16:00   nothing to do
+Sat Mar 7   10:00   nothing to do
 ```
 
 ```text

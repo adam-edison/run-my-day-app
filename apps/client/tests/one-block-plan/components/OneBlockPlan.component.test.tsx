@@ -1,4 +1,4 @@
-import { screen, userEvent, within } from '@testing-library/react-native';
+import { screen, userEvent } from '@testing-library/react-native';
 
 import { toBlock } from '../../_fixtures/block/block-pages';
 import { timed } from '../../_fixtures/day-timeline/day-pages';
@@ -8,7 +8,7 @@ import {
   morningId,
   morningPlan,
   openMorningPlan,
-  readDay,
+  readPlan,
   stretchId,
   toMorning,
 } from '../../_fixtures/one-block-plan/one-block-plan';
@@ -30,14 +30,15 @@ describe('the plan of one block', () => {
     expect(screen.getByText('Blocks › Morning')).toBeOnTheScreen();
     expect(screen.getByRole('radio', { name: 'Week' })).toBeChecked();
     expect(screen.queryByRole('radio', { name: 'Year' })).toBeNull();
-    expect(screen.getByLabelText('Today 28')).toHaveTextContent(
-      'Today 287:00over by 15 min45 min of 30 minStretch routine20 minCall the bank' +
-        '10 min of 25 minDishes routinedoes not fit15 min'
-    );
-    expect(screen.getByLabelText('Tue 29')).toHaveTextContent('Tue 29Not on this day');
-    expect(screen.getByLabelText('Wed 30')).toHaveTextContent(
-      'Wed 307:0030 min of 1 hCall the bank15 minDishes routine15 min'
-    );
+    expect(readPlan()).toEqual([
+      'Today, Dec 28, 7:00, over by 15 min',
+      'Stretch routine, 20 min',
+      'Call the bank, 25 min',
+      'Dishes routine, does not fit',
+      'Wed, Dec 30, 7:00',
+      'Call the bank, 15 min',
+      'Dishes routine, 15 min',
+    ]);
 
     await user.press(screen.getByRole('button', { name: 'Back' }));
 
@@ -52,8 +53,7 @@ describe('the plan of one block', () => {
 
     await chooseInEditorMenu(user, 'Plan');
 
-    expect(await screen.findByLabelText('Today 28')).toHaveTextContent('Today 28Not on this day');
-    expect(screen.getByLabelText('Wed 30')).toHaveTextContent('Wed 30Not on this day');
+    expect(await screen.findByText('Not on these days')).toBeOnTheScreen();
   });
 
   it('shows Month with today chosen, and the work of the day that you press', async () => {
@@ -63,22 +63,27 @@ describe('the plan of one block', () => {
     await user.press(await screen.findByRole('radio', { name: 'Month' }));
 
     expect(screen.getByRole('heading', { name: 'Dec 28 2026 to Jan 31 2027' })).toBeOnTheScreen();
-    expect(screen.getByRole('heading', { name: 'Monday, Dec 28 · 45 min' })).toBeOnTheScreen();
     expect(
       screen.getByRole('button', { name: 'Monday, Dec 28, 45 min, overbooked' })
     ).toHaveTextContent('2845 m');
-    expect(screen.getByText('over by 15 min')).toBeOnTheScreen();
+    expect(readPlan()).toEqual([
+      'Today, Dec 28, 7:00, over by 15 min',
+      'Stretch routine, 20 min',
+      'Call the bank, 25 min',
+      'Dishes routine, does not fit',
+    ]);
 
     await user.press(screen.getByRole('button', { name: 'Wednesday, Dec 30, 30 min' }));
 
-    expect(screen.getByRole('heading', { name: 'Wednesday, Dec 30 · 30 min' })).toBeOnTheScreen();
-    expect(screen.getByText('30 min of 1 h')).toBeOnTheScreen();
-    expect(readDay('Planned work')).toEqual(['Call the bank, 15 min', 'Dishes routine, 15 min']);
+    expect(readPlan()).toEqual([
+      'Wed, Dec 30, 7:00',
+      'Call the bank, 15 min',
+      'Dishes routine, 15 min',
+    ]);
 
     await user.press(screen.getByRole('button', { name: 'Tuesday, Dec 29, not on this day' }));
 
-    expect(screen.getByRole('heading', { name: 'Tuesday, Dec 29' })).toBeOnTheScreen();
-    expect(screen.getByText('Not on this day')).toBeOnTheScreen();
+    expect(readPlan()).toEqual(['Tue, Dec 29, not on this day']);
   });
 
   it('shows a routine that does not fit, and not the tasks of a view that do not fit, and opens the routine', async () => {
@@ -90,20 +95,24 @@ describe('the plan of one block', () => {
     const { tasks } = toMorning();
     await openMorningPlan({ tasks: [...tasks, plumber] });
 
-    await screen.findByLabelText('Today 28');
-    expect(readDay('Today 28')).toEqual([
+    await screen.findByRole('link', { name: 'Dishes routine, does not fit' });
+    expect(readPlan().slice(0, 4)).toEqual([
+      'Today, Dec 28, 7:00, over by 15 min',
       'Stretch routine, 20 min',
-      'Call the bank, 10 min of 25 min',
-      'Dishes routine, 15 min, does not fit',
+      'Call the bank, 25 min',
+      'Dishes routine, does not fit',
     ]);
-    expect(screen.getByText('over by 15 min')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('radio', { name: 'Month' }));
 
-    expect(screen.getByRole('heading', { name: 'Monday, Dec 28 · 45 min' })).toBeOnTheScreen();
-    expect(screen.getByText('does not fit')).toBeOnTheScreen();
+    expect(readPlan()).toEqual([
+      'Today, Dec 28, 7:00, over by 15 min',
+      'Stretch routine, 20 min',
+      'Call the bank, 25 min',
+      'Dishes routine, does not fit',
+    ]);
 
-    await user.press(screen.getByRole('link', { name: 'Dishes routine, 15 min, does not fit' }));
+    await user.press(screen.getByRole('link', { name: 'Dishes routine, does not fit' }));
 
     expect(screen).toHavePathname(`/routines/${dishesId}`);
   });
@@ -128,8 +137,7 @@ describe('the plan of one block', () => {
     await user.press(screen.getByRole('button', { name: 'Next 7 days' }));
 
     expect(screen.getByRole('heading', { name: 'Jan 4 2027 to Jan 10 2027' })).toBeOnTheScreen();
-    expect(screen.getByLabelText('Tue 5')).toBeOnTheScreen();
-    expect(screen.queryByLabelText('Wed 6')).toBeNull();
+    expect(screen.getByText('Not on these days')).toBeOnTheScreen();
     expect(screen.getByText(readUntil)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Next 7 days' })).toBeDisabled();
 
@@ -148,14 +156,23 @@ describe('the plan of one block', () => {
     const evening = timed('Morning', '2026-12-28T19:00', '2026-12-28T20:00');
     await openMorningPlan({ events: [...events, { ...evening, googleEventId: 'evening' }] });
 
-    expect(await screen.findByLabelText('Today 28')).toHaveTextContent(
-      /7:00over by 15 min45 min of 30 min.*19:0030 min of 1 hCall the bank15 minDishes routine15 min$/
-    );
-    expect(screen.getByLabelText('Wed 30')).toHaveTextContent('Wed 307:000 min of 1 h');
+    await screen.findByText('19:00');
+    expect(readPlan()).toEqual([
+      'Today, Dec 28, 7:00, over by 15 min',
+      'Stretch routine, 20 min',
+      'Call the bank, 25 min',
+      'Dishes routine, does not fit',
+      'Today, Dec 28, 19:00',
+      'Call the bank, 15 min',
+      'Dishes routine, 15 min',
+      'Wed, Dec 30, 7:00, nothing to do',
+    ]);
 
     await user.press(screen.getByRole('radio', { name: 'Month' }));
 
-    expect(screen.getByRole('heading', { name: 'Monday, Dec 28 · 1 h' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Monday, Dec 28, 1 h, overbooked' })
+    ).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Wednesday, Dec 30, 0 min' })).toHaveTextContent(
       '300 m'
     );
@@ -172,14 +189,14 @@ describe('the plan of one block', () => {
     expect(screen).toHavePathname('/tasks/bank');
     await user.press(await screen.findByRole('button', { name: 'Back to the plan' }));
     expect(screen).toHavePathname(morningPlan);
-    expect(screen.getByRole('heading', { name: 'Wednesday, Dec 30 · 30 min' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Wed, Dec 30, 7:00')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: /^Monday, Dec 28/ }));
     await user.press(screen.getByRole('link', { name: 'Stretch routine, 20 min' }));
 
     expect(screen).toHavePathname(`/routines/${stretchId}`);
     await user.press(await screen.findByRole('button', { name: 'Back to the plan' }));
-    expect(screen.getByRole('heading', { name: 'Monday, Dec 28 · 45 min' })).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Today, Dec 28/)).toBeOnTheScreen();
   });
 
   it('has the same "over by" time as the Schedule page', async () => {
@@ -195,12 +212,6 @@ describe('the plan of one block', () => {
     await user.press(morning);
     await chooseInEditorMenu(user, 'Plan');
 
-    const today = within(await screen.findByLabelText('Today 28'));
-    expect(today.getByText('over by 15 min')).toBeOnTheScreen();
-    expect(readDay('Today 28')).toEqual([
-      'Stretch routine, 20 min',
-      'Call the bank, 10 min of 25 min',
-      'Dishes routine, 15 min, does not fit',
-    ]);
+    expect(await screen.findByLabelText('Today, Dec 28, 7:00, over by 15 min')).toBeOnTheScreen();
   });
 });

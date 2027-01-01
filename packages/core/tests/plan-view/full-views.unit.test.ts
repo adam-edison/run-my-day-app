@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { toTestBlock } from '../_fixtures/block/test-block';
 import { toEntries, toViewOf } from '../_fixtures/block-run/calendar-day';
 import { timed } from '../_fixtures/day-timeline/utc-day';
-import { openBlockPlan, readBlockWeek } from '../_fixtures/plan-view/one-block-plan';
+import { openBlockPlan, readBlockPlan } from '../_fixtures/plan-view/one-block-plan';
 import { openPlanView, readOverbooked } from '../_fixtures/plan-view/plan-days';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 
@@ -25,12 +25,10 @@ describe('a block with a view that has more tasks than fit', () => {
     };
 
     expect(openPlanView(input, 'overbooked').days).toEqual([]);
-    expect(readBlockWeek(openBlockPlan(input, work))).toEqual([
-      'Today 2 | 9:00 | 1 h of 1 h',
+    expect(readBlockPlan(openBlockPlan(input, work))).toEqual([
+      'Today, Mar 2 | 9:00',
       '- Reply, 30 min',
       '- Reply, 30 min',
-      'Tue 3 | Not on this day',
-      'Wed 4 | Not on this day',
     ]);
   });
 
