@@ -2,11 +2,14 @@ import { type AreaMemory, type PageStack, rememberPages } from '@run-my-day/core
 import { useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { useSignedInState } from '../../authentication/hooks/use-signed-in-state.hook';
 import { useSignedInUserId } from '../../device-data/hooks/use-signed-in-user-id.hook';
 
 export function useAreaMemory(stack: PageStack): AreaMemory {
-  const { areaMemory } = useAppClients();
-  const userId = useSignedInUserId() ?? '';
+  const { areaMemory, sessionState } = useAppClients();
+  const { isSignedOut } = useSignedInState(sessionState);
+  const signedInUserId = useSignedInUserId() ?? '';
+  const userId = isSignedOut ? '' : signedInUserId;
   const [kept, setKept] = useState(() => ({ userId, memory: areaMemory.read(userId) }));
   const isSameUser = kept.userId === userId;
   const savedMemory = isSameUser ? kept.memory : areaMemory.read(userId);
@@ -17,10 +20,12 @@ export function useAreaMemory(stack: PageStack): AreaMemory {
   }
 
   useEffect(() => {
-    if (userId !== '') {
+    if (isSignedOut) {
+      areaMemory.forget();
+    } else if (userId !== '') {
       areaMemory.save(userId, memory);
     }
-  }, [areaMemory, userId, memory]);
+  }, [areaMemory, isSignedOut, userId, memory]);
 
   return memory;
 }

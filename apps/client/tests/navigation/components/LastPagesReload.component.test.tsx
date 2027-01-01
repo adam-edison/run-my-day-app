@@ -88,4 +88,27 @@ describe('the last page after a reload', () => {
 
     expect(screen).toHavePathname('/tasks/a');
   });
+
+  it('shows Tasks when you sign out elsewhere, sign in again, and press Plan', async () => {
+    const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
+    const session = new SessionFake('signed-in', 'Ada', 'ada');
+    const { clients } = createRoutineClients([], [toTask('a', 'Workout', [5])], {
+      authentication: new AuthenticationFake([credentials]),
+      session,
+    });
+    const user = userEvent.setup();
+    await openSignedInScreens(clients, '/tasks/a');
+    await screen.findByDisplayValue('Workout');
+
+    clients.rememberedSignIn.remove();
+    await act(async () => session.publish('signed-out'));
+    await user.type(await screen.findByLabelText('Email'), credentials.email);
+    await user.type(screen.getByLabelText('Password'), credentials.password);
+    await user.press(screen.getByRole('button', { name: 'Sign in' }));
+    await act(async () => session.publish('signed-in', 'ada'));
+    await screen.findByLabelText('Areas');
+    await pressArea('Plan');
+
+    expect(screen).toHavePathname('/tasks');
+  });
 });
