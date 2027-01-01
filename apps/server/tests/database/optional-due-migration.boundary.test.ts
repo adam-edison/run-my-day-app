@@ -37,10 +37,11 @@ describe('optional due and if missed migration', () => {
         old: { type: 'completionDate', interval: 2, unit: 'days', ends },
         new: { type: 'dueDates', rule, ends },
       });
-      await migrateTestDatabase(settings);
+      await migrateBefore(settings, '0060_run_tree');
 
-      const saved = await tasks.findTasks(userId);
       const changes = await migratedTasks.findRepeatChanges(taskId);
+      await migrateTestDatabase(settings);
+      const saved = await tasks.findTasks(userId);
 
       expect(saved.map(({ due, repeat }) => ({ due, repeat }))).toEqual([
         {

@@ -41,10 +41,11 @@ describe('repeat completed count migration', () => {
         old: { type: 'dueDates', ifMissed: 'oweAll', rule, ends: { type: 'afterCount', count: 3 } },
         new: { type: 'dueDates', ifMissed: 'oweAll', rule, ends: { type: 'afterCount', count: 2 } },
       });
-      await migrateTestDatabase(settings);
+      await migrateBefore(settings, '0060_run_tree');
 
-      const saved = await tasks.findTasks(userId);
       const changes = await migratedTasks.findRepeatChanges(taskId);
+      await migrateTestDatabase(settings);
+      const saved = await tasks.findTasks(userId);
 
       expect(saved.map(({ repeat }) => repeat)).toEqual([
         {

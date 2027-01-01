@@ -19,14 +19,14 @@ export function holdTaskInsert(heldTask: HeldTask): Promise<HeldTaskLock> {
   return holdTransaction(databaseTransaction => insertTaskRow(databaseTransaction, heldTask));
 }
 
-export async function readBackendProcess(databaseTransaction: DatabaseTransaction) {
+async function readBackendProcess(databaseTransaction: DatabaseTransaction) {
   const result = await databaseTransaction.execute<BackendProcess>(
     sql`SELECT pg_backend_pid() AS pid`
   );
   return result.rows[0]?.pid ?? 0;
 }
 
-export async function countBlockedSessions(database: Database, holderId: number): Promise<number> {
+async function countBlockedSessions(database: Database, holderId: number): Promise<number> {
   const result = await database.execute<BlockedSessionCount>(sql`
     WITH RECURSIVE blocked (pid) AS (
       SELECT pid FROM pg_stat_activity WHERE ${holderId} = ANY (pg_blocking_pids(pid))

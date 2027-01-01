@@ -12,7 +12,7 @@ import { readStreams } from '../stream-sessions';
 import { isStarted, type HandTestApp, type ListedHandTest } from './hand-test.domain';
 import { changeApp, findHandTest, hasStarted, tellProblem } from './hand-test-changes';
 import { listHandTests, saveApp } from './hand-test-store';
-import { isMainMergeable, reportConflict } from './main-conflicts';
+import { reportConflict } from './main-conflicts';
 
 const RETRY_MILLISECONDS = 600_000;
 
@@ -28,7 +28,7 @@ export function forgetOpenApps(harness: Harness): void {
   withProgressStore(harness.databasePath, database =>
     inTransaction(database, () =>
       listHandTests(database).forEach(({ ticketNumber, app }) => {
-        const state = app.refusedMain === null ? 'starting' : 'fixing';
+        const state = app.refusedCommit === null ? 'starting' : 'fixing';
         saveApp(database, ticketNumber, { state, triedAt: null });
       })
     )
@@ -49,13 +49,13 @@ export async function updateHandTest(harness: Harness, ticketNumber: number): Pr
   }
 
   if (!handTest.isWaiting) {
-    await reportConflict(harness, work, handTest.app);
+    await reportConflict(harness, work, handTest);
     return;
   }
 
   const isPrepared = work.mayChange
     ? await isBranchReady(harness, work, handTest.app)
-    : handTest.app.refusedMain === null;
+    : handTest.app.refusedCommit === null;
 
   if (!isPrepared) {
     return;
@@ -96,43 +96,39 @@ async function findWork(harness: Harness, handTest: ListedHandTest): Promise<Tes
 async function isBranchReady(
   harness: Harness,
   { held, folder, environment }: TestWork,
-  { refusedMain, commit }: HandTestApp
+  { refusedCommit, commit }: HandTestApp
 ): Promise<boolean> {
   const { ticketNumber } = held;
-  await runGit(harness, folder, ['fetch', '--quiet', 'origin']);
-  const newestMain = await runGit(harness, folder, ['rev-parse', 'origin/main']);
+  const newestCommit = await runGit(harness, folder, ['rev-parse', 'HEAD']);
 
-  if (refusedMain === newestMain) {
+  if (refusedCommit === newestCommit) {
     return false;
   }
 
-  const isUnchanged = refusedMain === null && (await isPushed(harness, folder));
-
-  if (isUnchanged && (await isMainMergeable(harness, folder))) {
+  if (refusedCommit === null && (await isPushed(harness, folder, newestCommit))) {
     return true;
   }
 
   changeApp(harness, ticketNumber, { state: 'updating' });
 
   try {
-    await prepareHandTest(harness, folder, environment);
+    await prepareHandTest(harness, folder, { mergesMain: false, environment });
   } catch (error) {
-    changeApp(harness, ticketNumber, { state: 'fixing', refusedMain: newestMain });
+    changeApp(harness, ticketNumber, { state: 'fixing', refusedCommit: newestCommit });
     tellProblem(harness, ticketNumber, error);
     return false;
   }
 
   const keepsOpenApp = hasStarted(harness, ticketNumber) && commit !== null;
   const state = keepsOpenApp ? 'ready' : 'starting';
-  changeApp(harness, ticketNumber, { state, refusedMain: null, triedAt: null });
+  changeApp(harness, ticketNumber, { state, refusedCommit: null, triedAt: null });
   return true;
 }
 
-async function isPushed(harness: Harness, folder: string): Promise<boolean> {
+async function isPushed(harness: Harness, folder: string, commit: string): Promise<boolean> {
   const branch = await runGit(harness, folder, ['branch', '--show-current']);
   const pushedArgs = ['for-each-ref', '--format=%(objectname)', `refs/remotes/origin/${branch}`];
   const pushedCommit = await runGit(harness, folder, pushedArgs);
-  const commit = await runGit(harness, folder, ['rev-parse', 'HEAD']);
   return pushedCommit === commit;
 }
 
