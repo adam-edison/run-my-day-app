@@ -7,6 +7,8 @@ import type {
   UpdatePlaylistRequest,
 } from '@run-my-day/core/playlist';
 
+import type { NamedPlaylist } from '@run-my-day/core/run-music';
+
 import type { DerivedIdClientInterface } from '../activity-log/activity-log.domain';
 import type { api } from '../api/api.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
@@ -20,6 +22,7 @@ export interface PlaylistRepositoryInterface {
   createPlaylist(playlist: NewPlaylist): Promise<Playlist>;
   findPlaylists(userId: string): Promise<Playlist[]>;
   getPlaylist(request: PlaylistIdRequest, userId: string): Promise<Playlist>;
+  findPlaylistNames(ids: string[], userId: string): Promise<NamedPlaylist[]>;
   lockPlaylist(request: PlaylistIdRequest, userId: string): Promise<void>;
   updatePlaylist(update: PlaylistUpdate, userId: string): Promise<void>;
   setArchived(request: PlaylistIdRequest, isArchived: boolean, userId: string): Promise<void>;

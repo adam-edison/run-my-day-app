@@ -1,8 +1,10 @@
-import type { PlannedSound } from '@run-my-day/core/announcement';
+import { ANNOUNCEMENT_GAP_MILLISECONDS, type PlannedSound } from '@run-my-day/core/announcement';
 
 import type { QueuedSound, SoundSource } from '../announcement.domain';
 
 export const MILLISECONDS_PER_SECOND = 1000;
+
+export const GAP_SECONDS = ANNOUNCEMENT_GAP_MILLISECONDS / MILLISECONDS_PER_SECOND;
 export const LATEST_SOUND_MILLISECONDS = 5000;
 const SAME_START_MILLISECONDS = 20;
 

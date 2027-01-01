@@ -6,7 +6,7 @@ import { useMenuAnchor } from '../../layout/hooks/use-menu-anchor.hook';
 import { useKeptDigits } from '../hooks/use-kept-digits.hook';
 import type { StepStatusRowProps } from '../task.domain';
 import { StepTimeSpentDialog } from './StepTimeSpentDialog.component';
-import { StepValueRow } from './StepValueRow.component';
+import { SettingValueRow } from '../../layout/components/SettingValueRow.component';
 
 export function StepStatusRow({ step, stepActions, access }: StepStatusRowProps) {
   const { key, title, status, estimateSeconds } = step;
@@ -21,7 +21,7 @@ export function StepStatusRow({ step, stepActions, access }: StepStatusRowProps)
 
   return (
     <>
-      <StepValueRow
+      <SettingValueRow
         label="Status"
         value={stepStatusLabels[status]}
         canEdit={access !== 'locked'}

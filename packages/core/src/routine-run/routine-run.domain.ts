@@ -1,7 +1,7 @@
 import type { SnapshotFrom } from 'xstate';
 
 import type { DayAndTimeHistoryApiInterface } from '../day-and-time/day-and-time.domain';
-import type { RoutineAnnouncements } from '../routine/routine.domain';
+import type { RoutineSettings } from '../routine/routine.domain';
 import type { RoutineEditorApiInterface } from '../routine-editor/routine-editor.domain';
 import type {
   RunStepApiInterface,
@@ -115,7 +115,7 @@ export type RoutineRunPhase =
   | 'stopped'
   | 'complete';
 
-export interface RoutineRunState extends RoutineAnnouncements {
+export interface RoutineRunState extends RoutineSettings {
   phase: RoutineRunPhase;
   runId: string;
   source: RunSource;

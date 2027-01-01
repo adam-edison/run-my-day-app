@@ -327,6 +327,8 @@ function sectionLine(name, info, buttons = '') {
 }
 const tool = (glyph, label, name, value, off) => `<button ${off ? 'disabled' : act(name, value)}>${icon(glyph, 19)}${label}</button>`;
 let toastTimer;
+const isRunMusic = () => Boolean(state.run && !state.run.paused);
+const refuseMusic = () => toast("You can't play music from the library while a routine is running.");
 function toast(text, undo) {
   clearTimeout(toastTimer);
   state.toast = { text, undo };
@@ -1135,7 +1137,7 @@ const REST_ACTIONS = {
   draftCategory: () => { state.overlay = { kind: 'full', name: 'category', find: '', back: { kind: 'add' } }; }, draftTags: () => { state.overlay = { kind: 'full', name: 'tags', find: '', back: { kind: 'add' } }; },
   draftStatus: (_, node) => { const draft = draftOf(state.adding); openPick(node, 'Status', ['Ready', 'Started'].map((name) => ({ v: name, label: name, lead: statusIcon(name, 0.3, 17) })), draft.status, (name) => { draft.status = name; }); },
   draftPriority: (_, node) => { const draft = draftOf(state.adding); openPick(node, 'Priority', [1, 2, 3, 4, 0].map((p) => ({ v: p, label: PRIORITY_NAMES[p], lead: flagIcon(p, 16) })), draft.p, (p) => { draft.p = p; }); },
-  play: (index) => { if (state.song === Number(index)) state.playing = !state.playing; else { state.song = Number(index); state.playing = true; } },  music: () => { state.playing = !state.playing; },
+  play: (index) => { if (state.song === Number(index)) state.playing = !state.playing; else if (isRunMusic()) refuseMusic(); else { state.song = Number(index); state.playing = true; } },  music: () => { state.playing = !state.playing; },
   theme: (name) => { state.theme = name; state.dark = name === 'Dark'; },
   pickBlocks: (_, node) => openPick(node, 'Blocks calendar', ['Run My Day blocks', 'Personal', 'Family', 'Work'], state.blocksCalendar, (name) => { state.blocksCalendar = name; }), disconnect: () => { state.calendar = false; }, connect: () => { state.calendar = true; },
   removeFolder: (index) => { state.folders.splice(index, 1); }, addFolder: () => { state.folders.push({ name: 'Audiobooks', tracks: 0 }); },
@@ -1234,7 +1236,7 @@ Object.assign(SHEETS, {
 });
 Object.assign(REST_ACTIONS, {
   browse: (name) => { state.browse = name; }, trackGroup: (id) => enter('TrackGroup', id),
-  playGroup: (id) => { state.song = groupTracks(...id.split('|'))[0][1]; state.playing = true; }, playlistPlay: (name) => { const { songs } = songListNamed(name); if (songs.length) { state.song = songs[0]; state.playing = true; } else toast('This playlist has no tracks.'); }, song: (way) => { state.song = (state.song + Number(way) + tracks.length) % tracks.length; state.playing = true; },
+  playGroup: (id) => { if (isRunMusic()) return refuseMusic(); state.song = groupTracks(...id.split('|'))[0][1]; state.playing = true; }, playlistPlay: (name) => { if (isRunMusic()) return refuseMusic(); const { songs } = songListNamed(name); if (songs.length) { state.song = songs[0]; state.playing = true; } else toast('This playlist has no tracks.'); }, song: (way) => { state.song = (state.song + Number(way) + tracks.length) % tracks.length; state.playing = true; },
   archivedPlaylists: () => enter('ArchivedPlaylists'), importList: () => { state.overlay = null; toast('The file picker opens on your device.'); }, exportList: () => { state.overlay = null; toast(`Saved "${esc(top().id)}.m3u8".`); },
   archivePlaylist: () => { const one = songListNamed(top().id); one.archived = !one.archived; state.overlay = null; state.stack.pop(); toast(one.archived ? 'Archived. Find it in the three-dot menu.' : 'Restored.'); },
   openSongs: () => { state.overlay = { kind: 'sheet', name: 'songs' }; focusLater('songfind'); }, pickPlaylist: (index) => { state.overlay = { kind: 'sheet', name: 'addTrack', track: Number(index) }; }, songAdd: (index) => { songListNamed(top().id).songs.push(Number(index)); toast(`Added to ${esc(top().id)}.`); }, songInto: (name) => { songListNamed(name).songs.push(state.overlay.track); state.overlay = null; toast(`Added to ${esc(name)}.`); },
@@ -1435,7 +1437,7 @@ PAGES.Routine = () => {
     return `<div class="r row plain" style="padding-left:2px;gap:6px" data-row="${index}" ${press}>${lead(index)}${icon(task ? 'check' : entry.view ? 'view' : 'routine', 17, SOFT)}<span class="g t wrap" style="padding-left:3px">${esc(task ? task.title : entry.view ?? inner.name)}</span>${entry.view && tooLong(entry.view).length ? `<span class="red" style="font-size:13px;margin-left:8px">${plural(tooLong(entry.view).length, 'step')} won't fit</span>` : ''}<span class="m side">${hours(task ? taskTime(task) : entry.view ? viewTime(entry.view) : routineTotals(inner).time)}</span></div>`;
   }).join('');
   return editorHeader(routine, off, 'routine') + list(`<div class="titlerow r">${area('title', routine.name, 'Name', 'routineName', `class="title g" ${off ? 'disabled' : ''}`)}${off ? `<button class="startbtn" ${act('archiveRoutine')}>Restore</button>` : `<button class="startbtn" ${running ? act('openRun') : act('start', routine.id)}>${icon(running ? 'up' : 'play', 15, ON)}${running ? 'Open' : 'Start'}</button>`}</div>`
-    + labelRows(routine, off) + detail('music', 'Music', musicOf(routine).map(esc).join(', ') || '<span class="m">None</span>', 'right', ['routineMusic'], off) + detail('tick', 'Last run', `<span class="m">${routine.last ?? 'Not run yet'}</span>`, null) + sectionLine('In this routine', routine.entries.length ? hours(routineTotals(routine).time) : '') + (rows || empty('Nothing in this routine yet.')) + (off || state.selecting ? '' : `<button class="r addrow" ${act('openPicker')}>${icon('plus', 17, DEEP)}Add a task, routine, or view</button>`));
+    + labelRows(routine, off) + detail('music', 'Music', musicOf(routine).map(esc).join(', ') || `<span class="m">${pref(`routine/${routine.id}/music`, PLAYING)}</span>`, 'right', ['routineMusic'], off) + detail('tick', 'Last run', `<span class="m">${routine.last ?? 'Not run yet'}</span>`, null) + sectionLine('In this routine', routine.entries.length ? hours(routineTotals(routine).time) : '') + (rows || empty('Nothing in this routine yet.')) + (off || state.selecting ? '' : `<button class="r addrow" ${act('openPicker')}>${icon('plus', 17, DEEP)}Add a task, routine, or view</button>`));
 };
 const drawRun = PAGES.Run;
 PAGES.RunSteps = () => {
@@ -1715,7 +1717,7 @@ Object.assign(ACTIONS, {
   record: () => { const { run } = state, { asking } = run; if (asking.value === '') { asking.error = 'Enter a value.'; return; } record(asking.queue[0], Number(asking.value), asking.unit); if (asking.queue.length > 1) return askNext(run, asking.queue.slice(1)); delete run.asking; finishStep(); },
 });
 Object.assign(PAGE_TITLES, { Units: 'Metrics › Custom units' });
-const prefs = {}, prefSpecs = {};
+const PLAYING = 'What is already playing', prefs = {}, prefSpecs = {};
 const pref = (key, fallback) => prefs[key] ?? fallback;
 const setRow = (label, note, right, press) => `<div class="r setrow" ${press}><span class="g"><span class="setname">${label}</span>${note ? `<span class="m setnote">${note}</span>` : ''}</span>${right}</div>`;
 const flipRow = (key, label, note = '', fallback = false) => setRow(label, note, toggle(pref(key, fallback)), act('prefFlip', `${key}|${fallback ? 1 : 0}`));
@@ -1757,7 +1759,8 @@ PAGES.StepSettings = () => {
   const id = top().id, key = 'step/' + id, { task, item } = stepAt(id), count = conditionsAt(key).length;
   return subHeader(esc(task.title), 'Step') + list(`<h3>Say</h3>${sayRow(key + '/start', 'When it starts', stepName(item, task), true)}${sayRow(key + '/half', 'Halfway', `Halfway through ${stepName(item, task)}`)}${sayRow(key + '/left', 'Before the time is up', '1 minute left')}${pref(key + '/left', false) ? countRow(key + '/leftTime', 'How long before', 's', 60, 1, 3600) : ''}${sayRow(key + '/next', 'What comes next', 'Next: {next step name}')}${pref(key + '/next', false) ? countRow(key + '/nextTime', 'How long before', 's', 30, 1, 3600) : ''}
     <h3>While it waits for you</h3>${flipRow(key + '/nag', 'Repeat a reminder', 'Until you press Done or answer.')}${pref(key + '/nag', false) ? countRow(key + '/nagTime', 'Every', 's', 30, 30, 3600) : ''}
-    <h3>Music and metrics</h3>${goRow('Music', pref(key + '/music', "The routine's music"), act('musicChoice', key + '/music'))}${goRow('Metrics', item.metrics?.length ? item.metrics.map((one) => esc(one.name)).join(', ') : 'None', act('stepSettingMetrics'))}
+    <h3>Music</h3>${goRow('Music', esc(pref(key + '/music', PLAYING)), act('musicChoice', key + '/music'))}${stepMusicRows(key)}
+    <h3>Metrics</h3>${goRow('Metrics', item.metrics?.length ? item.metrics.map((one) => esc(one.name)).join(', ') : 'None', act('stepSettingMetrics'))}
     <h3>Play it only when</h3>${count > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}`);
 };
 PAGES.TaskSettings = () => {
@@ -1765,15 +1768,22 @@ PAGES.TaskSettings = () => {
   return subHeader(esc(task.title), 'Task settings') + list(`${flipRow(key + '/extra', 'Extra completions', 'Do this task in every run. Extra completions do not move the due date.')}${sayRow(key + '/resume', 'Say when it resumes', `Resuming ${task.title}`, true)}<h3>Show it only when</h3>${conditionsAt(key).length > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}${wideButton(`${icon('copy', 17)}Duplicate this task`, act('duplicate', task.id))}`);
 };
 const TRACK_NAMES = () => tracks.map((track) => [track[0], [track[1], track[4]].filter(Boolean).join(', ')]);
+const stepMusicRows = (key) => {
+  const music = pref(key + '/music', PLAYING), isTrack = tracks.some((track) => track[0] === music);
+  if (music === PLAYING || music === 'No music') return '';
+  if (isTrack) return pickRow(key + '/end', 'When the track ends', ['Repeat it', 'Go silent']);
+  return `${pickRow(key + '/start', 'Start', ['From the beginning', 'Where it stopped'])}${pref(key + '/start') === 'Where it stopped' ? countRow(key + '/back', 'Go back by', 's', 10, 0, 60) : ''}${pickRow(key + '/end', 'When the playlist ends', ['Repeat it', 'Go silent'])}`;
+};
 PAGES.MusicChoice = () => {
-  const key = top().id, isRoutine = key.startsWith('routine/'), find = (state.musicFind ?? '').toLowerCase(), fits = ([name, info]) => (name + ' ' + info).toLowerCase().includes(find), chosen = isRoutine ? null : pref(key, "The routine's music");
+  const key = top().id, isRoutine = key.startsWith('routine/'), find = (state.musicFind ?? '').toLowerCase(), fits = ([name, info]) => (name + ' ' + info).toLowerCase().includes(find), isAdding = isRoutine && musicOf(routines[key.split('/')[1]]).length > 0, chosen = isAdding ? null : pref(key, PLAYING);
   const row = ([name, info]) => `<div class="r row plain" ${act('musicPick', name)}><span class="g"><span class="t e" style="display:block">${esc(name)}</span></span><span class="m side">${info}</span>${chosen === name ? icon('tick', 18, DEEP, 2.25) : ''}</div>`;
   const lists = songLists.filter((one) => !one.archived).map((one) => [one.name, plural(one.songs.length, 'track')]).filter(fits), found = isRoutine ? [] : TRACK_NAMES().filter(fits);
-  return subHeader('Music', isRoutine ? 'Add a playlist' : 'Choose the music') + `<div class="r view" style="padding-left:15px">${icon('search', 17, SOFT)}<span style="width:8px"></span>${field('musicfind', state.musicFind ?? '', 'Search playlists and tracks', 'musicFind', `class="g bare" placeholder="${isRoutine ? 'Search playlists' : 'Search playlists and tracks'}"`)}</div>` + list(`${isRoutine || find ? '' : row(["The routine's music", '']) + row(['No music', ''])}${lists.length ? '<h3>Playlists</h3>' + lists.map(row).join('') : ''}${found.length ? '<h3>Tracks</h3>' + found.map(row).join('') : ''}${lists.length + found.length ? '' : empty('No music matches.')}`);
+  return subHeader('Music', isAdding ? 'Add a playlist' : 'Choose the music') + `<div class="r view" style="padding-left:15px">${icon('search', 17, SOFT)}<span style="width:8px"></span>${field('musicfind', state.musicFind ?? '', 'Search playlists and tracks', 'musicFind', `class="g bare" placeholder="${isRoutine ? 'Search playlists' : 'Search playlists and tracks'}"`)}</div>` + list(`${isAdding || find ? '' : row([PLAYING, '']) + row(['No music', ''])}${lists.length ? '<h3>Playlists</h3>' + lists.map(row).join('') : ''}${found.length ? '<h3>Tracks</h3>' + found.map(row).join('') : ''}${lists.length + found.length ? '' : empty('No music matches.')}`);
 };
 const musicOf = (routine) => (routine.music ??= routine.name === 'Morning routine' ? ['Calm mornings', 'Focus'] : []);
 PAGES.RoutineMusic = () => {
   const routine = routines[top().id], key = 'routine/' + routine.id, mine = musicOf(routine);
+  if (!mine.length) return subHeader(esc(routine.name), 'Music') + list(goRow('Music', pref(key + '/music', PLAYING), act('musicChoice', key + '/music')));
   return subHeader(esc(routine.name), 'Music') + list(`<h3>Playlists</h3>${mine.map((name, index) => `<div class="r row plain" style="padding-right:4px" ${act('playlist', name)}><span class="g t e">${esc(name)}</span><span class="m side">${plural(songListNamed(name)?.songs.length ?? 0, 'track')}</span><button class="b" aria-label="Remove ${esc(name)}" title="Remove" ${act('routineMusicRemove', index)}>${icon('close', 16)}</button></div>`).join('')}<button class="r addrow" ${act('musicChoice', key + '/music')}>${icon('plus', 17, DEEP)}Add a playlist</button>${mine.length > 1 ? pickRow(key + '/order', 'Which one plays', ['Random', 'Rotation', 'Mixed'], 'Rotation') : ''}
     <h3>Sound</h3>${countRow(key + '/volume', 'Volume', '%', 60, 0, 100)}${pickRow(key + '/talk', 'While something is said', ['Lower the music', 'Pause the music'])}${pref(key + '/talk', 'Lower the music') === 'Lower the music' ? countRow(key + '/duck', 'Lower it to', '%', 40, 0, 100) : ''}${countRow(key + '/before', 'Music before something is said', 's', 0, 0, 60)}${flipRow(key + '/fade', 'Fade in')}${flipRow(key + '/shuffle', 'Shuffle')}
     <h3>Start and end</h3>${pickRow(key + '/start', 'Start', ['From the beginning', 'Where it stopped'])}${pref(key + '/start') === 'Where it stopped' ? countRow(key + '/back', 'Go back by', 's', 10, 0, 60) : ''}${pickRow(key + '/end', 'When the playlist ends', ['Repeat it', 'Go silent'])}${pickRow(key + '/pause', 'While you pause the run', ['Pause the music', 'Keep playing'])}${goRow('Stop the music at', pref(key + '/stopTask', 'No task'), act('stopTask'))}`);
@@ -2043,7 +2053,7 @@ Object.assign(ACTIONS, {
   stepSettings: (path) => enter('StepSettings', `${top().id}|${path}`), taskSettings: () => enter('TaskSettings', top().id),
   stepSettingMetrics: () => { const [taskId, path] = top().id.split('|'); state.stack.pop(); if (String(top()?.id) !== taskId) enter('Task', Number(taskId)); openStepMetrics(path); },
   duplicate: (id) => { const task = tasks.find((one) => one.id === Number(id)), copy = newTask({ ...clone(task), id: undefined, title: task.title + ' (copy)' }); copy.id = Math.max(...tasks.map((one) => one.id ?? 0)) + 1; goTo('Tasks', copy.id); },
-  musicChoice: (key) => { state.musicFind = ''; enter('MusicChoice', key); }, musicPick: (name) => { const key = top().id; state.stack.pop(); if (!key.startsWith('routine/')) { prefs[key] = name; return; } const mine = musicOf(routines[key.split('/')[1]]); if (!mine.includes(name)) mine.push(name); }, routineMusic: () => enter('RoutineMusic', top().id), routineMusicRemove: (index) => { musicOf(routines[top().id]).splice(index, 1); }, routineSays: () => enter('RoutineSays', top().id),
+  musicChoice: (key) => { state.musicFind = ''; enter('MusicChoice', key); }, musicPick: (name) => { const key = top().id; state.stack.pop(); if (!key.startsWith('routine/')) { prefs[key] = name; return; } const mine = musicOf(routines[key.split('/')[1]]); if (name === PLAYING || name === 'No music') { prefs[key] = name; return; } delete prefs[key]; if (!mine.includes(name)) mine.push(name); }, routineMusic: () => enter('RoutineMusic', top().id), routineMusicRemove: (index) => { musicOf(routines[top().id]).splice(index, 1); }, routineSays: () => enter('RoutineSays', top().id),
   stopTask: (_, node) => { const routine = routines[top().id], key = `routine/${routine.id}/stopTask`; openPick(node, 'Stop the music at', ['No task', ...routine.entries.filter((entry) => !entry.view).map((entry) => entry.routine ?? tasks.find((task) => task.id === entry.task).title)], pref(key, 'No task'), (name) => { prefs[key] = name; }); },
 
   blockBuffer: () => { const block = blocks[top().id], key = `block/${block.name}/buffer`; prefSpecs[key] = { label: 'Buffer', unit: 'min', fallback: block.plan.includes('buffer') ? Number.parseInt(block.plan.split('buffer ')[1], 10) : 0, least: 0, most: 240 }; ACTIONS.prefCount(key); },

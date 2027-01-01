@@ -1,3 +1,4 @@
+import type { StepMusicValue } from '../run-music/music-setting.domain';
 import type { NewActivityEvent } from './activity-log.domain';
 
 export type StepChangeEvent = Extract<
@@ -17,6 +18,7 @@ export type StepState =
       waitForDone: boolean;
       announcesStart: boolean;
       runsInBackground?: boolean;
+      music?: StepMusicValue;
     };
 
 export type PresentStepState = Extract<StepState, { type: 'present' }>;

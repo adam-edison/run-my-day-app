@@ -1,6 +1,7 @@
 import { type AnnouncementVolumes, LARGEST_VOLUME } from '@run-my-day/core/announcement';
 
 import type { ClockClientInterface } from '../../clock/clock.domain';
+import type { SoundStreamInterface } from '../../sound-stream/sound-stream.domain';
 import type {
   AudioMoment,
   OpenedOutput,
@@ -14,13 +15,15 @@ const FADE_SECONDS = 0.01;
 
 export class SoundOutputClient {
   private readonly clock: ClockClientInterface;
+  private readonly soundStream: SoundStreamInterface;
   private readonly onRunning: () => void;
   private readonly onEnded: () => void;
   private opened: OpenedOutput | null = null;
   private volumes: AnnouncementVolumes = { voice: LARGEST_VOLUME, defaultSound: LARGEST_VOLUME };
 
-  constructor({ clock, onRunning, onEnded }: SoundOutputInput) {
+  constructor({ clock, soundStream, onRunning, onEnded }: SoundOutputInput) {
     this.clock = clock;
+    this.soundStream = soundStream;
     this.onRunning = onRunning;
     this.onEnded = onEnded;
   }
@@ -63,8 +66,9 @@ export class SoundOutputClient {
   }
 
   wake(): void {
-    if (this.opened !== null && !this.isRunning()) {
-      void this.opened.context.resume().catch(() => undefined);
+    if (this.soundStream.isOpen && !this.isRunning()) {
+      const { context } = this.open();
+      void context.resume().catch(() => undefined);
     }
   }
 
@@ -73,7 +77,7 @@ export class SoundOutputClient {
   }
 
   private createOutput(): OpenedOutput {
-    const context = new AudioContext();
+    const context = this.soundStream.open();
     context.addEventListener('statechange', () => {
       if (context.state === 'running') {
         this.onRunning();

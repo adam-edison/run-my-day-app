@@ -14,6 +14,8 @@ import { DeviceOutboxClient } from './device-outbox.client';
 import { DeviceRunStoreClient } from './device-run-store.client';
 import { DeviceStoreClient } from './device-store.client';
 
+const KEEP_LONG_RUN_IN_MEMORY = 'PRAGMA cache_size = -32000';
+
 export class DeviceDataClient implements DeviceDataInterface {
   private readonly deviceUser: DeviceUserInterface;
   private readonly appVersion: string;
@@ -78,6 +80,7 @@ async function openDeviceStores(
   momentSource: DeviceMomentSource
 ): Promise<DeviceStores> {
   const sqlite = await openDatabaseAsync(`run-my-day-${userId}.db`);
+  await sqlite.execAsync(KEEP_LONG_RUN_IN_MEMORY);
   const database = drizzle(sqlite);
   await migrate(database, deviceMigrations);
   const outbox = new DeviceOutboxClient(database);

@@ -4,6 +4,7 @@ import {
   MusicStoreFake,
   readMusic,
   startMusicPlayer,
+  toRun,
 } from '../_fixtures/music-player/started-player';
 import { toCatalogOf } from '../_fixtures/music-queue/kitchen';
 
@@ -13,10 +14,10 @@ describe('music during a run', () => {
     actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
     report({ type: 'soundPlaying' });
 
-    actor.send({ type: 'runPaused', runId: 'morning' });
+    actor.send(toRun('paused', ['morning']));
     report({ type: 'soundPaused' });
     const paused = readMusic(actor);
-    actor.send({ type: 'runResumed', runId: 'morning' });
+    actor.send(toRun('running', ['morning']));
 
     expect(paused.isPlaying).toBe(false);
     expect(readMusic(actor).isPlaying).toBe(true);
@@ -27,8 +28,8 @@ describe('music during a run', () => {
     actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
     actor.send({ type: 'pauseRequested' });
 
-    actor.send({ type: 'runPaused', runId: 'morning' });
-    actor.send({ type: 'runResumed', runId: 'morning' });
+    actor.send(toRun('paused', ['morning']));
+    actor.send(toRun('running', ['morning']));
 
     expect(readMusic(actor).isPlaying).toBe(false);
   });
@@ -37,10 +38,10 @@ describe('music during a run', () => {
     const { actor } = await startMusicPlayer();
     actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
 
-    actor.send({ type: 'runPaused', runId: 'morning' });
-    actor.send({ type: 'runEnded', runId: 'morning' });
-    actor.send({ type: 'runPaused', runId: 'morning' });
-    actor.send({ type: 'runResumed', runId: 'morning' });
+    actor.send(toRun('paused', ['morning']));
+    actor.send(toRun('none', []));
+    actor.send(toRun('paused', ['evening']));
+    actor.send(toRun('running', ['evening']));
 
     expect(readMusic(actor).isPlaying).toBe(false);
   });
@@ -48,13 +49,13 @@ describe('music during a run', () => {
   it('stays paused when another run resumes, and plays when the run that paused it resumes', async () => {
     const { actor } = await startMusicPlayer();
     actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
-    actor.send({ type: 'runPaused', runId: 'morning' });
+    actor.send(toRun('paused', ['morning']));
 
-    actor.send({ type: 'runPaused', runId: 'evening' });
-    actor.send({ type: 'runResumed', runId: 'evening' });
-    actor.send({ type: 'runEnded', runId: 'evening' });
+    actor.send(toRun('paused', ['morning', 'evening']));
+    actor.send(toRun('running', ['morning', 'evening']));
+    actor.send(toRun('paused', ['morning']));
     const afterEvening = readMusic(actor);
-    actor.send({ type: 'runResumed', runId: 'morning' });
+    actor.send(toRun('running', ['morning']));
 
     expect(afterEvening.isPlaying).toBe(false);
     expect(readMusic(actor).isPlaying).toBe(true);
@@ -63,11 +64,11 @@ describe('music during a run', () => {
   it('stays paused when you pause it yourself after the computer had started it again', async () => {
     const { actor, report } = await startMusicPlayer();
     actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
-    actor.send({ type: 'runPaused', runId: 'morning' });
+    actor.send(toRun('paused', ['morning']));
     report({ type: 'soundPlaying' });
 
     actor.send({ type: 'pauseRequested' });
-    actor.send({ type: 'runResumed', runId: 'morning' });
+    actor.send(toRun('running', ['morning']));
 
     expect(readMusic(actor).isPlaying).toBe(false);
   });
@@ -75,7 +76,7 @@ describe('music during a run', () => {
   it('plays when you start it yourself while the run is paused', async () => {
     const { actor } = await startMusicPlayer();
     actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
-    actor.send({ type: 'runPaused', runId: 'morning' });
+    actor.send(toRun('paused', ['morning']));
 
     actor.send({ type: 'playRequested' });
 
@@ -107,7 +108,9 @@ describe('music after a reload', () => {
       message: null,
     });
     expect(startedBeforePlay).toBe(0);
-    expect(started).toEqual([{ file: { folderId: 'music', path: 'second-cup.mp3' }, seconds: 63 }]);
+    expect(started).toEqual([
+      { file: { folderId: 'music', path: 'second-cup.mp3' }, seconds: 63, volume: 1 },
+    ]);
     actor.send({ type: 'nextRequested' });
     expect(readMusic(actor).title).toBe('First Coffee');
   });
@@ -130,11 +133,12 @@ describe('music after a reload', () => {
     const before = await startMusicPlayer({ store });
     before.actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
     before.report({ type: 'soundPlaying' });
-    before.actor.send({ type: 'runPaused', runId: 'morning' });
+    before.actor.send(toRun('paused', ['morning']));
     before.actor.stop();
 
     const { actor } = await startMusicPlayer({ store });
-    actor.send({ type: 'runResumed', runId: 'morning' });
+    actor.send(toRun('paused', ['morning'], { isContinued: true }));
+    actor.send(toRun('running', ['morning'], { isContinued: true }));
 
     expect(readMusic(actor)).toMatchObject({ title: 'Green Hour', isPlaying: true });
   });
@@ -144,12 +148,13 @@ describe('music after a reload', () => {
     const before = await startMusicPlayer({ store });
     before.actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
     before.report({ type: 'soundPlaying' });
-    before.actor.send({ type: 'runPaused', runId: 'morning' });
-    before.actor.send({ type: 'runEnded', runId: 'morning' });
+    before.actor.send(toRun('paused', ['morning']));
+    before.actor.send(toRun('none', []));
     before.actor.stop();
 
     const { actor } = await startMusicPlayer({ store });
-    actor.send({ type: 'runResumed', runId: 'morning' });
+    actor.send(toRun('none', []));
+    actor.send(toRun('running', ['evening']));
 
     expect(readMusic(actor)).toMatchObject({ title: 'Green Hour', isPlaying: false });
   });

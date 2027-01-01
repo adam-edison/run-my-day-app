@@ -35,6 +35,7 @@ import type {
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { LabelServiceInterface } from '../label/label.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
+import type { MusicSettingServiceInterface } from '../music-setting/music-setting.domain';
 import type {
   TaskEditRefusalServiceInterface,
   TaskRepositoryInterface,
@@ -60,6 +61,7 @@ export class TaskService implements TaskServiceInterface {
   private readonly clockClient: ClockClientInterface;
   private readonly taskEditRefusalService: TaskEditRefusalServiceInterface;
   private readonly labelService: LabelServiceInterface;
+  private readonly musicSettingService: MusicSettingServiceInterface;
   private readonly dayAndTimeRepository: DayAndTimeRepositoryInterface;
   private readonly userId: string;
 
@@ -75,6 +77,7 @@ export class TaskService implements TaskServiceInterface {
     clockClient,
     taskEditRefusalService,
     labelService,
+    musicSettingService,
     dayAndTimeRepository,
   }: TaskServiceInput) {
     this.userId = signedInUser.id;
@@ -88,6 +91,7 @@ export class TaskService implements TaskServiceInterface {
     this.clockClient = clockClient;
     this.taskEditRefusalService = taskEditRefusalService;
     this.labelService = labelService;
+    this.musicSettingService = musicSettingService;
     this.dayAndTimeRepository = dayAndTimeRepository;
   }
 
@@ -157,6 +161,7 @@ export class TaskService implements TaskServiceInterface {
     }
 
     this.taskEditRefusalService.refuseEdit(before, result.edit);
+    await this.musicSettingService.refuseUnknownPlaylists(result.update.steps);
 
     const task = await this.taskRepository.updateTask(result.update, this.userId);
     const labels = await this.labelService.findLabels();

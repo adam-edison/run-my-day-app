@@ -21,10 +21,10 @@ export function toRoutineUpdate<View extends TaskView>(
     return { type: 'refused', refusal: { rejection: 'notFound', message: null } };
   }
 
-  const { id, name = before.name } = request;
+  const { id, name = before.name, music = before.music } = request;
   const { announcesStart = before.announcesStart, announcesEnd = before.announcesEnd } = request;
   const entries = toRequestedEntries(before, request);
-  const update = { id, name, announcesStart, announcesEnd, entries };
+  const update = { id, name, announcesStart, announcesEnd, music, entries };
   const [refusal] = findRoutineUpdateRefusals(update, saved);
   return refusal === undefined ? { type: 'update', update } : { type: 'refused', refusal };
 }

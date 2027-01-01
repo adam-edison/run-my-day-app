@@ -4,7 +4,7 @@ import type { api } from '../api/api.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type { ImageStorageClientInterface } from '../image-storage/image-storage.domain';
-import type { OpenTaskLockServiceInterface } from '../task/task.domain';
+import type { OpenTaskLockServiceInterface } from '../task/open-task-lock.domain';
 
 export interface NewTaskImage {
   id: string;

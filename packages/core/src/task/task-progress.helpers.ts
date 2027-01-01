@@ -1,3 +1,4 @@
+import { isSameMusicSetting } from '../run-music/music-setting.helpers';
 import { isAnnouncementOn } from './announcement-setting.helpers';
 import { isKeepingDone } from './completion-record.helpers';
 import { toNextDue } from './next-due.helpers';
@@ -131,7 +132,7 @@ export function restartRecurringTask(task: Task, moment: CompletionMoment): Task
 
 const newStepSettings: Pick<
   StepRequest,
-  'loopCount' | 'waitForDone' | 'runsInBackground' | 'announcesStart'
+  'loopCount' | 'waitForDone' | 'runsInBackground' | 'announcesStart' | 'music'
 > & { loopCount: number; waitForDone: boolean } = {
   loopCount: defaultStepLoopCount,
   waitForDone: defaultStepWaitForDone,
@@ -149,7 +150,9 @@ export function keepStepSettings(savedSteps: Step[], stepRequests: StepRequest[]
     const waitForDone = stepRequest.waitForDone ?? saved.waitForDone;
     const runsInBackground = stepRequest.runsInBackground ?? saved.runsInBackground;
     const announcesStart = stepRequest.announcesStart ?? saved.announcesStart;
-    return { ...stepRequest, loopCount, waitForDone, runsInBackground, announcesStart };
+    const music = stepRequest.music ?? saved.music;
+    const flags = { waitForDone, runsInBackground, announcesStart };
+    return { ...stepRequest, loopCount, ...flags, music };
   });
 }
 
@@ -189,7 +192,8 @@ export function isDoneStepChanged(savedSteps: Step[], stepEdits: StepEdit[]): bo
         requested.waitForDone === doneStep.waitForDone &&
         (requested.runsInBackground ?? defaultStepRunsInBackground) ===
           (doneStep.runsInBackground ?? defaultStepRunsInBackground) &&
-        isAnnouncementOn(requested.announcesStart) === isAnnouncementOn(doneStep.announcesStart));
+        isAnnouncementOn(requested.announcesStart) === isAnnouncementOn(doneStep.announcesStart) &&
+        isSameMusicSetting(requested.music, doneStep.music));
     return !isSame;
   });
 }
