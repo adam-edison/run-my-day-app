@@ -31,17 +31,19 @@ describe('findOldFormatProblems', () => {
       'meta/_journal.json',
       '20270103195320_blocks_calendars/migration.sql',
       '20270103195320_blocks_calendars/snapshot.json',
+      '20270105080000_rev-habit/migration.sql',
     ];
 
     const problems = findOldFormatProblems(files, 'npm run db:generate');
 
     expect(problems).toEqual([
-      '0070_habit.sql is in the old format of Drizzle 0.45. Delete it, and run ' +
-        '"npm run db:generate" to make the change again. ' +
-        'Copy any SQL that you wrote by hand into the new file.',
-      'meta/_journal.json is in the old format of Drizzle 0.45. Delete it, and run ' +
-        '"npm run db:generate" to make the change again. ' +
-        'Copy any SQL that you wrote by hand into the new file.',
+      '0070_habit.sql is in the old format of Drizzle 0.45. Save the SQL that you wrote by hand, ' +
+        'and delete the file. Run "npm run db:generate" to make the change again, and add the ' +
+        'saved SQL to the new file. When no table changed, run "npm run db:generate -- --custom".',
+      'meta/_journal.json is in the old format of Drizzle 0.45. Save the SQL that you wrote by ' +
+        'hand, and delete the file. Run "npm run db:generate" to make the change again, and add ' +
+        'the saved SQL to the new file. ' +
+        'When no table changed, run "npm run db:generate -- --custom".',
     ]);
   });
 });
@@ -56,6 +58,17 @@ describe('findMigrationListProblems', () => {
     const problems = findMigrationListProblems(folders, listText);
 
     expect(folders).not.toEqual([]);
+    expect(problems).toEqual([]);
+  });
+
+  it('finds a listed migration with a hyphen in its name', () => {
+    const listText = `
+      import m0000 from './20270105080000_rev-habit/migration.sql';
+      export default { migrations: { '20270105080000_rev-habit': m0000 } };
+    `;
+
+    const problems = findMigrationListProblems(['20270105080000_rev-habit'], listText);
+
     expect(problems).toEqual([]);
   });
 

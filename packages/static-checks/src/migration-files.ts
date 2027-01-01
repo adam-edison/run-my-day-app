@@ -1,14 +1,15 @@
-const NEW_FORMAT = /^(\d{14}_\w+\/(migration\.sql|snapshot\.json)|migrations\.(js|d\.ts))$/;
-const IMPORT_LINE = /import (?<variable>m\d+) from '\.\/(?<folder>\w+)\/migration\.sql';/g;
-const LIST_LINE = /['"](?<folder>\d{14}_\w+)['"]: (?<variable>m\d+)/g;
+const NEW_FORMAT = /^(\d{14}_[^/]+\/(migration\.sql|snapshot\.json)|migrations\.(js|d\.ts))$/;
+const IMPORT_LINE = /import (?<variable>m\d+) from '\.\/(?<folder>[^/]+)\/migration\.sql';/g;
+const LIST_LINE = /['"](?<folder>\d{14}_[^'"]+)['"]: (?<variable>m\d+)/g;
 
 export function findOldFormatProblems(files: string[], generateCommand: string): string[] {
   return files
     .filter(file => !NEW_FORMAT.test(file))
     .map(
       file =>
-        `${file} is in the old format of Drizzle 0.45. Delete it, and run "${generateCommand}" ` +
-        'to make the change again. Copy any SQL that you wrote by hand into the new file.'
+        `${file} is in the old format of Drizzle 0.45. Save the SQL that you wrote by hand, and ` +
+        `delete the file. Run "${generateCommand}" to make the change again, and add the saved ` +
+        `SQL to the new file. When no table changed, run "${generateCommand} -- --custom".`
     );
 }
 
