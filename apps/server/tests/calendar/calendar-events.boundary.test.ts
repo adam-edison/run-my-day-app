@@ -8,7 +8,7 @@ import {
 } from '../_fixtures/calendar/calendar-app';
 
 describe('Calendar event reads with PostgreSQL and a fake Google service', () => {
-  it('reads the blocks calendar with the window from 48 hours back to 2 days ahead', async () => {
+  it('reads the blocks calendar with the window from 48 hours back to 14 days ahead', async () => {
     const google = await startGoogleServiceFake();
     const clock = { now: () => new Date('2026-12-18T10:42:00Z') };
     const app = createCalendarApp(google, { clockClient: clock });
@@ -37,7 +37,7 @@ describe('Calendar event reads with PostgreSQL and a fake Google service', () =>
     expect(read.body).toEqual({
       lastReadAt: '2026-12-18T10:42:00.000Z',
       blocksCalendarReads: [{ id: 'blocks-id', lastReadAt: '2026-12-18T10:42:00.000Z' }],
-      daysAhead: 2,
+      daysAhead: 14,
       events: [
         {
           kind: 'timed',
@@ -51,7 +51,7 @@ describe('Calendar event reads with PostgreSQL and a fake Google service', () =>
     expect(google.calendarEvents.requests[0]).toMatchObject({
       calendarId: 'blocks-id',
       timeMin: '2026-12-16T10:42:00Z',
-      timeMax: '2026-12-20T10:42:00Z',
+      timeMax: '2027-01-01T10:42:00Z',
       singleEvents: 'true',
       orderBy: 'startTime',
     });

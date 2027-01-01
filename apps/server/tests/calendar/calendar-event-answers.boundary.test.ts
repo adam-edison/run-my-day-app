@@ -47,7 +47,7 @@ describe('Calendar event answers with PostgreSQL and a fake Google service', () 
       events: [],
       lastReadAt: null,
       blocksCalendarReads: [{ id: 'other-id', lastReadAt: null }],
-      daysAhead: 2,
+      daysAhead: 14,
     });
   });
 

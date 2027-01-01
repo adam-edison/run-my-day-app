@@ -27,25 +27,42 @@ export function toPlanViewPage(
   const planned = planUntil(days.at(-1) ?? timeline.today);
   const { now, timeZone } = timeline;
   const current = planned.findLast(({ event }) => isReached(event.startsAt, now));
+  const isOverbookedList = place.span === 'overbooked';
+  const allDays = days.map(date => ({
+    date,
+    title: toDayTitle(date),
+    emptyText: toEmptyText(date, input, timeline),
+    blocks: planned
+      .filter(({ event }) => isOnDate(event, date))
+      .map(one => toDayBlock(one, { date, timeZone, isNow: one === current })),
+  }));
   return {
     title,
     move,
     canMoveBack: move > 0,
-    canMoveForward: !isLast,
-    days: days.map(date => ({
-      date,
-      title: toDayTitle(date),
-      emptyText: toEmptyText(date, input, timeline),
-      blocks: planned
-        .filter(({ event }) => isOnDate(event, date))
-        .map(one => toDayBlock(one, { date, timeZone, isNow: one === current })),
-    })),
+    canMoveForward: !isOverbookedList && !isLast,
+    days: isOverbookedList ? toOverbookedDays(allDays) : allDays,
+    emptyText: isOverbookedList ? toNoneOverbookedText(isLast) : (allDays[0]?.emptyText ?? ''),
     readUntilText: isLast ? toReadUntilText(readEnd, timeline) : null,
   };
 }
 
 export function toWorkText(seconds: number): string {
   return formatEstimate(Math.ceil(seconds / secondsPerMinute) * secondsPerMinute);
+}
+
+function toOverbookedDays(days: PlanViewDay[]): PlanViewDay[] {
+  const overbooked = days.map(day => ({
+    ...day,
+    blocks: day.blocks.filter(({ overMinutes }) => overMinutes > 0),
+  }));
+  return overbooked.filter(({ blocks }) => blocks.length > 0);
+}
+
+function toNoneOverbookedText(isReadEndShown: boolean): string {
+  return isReadEndShown
+    ? 'No block has too much work.'
+    : 'No block has too much work in the next 7 days.';
 }
 
 function toDayBlock(

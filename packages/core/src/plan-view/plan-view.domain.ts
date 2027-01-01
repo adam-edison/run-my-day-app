@@ -6,7 +6,7 @@ import type { TimelineEvent, TimelineMoment } from '../day-timeline/day-timeline
 import type { RunStep } from '../routine-run/run-step.domain';
 import type { Task } from '../task/task.domain';
 
-export type PlanViewSpan = 'day' | 'week';
+export type PlanViewSpan = 'day' | 'week' | 'overbooked';
 
 export interface BlockOnNow {
   eventId: string;
@@ -116,5 +116,6 @@ export interface PlanViewPage {
   canMoveBack: boolean;
   canMoveForward: boolean;
   days: PlanViewDay[];
+  emptyText: string;
   readUntilText: string | null;
 }
