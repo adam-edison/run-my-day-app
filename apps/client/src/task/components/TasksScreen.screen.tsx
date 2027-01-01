@@ -7,6 +7,7 @@ import { QuerySheets } from '../../list-query/components/QuerySheets.component';
 import type { QuerySheet } from '../../list-query/list-query.domain';
 import { useScreenToast } from '../../layout/hooks/use-screen-toast.hook';
 import { useShareViewLimit } from '../../navigation/hooks/use-share-view-limit.hook';
+import { useAreaLeave } from '../../navigation/hooks/use-area-leave.hook';
 import { useShareViewValues } from '../../navigation/hooks/use-share-view-values.hook';
 import { OrderQuestion } from '../../task-view/components/OrderQuestion.component';
 import { TaskViewDialogs } from '../../task-view/components/TaskViewDialogs.component';
@@ -38,6 +39,7 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
   const { query, revealRow } = list;
   const addedId = useAddedTask({ send, actorRef, query, revealRow });
   const menu = useTaskMenu(state.page, refreshTasks);
+  useAreaLeave(menu.forgetChanges);
   useScreenToast(<TaskMenuToast {...menu.toastProps} />);
   const longStepSplit = useLongStepSplit(state.page, menu.splitStep);
   const openPlan = useOpenPlan(taskViews, menu.forgetChanges);

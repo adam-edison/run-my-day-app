@@ -44,6 +44,7 @@ export function usePlaylistEditor(id: string, onDone: () => void) {
   }, [finishedChange, onDone, showNextPageNotice]);
   const leaveActions = useBlockedLeave({
     isLeaveBlocked: state.isLeaveBlocked,
+    hasError: state.saveStatus === 'invalid',
     isDone: state.phase === 'done',
     onDone: finish,
     send,

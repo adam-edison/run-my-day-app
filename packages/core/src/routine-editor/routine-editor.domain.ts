@@ -149,6 +149,7 @@ export type RoutineEditorEvent =
     }
   | { type: 'undoRequested' }
   | { type: 'redoRequested' }
+  | { type: 'pageLeft' }
   | ({ type: 'createdTaskChangeRequested' } & CreatedTaskInput)
   | { type: 'createdTaskChangeSaved'; task: Task }
   | { type: 'createdTaskChangeFailed'; problem: CreatedTaskProblem }

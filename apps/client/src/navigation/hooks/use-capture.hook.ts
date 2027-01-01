@@ -17,7 +17,7 @@ const editorPaths = {
 
 const EDITABLE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 
-export function useCapture({ isShown, isPhone, isExpired }: CaptureInput) {
+export function useCapture({ isShown, isPhone, isExpired, shownArea }: CaptureInput) {
   const pathname = usePathname();
   const lastAdded = useRef<AddedItem | null>(null);
   const { revealedItem, reveal } = useRevealedItem(pathname);
@@ -76,6 +76,10 @@ export function useCapture({ isShown, isPhone, isExpired }: CaptureInput) {
       refreshLists();
 
       if (afterAdd === 'open') {
+        if (shownArea !== 'Plan') {
+          router.push(listPaths[capturedKind]);
+        }
+
         router.push({ pathname: editorPaths[capturedKind], params: { id } });
       }
     },

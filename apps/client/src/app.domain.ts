@@ -62,6 +62,7 @@ import type { PageReturnInterface } from './device-data/page-return.domain';
 import type { TabLockInterface } from './device-data/tab-lock.domain';
 import type { IdClientInterface } from './id/id.domain';
 import type { LeveledSoundInterface } from './music-player/music-player.domain';
+import type { AreaMemoryInterface } from './navigation/area-memory.domain';
 import type { ScreenWakeLockInterface } from './screen-wake-lock/screen-wake-lock.domain';
 import type { OwnSoundApiInterface } from './own-sound/own-sound.domain';
 import type { StepTrackFilesInterface } from './own-sound/step-track.domain';
@@ -114,6 +115,7 @@ export interface AppClients {
   sessionState: SessionStateInterface;
   rememberedSignIn: RememberedSignInInterface;
   keptInput: KeptInputInterface;
+  areaMemory: AreaMemoryInterface;
   contractVersionCheck: ContractVersionCheckInterface;
   appUpdate: AppUpdateInterface;
   passwordStrength: PasswordStrengthInterface;

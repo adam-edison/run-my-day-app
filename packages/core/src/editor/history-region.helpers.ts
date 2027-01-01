@@ -7,6 +7,7 @@ export const historyRegion = {
   on: {
     undoRequested: { guard: 'canUndo', target: '.settled', actions: 'raiseUndo' },
     redoRequested: { guard: 'canRedo', target: '.settled', actions: 'raiseRedo' },
+    pageLeft: { target: '.settled', actions: 'clearHistory' },
   },
   states: {
     settled: {

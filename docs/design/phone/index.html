@@ -1171,7 +1171,7 @@ const REST_ACTIONS = {
   pickDayStart: (_, node) => openPick(node, 'Day starts at', Array.from({ length: 24 }, (_, n) => String(n).padStart(2, '0') + ':00'), state.dayStart, (time) => { state.dayStart = time; }),
   pickZone: (_, node) => { openPick(node, 'Time zone', ZONES, state.zone, (zone) => { state.zone = zone; }); state.pick.search = 'Search time zones'; },
   pickFirstDay: (_, node) => openPick(node, 'First day of the week', [...WEEKLONG.slice(1), 'Sunday'], state.firstDay, (name) => { state.firstDay = name; }),
-  signOut: () => { state.overlay = null; state.signedOut = 'SignIn'; }, signSwitch: () => { state.signedOut = state.signedOut === 'SignIn' ? 'CreateAccount' : 'SignIn'; state.sign = undefined; }, showPassword: () => { state.sign.shown = !state.sign.shown; },
+  signOut: () => { state.overlay = null; state.left = {}; state.signedOut = 'SignIn'; }, signSwitch: () => { state.signedOut = state.signedOut === 'SignIn' ? 'CreateAccount' : 'SignIn'; state.sign = undefined; }, showPassword: () => { state.sign.shown = !state.sign.shown; },
   sign: (kind) => { const { sign } = state; const missing = [kind === 'new' && !sign.name && 'Name', !sign.email && 'Email', !sign.password && 'Password'].filter(Boolean); if (missing.length) { sign.error = `Fill in: ${missing.join(', ')}`; return; } if (kind === 'new' && sign.password.length < 16) { sign.error = 'Use at least 16 characters.'; return; } state.signedOut = null; state.sign = undefined; },
   useHere: () => { state.otherTab = false; }, updateApp: () => { state.update = false; toast('Updated.'); },
 };
@@ -2391,9 +2391,12 @@ document.addEventListener('contextmenu', (event) => { const row = holdRow(event)
 document.addEventListener('pointerdown', (event) => { held = false; const row = event.button === 0 && holdRow(event); if (row) holdTimer = setTimeout(() => { held = true; openHold(row); }, 550); });
 for (const name of ['pointerup', 'pointercancel', 'scroll']) document.addEventListener(name, () => clearTimeout(holdTimer), true);
 document.addEventListener('click', (event) => { if (!held) return; held = false; event.stopImmediatePropagation(); event.preventDefault(); }, true);
-const goBack = ACTIONS.back, addName = ACTIONS.signOut;
+const goBack = ACTIONS.back, goToArea = ACTIONS.area, addName = ACTIONS.signOut;
+const hasNoName = () => here() === 'Task' && !currentTask().title.trim() || here() === 'Routine' && !current().name.trim();
+const leaveSafely = (leave) => { if (!hasNoName()) { leave(); return; } ask('Leave without your unsaved changes?', 'A field has an error, so your changes are not saved.', [['Keep editing', '', () => {}], ['Leave without them', 'danger', () => { const target = current(); while (pastOf(target).undo.length && !(target.title ?? target.name).trim()) stepBack(target); leave(); }]]); };
 Object.assign(ACTIONS, {
-  back: () => { if (here() === 'Import' && state.importAt) { state.importAt -= 1; return; } if (here() === 'Task' && !currentTask().title.trim() || here() === 'Routine' && !current().name.trim()) { ask('Leave without your unsaved changes?', 'A field has an error, so your changes are not saved.', [['Keep editing', '', () => {}], ['Leave without them', 'danger', () => { const target = current(); while (pastOf(target).undo.length && !(target.title ?? target.name).trim()) stepBack(target); goBack(); }]]); return; } goBack(); },
+  back: () => { if (here() === 'Import' && state.importAt) { state.importAt -= 1; return; } leaveSafely(goBack); },
+  area: (name) => leaveSafely(() => goToArea(name)),
   pauseFor: (_, node) => { state.overlay = null; formDialog('Pause for', { n: '' }, (dialog) => `<div class="r" style="gap:10px;margin-top:12px">${formField('n', dialog.values.n, 'Minutes', 'formNumber', 'inputmode="numeric" style="text-align:center;font-size:19px!important;font-weight:600"')}<span class="m" style="font-size:16px">min</span></div>${errorLine(dialog)}${bigButton('Pause', 'pauseSet')}`); focusLater('f-n'); },
   pauseSet: () => { const n = Number(state.dialog.values.n); if (!n) { state.dialog.error = 'Enter at least 1 minute.'; return; } state.dialog = null; state.run.paused = true; state.run.pausedFor = n * 60; },
   extendBy: () => { formDialog('Add more time', { n: '' }, (dialog) => `<div class="r" style="gap:10px;margin-top:12px">${formField('n', dialog.values.n, 'Minutes', 'formNumber', 'inputmode="numeric" style="text-align:center;font-size:19px!important;font-weight:600"')}<span class="m" style="font-size:16px">min</span></div>${errorLine(dialog)}${bigButton('Add', 'extendSet')}`); focusLater('f-n'); },

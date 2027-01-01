@@ -12,6 +12,7 @@ import { useKeptDraft } from '../../authentication/hooks/use-kept-draft.hook';
 import { useRecordedRefusal } from '../../device-data/hooks/use-recorded-refusal.hook';
 import { toArchiveActions, toMoveActions, toUndoControls } from '../../form/entry-actions.helpers';
 import { NextPageNoticeContext } from '../../layout/next-page-notice.context';
+import { useAreaLeave } from '../../navigation/hooks/use-area-leave.hook';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import { isBlockRejection, toArchiveNotice } from '../block.messages';
@@ -52,10 +53,12 @@ export function useBlockEditor(id: string, onDone: () => void) {
   }, [finishedChange, onDone, savedName, showNextPageNotice]);
   const leaveActions = useBlockedLeave({
     isLeaveBlocked: state.isLeaveBlocked,
+    hasError: state.saveStatus === 'invalid',
     isDone: state.phase === 'done',
     onDone: finish,
     send,
   });
+  useAreaLeave(() => send({ type: 'pageLeft' }));
   const undoControls = toUndoControls(state, send);
 
   return {

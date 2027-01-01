@@ -6,6 +6,7 @@ import type { SignOutFailure } from '@run-my-day/core/sign-out';
 import type { createAuthClient } from 'better-auth/client';
 import type { ReactNode } from 'react';
 
+import type { AreaMemoryInterface } from '../navigation/area-memory.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
 export type AuthenticationFormFailure =
@@ -130,4 +131,5 @@ export interface AuthenticationEffectsInput {
   signInReload: SignInReloadInterface;
   keptInput: KeptInputInterface;
   musicStore: MusicStoreInterface;
+  areaMemory: AreaMemoryInterface;
 }

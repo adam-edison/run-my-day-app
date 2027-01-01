@@ -8,7 +8,7 @@ import { fontFamily, iconStrokeWidth, radius, spacing } from '../../theme/theme.
 import { type AreaLinksProps, navigationAreas } from '../navigation.domain';
 import { AreaLink } from './AreaLink.component';
 
-export function Sidebar({ currentArea }: AreaLinksProps) {
+export function Sidebar({ shownArea, onPressArea }: AreaLinksProps) {
   const styles = useStyles();
   const colors = useThemeColors();
 
@@ -20,7 +20,13 @@ export function Sidebar({ currentArea }: AreaLinksProps) {
       </View>
       <View role="tablist" aria-label="Areas" style={styles.links}>
         {navigationAreas.map(area => (
-          <AreaLink key={area.name} area={area} isCurrent={area === currentArea} layout="inline" />
+          <AreaLink
+            key={area.name}
+            area={area}
+            isCurrent={area.name === shownArea}
+            layout="inline"
+            onPress={() => onPressArea(area.name)}
+          />
         ))}
       </View>
     </View>

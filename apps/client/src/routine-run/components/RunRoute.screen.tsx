@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 
-import { goBackOr } from '../../navigation/go-back';
+import { useGoBack } from '../../navigation/hooks/use-go-back.hook';
 import { ScreenLayout } from '../../navigation/components/ScreenLayout.component';
 import { useRunPage } from '../hooks/use-routine-run.hook';
 import { useLeaveMovedRun } from '../hooks/use-run-elsewhere.hook';
@@ -9,6 +9,7 @@ import { toRunStepsPath, toStartPath } from '../run-paths';
 import { RoutineRunScreen } from './RoutineRunScreen.screen';
 
 export function RunRoute({ source }: RunSourceProps) {
+  const goBack = useGoBack();
   const { isGoing } = useRunPage();
   const startPath = toStartPath(source);
   const stepsPath = toRunStepsPath(source);
@@ -19,7 +20,7 @@ export function RunRoute({ source }: RunSourceProps) {
       <RoutineRunScreen
         key={source.id}
         source={source}
-        onMinimize={() => goBackOr(startPath)}
+        onMinimize={() => goBack(startPath)}
         onOpenSteps={() => router.push(stepsPath)}
       />
     </ScreenLayout>

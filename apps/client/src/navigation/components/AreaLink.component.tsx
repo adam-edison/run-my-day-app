@@ -1,4 +1,3 @@
-import { Link, usePathname } from 'expo-router';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
@@ -6,19 +5,19 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { AreaLinkProps } from '../navigation.domain';
 
-export function AreaLink({ area, isCurrent, layout }: AreaLinkProps) {
+export function AreaLink({ area, isCurrent, layout, onPress }: AreaLinkProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const { icon: Icon, name, landingPath } = area;
-  const pathname = usePathname();
+  const { icon: Icon, name } = area;
   const isStacked = layout === 'stacked';
   const color = isCurrent ? colors.foreground : colors.mutedForeground;
 
-  const link = (
+  return (
     <Pressable
       role="tab"
       aria-label={name}
       aria-selected={isCurrent}
+      onPress={onPress}
       style={StyleSheet.flatten([
         isStacked ? styles.stackedLink : styles.inlineLink,
         !isStacked && isCurrent && styles.currentLink,
@@ -35,16 +34,6 @@ export function AreaLink({ area, isCurrent, layout }: AreaLinkProps) {
         {name}
       </Text>
     </Pressable>
-  );
-
-  if (pathname === landingPath) {
-    return link;
-  }
-
-  return (
-    <Link href={landingPath} dismissTo asChild>
-      {link}
-    </Link>
   );
 }
 

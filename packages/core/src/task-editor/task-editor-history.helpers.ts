@@ -118,6 +118,7 @@ export const historyRegion = {
       target: '.settled',
       actions: ['raiseRedo', 'recordRedo'],
     },
+    pageLeft: { target: '.settled', actions: 'clearHistory' },
   },
   states: {
     settled: {

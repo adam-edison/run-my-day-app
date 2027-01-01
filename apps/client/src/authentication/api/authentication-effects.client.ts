@@ -3,6 +3,7 @@ import type { SignInEffects } from '@run-my-day/core/authentication';
 import type { SignOutEffects } from '@run-my-day/core/sign-out';
 import { router } from 'expo-router';
 
+import type { AreaMemoryInterface } from '../../navigation/area-memory.domain';
 import {
   type AuthenticationEffectsInput,
   type KeptInputInterface,
@@ -16,12 +17,14 @@ export class AuthenticationEffectsClient implements SignInEffects, SignOutEffect
   private readonly signInReload: SignInReloadInterface;
   private readonly keptInput: KeptInputInterface;
   private readonly musicStore: MusicStoreInterface;
+  private readonly areaMemory: AreaMemoryInterface;
 
   constructor(input: AuthenticationEffectsInput) {
     this.rememberedSignIn = input.rememberedSignIn;
     this.signInReload = input.signInReload;
     this.keptInput = input.keptInput;
     this.musicStore = input.musicStore;
+    this.areaMemory = input.areaMemory;
   }
 
   afterSignIn(): void {
@@ -35,6 +38,7 @@ export class AuthenticationEffectsClient implements SignInEffects, SignOutEffect
   afterSignOut(): void {
     this.rememberedSignIn.remove();
     this.keptInput.clear();
+    this.areaMemory.forget();
     void this.forgetMusic();
     this.signInReload.reloadSignIn();
   }

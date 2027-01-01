@@ -11,8 +11,9 @@ export function useSignedInState(session: SessionStateInterface) {
   const isSignInRemembered = sessionState === 'unconfirmed' && rememberedSignIn.isSaved();
   const isSignedIn = isSessionSignedIn(sessionState, isSignInRemembered);
   const isExpired = sessionState === 'expired';
+  const isSignedOut = sessionState === 'signed-out';
 
-  return { isSignedIn, isExpired };
+  return { isSignedIn, isExpired, isSignedOut };
 }
 
 function bindSessionState(

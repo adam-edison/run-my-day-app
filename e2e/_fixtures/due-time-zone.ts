@@ -5,7 +5,6 @@ import { dayFromToday, toIsoDate } from './dates';
 import { dueDateDialog } from './due';
 import { addTask } from './routine-run';
 import { checkScreen } from './screen-fit';
-import { openPlan } from './tasks';
 
 export async function checkTimeZoneInDueDialog(page: Page): Promise<void> {
   const dialog = dueDateDialog(page);
@@ -37,11 +36,11 @@ export async function checkDueTimeAfterZoneChange(page: Page): Promise<void> {
   await addTask(page, { title, due, steps: [{ title: 'Call', estimateSeconds: 60 }] });
 
   await chooseSettingsTimeZone(page, 'Tokyo');
-  await openPlan(page);
+  await page.goto('/tasks');
   await expect(page.getByRole('link', { name: new RegExp(`^${title}, .* 14:00`) })).toBeVisible();
 
   await chooseSettingsTimeZone(page, 'Mumbai');
-  await openPlan(page);
+  await page.goto('/tasks');
   await expect(page.getByRole('link', { name: new RegExp(`^${title}, .* 10:30`) })).toBeVisible();
 }
 

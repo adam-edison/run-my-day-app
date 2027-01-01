@@ -14,6 +14,7 @@ import { NextPageNoticeProvider } from '../../layout/components/NextPageNoticePr
 import { MusicLibraryProvider } from '../../music-library/components/MusicLibraryProvider.component';
 import { MusicPlayerProvider } from '../../music-player/components/MusicPlayerProvider.component';
 import { AppNavigation } from '../../navigation/components/AppNavigation.component';
+import { pageStackRouter } from '../../navigation/page-stack-router';
 import { RoutineRunProvider } from '../../routine-run/components/RoutineRunProvider.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { useReturnAddress } from '../hooks/use-return-address.hook';
@@ -42,6 +43,7 @@ export function ProtectedStack() {
                   <AppNavigation isShown={isAppShown} isExpired={isExpired}>
                     <NextPageNoticeProvider>
                       <Stack
+                        UNSTABLE_router={pageStackRouter}
                         screenOptions={{
                           headerShown: false,
                           contentStyle: { backgroundColor: colors.background },

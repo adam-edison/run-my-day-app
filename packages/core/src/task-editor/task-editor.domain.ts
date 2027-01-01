@@ -129,6 +129,7 @@ export type TaskEditorEvent =
   | DraftChangedEvent
   | { type: 'undoRequested' }
   | { type: 'redoRequested' }
+  | { type: 'pageLeft' }
   | { type: 'completionClosed' }
   | { type: 'stepDeleteRefused' }
   | { type: 'dragStarted' }

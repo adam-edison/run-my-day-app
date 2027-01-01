@@ -6,9 +6,9 @@ import {
   toRunListState,
 } from '@run-my-day/core/routine-run';
 import { router, useIsFocused } from 'expo-router';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useEffectEvent } from 'react';
 
-import { goBackOr } from '../../navigation/go-back';
+import { useGoBack } from '../../navigation/hooks/use-go-back.hook';
 import { toRunPath, toStartPath } from '../run-paths';
 import { useRunListActor, useRunList, useRunningRoutineState } from './use-routine-run.hook';
 
@@ -35,14 +35,16 @@ export function useLeaveMovedRun(source: RunSource): void {
   const { phase } = useRunningRoutineState(actor);
   const { hasOtherRunningDevice } = useRunList(actor);
   const isFocused = useIsFocused();
+  const goBack = useGoBack();
   const startPath = toStartPath(source);
+  const leave = useEffectEvent(() => goBack(startPath));
 
   useEffect(() => {
     const snapshot = actor.getSnapshot();
     const isIdle = toRoutineRunState(snapshot).phase === 'idle';
 
     if (isFocused && isIdle && toRunListState(snapshot).hasOtherRunningDevice) {
-      goBackOr(startPath);
+      leave();
     }
-  }, [actor, isFocused, phase, hasOtherRunningDevice, startPath]);
+  }, [actor, isFocused, phase, hasOtherRunningDevice]);
 }
