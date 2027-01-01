@@ -18,9 +18,15 @@ import { AddEntryForm } from './AddEntryForm.component';
 import { EntryList } from './EntryList.component';
 import { RoutineLastRun } from './RoutineLastRun.component';
 import { RoutineLoadMessage } from './RoutineLoadMessage.component';
+import { RoutineMusicRow } from './RoutineMusicRow.component';
 import { RoutineTitleAction } from './RoutineTitleAction.component';
 
-export function RoutineEditorScreen({ id, onDone, onOpenSettings }: RoutineEditorScreenProps) {
+export function RoutineEditorScreen({
+  id,
+  onDone,
+  onOpenSettings,
+  onOpenMusic,
+}: RoutineEditorScreenProps) {
   const editor = useOpenRoutine();
   const { state } = editor;
   const { phase, saveStatus } = state;
@@ -75,6 +81,7 @@ export function RoutineEditorScreen({ id, onDone, onOpenSettings }: RoutineEdito
           onRestore={editor.restore}
         />
       </EditorHeading>
+      <RoutineMusicRow music={state.music} canEdit={canEdit} onPress={onOpenMusic} />
       <RoutineLastRun text={editor.lastRunText} />
       <EntryList
         undoControls={editor.undoControls}

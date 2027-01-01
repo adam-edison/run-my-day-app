@@ -17,6 +17,7 @@ import type { TaskView } from '@run-my-day/core/task-view';
 
 import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
+import type { MusicSettingServiceInterface } from '../music-setting/music-setting.domain';
 import type { TaskRepositoryInterface } from '../task/task.domain';
 import type { TaskRecurrenceServiceInterface } from '../task/task-recurrence.domain';
 import type { TaskViewRepositoryInterface } from '../task-view/task-view.domain';
@@ -40,6 +41,7 @@ export class RoutineService implements RoutineServiceInterface {
   private readonly taskViewRepository: TaskViewRepositoryInterface;
   private readonly taskRecurrenceService: TaskRecurrenceServiceInterface;
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
+  private readonly musicSettingService: MusicSettingServiceInterface;
   private readonly clockClient: ClockClientInterface;
   private readonly userId: string;
 
@@ -50,6 +52,7 @@ export class RoutineService implements RoutineServiceInterface {
     this.taskViewRepository = input.taskViewRepository;
     this.taskRecurrenceService = input.taskRecurrenceService;
     this.activityLogRepository = input.activityLogRepository;
+    this.musicSettingService = input.musicSettingService;
     this.clockClient = input.clockClient;
   }
 
@@ -85,6 +88,7 @@ export class RoutineService implements RoutineServiceInterface {
       throw toRefusalError(result.refusal);
     }
 
+    await this.musicSettingService.refuseUnknownPlaylists([result.update]);
     const updated = await this.routineRepository.updateRoutine(result.update, this.userId);
     const lastRunAt = saved.routinesById.get(updated.id)?.lastRunAt ?? null;
     return toRoutine({ ...updated, lastRunAt }, saved);

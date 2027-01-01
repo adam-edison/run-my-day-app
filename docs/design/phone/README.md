@@ -64,7 +64,8 @@ mockup are samples.
 - Plan has Schedule, Routines, Blocks, Tasks, and Notes. Only the pictures of Schedule and Blocks show
   Schedule in the upper bar. The other pictures are older.
 - Progress has Progress, Reports, Trophies, History, and Metrics.
-- Music has Library and Playlists. Library shows tracks, artists, albums, or genres.
+- Music has Library, Playlists, and Sounds. Library shows tracks, artists, albums, or genres. Sounds
+  shows your own sound files, which never show in Library.
 - History shows each run as one row, with an arrow after its name. Pressing the row opens or closes it.
   - A run says "Complete", "Stopped", or "In progress". A skipped step or task says "Skipped".
   - A block is one row too, with its routines and tasks inside. It says "Ended" or "In progress". A
@@ -109,12 +110,21 @@ mockup are samples.
     progress bar. A note below the rows says which announcements the app keeps.
   - Below these rows is the default sound, which plays when the voice is unavailable. Its slider sets the volume,
     from 0% to 100%.
-  - Then come the ten sounds of the app. Pressing a name picks that sound, and a check mark shows it.
+  - Then come the "Built-in sounds". Pressing a name picks that sound, and a check mark shows it.
     The play button only plays the sound.
   - The last part is "Your own sound, only on this device". "Choose a file" opens the files of the
     device. The chosen file then has a row like the other sounds, and is picked.
   - Only the first 6 seconds of a longer file play, with a fade-out in the last second.
   - A message says when the file is not a sound. The sound that was picked before stays.
+- The page of a step has the row "Sounds and vibrations" below "When it starts". It shows what plays, in
+  its order, and opens a page with the list. The row is hidden while "When it starts" is off.
+  - Each row of the list moves by dragging, and has an X that removes it. A sound also has a play button.
+  - "Add a sound" opens a window with your own sounds, a row that opens a search of the tracks in the
+    Library, and the "Built-in sounds".
+  - The row "Announcement" is the spoken name of the step. "Add the announcement" shows only while the
+    list has no announcement.
+- Each row on the Sounds page has a play button and a menu with "Rename", "Choose another file", and
+  "Remove". A sound whose file is not on this device shows "Not on this device" and "Choose a file".
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
   every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.
@@ -128,13 +138,22 @@ mockup are samples.
     pictures still show an older bar of the running step, with a music icon.
 - A track in the Library has a + button on its left, which adds it to a playlist, and a play button on
   its right. While the track plays, the play button is a pause button.
+  - While a routine runs, pressing a play button in the Library, in a list in it, or in a playlist
+    plays nothing. A message at the bottom says: "You can't play music from the library while a
+    routine is running." While the routine is paused, the play buttons work again.
+  - The track that plays now still has its pause button.
+- A step and a routine always have a music setting. It is "What is already playing" at first. You can
+  change it to "No music" or a playlist, and on a step also to one track.
+  - A step with a playlist shows "Start" and "When the playlist ends". A step with one track shows
+    only "When the track ends".
+  - The Music page of a routine without a playlist shows only this setting.
 - Pressing a track in the Library opens Track details. Holding it or right-clicking it does the same.
   - Until #761, Track details only shows the values, as text without boxes and without Save. It also
     shows the album artist, the disc number, the track number, the length, and the date added.
   - Track details also shows how many times the track has played, and the day it last played. These two
     values are always text.
 - A track has a red warning icon on the left of its length when its file is missing on this device.
-  A playlist and the Library both show it. The title keeps its normal color.
+  A playlist, the Library, and the list of sounds of a step show it. The title keeps its normal color.
 - A task view in a routine is one row, with the time of its tasks up to the limit of the view.
   Pressing the row opens the Tasks page with that view chosen (#705). The plan of a view waits for its
   own design (#961).

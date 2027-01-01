@@ -7,7 +7,13 @@ import {
 } from '../../../src/announcement/announcement';
 import type { RunListActor } from '../../../src/routine-run/routine-run';
 
-const sounds = { speechMilliseconds: new Map<string, number>(), defaultSoundMilliseconds: 1000 };
+class EverySpeech extends Map<string, number> {
+  override get(): number {
+    return 1000;
+  }
+}
+
+const sounds = { speechMilliseconds: new EverySpeech(), defaultSoundMilliseconds: 1000 };
 
 export class BackgroundListener {
   private readonly actor: RunListActor;
@@ -45,6 +51,7 @@ export class BackgroundListener {
   }
 }
 
-function toLine({ startsAt, text }: PlannedSound): string {
+function toLine({ startsAt, sound }: PlannedSound): string {
+  const text = sound.type === 'speech' ? sound.text : sound.type;
   return `${new Date(startsAt).toISOString().slice(11, 19)} ${text}`;
 }

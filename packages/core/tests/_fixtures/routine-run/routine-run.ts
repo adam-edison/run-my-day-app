@@ -201,7 +201,8 @@ export function openRunActor(apis: RoutineRunApis) {
   return actor;
 }
 
-function toApis({ getRoutine, markStepDone, runLogApi = toRunLogApi() }: RunFakes): RoutineRunApis {
+export function toApis({ runLogApi = toRunLogApi(), ...requests }: RunFakes): RoutineRunApis {
+  const { getRoutine, markStepDone } = requests;
   return {
     routineApi: { getRoutine },
     taskApi: { getTask: vi.fn(), markStepDone, interruptStep: vi.fn(), setStepReady: vi.fn() },

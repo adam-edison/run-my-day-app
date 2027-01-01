@@ -11,7 +11,7 @@ describe('the announcement settings in the routine editor', () => {
     const routine = toRoutine('Morning routine', []);
     const { actor, routineApi } = await startReadyRoutineEditor({ routine });
 
-    actor.send({ type: 'announcementsChanged', announcements: { announcesEnd: false } });
+    actor.send({ type: 'settingsChanged', settings: { announcesEnd: false } });
 
     expect(toRoutineEditorState(actor.getSnapshot())).toMatchObject({ announcesEnd: false });
     expect(routineApi.saveRoutine).toHaveBeenLastCalledWith(
@@ -30,7 +30,7 @@ describe('the announcement settings in the routine editor', () => {
     const routine = { ...toRoutine('Morning routine', []), isArchived: true, announcesStart: true };
     const { actor, routineApi } = await startReadyRoutineEditor({ routine });
 
-    actor.send({ type: 'announcementsChanged', announcements: { announcesStart: false } });
+    actor.send({ type: 'settingsChanged', settings: { announcesStart: false } });
 
     expect(toRoutineEditorState(actor.getSnapshot()).announcesStart).toBe(true);
     expect(routineApi.saveRoutine).not.toHaveBeenCalled();

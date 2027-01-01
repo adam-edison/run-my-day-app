@@ -2,6 +2,7 @@ import type { SavedRoutine } from '../routine/routine.domain';
 import type { BackgroundTask } from '../routine-run/background-task.domain';
 import type { RoutineRunState } from '../routine-run/routine-run.domain';
 import type { RunStep } from '../routine-run/run-step.domain';
+import type { AddedSound, StartSoundSettings } from '../task/start-sound.domain';
 
 export type AnnouncedRun = Pick<
   RoutineRunState,
@@ -35,7 +36,7 @@ export interface FollowedRuns {
   background: BackgroundTask[];
 }
 
-export interface DueAnnouncement {
+export interface DueAnnouncement extends StartSoundSettings {
   key: string;
   text: string;
   dueAt: number;
@@ -59,13 +60,28 @@ export interface PlayOrder {
   openTaskIds: string[];
 }
 
-export interface AnnouncementPlay {
-  sound: 'speech' | 'default';
+export type PlayableSound =
+  { type: 'speech'; text: string } | { type: 'default'; text: string } | AddedSound;
+
+export interface LengthOfSound {
+  sound: PlayableSound;
+  milliseconds: number;
+}
+
+export interface TimedSound {
+  sound: PlayableSound;
   startsAt: number;
   endsAt: number;
 }
 
+export interface AnnouncementPlay {
+  startsAt: number;
+  endsAt: number;
+  sounds: TimedSound[];
+}
+
 export interface QueuedAnnouncement extends DueAnnouncement {
+  playsFrom: number;
   play: AnnouncementPlay | null;
 }
 
@@ -84,18 +100,26 @@ export interface AnnouncementQueue {
 export interface AnnouncementSounds {
   speechMilliseconds: ReadonlyMap<string, number>;
   defaultSoundMilliseconds: number;
+  fileMilliseconds?: ReadonlyMap<string, number>;
+  canVibrate?: boolean;
 }
 
 export interface AnnouncementMoment {
   now: number;
+  leadMilliseconds?: number;
   sounds: AnnouncementSounds;
 }
 
 export type RunQueues = ReadonlyMap<string, AnnouncementQueue>;
 
-export interface PlannedSound extends AnnouncementPlay {
+export interface VoiceMoment {
+  isSpeaking: boolean;
+  changesAt: number | null;
+}
+
+export interface PlannedSound extends TimedSound {
   key: string;
-  text: string;
+  listKey: string;
 }
 
 export interface SpeechTextSources {

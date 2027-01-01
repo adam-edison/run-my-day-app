@@ -1,6 +1,13 @@
-import type { SoundCommand, SoundReport, StartedSound } from '@run-my-day/core/music-player';
+import type {
+  SoundCommand,
+  SoundReport,
+  SoundRequest,
+  StartedSound,
+} from '@run-my-day/core/music-player';
 
+import type { FadingVolume } from './fading-volume';
 import type { OpenedMusicFile } from './music-player.domain';
+import type { MusicOutput } from './music-output';
 
 const unopenedReports = {
   refused: 'accessRefused',
@@ -9,20 +16,26 @@ const unopenedReports = {
 } as const;
 
 export class FileSound implements StartedSound {
+  private readonly output: MusicOutput;
   private readonly element: HTMLAudioElement;
   private readonly listening = new AbortController();
   private readonly report: (event: SoundReport) => void;
+  private readonly volume: FadingVolume;
+  private readonly fullVolume: number;
   private startSeconds: number;
   private address: string | null = null;
   private isWanted = true;
 
   constructor(
-    element: HTMLAudioElement,
-    startSeconds: number,
+    output: MusicOutput,
+    { seconds, volume }: Pick<SoundRequest, 'seconds' | 'volume'>,
     report: (event: SoundReport) => void
   ) {
-    this.element = element;
-    this.startSeconds = startSeconds;
+    this.output = output;
+    this.element = output.element;
+    this.startSeconds = seconds;
+    this.volume = output.volume;
+    this.fullVolume = volume;
     this.report = event => {
       if (!this.listening.signal.aborted) {
         report(event);
@@ -30,7 +43,7 @@ export class FileSound implements StartedSound {
     };
   }
 
-  receive(opened: OpenedMusicFile): void {
+  receive(opened: OpenedMusicFile, isAfterFade: boolean): void {
     if (this.listening.signal.aborted) {
       return;
     }
@@ -41,9 +54,11 @@ export class FileSound implements StartedSound {
     }
 
     this.listen();
+    this.output.connect();
     this.address = URL.createObjectURL(opened.file);
     this.element.src = this.address;
     this.element.currentTime = this.startSeconds;
+    this.volume.start(this.fullVolume, isAfterFade);
 
     if (this.isWanted) {
       void this.play();
@@ -73,11 +88,21 @@ export class FileSound implements StartedSound {
     this.listening.abort();
 
     if (this.address !== null) {
-      this.element.pause();
-      this.element.removeAttribute('src');
-      this.element.load();
-      URL.revokeObjectURL(this.address);
+      this.output.freed = this.close(this.address);
     }
+  }
+
+  private async close(address: string): Promise<void> {
+    if (!this.element.paused) {
+      const released = this.output.hold();
+      await this.volume.fadeOut();
+      await released;
+      this.element.pause();
+    }
+
+    this.element.removeAttribute('src');
+    this.element.load();
+    URL.revokeObjectURL(address);
   }
 
   private resume(): void {

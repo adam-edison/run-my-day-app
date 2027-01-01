@@ -76,6 +76,7 @@ describe('saves of one block from two devices', () => {
       playlists: [],
       playedTracks: [],
       labels: [],
+      ownSounds: [],
     };
     const server = { ...noOthers, taskViews: [readingView], blocks: [onServer] };
     const device = { ...noOthers, blocks: [onDevice] };

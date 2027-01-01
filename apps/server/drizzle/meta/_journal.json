@@ -428,6 +428,20 @@
       "when": 1799003100000,
       "tag": "0065_default_sound_without_volume",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1799004000000,
+      "tag": "0066_music_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1799004100000,
+      "tag": "0067_step_sound",
+      "breakpoints": true
     }
   ]
 }

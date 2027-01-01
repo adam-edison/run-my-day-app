@@ -23,7 +23,7 @@ describe('music after the app opens again', () => {
     expect(musicSound.started).toEqual([]);
     await user.press(getMusicBar().getByRole('button', { name: 'Play the music' }));
     expect(musicSound.started).toEqual([
-      { file: { folderId: 'music', path: 'first-coffee.mp3' }, seconds: 63 },
+      { file: { folderId: 'music', path: 'first-coffee.mp3' }, seconds: 63, volume: 1 },
     ]);
     await user.press(getMusicBar().getByRole('button', { name: 'Next track' }));
     expect(getMusicBar().getByText('Green Hour')).toBeOnTheScreen();
@@ -47,7 +47,7 @@ describe('music after the app opens again', () => {
   it('is forgotten after signing out', async () => {
     const tracks = [toQueuedTrack('Green Hour')];
     const heardPart = { seconds: 12, heardSeconds: 12, isPlayRecorded: false };
-    const place = { index: 0, ...heardPart, heldByRun: null };
+    const place = { layerKey: null, index: 0, ...heardPart, heldByRun: null, isWanted: false };
     const musicStore = new MusicStoreFake([{ source: { type: 'library' }, tracks, ...place }]);
 
     await signOutFromAccountMenu(createAppClientsFake({ musicStore }));

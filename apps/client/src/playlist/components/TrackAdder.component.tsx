@@ -1,14 +1,13 @@
 import { StyleSheet } from 'react-native';
 
 import { SearchField } from '../../form/components/SearchField.component';
-import { ClosableToast } from '../../layout/components/ClosableToast.component';
 import { PageMessage } from '../../layout/components/PageMessage.component';
 import { PageList } from '../../navigation/components/PageList.component';
 import { useTrackSearch } from '../hooks/use-track-search.hook';
 import { playlistTrackHeight, type TrackAdderProps } from '../playlist.domain';
 import { AddTrackRow } from './AddTrackRow.component';
 
-export function TrackAdder({ notice, onAdd }: TrackAdderProps) {
+export function TrackAdder({ onAdd }: TrackAdderProps) {
   const { phase, hasTracks, foundTracks, search, changeSearch, retry } = useTrackSearch();
 
   if (phase === 'loading') {
@@ -49,7 +48,6 @@ export function TrackAdder({ notice, onAdd }: TrackAdderProps) {
           renderItem={(track, index) => <AddTrackRow track={track} index={index} onAdd={onAdd} />}
         />
       )}
-      <ClosableToast message={notice.message} onClose={notice.close} />
     </>
   );
 }

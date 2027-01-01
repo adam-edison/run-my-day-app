@@ -1,4 +1,6 @@
 import type { ActivityEvent } from '../activity-log/activity-log.domain';
+import type { StepMusicValue } from '../run-music/music-setting.domain';
+import { toStepMusicText } from '../run-music/music-setting.helpers';
 import type { HistoryField, HistoryLabelEvent, HistoryValue } from './history-screen.domain';
 
 export function toText(text: string): HistoryValue {
@@ -22,6 +24,11 @@ export function toYesNo(value: boolean | null): HistoryValue {
 
 export function toOnOff(value: boolean | null): HistoryValue {
   return toText(value === true ? 'On' : 'Off');
+}
+
+export function toMusic(value: StepMusicValue | null): HistoryValue {
+  const text = value === null ? '' : toStepMusicText(value);
+  return toText(text);
 }
 
 export function toKnownField(label: string, text: string): HistoryField[] {

@@ -74,6 +74,6 @@ function toPlannedView(view: TaskView, { id, routines }: PlanPlace): PlannedView
 }
 
 function toRunRoutine(routine: Routine, key: string): RunRoutine {
-  const { id: routineId, name, announcesStart, announcesEnd } = routine;
-  return { key, name, routineId, announcesStart, announcesEnd };
+  const { id: routineId, name, announcesStart, announcesEnd, music } = routine;
+  return { key, name, routineId, announcesStart, announcesEnd, music };
 }

@@ -14,7 +14,7 @@ import { toRoutineSaveProblem } from '../routine.messages';
 import { RoutineLoadMessage } from './RoutineLoadMessage.component';
 
 export function RoutineSettingsScreen({ onBack }: RoutineSettingsScreenProps) {
-  const { state, changeAnnouncements } = useOpenRoutine();
+  const { state, changeSettings } = useOpenRoutine();
   const { phase, name, isArchived, saveStatus } = state;
   useScreenTitleNote({ text: name, place: 'above' });
   useScreenHeaderActions({
@@ -39,14 +39,14 @@ export function RoutineSettingsScreen({ onBack }: RoutineSettingsScreenProps) {
         note={`"${toRoutineStartText(name)}"`}
         isOn={isAnnouncementOn(state.announcesStart)}
         isDisabled={isDisabled}
-        onChange={announcesStart => changeAnnouncements({ announcesStart })}
+        onChange={announcesStart => changeSettings({ announcesStart })}
       />
       <SettingSwitch
         label="When it ends"
         note={`"${toRoutineCompleteText(name)}"`}
         isOn={isAnnouncementOn(state.announcesEnd)}
         isDisabled={isDisabled}
-        onChange={announcesEnd => changeAnnouncements({ announcesEnd })}
+        onChange={announcesEnd => changeSettings({ announcesEnd })}
       />
     </>
   );

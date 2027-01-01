@@ -3,7 +3,8 @@ import type { Playlist, PlaylistTrack } from '../playlist/playlist.domain';
 
 export type MusicFile = Pick<CatalogTrack, 'folderId' | 'path'>;
 
-export type MusicSource = { type: 'library' } | { type: 'playlist'; playlistId: string };
+export type MusicSource =
+  { type: 'library' } | { type: 'playlist'; playlistId: string; isShuffled?: boolean };
 
 export interface PlaylistPlace {
   key: string;

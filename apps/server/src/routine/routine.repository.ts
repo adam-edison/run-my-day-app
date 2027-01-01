@@ -7,6 +7,7 @@ import type {
 import { and, eq, inArray } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
+import { toMusicColumns } from '../music-setting/music-setting.schema';
 import type {
   NewRoutine,
   ArchiveChange,
@@ -17,27 +18,8 @@ import type {
 import { RoutineNotFoundError, toMissingEntryError } from './routine.error';
 import { toEntryColumns, toSavedEntry } from './routine-entry-rows.schema';
 import { routineEntry } from './routine-entry.schema';
+import { entryColumns, routineColumns, toSavedRoutine } from './routine-rows.schema';
 import { routine } from './routine.schema';
-
-const routineColumns = {
-  id: routine.id,
-  createdAt: routine.createdAt,
-  name: routine.name,
-  announcesStart: routine.announcesStart,
-  announcesEnd: routine.announcesEnd,
-  isArchived: routine.isArchived,
-};
-
-const entryColumns = {
-  id: routineEntry.id,
-  routineId: routineEntry.routineId,
-  position: routineEntry.position,
-  taskId: routineEntry.taskId,
-  innerRoutineId: routineEntry.innerRoutineId,
-  taskViewId: routineEntry.taskViewId,
-};
-
-type RoutineRow = Pick<typeof routine.$inferSelect, keyof typeof routineColumns>;
 
 type EntryRow = Pick<typeof routineEntry.$inferSelect, keyof typeof entryColumns>;
 
@@ -88,13 +70,13 @@ export class RoutineRepository implements RoutineRepositoryInterface {
   }
 
   async updateRoutine(
-    { id, entries, ...fields }: RoutineUpdate,
+    { id, entries, music, ...fields }: RoutineUpdate,
     userId: string
   ): Promise<StoredRoutine> {
     const matchesRoutine = ownedRoutine(id, userId);
     const [row] = await this.transaction
       .update(routine)
-      .set(fields)
+      .set({ ...fields, ...toMusicColumns(music) })
       .where(matchesRoutine)
       .returning(routineColumns);
 
@@ -199,10 +181,6 @@ export class RoutineRepository implements RoutineRepositoryInterface {
 
     return entriesByRoutine;
   }
-}
-
-function toSavedRoutine({ createdAt, ...fields }: RoutineRow, entries: SavedRoutineEntry[]) {
-  return { ...fields, createdAt: createdAt.toISOString(), entries };
 }
 
 function ownedRoutine(id: string, userId: string) {

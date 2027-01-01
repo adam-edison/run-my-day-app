@@ -53,6 +53,7 @@ import { RequestLoggingMiddleware } from './request-logging/request-logging.midd
 import { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
 import { RoutineController } from './routine/routine.controller';
 import type { RoutineRepositoryInterface, RoutineServiceInterface } from './routine/routine.domain';
+import type { OpenTaskLockServiceInterface } from './task/open-task-lock.domain';
 import { TaskController } from './task/task.controller';
 import { TaskImageController } from './task-image/task-image.controller';
 import type {
@@ -62,7 +63,6 @@ import type {
 } from './task-image/task-image.domain';
 import type {
   CompletionUndoServiceInterface,
-  OpenTaskLockServiceInterface,
   TaskEditRefusalServiceInterface,
   TaskProgressServiceInterface,
   TaskRepositoryInterface,

@@ -4,6 +4,7 @@ import { defaultSoundSettingsSchema } from '../announcement/default-sound.domain
 import { blockListSchema } from '../block/block.domain';
 import { dayAndTimeHistorySchema } from '../day-and-time/day-and-time.domain';
 import { labelListSchema } from '../label/label.domain';
+import { ownSoundListSchema } from '../own-sound/own-sound.domain';
 import { playlistListSchema } from '../playlist/playlist.domain';
 import { routineListSchema } from '../routine/routine.domain';
 import { runningDeviceSchema } from '../running-device/running-device.domain';
@@ -30,6 +31,7 @@ export const deviceCopySchema = z.strictObject({
   blocks: blockListSchema,
   playedTracks: playedTrackListSchema,
   labels: labelListSchema,
+  ownSounds: ownSoundListSchema,
   history: dayAndTimeHistorySchema,
   defaultSound: defaultSoundSettingsSchema,
   runningDevice: runningDeviceSchema.nullable(),

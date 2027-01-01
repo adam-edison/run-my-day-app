@@ -18,6 +18,7 @@ import type { DayAndTimeServiceInterface } from '../day-and-time/day-and-time.do
 import type { DefaultSoundServiceInterface } from '../default-sound/default-sound.domain';
 import type { HealthReaderInterface } from '../health/health.domain';
 import type { LabelServiceInterface } from '../label/label.domain';
+import type { OwnSoundServiceInterface } from '../own-sound/own-sound.domain';
 import type { PlaylistServiceInterface } from '../playlist/playlist.domain';
 import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type { RunningDeviceServiceInterface } from '../running-device/running-device.domain';
@@ -50,6 +51,7 @@ interface ApiServices {
   blockService: BlockServiceInterface;
   trackPlayService: TrackPlayServiceInterface;
   labelService: LabelServiceInterface;
+  ownSoundService: OwnSoundServiceInterface;
   activityLogService: ActivityLogServiceInterface;
   runningDeviceService: RunningDeviceServiceInterface;
   dayAndTimeService: DayAndTimeServiceInterface;
@@ -72,6 +74,7 @@ export interface ApiRouterInput {
   routineController: { routes: Router<typeof contract.routines, ApiContext> };
   taskViewController: { routes: Router<typeof contract.taskViews, ApiContext> };
   labelController: { routes: Router<typeof contract.labels, ApiContext> };
+  ownSoundController: { routes: Router<typeof contract.ownSounds, ApiContext> };
   playlistController: { routes: Router<typeof contract.playlists, ApiContext> };
   blockController: { routes: Router<typeof contract.blocks, ApiContext> };
   trackPlayController: { routes: Router<typeof contract.trackPlays, ApiContext> };
@@ -103,4 +106,23 @@ export async function resolveApiResult<T>(
   } catch (error) {
     throw toApiError(error);
   }
+}
+
+export interface EmptyChange {
+  changeId: string | undefined;
+  apply: () => Promise<void>;
+  toApiError: (error: unknown) => unknown;
+}
+
+export async function applyEmptyChangeOnce(
+  appliedChangeService: AppliedChangeServiceInterface,
+  { changeId, apply, toApiError }: EmptyChange
+): Promise<Record<string, never>> {
+  const result = appliedChangeService.applyOnce({
+    changeId,
+    apply,
+    readApplied: () => Promise.resolve(),
+  });
+  await resolveApiResult(result, toApiError);
+  return {};
 }

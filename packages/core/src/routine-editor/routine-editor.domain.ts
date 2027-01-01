@@ -11,9 +11,9 @@ import type {
 } from '../day-and-time/day-and-time.domain';
 import type {
   Routine,
-  RoutineAnnouncements,
   RoutineIdRequest,
   RoutineRejection,
+  RoutineSettings,
   RoutineView,
   UpdateRoutineRequest,
 } from '../routine/routine.domain';
@@ -30,9 +30,9 @@ export type EntryContent = { task: Task } | { routine: Routine } | { view: Routi
 
 export type EntryDraft = EntryContent & { key: string };
 
-export interface RoutineDraft extends ListDraft<EntryDraft>, RoutineAnnouncements {}
+export interface RoutineDraft extends ListDraft<EntryDraft>, RoutineSettings {}
 
-export interface RoutineDraftChange extends ListDraftChange<EntryDraft>, RoutineAnnouncements {}
+export interface RoutineDraftChange extends ListDraftChange<EntryDraft>, RoutineSettings {}
 
 export type RoutineEditorRejection =
   RoutineRejection | 'notFound' | 'entryMissing' | 'containsItself' | 'tooDeep' | 'routineLocked';
@@ -138,7 +138,7 @@ export type RoutineEditorEvent =
     }
   | { type: 'refreshFailed' }
   | { type: 'nameChanged'; name: string }
-  | { type: 'announcementsChanged'; announcements: RoutineAnnouncements }
+  | { type: 'settingsChanged'; settings: RoutineSettings }
   | ({ type: 'draftRestored' } & KeptRoutineDraft)
   | { type: 'itemRefreshed'; routine: Routine }
   | {
