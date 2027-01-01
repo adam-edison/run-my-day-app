@@ -49,10 +49,10 @@ export type { StepProgress } from './step-loops.domain';
 export { toCompletionRecord, toRestoredRecord } from './completion-record.helpers';
 export type { CompletedTask } from './extra-completion.domain';
 export { isCompleted, isExtraCompletion, restartCompletedTask } from './extra-completion.helpers';
+export { isDoneStepChanged } from './done-step.helpers';
 export {
   applyStepProgress,
   completeAllSteps,
-  isDoneStepChanged,
   isStepDone,
   keepStepSettings,
   keepStepProgress,

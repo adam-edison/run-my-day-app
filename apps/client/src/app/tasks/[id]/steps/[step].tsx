@@ -1,11 +1,10 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 
 import { goBackOr } from '../../../../navigation/go-back';
 import { ScreenLayout } from '../../../../navigation/components/ScreenLayout.component';
 import { StepEditorScreen } from '../../../../task/components/StepEditorScreen.screen';
 
 export default function StepEditor() {
-  const router = useRouter();
   const { id, step } = useLocalSearchParams<{ id: string; step: string }>();
 
   return (
@@ -16,6 +15,9 @@ export default function StepEditor() {
           router.push({ pathname: '/tasks/[id]/steps/[step]/sounds', params: { id, step } })
         }
         onBack={() => goBackOr({ pathname: '/tasks/[id]', params: { id } })}
+        onOpenMusic={() =>
+          router.push({ pathname: '/tasks/[id]/steps/[step]/music', params: { id, step } })
+        }
       />
     </ScreenLayout>
   );

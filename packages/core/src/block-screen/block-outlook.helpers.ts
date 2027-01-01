@@ -1,103 +1,112 @@
 import { Temporal } from 'temporal-polyfill';
 
+import type { Block } from '../block/block.domain';
 import { findBlocksOfTitle } from '../block/block-name.helpers';
-import { firstBlockProgress } from '../block-run/block-progress.helpers';
 import { listRoutineMembers, toBlockPlan } from '../block-run/block-plan.helpers';
-import { toOverbookedMinutes, toWorkSeconds } from '../block-run/block-room.helpers';
+import { firstBlockProgress } from '../block-run/block-progress.helpers';
+import { toWorkSeconds } from '../block-run/block-room.helpers';
 import { listStepsAhead } from '../block-run/block-steps.helpers';
 import { toBlockMoment } from '../block-run/view-entry.helpers';
-import { toDayAndTimeHistory, toShortDayName } from '../day-and-time/user-date.helpers';
+import { toShortDayName } from '../day-and-time/user-date.helpers';
 import type { TimelineEvent, TimelineMoment } from '../day-timeline/day-timeline.domain';
-import {
-  isReached,
-  toLengthText,
-  toStartText,
-  toTimelineMoment,
-} from '../day-timeline/timeline-moment.helpers';
-import type { RunStep } from '../routine-run/run-step.domain';
+import { isReached, toLengthText, toStartText } from '../day-timeline/timeline-moment.helpers';
+import type { PlannedEvent, PlanViewMoment } from '../plan-view/plan-view.domain';
+import { toWorkText } from '../plan-view/plan-view-page.helpers';
+import { toPlanTimeline, toPlanViewSource } from '../plan-view/planned-events.helpers';
 import { toMonthDayText } from '../task/due-text.helpers';
 import { formatEstimate } from '../task/task-estimate.helpers';
-import type {
-  BlockOutlook,
-  BlockScreenMoment,
-  EventTimes,
-  PlannedBlock,
-} from './block-screen.domain';
+import type { BlockOutlook, PlannedBlock } from './block-screen.domain';
 
 const DAYS_WITH_NAMES = 6;
 const SECONDS_PER_MINUTE = 60;
 
-export function toBlockOutlook(block: PlannedBlock, input: BlockScreenMoment): BlockOutlook {
-  const timeline = toTimelineMoment({ ...input, isRunGoing: false, dayRead: null });
-  const event = timeline.events.find(
-    ({ title, endsAt }) =>
-      findBlocksOfTitle([block], title).length > 0 && !isReached(endsAt, timeline.now)
+export function toBlockOutlook(
+  block: PlannedBlock & Pick<Block, 'id'>,
+  input: PlanViewMoment
+): BlockOutlook {
+  const blocks = input.blocks.map(saved =>
+    saved.id === block.id ? { ...saved, ...block } : saved
   );
+  const outlook = toBlockOutlooks({ ...input, blocks }, [block.id]).get(block.id);
+  return outlook ?? toOutlookWithoutEvent(block, input);
+}
 
-  const steps = listPlannedSteps(block, input, event?.startsAt ?? timeline.now);
-  const workText = toWorkText(steps);
+export function toBlockOutlooks(
+  input: PlanViewMoment,
+  blockIds: string[]
+): Map<string, BlockOutlook> {
+  const { timeline, planUntil } = toPlanViewSource(input);
   const { lastReadAt, daysAhead } = input.calendarRead;
   const daysRead = lastReadAt === null ? null : daysAhead;
-
-  if (event === undefined) {
-    return { nextText: null, daysRead, workText, lengthText: null, overMinutes: 0 };
-  }
-
-  return {
-    nextText: toNextText(event, timeline),
-    daysRead,
-    workText,
-    lengthText: toLengthText(event.startsAt, event.endsAt),
-    overMinutes: toOverMinutes(block, event, steps),
-  };
+  const blocks = input.blocks.filter(({ id }) => blockIds.includes(id));
+  const nextEvents = blocks.flatMap(block => listNextEvents(block, input, timeline));
+  const lastDay = nextEvents.reduce(
+    (latest, { firstDate }) => (firstDate > latest ? firstDate : latest),
+    ''
+  );
+  const planned = planUntil(lastDay);
+  const outlooks = blocks.map(block => {
+    const next = planned.find(one => one.block.id === block.id);
+    const outlook =
+      next === undefined
+        ? toOutlookWithoutEvent(block, input)
+        : toEventOutlook(next, timeline, daysRead);
+    return [block.id, outlook] as const;
+  });
+  return new Map(outlooks);
 }
 
 export function toOverText(overMinutes: number): string {
   return `over by ${formatEstimate(overMinutes * SECONDS_PER_MINUTE)}`;
 }
 
-export function toEventOverMinutes(event: EventTimes, input: BlockScreenMoment): number {
-  const [block] = findBlocksOfTitle(input.blocks, event.title);
-
-  if (block === undefined) {
-    return 0;
-  }
-
-  const steps = listPlannedSteps(block, input, event.startsAt);
-  return toOverMinutes(block, event, steps);
+function listNextEvents(
+  block: Block,
+  { blocks }: PlanViewMoment,
+  { events, now }: TimelineMoment
+): TimelineEvent[] {
+  const next = events.find(
+    ({ title, endsAt }) =>
+      findBlocksOfTitle(blocks, title)[0]?.id === block.id && !isReached(endsAt, now)
+  );
+  return next === undefined ? [] : [next];
 }
 
-function listPlannedSteps(
-  block: PlannedBlock,
-  input: BlockScreenMoment,
-  startsAt: Temporal.Instant
-): RunStep[] {
-  const { routines, taskViews, tasks, labels, dayAndTimeHistory, deviceTimeZone } = input;
-  const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
-  const startText = startsAt.toString();
-  const now = Date.parse(startText) > Date.parse(input.now) ? startText : input.now;
+function toEventOutlook(
+  { event, workSeconds, overMinutes }: PlannedEvent,
+  timeline: TimelineMoment,
+  daysRead: number | null
+): BlockOutlook {
+  return {
+    nextText: toNextText(event, timeline),
+    daysRead,
+    workText: toWorkText(workSeconds),
+    lengthText: toLengthText(event.startsAt, event.endsAt),
+    overMinutes,
+  };
+}
+
+function toOutlookWithoutEvent(block: PlannedBlock, input: PlanViewMoment): BlockOutlook {
+  const { routines, taskViews, tasks, labels, calendarRead } = input;
+  const { lastReadAt, daysAhead } = calendarRead;
+  const { history, now } = toPlanTimeline(input);
   const plan = toBlockPlan(block, { routines, taskViews });
-  const lists = { tasks, members: listRoutineMembers(routines), labels, history, now };
-  const moment = toBlockMoment(plan, lists);
-  return listStepsAhead({ plan, progress: firstBlockProgress }, moment);
-}
-
-function toOverMinutes(
-  { bufferMinutes }: PlannedBlock,
-  { startsAt, endsAt }: EventTimes,
-  steps: RunStep[]
-): number {
-  return toOverbookedMinutes(steps, {
-    startsAt: startsAt.epochMilliseconds,
-    endsAt: endsAt.epochMilliseconds,
-    bufferMinutes,
+  const moment = toBlockMoment(plan, {
+    tasks,
+    members: listRoutineMembers(routines),
+    labels,
+    history,
+    now: now.toString(),
   });
-}
-
-function toWorkText(steps: RunStep[]): string {
+  const steps = listStepsAhead({ plan, progress: firstBlockProgress }, moment);
   const workSeconds = toWorkSeconds(steps);
-  const workMinutes = Math.ceil(workSeconds / SECONDS_PER_MINUTE);
-  return formatEstimate(workMinutes * SECONDS_PER_MINUTE);
+  return {
+    nextText: null,
+    daysRead: lastReadAt === null ? null : daysAhead,
+    workText: toWorkText(workSeconds),
+    lengthText: null,
+    overMinutes: 0,
+  };
 }
 
 function toNextText(

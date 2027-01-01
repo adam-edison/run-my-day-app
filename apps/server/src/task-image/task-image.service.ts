@@ -10,7 +10,7 @@ import {
   type ImageStorageClientInterface,
   toImageKey,
 } from '../image-storage/image-storage.domain';
-import type { OpenTaskLockServiceInterface } from '../task/task.domain';
+import type { OpenTaskLockServiceInterface } from '../task/open-task-lock.domain';
 import type {
   ImageIdClientInterface,
   TaskImageRepositoryInterface,

@@ -150,6 +150,18 @@ describe('announcement player in the browser', () => {
     ]);
   });
 
+  it('keeps the audio on while music plays on a hidden page, and lets it rest after that', async () => {
+    const { player, musicSound, readContext, showPage } = openPlayer({});
+    player.follow({ sounds: [], nextTexts: [], isRunGoing: false });
+    showPage('hidden');
+
+    musicSound.changeSounding(true);
+    const stateDuringMusic = readContext()?.state;
+    musicSound.changeSounding(false);
+
+    expect([stateDuringMusic, readContext()?.state]).toEqual(['running', 'suspended']);
+  });
+
   it('loads the default sound before a run, and plays it at once when the run starts', async () => {
     const { player, readPlayed } = openPlayer({});
     player.follow({ sounds: [], nextTexts: [], isRunGoing: false });

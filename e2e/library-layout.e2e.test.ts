@@ -29,6 +29,7 @@ import {
   checkMusicDuringRunScreens,
   checkShortMusicScreens,
 } from './_fixtures/music-layout';
+import { checkMusicSettingScreens } from './_fixtures/music-setting-layout';
 import { checkPlayedTrackScreen } from './_fixtures/played-track-layout';
 import { checkEmptyPlaylistScreens, checkFullPlaylistScreens } from './_fixtures/playlist-layout';
 import { checkEmptyRangeScreen, checkLongRangesScreen } from './_fixtures/range-layout';
@@ -88,6 +89,7 @@ test('nothing in the Library, in its filters and sorts, in the playlists, in the
   await checkEmptyPlaylistScreens(page);
   await checkOneChangedTrackScreen(page);
   await checkFullPlaylistScreens(page);
+  await checkMusicSettingScreens(page);
 
   await checkScreen(page, 'the menu of the Library', async () => {
     await page.getByRole('button', { name: 'More', exact: true }).click();

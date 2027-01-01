@@ -50,6 +50,7 @@ export function ProtectedStack() {
                         <Stack.Protected guard={isAppShown}>
                           <Stack.Screen name="index" />
                           <Stack.Screen name="day" />
+                          <Stack.Screen name="schedule" />
                           <Stack.Screen name="routines/index" />
                           <Stack.Screen
                             name="routines/[id]/(editor)"

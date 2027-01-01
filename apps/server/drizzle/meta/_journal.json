@@ -430,10 +430,17 @@
       "breakpoints": true
     },
     {
+      "idx": 61,
+      "version": "7",
+      "when": 1799004000000,
+      "tag": "0066_music_settings",
+      "breakpoints": true
+    },
+    {
       "idx": 63,
       "version": "7",
-      "when": 1799003200000,
-      "tag": "0066_step_sound",
+      "when": 1799004100000,
+      "tag": "0067_step_sound",
       "breakpoints": true
     }
   ]

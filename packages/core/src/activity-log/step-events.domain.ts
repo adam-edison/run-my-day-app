@@ -1,5 +1,6 @@
 import type { OwnSound } from '../own-sound/own-sound.domain';
 import type { StartSoundName } from '../own-sound/start-sound-name.domain';
+import type { NamedPlaylist, StepMusicValue } from '../run-music/music-setting.domain';
 import type { Task } from '../task/task.domain';
 import type { NewActivityEvent } from './activity-log.domain';
 
@@ -21,14 +22,19 @@ export type StepState =
       announcesStart: boolean;
       startSounds?: StartSoundName[] | undefined;
       runsInBackground?: boolean;
+      music?: StepMusicValue;
     };
 
 export type PresentStepState = Extract<StepState, { type: 'present' }>;
 
-export interface StepSave {
+export interface StepSettingNames {
+  ownSounds: OwnSound[];
+  playlists?: NamedPlaylist[];
+}
+
+export interface StepSave extends StepSettingNames {
   before: Task;
   after: Task;
-  ownSounds: OwnSound[];
 }
 
 export interface StepChange {

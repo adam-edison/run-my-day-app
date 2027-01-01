@@ -1,14 +1,14 @@
 # Plan view
 
-The plan view shows the blocks ahead, with the work expected in each block. It shows one day or one week, with back and forward buttons, up to the end of the calendar read window.
+The plan view shows the blocks ahead, with the work expected in each block. In the app, it is the page "Schedule" in Plan. It shows one day or one week, with back and forward buttons, up to the end of the calendar read window. A week starts on the first day of the week in your settings. The days before today, the days after the calendar read window, and the blocks that have ended are not shown. Under the last day, a line says until when your calendar has been read.
 
 ```text
 Today: Monday, Mar 2; calendar read window: 48 hours
-Week view   -> Mon Mar 2 to Sun Mar 8; no forward, because the window ends in this week
+Week view   -> Mon Mar 2 to Wed Mar 4; no forward, because the window ends in this week
 Day view    -> Mon Mar 2; forward stops at Wed Mar 4, the last day read
 ```
 
-Each block shows its time, its length, the estimated work that fits in it, and the minutes it is overbooked by. A block's length for the plan is its length minus its buffer. The estimated work counts only the tasks that play that day. Each block lists the routines and tasks expected in it, with their estimates, in the order they run. A task that a block would not reach before it ends is listed only in the next block it lands in. The plan follows the same placement as unscheduled tasks.
+Each block shows its time, its length, the estimated work that fits in it, and the minutes it is overbooked by. In the app, an overbooked block shows only the minutes it is overbooked by. A block's length for the plan is its length minus its buffer. The estimated work counts only the tasks that play that day. Each block lists the routines and tasks expected in it, with their estimates, in the order they run. A task that a block would not reach before it ends is listed only in the next block it lands in. The plan follows the same placement as unscheduled tasks.
 
 ```text
 Thursday
@@ -29,4 +29,42 @@ Monday
 Housework 09:00-10:00  50 min
   10 min planned
   Weekday cleaning routine   10 min
+```
+
+The plan counts from your tasks as they are now. It goes through the blocks in the order that they start, and assumes that you do the work that fits in each one. So a task that fits in one block is done for the later blocks, and a repeating task comes back on its next due date. A block that repeats its list shows the list again until its time is up. The minutes it is overbooked by count its list once.
+
+A block that ends in the middle of a task shows how much of the task fits. The rest of the task is in the next block that reaches it.
+
+```text
+Monday
+Errands 10:00-10:20  20 min
+  20 min planned, overbooked by 12 min
+  Buy stamps          17 min
+  Return the book     3 min of 15 min
+Evening 19:00-20:00  60 min
+  12 min planned
+  Return the book     12 min
+```
+
+A view with a limit works in the plan as it does in a run. When its minutes are up, the plan goes on to the next item of the block. The rest of the task is in the next place that has the view.
+
+```text
+Monday
+Work 09:00-10:00: Errands view (limit 10 min), Email view, Errands view
+  20 min planned
+  Buy milk            10 min of 15 min
+  Reply to Sam        5 min
+  Buy milk            5 min
+```
+
+Two blocks that overlap each show work for their whole length. A block that goes on into the next day is shown on both days. A calendar event without a block is not shown.
+
+A block that is running shows only the work that is still ahead in it, from what you have done and skipped in it on this device. The work that fits is counted against the time that is left. The length stays the length of the whole block.
+
+```text
+Housework 09:00-10:00  60 min: Vacuum 20 min, Dust 15 min, Mop 15 min
+09:20  Vacuum is done, and you skip Dust
+       Housework 09:00-10:00  60 min
+         15 min planned
+         Mop                  15 min
 ```

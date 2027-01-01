@@ -30,7 +30,8 @@ import m0025 from './0025_early_step_ends.sql';
 import m0026 from './0026_default_sound.sql';
 import m0027 from './0027_run_items.sql';
 import m0028 from './0028_announcement_volume.sql';
-import m0029 from './0029_own_sounds.sql';
+import m0029 from './0029_run_music.sql';
+import m0030 from './0030_own_sounds.sql';
 
 export default {
   journal,
@@ -65,5 +66,6 @@ export default {
     m0027,
     m0028,
     m0029,
+    m0030,
   },
 };

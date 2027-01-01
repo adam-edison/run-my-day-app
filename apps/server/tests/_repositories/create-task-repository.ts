@@ -17,5 +17,6 @@ export function createTaskRepository(databaseTransaction: DatabaseTransaction): 
     stepGroupRepository,
     stepSoundRepository,
     taskTagRepository,
+    trackRepository,
   });
 }

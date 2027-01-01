@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "d5c462d7-2cfa-4e5b-a85f-3cbde8a20e6f",
+  "id": "8546f6d6-4fac-4191-8af2-7d66501e808d",
   "prevId": "ef5a33cc-7bf5-4749-bbc1-3d5db8dc4a4a",
   "tables": {
     "announcement_volume": {
@@ -286,14 +286,6 @@
         },
         "has_labels": {
           "name": "has_labels",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        },
-        "has_own_sounds": {
-          "name": "has_own_sounds",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -1349,9 +1341,9 @@
     "music_place": {
       "name": "music_place",
       "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
+        "layer_key": {
+          "name": "layer_key",
+          "type": "text",
           "primaryKey": true,
           "notNull": true,
           "autoincrement": false
@@ -1399,6 +1391,14 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "is_wanted": {
+          "name": "is_wanted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
         }
       },
       "indexes": {},
@@ -1410,10 +1410,17 @@
     "queued_music": {
       "name": "queued_music",
       "columns": {
+        "layer_key": {
+          "name": "layer_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
         "position": {
           "name": "position",
           "type": "integer",
-          "primaryKey": true,
+          "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
@@ -1427,99 +1434,13 @@
       },
       "indexes": {},
       "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "sound": {
-      "name": "sound",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "position": {
-          "name": "position",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "sound": {
-          "name": "sound",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "sound_file": {
-      "name": "sound_file",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "milliseconds": {
-          "name": "milliseconds",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "sound_file_part": {
-      "name": "sound_file_part",
-      "columns": {
-        "sound_id": {
-          "name": "sound_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "position": {
-          "name": "position",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "bytes": {
-          "name": "bytes",
-          "type": "blob",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
       "compositePrimaryKeys": {
-        "sound_file_part_sound_id_position_pk": {
+        "queued_music_layer_key_position_pk": {
           "columns": [
-            "sound_id",
+            "layer_key",
             "position"
           ],
-          "name": "sound_file_part_sound_id_position_pk"
+          "name": "queued_music_layer_key_position_pk"
         }
       },
       "uniqueConstraints": {},

@@ -63,6 +63,7 @@ import { ScreenWakeLockClient } from './screen-wake-lock/api/screen-wake-lock.cl
 import { CopiedStepsClient } from './task/api/copied-steps.client';
 import { TaskCommentApiClient } from './task-comment/api/task-comment-api.client';
 import { ImagePickerClient } from './task-image/api/image-picker.client';
+import { SoundStreamClient } from './sound-stream/api/sound-stream.client';
 import { TaskImageApiClient } from './task-image/api/task-image-api.client';
 import { ThemeChoiceClient } from './theme/api/theme-choice.client';
 
@@ -103,6 +104,8 @@ export function createAppClients(): AppClients {
   const musicCatalog = new MusicCatalogClient({ deviceData });
   const stepTracks = new StepTrackClient({ musicCatalog, musicFolderAccess });
   const musicStore = new MusicStoreClient({ deviceData });
+  const soundStream = new SoundStreamClient();
+  const musicSound = new MusicSoundClient({ musicFiles: musicFolderAccess, soundStream });
   const authenticationEffects = new AuthenticationEffectsClient({
     rememberedSignIn,
     signInReload,
@@ -141,7 +144,7 @@ export function createAppClients(): AppClients {
     musicCatalog,
     trackPlays: new DeviceTrackPlayClient({ deviceLoader, ids, clock }),
     musicFolderAccess,
-    musicSound: new MusicSoundClient({ musicFiles: musicFolderAccess }),
+    musicSound,
     musicStore,
     deviceTimeZone,
     deviceData,
@@ -172,6 +175,8 @@ export function createAppClients(): AppClients {
       soundFiles: ownSoundApi,
       trackSounds: stepTracks,
       clock,
+      soundStream,
+      musicSound,
     }),
     defaultSoundApi,
     announcementVolumeApi: new DeviceAnnouncementVolumeClient({ deviceData, deviceLoader }),

@@ -64,6 +64,7 @@ function toLoopRunSteps(
     announcesStart: step.announcesStart,
     startSounds: step.startSounds,
     announcesResuming: task.announcesResuming,
+    music: step.music,
   }));
 }
 

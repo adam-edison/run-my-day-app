@@ -64,20 +64,6 @@ export interface TaskLoadMessageProps {
   onRetry: () => void;
 }
 
-export interface StepEditorScreenProps {
-  itemKey: string;
-  onOpenSounds: () => void;
-  onBack: () => void;
-}
-
-export interface StepPageInput {
-  state: TaskEditorState;
-  textAbove: string;
-  backLabel: string;
-  isErrorShown?: boolean;
-  onBack: () => void;
-}
-
 export type StepStatusAccess = 'locked' | 'waiting' | 'open';
 
 export interface StepStatusRowProps {
@@ -97,6 +83,7 @@ export interface StepEditorProps {
   saveStatus: SaveStatus;
   onOpenSounds: () => void;
   onBack: () => void;
+  onOpenMusic: () => void;
 }
 
 interface ItemSettingsProps {
@@ -111,6 +98,7 @@ export interface StepSettingsProps extends ItemSettingsProps {
   statusAccess: StepStatusAccess;
   saveStatus: SaveStatus;
   onOpenSounds: () => void;
+  onOpenMusic: () => void;
 }
 
 export interface StepGroupSettingsProps extends ItemSettingsProps {

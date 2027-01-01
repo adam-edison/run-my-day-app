@@ -11,9 +11,10 @@ import { StepStartButton } from '../../routine-run/components/StepStartButton.co
 import type { StepDigitEntry } from '../step-dialog.domain';
 import type { StepSettingsProps } from '../task.domain';
 import { StepDigitDialogs } from './StepDigitDialogs.component';
+import { StepMusicRow } from './StepMusicRow.component';
 import { StepNameField } from './StepNameField.component';
 import { StepStatusRow } from './StepStatusRow.component';
-import { StepValueRow } from './StepValueRow.component';
+import { SettingValueRow } from '../../layout/components/SettingValueRow.component';
 
 export function StepSettings({
   taskId,
@@ -24,6 +25,7 @@ export function StepSettings({
   statusAccess,
   saveStatus,
   onOpenSounds,
+  onOpenMusic,
 }: StepSettingsProps) {
   const ownSounds = useOwnSounds();
   const [openEntry, setOpenEntry] = useState<StepDigitEntry | null>(null);
@@ -41,13 +43,13 @@ export function StepSettings({
         onChangeName={name => stepActions.renameStep(key, name)}
       />
       <StepStatusRow step={step} stepActions={stepActions} access={statusAccess} />
-      <StepValueRow
+      <SettingValueRow
         label="Length"
         value={formatEstimate(estimateSeconds)}
         canEdit={canEdit}
         onPress={() => setOpenEntry('length')}
       />
-      <StepValueRow
+      <SettingValueRow
         label="Loops"
         value={String(loopCount)}
         canEdit={canEdit}
@@ -84,6 +86,7 @@ export function StepSettings({
           onPress={onOpenSounds}
         />
       )}
+      <StepMusicRow music={step.music} canEdit={canEdit} onPress={onOpenMusic} />
       <StepStartButton
         source={{ type: 'step', id: key, taskId }}
         canStart={canEdit}

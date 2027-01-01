@@ -305,7 +305,7 @@ A pause stops the list. When you resume, the list plays again from its first ite
 
 When you turn off the step start announcement, nothing in the list plays. The step keeps its list for when you turn the announcement on again. You cannot change the list of a done step, or of a step in a Done, Canceled, or Archived task.
 
-Music goes on while the list plays. A music track that plays in a list is not in the music bar, and it does not count as a play.
+Background music goes on while the list plays, in the way that routines.md describes for an announcement. An empty list does not change the music. A music track that plays in a list is not in the music bar, and it does not count as a play.
 
 A new block starts with block start, overbooked, and block end on, and with the block-end warning on, 5 minutes before the end. The free time announcement is on by default. A new routine starts with routine start and routine complete on. A new task starts with resuming on. A new step starts with its step start announcement on.
 

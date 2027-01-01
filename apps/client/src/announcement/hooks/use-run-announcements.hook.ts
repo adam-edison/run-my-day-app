@@ -7,24 +7,27 @@ import {
   type RunQueues,
   toFollowedRuns,
 } from '@run-my-day/core/announcement';
-import type { RunListActor } from '@run-my-day/core/routine-run';
+import { MUSIC_LEAD_MILLISECONDS } from '@run-my-day/core/run-music';
 import type { SpeechPreparationActor } from '@run-my-day/core/speech-preparation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { AppClients } from '../../app.domain';
 import type { Notice } from '../../layout/screen.domain';
 import { isLookingUpFiles } from '../../own-sound/start-sound-files.helpers';
+import type { FollowedSounds, RunFollowerInput } from '../announcement.domain';
 import { useRunListActor } from '../../routine-run/hooks/use-routine-run.hook';
-import type { RunSoundFiles } from '../announcement.domain';
 import { toChosenSound } from '../default-sound.helpers';
 import { useAnnouncementVolumes } from './use-announcement-volumes.hook';
 import { useDefaultSound } from './use-default-sound.hook';
 import { useRunSoundFiles } from './use-run-sound-files.hook';
 
-export function useRunAnnouncements(speech: SpeechPreparationActor, notice: Notice): void {
-  const { announcementPlayer, clock } = useAppClients();
+export function useRunAnnouncements(
+  speech: SpeechPreparationActor,
+  notice: Notice
+): FollowedSounds | null {
+  const { announcementPlayer, clock, musicSound } = useAppClients();
   const runList = useRunListActor();
+  const [followed, setFollowed] = useState<FollowedSounds | null>(null);
   const defaultSound = useDefaultSound();
   const volumes = useAnnouncementVolumes();
   const files = useRunSoundFiles(runList, notice);
@@ -32,10 +35,9 @@ export function useRunAnnouncements(speech: SpeechPreparationActor, notice: Noti
   const followRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    const follow = createRunFollower(
-      { announcementPlayer, clock },
-      { runList, speech, readFiles: () => filesRef.current }
-    );
+    const sources = { runList, speech, readFiles: () => filesRef.current };
+    const input = { announcementPlayer, clock, musicSound, ...sources };
+    const follow = createRunFollower(input, setFollowed);
     const runs = runList.subscribe(follow);
     const speeches = speech.subscribe(follow);
     followRef.current = follow;
@@ -46,7 +48,7 @@ export function useRunAnnouncements(speech: SpeechPreparationActor, notice: Noti
       followRef.current = null;
       announcementPlayer.follow({ sounds: [], nextTexts: [], isRunGoing: false });
     };
-  }, [runList, speech, announcementPlayer, clock]);
+  }, [runList, speech, announcementPlayer, clock, musicSound]);
 
   useEffect(() => {
     if (defaultSound !== null) {
@@ -66,19 +68,13 @@ export function useRunAnnouncements(speech: SpeechPreparationActor, notice: Noti
     filesRef.current = files;
     followRef.current?.();
   }, [files]);
+
+  return followed;
 }
 
 function createRunFollower(
-  { announcementPlayer, clock }: Pick<AppClients, 'announcementPlayer' | 'clock'>,
-  {
-    runList,
-    speech,
-    readFiles,
-  }: {
-    runList: RunListActor;
-    speech: SpeechPreparationActor;
-    readFiles: () => RunSoundFiles;
-  }
+  { announcementPlayer, clock, musicSound, runList, speech, readFiles }: RunFollowerInput,
+  onFollowed: (followed: FollowedSounds) => void
 ): () => void {
   const openedAt = clock.now().getTime();
   let queues: RunQueues = new Map();
@@ -97,12 +93,14 @@ function createRunFollower(
     const { defaultSoundMilliseconds, canVibrate } = announcementPlayer;
     const lengths = { speechMilliseconds, defaultSoundMilliseconds, fileMilliseconds };
     const sounds = { ...lengths, canVibrate };
-    queues = followRuns(queues, followed, { openedAt, now, sounds });
+    const leadMilliseconds = musicSound.isSounding ? MUSIC_LEAD_MILLISECONDS : 0;
+    queues = followRuns(queues, followed, { openedAt, now, sounds, leadMilliseconds });
     announcementPlayer.follow({
       sounds: listPlannedSounds(queues),
       nextTexts: listNextTexts(followed, sounds),
       nextSounds: listNextSounds(followed),
       isRunGoing: isSoundAhead(followed),
     });
+    onFollowed({ snapshot, queues });
   };
 }

@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { type DayAndTimeHistory, primaryTimeZoneSchema } from '../day-and-time/day-and-time.domain';
 import { categoryIdSchema, tagIdsSchema } from '../label/label.domain';
+import { stepMusicSchema } from '../run-music/music-setting.domain';
 import { optionalRepeatSchema } from './repeat.domain';
 import { createRequiredTextSchemas } from './required-text.domain';
 import {
@@ -105,6 +106,7 @@ export const stepSchema = z.strictObject({
   waitForDone: z.boolean(),
   announcesStart: z.boolean().optional(),
   startSounds: startSoundListSchema.optional(),
+  music: stepMusicSchema.optional(),
   runsInBackground: z.boolean().optional(),
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,

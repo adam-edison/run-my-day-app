@@ -13,7 +13,14 @@ import {
   type HistoryStepRunEvent,
   type HistoryTaskEvent,
 } from './history-screen.domain';
-import { isLabelEvent, toKnownField, toOnOff, toTextOr, toYesNo } from './history-value.helpers';
+import {
+  isLabelEvent,
+  toKnownField,
+  toMusic,
+  toOnOff,
+  toTextOr,
+  toYesNo,
+} from './history-value.helpers';
 import { toLoopFields, toStepRunFields } from './history-run-text.helpers';
 import {
   toDueFormat,
@@ -170,7 +177,7 @@ function toStepFields(event: HistoryStepEvent, toField: HistoryFieldMaker): Hist
   }
 
   const { estimateSeconds, loopCount } = event.changes;
-  const { waitForDone, runsInBackground, announcesStart, startSounds } = event.changes;
+  const { waitForDone, runsInBackground, announcesStart, startSounds, music } = event.changes;
   const title = event.eventType === 'edited' ? event.changes.title : undefined;
   const toTitle = toTextOr('');
   return [
@@ -181,6 +188,7 @@ function toStepFields(event: HistoryStepEvent, toField: HistoryFieldMaker): Hist
     toField('Runs in the background', runsInBackground, toOnOff),
     toField('Say when it starts', announcesStart, toOnOff),
     toField('Sounds and vibrations', startSounds, toStartSoundList),
+    toField('Music', music, toMusic),
   ].flat();
 }
 

@@ -65,5 +65,6 @@ function toInput({
     routines: [],
     taskViews,
     labels: [],
+    blocksOnNow: [],
   };
 }

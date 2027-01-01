@@ -1,11 +1,6 @@
 import type { Block, BlockApiInterface } from '@run-my-day/core/block';
 import type { BlockEntryContent, BlockEntryDraft } from '@run-my-day/core/block-editor';
-import type {
-  BlockChoices,
-  BlockEntryRow,
-  BlockOutlook,
-  BlockScreenMoment,
-} from '@run-my-day/core/block-screen';
+import type { BlockChoices, BlockEntryRow, BlockOutlook } from '@run-my-day/core/block-screen';
 
 import type { MoveActions } from '../form/row-controls.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
@@ -30,7 +25,7 @@ export interface BlocksLineProps {
 
 export interface BlockRowProps {
   block: Block;
-  moment: BlockScreenMoment;
+  outlooks: ReadonlyMap<string, BlockOutlook>;
   isStriped: boolean;
 }
 

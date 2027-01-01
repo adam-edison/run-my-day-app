@@ -1,6 +1,7 @@
 import { ORPCError } from '@orpc/server';
 
 import { resolveApiResult } from '../api/api.domain';
+import { UnknownPlaylistError } from '../music-setting/music-setting.error';
 import type { RoutineControllerInput } from './routine.domain';
 import {
   RoutineArchivedError,
@@ -68,6 +69,10 @@ function toRoutineApiError(error: unknown): unknown {
 
   if (error instanceof RoutineArchivedError) {
     return new ORPCError('LOCKED', { status: 423, message: error.message });
+  }
+
+  if (error instanceof UnknownPlaylistError) {
+    return new ORPCError('BAD_REQUEST', { message: error.message });
   }
 
   if (error instanceof RoutineEntryMissingError) {

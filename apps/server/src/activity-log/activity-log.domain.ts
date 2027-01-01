@@ -11,6 +11,7 @@ import type { Task } from '@run-my-day/core/task';
 import type { api } from '../api/api.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
+import type { MusicSettingServiceInterface } from '../music-setting/music-setting.domain';
 
 export const runEventTypes: ActivityEvent['eventType'][] = [
   'runStarted',
@@ -50,6 +51,7 @@ export interface StepEditLogServiceInterface {
 }
 
 export interface StepEditLogServiceInput {
+  musicSettingService: MusicSettingServiceInterface;
   itemEditLogService: ItemEditLogServiceInterface;
 }
 

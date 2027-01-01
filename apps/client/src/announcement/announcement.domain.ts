@@ -1,5 +1,7 @@
-import type { AnnouncementVolumes, PlannedSound } from '@run-my-day/core/announcement';
+import type { AnnouncementVolumes, PlannedSound, RunQueues } from '@run-my-day/core/announcement';
+import type { RunListActor, RunListSnapshot } from '@run-my-day/core/routine-run';
 import type {
+  SpeechPreparationActor,
   SpeechPreparationState,
   SpeechStoreInterface,
   SpokenAudio,
@@ -8,6 +10,8 @@ import type { AddedSound } from '@run-my-day/core/task';
 import type { PropsWithChildren } from 'react';
 
 import type { ClockClientInterface } from '../clock/clock.domain';
+import type { LeveledSoundInterface } from '../music-player/music-player.domain';
+import type { SoundStreamInterface } from '../sound-stream/sound-stream.domain';
 import type { SoundFileStoreInterface } from '../own-sound/own-sound.domain';
 import type { TrackSoundStoreInterface } from '../own-sound/step-track.domain';
 import type { TestSentence } from './announcement-volume.domain';
@@ -58,6 +62,20 @@ export interface RunSoundFiles {
   fileMilliseconds: ReadonlyMap<string, number>;
 }
 
+export interface FollowedSounds {
+  snapshot: RunListSnapshot;
+  queues: RunQueues;
+}
+
+export interface RunFollowerInput {
+  announcementPlayer: AnnouncementPlayerInterface;
+  clock: ClockClientInterface;
+  musicSound: LeveledSoundInterface;
+  runList: RunListActor;
+  speech: SpeechPreparationActor;
+  readFiles: () => RunSoundFiles;
+}
+
 export interface PlayerPlan {
   sounds: PlannedSound[];
   nextTexts: string[];
@@ -81,9 +99,11 @@ export interface PlayerClients {
   soundFiles: SoundFileStoreInterface;
   trackSounds: TrackSoundStoreInterface;
   clock: ClockClientInterface;
+  soundStream: SoundStreamInterface;
+  musicSound: Pick<LeveledSoundInterface, 'isSounding' | 'followSounding'>;
 }
 
-export type SoundFiles = Omit<PlayerClients, 'clock'>;
+export type SoundFiles = Omit<PlayerClients, 'clock' | 'soundStream' | 'musicSound'>;
 
 export type SoundSource = { type: 'speech'; text: string } | TryableSound;
 
@@ -115,6 +135,7 @@ export interface AudioMoment {
 
 export interface SoundOutputInput {
   clock: ClockClientInterface;
+  soundStream: SoundStreamInterface;
   onRunning: () => void;
   onEnded: () => void;
 }

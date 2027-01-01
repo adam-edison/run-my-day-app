@@ -35,6 +35,7 @@ import type { LabelServiceInterface } from '../label/label.domain';
 import type { OwnSoundServiceInterface } from '../own-sound/own-sound.domain';
 import type { TrackRepositoryInterface } from '../playlist/playlist.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
+import type { MusicSettingServiceInterface } from '../music-setting/music-setting.domain';
 import type { api } from '../api/api.domain';
 import type {
   AppliedChangeRepositoryInterface,
@@ -181,6 +182,7 @@ export interface TaskRepositoryInput {
   stepSoundRepository: StepSoundRepositoryInterface;
   stepGroupRepository: StepGroupRepositoryInterface;
   taskTagRepository: TaskTagRepositoryInterface;
+  trackRepository: TrackRepositoryInterface;
 }
 
 export interface TaskServiceInput {
@@ -196,16 +198,8 @@ export interface TaskServiceInput {
   taskEditRefusalService: TaskEditRefusalServiceInterface;
   labelService: LabelServiceInterface;
   ownSoundService: OwnSoundServiceInterface;
+  musicSettingService: MusicSettingServiceInterface;
   dayAndTimeRepository: DayAndTimeRepositoryInterface;
-}
-
-export interface OpenTaskLockServiceInterface {
-  lockOpenTask(taskId: string): Promise<void>;
-}
-
-export interface OpenTaskLockServiceInput {
-  signedInUser: SignedInUser;
-  taskRepository: TaskRepositoryInterface;
 }
 
 export interface TaskEditRefusalServiceInterface {

@@ -5,6 +5,7 @@ export type { RunLinePhase, RunOutlineLine } from './run-outline.domain';
 export type { SaveNote } from './run-save.domain';
 export type { RunSource } from './run-source.domain';
 export type { EventMemory } from './event-memory.domain';
+export { listBlocksOnNow } from './blocks-on-now.helpers';
 export { toRunPlaces } from './run-outline-text.helpers';
 export { toRunOutline } from './run-outline.helpers';
 export { toRunPositionText } from './run-parts.helpers';
@@ -15,6 +16,7 @@ export type {
   ListedRunState,
   RunElsewhere,
   RunListActor,
+  RunListSnapshot,
   RunListEvent,
   RunMessage,
   WaitingRun,

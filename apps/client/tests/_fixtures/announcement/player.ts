@@ -3,6 +3,8 @@ import type { SavedSpeech } from '@run-my-day/core/speech-preparation';
 import { onTestFinished, vi } from 'vitest';
 
 import { AnnouncementPlayerClient } from '../../../src/announcement/api/announcement-player.client.web';
+import { SoundStreamClient } from '../../../src/sound-stream/api/sound-stream.client';
+import { MusicSoundFake } from '../../_fakes/music-player/music-sound.fake';
 import { AudioContextFake } from '../../_fakes/announcement/audio-context.fake';
 
 const STARTED_AT = new Date('2026-12-16T07:00:00.000Z').getTime();
@@ -53,15 +55,13 @@ export function openPlayer(
     readTrackSound: async ({ id }: { id: string }) => toBytes(`track ${id}`, soundSeconds[id]),
   };
   const clock = { now: () => new Date() };
-  const player = new AnnouncementPlayerClient({
-    speechLibrary,
-    ownSounds,
-    soundFiles,
-    trackSounds,
-    clock,
-  });
+  const musicSound = new MusicSoundFake();
+  const soundStream = new SoundStreamClient();
+  const files = { speechLibrary, ownSounds, soundFiles, trackSounds };
+  const player = new AnnouncementPlayerClient({ ...files, clock, soundStream, musicSound });
   return {
     player,
+    musicSound,
     tap: () => page.dispatchEvent(new Event('click')),
     showPage: (visibilityState: 'visible' | 'hidden') => {
       page.visibilityState = visibilityState;

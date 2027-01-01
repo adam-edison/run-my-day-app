@@ -9,6 +9,7 @@ import {
   toItemsById,
   toOrderedItems,
 } from '../change/item-changes.helpers';
+import { toMusicSetting } from '../run-music/music-setting.helpers';
 import { isAnnouncementOn } from './announcement-setting.helpers';
 import { toStartSoundChanges, toStartSounds, withStartSoundChanges } from './start-sound.helpers';
 import type {
@@ -35,6 +36,7 @@ export function toStepList({ groups, steps }: Pick<Task, 'groups' | 'steps'>): S
     runsInBackground: step.runsInBackground,
     announcesStart: step.announcesStart,
     startSounds: step.startSounds,
+    music: step.music,
     groupId,
   }));
   return { groups, steps: stepRequests };
@@ -177,5 +179,7 @@ function toUnplaced({ id, name, loopCount, parentGroupId = null }: StepGroupRequ
 function toSettings({ progress: _progress, ...settings }: IdentifiedStepRequest) {
   const { runsInBackground = defaultStepRunsInBackground } = settings;
   const announcesStart = isAnnouncementOn(settings.announcesStart);
-  return { ...settings, runsInBackground, announcesStart, startSounds: toStartSounds(settings) };
+  const startSounds = toStartSounds(settings);
+  const music = toMusicSetting(settings.music);
+  return { ...settings, runsInBackground, announcesStart, startSounds, music };
 }

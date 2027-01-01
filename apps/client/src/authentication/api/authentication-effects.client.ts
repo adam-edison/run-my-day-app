@@ -41,7 +41,7 @@ export class AuthenticationEffectsClient implements SignInEffects, SignOutEffect
 
   private async forgetMusic(): Promise<void> {
     try {
-      await this.musicStore.removeMusic();
+      await this.musicStore.clearMusic();
     } catch {
       return;
     }

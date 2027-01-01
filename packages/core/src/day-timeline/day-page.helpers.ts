@@ -1,8 +1,12 @@
+import { Temporal } from 'temporal-polyfill';
+
 import { findBlocksOfTitle } from '../block/block-name.helpers';
-import { toEventOverMinutes, toOverText } from '../block-screen/block-outlook.helpers';
-import type { BlockScreenMoment } from '../block-screen/block-screen.domain';
+import type { Block } from '../block/block.domain';
+import { toOverText } from '../block-screen/block-outlook.helpers';
 import { dayNames } from '../day-and-time/day-and-time.domain';
 import { toDayOfTheWeek } from '../day-and-time/user-date.helpers';
+import type { PlannedEvent } from '../plan-view/plan-view.domain';
+import { toEventPlanner, toPlanTimeline } from '../plan-view/planned-events.helpers';
 import { toMonthDayText } from '../task/due-text.helpers';
 import { toDayEvents, toShownDay } from './day-read.helpers';
 import type {
@@ -25,7 +29,7 @@ import {
 const nearbyDayNames: Record<number, string> = { [-1]: 'Yesterday', 0: 'Today', 1: 'Tomorrow' };
 
 export function toDayPage(input: DayPageInput): DayPage {
-  const { daysFromToday, isRunGoing, calendarRead } = input;
+  const { daysFromToday, isRunGoing, calendarRead, blocks } = input;
   const shownDay = toShownDay(input);
   const { date, isToday } = shownDay;
   const read = toDayEvents(input, shownDay);
@@ -36,7 +40,8 @@ export function toDayPage(input: DayPageInput): DayPage {
   const dayOfTheWeek = toDayOfTheWeek(date);
   const dayName = nearbyDayNames[daysFromToday] ?? dayNames[dayOfTheWeek];
   const events = moment.events.filter(event => isOnDate(event, date));
-  const eventRows = events.map(event => toEventRow(event, moment, input));
+  const planned = listEventsWithWork(input, moment, date);
+  const eventRows = events.map(event => toEventRow(event, moment, { blocks, planned }));
   const canHaveFreeTime = isToday && !isRunGoing;
   const rows = canHaveFreeTime ? withFreeTime(eventRows, events, moment) : eventRows;
   return {
@@ -45,6 +50,21 @@ export function toDayPage(input: DayPageInput): DayPage {
     rows,
     readState: isToday && rows.length > 0 ? 'ready' : read.readState,
   };
+}
+
+function listEventsWithWork(
+  input: DayPageInput,
+  { events }: TimelineMoment,
+  date: string
+): PlannedEvent[] {
+  const timeline = toPlanTimeline(input);
+  const otherEvents = timeline.events.filter(event => !isOnDate(event, date));
+  const dayEvents = events.filter(event => isOnDate(event, date));
+  const known = [...otherEvents, ...dayEvents].sort((first, second) =>
+    Temporal.Instant.compare(first.startsAt, second.startsAt)
+  );
+  const planUntil = toEventPlanner(input, { ...timeline, events: known });
+  return planUntil(date);
 }
 
 function withFreeTime(rows: DayRow[], events: TimelineEvent[], moment: TimelineMoment): DayRow[] {
@@ -60,10 +80,10 @@ function withFreeTime(rows: DayRow[], events: TimelineEvent[], moment: TimelineM
 function toEventRow(
   event: TimelineEvent,
   { now, timeZone, eventOnNow }: TimelineMoment,
-  input: BlockScreenMoment
+  { blocks, planned }: { blocks: Block[]; planned: PlannedEvent[] }
 ): DayRow {
   const { id, title, startsAt, endsAt } = event;
-  const [block] = findBlocksOfTitle(input.blocks, title);
+  const [block] = findBlocksOfTitle(blocks, title);
   const row = {
     id,
     time: toStartText(startsAt, timeZone),
@@ -76,7 +96,7 @@ function toEventRow(
     return { ...row, detail: 'done', isOver: false };
   }
 
-  const overMinutes = toEventOverMinutes(event, input);
+  const overMinutes = planned.find(one => one.event === event)?.overMinutes ?? 0;
   const isOver = overMinutes > 0;
   return {
     ...row,

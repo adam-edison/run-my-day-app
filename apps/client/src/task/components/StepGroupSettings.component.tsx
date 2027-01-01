@@ -8,7 +8,7 @@ import type { StepDigitEntry } from '../step-dialog.domain';
 import type { StepGroupSettingsProps } from '../task.domain';
 import { StepDigitDialogs } from './StepDigitDialogs.component';
 import { StepNameField } from './StepNameField.component';
-import { StepValueRow } from './StepValueRow.component';
+import { SettingValueRow } from '../../layout/components/SettingValueRow.component';
 
 export function StepGroupSettings({
   group,
@@ -29,7 +29,7 @@ export function StepGroupSettings({
         canEdit={canEdit}
         onChangeName={value => stepActions.renameGroup(key, value)}
       />
-      <StepValueRow
+      <SettingValueRow
         label="Loops"
         value={String(loopCount)}
         canEdit={canEdit}

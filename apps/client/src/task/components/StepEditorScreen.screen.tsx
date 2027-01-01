@@ -4,11 +4,17 @@ import type { StepDraft, TaskEditorState } from '@run-my-day/core/task-editor';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { useStepPage } from '../hooks/use-step-page.hook';
 import { useOpenTask } from '../task-editor.context';
-import type { StepEditorScreenProps, StepStatusAccess } from '../task.domain';
+import type { StepEditorScreenProps } from '../step-page.domain';
+import type { StepStatusAccess } from '../task.domain';
 import { StepEditor } from './StepEditor.component';
 import { TaskLoadMessage } from './TaskLoadMessage.component';
 
-export function StepEditorScreen({ itemKey, onOpenSounds, onBack }: StepEditorScreenProps) {
+export function StepEditorScreen({
+  itemKey,
+  onBack,
+  onOpenMusic,
+  onOpenSounds,
+}: StepEditorScreenProps) {
   const { id, editor } = useOpenTask();
   const { state, stepActions } = editor;
   const step = state.steps.find(({ key }) => key === itemKey);
@@ -41,6 +47,7 @@ export function StepEditorScreen({ itemKey, onOpenSounds, onBack }: StepEditorSc
       statusAccess={toStepStatusAccess(state, step)}
       onOpenSounds={onOpenSounds}
       onBack={onBack}
+      onOpenMusic={onOpenMusic}
     />
   );
 }

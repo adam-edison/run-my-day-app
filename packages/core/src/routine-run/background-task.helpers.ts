@@ -85,7 +85,7 @@ export function listFirstBackgroundSteps(steps: RunStep[]): RunStep[] {
 }
 
 export function toSentPlace(
-  task: BackgroundTask,
+  task: Pick<BackgroundTask, 'steps'>,
   { steps, currentIndex }: Pick<RoutineRunContext, 'steps' | 'currentIndex'>
 ) {
   const playedKeys = steps.slice(0, currentIndex).map(step => step.entryKey);

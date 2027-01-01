@@ -1,5 +1,6 @@
 import Calendar from 'lucide-react-native/icons/calendar';
 import CalendarClock from 'lucide-react-native/icons/calendar-clock';
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import ChartLine from 'lucide-react-native/icons/chart-line';
 import House from 'lucide-react-native/icons/house';
 import History from 'lucide-react-native/icons/history';
@@ -19,13 +20,7 @@ import type {
   ScreenSaveStatus,
   ScreenTitleNote,
 } from '../layout/screen.domain';
-
-interface NavigationPage {
-  name: string;
-  path:
-    '/' | '/routines' | '/blocks' | '/tasks' | '/history' | '/library' | '/playlists' | '/sounds';
-  icon: ComponentType<IconProps>;
-}
+import type { NavigationPage } from './navigation-page.domain';
 
 export interface NavigationArea {
   name: string;
@@ -53,6 +48,7 @@ export const navigationAreas: NavigationArea[] = [
     icon: Calendar,
     landingPath: '/tasks',
     pages: [
+      { name: 'Schedule', path: '/schedule', icon: CalendarDays },
       { name: 'Routines', path: '/routines', icon: RefreshCw },
       { name: 'Blocks', path: '/blocks', icon: CalendarClock },
       { name: 'Tasks', path: '/tasks', icon: SquareCheck },

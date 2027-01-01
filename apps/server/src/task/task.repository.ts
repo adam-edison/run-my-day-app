@@ -5,14 +5,15 @@ import {
   type StepUpdate,
   type Task,
   type TaskIdRequest,
-  toStartSounds,
 } from '@run-my-day/core/task';
 import { and, eq, isNotNull, type SQL } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
+import { toMusicColumns } from '../music-setting/music-setting.schema';
+import type { TrackRepositoryInterface } from '../playlist/playlist.domain';
+import { track, trackColumns } from '../playlist/track.schema';
 import type {
   NewTask,
-  SavedStepGroup,
   TaskRepositoryInput,
   TaskCreation,
   StepGroupRepositoryInterface,
@@ -26,20 +27,29 @@ import { step } from './step.schema';
 import { ownedOperation, ownedStepsOf, ownedTask, ownedTasks } from './task-ownership.schema';
 import { task } from './task.schema';
 import { stepColumns, taskColumns, toDueColumns } from './task-columns.schema';
-import { toStep, toTask } from './task-rows.schema';
+import {
+  toSavedSteps,
+  toStepsByTask,
+  toStepsOfSavedGroups,
+  toTask,
+  withSounds,
+} from './task-rows.schema';
 
 export class TaskRepository implements TaskRepositoryInterface {
   private readonly transaction: DatabaseTransaction;
   private readonly stepGroups: StepGroupRepositoryInterface;
   private readonly stepSounds: StepSoundRepositoryInterface;
   private readonly taskTags: TaskTagRepositoryInterface;
+  private readonly trackRepository: TrackRepositoryInterface;
 
   constructor({
     databaseTransaction,
     stepGroupRepository,
     stepSoundRepository,
     taskTagRepository,
+    trackRepository,
   }: TaskRepositoryInput) {
+    this.trackRepository = trackRepository;
     this.transaction = databaseTransaction;
     this.stepGroups = stepGroupRepository;
     this.stepSounds = stepSoundRepository;
@@ -164,18 +174,25 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   private async insertSteps(taskId: string, steps: StepUpdate[], userId: string): Promise<Step[]> {
-    const rows = steps.map((stepUpdate, position) => ({ ...stepUpdate, taskId, position, userId }));
+    const tracks = steps.map(({ music }) => (music?.type === 'track' ? music.track : null));
+    const savedTracks = tracks.filter(values => values !== null);
+
+    if (savedTracks.length > 0) {
+      await this.trackRepository.saveTracks(savedTracks, userId);
+    }
+
+    const rows = steps.map(({ music, ...stepUpdate }, position) => {
+      const values = tracks[position] ?? null;
+      const musicTrackId = values && this.trackRepository.toTrackId(values, userId);
+      return { ...stepUpdate, ...toMusicColumns(music), musicTrackId, taskId, position, userId };
+    });
     const keptRows = await this.insertFreeSteps(rows);
     const keptPositions = keptRows.map(row => row.position);
     const takenRows = rows.filter(row => !keptPositions.includes(row.position));
     const rowsWithNewIds = takenRows.map(row => ({ ...row, id: undefined }));
     const newRows = takenRows.length === 0 ? [] : await this.insertFreeSteps(rowsWithNewIds);
     const savedRows = [...keptRows, ...newRows];
-    const orderedRows = savedRows.sort((first, second) => first.position - second.position);
-    const savedSteps = orderedRows.map(row => {
-      const startSounds = toStartSounds({ ...steps[row.position], id: row.id });
-      return { ...toStep(row), startSounds };
-    });
+    const savedSteps = toSavedSteps({ rows: savedRows, steps, tracks });
     await this.stepSounds.insertStartSounds(savedSteps, userId);
     return savedSteps;
   }
@@ -187,43 +204,24 @@ export class TaskRepository implements TaskRepositoryInterface {
 
   private async findTasksWithSteps(matchesTasks: SQL | undefined, userId: string): Promise<Task[]> {
     const stepOfTask = ownedStepsOf(task.id, userId);
+    const trackOfStep = eq(track.id, step.musicTrackId);
     const rows = await this.transaction
-      .select({ task: taskColumns, step: stepColumns })
+      .select({ task: taskColumns, step: stepColumns, track: trackColumns })
       .from(task)
       .leftJoin(step, stepOfTask)
+      .leftJoin(track, trackOfStep)
       .where(matchesTasks)
       .orderBy(task.createdAt, task.sequence, step.position);
-    const found = new Map<string, { row: (typeof rows)[number]['task']; steps: Step[] }>();
-
-    for (const { task: taskRow, step: stepRow } of rows) {
-      const entry = found.get(taskRow.id) ?? { row: taskRow, steps: [] };
-      found.set(taskRow.id, entry);
-
-      if (stepRow !== null) {
-        const savedStep = toStep(stepRow);
-        entry.steps.push(savedStep);
-      }
-    }
-
+    const found = toStepsByTask(rows);
     const stepIds = rows.flatMap(row => (row.step === null ? [] : [row.step.id]));
     const soundsByStep = await this.stepSounds.findStartSounds(stepIds, userId);
     const groupsByTask = await this.stepGroups.findGroups([...found.keys()], userId);
     const tagIdsByTask = await this.taskTags.findTagIds([...found.keys()], userId);
     return [...found].map(([id, { row, steps }]) => {
       const groups = groupsByTask.get(id) ?? [];
-      const stepsWithSounds = steps.map(savedStep => {
-        const startSounds = soundsByStep.get(savedStep.id) ?? [];
-        return { ...savedStep, startSounds };
-      });
+      const stepsWithSounds = withSounds(steps, soundsByStep);
       const tagIds = tagIdsByTask.get(id) ?? [];
       return toTask(row, { groups, steps: stepsWithSounds, tagIds });
     });
   }
-}
-
-function toStepsOfSavedGroups(steps: StepUpdate[], savedGroups: SavedStepGroup[]): StepUpdate[] {
-  return steps.map(step => {
-    const saved = savedGroups.find(({ requestedId }) => requestedId === step.groupId);
-    return saved === undefined ? step : { ...step, groupId: saved.group.id };
-  });
 }

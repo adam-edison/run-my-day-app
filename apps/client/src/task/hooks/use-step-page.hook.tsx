@@ -4,7 +4,7 @@ import { IconButton } from '../../form/components/IconButton.component';
 import { useSaveProblemToast } from '../../layout/hooks/use-save-problem-toast.hook';
 import { useScreenHeaderActions } from '../../layout/hooks/use-screen-header-actions.hook';
 import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
-import type { StepPageInput } from '../task.domain';
+import type { StepPageInput } from '../step-page.domain';
 import { toStepPageProblem } from '../task.messages';
 
 export function useStepPage({
