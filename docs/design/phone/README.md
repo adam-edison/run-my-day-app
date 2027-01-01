@@ -244,6 +244,11 @@ mockup are samples.
     1 h 50 min". An overbooked day also shows "over by 12 min" above that, and its time in Month is red.
   - A task that the block starts but does not finish shows both times, such as "3 min of 15 min".
   - A day without the block says "Not on this day". Today says "Ended" after the block has ended.
+  - When the block starts twice on one day, both starts are on that day, one below the other. Month
+    shows their time together.
+  - A day on which the block has no work shows "0 min of 40 min", and "0 m" in Month.
+  - Pressing a routine or a task opens its page.
+  - An archived block has no Plan in its menu.
   - Under the last day, a line says until when the calendar has been read.
 - Schedule shows the blocks ahead, with the work expected in each (#637). Its sample day has a block
   every half hour.
