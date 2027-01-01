@@ -51,7 +51,12 @@ describe('manual order of a task view with PostgreSQL', () => {
     const afterDeletion = await client.post('/api/task-views').send({ ...view, operationId });
     const listAfterDeletion = await client.get('/api/task-views');
 
-    expect(create.body).toEqual({ ...view, id: operationId, createdAt: expect.any(String) });
+    expect(create.body).toEqual({
+      ...view,
+      id: operationId,
+      limit: null,
+      createdAt: expect.any(String),
+    });
     expect(again.body).toEqual(create.body);
     expect(list.body).toEqual([create.body]);
     expect(afterDeletion.status).toBe(404);

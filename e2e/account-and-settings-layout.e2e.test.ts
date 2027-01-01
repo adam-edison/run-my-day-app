@@ -1,5 +1,5 @@
 import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
-import { checkBlockRun } from './_fixtures/block-layout';
+import { checkBlockRun, checkSchedulePage } from './_fixtures/block-layout';
 import { readBox } from './_fixtures/boxes';
 import { blocksCalendarMenu, calendarTest, readAheadDialog } from './_fixtures/calendar';
 import { checkLabelPages } from './_fixtures/label-layout';
@@ -11,9 +11,9 @@ calendarTest.use({ timezoneId: 'Etc/GMT+11' });
 
 calendarTest(
   'nothing on the account pages, on the Settings pages, in their menus and dialogs, ' +
-    'or in the run of a calendar block is cut off, overlaps, or lies under a bar',
+    'in the run of a calendar block, or in Schedule is cut off, overlaps, or lies under a bar',
   async ({ page, google }) => {
-    calendarTest.setTimeout(150_000);
+    calendarTest.setTimeout(210_000);
     const account = {
       name: 'Ada',
       email: 'settings-layout@example.com',
@@ -173,6 +173,8 @@ calendarTest(
     });
 
     await checkBlockRun(page, { google, longName });
+    await waitForRequestsLeft(page, 110);
+    await checkSchedulePage(page, { google, longName });
     await waitForRequestsLeft(page, 110);
 
     await checkScreen(page, 'the window for days to read ahead, with an error', async () => {

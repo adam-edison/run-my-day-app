@@ -191,6 +191,7 @@ describe('the rows of the whole day', () => {
       tasks: [],
       taskViews: [],
       labels: [],
+      blocksOnNow: [],
     });
 
     expect(title).toBe('Today, Dec 23');

@@ -1,6 +1,4 @@
 import type { BlockScreenApis, BlockScreenLists } from '../../../src/block-screen/block-screen';
-import type { Routine } from '../../../src/routine/routine';
-import type { Task } from '../../../src/task/task';
 
 export const emptyLists: BlockScreenLists = {
   blocks: [],
@@ -32,13 +30,4 @@ export function toBlockApis(
       listDayAndTimeHistory: () => Promise.resolve(readLists().dayAndTimeHistory),
     },
   };
-}
-
-export function withSavedTasks(routine: Routine, tasks: Task[]): Routine {
-  const entries = routine.entries.map(entry =>
-    'task' in entry
-      ? { ...entry, task: tasks.find(({ id }) => id === entry.task.id) ?? entry.task }
-      : entry
-  );
-  return { ...routine, entries };
 }

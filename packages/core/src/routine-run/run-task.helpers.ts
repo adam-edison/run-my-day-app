@@ -27,6 +27,6 @@ export function toInterruptedTask(task: Task, request: InterruptStepRequest): Ta
     : task;
 }
 
-function isTaskRunnable(task: Task): boolean {
+export function isTaskRunnable(task: Task): boolean {
   return runnableStatuses.has(task.status);
 }

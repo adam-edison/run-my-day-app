@@ -12,6 +12,7 @@ export default function BlockEditor() {
   return (
     <ScreenLayout title="Edit block" breadcrumbs={<Breadcrumbs root={blocksRoot} trail={[]} />}>
       <BlockEditorScreen
+        id={id}
         onDone={() => goBackOr('/blocks')}
         onOpenAnnouncements={() =>
           router.push({ pathname: '/blocks/[id]/announcements', params: { id } })

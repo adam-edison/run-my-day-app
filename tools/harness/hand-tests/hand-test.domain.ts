@@ -52,7 +52,9 @@ export interface HandTestApp {
   address: string | null;
   commit: string | null;
   triedAt: string | null;
+  refusedCommit: string | null;
   refusedMain: string | null;
+  isMainMerged: boolean;
 }
 
 export interface ListedHandTest {
@@ -67,6 +69,16 @@ export interface ListedHandTest {
   submission: Submission | undefined;
   isWaiting: boolean;
 }
+
+export const NEW_APP: HandTestApp = {
+  state: 'starting',
+  address: null,
+  commit: null,
+  triedAt: null,
+  refusedCommit: null,
+  refusedMain: null,
+  isMainMerged: false,
+};
 
 export const EMPTY_ENTRY: CaseEntry = {
   result: null,

@@ -9,11 +9,13 @@ import { PageList } from '../../navigation/components/PageList.component';
 import { blocksRoot } from '../../navigation/trail';
 import { rowMinHeight } from '../../theme/theme.domain';
 import { useBlockLists } from '../hooks/use-block-lists.hook';
+import { useBlockOutlooks } from '../hooks/use-block-outlooks.hook';
 import { BlockListMessage } from './BlockListMessage.component';
 import { BlockRow } from './BlockRow.component';
 
 export function ArchivedBlocksScreen() {
   const { hasFailed, moment, refresh } = useBlockLists();
+  const outlooks = useBlockOutlooks(moment);
   useScreenTitleNote({ text: blocksRoot.name, place: 'above' });
   const notice = useContext(NextPageNoticeContext);
   useNoticeToast(notice);
@@ -35,7 +37,7 @@ export function ArchivedBlocksScreen() {
       data={blocks}
       keyExtractor={block => block.id}
       renderItem={(block, index) => (
-        <BlockRow block={block} moment={moment} isStriped={index % 2 === 1} />
+        <BlockRow block={block} outlooks={outlooks} isStriped={index % 2 === 1} />
       )}
     />
   );

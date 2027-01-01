@@ -91,7 +91,10 @@ export function toFoundBlocksText(foundCount: number, blockCount: number): strin
   return `${foundCount} of ${toBlockCountText(blockCount)}`;
 }
 
-export function toBlockRowLabel(name: string, { nextText, overMinutes }: BlockOutlook): string {
+export function toBlockRowLabel(
+  name: string,
+  { nextText, overMinutes }: Pick<BlockOutlook, 'nextText' | 'overMinutes'>
+): string {
   const overText = overMinutes > 0 ? toOverText(overMinutes) : null;
   return [name, nextText, overText].filter(part => part !== null).join(', ');
 }

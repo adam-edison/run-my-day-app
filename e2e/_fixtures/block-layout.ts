@@ -1,11 +1,11 @@
 import { expect, type Page } from '@playwright/test';
 
-import type { GoogleServiceFake } from '../../apps/server/tests/_fakes/google/google-service.fake';
 import { addBlock } from './blocks';
-import type { BlockPagesSetup } from './blocks.domain';
+import type { BlockPagesSetup, CalendarBlockSetup } from './blocks.domain';
 import { keptRunControls } from './kept-run';
 import { createManualView } from './manual-views';
 import { addRoutine, addTask } from './routine-run';
+import { toGoogleEvent } from './google-events';
 import { checkScreen } from './screen-fit';
 
 export async function checkBlockPages(
@@ -77,9 +77,43 @@ export async function checkBlockPages(
   });
 }
 
+export async function checkSchedulePage(
+  page: Page,
+  { google, longName }: CalendarBlockSetup
+): Promise<void> {
+  const list = page.getByRole('list', { name: /^(?:Week of|\w+day,)/ });
+  const nextDay = page.getByRole('button', { name: 'Next day' });
+  const callId = await addTask(page, { title: 'Call' });
+  const routineId = await addRoutine(page, 'Calls', [callId]);
+  await addBlock(page, { name: 'Evening', contents: [{ routineId }] });
+  const [calendar] = google.calendarEvents.calendars;
+  const eveningEvent = toGoogleEvent('Evening', { fromMinutes: 60, toMinutes: 90 });
+  calendar?.events.push(eveningEvent);
+
+  await checkScreen(page, 'Schedule with the running block with a long name', async () => {
+    await page.goto('/schedule');
+    await expect(list.getByRole('link', { name: longName })).toBeVisible();
+    await expect(list.getByRole('listitem').nth(1)).toBeVisible();
+  });
+
+  await checkScreen(page, 'the week in Schedule', async () => {
+    await page.getByRole('radio', { name: 'Week' }).click();
+    const evening = list.getByRole('link', { name: /Evening, 5 min of 30 min$/ });
+    await expect(evening.first()).toBeVisible();
+  });
+
+  await checkScreen(page, 'the last day that was read in Schedule', async () => {
+    await page.getByRole('radio', { name: 'Day' }).click();
+    await nextDay.click();
+    await nextDay.click();
+    await expect(page.getByText(/^Your calendar has been read until/)).toBeVisible();
+    await expect(page.getByText('No blocks on this day.')).toBeVisible();
+  });
+}
+
 export async function checkBlockRun(
   page: Page,
-  { google, longName }: { google: GoogleServiceFake; longName: string }
+  { google, longName }: CalendarBlockSetup
 ): Promise<void> {
   const { current, done, pause, resume, runBar } = keptRunControls(page);
   const stretch = await addTask(page, { title: `Stretch before ${longName}` });
@@ -94,21 +128,8 @@ export async function checkBlockRun(
     headers: { 'x-csrf-token': 'orpc' },
     failOnStatusCode: true,
   });
-  const now = Date.now();
-  google.calendarEvents.calendars = [
-    {
-      calendarId: 'calendar-29',
-      events: [
-        {
-          id: 'long-block',
-          status: 'confirmed',
-          summary: longName,
-          start: { dateTime: new Date(now - 60_000).toISOString() },
-          end: { dateTime: new Date(now + 1_800_000).toISOString() },
-        },
-      ],
-    },
-  ];
+  const longEvent = toGoogleEvent(longName, { fromMinutes: -1, toMinutes: 30 });
+  google.calendarEvents.calendars = [{ calendarId: 'calendar-29', events: [longEvent] }];
 
   await checkScreen(page, 'the message that a block has too much work', async () => {
     await page.goto('/tasks');

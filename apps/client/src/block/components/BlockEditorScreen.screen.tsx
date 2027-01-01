@@ -11,7 +11,7 @@ import { useBlockLists } from '../hooks/use-block-lists.hook';
 import { BlockEditorForm } from './BlockEditorForm.component';
 import { BlockEditorMessage } from './BlockEditorMessage.component';
 
-export function BlockEditorScreen({ onDone, onOpenAnnouncements }: BlockEditorScreenProps) {
+export function BlockEditorScreen({ id, onDone, onOpenAnnouncements }: BlockEditorScreenProps) {
   const editor = useOpenBlock();
   const { hasFailed, moment, refresh } = useBlockLists();
   const { state } = editor;
@@ -39,6 +39,7 @@ export function BlockEditorScreen({ onDone, onOpenAnnouncements }: BlockEditorSc
       />
       {isLoaded && moment !== null ? (
         <BlockEditorForm
+          id={id}
           editor={editor}
           moment={moment}
           onOpenAnnouncements={onOpenAnnouncements}

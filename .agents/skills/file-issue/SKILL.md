@@ -35,7 +35,7 @@ node_modules/.bin/tsx tools/github/run-github.script.ts milestones list
 
 ## 3. Suggest the area labels
 
-The `area: ` labels name the parts of the app, and the work outside it, that a ticket changes. The harness compares them to pick the ticket that shares the fewest areas with unfinished work. Read the labels and what each one covers:
+The `area: ` labels name the parts of the app, and the work outside it, that a ticket changes. The harness builds only one ticket in each area at a time, and plans the next one meanwhile. A missing label lets two tickets change the same files, and a label too many makes a ticket wait. Read the labels and what each one covers:
 
 ```bash
 node_modules/.bin/tsx tools/github/run-github.script.ts labels list --prefix "area: "

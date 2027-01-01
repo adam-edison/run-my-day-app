@@ -1,9 +1,10 @@
-import type { BlockScreenMoment } from '@run-my-day/core/block-screen';
+import type { PlanViewMoment } from '@run-my-day/core/plan-view';
 
 import type { useBlockEditor } from './hooks/use-block-editor.hook';
 
 export interface BlockEditorFormProps {
+  id: string;
   editor: ReturnType<typeof useBlockEditor>;
-  moment: BlockScreenMoment;
+  moment: PlanViewMoment;
   onOpenAnnouncements: () => void;
 }

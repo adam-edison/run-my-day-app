@@ -5,6 +5,7 @@ import type { BlockScreenLists } from '../../../src/block-screen/block-screen';
 import type { CalendarEvent } from '../../../src/calendar/calendar';
 import type { Routine } from '../../../src/routine/routine';
 import {
+  listBlocksOnNow,
   listGoingStepRuns,
   type LoggedRunEnd,
   type LoggedRunStart,
@@ -19,7 +20,8 @@ import type { TaskView } from '../../../src/task-view/task-view.domain';
 import { BackgroundListener } from '../announcement/background-listener';
 import { openRunActor, toRunStore } from '../routine-run/routine-run';
 import { toTestView } from '../task-view/test-view';
-import { emptyLists, toBlockApis, withSavedTasks } from './block-apis';
+import { emptyLists, toBlockApis } from './block-apis';
+import { withSavedTasks } from './saved-routine';
 import { toMoment } from './timed-events';
 
 type TaskApi = RoutineRunApis['taskApi'];
@@ -114,6 +116,10 @@ export class CalendarDay {
 
   get goingStepRuns() {
     return listGoingStepRuns(this.requireActor().getSnapshot());
+  }
+
+  get blocksOnNow() {
+    return listBlocksOnNow(this.requireActor().getSnapshot(), Date.now());
   }
 
   get message() {
