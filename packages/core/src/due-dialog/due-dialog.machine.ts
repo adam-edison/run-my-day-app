@@ -15,10 +15,7 @@ import {
 import { toCustomDoneContents, toCustomInput } from './due-dialog-custom-context.helpers';
 import { isDraftInvalid, setDialogDue, toDraftErrorContents } from './due-dialog.helpers';
 import {
-  isEndCountChosen,
-  isEndCountInvalid,
-  isEndDateChosen,
-  isEndsInvalid,
+  endsGuards,
   toCountErrorContents,
   toEndCalendarContents,
   toEndCountContents,
@@ -44,6 +41,7 @@ import {
 import {
   isTimeDraftClockTime,
   toClockOpenContents,
+  toFullTimeContents,
   toHourContents,
   toMinuteContents,
   toRestoredTimeContents,
@@ -58,10 +56,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
     guards: {
       isDraftInvalid: isDraftInvalid,
       isRepeatDateMissing: isRepeatDateMissing,
-      isEndsInvalid: isEndsInvalid,
-      isEndDateChosen: isEndDateChosen,
-      isEndCountChosen: isEndCountChosen,
-      isEndCountInvalid: isEndCountInvalid,
+      ...endsGuards,
       isTimeDraftClockTime: isTimeDraftClockTime,
     },
     actions: {
@@ -72,6 +67,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
       recordRepeatDateError: assign(toRepeatDateErrorContents),
       forgetRepeatDateError: assign(toRepeatDateErrorForgotten),
       recordTime: assign(toTimeContents),
+      completeTime: assign(toFullTimeContents),
       recordTimeZone: assign(toTimeZoneContents),
       recordMissed: assign(toMissedContents),
       openClock: assign(toClockOpenContents),
@@ -186,12 +182,13 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
           draftChanged: { actions: 'recordDraft' },
           dateCleared: { actions: 'clearDate' },
           timeChanged: { actions: 'recordTime' },
+          timeLeft: { actions: 'completeTime' },
           timeZoneChosen: { actions: 'recordTimeZone' },
           missedChosen: { actions: 'recordMissed' },
           setPressed: [
-            { guard: 'isDraftInvalid', actions: 'recordDraftError' },
-            { guard: 'isRepeatDateMissing', actions: 'recordRepeatDateError' },
-            { guard: 'isEndsInvalid', actions: 'recordEndsError' },
+            { guard: 'isDraftInvalid', actions: ['completeTime', 'recordDraftError'] },
+            { guard: 'isRepeatDateMissing', actions: ['completeTime', 'recordRepeatDateError'] },
+            { guard: 'isEndsInvalid', actions: ['completeTime', 'recordEndsError'] },
             { target: 'closed', actions: ['setDue', 'returnFocus'] },
           ],
           dismissed: { target: 'closed', actions: ['returnFocus'] },

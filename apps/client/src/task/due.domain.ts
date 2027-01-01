@@ -86,6 +86,7 @@ export interface DueTimeControls {
   isClockOpen: boolean;
   clockMode: ClockMode;
   onChange: (time: string) => void;
+  onLeave: () => void;
   onOpenClock: () => void;
   onChooseHour: (hour: number) => void;
   onChooseMinute: (minute: number) => void;

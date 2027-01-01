@@ -13,13 +13,15 @@ export async function checkTimeZoneAndTimeErrorInDueDialog(page: Page): Promise<
 
   await checkTimeZoneInDueDialog(page);
 
-  await field.fill('09:00');
-  await expect.poll(() => isTimeFieldLaidOut(page)).toBe(true);
+  for (const time of ['09:00', '12:34 pm']) {
+    await field.fill(time);
+    await expect.poll(() => isTimeFieldLaidOut(page)).toBe(true);
+  }
 
   await checkScreen(page, 'the due dialog with an error under the time', async () => {
     await field.fill('25:99');
     await dialog.getByRole('button', { name: 'Set date' }).click();
-    await expect(dialog.getByText(/^Enter the time as/)).toBeVisible();
+    await expect(dialog.getByText(/^Enter a time, /)).toBeVisible();
     await expect.poll(() => isTimeFieldLaidOut(page)).toBe(true);
   });
 
