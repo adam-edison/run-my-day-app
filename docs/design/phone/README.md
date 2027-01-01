@@ -70,7 +70,7 @@ mockup are samples.
   - Back on the phone or in the browser does the same. You are on a step, and you open Sounds. When you go
     Back, you see the step again.
   - Settings is never remembered. When you press Plan in Settings, you see the last page of Plan.
-  - When you close or reload the app, the other pages are forgotten.
+  - The app still remembers these pages after you reload it, or close it and open it again.
   - The arrow at the top left still goes to the page before, such as from a step to its task.
 - Plan has Schedule, Routines, Blocks, Tasks, and Notes. Only the pictures of Schedule and Blocks show
   Schedule in the upper bar. The other pictures are older.
