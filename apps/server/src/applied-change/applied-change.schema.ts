@@ -3,7 +3,7 @@ import { jsonb, pgTable, unique, uuid } from 'drizzle-orm/pg-core';
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 import type { AppliedCompletion } from './applied-change.domain';
 
-export const appliedChange = pgTable(
+export const appliedChange = pgTable.withRLS(
   'applied_change',
   {
     ...createSharedColumns(),
@@ -14,4 +14,4 @@ export const appliedChange = pgTable(
     unique('applied_change_user_id_change_id_unique').on(table.userId, table.changeId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

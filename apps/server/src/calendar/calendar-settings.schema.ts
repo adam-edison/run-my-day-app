@@ -4,7 +4,7 @@ import { check, integer, pgTable, uniqueIndex } from 'drizzle-orm/pg-core';
 
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 
-export const calendarSettings = pgTable(
+export const calendarSettings = pgTable.withRLS(
   'calendar_settings',
   {
     ...createSharedColumns(),
@@ -18,4 +18,4 @@ export const calendarSettings = pgTable(
     uniqueIndex('calendar_settings_user_id_index').on(table.userId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

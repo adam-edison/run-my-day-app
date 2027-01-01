@@ -3,7 +3,7 @@ import { check, pgTable, text, timestamp, unique } from 'drizzle-orm/pg-core';
 
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 
-export const blocksCalendar = pgTable(
+export const blocksCalendar = pgTable.withRLS(
   'blocks_calendar',
   {
     ...createSharedColumns(),
@@ -16,4 +16,4 @@ export const blocksCalendar = pgTable(
     unique('blocks_calendar_user_id_calendar_id_unique').on(table.userId, table.calendarId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

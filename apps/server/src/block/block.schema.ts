@@ -8,7 +8,7 @@ import {
 } from '../database/user-data-table.schema';
 import { BLOCK_NAME_INDEX } from './block.domain';
 
-export const block = pgTable(
+export const block = pgTable.withRLS(
   'block',
   {
     ...createArchivableItemColumns(),
@@ -37,4 +37,4 @@ export const block = pgTable(
     ),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);
