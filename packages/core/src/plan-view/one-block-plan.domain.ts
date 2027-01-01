@@ -34,7 +34,7 @@ export interface OneBlockSection {
   rows: OneBlockRow[];
 }
 
-export interface OneBlockCalendar {
+interface OneBlockCalendar {
   weekdays: string[];
   cells: PlanCell[];
 }
