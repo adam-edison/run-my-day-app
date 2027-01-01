@@ -159,7 +159,7 @@ function toSettingFields(
 ): HistoryField[] {
   return [
     toField('Extra completions', extraCompletions, toOnOff),
-    toField('Say when it resumes', announcesResuming, toOnOff),
+    toField('Announce this task when it resumes', announcesResuming, toOnOff),
   ].flat();
 }
 
@@ -186,7 +186,7 @@ function toStepFields(event: HistoryStepEvent, toField: HistoryFieldMaker): Hist
     toField('Loops', loopCount, toLoops),
     toField('Wait for done', waitForDone, toOnOff),
     toField('Runs in the background', runsInBackground, toOnOff),
-    toField('Say when it starts', announcesStart, toOnOff),
+    toField('Announce this step when it starts', announcesStart, toOnOff),
     toField('Sounds and vibrations', startSounds, toStartSoundList),
     toField('Music', music, toMusic),
   ].flat();
