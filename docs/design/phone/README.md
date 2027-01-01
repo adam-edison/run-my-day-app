@@ -249,6 +249,10 @@ mockup are samples.
   - A block that has ended is not listed. The block that runs now has the color of what runs now.
   - Under the last day, a line says until when the calendar has been read.
   - "Too full" lists only the overbooked blocks, under their days.
+    - It shows today and the 6 days after it. A day without an overbooked block is not listed.
+    - Without an overbooked block, a message says "No block has too much work in the next 7 days."
+    - When the calendar has been read for fewer days, the line under the last day says until when. The
+      message is then "No block has too much work."
   - "Unscheduled" lists the tasks that no block reaches before their due date, under the reason.
   - "Too full", "Unscheduled", and the plan of one block each have their own ticket.
 - The three-dot menu of a view that you made has Plan, which opens the plan of that view (#961). The
