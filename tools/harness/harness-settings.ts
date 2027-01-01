@@ -14,6 +14,7 @@ const CLONE_FOLDER = new RegExp(`/${CLONE_NAME}\\d+$`);
 const TAILSCALE_PATH = '/Applications/Tailscale.app/Contents/MacOS/Tailscale';
 const PAGE_PORT = 3099;
 const PAGE_HTTPS_PORT = 4142;
+const NO_TIMEOUT_MILLISECONDS = 0;
 const SHORT_TIMEOUT_MILLISECONDS = 30_000;
 const CLAUDE_TIMEOUT_MILLISECONDS = 90_000;
 const DOWNLOAD_TIMEOUT_MILLISECONDS = 600_000;
@@ -57,6 +58,7 @@ export function readHarness(longestWaitSeconds = COMMAND_WAIT_SECONDS): Harness 
       imageFilePath: join(CODE_FOLDER, 'docker/harness/Dockerfile'),
     },
     github: openGitHubWith(settings, longestWaitSeconds),
+    caffeinate: { path: 'caffeinate', timeoutMilliseconds: NO_TIMEOUT_MILLISECONDS },
     claude: { path: 'claude', timeoutMilliseconds: CLAUDE_TIMEOUT_MILLISECONDS },
     git: { path: 'git', timeoutMilliseconds: DOWNLOAD_TIMEOUT_MILLISECONDS },
     npm: { path: 'npm', timeoutMilliseconds: DOWNLOAD_TIMEOUT_MILLISECONDS },

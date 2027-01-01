@@ -48,6 +48,7 @@ export interface Harness {
   page: PageProgram;
   containers: ContainerPrograms;
   github: GitHub;
+  caffeinate: OutsideProgram;
   claude: OutsideProgram;
   git: OutsideProgram;
   npm: OutsideProgram;
