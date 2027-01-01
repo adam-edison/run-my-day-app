@@ -69,9 +69,20 @@ mockup are samples.
     Back, you see the step again.
   - When you press the one that you are already in, you see the list that you came from. For example, you
     open a task in Tasks, and then a step. When you press Plan there, you see Tasks.
+    When you opened the page in another way, such as by its address, you see the first page of that part.
+  - A block that you open from Home belongs to Home. Home stays lit, and pressing Home later shows that
+    block again.
   - Settings is never remembered. When you press Plan in Settings, you see the last page of Plan.
+  - The page of a running routine is never remembered either. You see Routines instead, and the routine
+    keeps running.
+  - The app asks "Leave without your unsaved changes?" before you go from a page with an error, such as
+    a task without a name. "Keep editing" stays on the page. "Leave without them" goes on, and the page
+    later shows what was saved.
+  - Undo and Redo forget their changes when you go to another part.
   - The app still remembers these pages after you reload it, or close it and open it again. For example,
     you close the app on a step. The next day, you open it on Home. You press Plan, and you see the step.
+    The page then starts at its top.
+  - When you sign out, the app forgets these pages.
   - The arrow at the top left still goes one level up, such as from a step to its task. It also does
     this when you came back to the step from Music.
 - Plan has Schedule, Routines, Blocks, Tasks, and Notes. Only the pictures of Schedule and Blocks show
