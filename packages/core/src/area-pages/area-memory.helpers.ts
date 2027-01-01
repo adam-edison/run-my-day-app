@@ -47,6 +47,18 @@ export function rememberPages(memory: AreaMemory, stack: PageStack): AreaMemory 
   return JSON.stringify(next) === JSON.stringify(memory) ? memory : next;
 }
 
+export function withKnownPages(memory: AreaMemory, pageNames: readonly string[]): AreaMemory {
+  const entries = Object.entries(memory.areas).map(([area, { list, pages }]) => [
+    area,
+    {
+      list: list !== null && pageNames.includes(list.name) ? list : null,
+      pages: pages.filter(({ name }) => pageNames.includes(name)),
+    },
+  ]);
+  const areas: AreaMemory['areas'] = Object.fromEntries(entries);
+  return { ...memory, areas };
+}
+
 function findRememberedArea(page: OpenPage, { shown, areas }: AreaMemory): PageArea {
   const names = [shown, 'Home', 'Plan', 'Progress', 'Music'] as const;
   const area = names.find(name => {

@@ -129,6 +129,7 @@ type LeaveEvent =
 
 export interface BlockedLeaveInput {
   isLeaveBlocked: boolean;
+  hasError: boolean;
   isDone: boolean;
   onDone: () => void;
   send: (event: LeaveEvent) => void;

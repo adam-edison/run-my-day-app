@@ -65,6 +65,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   });
   const leaveActions = useBlockedLeave({
     isLeaveBlocked: state.isLeaveBlocked,
+    hasError: state.saveStatus === 'invalid',
     isDone: state.phase === 'done',
     onDone,
     send,

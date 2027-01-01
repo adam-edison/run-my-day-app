@@ -53,6 +53,8 @@ describe('the saved pages', () => {
     'not JSON',
     '{"userId":"user-1"}',
     '{"userId":"user-1","memory":{"shown":"Plan","areas":{"Plan":{"list":null,"pages":[]}}}}',
+    '{"userId":"user-1","memory":{"shown":"Plan","areas":{"Plan":{"list":null,"pages":[' +
+      '{"name":"tasks/[id]","state":{"index":3,"routes":[{"name":"index"}]}}]}}}}',
   ])('reads nothing from the damaged text %s', stored => {
     expect(readStoredAreaMemory('user-1', stored)).toEqual(emptyAreaMemory);
   });

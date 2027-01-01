@@ -65,7 +65,7 @@ describe('pressing a button that you already used', () => {
     });
   });
 
-  it('closes a task that you left without its changes', () => {
+  it('opens a task again that you left without its changes', () => {
     const list = { key: 'a', name: 'tasks/index' };
     const task = { key: 'b', name: 'tasks/[id]', params: { id: 't1' } };
     const stack = { routes: [list, task] };
@@ -73,7 +73,7 @@ describe('pressing a button that you already used', () => {
 
     expect(toAreaMove({ stack, memory, area: 'Music', closedKeys: ['b'] })).toEqual({
       type: 'showPages',
-      pages: [list, { name: 'library/index' }],
+      pages: [list, { name: 'tasks/[id]', params: { id: 't1' } }, { name: 'library/index' }],
     });
   });
 

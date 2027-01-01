@@ -59,7 +59,9 @@ function toShownMove({ stack, memory, area, closedKeys }: AreaMoveInput): AreaMo
     page =>
       openPages.find(open => open.key === page.key && isSamePage(open, page)) ?? withoutKeys(page)
   );
-  const keptPages = otherPages.filter(({ key = '' }) => !closedKeys.includes(key));
+  const keptPages = otherPages.map(page =>
+    closedKeys.includes(page.key ?? '') ? withoutKeys(page) : page
+  );
   return { type: 'showPages', pages: [...keptPages, ...withListBelow(areaPages, area)] };
 }
 

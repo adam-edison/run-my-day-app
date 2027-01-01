@@ -5,7 +5,13 @@ import { LeaveGuardsContext } from '../leave-guards.context';
 import type { LeaveRequest } from '../leave-guards.domain';
 import type { BlockedLeaveInput } from '../navigation.domain';
 
-export function useBlockedLeave({ isLeaveBlocked, isDone, onDone, send }: BlockedLeaveInput) {
+export function useBlockedLeave({
+  isLeaveBlocked,
+  hasError,
+  isDone,
+  onDone,
+  send,
+}: BlockedLeaveInput) {
   const blockedLeave = useRef<LeaveRequest | null>(null);
   const { key: pageKey } = useRoute();
   const addLeaveGuard = useContext(LeaveGuardsContext);
@@ -27,8 +33,8 @@ export function useBlockedLeave({ isLeaveBlocked, isDone, onDone, send }: Blocke
   });
 
   useEffect(() => {
-    return isLeaveBlocked ? addLeaveGuard(pageKey, askToLeave) : undefined;
-  }, [addLeaveGuard, isLeaveBlocked, pageKey]);
+    return hasError ? addLeaveGuard(pageKey, askToLeave) : undefined;
+  }, [addLeaveGuard, hasError, pageKey]);
 
   useEffect(() => {
     if (!isDone) {

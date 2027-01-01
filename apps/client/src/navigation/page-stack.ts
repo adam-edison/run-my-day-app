@@ -1,4 +1,4 @@
-import { type AreaMove, type OpenPage, toListPath } from '@run-my-day/core/area-pages';
+import { type AreaMove, type OpenPage, toListPath, withoutKeys } from '@run-my-day/core/area-pages';
 import { type Href, type NavigationState, router } from 'expo-router';
 
 import type { PageContainer, ShowPagesAction } from './page-stack.domain';
@@ -31,9 +31,9 @@ export function openPages(container: PageContainer, pages: readonly OpenPage[]):
   showPages(container, { pages, isNewVisit: true });
 }
 
-export function closePage(container: PageContainer, pageKey: string): void {
+export function reopenPages(container: PageContainer, closedKeys: readonly string[]): void {
   const { routes } = readPageStack(container);
-  const pages = routes.filter(({ key }) => key !== pageKey);
+  const pages = routes.map(page => (closedKeys.includes(page.key) ? withoutKeys(page) : page));
   showPages(container, { pages, isNewVisit: false });
 }
 

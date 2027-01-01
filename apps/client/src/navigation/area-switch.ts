@@ -1,6 +1,12 @@
-import { type AreaName, type PageArea, toAreaMove, toAreaStack } from '@run-my-day/core/area-pages';
+import {
+  type AreaName,
+  type PageArea,
+  toAreaMove,
+  toAreaStack,
+  withKnownPages,
+} from '@run-my-day/core/area-pages';
 
-import { closePage, moveInArea, openPages, readPageStack } from './page-stack';
+import { moveInArea, openPages, readPageStack, reopenPages } from './page-stack';
 import type { AreaSwitchInput } from './page-stack.domain';
 
 export function showArea(
@@ -10,7 +16,7 @@ export function showArea(
 ): void {
   const { container, latestMemory, findLeaveGuards } = input;
   const stack = readPageStack(container);
-  const memory = latestMemory.current;
+  const memory = withKnownPages(latestMemory.current, stack.routeNames);
   const move = toAreaMove({ stack, memory, area, closedKeys });
 
   if (move.type !== 'showPages') {
@@ -23,21 +29,32 @@ export function showArea(
   const [guard] = findLeaveGuards(blockingPages);
 
   if (guard !== undefined) {
-    guard.ask({ onLeave: () => showArea(input, area, [...closedKeys, guard.pageKey]) });
+    guard.ask({
+      onLeave: () => showArea(input, area, [...closedKeys, guard.pageKey]),
+      onStay: () => closedKeys.length > 0 && reopenPages(container, closedKeys),
+    });
     return;
   }
 
   openPages(container, move.pages);
 }
 
-export function askAboutHiddenPage(input: AreaSwitchInput, areaBefore: PageArea): void {
+export function askAboutHiddenPage(
+  input: AreaSwitchInput,
+  areaBefore: PageArea,
+  closedKeys: readonly string[] = []
+): void {
   const { container, latestMemory, findLeaveGuards } = input;
   const stack = readPageStack(container);
   const shownKeys = toAreaStack(stack, latestMemory.current).routes.map(({ key }) => key);
-  const hiddenPages = stack.routes.filter(({ key }) => !shownKeys.includes(key));
+  const settledKeys = [...shownKeys, ...closedKeys];
+  const hiddenPages = stack.routes.filter(({ key }) => !settledKeys.includes(key));
   const [guard] = findLeaveGuards(hiddenPages);
   guard?.ask({
-    onLeave: () => closePage(container, guard.pageKey),
+    onLeave: () => {
+      reopenPages(container, [guard.pageKey]);
+      askAboutHiddenPage(input, areaBefore, [...closedKeys, guard.pageKey]);
+    },
     onStay: () => areaBefore !== 'none' && showArea(input, areaBefore),
   });
 }

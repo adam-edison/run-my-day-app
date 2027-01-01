@@ -5,14 +5,23 @@ import { useAreaLeave } from '../../navigation/hooks/use-area-leave.hook';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
 import type { TaskLeaveInput } from '../task.domain';
 
-export function useTaskLeave({ actor, comments, isLeaveBlocked, isDone, onDone }: TaskLeaveInput) {
+export function useTaskLeave({
+  actor,
+  comments,
+  isLeaveBlocked,
+  hasError,
+  isDone,
+  onDone,
+}: TaskLeaveInput) {
   const { saveStatus, isConfirmingLeave } = comments.state;
   const hasUnsavedComment = saveStatus !== 'saved';
+  const hasCommentError = hasUnsavedComment && saveStatus !== 'saving';
   useLeaveAfterComments(comments.actor, actor);
   useAreaLeave(() => actor.send({ type: 'pageLeft' }));
 
   return useBlockedLeave({
     isLeaveBlocked: isLeaveBlocked || (hasUnsavedComment && !isDone),
+    hasError: hasError || (hasCommentError && !isDone),
     isDone,
     onDone,
     send: event => {

@@ -58,6 +58,34 @@ describe('going to another area from a page with an empty name', () => {
     expect(screen).toHavePathname('/tasks/a/steps/a-step-0');
   });
 
+  it('keeps both pages when you leave the changes of a routine and then keep editing its task', async () => {
+    const shower = toTask('shower', 'Shower', [5]);
+    const { clients } = createRoutineClients([toRoutine('r', 'Morning', [shower])], [shower]);
+    await openTasks(clients, '/routines');
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('link', { name: /^Morning/ }));
+    await user.clear(await screen.findByDisplayValue('Morning'));
+    await act(() => router.push('/tasks/shower'));
+    await user.clear(await screen.findByDisplayValue('Shower'));
+
+    await pressArea('Music');
+    const questionOfRoutine = { name: 'Leave without them', includeHiddenElements: true };
+    await user.press(screen.getByRole('button', questionOfRoutine));
+    await user.press(await screen.findByRole('button', { name: 'Keep editing' }));
+    expect(screen).toHavePathname('/tasks/shower');
+
+    await pressArea('Music');
+    await user.press(screen.getByRole('button', { name: 'Leave without them' }));
+    expect(screen).toHavePathname('/library');
+
+    await act(() => router.back());
+    expect(screen).toHavePathname('/tasks/shower');
+    expect(await screen.findByDisplayValue('Shower')).toBeOnTheScreen();
+    await act(() => router.back());
+    expect(screen).toHavePathname('/routines/r');
+    expect(await screen.findByDisplayValue('Morning')).toBeOnTheScreen();
+  });
+
   it('asks on the page of a routine', async () => {
     const { clients } = createRoutineClients([toRoutine('r', 'Morning', [])], []);
     await openTasks(clients, '/routines/r');
@@ -108,7 +136,10 @@ describe('going to another area from a page with an empty name', () => {
 
     await pressArea('Plan');
     expect(await screen.findByDisplayValue('Workout at home')).toBeOnTheScreen();
-    expect(taskApi.tasks.map(({ title }) => title)).toEqual(['Workout at home']);
+    await waitFor(
+      () => expect(taskApi.tasks.map(({ title }) => title)).toEqual(['Workout at home']),
+      { timeout: 3000 }
+    );
   });
 
   it('asks when you go back to Music from a task that you opened after it', async () => {

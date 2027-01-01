@@ -24,10 +24,9 @@ const openPageSchema: z.ZodType<OpenPage> = z.object({
 
 const openPagesSchema = z.array(openPageSchema).min(1);
 
-const pageStackSchema: z.ZodType<PageStack> = z.object({
-  index: z.int().nonnegative().optional(),
-  routes: openPagesSchema,
-});
+const pageStackSchema: z.ZodType<PageStack> = z
+  .object({ index: z.int().nonnegative().optional(), routes: openPagesSchema })
+  .refine(({ index = 0, routes }) => index < routes.length);
 
 const leftPagesSchema = z.object({
   list: openPageSchema.nullable(),

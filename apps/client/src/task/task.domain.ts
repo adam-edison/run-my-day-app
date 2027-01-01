@@ -42,6 +42,7 @@ export interface TaskLeaveInput {
   actor: TaskEditorActor;
   comments: TaskCommentControls;
   isLeaveBlocked: boolean;
+  hasError: boolean;
   isDone: boolean;
   onDone: () => void;
 }

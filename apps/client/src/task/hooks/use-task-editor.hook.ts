@@ -112,6 +112,7 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
     actor,
     comments,
     isLeaveBlocked: status.isLeaveBlocked,
+    hasError: status.saveStatus === 'invalid',
     isDone: status.phase === 'done',
     onDone,
   });

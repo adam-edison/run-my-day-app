@@ -7,7 +7,7 @@ export {
   type PageArea,
   type PageStack,
 } from './area-pages.domain';
-export { rememberPages, toShownArea } from './area-memory.helpers';
+export { rememberPages, toShownArea, withKnownPages } from './area-memory.helpers';
 export { hasPageBelow, toAreaMove, toAreaStack } from './area-move.helpers';
 export { readStoredAreaMemory, toStoredAreaMemory } from './area-storage.helpers';
-export { toListPath } from './open-page.helpers';
+export { toListPath, withoutKeys } from './open-page.helpers';

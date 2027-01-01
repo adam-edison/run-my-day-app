@@ -70,11 +70,11 @@ mockup are samples.
   - When you press the one that you are already in, you see the list that you came from. For example, you
     open a task in Tasks, and then a step. When you press Plan there, you see Tasks.
     When you opened the page in another way, such as by its address, you see the first page of that part.
-  - A block that you open from Home belongs to Home. Home stays lit, and pressing Home later shows that
-    block again.
+  - A page belongs to the part that you opened it from. For example, you open a block from Home. Home
+    stays lit, and pressing Home later shows that block again.
   - Settings is never remembered. When you press Plan in Settings, you see the last page of Plan.
-  - The page of a running routine is never remembered either. You see Routines instead, and the routine
-    keeps running.
+  - The page of a running routine is never remembered either. You see the page that you opened it from
+    instead, such as Routines, and the routine keeps running.
   - The app asks "Leave without your unsaved changes?" before you go from a page with an error, such as
     a task without a name. "Keep editing" stays on the page. "Leave without them" goes on, and the page
     later shows what was saved.

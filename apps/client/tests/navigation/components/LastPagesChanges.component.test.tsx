@@ -1,10 +1,12 @@
 import { act, screen, userEvent } from '@testing-library/react-native';
 
+import { BlockApiFake } from '../../_fakes/block/block-api.fake';
 import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { DeviceDataFake } from '../../_fakes/device-data/device-data.fake';
 import { RunLogApiFake } from '../../_fakes/routine-run/run-log-api.fake';
 import { DeletedStepTaskApiFake } from '../../_fakes/task/deleted-step-task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { toBlock } from '../../_fixtures/block/block-pages';
 import { readHighlightedRows } from '../../_fixtures/highlighted-rows';
 import { pressArea } from '../../_fixtures/press-area';
 import { openTimedRun, toRunTask } from '../../_fixtures/routine-run/timed-run';
@@ -50,6 +52,22 @@ describe('coming back to Plan after Music', () => {
     await pressArea('Plan', user);
 
     expect(await screen.findByDisplayValue('Morning reset')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
+  });
+
+  it('forgets what Undo could reverse on the page of a block', async () => {
+    const blockApi = new BlockApiFake([toBlock('Chores', { id: 'chores' })]);
+    const { clients } = createRoutineClients([], [], { blockApi });
+    await openTasks(clients, '/blocks/chores');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await user.type(await screen.findByDisplayValue('Chores'), ' today');
+    await act(() => jest.advanceTimersByTimeAsync(5000));
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeEnabled();
+
+    await pressArea('Music', user);
+    await pressArea('Plan', user);
+
+    expect(await screen.findByDisplayValue('Chores today')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
   });
 

@@ -114,6 +114,7 @@ test('Back of the browser leaves a step, the Notes page, a routine, a finished r
     const lastStep = page.getByRole('button', { name: 'Settings of Exercise 30' });
     const title = page.getByRole('form', { name: 'Edit task' }).getByLabel('Title');
     await openTask(page, task);
+    await title.fill('Longer workout');
     await lastStep.scrollIntoViewIfNeeded();
     await expect(title).not.toBeInViewport();
 
@@ -142,6 +143,12 @@ test('Back of the browser leaves a step, the Notes page, a routine, a finished r
     await page.getByRole('tab', { name: 'Music' }).click();
     await expect(page).toHaveURL('/sounds');
     await page.reload();
+    await expect(page.getByRole('button', { name: 'Add a sound file' })).toBeVisible();
+    await page.goBack();
+    await expect(stepName).toHaveValue('Exercise 30');
+    await page.goForward();
+    await expect(page).toHaveURL('/sounds');
+    await page.reload();
     await page.getByRole('tab', { name: 'Plan' }).press('Enter');
     await expect(stepName).toHaveValue('Exercise 30');
     await page.goBack();
@@ -153,7 +160,7 @@ test('Back of the browser leaves a step, the Notes page, a routine, a finished r
   await test.step('Back to Music asks about a task without a name', async () => {
     await page.getByRole('button', { name: 'Back to the task' }).click();
     const title = page.getByRole('form', { name: 'Edit task' }).getByLabel('Title');
-    await expect(title).toHaveValue('Long workout');
+    await expect(title).toHaveValue('Longer workout');
     await page.getByRole('tab', { name: 'Music' }).click();
     await page.getByRole('tab', { name: 'Plan' }).click();
     await title.fill('');
@@ -164,6 +171,6 @@ test('Back of the browser leaves a step, the Notes page, a routine, a finished r
     await page.getByRole('button', { name: 'Leave without them' }).click();
     await expect(page).toHaveURL('/sounds');
     await page.getByRole('tab', { name: 'Plan' }).click();
-    await expect(title).toHaveValue('Long workout');
+    await expect(title).toHaveValue('Longer workout');
   });
 });
