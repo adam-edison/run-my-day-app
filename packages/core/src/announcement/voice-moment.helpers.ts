@@ -21,8 +21,12 @@ export function toVoiceMoment(
     : { voice: first, changesAt: first.endsAt };
 }
 
+export function toVoiceKey(queueId: string, { key }: Pick<QueuedAnnouncement, 'key'>): string {
+  return `${queueId}:${key}`;
+}
+
 function toVoices(queueId: string, announcement: QueuedAnnouncement): Voice[] {
-  const { key, play, heardMilliseconds = 0 } = announcement;
+  const { play, heardMilliseconds = 0 } = announcement;
 
   if (play === null || play.sounds.length === 0) {
     return [];
@@ -30,5 +34,6 @@ function toVoices(queueId: string, announcement: QueuedAnnouncement): Voice[] {
 
   const { startsAt, endsAt } = play;
   const music = toChosenAnnouncementMusic(announcement);
-  return [{ key: `${queueId}:${key}`, startsAt, endsAt, heardMilliseconds, ...music }];
+  const key = toVoiceKey(queueId, announcement);
+  return [{ key, startsAt, endsAt, heardMilliseconds, ...music }];
 }

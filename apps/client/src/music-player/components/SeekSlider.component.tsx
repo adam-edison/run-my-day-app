@@ -11,7 +11,7 @@ const SLIDER_HEIGHT = 18;
 
 export function SeekSlider({ lengthInSeconds, isDisabled }: SeekSliderProps) {
   const { seconds, seek } = useMusicPlace();
-  const place = { value: seconds, largestValue: lengthInSeconds, onChange: seek };
+  const place = { value: seconds, largestValue: lengthInSeconds, isDisabled, onChange: seek };
   const { shownValue, dragProps } = useSliderDrag(place);
   const wholeSeconds = Math.floor(shownValue);
   const placeText = toTrackLengthText(wholeSeconds);

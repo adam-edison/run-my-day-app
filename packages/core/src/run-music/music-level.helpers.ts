@@ -1,5 +1,5 @@
 import type { RunQueues, Voice } from '../announcement/announcement.domain';
-import { toVoiceMoment } from '../announcement/voice-moment.helpers';
+import { toVoiceKey, toVoiceMoment } from '../announcement/voice-moment.helpers';
 import type { MusicMoment } from './run-music.domain';
 
 export const MUSIC_LEAD_MILLISECONDS = 75;
@@ -27,16 +27,24 @@ export function toMusicMoment(
 }
 
 export function toRewindMilliseconds(
-  { rewindsMusic, startsAt, endsAt, heardMilliseconds }: Voice,
-  { now, isRunPaused }: { now: number; isRunPaused: boolean }
+  { key, rewindsMusic, startsAt, endsAt, heardMilliseconds }: Voice,
+  { queues, now }: { queues: RunQueues; now: number }
 ): number {
-  const isSaidAgain = isRunPaused && now < endsAt;
-
-  if (!rewindsMusic || isSaidAgain) {
+  if (!rewindsMusic || isSaidAgain(queues, { key, now })) {
     return 0;
   }
 
   return heardMilliseconds + Math.max(0, Math.min(now, endsAt) - startsAt);
+}
+
+function isSaidAgain(queues: RunQueues, { key, now }: { key: string; now: number }): boolean {
+  return [...queues].some(([id, { announcements }]) =>
+    announcements.some(
+      announcement =>
+        toVoiceKey(id, announcement) === key &&
+        (announcement.play === null || announcement.play.startsAt >= now)
+    )
+  );
 }
 
 function toVoicePercent(voice: Voice | null): number {

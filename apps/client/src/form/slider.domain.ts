@@ -3,6 +3,7 @@ import type { GestureResponderEvent, LayoutChangeEvent } from 'react-native';
 export interface SliderDragInput {
   value: number;
   largestValue: number;
+  isDisabled?: boolean;
   onChange: (value: number) => void;
 }
 
@@ -21,6 +22,5 @@ export interface SliderProps extends SliderDragInput {
   label: string;
   valueText: string;
   height: number;
-  isDisabled?: boolean;
   dragProps: SliderDragProps;
 }

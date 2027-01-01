@@ -4,7 +4,7 @@ import { savedRunSchema } from '../../src/routine-run/saved-run.domain';
 import { toMusicMoment } from '../../src/run-music/run-music';
 import { startAnnouncedRun, toTaskWithSteps } from '../_fixtures/announcement/announced-run';
 import { BackgroundListener } from '../_fixtures/announcement/background-listener';
-import { followAt, toOneStepRun } from '../_fixtures/announcement/one-step-run';
+import { followAt, followDayAt, toOneStepRun } from '../_fixtures/announcement/one-step-run';
 import { toRoutine } from '../_fixtures/routine-editor/ready-routine-editor';
 import { startRoutine } from '../_fixtures/routine-run/background-run';
 import { reopenKeptRun, startKeptRunOf, toRunStore } from '../_fixtures/routine-run/routine-run';
@@ -91,6 +91,18 @@ describe('the routine that decides what the music does', () => {
     await startRoutine(actor, 'Evening');
 
     expect(listener.readAnnouncementMusic()).toContain('Dry: pause');
+  });
+
+  it('is the routine of the current step when the app says that a block starts', () => {
+    const step = toOneStepRun({ routineName: 'Cleaning', stepTitle: 'Dishes', startedAt: 0 });
+    const state = { ...step, announcementMusic: 'pause' as const };
+    const blockStart = { key: 'work', text: 'Work', dueAt: 5000 };
+
+    const queues = followDayAt([{ runId: 'cleaning', state }], [blockStart], 5000);
+
+    expect(queues.get('day')?.announcements).toMatchObject([
+      { text: 'Work', announcementMusic: 'pause' },
+    ]);
   });
 
   it('is no routine for a task that you start by itself', () => {

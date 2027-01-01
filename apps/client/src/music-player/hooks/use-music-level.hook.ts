@@ -5,7 +5,6 @@ import {
   toMusicChangeAt,
   toMusicMoment,
   toRewindMilliseconds,
-  toRunMusic,
 } from '@run-my-day/core/run-music';
 import { type ContextType, useContext, useEffect, useRef, useState } from 'react';
 
@@ -22,7 +21,7 @@ export function useMusicLevel(actor: MusicPlayerActor): void {
 
   useEffect(() => {
     const now = clock.now().getTime();
-    const { queues, musicChangesAt, isRunPaused } = toSoundsDuringMusic(followed);
+    const { queues, musicChangesAt } = toSoundsDuringMusic(followed);
     const reachedAt = Math.max(now, changedAt);
     const moment = toMusicMoment({ queues, musicChangesAt }, reachedAt);
     const { levelPercent, voice, changesAt } = moment;
@@ -31,7 +30,7 @@ export function useMusicLevel(actor: MusicPlayerActor): void {
     lastVoice.current = voice;
 
     if (before !== null && isOtherVoice) {
-      const rewind = toRewindMilliseconds(before, { now: reachedAt, isRunPaused });
+      const rewind = toRewindMilliseconds(before, { queues, now: reachedAt });
       actor.send({ type: 'voiceEnded', rewindSeconds: rewind / MILLISECONDS_PER_SECOND });
     }
 
@@ -53,10 +52,9 @@ export function useMusicLevel(actor: MusicPlayerActor): void {
 function toSoundsDuringMusic(followed: ContextType<typeof FollowedSoundsContext>) {
   if (followed === null) {
     const queues: RunQueues = new Map();
-    return { queues, musicChangesAt: Number.POSITIVE_INFINITY, isRunPaused: false };
+    return { queues, musicChangesAt: Number.POSITIVE_INFINITY };
   }
 
   const { queues, snapshot } = followed;
-  const { phase } = toRunMusic(snapshot, false);
-  return { queues, musicChangesAt: toMusicChangeAt(snapshot), isRunPaused: phase === 'paused' };
+  return { queues, musicChangesAt: toMusicChangeAt(snapshot) };
 }

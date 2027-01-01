@@ -4,6 +4,7 @@ import type { BackgroundTask } from '../routine-run/background-task.domain';
 import { listFirstBackgroundSteps } from '../routine-run/background-task.helpers';
 import { isGoingPhase } from '../routine-run/run-list-state.helpers';
 import { toPauseEndsAt } from '../routine-run/run-pause.helpers';
+import type { RunStep } from '../routine-run/run-step.domain';
 import type { AnnouncementMusicSettings } from '../run-music/announcement-music.domain';
 import type {
   AnnouncedRun,
@@ -13,7 +14,7 @@ import type {
   FollowedRuns,
 } from './announcement.domain';
 import { followAnnouncements } from './announcement-queue.helpers';
-import { toShownMusicSettings } from './routine-path.helpers';
+import { toShownMusicSettings, toStepRoutine } from './routine-path.helpers';
 import { toStepAnnouncements } from './run-announcements.helpers';
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -28,7 +29,9 @@ export function followBackgroundTask(
   const host = runs.find(
     ({ runId, state }) => runId === task.hostRunId && isGoingPhase(state.phase)
   );
-  const announced = listLaterStarts(task, host?.state ?? toShownMusicSettings(runs)).filter(
+  const announced = listLaterStarts(task, step =>
+    host === undefined ? toShownMusicSettings(runs) : toStepRoutine(host.state, step)
+  ).filter(
     ({ key, dueAt }) =>
       (dueAt >= moment.now || queuedKeys.includes(key)) &&
       !isDuringPause(dueAt, paused) &&
@@ -50,7 +53,10 @@ export function listPausedRun(runs: FollowedRuns['runs']): AnnouncedRun[] {
   return isPlaying ? [] : paused.slice(-1);
 }
 
-function listLaterStarts(task: BackgroundTask, host: AnnouncementMusicSettings): DueAnnouncement[] {
+function listLaterStarts(
+  task: BackgroundTask,
+  toMusic: (step: RunStep) => AnnouncementMusicSettings
+): DueAnnouncement[] {
   const steps = listFirstBackgroundSteps(task.steps);
   const starts: DueAnnouncement[] = [];
   let dueAt = task.startedAt;
@@ -63,9 +69,9 @@ function listLaterStarts(task: BackgroundTask, host: AnnouncementMusicSettings):
     }
 
     if (index > 0 && index >= task.currentIndex) {
-      const routine = step.routines.at(-1) ?? host;
+      const music = toMusic(step);
       const resumed = { ...step, isResumed: false };
-      const announcements = toStepAnnouncements(resumed, { index, dueAt }, routine);
+      const announcements = toStepAnnouncements(resumed, { index, dueAt }, music);
       starts.push(...announcements);
     }
   }

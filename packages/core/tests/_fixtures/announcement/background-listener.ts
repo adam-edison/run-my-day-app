@@ -53,6 +53,10 @@ export class BackgroundListener {
     );
   }
 
+  readQueues(): RunQueues {
+    return this.queues;
+  }
+
   private listAnnouncements() {
     return [...this.queues.values()].flatMap(queue => queue.announcements);
   }
