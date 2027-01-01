@@ -1,3 +1,4 @@
+import type { PageArea } from '@run-my-day/core/area-pages';
 import type { CapturedItem } from '@run-my-day/core/name-capture';
 import type { NewTaskValues } from '@run-my-day/core/task-view-picker';
 
@@ -19,6 +20,7 @@ export interface CaptureInput {
   isShown: boolean;
   isPhone: boolean;
   isExpired: boolean;
+  shownArea: PageArea;
 }
 
 export type CaptureKind = StepKind | SavedKind;

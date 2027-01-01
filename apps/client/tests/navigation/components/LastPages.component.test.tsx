@@ -82,6 +82,26 @@ describe('the last page of Home, Plan, Progress, and Music', () => {
     expect(screen).toHavePathname('/');
   });
 
+  it('shows a task that you add and open in Music in Plan, and keeps Sounds in Music', async () => {
+    const { clients } = createRoutineClients([], []);
+    await openTasks(clients, '/sounds');
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'Add' }));
+    await user.type(screen.getByLabelText('Task title'), 'Buy guitar strings');
+    await user.press(screen.getByRole('button', { name: 'Add and open' }));
+    expect(await screen.findByDisplayValue('Buy guitar strings')).toBeOnTheScreen();
+    expect(getArea('Plan')).toBeSelected();
+
+    await pressArea('Music');
+    expect(screen).toHavePathname('/sounds');
+
+    await pressArea('Plan');
+    expect(await screen.findByDisplayValue('Buy guitar strings')).toBeOnTheScreen();
+
+    await pressArea('Plan');
+    expect(screen).toHavePathname('/tasks');
+  });
+
   it('shows the whole day again when you press Plan and then Home', async () => {
     await openBlockPages('/');
     await act(() => router.push('/day'));

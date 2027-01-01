@@ -29,7 +29,12 @@ export function AppNavigation({ isShown, isExpired = false, children }: AppNavig
   const isPhone = useScreenSizeName() === 'phone';
   const isSidebarShown = isShown && !isPhone;
   const isBottomBarShown = isShown && isPhone && !isBottomBarHidden;
-  const capture = useCapture({ isShown, isPhone, isExpired });
+  const capture = useCapture({
+    isShown,
+    isPhone,
+    isExpired,
+    shownArea: areaPages.shownArea,
+  });
   const [limit, setLimit] = useState<TaskViewLimit | null>(null);
   const viewLimit = useMemo(() => ({ limit, share: setLimit }), [limit]);
 

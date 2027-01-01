@@ -72,6 +72,8 @@ mockup are samples.
     When you opened the page in another way, such as by its address, you see the first page of that part.
   - A page belongs to the part that you opened it from. For example, you open a block from Home. Home
     stays lit, and pressing Home later shows that block again.
+  - A new item always opens in Plan. For example, you are in Library, and you add a task with "Add and
+    open". You see the task, and Plan is lit. When you press Music, you see Library again.
   - Settings is never remembered. When you press Plan in Settings, you see the last page of Plan.
   - The page of a running routine is never remembered either. You see the page that you opened it from
     instead, such as Routines, and the routine keeps running.
