@@ -20,3 +20,9 @@ export interface NumberDialogProps {
   onClose: () => void;
   onSave: () => void;
 }
+
+export interface WholeNumberDialogInput {
+  value: number;
+  largestValue: number;
+  onSave: (value: number) => void;
+}

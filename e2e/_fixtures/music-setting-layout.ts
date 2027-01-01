@@ -17,14 +17,30 @@ async function checkRoutineMusicScreens(page: Page, routineId: string): Promise<
     .getByRole('button', { name: 'Music, What is already playing' })
     .filter({ visible: true });
 
-  await checkScreen(page, 'a routine without a playlist', async () => {
+  await checkScreen(page, 'a routine with what is already playing', async () => {
     await page.goto(`/routines/${routineId}`);
     await expect(music).toBeVisible();
   });
 
-  await checkScreen(page, 'the music of a routine without a playlist', async () => {
+  await checkScreen(page, 'the music of a routine with what is already playing', async () => {
     await music.click();
     await expect(page.getByRole('button', { name: 'Back to the routine' })).toBeVisible();
+  });
+
+  await checkScreen(page, 'the number of the lower music with an error', async () => {
+    await page.getByRole('button', { name: 'Lower it to, 40 %' }).click();
+    await page.getByRole('textbox', { name: 'Lower it to' }).fill('101');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Use a number from 0 to 100.')).toBeVisible();
+  });
+
+  await checkScreen(page, 'the music of a routine that pauses it', async () => {
+    await page.getByRole('button', { name: 'Close' }).click();
+    await page.getByRole('button', { name: 'During announcements, Lower the music' }).click();
+    await page.getByRole('menuitemradio', { name: 'Pause the music' }).click();
+    await expect(
+      page.getByRole('button', { name: 'During announcements, Pause the music' })
+    ).toBeVisible();
   });
 
   await checkScreen(page, 'the choice of music for a routine with 20 playlists', async () => {

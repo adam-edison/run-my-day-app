@@ -9,7 +9,7 @@ import type { SeekSliderProps } from '../music-player.domain';
 
 const SLIDER_HEIGHT = 18;
 
-export function SeekSlider({ lengthInSeconds }: SeekSliderProps) {
+export function SeekSlider({ lengthInSeconds, isDisabled }: SeekSliderProps) {
   const { seconds, seek } = useMusicPlace();
   const place = { value: seconds, largestValue: lengthInSeconds, onChange: seek };
   const { shownValue, dragProps } = useSliderDrag(place);
@@ -28,6 +28,7 @@ export function SeekSlider({ lengthInSeconds }: SeekSliderProps) {
         largestValue={lengthInSeconds}
         valueText={`${placeText} of ${lengthText}`}
         height={SLIDER_HEIGHT}
+        isDisabled={isDisabled}
         dragProps={dragProps}
         onChange={seek}
       />

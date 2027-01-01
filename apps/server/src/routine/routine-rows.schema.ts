@@ -13,6 +13,9 @@ export const routineColumns = {
   announcesEnd: routine.announcesEnd,
   musicType: routine.musicType,
   musicPlaylistId: routine.musicPlaylistId,
+  announcementMusic: routine.announcementMusic,
+  loweredMusicPercent: routine.loweredMusicPercent,
+  rewindsMusic: routine.rewindsMusic,
   isArchived: routine.isArchived,
 };
 

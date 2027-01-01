@@ -1,15 +1,21 @@
 import { toRoutine } from '../routine-editor/ready-routine-editor';
 import { vi } from 'vitest';
 
-import type { PlayableSound, TimedSound } from '../../../src/announcement/announcement.domain';
+import type {
+  PlayableSound,
+  TimedSound,
+  Voice,
+} from '../../../src/announcement/announcement.domain';
 import {
   type AnnouncementQueue,
   followRun,
   openAnnouncementQueue,
   type QueuedAnnouncement,
+  type RunQueues,
 } from '../../../src/announcement/announcement';
 import type { Routine } from '../../../src/routine/routine';
 import { type RunListActor, toRoutineRunState } from '../../../src/routine-run/routine-run';
+import { toMusicMoment } from '../../../src/run-music/run-music';
 import type { Step, Task } from '../../../src/task/task';
 import { toTask } from '../routine-editor/ready-routine-editor';
 import { startRunOf, toMarkedDone } from '../routine-run/routine-run';
@@ -80,6 +86,15 @@ export class RunListener {
 
   readPlanned(): string[] {
     return this.queue.announcements.map(toSoundLine);
+  }
+
+  readQueues(): RunQueues {
+    return new Map([['run', this.queue]]);
+  }
+
+  readVoice(): Voice | null {
+    const input = { queues: this.readQueues(), musicChangesAt: Number.POSITIVE_INFINITY };
+    return toMusicMoment(input, Date.now()).voice;
   }
 
   readPlayed(): string[] {

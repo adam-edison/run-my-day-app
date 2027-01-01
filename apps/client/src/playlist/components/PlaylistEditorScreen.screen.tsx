@@ -46,7 +46,13 @@ export function PlaylistEditorScreen({ id, onDone }: PlaylistEditorScreenProps) 
         undoControls={null}
         menuItems={toPlaylistMenuItems(editor)}
         extraAction={
-          <IconButton label={`Play ${state.name}`} icon={Play} isInBar onPress={player.playAll} />
+          <IconButton
+            label={`Play ${state.name}`}
+            icon={Play}
+            isInBar
+            disabled={player.isAppSpeaking}
+            onPress={player.playAll}
+          />
         }
         onLeave={editor.requestLeave}
         onClose={onDone}

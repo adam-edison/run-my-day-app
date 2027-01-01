@@ -302,9 +302,17 @@ the routine starts -> your own music stops, and Calm plays
 the routine ends   -> your own music goes on from where it stopped
 ```
 
-While an announcement plays, the background music ducks or pauses, by a setting on each routine, duck by default. Ducking fades the music down to a set level, 40% of its volume by default, before the announcement starts, and fades it back up when the announcement ends. Pausing fades the music out before the announcement starts, and when the announcement ends, the music rewinds 2 seconds and fades back in.
+While the app speaks, the music gets lower or pauses. Every routine sets this, also one that is set to "What is already playing" or "No music". The sounds of a step count as speaking too.
 
-When a new step changes the music, the music from before fades out to silence before the announcement starts. The new music starts together with the announcement, and fades in to the lower level. When the announcement ends, it fades up to its volume. The music that comes back after a task or an inner routine does the same. Your own music ducks too while a routine runs. Only the opening announcement of a routine plays before the music of that routine starts, as "Start" below describes.
+- **Lower the music:** the music fades down just before the app speaks, and plays on at a part of its volume, 40% at first. It fades up again after that. At 0% you hear no music, but the track plays on. At 100% the music does not change.
+- **Pause the music:** the music fades out just before the app speaks. After that, it goes on from where it stopped, and fades in.
+- **Rewind after announcements:** after each announcement, the music rewinds by the time that the app spoke. This works with both choices. The track never rewinds past its beginning, so the track before it never plays again. When you pause the run while the app speaks, the app says the words again after you resume. The music then rewinds by both parts of the speech together.
+- **Which routine counts:** an announcement of a step uses the settings of the routine that holds the step. The start and the end of a routine use the settings of that routine. Every other announcement, such as the warning before the end of a block, uses the settings of the routine of the current step. Without a routine, the music goes down to 40% and does not rewind.
+- **Two announcements in a row:** the music comes back for half a second between them.
+- **The music controls:** while the app speaks, you cannot play, pause, skip, or move the music in the app. With "Pause the music", the music bar looks as if you paused the music.
+- **A change during a run:** a run keeps the settings that it started with. A change counts from the next run.
+
+When a new step changes the music, the music from before fades out to silence before the announcement starts. With "Lower the music", the new music starts together with the announcement, and fades in to the lower level. When the announcement ends, it fades up to its volume. With "Pause the music", the new music starts when the announcement ends. The music that comes back after a task or an inner routine does the same, and it does not rewind. Your own music gets lower or pauses too while a routine runs. Only the opening announcement of a routine plays before the music of that routine starts, as "Start" below describes.
 
 The music fades down, or out, within the last 0.1 seconds before the announcement. It fades up, or in, in half a second. When the time of a step runs out, the app knows the end in advance, so the fade starts before it, and the announcement plays on time. When you press "Done" or skip a step while music plays, the fade starts at once, and the announcement plays within 0.1 seconds. A song that follows the end of another song in the same playlist starts at its volume, without a fade-in.
 
@@ -317,10 +325,24 @@ the time of "Stretch" runs out at 5:00.0
 ```
 
 ```text
-Workout routine, music "Rock", during-announcement setting: pause
-1:19.9  the announcement is near -> Rock fades out
-1:20.0  "10 seconds left" starts -> Rock is silent, and pauses at 1:20.0
-1:22.5  the announcement ends    -> Rock resumes at 1:18.0 and fades in
+Workout routine, music "Rock", during announcements: pause the music
+"Rock" is at 1:20.0, and the app speaks for 2.5 seconds
+no rewind   -> Rock goes on from 1:20.0
+with rewind -> Rock goes on from 1:17.5
+```
+
+```text
+Workout routine, music "Rock", during announcements: lower the music to 40%
+"Rock" is at 1:20.0, and the app speaks for 2.5 seconds
+no rewind   -> Rock plays at 40% of its volume, and goes on at its full volume from 1:22.5
+with rewind -> Rock plays at 40% of its volume, and goes on at its full volume from 1:20.0
+```
+
+```text
+Morning routine, music "Calm", during announcements: pause the music
+  Step "Make bed"                                                     -> Calm pauses
+  Cleaning, music "What is already playing", during announcements: lower the music
+    Step "Sweep floor"                                                -> Calm gets lower
 ```
 
 Each routine has these music settings:
@@ -336,9 +358,12 @@ Each routine has these music settings:
 | Shuffle                    | on or off                      | off                |
 | During your own pause      | keep playing, or pause         | pause              |
 | Stop task                  | none, or a task in the routine | none               |
+| During announcements       | lower the music, or pause it   | lower the music    |
+| Lower it to                | 0% to 100% of the volume       | 40%                |
+| Rewind after announcements | on or off                      | off                |
 
 - **Start:** the music starts when the routine's opening announcement ends. With "music before announcements" set, the music starts that long before the opening announcement. With a fade-in, the music rises evenly from silence to its volume over the fade length, and the first step's announcement plays when the fade ends. With both set, the opening announcement plays at the later of the two ends.
-- **Resume:** the stopped position is kept per playlist, so every routine that resumes a playlist continues from the same place. Every stop of a resuming routine saves the position: a block end, the routine's completion, its stop task, a pause, and a sound mode that turns music off. Resuming starts the back-up length before the saved position. A routine set to start from the beginning neither reads nor saves the position. Music never rewinds except by the resume back-up and the 2-second rewind after a pause during an announcement.
+- **Resume:** the stopped position is kept per playlist, so every routine that resumes a playlist continues from the same place. Every stop of a resuming routine saves the position: a block end, the routine's completion, its stop task, a pause, and a sound mode that turns music off. Resuming starts the back-up length before the saved position. A routine set to start from the beginning neither reads nor saves the position. Music never rewinds except by the resume back-up and by "Rewind after announcements".
 - **Playlist end:** with repeat, the playlist starts again at its volume, with no fade-in. With go silent on a resuming routine, a playlist that played to its end asks "Playlist finished. Start over, or change?", and the block waits. Start over plays it from the beginning. Change plays the playlist you pick from the beginning and saves it as the routine's music.
 - **Shuffle:** a shuffled playlist plays in a random order, with a new order each time it repeats. With resume, it continues the same shuffled order from the saved track, and no track repeats until every track has played.
 - **Stop task:** with a stop task set, the music plays until that task is done. Otherwise it plays until the outermost routine ends.

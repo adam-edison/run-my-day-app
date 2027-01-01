@@ -9,6 +9,8 @@ import {
   withTypedName,
 } from '../editor/list-draft-changes.helpers';
 import type { RoutineSettings, UpdateRoutineRequest } from '../routine/routine.domain';
+import { toRoutineSettings, withChangedSettings } from '../routine/routine-settings.helpers';
+import { toChosenAnnouncementMusic } from '../run-music/announcement-music.helpers';
 import { toMusicSetting } from '../run-music/music-setting.helpers';
 import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import type { EntryDraft, RoutineDraft, RoutineDraftChange } from './routine-editor.domain';
@@ -22,9 +24,9 @@ export function toRoutineDraftChange(
 }
 
 export function hasRoutineDraftChange(change: RoutineDraftChange): boolean {
-  const { announcesStart, announcesEnd, music } = change;
-  const settings = [announcesStart, announcesEnd, music];
-  return hasListDraftChange(change) || settings.some(setting => setting !== undefined);
+  const settings = toRoutineSettings(change);
+  const changed = Object.values(settings);
+  return hasListDraftChange(change) || changed.some(setting => setting !== undefined);
 }
 
 export function hasUnsentRoutineChange({
@@ -40,9 +42,7 @@ export function applyRoutineDraftChange(
   draft: RoutineDraft,
   change: RoutineDraftChange
 ): RoutineDraft {
-  const { announcesStart = draft.announcesStart, announcesEnd = draft.announcesEnd } = change;
-  const { music = draft.music } = change;
-  return { ...applyListDraftChange(draft, change), announcesStart, announcesEnd, music };
+  return { ...applyListDraftChange(draft, change), ...withChangedSettings(draft, change) };
 }
 
 export function mergeRoutineDrafts(
@@ -77,11 +77,13 @@ function toSettingsChange(before: RoutineDraft, after: RoutineDraft): RoutineSet
   return toChangedFields(settingsBefore, settingsAfter);
 }
 
-function toFullSettings({ announcesStart, announcesEnd, music }: RoutineSettings): RoutineSettings {
+function toFullSettings(settings: RoutineSettings): RoutineSettings {
+  const { announcesStart, announcesEnd, music } = settings;
   return {
     announcesStart: isAnnouncementOn(announcesStart),
     announcesEnd: isAnnouncementOn(announcesEnd),
     music: toMusicSetting(music),
+    ...toChosenAnnouncementMusic(settings),
   };
 }
 

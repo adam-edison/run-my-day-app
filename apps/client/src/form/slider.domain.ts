@@ -21,5 +21,6 @@ export interface SliderProps extends SliderDragInput {
   label: string;
   valueText: string;
   height: number;
+  isDisabled?: boolean;
   dragProps: SliderDragProps;
 }

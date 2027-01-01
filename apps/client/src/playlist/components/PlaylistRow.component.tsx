@@ -24,7 +24,13 @@ export function PlaylistRow({ playlist, isStriped, isHighlighted }: PlaylistRowP
       isStriped={isStriped}
       style={styles.row}
     >
-      <IconButton label={`Play ${name}`} icon={Play} isInBar onPress={player.playAll} />
+      <IconButton
+        label={`Play ${name}`}
+        icon={Play}
+        isInBar
+        disabled={player.isAppSpeaking}
+        onPress={player.playAll}
+      />
     </ItemRow>
   );
 }

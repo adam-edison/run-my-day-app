@@ -1,12 +1,11 @@
 import type { SoundReport, SoundRequest, StartedSound } from '@run-my-day/core/music-player';
-import type { MusicLevel } from '@run-my-day/core/run-music';
 
 import type { LeveledSoundInterface } from '../../../src/music-player/music-player.domain';
 
 export class MusicSoundFake implements LeveledSoundInterface {
   readonly started: SoundRequest[] = [];
   readonly commands: string[] = [];
-  level: MusicLevel = 'full';
+  level = 100;
   isSounding = false;
   private readonly answer: SoundReport;
   private readonly reports: ((event: SoundReport) => void)[] = [];
@@ -30,8 +29,8 @@ export class MusicSoundFake implements LeveledSoundInterface {
     };
   }
 
-  setLevel(level: MusicLevel): void {
-    this.level = level;
+  setLevel(percent: number): void {
+    this.level = percent;
   }
 
   followSounding(onChange: () => void): void {

@@ -456,6 +456,13 @@
       "when": 1799006000000,
       "tag": "0069_blocks_calendars",
       "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1799007000000,
+      "tag": "0070_routine_announcement_music",
+      "breakpoints": true
     }
   ]
 }

@@ -43,6 +43,11 @@ export class BackgroundListener {
     return this.planned.map(toLine);
   }
 
+  readAnnouncementMusic(): string[] {
+    const announcements = [...this.queues.values()].flatMap(queue => queue.announcements);
+    return announcements.map(({ text, announcementMusic }) => `${text}: ${announcementMusic}`);
+  }
+
   private follow(): void {
     const now = Date.now();
     this.hear(sound => sound.startsAt < now);

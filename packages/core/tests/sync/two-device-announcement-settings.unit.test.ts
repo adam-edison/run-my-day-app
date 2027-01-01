@@ -56,4 +56,27 @@ describe('announcement settings changed on one device and another field on the o
       announcesEnd: false,
     });
   });
+
+  it('keeps the choice for the music from one device and its level from the other', () => {
+    const routine: SavedRoutine = {
+      id: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
+      createdAt: '2026-12-15T06:00:00.000Z',
+      name: 'Morning routine',
+      isArchived: false,
+      lastRunAt: null,
+      entries: [],
+    };
+
+    const paused = saveRoutineOnServer(routine, [], { announcementMusic: 'pause' });
+    const lowered = saveRoutineOnServer(paused, [], { loweredMusicPercent: 25 });
+    const all = saveRoutineOnServer(lowered, [], { rewindsMusic: true });
+    const last = saveRoutineOnServer(all, [], { announcementMusic: 'lower' });
+
+    expect(all).toMatchObject({
+      announcementMusic: 'pause',
+      loweredMusicPercent: 25,
+      rewindsMusic: true,
+    });
+    expect(last).toMatchObject({ announcementMusic: 'lower', loweredMusicPercent: 25 });
+  });
 });

@@ -5,6 +5,13 @@ export { toRoutineMusicChoices, toStepMusicChoices } from './music-choices.helpe
 export { routineMusicSchema, stepMusicSchema } from './music-setting.domain';
 export type { RunMusic } from './run-music.domain';
 export { isSameRunMusic, noRunMusic, toRunMusic } from './run-music.helpers';
-export type { MusicLevel, MusicMoment } from './run-music.domain';
-export { MUSIC_LEAD_MILLISECONDS, toMusicMoment } from './music-level.helpers';
+export type { MusicMoment } from './run-music.domain';
+export {
+  MUSIC_LEAD_MILLISECONDS,
+  toMusicMoment,
+  toRewindMilliseconds,
+} from './music-level.helpers';
+export type { AnnouncementMusic } from './announcement-music.domain';
+export { LARGEST_LOWERED_PERCENT } from './announcement-music.domain';
+export { defaultAnnouncementMusic, toChosenAnnouncementMusic } from './announcement-music.helpers';
 export { toMusicChangeAt } from './next-music.helpers';

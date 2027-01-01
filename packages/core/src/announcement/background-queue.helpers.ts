@@ -3,6 +3,7 @@ import { isDuringSleep } from '../block-run/sleep.helpers';
 import type { BackgroundTask } from '../routine-run/background-task.domain';
 import { listFirstBackgroundSteps } from '../routine-run/background-task.helpers';
 import { toPauseEndsAt } from '../routine-run/run-pause.helpers';
+import type { AnnouncementMusicSettings } from '../run-music/announcement-music.domain';
 import type {
   AnnouncedRun,
   AnnouncementMoment,
@@ -22,7 +23,8 @@ export function followBackgroundTask(
 ): AnnouncementQueue {
   const paused = listPausedRun(runs);
   const queuedKeys = queue.announcements.map(({ key }) => key);
-  const announced = listLaterStarts(task).filter(
+  const host = runs.find(({ runId }) => runId === task.hostRunId);
+  const announced = listLaterStarts(task, host?.state ?? {}).filter(
     ({ key, dueAt }) =>
       (dueAt >= moment.now || queuedKeys.includes(key)) &&
       !isDuringPause(dueAt, paused) &&
@@ -44,7 +46,7 @@ export function listPausedRun(runs: FollowedRuns['runs']): AnnouncedRun[] {
   return isPlaying ? [] : paused.slice(-1);
 }
 
-function listLaterStarts(task: BackgroundTask): DueAnnouncement[] {
+function listLaterStarts(task: BackgroundTask, host: AnnouncementMusicSettings): DueAnnouncement[] {
   const steps = listFirstBackgroundSteps(task.steps);
   const starts: DueAnnouncement[] = [];
   let dueAt = task.startedAt;
@@ -57,7 +59,9 @@ function listLaterStarts(task: BackgroundTask): DueAnnouncement[] {
     }
 
     if (index > 0 && index >= task.currentIndex) {
-      const announcements = toStepAnnouncements({ ...step, isResumed: false }, { index, dueAt });
+      const routine = step.routines.at(-1) ?? host;
+      const resumed = { ...step, isResumed: false };
+      const announcements = toStepAnnouncements(resumed, { index, dueAt }, routine);
       starts.push(...announcements);
     }
   }

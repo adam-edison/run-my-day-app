@@ -1,6 +1,8 @@
-import { listRoutines, listRoutinesOfTask } from '../routine-run/inner-run.helpers';
+import { listRoutinesOfTask } from '../routine-run/inner-run.helpers';
 import type { RoutineRunPhase } from '../routine-run/routine-run.domain';
 import type { RunRoutine, RunStep } from '../routine-run/run-step.domain';
+import type { AnnouncementMusicSettings } from '../run-music/announcement-music.domain';
+import { toAnnouncementMusicSettings } from '../run-music/announcement-music.helpers';
 import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import type {
   AnnouncedRun,
@@ -20,6 +22,13 @@ import {
 import { toNextStop } from '../block-run/block-room.helpers';
 import { toBlockEnds, toBlockStarts, toBlockWarnings } from './block-announcements.helpers';
 import { toPlayOrder } from './play-order.helpers';
+import {
+  toCurrentMusicSettings,
+  toRootRoutine,
+  toRoutinePath,
+  toRoutineSpan,
+  toStepRoutine,
+} from './routine-path.helpers';
 
 const announcedPhases = new Set<RoutineRunPhase>(['running', 'paused', 'waiting', 'complete']);
 
@@ -66,7 +75,9 @@ export function toPlannedAnnouncements(
   pauses: PauseSpan[] = []
 ): PlannedAnnouncement[] {
   if (!isRunAnnounced(run)) {
-    return run.phase === 'stopped' ? toBlockEnds(run, run.currentStartedAt) : [];
+    const ends = run.phase === 'stopped' ? toBlockEnds(run, run.currentStartedAt) : [];
+    const current = toCurrentMusicSettings(run);
+    return ends.map(announcement => ({ ...announcement, ...current }));
   }
 
   const order = toPlayOrder(run);
@@ -87,31 +98,46 @@ export function toPlannedAnnouncements(
     return [
       ...toEnds(innerFirst, dueAt),
       ...toStarts(started, dueAt),
-      ...order.steps.slice(index, index + 1).flatMap(step => toStepAnnouncements(step, moment)),
+      ...order.steps.slice(index, index + 1).flatMap(step => {
+        const routine = toStepRoutine(planned, step);
+        return toStepAnnouncements(step, moment, routine);
+      }),
     ];
   });
+  const current = toCurrentMusicSettings(run);
+  const starts = toBlockStarts(run);
+  const ends = [...toBlockWarnings(run, workEndsAt, pauses), ...toBlockEnds(run, workEndsAt)];
   return [
-    ...toBlockStarts(run),
+    ...starts.map(announcement => ({ ...announcement, ...current })),
     ...played,
-    ...toBlockWarnings(run, workEndsAt, pauses),
-    ...toBlockEnds(run, workEndsAt),
+    ...ends.map(announcement => ({ ...announcement, ...current })),
   ];
 }
 
 export function toStepAnnouncements(
   step: RunStep,
-  { index, dueAt }: Pick<StepMoment, 'index' | 'dueAt'>
+  { index, dueAt }: Pick<StepMoment, 'index' | 'dueAt'>,
+  routine: AnnouncementMusicSettings = {}
 ): PlannedAnnouncement[] {
   const { entryKey, taskTitle, stepTitle, isResumed, startSounds } = step;
   const key = `${index}:${entryKey}`;
   const startText = toStepStartText(stepTitle);
+  const music = toAnnouncementMusicSettings(routine);
   const resuming = {
     kind: 'resuming' as const,
     key: `${key}:resuming`,
     text: toResumingText(taskTitle),
     dueAt,
+    ...music,
   };
-  const start = { kind: 'step' as const, key: `${key}:step`, text: startText, dueAt, startSounds };
+  const start = {
+    kind: 'step' as const,
+    key: `${key}:step`,
+    text: startText,
+    dueAt,
+    startSounds,
+    ...music,
+  };
   const isStartAnnounced = isAnnouncementOn(step.announcesStart) && startSounds?.length !== 0;
   return [
     ...(isResumed === true && isAnnouncementOn(step.announcesResuming) ? [resuming] : []),
@@ -150,52 +176,28 @@ function toPastEnds(run: AnnouncedRun): PlannedAnnouncement[] {
 
 function toEnds(routines: RunRoutine[], dueAt: number): PlannedAnnouncement[] {
   const announced = routines.filter(({ announcesEnd }) => isAnnouncementOn(announcesEnd));
-  return announced.map(({ key, name }) => ({
+  return announced.map(({ key, name, ...settings }) => ({
     kind: 'end',
     key: `end:${key}`,
     text: toRoutineCompleteText(name),
     dueAt,
+    ...toAnnouncementMusicSettings(settings),
   }));
 }
 
 function toStarts(routines: RunRoutine[], dueAt: number): PlannedAnnouncement[] {
   const announced = routines.filter(({ announcesStart }) => isAnnouncementOn(announcesStart));
-  return announced.map(({ key, name }) => ({
+  return announced.map(({ key, name, ...settings }) => ({
     kind: 'start',
     key: `${START_KEY}${key}`,
     text: toRoutineStartText(name),
     dueAt,
+    ...toAnnouncementMusicSettings(settings),
   }));
-}
-
-function toRoutineSpan(paths: RunRoutine[][]) {
-  const firstIndexes = new Map<string, number>();
-  const lastIndexes = new Map<string, number>();
-
-  for (const [index, path] of paths.entries()) {
-    for (const { key } of path) {
-      firstIndexes.set(key, firstIndexes.get(key) ?? index);
-      lastIndexes.set(key, index);
-    }
-  }
-
-  return { firstIndexes, lastIndexes };
 }
 
 function listOpenKeys(run: AnnouncedRun, { openTaskIds }: PlayOrder): Set<string> {
   const paths = openTaskIds.map(id => [toRootRoutine(run), ...listRoutinesOfTask(run, id)]);
   const keys = paths.flat().map(({ key, runId = key }) => runId);
   return new Set(keys);
-}
-
-function toRoutinePath(run: AnnouncedRun, step: RunStep): RunRoutine[] {
-  const inner = listRoutines(run, step).map(routine => ({
-    ...routine,
-    key: routine.runId ?? routine.key,
-  }));
-  return [toRootRoutine(run), ...inner];
-}
-
-function toRootRoutine({ name, announcesStart, announcesEnd }: AnnouncedRun): RunRoutine {
-  return { key: 'run', name, announcesStart, announcesEnd };
 }
