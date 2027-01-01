@@ -35,7 +35,7 @@ export class ChannelRefusedError extends Error {
 
 export class BlocksCalendarMissingError extends Error {
   constructor() {
-    super('The chosen calendar is not in the Google calendar list');
+    super('A chosen calendar is not in the Google calendar list');
     this.name = 'BlocksCalendarMissingError';
   }
 }

@@ -6,7 +6,7 @@ export const emptyLists: BlockScreenLists = {
   tasks: [],
   taskViews: [],
   labels: [],
-  calendarRead: { events: [], lastReadAt: null, daysAhead: 2 },
+  calendarRead: { events: [], lastReadAt: null, blocksCalendarReads: [], daysAhead: 2 },
   dayAndTimeHistory: [],
 };
 

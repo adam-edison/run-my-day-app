@@ -21,6 +21,7 @@ export type IconSettingRowProps = PropsWithChildren<{
   icon: ComponentType<IconProps>;
   label: string;
   value?: string;
+  isValueWhole?: boolean;
 }>;
 
 export interface OpenRowProps {

@@ -76,9 +76,8 @@ describe('settings page', () => {
       status: {
         state: 'connected',
         daysAhead: 2,
-        lastReadAt: null,
         calendars: [],
-        blocksCalendar: null,
+        blocksCalendars: [],
       },
       value: 'Connected',
     },

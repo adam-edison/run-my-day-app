@@ -84,24 +84,26 @@ describe('calendar reads of the open app', () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
       daysAhead: 2,
-      lastReadAt: '2026-12-18T15:42:00.000Z',
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
-      blocksCalendar: { id: 'primary', name: 'ada@example.com' },
+      blocksCalendars: [
+        { id: 'primary', name: 'ada@example.com', lastReadAt: '2026-12-18T15:42:00.000Z' },
+      ],
     });
     calendarApi.holdRead();
     const session = new SessionFake('signed-in');
 
     await openSignedInScreens(createAppClientsFake({ calendarApi, session }), '/settings/calendar');
-    expect(await screen.findByText('today at 10:42')).toBeOnTheScreen();
+    expect(await screen.findByText('Last read today at 10:42')).toBeOnTheScreen();
     await act(async () =>
       calendarApi.finishHeldRead({
         events: [],
         lastReadAt: '2026-12-18T15:45:00.000Z',
+        blocksCalendarReads: [{ id: 'primary', lastReadAt: '2026-12-18T15:45:00.000Z' }],
         daysAhead: 2,
       })
     );
 
-    expect(await screen.findByText('today at 10:45')).toBeOnTheScreen();
+    expect(await screen.findByText('Last read today at 10:45')).toBeOnTheScreen();
   });
 
   it('shows no last read time after a disconnect when the earlier read had finished', async () => {
@@ -109,9 +111,10 @@ describe('calendar reads of the open app', () => {
       const calendarApi = new CalendarApiFake({
         state: 'connected',
         daysAhead: 2,
-        lastReadAt: '2026-12-18T15:42:00.000Z',
         calendars: [{ id: 'primary', name: 'ada@example.com' }],
-        blocksCalendar: { id: 'primary', name: 'ada@example.com' },
+        blocksCalendars: [
+          { id: 'primary', name: 'ada@example.com', lastReadAt: '2026-12-18T15:42:00.000Z' },
+        ],
       });
       const session = new SessionFake('signed-in');
 
@@ -123,7 +126,7 @@ describe('calendar reads of the open app', () => {
       await user.press(await screen.findByRole('button', { name: 'Disconnect Google Calendar' }));
 
       expect(await screen.findByText('Google Calendar is not connected.')).toBeOnTheScreen();
-      expect(screen.queryByText('today at 10:42')).toBeNull();
+      expect(screen.queryByText('Last read today at 10:42')).toBeNull();
     });
   });
 
@@ -131,27 +134,29 @@ describe('calendar reads of the open app', () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
       daysAhead: 2,
-      lastReadAt: '2026-12-18T15:42:00.000Z',
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
-      blocksCalendar: { id: 'primary', name: 'ada@example.com' },
+      blocksCalendars: [
+        { id: 'primary', name: 'ada@example.com', lastReadAt: '2026-12-18T15:42:00.000Z' },
+      ],
     });
     const session = new SessionFake('signed-in');
 
     await openSignedInScreens(createAppClientsFake({ calendarApi, session }), '/settings/calendar');
     const user = userEvent.setup();
-    expect(await screen.findByText('today at 10:42')).toBeOnTheScreen();
+    expect(await screen.findByText('Last read today at 10:42')).toBeOnTheScreen();
     await user.press(screen.getByRole('tab', { name: 'Plan' }));
     calendarApi.status = {
       state: 'connected',
       daysAhead: 2,
-      lastReadAt: '2026-12-18T15:50:00.000Z',
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
-      blocksCalendar: { id: 'primary', name: 'ada@example.com' },
+      blocksCalendars: [
+        { id: 'primary', name: 'ada@example.com', lastReadAt: '2026-12-18T15:50:00.000Z' },
+      ],
     };
     await user.press(await screen.findByRole('button', { name: 'Account' }));
     await user.press(screen.getByRole('menuitem', { name: 'Settings' }));
     await user.press(await screen.findByRole('link', { name: /^Calendar/ }));
 
-    expect(await screen.findByText('today at 10:50')).toBeOnTheScreen();
+    expect(await screen.findByText('Last read today at 10:50')).toBeOnTheScreen();
   });
 });
