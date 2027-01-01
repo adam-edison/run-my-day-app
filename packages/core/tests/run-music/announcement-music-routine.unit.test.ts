@@ -50,6 +50,26 @@ describe('the routine that decides what the music does', () => {
     ]);
   });
 
+  it('pauses the music from the end of "Cleaning complete" until the end of "Shower"', async () => {
+    const sweep = toTaskWithSteps('Sweep floor', [{ title: 'Sweep floor', estimateSeconds: 60 }]);
+    const cleaning = { ...toRoutine('Cleaning', [sweep]), announcementMusic: 'lower' as const };
+    const shower = toTaskWithSteps('Shower', [{ title: 'Shower', estimateSeconds: 60 }]);
+    const morning = {
+      ...toRoutine('Morning routine', [cleaning, shower]),
+      announcementMusic: 'pause' as const,
+    };
+    const { listener } = await startAnnouncedRun(morning, { 'Cleaning complete': 2, Shower: 1 });
+    await vi.advanceTimersByTimeAsync(60_000);
+    const sweepEndsAt = Date.now();
+    const input = { queues: listener.readQueues(), ...noMusicChange };
+
+    const levels = [-1000, 0, 1999, 2000, 2400, 2500, 3499, 3500].map(
+      after => toMusicMoment(input, sweepEndsAt + after).levelPercent
+    );
+
+    expect(levels).toEqual([100, 40, 40, 0, 0, 0, 0, 100]);
+  });
+
   it('is the routine that holds a background step, also while you do another step', async () => {
     const laundry = toMusicTask('Laundry', [
       ['Wash', 5, undefined, 'background'],

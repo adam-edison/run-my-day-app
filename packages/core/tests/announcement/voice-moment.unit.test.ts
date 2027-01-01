@@ -21,7 +21,7 @@ describe('the moments when the app speaks', () => {
     });
   });
 
-  it('is silent in the half second between two names', () => {
+  it('goes straight from a name to the next one that follows half a second later', () => {
     const queues = toQueues([
       { sound: 'speech', startsAt: 0, endsAt: 600 },
       { sound: 'default', startsAt: 1100, endsAt: 1600 },
@@ -32,12 +32,24 @@ describe('the moments when the app speaks', () => {
       changesAt: 600,
     });
     expect(toVoiceMoment(queues, { now: 600, leadMilliseconds: 0 })).toEqual({
-      voice: null,
-      changesAt: 1100,
+      voice: expect.objectContaining({ startsAt: 1100, endsAt: 1600 }),
+      changesAt: 1600,
     });
     expect(toVoiceMoment(queues, { now: 1100, leadMilliseconds: 0 })).toEqual({
       voice: expect.objectContaining({ startsAt: 1100, endsAt: 1600 }),
       changesAt: 1600,
+    });
+  });
+
+  it('is silent between two names that are more than half a second apart', () => {
+    const queues = toQueues([
+      { sound: 'speech', startsAt: 0, endsAt: 600 },
+      { sound: 'speech', startsAt: 1101, endsAt: 1600 },
+    ]);
+
+    expect(toVoiceMoment(queues, { now: 600, leadMilliseconds: 75 })).toEqual({
+      voice: null,
+      changesAt: 1026,
     });
   });
 

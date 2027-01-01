@@ -1,4 +1,5 @@
 import { toChosenAnnouncementMusic } from '../run-music/announcement-music.helpers';
+import { ANNOUNCEMENT_GAP_MILLISECONDS } from './announcement-queue.helpers';
 import type { QueuedAnnouncement, RunQueues, Voice, VoiceMoment } from './announcement.domain';
 
 export function toVoiceMoment(
@@ -15,7 +16,10 @@ export function toVoiceMoment(
     return { voice: null, changesAt: null };
   }
 
-  const speaksFrom = first.startsAt - leadMilliseconds;
+  const endsJustBefore = voices
+    .map(({ endsAt }) => endsAt)
+    .filter(at => at <= first.startsAt && first.startsAt - at <= ANNOUNCEMENT_GAP_MILLISECONDS);
+  const speaksFrom = Math.min(first.startsAt - leadMilliseconds, ...endsJustBefore);
   return speaksFrom > now
     ? { voice: null, changesAt: speaksFrom }
     : { voice: first, changesAt: first.endsAt };
