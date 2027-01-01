@@ -95,7 +95,7 @@ export {
   toGroupEndKey,
   toMovePlaces,
 } from './step-moves.helpers';
-export type { StepPart, StepSplitError } from './step-split.domain';
+export type { StepPart } from './step-split.domain';
 export { fewestStepParts } from './step-split.domain';
 export {
   changeStepPartCount,

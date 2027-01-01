@@ -11,7 +11,6 @@ import {
 } from '@run-my-day/core/task-menu';
 import {
   type StepPart,
-  type StepSplitError,
   toDueDraft,
   toStepSplitErrors,
   toTaskDraft,
@@ -62,7 +61,7 @@ export function useTaskMenu(page: TaskListPage | null, refreshTasks: () => void)
 
   return {
     open: (held: Task) => send({ type: 'opened', task: held }),
-    splitStep(splitTask: Task, stepId: string, parts: StepPart[]): StepSplitError[] {
+    splitStep(splitTask: Task, stepId: string, parts: StepPart[]): string[] {
       const draft = toTaskDraft(splitTask);
       const errors = toStepSplitErrors(draft, { key: stepId, parts, toKey: () => ids.createId() });
 

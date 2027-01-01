@@ -17,7 +17,7 @@ import { StepPartRow } from './StepPartRow.component';
 
 export function StepSplitForm(props: StepSplitFormProps) {
   const { step, limit } = props;
-  const { parts, nameErrors, splitError, changeCount, changePart, split } = useStepParts(props);
+  const { parts, error, changeCount, changePart, split } = useStepParts(props);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const keepDigits = useKeptDigits(() => setOpenIndex(null));
   const keptDigits = keepDigits(`${parts.length}-${openIndex}`);
@@ -35,7 +35,6 @@ export function StepSplitForm(props: StepSplitFormProps) {
           key={index}
           part={part}
           place={index + 1}
-          error={nameErrors[index] ?? null}
           isTooLong={part.estimateSeconds > mostSeconds}
           onRename={title => changePart(index, { title })}
           onOpenLength={() => setOpenIndex(index)}
@@ -44,7 +43,7 @@ export function StepSplitForm(props: StepSplitFormProps) {
       <ThemedText variant="muted" style={styles.total}>
         {toPartsTotalText(step, parts)}
       </ThemedText>
-      <FormErrorMessage message={splitError} />
+      <FormErrorMessage message={error} />
       <Button title={toSplitText(parts.length)} variant="primary" onPress={split} />
       {openIndex !== null && (
         <StepEstimateDialog

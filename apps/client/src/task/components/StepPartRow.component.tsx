@@ -10,14 +10,7 @@ import { iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { StepPartRowProps } from '../step-split.domain';
 import { toPartLengthLabel, toPartNameLabel } from '../step-split.messages';
 
-export function StepPartRow({
-  part,
-  place,
-  error,
-  isTooLong,
-  onRename,
-  onOpenLength,
-}: StepPartRowProps) {
+export function StepPartRow({ part, place, isTooLong, onRename, onOpenLength }: StepPartRowProps) {
   const styles = useStyles();
   const colors = useThemeColors();
 
@@ -28,7 +21,6 @@ export function StepPartRow({
           label={toPartNameLabel(place)}
           isLabelShown={false}
           value={part.title}
-          errorMessage={error}
           onChangeText={onRename}
         />
       </View>
@@ -54,11 +46,12 @@ export function StepPartRow({
 }
 
 const useStyles = themedStyles((colors, sizes) => ({
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   name: { flex: 1, minWidth: 0 },
   length: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.xs,
     minWidth: 96,
     height: sizes.inputHeight,
     paddingLeft: 12,

@@ -14,13 +14,12 @@ export interface StepSplit {
   toKey: () => string;
 }
 
-export interface StepSplitError {
-  partIndex: number | null;
-  message: string;
-}
-
 export type StepSplitUndo =
   { type: 'undone'; stepChanges: StepChanges } | { type: 'refused'; refusal: 'undoOutdated' };
+
+export type LatestStepSplit =
+  | { type: 'split'; stepChanges: StepChanges }
+  | { type: 'refused'; refusal: 'notFound' | 'stepChanged' };
 
 export interface SavedStepSplit {
   stepId: string;

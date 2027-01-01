@@ -1,4 +1,4 @@
-import { act, userEvent } from '@testing-library/react-native';
+import { act, userEvent, within } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
@@ -77,5 +77,58 @@ describe('"Split" under "Longer than the limit"', () => {
       'Pack gym bag 3',
       'Put on shoes',
     ]);
+  });
+
+  it('shows an error and keeps the step when the split is not saved', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const taskApi = new TaskApiFake([toGymTask('ready')]);
+    jest.spyOn(taskApi, 'saveTask').mockRejectedValueOnce(new Error('The device copy is closed'));
+    const limit = { unit: 'minutes' as const, count: 2 };
+    const taskViewApi = new TaskViewApiFake([toSavedView('gym', 'Gym', { limit })]);
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
+    await chooseView(user, 'Gym');
+
+    await user.press(screen.getByRole('button', { name: 'Split Pack gym bag' }));
+    await user.press(screen.getByRole('button', { name: 'Split into 3 steps' }));
+
+    expect(await screen.findByText('Your change is not saved. Try again.')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Split Pack gym bag' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Undo the split' })).toBeNull();
+  });
+
+  it('says that the task could not be found when it was deleted while the sheet was open', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const taskApi = new TaskApiFake([toGymTask('ready')]);
+    jest
+      .spyOn(taskApi, 'saveTask')
+      .mockResolvedValueOnce({ type: 'rejected', rejection: 'notFound' });
+    const limit = { unit: 'minutes' as const, count: 2 };
+    const taskViewApi = new TaskViewApiFake([toSavedView('gym', 'Gym', { limit })]);
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
+    await chooseView(user, 'Gym');
+
+    await user.press(screen.getByRole('button', { name: 'Split Pack gym bag' }));
+    await user.press(screen.getByRole('button', { name: 'Split into 3 steps' }));
+
+    expect(await screen.findByText('This task could not be found.')).toBeOnTheScreen();
+  });
+
+  it('shows a length over the limit in red, and still splits the step', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const taskApi = new TaskApiFake([toGymTask('ready')]);
+    const limit = { unit: 'minutes' as const, count: 2 };
+    const taskViewApi = new TaskViewApiFake([toSavedView('gym', 'Gym', { limit })]);
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
+    await chooseView(user, 'Gym');
+    await user.press(screen.getByRole('button', { name: 'Split Pack gym bag' }));
+
+    await user.press(screen.getByRole('button', { name: 'One step fewer' }));
+
+    const first = within(screen.getByRole('button', { name: 'Length of step 1, 3 min' }));
+    const second = within(screen.getByRole('button', { name: 'Length of step 2, 2 min' }));
+    expect(first.getByText('3 min')).toHaveStyle({ color: '#A8321F' });
+    expect(second.getByText('2 min')).not.toHaveStyle({ color: '#A8321F' });
+    await user.press(screen.getByRole('button', { name: 'Split into 2 steps' }));
+    expect(await screen.findByText('Split into 2 steps.')).toBeOnTheScreen();
   });
 });

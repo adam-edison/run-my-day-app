@@ -1,5 +1,5 @@
 import type { Task } from '@run-my-day/core/task';
-import type { StepPart, StepSplitError } from '@run-my-day/core/task-editor';
+import type { StepPart } from '@run-my-day/core/task-editor';
 import type { TaskListPage } from '@run-my-day/core/task-screen';
 import type { TooLongStep } from '@run-my-day/core/task-view';
 import { useState } from 'react';
@@ -8,7 +8,7 @@ import type { OpenStepSplit } from '../step-split.domain';
 
 export function useLongStepSplit(
   page: TaskListPage | null,
-  splitStep: (task: Task, stepId: string, parts: StepPart[]) => StepSplitError[]
+  splitStep: (task: Task, stepId: string, parts: StepPart[]) => string[]
 ) {
   const [openSplit, setOpenSplit] = useState<OpenStepSplit | null>(null);
 
@@ -25,7 +25,7 @@ export function useLongStepSplit(
     sheetProps: {
       step: openSplit?.step ?? null,
       onClose: () => setOpenSplit(null),
-      onSplit(parts: StepPart[]): StepSplitError[] {
+      onSplit(parts: StepPart[]): string[] {
         if (openSplit === null) {
           return [];
         }

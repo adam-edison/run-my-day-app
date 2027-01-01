@@ -2,14 +2,31 @@ import { isSameValue, toIds } from '../change/item-changes.helpers';
 import type { StepChanges } from '../task/step-changes.domain';
 import { toStepProgress } from '../task/step-loops.helpers';
 import type { Task } from '../task/task.domain';
-import type { SavedStepSplit, StepSplit, StepSplitUndo } from './step-split.domain';
+import type {
+  SavedStepSplit,
+  StepSplit,
+  LatestStepSplit,
+  StepSplitUndo,
+} from './step-split.domain';
 import { splitStepDraft } from './step-split.helpers';
 import { toDraftChange, toTaskDraft } from './task-draft-changes.helpers';
 
-export function toStepSplitChanges(task: Task, split: StepSplit): StepChanges {
-  const draft = toTaskDraft(task);
-  const splitDraft = splitStepDraft(draft, split);
-  return toDraftChange(draft, splitDraft).stepChanges;
+export function toLatestStepSplit(shown: Task, latest: Task, split: StepSplit): LatestStepSplit {
+  const shownStep = shown.steps.find(({ id }) => id === split.key);
+  const step = latest.steps.find(({ id }) => id === split.key);
+
+  if (step === undefined) {
+    return { type: 'refused', refusal: 'notFound' };
+  }
+
+  const isSameStep =
+    step.title === shownStep?.title && step.estimateSeconds === shownStep.estimateSeconds;
+
+  if (!isSameStep || step.status === 'done') {
+    return { type: 'refused', refusal: 'stepChanged' };
+  }
+
+  return { type: 'split', stepChanges: toStepSplitChanges(latest, split) };
 }
 
 export function toStepSplitUndo(
@@ -32,6 +49,12 @@ export function toStepSplitUndo(
   );
   const { stepChanges } = toDraftChange(draft, { ...draft, steps });
   return { type: 'undone', stepChanges };
+}
+
+function toStepSplitChanges(task: Task, split: StepSplit): StepChanges {
+  const draft = toTaskDraft(task);
+  const splitDraft = splitStepDraft(draft, split);
+  return toDraftChange(draft, splitDraft).stepChanges;
 }
 
 function isAnyStepChanged(before: Task, latest: Task, stepIds: string[]): boolean {

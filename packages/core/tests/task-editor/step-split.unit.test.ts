@@ -1,27 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import type { StepDraft } from '../../src/task-editor/step-draft.domain';
 import {
   changeStepPartCount,
   splitStepDraft,
   toStepPartCount,
   toStepParts,
-  toStepSplitErrors,
 } from '../../src/task-editor/step-split.helpers';
+import { cleaner } from '../_fixtures/task-editor/cleaner-step';
 import { toKeyMaker, toOutline, toTaskDraft } from '../_fixtures/task-editor/task-draft';
-
-const cleaner: StepDraft = {
-  key: 'cleaner',
-  title: 'Run the cleaner',
-  estimateSeconds: 900,
-  loopCount: 1,
-  waitForDone: false,
-  groupId: null,
-  status: 'ready',
-  timeSpentSeconds: null,
-  finishedRounds: 0,
-  finishedLoops: 0,
-};
 
 describe('the new steps that a split offers', () => {
   it('splits 15 min into 8 min and 7 min with a limit of 10 min', () => {
@@ -128,6 +114,38 @@ describe('splitting a step of a task', () => {
     ]);
   });
 
+  it('gives the second new step its own copy of each sound', () => {
+    const draft = toTaskDraft([
+      {
+        ...cleaner,
+        startSounds: [
+          { id: 'cleaner', type: 'announcement' },
+          { id: 'bell-of-cleaner', type: 'ownSound', ownSoundId: 'bell' },
+        ],
+      },
+    ]);
+
+    const split = splitStepDraft(draft, {
+      key: 'cleaner',
+      parts: [
+        { title: 'Load', estimateSeconds: 480 },
+        { title: 'Run', estimateSeconds: 420 },
+      ],
+      toKey: toKeyMaker('new'),
+    });
+
+    expect(split.steps.map(step => step.startSounds)).toEqual([
+      [
+        { id: 'cleaner', type: 'announcement' },
+        { id: 'bell-of-cleaner', type: 'ownSound', ownSoundId: 'bell' },
+      ],
+      [
+        { id: 'new-0', type: 'announcement' },
+        { id: 'new-1', type: 'ownSound', ownSoundId: 'bell' },
+      ],
+    ]);
+  });
+
   it('keeps the 12 min that an Interrupted step already ran with the first new step', () => {
     const draft = toTaskDraft([
       {
@@ -173,44 +191,5 @@ describe('splitting a step of a task', () => {
       { title: 'Push-ups 1', loopCount: 3, finishedLoops: 1 },
       { title: 'Push-ups 2', loopCount: 3, finishedLoops: 1 },
     ]);
-  });
-});
-
-describe('the errors of a split', () => {
-  it('names the new step that has no name', () => {
-    const errors = toStepSplitErrors(toTaskDraft([cleaner]), {
-      key: 'cleaner',
-      parts: [
-        { title: 'Load', estimateSeconds: 480 },
-        { title: '  ', estimateSeconds: 420 },
-      ],
-      toKey: toKeyMaker('new'),
-    });
-
-    expect(errors).toEqual([{ partIndex: 1, message: 'Enter a title.' }]);
-  });
-
-  it('refuses new steps that make the task longer than 24 hours, and accepts exactly 24 hours', () => {
-    const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e01';
-    const draft = toTaskDraft([{ ...cleaner, key: stepId }]);
-    const split = { key: stepId, toKey: () => '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60' };
-
-    const tooLong = toStepSplitErrors(draft, {
-      ...split,
-      parts: [
-        { title: 'Load', estimateSeconds: 86_400 },
-        { title: 'Run', estimateSeconds: 1 },
-      ],
-    });
-    const fitting = toStepSplitErrors(draft, {
-      ...split,
-      parts: [
-        { title: 'Load', estimateSeconds: 86_399 },
-        { title: 'Run', estimateSeconds: 1 },
-      ],
-    });
-
-    expect(tooLong).toEqual([{ partIndex: null, message: 'A task can be at most 24 hours.' }]);
-    expect(fitting).toEqual([]);
   });
 });

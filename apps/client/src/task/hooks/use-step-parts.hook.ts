@@ -9,28 +9,25 @@ import { useState } from 'react';
 import type { ShownStepParts, StepSplitFormProps } from '../step-split.domain';
 
 export function useStepParts({ step, limit, onSplit }: StepSplitFormProps) {
-  const [{ parts, errors }, setShown] = useState<ShownStepParts>(() => {
+  const [{ parts, error }, setShown] = useState<ShownStepParts>(() => {
     const count = toStepPartCount(step.estimateSeconds, limit);
-    return { parts: toStepParts(step, count), errors: [] };
+    return { parts: toStepParts(step, count), error: null };
   });
 
   return {
     parts,
-    splitError: errors.find(({ partIndex }) => partIndex === null)?.message ?? null,
-    nameErrors: parts.map(
-      (_part, index) => errors.find(({ partIndex }) => partIndex === index)?.message ?? null
-    ),
+    error,
     changeCount(count: number): void {
       const changed = changeStepPartCount(step, parts, count);
-      setShown({ parts: changed, errors: [] });
+      setShown({ parts: changed, error: null });
     },
     changePart(index: number, change: Partial<StepPart>): void {
       const changed = parts.map((part, place) => (place === index ? { ...part, ...change } : part));
-      setShown({ parts: changed, errors: [] });
+      setShown({ parts: changed, error: null });
     },
     split(): void {
-      const splitErrors = onSplit(parts);
-      setShown({ parts, errors: splitErrors });
+      const [splitError = null] = onSplit(parts);
+      setShown({ parts, error: splitError });
     },
   };
 }

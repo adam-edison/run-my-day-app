@@ -87,7 +87,7 @@ describe('"Split" on the page of a step', () => {
     await user.clear(screen.getByLabelText('Name of step 2'));
     await user.press(screen.getByRole('button', { name: 'Split into 2 steps' }));
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter a title.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Step 2: Enter a title.');
     expect(screen.getByLabelText('Name of step 2')).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([]);
   });
@@ -115,5 +115,42 @@ describe('"Split" on the page of a step', () => {
 
     expect(await screen.findByLabelText('Edit step')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Split' })).toBeNull();
+  });
+
+  it('is off for a step of 1 second', async () => {
+    const task = toGymTask('ready');
+    const steps = task.steps.map(step => ({ ...step, estimateSeconds: 1 }));
+    const taskApi = new TaskApiFake([{ ...task, steps }]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    await openStep(user, 'Pack gym bag');
+
+    expect(await screen.findByRole('button', { name: 'Split' })).toBeDisabled();
+  });
+
+  it('is missing on the page of a step of an Archived task', async () => {
+    const taskApi = new TaskApiFake([{ ...toGymTask('ready'), status: 'archived' }]);
+    await openTasks(
+      createAppClientsFake({ taskApi }),
+      '/tasks/a/steps/7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f'
+    );
+
+    expect(await screen.findByLabelText('Edit step')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Split' })).toBeNull();
+  });
+
+  it('hides the message with "Undo" after you change the task again', async () => {
+    const taskApi = new TaskApiFake([toGymTask('ready')]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await openStep(user, 'Pack gym bag');
+    await user.press(await screen.findByRole('button', { name: 'Split' }));
+    await user.press(screen.getByRole('button', { name: 'Split into 2 steps' }));
+    expect(await screen.findByText('Split into 2 steps.')).toBeOnTheScreen();
+
+    await user.type(screen.getByLabelText('Title'), '!');
+
+    expect(screen.queryByText('Split into 2 steps.')).toBeNull();
   });
 });

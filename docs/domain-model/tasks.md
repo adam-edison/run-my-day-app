@@ -786,7 +786,7 @@ you redo                        -> "Pay rent" is due Dec 17, postpone count 1
 you move "Fix sink" to Dec 18   -> due Dec 18; Redo has nothing to make again
 ```
 
-Undo of a split puts the old step back with its name and its length, and it removes the other new steps. When one of the new steps changed after the split, such as a new name or a finished loop, the split can no longer be undone.
+Undo of a split puts the old step back with its name and its length, and it removes the other new steps. When one of the new steps changed after the split, such as a new name or a finished loop, the split can no longer be undone. When the step got another name or length, or became Done, before you split it or press Redo, the step stays as it is, and the page says so.
 
 ```text
 Kitchen care view, limit 10 minutes: Clean dishwasher, with its step Run the cleaner 15 min

@@ -11,12 +11,7 @@ import {
   withoutKeys,
   withStepItems,
 } from './step-items.helpers';
-import {
-  fewestStepParts,
-  type StepPart,
-  type StepSplit,
-  type StepSplitError,
-} from './step-split.domain';
+import { fewestStepParts, type StepPart, type StepSplit } from './step-split.domain';
 import { toStepAddErrors } from './task-changes.helpers';
 import type { TaskDraft } from './task-editor.domain';
 
@@ -71,19 +66,18 @@ export function splitStepDraft(draft: TaskDraft, { key, parts, toKey }: StepSpli
   return withStepItems(draft, split);
 }
 
-export function toStepSplitErrors(draft: TaskDraft, split: StepSplit): StepSplitError[] {
-  const nameErrors = split.parts.flatMap(({ title }, partIndex) => {
+export function toStepSplitErrors(draft: TaskDraft, split: StepSplit): string[] {
+  const titleErrors = split.parts.flatMap(({ title }, index) => {
     const issues = taskTitleSchema.safeParse(title).error?.issues ?? [];
-    return issues.slice(0, 1).map(({ message }) => ({ partIndex, message }));
+    return issues.map(({ message }) => `Step ${index + 1}: ${message}`);
   });
 
-  if (nameErrors.length > 0) {
-    return nameErrors;
+  if (titleErrors.length > 0) {
+    return titleErrors;
   }
 
   const splitDraft = splitStepDraft(draft, split);
-  const messages = toStepAddErrors(splitDraft);
-  return messages.map(message => ({ partIndex: null, message }));
+  return toStepAddErrors(splitDraft);
 }
 
 function toNextPart(step: StepDraft, toKey: () => string): StepDraft {

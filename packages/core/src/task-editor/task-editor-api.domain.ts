@@ -21,7 +21,8 @@ type TaskConflict =
   | 'alreadyDone'
   | 'lastStepDeleted'
   | 'repeatDoesNotFit'
-  | 'undoOutdated';
+  | 'undoOutdated'
+  | 'stepChanged';
 
 export type TaskEditorRejection = TaskRejection | 'notFound' | TaskConflict | TaskLimitRefusal;
 

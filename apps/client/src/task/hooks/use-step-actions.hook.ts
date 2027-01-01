@@ -18,7 +18,6 @@ import {
   type StepPart,
   type StepPastePosition,
   type StepPlace,
-  type StepSplitError,
   type TaskEditorActor,
   toAllKeys,
   toCopiedItems,
@@ -63,7 +62,7 @@ export function useStepActions(
       changeDraft(actor, added, 'tapped');
       return { type: 'added', key };
     },
-    splitStep(key: string, parts: StepPart[]): StepSplitError[] {
+    splitStep(key: string, parts: StepPart[]): string[] {
       const draft = readDraft(actor);
       const split = { key, parts, toKey: () => ids.createId() };
       const errors = toStepSplitErrors(draft, split);

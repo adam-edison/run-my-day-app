@@ -8,7 +8,6 @@ import type {
   StepPart,
   StepPastePosition,
   StepPlace,
-  StepSplitError,
 } from '@run-my-day/core/task-editor';
 import type { StartSound } from '@run-my-day/core/task';
 
@@ -79,7 +78,7 @@ interface StepActions {
   groupSelectedSteps: () => void;
   ungroupSelectedGroups: () => void;
   ungroup: (key: string) => void;
-  splitStep: (key: string, parts: StepPart[]) => StepSplitError[];
+  splitStep: (key: string, parts: StepPart[]) => string[];
   markStepDone: (key: string, timeSpentSeconds: number | null) => void;
   setStepReady: (key: string) => void;
 }

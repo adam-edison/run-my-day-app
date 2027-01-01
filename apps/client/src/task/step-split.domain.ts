@@ -1,11 +1,6 @@
 import type { DueCalendarSettings } from '@run-my-day/core/due-dialog';
 import type { Task } from '@run-my-day/core/task';
-import type {
-  HistoryEntry,
-  StepDraft,
-  StepPart,
-  StepSplitError,
-} from '@run-my-day/core/task-editor';
+import type { HistoryEntry, StepDraft, StepPart } from '@run-my-day/core/task-editor';
 import type { TaskMenuNotice } from '@run-my-day/core/task-menu';
 import type { TaskViewLimit } from '@run-my-day/core/task-view';
 
@@ -29,7 +24,7 @@ export interface SplitNotice {
 export interface StepSplitSheetProps {
   step: SplitStep | null;
   limit: TaskViewLimit | null;
-  onSplit: (parts: StepPart[]) => StepSplitError[];
+  onSplit: (parts: StepPart[]) => string[];
   onClose: () => void;
 }
 
@@ -39,13 +34,12 @@ export interface StepSplitFormProps extends Pick<StepSplitSheetProps, 'limit' | 
 
 export interface ShownStepParts {
   parts: StepPart[];
-  errors: StepSplitError[];
+  error: string | null;
 }
 
 export interface StepPartRowProps {
   part: StepPart;
   place: number;
-  error: string | null;
   isTooLong: boolean;
   onRename: (title: string) => void;
   onOpenLength: () => void;

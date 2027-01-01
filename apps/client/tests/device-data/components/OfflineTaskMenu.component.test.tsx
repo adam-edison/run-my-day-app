@@ -5,7 +5,9 @@ import { DeviceServerFake } from '../../_fakes/device-data/device-server.fake';
 import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { createDeviceAppClients } from '../../_fixtures/device-data/device-app-clients';
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
+import { toGymTask } from '../../_fixtures/task/gym-task';
 import { toOneStepTask } from '../../_fixtures/task/one-step-task';
+import { readRowTitles } from '../../_fixtures/task/step-list';
 
 const id = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 
@@ -91,5 +93,33 @@ describe('menu of a held task while the server does not answer', () => {
       { id, completionId: changeId, changeId: expect.any(String) },
     ]);
     expect(screen.getByRole('link', { name: 'Vitamins' })).toBeOnTheScreen();
+  });
+
+  it('splits a step on the device, and sends the new steps once the server answers', async () => {
+    const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const server = new DeviceServerFake({ tasks: [{ ...toGymTask('ready'), id }] });
+    const saveTask = jest.spyOn(server.taskApi, 'saveTask');
+    const clock = new ClockClientFake(new Date('2026-12-16T15:00:00.000Z'));
+    const database = await openDeviceDatabase();
+    await openSignedInScreens(
+      createDeviceAppClients(database, server, clock),
+      `/tasks/${id}/steps/${stepId}`
+    );
+
+    server.fail('saveTask');
+    await user.press(await screen.findByRole('button', { name: 'Split' }));
+    await user.press(screen.getByRole('button', { name: 'Split into 2 steps' }));
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+    expect(readRowTitles()).toEqual(['Pack gym bag 1', 'Pack gym bag 2', 'Put on shoes']);
+
+    server.accept('saveTask');
+    await act(() => jest.advanceTimersByTimeAsync(60_000));
+
+    expect(saveTask.mock.calls[0]?.[0].stepChanges?.steps).toMatchObject({
+      added: [{ title: 'Pack gym bag 2', estimateSeconds: 120 }],
+      changed: [{ id: stepId, title: 'Pack gym bag 1', estimateSeconds: 180 }],
+      deletedIds: [],
+    });
   });
 });
