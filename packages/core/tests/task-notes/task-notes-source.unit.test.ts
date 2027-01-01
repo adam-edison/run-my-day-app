@@ -61,7 +61,7 @@ describe('where formatted task notes start in the Markdown', () => {
           {
             spans: [
               { text: 'Turn off', sourceOffset: 21, isSourceExact: true },
-              { text: ' ', sourceOffset: 29, isSourceExact: true },
+              { text: '\n', sourceOffset: 29, isSourceExact: true },
               { text: 'the water', sourceOffset: 32, isSourceExact: true },
             ],
           },

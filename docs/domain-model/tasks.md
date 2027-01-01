@@ -715,6 +715,23 @@ delete Town   -> status is Ready
 
 A task has notes: one Markdown text with the current facts. Notes can have headers, links, and embedded images. A task also has comments: a dated log of Markdown entries, each of which can have headers, links, and embedded images, like notes. You can add, edit, or delete a comment. The activity log records each comment add, and each comment edit and deletion with the old text. Each comment event records its task.
 
+A single line break in notes or a comment starts a new line. This also works inside a list item and a quote. A line right below a list item, without a mark of its own, belongs to that item. An empty line starts a new paragraph, with more space above it than a new line has. A line break next to an image adds no empty line. This changes only how the app shows the text, never the Markdown.
+
+```text
+The notes on "Fix sink":
+  Turn off the water.
+  Put a bucket under the pipe.
+
+  Call the plumber if it still drips.
+  - Washer
+  the small one
+  - Wrench
+
+you open the task  -> "Turn off the water." and "Put a bucket under the pipe." are two lines of one paragraph
+                   -> "Call the plumber if it still drips." is a new paragraph
+                   -> "Washer" and "the small one" are two lines of one list item, and "Wrench" is the next item
+```
+
 Every header in notes and comments can collapse. A collapsed header hides everything up to the next header of the same or a higher level, so it also hides the smaller headers under it. Text above the first header always shows. A header inside a list item or a quote hides only the text inside that item or quote. A header with nothing under it does not collapse. HTML in notes and comments, such as the `details` and `summary` tags, shows as plain text.
 
 Every header is expanded when you open the task. A header that you collapse stays collapsed while you move between the task's pages, until you leave the task. Editing the notes or a comment shows its whole text. When you stop editing, every header of that text is expanded, and the page shows the place where you finished editing. Adding an image also expands every header of the text. A header that arrives from another device is expanded. You can collapse or expand every header of the notes at once, and every header of the comments at once. Collapsing and expanding also work on a Done, Canceled, or Archived task. They never change the Markdown, so they are not recorded and cannot be undone.

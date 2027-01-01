@@ -17,6 +17,8 @@ import type {
 
 const parser = markdownIt('commonmark');
 
+const lineBreak = '\n';
+
 const blockHandlers: Record<string, NoteTokenHandler> = {
   inline: addTextBlock,
   bullet_list_open: stack => stack.push({ kind: 'list', isOrdered: false, start: 1, items: [] }),
@@ -37,8 +39,8 @@ const inlineHandlers: Record<string, NoteInlineHandler> = {
   text: (style, token) => [toSpan(token.content, style)],
   html_inline: (style, token) => [toSpan(token.content, style)],
   image: (style, token) => [toSpan(token.content, style)],
-  softbreak: style => [toSpan(' ', style)],
-  hardbreak: style => [toSpan('\n', style)],
+  softbreak: style => [toSpan(lineBreak, style)],
+  hardbreak: style => [toSpan(lineBreak, style)],
   code_inline: (style, token) => [{ ...toSpan(token.content, style), isCode: true }],
   strong_open: style => changeStyle(() => (style.boldDepth += 1)),
   strong_close: style => changeStyle(() => (style.boldDepth -= 1)),
@@ -104,12 +106,25 @@ function addParagraphPiece(stack: NoteContainer[], piece: Token[], locator: Note
     return;
   }
 
-  const spans = toSpans(piece, locator);
-  const hasText = spans.some(span => span.text.trim() !== '');
+  const allSpans = toSpans(piece, locator);
+  const spans = dropOuterLineBreaks(allSpans);
+  const hasText = spans.some(hasVisibleText);
 
   if (hasText) {
     addBlock(stack, { type: 'paragraph', spans });
   }
+}
+
+function dropOuterLineBreaks(spans: NoteSpan[]): NoteSpan[] {
+  const firstText = spans.findIndex(hasVisibleText);
+  const lastText = spans.findLastIndex(hasVisibleText);
+  return spans.filter(
+    (span, index) => span.text !== lineBreak || (index > firstText && index < lastText)
+  );
+}
+
+function hasVisibleText(span: NoteSpan): boolean {
+  return span.text.trim() !== '';
 }
 
 function addHtmlBlock(stack: NoteContainer[], token: Token, parse: NoteParse): void {
@@ -178,8 +193,7 @@ function toSpans(tokens: Token[], locator: NoteLocator): NoteSpan[] {
 
   return tokens.flatMap(token => {
     const texts = inlineHandlers[token.type]?.(style, token) ?? [];
-    const needle = token.type === 'softbreak' ? '\n' : undefined;
-    return texts.map(text => locate(locator, text, needle));
+    return texts.map(text => locate(locator, text));
   });
 }
 

@@ -71,4 +71,22 @@ describe('task comments in Markdown', () => {
 
     expect(screen.getByLabelText('Comment of Dec 3')).toHaveProp('value', markdown);
   });
+
+  it('shows a comment with a single line break on two lines', async () => {
+    const taskCommentApi = new TaskCommentApiFake([
+      {
+        id: '11111111-1111-4111-8111-111111111111',
+        createdAt: '2026-12-03T15:00:00.000Z',
+        text: 'Bought the washer.\nIt was the wrong size.',
+      },
+    ]);
+    const taskApi = new TaskApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a/notes');
+
+    expect(
+      await screen.findByText('Bought the washer.\nIt was the wrong size.', {
+        normalizer: text => text,
+      })
+    ).toBeOnTheScreen();
+  });
 });
