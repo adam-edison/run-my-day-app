@@ -15,7 +15,7 @@ export async function checkTimeZoneAndTimeErrorInDueDialog(page: Page): Promise<
     await field.fill('25:99');
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(dialog.getByText(/^Enter the time as/)).toBeVisible();
-    expect(await isTimeLeftOfItsButtons(page)).toBe(true);
+    await expect.poll(() => isTimeLeftOfItsButtons(page)).toBe(true);
   });
 
   await field.press('Tab');
