@@ -1,9 +1,15 @@
 import { listRoutines } from '../routine-run/inner-run.helpers';
+import { isGoingPhase } from '../routine-run/run-list-state.helpers';
 import type { RunRoutine, RunStep } from '../routine-run/run-step.domain';
 import { toRoutineSettings } from '../routine/routine-settings.helpers';
 import type { AnnouncementMusicSettings } from '../run-music/announcement-music.domain';
 import { toAnnouncementMusicSettings } from '../run-music/announcement-music.helpers';
-import type { AnnouncedRun } from './announcement.domain';
+import type { AnnouncedRun, FollowedRuns } from './announcement.domain';
+
+export function toShownMusicSettings(runs: FollowedRuns['runs']): AnnouncementMusicSettings {
+  const shown = runs.filter(({ state }) => isGoingPhase(state.phase)).at(-1);
+  return shown === undefined ? {} : toCurrentMusicSettings(shown.state);
+}
 
 export function toCurrentMusicSettings(run: AnnouncedRun): AnnouncementMusicSettings {
   const step = run.steps[run.currentIndex] ?? run.steps.at(-1);

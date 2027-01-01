@@ -2,6 +2,7 @@ import { toBackgroundEndsAt } from '../routine-run/background-step.helpers';
 import { isDuringSleep } from '../block-run/sleep.helpers';
 import type { BackgroundTask } from '../routine-run/background-task.domain';
 import { listFirstBackgroundSteps } from '../routine-run/background-task.helpers';
+import { isGoingPhase } from '../routine-run/run-list-state.helpers';
 import { toPauseEndsAt } from '../routine-run/run-pause.helpers';
 import type { AnnouncementMusicSettings } from '../run-music/announcement-music.domain';
 import type {
@@ -12,6 +13,7 @@ import type {
   FollowedRuns,
 } from './announcement.domain';
 import { followAnnouncements } from './announcement-queue.helpers';
+import { toShownMusicSettings } from './routine-path.helpers';
 import { toStepAnnouncements } from './run-announcements.helpers';
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -23,8 +25,10 @@ export function followBackgroundTask(
 ): AnnouncementQueue {
   const paused = listPausedRun(runs);
   const queuedKeys = queue.announcements.map(({ key }) => key);
-  const host = runs.find(({ runId }) => runId === task.hostRunId);
-  const announced = listLaterStarts(task, host?.state ?? {}).filter(
+  const host = runs.find(
+    ({ runId, state }) => runId === task.hostRunId && isGoingPhase(state.phase)
+  );
+  const announced = listLaterStarts(task, host?.state ?? toShownMusicSettings(runs)).filter(
     ({ key, dueAt }) =>
       (dueAt >= moment.now || queuedKeys.includes(key)) &&
       !isDuringPause(dueAt, paused) &&

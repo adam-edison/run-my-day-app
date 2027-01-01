@@ -24,7 +24,7 @@ import {
 import { listPausedRun, followBackgroundTask } from './background-queue.helpers';
 import type { AnnouncedDay } from './day-announcements.domain';
 import { followDayAnnouncements } from './day-announcements.helpers';
-import { toCurrentMusicSettings } from './routine-path.helpers';
+import { toShownMusicSettings } from './routine-path.helpers';
 import { START_KEY, toPlannedAnnouncements } from './run-announcements.helpers';
 import { withoutEndsInSleep } from './sleep-silence.helpers';
 
@@ -141,8 +141,7 @@ function withRunMusic(
   announcements: DueAnnouncement[],
   runs: FollowedRuns['runs']
 ): DueAnnouncement[] {
-  const shown = runs.filter(({ state }) => isGoingPhase(state.phase)).at(-1);
-  const music = shown === undefined ? {} : toCurrentMusicSettings(shown.state);
+  const music = toShownMusicSettings(runs);
   return announcements.map(announcement => ({ ...announcement, ...music }));
 }
 
