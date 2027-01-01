@@ -3,7 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import { sendJson } from './google-calendar-list.fake';
 
-interface FakeGoogleEvent {
+export interface FakeGoogleEvent {
   id?: string;
   status?: string;
   summary?: string;
@@ -43,6 +43,7 @@ interface FakeAnswer {
 
 export class GoogleCalendarEventsFake {
   fails = false;
+  failingCalendarIds: string[] = [];
   pageSize = 2500;
   calendars: FakeCalendarEvents[] = [];
   readonly requests: CalendarEventsRequest[] = [];
@@ -114,7 +115,7 @@ export class GoogleCalendarEventsFake {
       pageToken: url.searchParams.get('pageToken'),
     });
 
-    if (this.fails) {
+    if (this.fails || this.failingCalendarIds.includes(calendarId)) {
       return { status: 503, body: { error: { code: 503, message: 'Backend Error' } } };
     }
 

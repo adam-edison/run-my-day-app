@@ -11,7 +11,7 @@ import {
   FAKE_TOKEN_ENCRYPTION_KEY,
 } from '../_fakes/google/google-service.fake';
 import {
-  chooseBlocksCalendar,
+  chooseBlocksCalendars,
   connectCalendar,
   createCalendarApp,
   createCalendarContainer,
@@ -48,7 +48,7 @@ describe('Calendar backup check with PostgreSQL and a fake Google service', () =
         },
       ];
       await connectCalendar(user.agent);
-      await user.agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId });
+      await chooseBlocksCalendars(user.agent, [calendarId]);
     }
 
     const signOut = await sendSignOut({
@@ -88,7 +88,7 @@ describe('Calendar backup check with PostgreSQL and a fake Google service', () =
     const { agent } = await signUpCalendarUser(app, '203.0.113.34');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
     await agent.put('/api/settings/calendar/read-ahead').send({ daysAhead: 30 });
     google.calendarEvents.requests.length = 0;
 

@@ -5,12 +5,12 @@ import type {
   CalendarEvent,
   CalendarEventsRead,
   CalendarStatus,
-  ChooseBlocksCalendarRequest,
+  ChooseBlocksCalendarsRequest,
   ReadAhead,
 } from '@run-my-day/core/calendar';
 import type {
   CalendarApiInterface,
-  ChooseBlocksCalendarResult,
+  ChooseBlocksCalendarsResult,
 } from '@run-my-day/core/calendar-screen';
 import type { CalendarEventsApiInterface } from '@run-my-day/core/day-timeline';
 
@@ -32,7 +32,7 @@ export class CalendarApiFake implements CalendarApiInterface, CalendarEventsApiI
   readonly readDates: string[] = [];
   private heldRead: Promise<CalendarEventsRead> | null = null;
   private readonly heldReadAnswers: ((read: CalendarEventsRead) => void)[] = [];
-  readonly chosenCalendarIds: string[] = [];
+  readonly savedChoices: string[][] = [];
   readonly savedDaysAhead: number[] = [];
 
   constructor(status: CalendarStatus = { state: 'notConnected' }) {
@@ -65,9 +65,9 @@ export class CalendarApiFake implements CalendarApiInterface, CalendarEventsApiI
     return this.status;
   }
 
-  async chooseBlocksCalendar({
-    calendarId,
-  }: ChooseBlocksCalendarRequest): Promise<ChooseBlocksCalendarResult> {
+  async chooseBlocksCalendars({
+    calendarIds,
+  }: ChooseBlocksCalendarsRequest): Promise<ChooseBlocksCalendarsResult> {
     if (this.failsChoose) {
       throw new Error('The server did not answer');
     }
@@ -76,14 +76,18 @@ export class CalendarApiFake implements CalendarApiInterface, CalendarEventsApiI
       return { type: 'chosen', status: this.status };
     }
 
-    const blocksCalendar = this.status.calendars.find(calendar => calendar.id === calendarId);
+    const earlier = this.status.blocksCalendars;
+    const unread = this.status.calendars
+      .filter(({ id }) => !earlier.some(calendar => calendar.id === id))
+      .map(calendar => ({ ...calendar, lastReadAt: null }));
+    const blocksCalendars = [...earlier, ...unread].filter(({ id }) => calendarIds.includes(id));
 
-    if (blocksCalendar === undefined) {
+    if (blocksCalendars.length < calendarIds.length) {
       return { type: 'calendarMissing' };
     }
 
-    this.chosenCalendarIds.push(calendarId);
-    this.status = { ...this.status, blocksCalendar };
+    this.savedChoices.push(calendarIds);
+    this.status = { ...this.status, blocksCalendars };
     return { type: 'chosen', status: this.status };
   }
 
@@ -142,9 +146,11 @@ export class CalendarApiFake implements CalendarApiInterface, CalendarEventsApiI
       throw new Error('The server did not answer');
     }
 
+    const blocksCalendars = this.status.state === 'connected' ? this.status.blocksCalendars : [];
     return {
       events: this.events,
-      lastReadAt: this.status.state === 'connected' ? this.status.lastReadAt : null,
+      lastReadAt: blocksCalendars[0]?.lastReadAt ?? null,
+      blocksCalendarReads: blocksCalendars.map(({ id, lastReadAt }) => ({ id, lastReadAt })),
       daysAhead: 'daysAhead' in this.status ? this.status.daysAhead : 2,
     };
   }

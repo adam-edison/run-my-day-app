@@ -4,7 +4,8 @@ import { IconSettingRow } from '../../layout/components/IconSettingRow.component
 import type { LastReadRowProps } from '../calendar.domain';
 import { useCalendarLastReadText } from '../hooks/use-calendar-last-read-text.hook';
 
-export function LastReadRow({ lastReadAt }: LastReadRowProps) {
+export function LastReadRow({ name, lastReadAt }: LastReadRowProps) {
   const text = useCalendarLastReadText(lastReadAt);
-  return <IconSettingRow icon={Timer} label="Last read" value={text} />;
+  const value = lastReadAt === null ? text : `Last read ${text}`;
+  return <IconSettingRow icon={Timer} label={name} value={value} isValueWhole />;
 }

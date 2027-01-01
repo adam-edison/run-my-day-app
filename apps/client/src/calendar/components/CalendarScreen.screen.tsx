@@ -19,9 +19,9 @@ const busyTexts: Partial<Record<CalendarScreenState['phase'], string>> = {
 };
 
 export function CalendarScreen() {
-  const { state, retryLoad, connect, disconnect, chooseBlocksCalendar, ...readAhead } =
+  const { state, retryLoad, connect, disconnect, toggleBlocksCalendar, ...readAhead } =
     useCalendarScreen();
-  const { phase, status, message, readAheadDraft } = state;
+  const { phase, status, blocksCalendarIds, message, readAheadDraft } = state;
 
   useScreenTitleNote({ text: 'Settings', place: 'above' });
 
@@ -65,8 +65,11 @@ export function CalendarScreen() {
         <>
           <ConnectionRows
             status={status}
+            blocksCalendarIds={blocksCalendarIds}
+            message={message}
             isBusy={isBusy}
-            onChooseBlocksCalendar={chooseBlocksCalendar}
+            isChoosing={phase === 'choosing'}
+            onToggleBlocksCalendar={toggleBlocksCalendar}
             onDisconnect={disconnect}
           />
           <ReadAheadField

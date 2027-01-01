@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  chooseBlocksCalendar,
+  chooseBlocksCalendars,
   connectCalendar,
   createCalendarContainer,
   PUSH_SETTINGS,
@@ -18,7 +18,7 @@ describe('the notice of a changed calendar with PostgreSQL and a fake Google ser
     const bob = await signUpCalendarUser(app, '198.51.100.62');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(alice.agent);
-    await chooseBlocksCalendar(alice.agent, 'blocks-id');
+    await chooseBlocksCalendars(alice.agent, ['blocks-id']);
     const { changeNoticeClient, calendarNotificationService } = container.cradle;
     const phone = changeNoticeClient.watch({ userId: alice.userId, clientId: 'phone' });
     const stranger = changeNoticeClient.watch({ userId: bob.userId, clientId: 'tablet' });

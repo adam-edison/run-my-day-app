@@ -3,10 +3,11 @@ export type {
   CalendarMessage,
   CalendarScreenEffects,
   CalendarScreenState,
-  ChooseBlocksCalendarResult,
+  ChooseBlocksCalendarsResult,
   ReadAheadDraft,
   ReadAheadProblem,
 } from './calendar-screen.domain';
 export { createCalendarScreenMachine } from './calendar-screen.machine';
 export { hasConnection } from './calendar-read-ahead.helpers';
-export { toStatusWithLastRead } from './calendar-last-read.helpers';
+export { toBlocksCalendarIds } from './blocks-calendar-choice.helpers';
+export { toStatusWithLastReads } from './calendar-last-read.helpers';

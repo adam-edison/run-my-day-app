@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  chooseBlocksCalendar,
+  chooseBlocksCalendars,
   connectCalendar,
   createCalendarApp,
   signUpCalendarUser,
@@ -74,7 +74,7 @@ describe('Days ahead that the calendar is read, with PostgreSQL and a fake Googl
       },
     ];
     await connectCalendar(agent);
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
     google.calendarEvents.requests.length = 0;
 
     await agent.put('/api/settings/calendar/read-ahead').send({ daysAhead: 30 });
@@ -102,7 +102,7 @@ describe('Days ahead that the calendar is read, with PostgreSQL and a fake Googl
     await connectCalendar(agent);
 
     await agent.put('/api/settings/calendar/read-ahead').send({ daysAhead: 90 });
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
 
     expect(google.calendarEvents.requests.map(({ timeMax }) => timeMax)).toEqual([
       '2027-03-18T10:42:00Z',

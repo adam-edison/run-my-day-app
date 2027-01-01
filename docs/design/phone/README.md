@@ -129,6 +129,13 @@ mockup are samples.
     device. The chosen file then has a row like the other sounds, and is picked.
   - Only the first 6 seconds of a longer file play, with a fade-out in the last second.
   - A message says when the file is not a sound. The sound that was picked before stays.
+- "Blocks calendars" in the Calendar settings opens a sheet with all your Google calendars. Each one has
+  a checkbox, and pressing it saves at once. The sheet stays open until you close it.
+  - The row shows the name of the calendar when you chose one, a count such as "2 calendars" when you
+    chose more, and "Choose calendars" when you chose none.
+  - Below this row, each chosen calendar has its own row with the time when it was last read.
+  - A chosen calendar that is gone from Google stays in the sheet, last, with "No longer in Google",
+    until you remove it. A note at the top of the page says so too.
 - The page of a step has the row "Sounds and vibrations" below "When it starts". It shows what plays, in
   its order, and opens a page with the list. The row is hidden while "When it starts" is off.
   - Each row of the list moves by dragging, and has an X that removes it. A sound also has a play button.
@@ -147,8 +154,8 @@ mockup are samples.
   the music bar is above the bar of the running step.
   - The image is a music note until #915.
   - Pressing the image, the title, or the artist opens Track details of the track that plays.
-  - Only the pictures of Home, the Music pages, and the run screen show this music bar. The other
-    pictures still show an older bar of the running step, with a music icon.
+  - Only the pictures of Home, the Music pages, the run screen, and the Calendar settings show this
+    music bar. The other pictures still show an older bar of the running step, with a music icon.
 - A track in the Library has a + button on its left, which adds it to a playlist, and a play button on
   its right. While the track plays, the play button is a pause button.
   - While a routine runs, pressing a play button in the Library, in a list in it, or in a playlist
@@ -236,8 +243,11 @@ mockup are samples.
   - The year of the calendar has a check mark. Its month has one only in the list of that year. You see
     every year and every month without scrolling.
   - Closing either sheet leaves the calendar as it was. The chosen date never changes here.
-  - Only the pictures of the due date and of these two sheets show the arrow. The other pictures of a
-    calendar are older.
+  - Only the pictures of the due date, of its time zone, and of these two sheets show the arrow. The
+    other pictures of a calendar are older.
+- On the Due page, the date field and the time field each have an X that clears the field. An empty field
+  has no X. In the time field, the X is on the left of the clock icon, which opens the
+  clock. The clock icon never moves, so you do not press the X by mistake.
 - The three-dot menu of a block has Plan, which opens the plan of that block. It looks like the
   plan of a task view, with the name of the block at the top.
   - It has Week and Month, and opens on Week. It has no Year, because the calendar is read at most 90

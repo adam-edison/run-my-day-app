@@ -54,7 +54,7 @@ function toInput({
   taskViews = [],
 }: UtcDay) {
   return {
-    calendarRead: { events, lastReadAt, daysAhead },
+    calendarRead: { events, lastReadAt, blocksCalendarReads: [], daysAhead },
     dayAndTimeHistory: [],
     deviceTimeZone: 'UTC',
     now: `${now}:00.000Z`,

@@ -21,7 +21,7 @@ export function toTimedEvent(
 
 export function toEvents(events: CalendarEvent[]): TimelineEvent[] {
   const moment = toTimelineMoment({
-    calendarRead: { events, lastReadAt: null, daysAhead: 2 },
+    calendarRead: { events, lastReadAt: null, blocksCalendarReads: [], daysAhead: 2 },
     dayAndTimeHistory: [],
     deviceTimeZone: 'UTC',
     now: '2026-12-28T12:00:00.000Z',

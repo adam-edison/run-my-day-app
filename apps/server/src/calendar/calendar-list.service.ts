@@ -1,17 +1,26 @@
-import type { CalendarStatus, GoogleCalendar } from '@run-my-day/core/calendar';
+import type {
+  BlocksCalendar,
+  CalendarStatus,
+  ConnectedCalendarStatus,
+  GoogleCalendar,
+} from '@run-my-day/core/calendar';
 
 import type { LoggerClientInterface } from '../logging/logging.domain';
-
+import {
+  type BlocksCalendarRepositoryInterface,
+  toBlocksCalendars,
+} from './blocks-calendar.domain';
 import type {
   CalendarAccessTokenServiceInterface,
+  CalendarConnection,
   CalendarListServiceInput,
   CalendarListServiceInterface,
   CalendarSettingsRepositoryInterface,
   GoogleCalendarListClientInterface,
-  StoredCalendarConnection,
   UnlistedCalendarsState,
 } from './calendar.domain';
 import {
+  BlocksCalendarMissingError,
   GoogleClientRefusedError,
   GoogleGrantRejectedError,
   GoogleRequestError,
@@ -20,6 +29,7 @@ import {
 
 export class CalendarListService implements CalendarListServiceInterface {
   private readonly userId: string;
+  private readonly blocksCalendarRepository: BlocksCalendarRepositoryInterface;
   private readonly calendarSettingsRepository: CalendarSettingsRepositoryInterface;
   private readonly calendarAccessTokenService: CalendarAccessTokenServiceInterface;
   private readonly googleCalendarListClient: GoogleCalendarListClientInterface;
@@ -27,6 +37,7 @@ export class CalendarListService implements CalendarListServiceInterface {
 
   constructor(input: CalendarListServiceInput) {
     this.userId = input.signedInUser.id;
+    this.blocksCalendarRepository = input.blocksCalendarRepository;
     this.calendarSettingsRepository = input.calendarSettingsRepository;
     this.calendarAccessTokenService = input.calendarAccessTokenService;
     this.googleCalendarListClient = input.googleCalendarListClient;
@@ -35,23 +46,38 @@ export class CalendarListService implements CalendarListServiceInterface {
 
   async findConnectedStatus({
     encryptedRefreshToken,
-    blocksCalendar,
-    lastReadAt,
-  }: StoredCalendarConnection): Promise<CalendarStatus> {
+  }: CalendarConnection): Promise<CalendarStatus> {
     const daysAhead = await this.calendarSettingsRepository.findDaysAhead(this.userId);
 
     try {
       const calendars = await this.listCalendars(encryptedRefreshToken);
-      return {
-        state: 'connected',
-        calendars,
-        blocksCalendar,
-        lastReadAt: lastReadAt?.toISOString() ?? null,
-        daysAhead,
-      };
+      const blocksCalendars = await this.findBlocksCalendars(calendars);
+      return { state: 'connected', calendars, blocksCalendars, daysAhead };
     } catch (error) {
       return { state: this.toFailureState(error), daysAhead };
     }
+  }
+
+  async findBlocksCalendars(calendars: GoogleCalendar[]): Promise<BlocksCalendar[]> {
+    const stored = await this.blocksCalendarRepository.listBlocksCalendars(this.userId);
+    return toBlocksCalendars(stored, calendars);
+  }
+
+  pickCalendars(
+    { calendars, blocksCalendars }: ConnectedCalendarStatus,
+    calendarIds: string[]
+  ): GoogleCalendar[] {
+    const choosable = [...calendars, ...blocksCalendars];
+    const chosenIds = new Set(calendarIds);
+    return [...chosenIds].map(chosenId => {
+      const calendar = choosable.find(({ id }) => id === chosenId);
+
+      if (calendar === undefined) {
+        throw new BlocksCalendarMissingError();
+      }
+
+      return { id: calendar.id, name: calendar.name };
+    });
   }
 
   private async listCalendars(encryptedRefreshToken: string): Promise<GoogleCalendar[]> {

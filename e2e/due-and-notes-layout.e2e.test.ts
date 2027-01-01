@@ -18,7 +18,8 @@ import {
   openHardestDueDialog,
   repeatCountDialog,
 } from './_fixtures/due';
-import { checkDueTimeAfterZoneChange, checkTimeZoneInDueDialog } from './_fixtures/due-time-zone';
+import { checkTimeZoneAndTimeErrorInDueDialog } from './_fixtures/due-time-field';
+import { checkDueTimeAfterZoneChange } from './_fixtures/due-time-zone';
 import {
   hasDateButtonsInOneRow,
   isShownInDialogMiddle,
@@ -35,8 +36,6 @@ import { addImagesToNotesAndComment, editNotesWhereTheyAreClicked } from './_fix
 import { checkScreen } from './_fixtures/screen-fit';
 import { chooseStatus, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
-
-test.use({ timezoneId: 'UTC' });
 
 const noScroll = {
   isMiddleScrolling: false,
@@ -60,7 +59,7 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
     await expect.poll(() => isShownInDialogMiddle(error)).toBe(true);
   });
 
-  await checkTimeZoneInDueDialog(page);
+  await checkTimeZoneAndTimeErrorInDueDialog(page);
 
   await checkScreen(page, 'the three choices for a missed due date', async () => {
     await dialog.getByRole('button', { name: 'If you miss one, Keep them all' }).click();
