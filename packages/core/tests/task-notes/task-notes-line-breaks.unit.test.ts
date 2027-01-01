@@ -53,6 +53,21 @@ describe('line breaks in formatted task notes', () => {
     ]);
   });
 
+  it('starts a new line inside a header', () => {
+    expect(toNoteBlocks('Parts to buy\nfor the sink\n===')).toMatchObject([
+      {
+        type: 'heading',
+        spans: [{ text: 'Parts to buy' }, { text: '\n' }, { text: 'for the sink' }],
+      },
+    ]);
+  });
+
+  it('shows a line break inside inline code as a space', () => {
+    expect(toNoteBlocks('`WX-12\nWX-13`')).toMatchObject([
+      { type: 'paragraph', spans: [{ text: 'WX-12 WX-13', isCode: true }] },
+    ]);
+  });
+
   it('keeps bold text bold on both sides of a line break', () => {
     expect(toNoteBlocks('**Turn off\nthe water**')).toMatchObject([
       {

@@ -715,7 +715,7 @@ delete Town   -> status is Ready
 
 A task has notes: one Markdown text with the current facts. Notes can have headers, links, and embedded images. A task also has comments: a dated log of Markdown entries, each of which can have headers, links, and embedded images, like notes. You can add, edit, or delete a comment. The activity log records each comment add, and each comment edit and deletion with the old text. Each comment event records its task.
 
-A single line break in notes or a comment starts a new line. This also works inside a list item and a quote. A line right below a list item, without a mark of its own, belongs to that item. An empty line starts a new paragraph, with more space above it than a new line has. A line break next to an image adds no empty line. This changes only how the app shows the text, never the Markdown.
+A single line break in notes or a comment starts a new line. This also works inside a header, a list item, and a quote. Inside inline code, a line break shows as a space. A line right below a list item, without a mark of its own, belongs to that item. An empty line starts a new paragraph, with more space above it than a new line has. A line break next to an image adds no empty line. This changes only how the app shows the text, never the Markdown.
 
 ```text
 The notes on "Fix sink":
