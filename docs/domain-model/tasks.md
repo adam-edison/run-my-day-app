@@ -347,7 +347,7 @@ Day starts at 4:00. It is 1:00 on calendar Friday, and you are still up from Thu
 "due Fri 02:00"   (time)     -> due in 1 hour, by the clock
 ```
 
-You can type a due time in a short form. One or two digits are an hour, and three or four digits are an hour and minutes. The colon is optional. After the digits, you can type "a", "am", "p", or "pm", in upper or lower case. A time without one of them is on the 24-hour clock. The short form becomes the full time when you leave the field, press Enter, press "Set date", or open the clock. Text that is not a time stays as you typed it, and the app refuses to save it.
+You can type a due time in a short form. One or two digits are an hour, and three or four digits are an hour and minutes. The colon is optional. After the digits, you can type "a", "am", "p", or "pm", in upper or lower case. With one of them, the hour is from 1 to 12. Without one, the time is on the 24-hour clock, and the hour is from 0 to 23. The short form becomes the full time when you leave the field, press Enter, press "Set date", or open the clock. Text that is not a time stays as you typed it, and the app refuses to save it.
 
 ```text
 you type                             you see
