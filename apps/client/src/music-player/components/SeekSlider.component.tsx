@@ -18,7 +18,7 @@ export function SeekSlider({ lengthInSeconds, isDisabled }: SeekSliderProps) {
   const lengthText = toTrackLengthText(lengthInSeconds);
 
   return (
-    <View style={styles.line}>
+    <View style={[styles.line, isDisabled && styles.disabledLine]}>
       <ThemedText variant="muted" style={styles.time}>
         {placeText}
       </ThemedText>
@@ -47,5 +47,6 @@ const styles = StyleSheet.create({
     height: SLIDER_HEIGHT,
     paddingRight: 11,
   },
+  disabledLine: { opacity: 0.42 },
   time: { fontSize: 12, lineHeight: 16, fontVariant: ['tabular-nums'] },
 });

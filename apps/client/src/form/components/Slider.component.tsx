@@ -61,7 +61,7 @@ export function Slider({
         const move = toActionMove(nativeEvent.actionName);
         moveBy(move);
       }}
-      style={[styles.slider, { height }, isDisabled && styles.disabledSlider]}
+      style={[styles.slider, { height }]}
       {...dragProps}
       pointerEvents={isDisabled ? 'none' : 'auto'}
     >
@@ -84,7 +84,6 @@ const useStyles = themedStyles(colors => ({
     touchAction: 'none',
     userSelect: 'none',
   } as ViewStyle,
-  disabledSlider: { opacity: 0.42 },
   rail: { height: 4, borderRadius: 2, backgroundColor: colors.switchOff },
   passed: { height: 4, borderRadius: 2, backgroundColor: colors.primary },
   thumb: {

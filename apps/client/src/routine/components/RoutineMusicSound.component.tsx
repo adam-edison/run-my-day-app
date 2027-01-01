@@ -4,9 +4,9 @@ import { ChoiceMenu } from '../../form/components/ChoiceMenu.component';
 import { NumberDialog } from '../../form/components/NumberDialog.component';
 import { SettingSwitch } from '../../form/components/SettingSwitch.component';
 import { useWholeNumberDialog } from '../../form/hooks/use-whole-number-dialog.hook';
-import { SectionHeader } from '../../layout/components/SectionHeader.component';
 import { SettingValueRow } from '../../layout/components/SettingValueRow.component';
 import { useMenuAnchor } from '../../layout/hooks/use-menu-anchor.hook';
+import { PageListHeader } from '../../navigation/components/PageListHeader.component';
 import type { RoutineMusicSoundProps } from '../routine.domain';
 
 const lowerChoice = { value: 'lower', label: 'Lower the music' };
@@ -26,7 +26,7 @@ export function RoutineMusicSound({ settings, canEdit, onChange }: RoutineMusicS
 
   return (
     <>
-      <SectionHeader title="Sound" />
+      <PageListHeader label="Sound" />
       <SettingValueRow
         label="During announcements"
         value={choice.label}
