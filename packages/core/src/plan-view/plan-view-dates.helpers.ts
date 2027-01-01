@@ -13,7 +13,7 @@ import { toStartText } from '../day-timeline/timeline-moment.helpers';
 import { toWeekStart } from '../task/due-picker.helpers';
 import { toDaysOfRange, toShiftedDay } from '../task-view-plan/plan-dates.helpers';
 import { toDayTitle, toShortDate } from '../task-view-plan/plan-text.helpers';
-import type { PlanViewPlace, ShownPlanDays } from './plan-view.domain';
+import type { PlanViewPlace, PlanViewSpan, ShownPlanDays } from './plan-view.domain';
 
 const daysPerWeek = 7;
 
@@ -37,15 +37,15 @@ export function toShownPlanDays(
   const { today, history } = timeline;
   const readDay = toUserDate(history, readEnd);
   const lastDay = readDay < today ? today : readDay;
-  const length = span === 'week' ? daysPerWeek : 1;
+  const length = span === 'day' ? 1 : daysPerWeek;
   const start = span === 'week' ? toWeekStartOf(timeline) : today;
   const lastMove = Math.floor(toDaysBetween(start, lastDay) / length);
-  const shownMove = Math.min(move, lastMove);
+  const shownMove = span === 'overbooked' ? 0 : Math.min(move, lastMove);
   const firstShown = toShiftedDay(start, shownMove * length);
   const lastShown = toShiftedDay(firstShown, length - 1);
   const firstDay = firstShown < today ? today : firstShown;
   return {
-    title: span === 'week' ? `Week of ${toShortDate(firstShown)}` : toDayTitle(firstShown),
+    title: toPlanTitle(span, firstShown),
     move: shownMove,
     isLast: shownMove === lastMove,
     days: toDaysOfRange({ firstDay, lastDay: lastShown < lastDay ? lastShown : lastDay }),
@@ -59,6 +59,14 @@ export function toReadUntilText(readEnd: string, { history }: TimelineMoment): s
   const day = toCalendarDate(history, readEnd);
   const dayTitle = toDayTitle(day);
   return `Your calendar has been read until ${dayTitle} at ${time}.`;
+}
+
+function toPlanTitle(span: PlanViewSpan, firstShown: string): string {
+  if (span === 'overbooked') {
+    return 'Blocks with too much work';
+  }
+
+  return span === 'week' ? `Week of ${toShortDate(firstShown)}` : toDayTitle(firstShown);
 }
 
 function toWeekStartOf({ today, history, now }: TimelineMoment): string {
