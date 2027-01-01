@@ -30,7 +30,7 @@ describe('Calendar event changes with PostgreSQL and a fake Google service', () 
     ];
 
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
     const read = await agent.post('/api/calendar/events/reads').send({});
 
     expect(read.body.events).toEqual([
@@ -71,7 +71,7 @@ describe('Calendar event changes with PostgreSQL and a fake Google service', () 
       },
     ];
     await connectCalendar(agent);
-    await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId: 'blocks-id' });
+    await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds: ['blocks-id'] });
     const first = await agent.post('/api/calendar/events/reads').send({});
 
     google.calendarEvents.calendars = [

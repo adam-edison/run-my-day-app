@@ -84,9 +84,8 @@ describe('calendar page', () => {
       const calendarApi = new CalendarApiFake({
         state: 'connected',
         daysAhead: 2,
-        lastReadAt: null,
         calendars: [{ id: 'primary', name: 'ada@example.com' }],
-        blocksCalendar: null,
+        blocksCalendars: [],
       });
 
       await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
@@ -104,9 +103,8 @@ describe('calendar page', () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
       daysAhead: 2,
-      lastReadAt: null,
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
-      blocksCalendar: null,
+      blocksCalendars: [],
     });
     calendarApi.failsDisconnect = true;
 
@@ -124,9 +122,8 @@ describe('calendar page', () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
       daysAhead: 2,
-      lastReadAt: null,
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
-      blocksCalendar: null,
+      blocksCalendars: [],
     });
 
     await openSettings(

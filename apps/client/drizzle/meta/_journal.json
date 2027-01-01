@@ -225,6 +225,13 @@
       "when": 1798814746285,
       "tag": "0031_announcement_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1798821112606,
+      "tag": "0032_blocks_calendar_reads",
+      "breakpoints": true
     }
   ]
 }

@@ -33,7 +33,7 @@ export function RoutineSettingsScreen({ onBack }: RoutineSettingsScreenProps) {
 
   return (
     <>
-      <SectionHeader title="Say" />
+      <SectionHeader title="Announce" />
       <SettingSwitch
         label="When it starts"
         note={`"${toRoutineStartText(name)}"`}

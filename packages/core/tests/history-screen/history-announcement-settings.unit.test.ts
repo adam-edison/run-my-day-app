@@ -40,7 +40,7 @@ describe('announcement settings in History', () => {
 
     expect(listHistoryEntries(days).flatMap(entry => entry.details.fields)).toEqual([
       {
-        label: 'Say when it starts',
+        label: 'Announce this step when it starts',
         type: 'change',
         before: { type: 'text', text: 'On' },
         after: { type: 'text', text: 'Off' },
@@ -52,7 +52,7 @@ describe('announcement settings in History', () => {
         after: { type: 'list', items: ['Whistle', 'Announcement'] },
       },
       {
-        label: 'Say when it resumes',
+        label: 'Announce this task when it resumes',
         type: 'change',
         before: { type: 'text', text: 'Off' },
         after: { type: 'text', text: 'On' },

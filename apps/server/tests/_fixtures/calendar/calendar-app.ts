@@ -14,6 +14,7 @@ import {
   FAKE_TOKEN_ENCRYPTION_KEY,
   GoogleServiceFake,
 } from '../../_fakes/google/google-service.fake';
+import type { FakeGoogleEvent } from '../../_fakes/google/google-calendar-events.fake';
 import { readSessionCookie, sendSignUp } from '../authentication/authentication-app';
 import { toGoogleCalendarTestConfig } from '../server-config';
 import { createDatabaseAppContainer } from '../test-app.container';
@@ -77,8 +78,11 @@ export function sendChangeReport(
   });
 }
 
-export async function chooseBlocksCalendar(agent: TestAgent, calendarId: string): Promise<void> {
-  await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId });
+export async function chooseBlocksCalendars(
+  agent: TestAgent,
+  calendarIds: string[]
+): Promise<void> {
+  await agent.put('/api/settings/calendar/blocks-calendars').send({ calendarIds });
 }
 
 export async function signUpCalendarUser(app: Express, clientAddress: string) {
@@ -116,4 +120,9 @@ export async function startEventsRead(agent: TestAgent): Promise<Response> {
 
 export function toEventIds(response: Response | undefined): string[] {
   return response?.body.events.map((event: { googleEventId: string }) => event.googleEventId);
+}
+
+export function toGoogleEvent(id: string, summary: string, interval: string): FakeGoogleEvent {
+  const [start, end] = interval.split('/');
+  return { id, summary, start: { dateTime: start }, end: { dateTime: end } };
 }

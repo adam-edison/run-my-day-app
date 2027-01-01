@@ -8,7 +8,7 @@ import {
   sendSignUp,
 } from '../_fixtures/authentication/authentication-app';
 import {
-  chooseBlocksCalendar,
+  chooseBlocksCalendars,
   connectCalendar,
   createCalendarApp,
   createCalendarContainer,
@@ -29,7 +29,7 @@ describe('Google push notifications with PostgreSQL and a fake Google service', 
     const { agent } = await signUpCalendarUser(app, '198.51.100.41');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
     const [channel] = google.calendarWatch.startedChannels;
 
     now = new Date('2026-12-18T10:50:00Z');
@@ -40,7 +40,9 @@ describe('Google push notifications with PostgreSQL and a fake Google service', 
 
     expect(report.status).toBe(204);
     await expect
-      .poll(async () => (await agent.get('/api/settings/calendar')).body.lastReadAt)
+      .poll(
+        async () => (await agent.get('/api/settings/calendar')).body.blocksCalendars[0].lastReadAt
+      )
       .toBe('2026-12-18T10:50:00.000Z');
     expect(google.calendarEvents.requests.map(({ calendarId }) => calendarId)).toEqual([
       'blocks-id',
@@ -55,7 +57,7 @@ describe('Google push notifications with PostgreSQL and a fake Google service', 
     const { agent, userId } = await signUpCalendarUser(app, '198.51.100.42');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
     const [channel] = google.calendarWatch.startedChannels;
     google.calendarEvents.requests.length = 0;
 
@@ -77,9 +79,9 @@ describe('Google push notifications with PostgreSQL and a fake Google service', 
     const bob = await signUpCalendarUser(app, '198.51.100.44');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(alice.agent);
-    await chooseBlocksCalendar(alice.agent, 'blocks-id');
+    await chooseBlocksCalendars(alice.agent, ['blocks-id']);
     await connectCalendar(bob.agent);
-    await chooseBlocksCalendar(bob.agent, 'blocks-id');
+    await chooseBlocksCalendars(bob.agent, ['blocks-id']);
     const [aliceChannel, bobChannel] = google.calendarWatch.startedChannels;
     const channelId = aliceChannel?.channelId ?? '';
     google.calendarEvents.requests.length = 0;
@@ -104,7 +106,7 @@ describe('Google push notifications with PostgreSQL and a fake Google service', 
     const { agent, userId } = await signUpCalendarUser(app, '198.51.100.48');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
     const { calendarNotificationService } = container.cradle;
     google.calendarEvents.requests.length = 0;
 
@@ -128,7 +130,7 @@ describe('Google push notifications with PostgreSQL and a fake Google service', 
     const { agent, userId } = await signUpCalendarUser(app, '198.51.100.49');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
     await agent.delete('/api/settings/calendar/connection');
     google.calendarEvents.requests.length = 0;
 
@@ -144,7 +146,7 @@ describe('Google push notifications with PostgreSQL and a fake Google service', 
     const { agent, cookie, userId } = await signUpCalendarUser(app, '198.51.100.45');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
     const [channel] = google.calendarWatch.startedChannels;
     const signOut = await sendSignOut({ app, cookie, origin: 'http://localhost:3100' });
     google.calendarEvents.requests.length = 0;
@@ -182,7 +184,7 @@ describe('Google push notifications with PostgreSQL and a fake Google service', 
       .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(laptop) });
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(laptopAgent);
-    await chooseBlocksCalendar(laptopAgent, 'blocks-id');
+    await chooseBlocksCalendars(laptopAgent, ['blocks-id']);
     await sendSignOut({ app, cookie: readSessionCookie(phone), origin: 'http://localhost:3100' });
     google.calendarEvents.requests.length = 0;
 
@@ -202,7 +204,7 @@ describe('Google push notifications with PostgreSQL and a fake Google service', 
     const { agent, userId } = await signUpCalendarUser(app, '198.51.100.46');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
-    await chooseBlocksCalendar(agent, 'blocks-id');
+    await chooseBlocksCalendars(agent, ['blocks-id']);
 
     now = new Date('2026-12-18T10:50:00Z');
     google.calendarEvents.fails = true;
@@ -210,6 +212,6 @@ describe('Google push notifications with PostgreSQL and a fake Google service', 
     const status = await agent.get('/api/settings/calendar');
 
     expect(google.calendarEvents.requests).toHaveLength(2);
-    expect(status.body.lastReadAt).toBe('2026-12-18T10:42:00.000Z');
+    expect(status.body.blocksCalendars[0].lastReadAt).toBe('2026-12-18T10:42:00.000Z');
   });
 });
