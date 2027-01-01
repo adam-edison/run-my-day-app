@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { goBackOr } from '../../../navigation/go-back';
+import { useGoBack } from '../../../navigation/hooks/use-go-back.hook';
 import { Breadcrumbs } from '../../../navigation/components/Breadcrumbs.component';
 import { ScreenLayout } from '../../../navigation/components/ScreenLayout.component';
 import { readTrail, routinesRoot, tasksRoot } from '../../../navigation/trail';
@@ -8,6 +8,7 @@ import { HighlightedStepContext } from '../../../task/context/highlighted-step.c
 import { TaskEditorScreen } from '../../../task/components/TaskEditorScreen.screen';
 
 export default function TaskEditor() {
+  const goBack = useGoBack();
   const { id, trail, step } = useLocalSearchParams<{
     id: string;
     trail?: string;
@@ -21,7 +22,7 @@ export default function TaskEditor() {
     <ScreenLayout title="Edit task" breadcrumbs={<Breadcrumbs root={root} trail={ancestors} />}>
       <HighlightedStepContext value={highlightedStep}>
         <TaskEditorScreen
-          onDone={() => goBackOr('/tasks')}
+          onDone={() => goBack('/tasks')}
           onOpenItem={key =>
             router.push({ pathname: '/tasks/[id]/steps/[step]', params: { id, step: key } })
           }

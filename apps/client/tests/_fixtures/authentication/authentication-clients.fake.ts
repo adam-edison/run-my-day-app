@@ -5,6 +5,7 @@ import { AuthenticationEffectsClient } from '../../../src/authentication/api/aut
 import { KeptInputClient } from '../../../src/authentication/api/kept-input.client';
 import { RememberedSessionStateClient } from '../../../src/authentication/api/remembered-session-state.client';
 import { AuthenticationFake } from '../../_fakes/authentication/authentication.fake';
+import { AreaMemoryFake } from '../../_fakes/navigation/area-memory.fake';
 import { MusicStoreFake } from '../../_fakes/music-player/music-store.fake';
 import { PasswordStrengthFake } from '../../_fakes/authentication/password-strength.fake';
 import { RememberedSignInFake } from '../../_fakes/authentication/remembered-sign-in.fake';
@@ -16,6 +17,7 @@ import type {
   SessionStateInterface,
   SignInReloadInterface,
 } from '../../../src/authentication/authentication.domain';
+import type { AreaMemoryInterface } from '../../../src/navigation/area-memory.domain';
 
 interface AuthenticationClientFakes {
   authentication?: AuthenticationInterface;
@@ -24,6 +26,7 @@ interface AuthenticationClientFakes {
   signInReload?: SignInReloadInterface;
   passwordStrength?: PasswordStrengthInterface;
   musicStore?: MusicStoreInterface;
+  areaMemory?: AreaMemoryInterface;
 }
 
 export function createAuthenticationClientsFake({
@@ -33,6 +36,7 @@ export function createAuthenticationClientsFake({
   signInReload = new SignInReloadFake(),
   passwordStrength = new PasswordStrengthFake(),
   musicStore = new MusicStoreFake(),
+  areaMemory = new AreaMemoryFake(),
 }: AuthenticationClientFakes) {
   const keptInput = new KeptInputClient();
   const sessionState = new RememberedSessionStateClient(session, rememberedSignIn, keptInput);
@@ -41,9 +45,11 @@ export function createAuthenticationClientsFake({
     signInReload,
     keptInput,
     musicStore,
+    areaMemory,
   });
   return {
     keptInput,
+    areaMemory,
     authentication,
     authenticationEffects,
     sessionState,

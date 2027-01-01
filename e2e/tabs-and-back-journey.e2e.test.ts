@@ -30,10 +30,10 @@ test('a second tab takes the app over, and the first tab takes it back', async (
   await secondTab.close();
 });
 
-test('Back of the browser leaves a step, the Notes page, a routine, and a finished run one page at a time', async ({
+test('Back of the browser leaves a step, the Notes page, a routine, a finished run, and Music one page at a time', async ({
   page,
 }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   await page.clock.install();
   await createAccount(page, 'browser-back@example.com');
 
@@ -102,5 +102,68 @@ test('Back of the browser leaves a step, the Notes page, a routine, and a finish
     await expect(page).toHaveURL(/\/run$/);
     await expect(complete).toBeVisible();
     await expect(page.getByText('No task in this routine plays now.')).toHaveCount(0);
+  });
+
+  await test.step('Plan and Back show a task at the place where you left it, also after Music', async () => {
+    const steps = Array.from({ length: 30 }, (_, index) => ({
+      title: `Exercise ${index + 1}`,
+      estimateSeconds: 60,
+      waitForDone: false,
+    }));
+    const task = await addTaskThroughServer(page, { title: 'Long workout', steps });
+    const lastStep = page.getByRole('button', { name: 'Settings of Exercise 30' });
+    const title = page.getByRole('form', { name: 'Edit task' }).getByLabel('Title');
+    await openTask(page, task);
+    await lastStep.scrollIntoViewIfNeeded();
+    await expect(title).not.toBeInViewport();
+
+    await page.getByRole('tab', { name: 'Music' }).click();
+    await page.getByRole('tab', { name: 'Sounds' }).click();
+    await expect(page).toHaveURL('/sounds');
+    await page.getByRole('tab', { name: 'Plan' }).click();
+    await expect(lastStep).toBeInViewport();
+    await expect(title).not.toBeInViewport();
+
+    await page.getByRole('tab', { name: 'Music' }).click();
+    await expect(page).toHaveURL('/sounds');
+    await page.goBack();
+    await expect(page).toHaveURL(`/tasks/${task.id}`);
+    await expect(lastStep).toBeInViewport();
+  });
+
+  await test.step('Back shows the step after Music, and Plan shows it after a reload', async () => {
+    await page.getByRole('button', { name: 'Settings of Exercise 30' }).click();
+    const stepName = page.getByRole('textbox', { name: 'Step name' });
+    await expect(stepName).toHaveValue('Exercise 30');
+    await page.getByRole('tab', { name: 'Music' }).click();
+    await expect(page).toHaveURL('/sounds');
+    await page.goBack();
+    await expect(stepName).toHaveValue('Exercise 30');
+    await page.getByRole('tab', { name: 'Music' }).click();
+    await expect(page).toHaveURL('/sounds');
+    await page.reload();
+    await page.getByRole('tab', { name: 'Plan' }).click();
+    await expect(stepName).toHaveValue('Exercise 30');
+    await page.goBack();
+    await expect(page).toHaveURL('/sounds');
+    await page.goForward();
+    await expect(stepName).toHaveValue('Exercise 30');
+  });
+
+  await test.step('Back to Music asks about a task without a name', async () => {
+    await page.getByRole('button', { name: 'Back to the task' }).click();
+    const title = page.getByRole('form', { name: 'Edit task' }).getByLabel('Title');
+    await expect(title).toHaveValue('Long workout');
+    await page.getByRole('tab', { name: 'Music' }).click();
+    await page.getByRole('tab', { name: 'Plan' }).click();
+    await title.fill('');
+    await page.goBack();
+    await page.getByRole('button', { name: 'Keep editing' }).click();
+    await expect(title).toHaveValue('');
+    await page.getByRole('tab', { name: 'Music' }).click();
+    await page.getByRole('button', { name: 'Leave without them' }).click();
+    await expect(page).toHaveURL('/sounds');
+    await page.getByRole('tab', { name: 'Plan' }).click();
+    await expect(title).toHaveValue('Long workout');
   });
 });

@@ -10,6 +10,7 @@ import Music from 'lucide-react-native/icons/music';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
 import Volume2 from 'lucide-react-native/icons/volume-2';
+import type { AreaName, PageArea } from '@run-my-day/core/area-pages';
 import type { Href } from 'expo-router';
 import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
@@ -23,9 +24,8 @@ import type {
 import type { NavigationPage } from './navigation-page.domain';
 
 export interface NavigationArea {
-  name: string;
+  name: AreaName;
   icon: ComponentType<IconProps>;
-  landingPath: NavigationPage['path'];
   pages: [NavigationPage, ...NavigationPage[]];
   innerPaths?: string[];
 }
@@ -39,14 +39,12 @@ export const navigationAreas: NavigationArea[] = [
   {
     name: 'Home',
     icon: House,
-    landingPath: '/',
     pages: [{ name: 'Home', path: '/', icon: House }],
     innerPaths: ['/day'],
   },
   {
     name: 'Plan',
     icon: Calendar,
-    landingPath: '/tasks',
     pages: [
       { name: 'Schedule', path: '/schedule', icon: CalendarDays },
       { name: 'Routines', path: '/routines', icon: RefreshCw },
@@ -57,13 +55,11 @@ export const navigationAreas: NavigationArea[] = [
   {
     name: 'Progress',
     icon: ChartLine,
-    landingPath: '/history',
     pages: [{ name: 'History', path: '/history', icon: History }],
   },
   {
     name: 'Music',
     icon: Music,
-    landingPath: '/library',
     pages: [
       { name: 'Library', path: '/library', icon: LibraryBig },
       { name: 'Playlists', path: '/playlists', icon: ListMusic },
@@ -112,13 +108,15 @@ export interface ScreenHeaderProps extends ScreenTitlesProps {
 export type HeaderSaveStatusProps = ScreenSaveStatus;
 
 export interface AreaLinksProps {
-  currentArea: NavigationArea | null;
+  shownArea: PageArea;
+  onPressArea: (area: AreaName) => void;
 }
 
 export interface AreaLinkProps {
   area: NavigationArea;
   isCurrent: boolean;
   layout: 'inline' | 'stacked';
+  onPress: () => void;
 }
 
 export interface AreaTabsProps {
@@ -204,7 +202,7 @@ export interface CrumbLinkProps {
 
 export interface NavigationScreens {
   index?: number;
-  routes: {
+  routes: readonly {
     name: string;
     params?: { id?: unknown };
     state?: NavigationScreens;

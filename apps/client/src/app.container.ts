@@ -58,6 +58,7 @@ import { MusicTagsClient } from './music-library/api/music-tags.client';
 import { TracksPerPageClient } from './music-library/api/tracks-per-page.client';
 import { MusicSoundClient } from './music-player/api/music-sound.client';
 import { MusicStoreClient } from './music-player/api/music-store.client';
+import { AreaMemoryClient } from './navigation/api/area-memory.client';
 import { StepTrackClient } from './own-sound/api/step-track.client';
 import { ClipboardClient } from './clipboard/api/clipboard.client';
 import { ScreenWakeLockClient } from './screen-wake-lock/api/screen-wake-lock.client';
@@ -89,6 +90,7 @@ export function createAppClients(): AppClients {
   const keptInput = new KeptInputClient();
   const sessionState = new RememberedSessionStateClient(session, rememberedSignIn, keptInput);
   const signInReload = new SignInReloadClient();
+  const areaMemory = new AreaMemoryClient();
 
   const clock = new ClockClient();
   const serverApis = createDeviceServerApis(serverConnection);
@@ -112,6 +114,7 @@ export function createAppClients(): AppClients {
     signInReload,
     keptInput,
     musicStore,
+    areaMemory,
   });
 
   return {
@@ -162,6 +165,7 @@ export function createAppClients(): AppClients {
     sessionState,
     rememberedSignIn,
     keptInput,
+    areaMemory,
     contractVersionCheck,
     appUpdate: new AppUpdateClient(),
     passwordStrength: new PasswordStrengthClient(),

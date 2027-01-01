@@ -19,6 +19,7 @@ import { toArchiveActions, toEntryActions, toUndoControls } from '../../form/ent
 import { useAddFieldText } from '../../form/hooks/use-add-field-text.hook';
 import { useAddedName } from '../../form/hooks/use-added-name.hook';
 import { useSaveRefusal } from '../../device-data/hooks/use-save-refusal.hook';
+import { useAreaLeave } from '../../navigation/hooks/use-area-leave.hook';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
 import { useRefreshOnCapture } from '../../navigation/hooks/use-refresh-on-capture.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
@@ -68,6 +69,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     onDone,
     send,
   });
+  useAreaLeave(() => send({ type: 'pageLeft' }));
   const { tasks, routines, views } = state;
   const lastRunAt = routines.find(routine => routine.id === id)?.lastRunAt ?? null;
   const lastRunText = toLastRunText(lastRunAt, {

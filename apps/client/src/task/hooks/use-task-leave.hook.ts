@@ -1,6 +1,7 @@
 import type { TaskEditorActor } from '@run-my-day/core/task-editor';
 import { useEffect } from 'react';
 
+import { useAreaLeave } from '../../navigation/hooks/use-area-leave.hook';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
 import type { TaskLeaveInput } from '../task.domain';
 
@@ -8,6 +9,7 @@ export function useTaskLeave({ actor, comments, isLeaveBlocked, isDone, onDone }
   const { saveStatus, isConfirmingLeave } = comments.state;
   const hasUnsavedComment = saveStatus !== 'saved';
   useLeaveAfterComments(comments.actor, actor);
+  useAreaLeave(() => actor.send({ type: 'pageLeft' }));
 
   return useBlockedLeave({
     isLeaveBlocked: isLeaveBlocked || (hasUnsavedComment && !isDone),

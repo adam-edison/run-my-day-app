@@ -13,7 +13,7 @@ import { AreaLink } from './AreaLink.component';
 const firstAreas = navigationAreas.slice(0, 2);
 const lastAreas = navigationAreas.slice(2);
 
-export function BottomBar({ currentArea }: AreaLinksProps) {
+export function BottomBar(links: AreaLinksProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const { bottom } = useSafeAreaInsets();
@@ -21,7 +21,7 @@ export function BottomBar({ currentArea }: AreaLinksProps) {
 
   return (
     <View role="tablist" aria-label="Areas" style={[styles.bar, { paddingBottom: bottom }]}>
-      {firstAreas.map(area => toAreaLink(area, currentArea))}
+      {firstAreas.map(area => toAreaLink(area, links))}
       <Pressable
         role="button"
         aria-label="Add"
@@ -30,13 +30,21 @@ export function BottomBar({ currentArea }: AreaLinksProps) {
       >
         <Plus size={23} color={colors.primaryForeground} strokeWidth={2.25} aria-hidden />
       </Pressable>
-      {lastAreas.map(area => toAreaLink(area, currentArea))}
+      {lastAreas.map(area => toAreaLink(area, links))}
     </View>
   );
 }
 
-function toAreaLink(area: NavigationArea, currentArea: NavigationArea | null) {
-  return <AreaLink key={area.name} area={area} isCurrent={area === currentArea} layout="stacked" />;
+function toAreaLink(area: NavigationArea, { shownArea, onPressArea }: AreaLinksProps) {
+  return (
+    <AreaLink
+      key={area.name}
+      area={area}
+      isCurrent={area.name === shownArea}
+      layout="stacked"
+      onPress={() => onPressArea(area.name)}
+    />
+  );
 }
 
 const useStyles = themedStyles(colors => ({

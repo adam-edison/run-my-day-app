@@ -63,7 +63,8 @@ import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
 import { ThemeChoiceFake } from '../_fakes/theme/theme-choice.fake';
 import { ContractVersionCheckClient } from '../../src/app-update/api/contract-version-check.client';
 
-interface AppClientFakes extends Partial<AnnouncementClients> {
+interface AppClientFakes
+  extends Partial<AnnouncementClients>, Partial<Pick<AppClients, 'themeChoice' | 'areaMemory'>> {
   taskApi?: AppClients['taskApi'];
   taskListApi?: AppClients['taskListApi'];
   taskViewApi?: TaskViewApiInterface;
@@ -99,7 +100,6 @@ interface AppClientFakes extends Partial<AnnouncementClients> {
   contractVersionCheck?: AppClients['contractVersionCheck'];
   appUpdate?: AppClients['appUpdate'];
   passwordStrength?: PasswordStrengthInterface;
-  themeChoice?: AppClients['themeChoice'];
   changeStream?: AppClients['changeStream'];
 }
 
