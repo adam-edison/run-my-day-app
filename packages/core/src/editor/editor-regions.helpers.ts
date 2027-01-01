@@ -52,6 +52,7 @@ export function toArchiveDialogStates(machineId: string) {
 }
 
 export function toLoadingStates<Load extends string, Input>(load: Load, input: Input) {
+  const loadAgain = { target: 'loading', actions: 'clearErrors' } as const;
   return {
     loading: {
       invoke: { src: load, input },
@@ -61,7 +62,7 @@ export function toLoadingStates<Load extends string, Input>(load: Load, input: I
         loadFailed: 'loadFailed',
       },
     },
-    loadFailed: { on: { retried: { target: 'loading', actions: 'clearErrors' } } },
+    loadFailed: { on: { retried: loadAgain, refreshed: loadAgain } },
   } as const;
 }
 

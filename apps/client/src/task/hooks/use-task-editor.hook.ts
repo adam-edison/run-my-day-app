@@ -28,6 +28,7 @@ import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
 import { useRecordedRefusal } from '../../device-data/hooks/use-recorded-refusal.hook';
 import type { TaskLabelValues } from '../../label/label.domain';
 import { useNotice } from '../../layout/hooks/use-notice.hook';
+import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import type { TaskCommentControls } from '../../task-comment/task-comment.domain';
 import type { OpenStepsChoice } from '../completion.domain';
 import { toCompletionView } from '../completion-view.helpers';
@@ -50,6 +51,8 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
     )
   );
   const [snapshot, send, actor] = useMachine(machine);
+  const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
+  useRefreshOnReturn(refresh);
   const status = toTaskEditorStatus(snapshot);
   const { draft, savedDraft } = snapshot.context;
   const { titleError, notesError, stepsError, dueDateError, dueTimeError } = snapshot.context;

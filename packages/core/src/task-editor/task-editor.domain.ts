@@ -115,6 +115,7 @@ export interface TaskEditorContext extends TaskEditorContents, EditorDrafts<Task
 
 export type TaskEditorEvent =
   | { type: 'retried' }
+  | { type: 'refreshed' }
   | { type: 'titleChanged'; draft: TaskDraft }
   | { type: 'statusChanged'; draft: TaskDraft }
   | { type: 'priorityChanged'; draft: TaskDraft }

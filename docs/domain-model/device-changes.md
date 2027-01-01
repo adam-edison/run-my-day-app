@@ -4,6 +4,15 @@ Each device saves a change at once and sends it to the server later, in the orde
 
 A change that the server accepts shows on every other open device within 2 seconds, without a reload. A device that lost its connection catches up when it connects again.
 
+You can open the page of a task, a routine, a playlist, or a block that the device does not have yet. The page then says that it could not be found. When the device gets it, the page shows it, without a reload.
+
+```text
+The phone is offline.
+laptop  you add the routine "Evening routine"
+phone   you open the page of "Evening routine"  -> "This routine could not be found."
+the phone is online again                       -> the page shows "Evening routine"
+```
+
 A change that the server refuses stays on the device, marked refused, through reloads and new app versions. The task, routine, or task view shows the refusal until that change is accepted or replaced. The changes after a refused change keep being sent.
 
 A refused change is sent again each time the device starts a new app version, and each time you change that task, routine, or task view. It is sent once more after another change to that item is accepted, because that change can remove the reason for the refusal. When a newer save of a task or a routine is accepted, it replaces only that item's earlier refused saves of the same fields. "Next date" counts as a save of the due date. For a task view, it replaces only refused saves of the same kind: an accepted new name does not replace a refused manual order. A refused step done, completion, undo, or delete stays refused until the server accepts it.
