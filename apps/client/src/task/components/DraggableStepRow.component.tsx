@@ -8,7 +8,7 @@ import { StepListRowView } from './StepListRowView.component';
 export function DraggableStepRow({ row, list, motion, isHidden }: DraggableStepRowProps) {
   const { dragged } = list;
   const isHeld = dragged?.key === row.key;
-  const motionStyle = useDraggableRowStyle({ ...motion, isHeld });
+  const motionStyle = useDraggableRowStyle(motion);
   const hasSpaceBelow = dragged !== null && !isHeld && row.type === 'group' && !row.isOpen;
 
   if (isHidden) {

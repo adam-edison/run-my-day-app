@@ -5,7 +5,7 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { useCloseRequest } from '../hooks/use-close-request.hook';
 import { useFocusReturn } from '../hooks/use-focus-return.hook';
 import type { EdgePanelProps } from '../layout.domain';
-import { PageScrollContext } from '../page-scroll.context';
+import { PageScrollProvider } from './PageScrollProvider.component';
 import { PanelHeader } from './PanelHeader.component';
 import { RaisedSurface } from './RaisedSurface.component';
 
@@ -45,7 +45,7 @@ export function EdgePanel({
           {hasList ? (
             <View style={styles.list}>{children}</View>
           ) : (
-            <PageScrollContext value={scrollRef}>
+            <PageScrollProvider scrollRef={scrollRef}>
               <Animated.ScrollView
                 ref={scrollRef}
                 automaticallyAdjustKeyboardInsets
@@ -54,7 +54,7 @@ export function EdgePanel({
               >
                 {children}
               </Animated.ScrollView>
-            </PageScrollContext>
+            </PageScrollProvider>
           )}
         </RaisedSurface>
       </View>

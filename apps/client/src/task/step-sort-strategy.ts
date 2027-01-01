@@ -1,15 +1,23 @@
-import type { SortStrategyFactory } from 'react-native-sortables';
+import { useAnimatedReaction } from 'react-native-reanimated';
+import { type SortStrategyFactory, useCommonValuesContext } from 'react-native-sortables';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { followFinger } from './step-drag.animations';
-import type { DropSpot, RowDragValues } from './step-drop.domain';
+import type { DropSpot, StepSortStrategySetup } from './step-drop.domain';
 import { toOrderedKeys } from './step-drop.helpers';
 
-export function createStepSortStrategy(
-  values: RowDragValues,
-  onSpotChange: (spot: DropSpot) => void
-): SortStrategyFactory {
+export function createStepSortStrategy({
+  values,
+  pageOffset,
+  onSpotChange,
+}: StepSortStrategySetup): SortStrategyFactory {
   return function useStepSortStrategy() {
+    const { activeAnimationProgress } = useCommonValuesContext();
+    useAnimatedReaction(
+      () => activeAnimationProgress.get() === 1,
+      isScrolling => values.pageStart.set(isScrolling ? (pageOffset?.get() ?? 0) : null)
+    );
+
     return ({ activeIndex, dimensions, position }) => {
       'worklet';
       const { drag, spot, heldTop } = values;

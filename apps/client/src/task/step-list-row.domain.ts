@@ -8,7 +8,7 @@ import type {
 import type { ReactNode } from 'react';
 
 import type { StepListProps } from './step.domain';
-import type { DraggedRow, RowDragValues } from './step-drop.domain';
+import type { DraggableRowMotion, DraggedRow } from './step-drop.domain';
 
 type StepRowMode = 'editing' | 'selecting' | 'inserting' | 'readOnly';
 
@@ -50,7 +50,7 @@ export interface StepListRowViewProps {
 }
 
 export interface DraggableStepRowProps extends StepListRowViewProps {
-  motion: Pick<RowDragValues, 'offset' | 'slide'>;
+  motion: DraggableRowMotion;
   isHidden: boolean;
 }
 

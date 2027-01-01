@@ -1,9 +1,10 @@
 import type { StepListRow } from '@run-my-day/core/task-editor';
-import { useLayoutEffect, useRef, useState } from 'react';
-import { type LayoutChangeEvent, useWindowDimensions } from 'react-native';
+import { useContext, useLayoutEffect, useRef, useState } from 'react';
+import type { LayoutChangeEvent } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
+import { PageScrollOffsetContext } from '../../layout/page-scroll.context';
 import { followFinger } from '../step-drag.animations';
 import { toRowDrag } from '../step-drag-rows.helpers';
 import type { DraggedRow, DropSpot, RowDrag } from '../step-drop.domain';
@@ -21,15 +22,19 @@ export function useRowDrag(rows: StepListRow[], list: StepRowsContext) {
   const hasStarted = useRef(false);
   const hasEndedBeforeStart = useRef(false);
   const landedSpace = useRef(0);
-  const { slide, isSliding, slidePage } = usePageSlide();
-  const { height: windowHeight } = useWindowDimensions();
+  const [heldHeight, setHeldHeight] = useState(0);
+  const pageOffset = useContext(PageScrollOffsetContext);
+  const { slide, pageTarget, isSliding, slidePage } = usePageSlide();
   const isHeightHeld = shownDrag !== null || isSliding;
   const drag = useSharedValue<RowDrag | null>(null);
   const spot = useSharedValue<DropSpot | null>(null);
   const heldTop = useSharedValue<number | null>(null);
   const offset = useSharedValue(0);
-  const [values] = useState(() => ({ drag, spot, heldTop, offset, slide }));
-  const [strategy] = useState(() => createStepSortStrategy(values, setShownSpot));
+  const pageStart = useSharedValue<number | null>(null);
+  const [values] = useState(() => ({ drag, spot, heldTop, offset, pageTarget, pageStart }));
+  const [strategy] = useState(() =>
+    createStepSortStrategy({ values, pageOffset, onSpotChange: setShownSpot })
+  );
 
   useLayoutEffect(() => {
     if (shownDrag === null) {
@@ -53,7 +58,7 @@ export function useRowDrag(rows: StepListRow[], list: StepRowsContext) {
     dragged: toDraggedRow(shownDrag, shownSpot),
     hiddenKeys: shownDrag?.hiddenKeys ?? [],
     motion: { offset, slide },
-    minHeight: isHeightHeld ? listHeight + windowHeight : 0,
+    minHeight: isHeightHeld ? heldHeight : 0,
     refusedDropCount,
     measureList(event: LayoutChangeEvent): void {
       if (!isHeightHeld) {
@@ -69,6 +74,7 @@ export function useRowDrag(rows: StepListRow[], list: StepRowsContext) {
       hasStarted.current = true;
       const started = toRowDrag(rows, list, key);
       const firstSpot = toDropSpot(started, 0);
+      setHeldHeight(listHeight + toSpaceAbove(started.others, started.others.length));
       setShownDrag(started);
       setShownSpot(firstSpot);
       startDrag();

@@ -41,9 +41,21 @@ export interface RowDragValues {
   spot: SharedValue<DropSpot | null>;
   heldTop: SharedValue<number | null>;
   offset: SharedValue<number>;
-  slide: SharedValue<number>;
+  pageTarget: SharedValue<number>;
+  pageStart: SharedValue<number | null>;
 }
 
-export interface DraggableRowMotion extends Pick<RowDragValues, 'offset' | 'slide'> {
-  isHeld: boolean;
+export interface StepSortStrategySetup {
+  values: RowDragValues;
+  pageOffset: SharedValue<number> | undefined;
+  onSpotChange: (spot: DropSpot) => void;
+}
+
+export interface PageSlide {
+  target: number;
+  slide: number;
+}
+
+export interface DraggableRowMotion extends Pick<RowDragValues, 'offset'> {
+  slide: SharedValue<number>;
 }

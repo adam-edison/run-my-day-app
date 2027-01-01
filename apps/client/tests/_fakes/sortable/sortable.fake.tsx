@@ -6,6 +6,14 @@ const rowHeight = 42;
 
 export default { Grid: SortableGridFake, Handle: SortableHandleFake };
 
+export function useCommonValuesContext() {
+  return { activeAnimationProgress: { get: () => 0 } };
+}
+
+export function useItemContext() {
+  return { isActive: { get: () => false } };
+}
+
 function SortableGridFake<Item>({
   data,
   renderItem,

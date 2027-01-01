@@ -1,7 +1,13 @@
 import type { ComponentRef, ComponentType, PropsWithChildren, ReactNode, Ref } from 'react';
 import type { GestureResponderEvent, StyleProp, View, ViewProps, ViewStyle } from 'react-native';
+import type Animated from 'react-native-reanimated';
+import type { AnimatedRef } from 'react-native-reanimated';
 
 import type { IconProps } from '../form/form.domain';
+
+export interface PageScrollProviderProps extends PropsWithChildren {
+  scrollRef: AnimatedRef<Animated.ScrollView>;
+}
 
 export interface PageMessageProps {
   kind: 'loading' | 'failed' | 'empty';

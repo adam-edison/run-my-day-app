@@ -1,26 +1,22 @@
 import { useCallback, useContext, useState } from 'react';
-import {
-  scrollTo,
-  useAnimatedReaction,
-  useScrollOffset,
-  useSharedValue,
-} from 'react-native-reanimated';
+import { scrollTo, useAnimatedReaction, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnUI } from 'react-native-worklets';
 
-import { PageScrollContext } from '../../layout/page-scroll.context';
+import { PageScrollContext, PageScrollOffsetContext } from '../../layout/page-scroll.context';
+import { toNextSlide } from '../page-slide.helpers';
 import { slideFrom } from '../step-drag.animations';
 
 export function usePageSlide() {
   const pageScroll = useContext(PageScrollContext);
-  const scrollOffset = useScrollOffset(pageScroll ?? null);
-  const target = useSharedValue(0);
+  const scrollOffset = useContext(PageScrollOffsetContext);
+  const pageTarget = useSharedValue(0);
   const slide = useSharedValue(0);
   const [isSliding, setIsSliding] = useState(false);
   useAnimatedReaction(
     () => slide.get(),
     (distance, previous) => {
       if (pageScroll !== undefined && previous !== null && distance !== previous) {
-        scrollTo(pageScroll, 0, target.get() + distance, false);
+        scrollTo(pageScroll, 0, pageTarget.get() + distance, false);
       }
     }
   );
@@ -31,12 +27,18 @@ export function usePageSlide() {
       setIsSliding(true);
       scheduleOnUI(() => {
         'worklet';
-        target.set(scrollOffset.get() + distance);
-        slideFrom(slide, -distance, endSlide);
+        const current = { target: pageTarget.get(), slide: slide.get() };
+        const next = toNextSlide(current, scrollOffset?.get() ?? 0, distance);
+        pageTarget.set(next.target);
+        slideFrom(slide, next.slide, endSlide);
+
+        if (pageScroll !== undefined && distance !== 0) {
+          scrollTo(pageScroll, 0, next.target + slide.get(), false);
+        }
       });
     },
-    [endSlide, scrollOffset, slide, target]
+    [endSlide, pageScroll, pageTarget, scrollOffset, slide]
   );
 
-  return { slide, isSliding, slidePage };
+  return { slide, pageTarget, isSliding, slidePage };
 }
