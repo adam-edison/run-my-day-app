@@ -157,6 +157,33 @@ Mon, December 28 at 3:00   your day is still Sunday    -> Recently Added: Buy mi
 Mon, December 28 at 4:00   your Monday starts          -> Recently Added: no tasks
 ```
 
+Run My Day also has a built-in task view called "Skipped". It shows each task with a step that its last run did not finish. In the place of the due date, each task shows the reason. Like Recently Added, it cannot be deleted, renamed, or have its filter edited.
+
+A step is not finished in three cases, and each one has its reason:
+
+- You skip the step: "Skipped by you".
+- The time of its view is up while the step plays: "The view's time was up".
+- The block ends while the step plays: "The block ended".
+
+A run that you stop yourself gives no reason, so the step that it was on does not count. A step that the run never reached does not count either. A step that you skip in the background counts.
+
+Only the last run with the task counts. When any step of the task plays in a new run, the task leaves the view. In one run, a step that plays again counts only as it ended the last time. Each loop of a step, in each round of its groups, counts on its own. So when you skip one loop and finish the others, the task stays.
+
+A task also leaves the view when you complete, cancel, or archive it. When you undo that, it comes back. The task stays when its due date moves, when you mark the skipped step Done while another step is open, and when you delete the skipped step from a task with other steps.
+
+A task with several unfinished steps shows the newest reason. The task with the newest unfinished step comes first.
+
+```text
+"Clean the coffee machine" has one step of 15 min, and plays from a view with a limit of 10 min.
+
+Mon 7:00   you skip "Water plants"           -> Skipped: Water plants
+Mon 7:10   the view's 10 min are up          -> Skipped: Clean the coffee machine, Water plants
+Mon 9:00   you complete "Water plants"       -> Skipped: Clean the coffee machine
+Tue 7:00   "Clean the coffee machine" plays  -> Skipped: no tasks
+```
+
+"Skipped" is also a date field that every view can filter and sort by. Its value is the day on which you skipped the step, or on which the step stopped. It is empty for a task that the built-in view does not show.
+
 A task created on the Tasks page with a view chosen takes a value that satisfies each filter condition of the view. A field keeps its default when the default already satisfies every condition on that field. Otherwise, it takes the first value from its conditions that satisfies all of them, in filter order. Each condition type offers these values:
 
 - "is" offers the value it names.
