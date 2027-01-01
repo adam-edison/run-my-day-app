@@ -24,6 +24,7 @@ import { listPausedRun, followBackgroundTask } from './background-queue.helpers'
 import type { AnnouncedDay } from './day-announcements.domain';
 import { followDayAnnouncements } from './day-announcements.helpers';
 import { START_KEY, toPlannedAnnouncements } from './run-announcements.helpers';
+import { withoutEndsInSleep } from './sleep-silence.helpers';
 
 const NEXT_PER_RUN = 10;
 const DAY_ID = 'day';
@@ -32,10 +33,12 @@ export function toFollowedRuns(
   snapshot: RunListSnapshot,
   { blockStarts, freeTime }: AnnouncedDay
 ): FollowedRuns {
-  const { background, elsewhere } = snapshot.context;
+  const { background, elsewhere, sleep } = snapshot.context;
+  const sleeps = [...sleep.over, ...sleep.times];
   return {
-    runs: listRunStates(snapshot),
+    runs: listRunStates(snapshot).map(run => withoutEndsInSleep(run, sleeps)),
     background,
+    sleeps,
     isElsewhere: elsewhere !== null,
     dayAnnouncements: [...blockStarts, ...freeTime],
   };
@@ -43,7 +46,7 @@ export function toFollowedRuns(
 
 export function followRuns(
   queues: RunQueues,
-  { runs, background, dayAnnouncements, isElsewhere }: FollowedRuns,
+  { runs, background, sleeps, dayAnnouncements, isElsewhere }: FollowedRuns,
   { openedAt, now, sounds, leadMilliseconds }: AnnouncementMoment & { openedAt: number }
 ): RunQueues {
   if (isElsewhere) {
@@ -74,7 +77,7 @@ export function followRuns(
       const next = followRun(queue, source.run.state, moment);
       followed.set(id, next);
     } else if ('task' in source) {
-      const next = followBackgroundTask(queue, { task: source.task, runs }, moment);
+      const next = followBackgroundTask(queue, { task: source.task, runs, sleeps }, moment);
       followed.set(id, next);
     } else {
       const next = followDayAnnouncements(queue, source.dayAnnouncements, moment);

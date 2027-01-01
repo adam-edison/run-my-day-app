@@ -82,7 +82,7 @@ function follow(
   const listed = runs.map(run => ({ ...run, isContinued: false }));
   return followRuns(
     queues,
-    { runs: listed, background: [], isElsewhere: false, dayAnnouncements: [] },
+    { runs: listed, background: [], sleeps: [], isElsewhere: false, dayAnnouncements: [] },
     { openedAt: 0, sounds, ...moment }
   );
 }

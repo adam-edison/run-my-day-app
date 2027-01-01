@@ -47,7 +47,12 @@ export function toFirstContents(
   const { deviceTimeZone } = input;
   const restored = toRestoredContents(savedRun, { openedAt: now, heldFrom });
   const expected = nextBlock ?? restored.nextBlock;
-  const contents = { deviceTimeZone, isStartRecorded, completedInnerRuns: [], ...restored };
+  const newRunContents = {
+    completedInnerRuns: [],
+    backgroundEndTimes: [],
+    isEndedInPause: false,
+  };
+  const contents = { deviceTimeZone, isStartRecorded, ...newRunContents, ...restored };
   return { ...contents, nextBlock: expected };
 }
 

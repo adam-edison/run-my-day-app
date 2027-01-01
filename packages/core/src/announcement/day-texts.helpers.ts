@@ -1,5 +1,6 @@
 import type { BlockEvent } from '../block-run/block-schedule.domain';
 import { listStepsAhead } from '../block-run/block-steps.helpers';
+import { isSleepEvent } from '../block-run/sleep.helpers';
 import { toBlockMoment } from '../block-run/view-entry.helpers';
 import { toBlockAnnouncements } from '../block/block-announcements.helpers';
 import { toClockText } from '../day-and-time/user-date.helpers';
@@ -69,7 +70,7 @@ function listEventBlockTexts(
   { schedule: { events } }: CalendarDay,
   moment: CalendarMoment
 ): string[] {
-  const blockEvents = events.filter(({ eventId }) => eventId === id);
+  const blockEvents = events.filter(event => event.eventId === id && !isSleepEvent(event));
   return blockEvents.flatMap(event => toBlockTexts(event, moment));
 }
 

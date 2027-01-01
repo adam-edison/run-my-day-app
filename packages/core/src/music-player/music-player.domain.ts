@@ -151,6 +151,7 @@ export type MusicPlayerEvent =
   | { type: 'previousRequested' }
   | { type: 'seekRequested'; seconds: number }
   | { type: 'runMusicChanged'; run: RunMusic }
+  | { type: 'sleepStarted' }
   | { type: 'pageHidden' }
   | { type: 'messageClosed' }
   | SoundReport;

@@ -20,6 +20,7 @@ import {
 } from './run-music-change.helpers';
 
 export const runMusicGuards = {
+  isOwnMusic: ({ context }: MusicContextInput) => context.layerKey === null,
   isRunPlaying: ({ context }: MusicContextInput) => isRunPlaying(context),
   isOwnMusicSilenced: ({ context }: MusicContextInput) => isOwnMusicSilenced(context),
   isLoadedSilently: ({ context }: MusicContextInput) =>
@@ -63,6 +64,14 @@ export function createMusicSaves(store: MusicStoreInterface) {
     savePlace: ({ context }: MusicContextInput) => {
       const place = toMusicPlace({ ...context, isWanted: isPlayWanted(context) });
       writeMusic(() => store.savePlace(place));
+    },
+    saveOwnPlace: ({ context }: MusicContextInput) => {
+      const own = [context, ...context.parked].find(({ layerKey }) => layerKey === null);
+
+      if (own !== undefined && !isQueueOver(own.queue)) {
+        const place = toMusicPlace(own);
+        writeMusic(() => store.savePlace(place));
+      }
     },
     saveSwitch: (input: RunMusicPieceInput) => {
       const { context } = readRunMusicChange(input);

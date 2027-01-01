@@ -65,10 +65,12 @@ function toBlockEndContents(
   endedAt: number
 ): Partial<RoutineRunContext> {
   const played = toContextAfterPause(context, endedAt);
+  const isEndedInPause = played.pausedAt !== null;
   const step = played.steps[played.currentIndex];
 
   if (step === undefined || !played.isStepStarted) {
-    return { ...played, currentStartedAt: endedAt, pausedAt: null, pauseSeconds: null };
+    const ended = { currentStartedAt: endedAt, pausedAt: null, pauseSeconds: null };
+    return { ...played, ...ended, isEndedInPause };
   }
 
   const realSeconds = toCurrentRealSeconds(played, endedAt);
@@ -77,5 +79,6 @@ function toBlockEndContents(
     ...toStepRunContents(played, { outcome: 'interrupted', realSeconds, endedAt }),
     ...toBlockAfterInterruption(played, { realSeconds, endedAt }),
     saves: [...played.saves, toInterruptSave(played.runId, step, realSeconds)],
+    isEndedInPause,
   };
 }

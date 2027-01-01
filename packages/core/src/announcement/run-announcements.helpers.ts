@@ -44,14 +44,15 @@ export function isRunAnnounced({ phase }: Pick<AnnouncedRun, 'phase'>): boolean 
 
 export function toRunAnnouncements(run: AnnouncedRun, pauses: PauseSpan[] = []): DueAnnouncement[] {
   if (!isRunAnnounced(run)) {
-    return toPlannedAnnouncements(run).map(toDue);
+    const ends = toPlannedAnnouncements(run);
+    return withoutSilentEnds(ends, run).map(toDue);
   }
 
   const stopsAt = toStopsAt(run);
   const beforeStop = toPlannedAnnouncements(run, pauses).filter(
     ({ kind, dueAt }) => dueAt < stopsAt || (kindsAtStop.includes(kind) && dueAt === stopsAt)
   );
-  const planned = [...toPastEnds(run), ...beforeStop];
+  const planned = withoutSilentEnds([...toPastEnds(run), ...beforeStop], run);
   const timed = planned.filter(({ dueAt }) => Number.isFinite(dueAt));
   const inOrder = timed.sort(
     (one, other) =>
@@ -116,6 +117,15 @@ export function toStepAnnouncements(
     ...(isResumed === true && isAnnouncementOn(step.announcesResuming) ? [resuming] : []),
     ...(isStartAnnounced ? [start] : []),
   ];
+}
+
+function withoutSilentEnds(
+  planned: PlannedAnnouncement[],
+  { silentEndTimes = [] }: AnnouncedRun
+): PlannedAnnouncement[] {
+  return planned.filter(
+    ({ kind, dueAt }) => !kindsAtStop.includes(kind) || !silentEndTimes.includes(dueAt)
+  );
 }
 
 function toDue({ kind: _kind, ...announcement }: PlannedAnnouncement): DueAnnouncement {

@@ -95,6 +95,14 @@ export function listOverbookedMessages({ runId, startedRuns }: StartedBlock): Bl
   });
 }
 
+export function toRunStart(
+  { event, hasRun }: Pick<BlockStart, 'event' | 'hasRun'>,
+  now: number
+): number {
+  const isOnTime = !hasRun && now - event.startsAt < LATEST_START_MILLISECONDS;
+  return isOnTime ? event.startsAt : now;
+}
+
 function toBlockOpening({ play }: BlockStart, moment: CalendarMoment) {
   const now = new Date(moment.now).toISOString();
   const lists = toPlayableLists(moment.lists, moment);
@@ -103,9 +111,4 @@ function toBlockOpening({ play }: BlockStart, moment: CalendarMoment) {
   const saves = listFirstSaves(play, blockMoment);
   const isEmpty = next.type === 'over' && saves.length === 0;
   return { now, history: lists.history, blockMoment, next, saves, isEmpty };
-}
-
-function toRunStart({ event, hasRun }: BlockStart, now: number): number {
-  const isOnTime = !hasRun && now - event.startsAt < LATEST_START_MILLISECONDS;
-  return isOnTime ? event.startsAt : now;
 }

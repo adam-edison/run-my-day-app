@@ -62,9 +62,12 @@ export function createCatchUpGuards(clock: RoutineRunClock) {
 
 export const catchUpContents = {
   pausedAsPlanned: ({ context }: RoutineRunPieceInput) => toContentsAtPlannedPause(context),
-  pausePlanKept: ({ context: { pausesAt, currentStartedAt } }: RoutineRunPieceInput) => ({
-    pausesAt: pausesAt !== null && currentStartedAt < pausesAt ? pausesAt : null,
-  }),
+  pausePlanKept: ({ context, event }: RoutineRunPieceInput) => {
+    const { pausesAt, currentStartedAt } = context;
+    const isStillAhead = pausesAt !== null && currentStartedAt < pausesAt;
+    const heldFrom = event.type === 'tasksPlaced' ? event.heldFrom : null;
+    return { pausesAt: heldFrom ?? (isStillAhead ? pausesAt : null) };
+  },
 };
 
 export function withPlannedPause<Run extends Omit<PausedAhead, 'pausesAt'>>(

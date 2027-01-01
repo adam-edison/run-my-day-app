@@ -19,7 +19,7 @@ export type RunCommand =
 
 export type RoutineRunEvent =
   | RunCommand
-  | ({ type: 'tasksPlaced' } & TaskPlacement)
+  | ({ type: 'tasksPlaced'; heldFrom: number | null } & TaskPlacement)
   | ({ type: 'calendarFollowed' } & CalendarOutlook)
   | { type: 'blockEnded'; endedAt: number }
   | { type: 'loaded'; content: RunContent; dayAndTimeHistory: DayAndTimeVersion[] }

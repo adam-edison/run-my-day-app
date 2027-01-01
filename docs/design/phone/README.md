@@ -70,6 +70,7 @@ mockup are samples.
   - A run says "Complete", "Stopped", or "In progress". A skipped step or task says "Skipped".
   - A block is one row too, with its routines and tasks inside. It says "Ended" or "In progress". A
     block that starts again has a new row.
+  - Sleep has no steps, so its row shows the time from its start to its end, such as "Ended, 8 h".
   - The run of a routine opens to its tasks. A task opens to its sets, rounds, and steps, all at once.
     A task with one step opens to that step, also when both have the same name.
   - Each level is 15 pixels further to the right, and has a thin vertical line like a step group. A row inside a run has no time of day.

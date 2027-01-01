@@ -36,6 +36,21 @@ describe('block API', () => {
     expect(list.body.json).toHaveLength(1);
   });
 
+  it('refuses to add a block "sleep", and to rename "Evening" to "Sleep"', async () => {
+    const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
+    const evening = await client.post('/rpc/blocks/create').send({ json: { name: 'Evening' } });
+
+    const added = await client.post('/rpc/blocks/create').send({ json: { name: ' sleep ' } });
+    const renamed = await client
+      .post('/rpc/blocks/update')
+      .send({ json: { id: evening.body.json.id, name: 'Sleep' } });
+
+    const refusal = { code: 'CONFLICT', message: 'You already have a block named Sleep.' };
+    expect([added.status, renamed.status]).toEqual([409, 409]);
+    expect(added.body.json).toMatchObject(refusal);
+    expect(renamed.body.json).toMatchObject(refusal);
+  });
+
   it('refuses to add, rename, or restore a block when "Morning" has the name', async () => {
     const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
     const archived = await client.post('/rpc/blocks/create').send({ json: { name: 'morning' } });
