@@ -59,6 +59,7 @@ export function DueTimeField({
               icon={Clock}
               isDisabled={!canEdit}
               isSkippedByTab
+              isBoxed
               onPress={onOpenClock}
             />
           </View>
