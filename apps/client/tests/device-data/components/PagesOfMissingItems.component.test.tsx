@@ -3,6 +3,7 @@ import { act, screen } from '@testing-library/react-native';
 import { BlockApiFake } from '../../_fakes/block/block-api.fake';
 import { PlaylistApiFake } from '../../_fakes/playlist/playlist-api.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
+import { TaskCommentApiFake } from '../../_fakes/task-comment/task-comment-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { createRoutineClients } from '../../_fixtures/routine/routine-editor';
 import { openTasks } from '../../_fixtures/task/task-routes';
@@ -35,6 +36,54 @@ describe('pages of items that the device does not have yet', () => {
 
     expect(await screen.findByText('This task could not be found.')).toBeOnTheScreen();
     expect(taskApi.loadSignals).toHaveLength(2);
+  });
+
+  it('shows the comments of a task when the task arrives', async () => {
+    const taskApi = new TaskApiFake([]);
+    const taskCommentApi = new TaskCommentApiFake();
+    jest
+      .spyOn(taskCommentApi, 'listComments')
+      .mockResolvedValueOnce({ type: 'rejected', rejection: 'notFound' });
+    const clients = createAppClientsFake({ taskApi, taskCommentApi });
+    await openTasks(clients, `/tasks/${id}/notes`);
+    await screen.findByText('This task could not be found.');
+
+    const task = { title: 'Water plants', operationId: id };
+    await taskApi.createTask(task, new AbortController().signal);
+    await taskCommentApi.addComment({
+      taskId: id,
+      text: 'Use the small can',
+      operationId: '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e',
+      editEventId: null,
+    });
+    await act(async () => clients.deviceData.notify('copyReplaced'));
+
+    expect(await screen.findByText('Use the small can')).toBeOnTheScreen();
+    expect(screen.queryByText('This task could not be found.')).toBeNull();
+  });
+
+  it('shows the comments of a task when the network is back', async () => {
+    const taskApi = new TaskApiFake([]);
+    await taskApi.createTask(
+      { title: 'Water plants', operationId: id },
+      new AbortController().signal
+    );
+    const taskCommentApi = new TaskCommentApiFake();
+    await taskCommentApi.addComment({
+      taskId: id,
+      text: 'Use the small can',
+      operationId: '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e',
+      editEventId: null,
+    });
+    jest.spyOn(taskCommentApi, 'listComments').mockRejectedValueOnce(new Error('offline'));
+    const clients = createAppClientsFake({ taskApi, taskCommentApi });
+    await openTasks(clients, `/tasks/${id}/notes`);
+    expect(await screen.findByText('The comments could not be loaded.')).toBeOnTheScreen();
+
+    await act(async () => clients.deviceData.notify('commentsChanged'));
+
+    expect(await screen.findByText('Use the small can')).toBeOnTheScreen();
+    expect(screen.queryByText('The comments could not be loaded.')).toBeNull();
   });
 
   it('shows a routine when it arrives', async () => {

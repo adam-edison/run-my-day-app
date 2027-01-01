@@ -4,7 +4,7 @@ Each device saves a change at once and sends it to the server later, in the orde
 
 A change that the server accepts shows on every other open device within 2 seconds, without a reload. A device that lost its connection catches up when it connects again.
 
-You can open the page of a task, a routine, a playlist, or a block that the device does not have yet. The page then says that it could not be found. When the device gets it, the page shows it, without a reload.
+You can open the page of a task, a routine, a playlist, or a block that the device does not have yet. The page then says that it could not be found. When the item arrives on the device, the page shows it with its comments, without a reload.
 
 ```text
 The phone is offline.

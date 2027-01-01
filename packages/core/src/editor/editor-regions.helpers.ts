@@ -60,6 +60,7 @@ export function toLoadingStates<Load extends string, Input>(load: Load, input: I
         loaded: { target: 'open', actions: 'recordLoadedDraft' },
         loadRefused: { target: 'loadFailed', actions: 'recordRefusal' },
         loadFailed: 'loadFailed',
+        refreshed: { target: 'loading', reenter: true },
       },
     },
     loadFailed: { on: { retried: loadAgain, refreshed: loadAgain } },
