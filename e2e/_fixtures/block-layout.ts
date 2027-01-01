@@ -136,7 +136,7 @@ export async function checkSchedulePage(
   await checkScreen(page, 'Overbooked in Schedule with a long name', async () => {
     await page.getByRole('radio', { name: 'Overbooked' }).click();
     const overbooked = page.getByRole('list', { name: 'Blocks with too much work' });
-    await expect(overbooked.getByRole('link', { name: longName })).toBeVisible();
+    await expect(overbooked.getByRole('link', { name: longName }).first()).toBeVisible();
     await expect(overbooked.getByRole('link', { name: /Evening/ })).toBeHidden();
   });
 

@@ -40,7 +40,7 @@ export function toShownPlanDays(
   const length = span === 'day' ? 1 : daysPerWeek;
   const start = span === 'week' ? toWeekStartOf(timeline) : today;
   const lastMove = Math.floor(toDaysBetween(start, lastDay) / length);
-  const shownMove = span === 'overbooked' ? 0 : Math.min(move, lastMove);
+  const shownMove = Math.min(move, lastMove);
   const firstShown = toShiftedDay(start, shownMove * length);
   const lastShown = toShiftedDay(firstShown, length - 1);
   const firstDay = firstShown < today ? today : firstShown;
