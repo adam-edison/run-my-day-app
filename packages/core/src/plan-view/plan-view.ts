@@ -3,6 +3,7 @@ export type {
   OneBlockDay,
   OneBlockPage,
   OneBlockPlace,
+  OneBlockRow,
   OneBlockSpan,
   OneBlockStart,
 } from './one-block-plan.domain';

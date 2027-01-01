@@ -20,12 +20,16 @@ export interface OneBlockSource extends Pick<PlanViewSource, 'input' | 'timeline
   starts: PlannedEvent[];
 }
 
+export interface OneBlockRow extends PlanViewRow {
+  doesFit: boolean;
+}
+
 export interface OneBlockStart {
   key: string;
   time: string;
   workText: string;
   overMinutes: number;
-  rows: PlanViewRow[];
+  rows: OneBlockRow[];
 }
 
 export interface OneBlockDay {

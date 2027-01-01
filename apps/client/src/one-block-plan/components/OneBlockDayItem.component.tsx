@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { PlanDayFrame } from '../../task-view-plan/components/PlanDayFrame.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { dayRowHeight, startLineHeight, toOneBlockDayHeight } from '../one-block-items.helpers';
+import { startLineHeight, toDayRowHeight, toOneBlockDayHeight } from '../one-block-items.helpers';
 import type { OneBlockDayItemProps } from '../one-block-plan.domain';
 import { PlannedRowLink } from './PlannedRowLink.component';
 import { StartLine } from './StartLine.component';
@@ -22,7 +22,12 @@ export function OneBlockDayItem({ day }: OneBlockDayItemProps) {
         <Fragment key={start.key}>
           <StartLine start={start} style={styles.start} timeStyle={styles.startTime} />
           {start.rows.map(row => (
-            <PlannedRowLink key={row.key} row={row} style={styles.row} titleStyle={styles.title} />
+            <PlannedRowLink
+              key={row.key}
+              row={row}
+              style={[styles.row, { height: toDayRowHeight(row) }]}
+              titleStyle={styles.title}
+            />
           ))}
         </Fragment>
       ))}
@@ -36,6 +41,6 @@ const styles = StyleSheet.create({
   start: { height: startLineHeight, ...sidePadding },
   noStart: { justifyContent: 'center' },
   startTime: { fontSize: 13.5, lineHeight: 18 },
-  row: { height: dayRowHeight, ...sidePadding },
+  row: sidePadding,
   title: { lineHeight: 18 },
 });

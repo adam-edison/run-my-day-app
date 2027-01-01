@@ -18,7 +18,12 @@ import type {
   PlanViewMoment,
   PlanViewSource,
 } from './plan-view.domain';
-import { toPlannedRows, toPlannedSeconds, toPlannedWork } from './planned-work.helpers';
+import {
+  toPlannedRows,
+  toPlannedSeconds,
+  toPlannedWork,
+  toRowsNotReached,
+} from './planned-work.helpers';
 import { toTasksAfterWork } from './tasks-after-work.helpers';
 
 const millisecondsPerMinute = 60_000;
@@ -78,7 +83,7 @@ function planEvent(
     history,
     now: new Date(startsAt).toISOString(),
   });
-  const { steps, passSteps } = toPlannedWork(play, moment, roomSeconds);
+  const { steps, passSteps, stepsNotReached } = toPlannedWork(play, moment, roomSeconds);
   const length = { startsAt, endsAt, bufferMinutes };
   const plannedEvent = {
     event,
@@ -86,8 +91,10 @@ function planEvent(
     lengthSeconds: Math.max(0, lengthSeconds),
     plannedSeconds: toPlannedSeconds(steps),
     workSeconds: toWorkSeconds(passSteps),
+    roomSeconds,
     overMinutes: play.progress.passCount > 0 ? 0 : toOverbookedMinutes(passSteps, length),
     rows: toPlannedRows(steps),
+    rowsNotReached: toRowsNotReached(steps, stepsNotReached),
   };
   return { plannedEvent, tasksAfter: toTasksAfterWork(tasks, steps, { history, startsAt }) };
 }

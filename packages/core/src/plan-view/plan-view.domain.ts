@@ -29,10 +29,12 @@ export interface PlannedStep {
 export interface PlannedWork {
   steps: PlannedStep[];
   passSteps: RunStep[];
+  stepsNotReached: PlannedStep[];
 }
 
 export interface PlannedPass {
   steps: PlannedStep[];
+  stepsNotReached: PlannedStep[];
   leftSeconds: number;
 }
 
@@ -62,8 +64,10 @@ export interface PlannedEvent extends EventAhead {
   lengthSeconds: number;
   plannedSeconds: number;
   workSeconds: number;
+  roomSeconds: number;
   overMinutes: number;
   rows: PlannedRow[];
+  rowsNotReached: PlannedRow[];
 }
 
 export interface EventPlan {

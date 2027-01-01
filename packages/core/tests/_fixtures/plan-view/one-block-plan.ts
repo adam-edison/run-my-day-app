@@ -55,7 +55,9 @@ export function readBlockDay({ name, dayOfMonth, emptyText, starts }: OneBlockDa
     ? [`${day} | ${emptyText}`]
     : starts.flatMap(({ time, workText, overMinutes, rows }) => [
         [day, time, workText, ...(overMinutes > 0 ? [`over by ${overMinutes}`] : [])].join(' | '),
-        ...rows.map(({ title, timeText }) => `- ${title}, ${timeText}`),
+        ...rows.map(({ title, timeText, doesFit }) =>
+          [`- ${title}`, timeText, ...(doesFit ? [] : ['does not fit'])].join(', ')
+        ),
       ]);
 }
 

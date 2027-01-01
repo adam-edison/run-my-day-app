@@ -22,7 +22,11 @@ export async function checkOneBlockPlan(
     title: longTitle,
     steps: [{ title: 'Paint', estimateSeconds: 86_340 }],
   });
-  const taskViewId = await createManualView(page, 'Painting', [taskId]);
+  const { id: lateTaskId } = await addTask(page, {
+    title: `Then ${longTitle}`.slice(0, 200).trim(),
+    steps: [{ title: 'Paint again', estimateSeconds: 3600 }],
+  });
+  const taskViewId = await createManualView(page, 'Painting', [taskId, lateTaskId]);
   const blockId = await addBlock(page, { name, contents: [{ taskViewId }] });
   const [calendar] = google.calendarEvents.calendars;
   const starts = [0, 60].map(minutes =>
@@ -56,6 +60,7 @@ export async function checkOneBlockPlan(
     await page.goto(`/blocks/${blockId}/plan`);
     await expect(overBadge).toBeVisible();
     await expect(page.getByRole('link', { name: longTitle }).first()).toBeVisible();
+    await expect(page.getByText('does not fit').first()).toBeVisible();
   });
 
   await checkScreen(page, 'the plan of a block with long names as a month', async () => {

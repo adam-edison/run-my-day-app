@@ -1,8 +1,8 @@
 import type {
   OneBlockDay,
+  OneBlockRow,
   OneBlockStart,
   PlanViewMoment,
-  PlanViewRow,
 } from '@run-my-day/core/plan-view';
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 
@@ -31,7 +31,7 @@ export interface StartLineProps {
 }
 
 export interface PlannedRowLinkProps {
-  row: PlanViewRow;
+  row: OneBlockRow;
   style: StyleProp<ViewStyle>;
   titleStyle: StyleProp<TextStyle>;
 }
@@ -40,5 +40,5 @@ export type OneBlockItem =
   | { type: 'day'; key: string; day: OneBlockDay }
   | { type: 'heading'; key: string; label: string }
   | { type: 'start'; key: string; start: OneBlockStart; isStriped: boolean }
-  | { type: 'row'; key: string; row: PlanViewRow; isStriped: boolean }
+  | { type: 'row'; key: string; row: OneBlockRow; isStriped: boolean }
   | { type: 'noStart'; key: string; text: string };

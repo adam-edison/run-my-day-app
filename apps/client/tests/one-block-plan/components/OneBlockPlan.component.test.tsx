@@ -12,6 +12,7 @@ import {
   toMorning,
 } from '../../_fixtures/one-block-plan/one-block-plan';
 import { readScheduleRows } from '../../_fixtures/plan-view/schedule-page';
+import { toTask } from '../../_fixtures/routine/routine-editor';
 
 describe('the plan of one block', () => {
   it('opens from the menu of the block on Week, with today first, and goes back to the block', async () => {
@@ -29,7 +30,7 @@ describe('the plan of one block', () => {
     expect(screen.getByRole('radio', { name: 'Week' })).toBeChecked();
     expect(screen.queryByRole('radio', { name: 'Year' })).toBeNull();
     expect(screen.getByLabelText('Today 28')).toHaveTextContent(
-      'Today 287:00over by 15 min30 min of 30 minStretch routine20 minCall the bank10 min of 25 min'
+      'Today 287:00over by 15 min45 min of 30 minStretch routine20 minCall the bank10 min of 25 min'
     );
     expect(screen.getByLabelText('Tue 29')).toHaveTextContent('Tue 29Not on this day');
     expect(screen.getByLabelText('Wed 30')).toHaveTextContent(
@@ -60,10 +61,10 @@ describe('the plan of one block', () => {
     await user.press(await screen.findByRole('radio', { name: 'Month' }));
 
     expect(screen.getByRole('heading', { name: 'Dec 28 2026 to Jan 31 2027' })).toBeOnTheScreen();
-    expect(screen.getByRole('heading', { name: 'Monday, Dec 28 · 30 min' })).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'Monday, Dec 28 · 45 min' })).toBeOnTheScreen();
     expect(
-      screen.getByRole('button', { name: 'Monday, Dec 28, 30 min, overbooked' })
-    ).toHaveTextContent('2830 m');
+      screen.getByRole('button', { name: 'Monday, Dec 28, 45 min, overbooked' })
+    ).toHaveTextContent('2845 m');
     expect(screen.getByText('over by 15 min')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Wednesday, Dec 30, 15 min' }));
@@ -78,13 +79,37 @@ describe('the plan of one block', () => {
     expect(screen.getByText('Not on this day')).toBeOnTheScreen();
   });
 
+  it('shows a task that does not fit, in Week and in Month, and opens it', async () => {
+    const user = userEvent.setup();
+    const plants = {
+      ...toTask('plants', 'Water the plants', [5]),
+      due: { date: '2026-12-28', time: null, isOptional: false },
+    };
+    const { tasks } = toMorning();
+    await openMorningPlan({ tasks: [...tasks, plants] });
+
+    expect(await screen.findByLabelText('Today 28')).toHaveTextContent(
+      'Today 287:00over by 20 min50 min of 30 minStretch routine20 minCall the bank' +
+        '10 min of 25 minWater the plantsdoes not fit5 min'
+    );
+
+    await user.press(screen.getByRole('radio', { name: 'Month' }));
+
+    expect(screen.getByRole('heading', { name: 'Monday, Dec 28 · 50 min' })).toBeOnTheScreen();
+    expect(screen.getByText('does not fit')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('link', { name: 'Water the plants, 5 min, does not fit' }));
+
+    expect(screen).toHavePathname('/tasks/plants');
+  });
+
   it('makes the time bold only on a day with too much work', async () => {
     const user = userEvent.setup();
     await openMorningPlan();
 
     await user.press(await screen.findByRole('radio', { name: 'Month' }));
 
-    expect(screen.getByText('30 m')).toHaveStyle({ fontFamily: 'Outfit_600SemiBold' });
+    expect(screen.getByText('45 m')).toHaveStyle({ fontFamily: 'Outfit_600SemiBold' });
     expect(screen.getByText('15 m')).toHaveStyle({ fontFamily: 'Outfit_400Regular' });
   });
 
@@ -119,7 +144,7 @@ describe('the plan of one block', () => {
     await openMorningPlan({ events: [...events, { ...evening, googleEventId: 'evening' }] });
 
     expect(await screen.findByLabelText('Today 28')).toHaveTextContent(
-      /7:00over by 15 min30 min of 30 min.*19:0015 min of 1 hCall the bank15 min$/
+      /7:00over by 15 min45 min of 30 min.*19:0015 min of 1 hCall the bank15 min$/
     );
     expect(screen.getByLabelText('Wed 30')).toHaveTextContent('Wed 307:000 min of 1 h');
 
@@ -149,7 +174,7 @@ describe('the plan of one block', () => {
 
     expect(screen).toHavePathname(`/routines/${stretchId}`);
     await user.press(await screen.findByRole('button', { name: 'Back to the plan' }));
-    expect(screen.getByRole('heading', { name: 'Monday, Dec 28 · 30 min' })).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'Monday, Dec 28 · 45 min' })).toBeOnTheScreen();
   });
 
   it('has the same "over by" time as the Schedule page', async () => {

@@ -24,7 +24,7 @@ import {
   toReadUntilText,
 } from './plan-view-dates.helpers';
 import { toPlanViewRow, toWholeMinutes, toWorkText } from './plan-view-page.helpers';
-import type { PlannedEvent, PlanViewSource } from './plan-view.domain';
+import type { PlannedEvent, PlannedRow, PlanViewRow, PlanViewSource } from './plan-view.domain';
 
 const daysPerWeek = 7;
 
@@ -113,16 +113,37 @@ function toOneBlockDay(source: OneBlockSource, date: string): OneBlockDay {
 }
 
 function toOneBlockStart(
-  { event, plannedSeconds, lengthSeconds, overMinutes, rows }: PlannedEvent,
+  start: PlannedEvent,
   { date, timeZone }: { date: string; timeZone: string }
 ): OneBlockStart {
+  const { event, overMinutes, rows, rowsNotReached } = start;
+  const extraRows = overMinutes > 0 ? rowsNotReached : [];
+  const shownSeconds = toShownSeconds(start);
+  const workText = toWorkText(shownSeconds);
   return {
     key: `${date} ${event.id}`,
     time: toStartText(event.startsAt, timeZone),
-    workText: `${toWorkText(plannedSeconds)} of ${toWorkText(lengthSeconds)}`,
+    workText: `${workText} of ${toRoomText(start)}`,
     overMinutes,
-    rows: rows.map(toPlanViewRow),
+    rows: [
+      ...rows.map(row => ({ ...toPlanViewRow(row), doesFit: true })),
+      ...extraRows.map(row => ({ ...toNeededRow(row), doesFit: false })),
+    ],
   };
+}
+
+function toShownSeconds({ overMinutes, workSeconds, plannedSeconds }: PlannedEvent): number {
+  return overMinutes > 0 ? workSeconds : plannedSeconds;
+}
+
+function toRoomText({ overMinutes, roomSeconds, lengthSeconds }: PlannedEvent): string {
+  return overMinutes > 0 && roomSeconds < lengthSeconds
+    ? `${toWorkText(roomSeconds)} left`
+    : toWorkText(lengthSeconds);
+}
+
+function toNeededRow(row: PlannedRow): PlanViewRow {
+  return toPlanViewRow({ ...row, plannedSeconds: row.neededSeconds });
 }
 
 function toOpenCell(source: OneBlockSource, day: string): PlanCellSource {
@@ -163,7 +184,11 @@ function toStartsOnDay({ starts }: OneBlockSource, day: string): PlannedEvent[] 
 }
 
 function toDaySeconds(starts: PlannedEvent[]): number {
-  return starts.reduce((total, { plannedSeconds }) => total + toWholeMinutes(plannedSeconds), 0);
+  const startSeconds = starts.map((start, index) => {
+    const isLast = index === starts.length - 1;
+    return isLast ? toShownSeconds(start) : start.plannedSeconds;
+  });
+  return startSeconds.reduce((total, seconds) => total + toWholeMinutes(seconds), 0);
 }
 
 function toNoStartText({ input, timeline, blockId }: OneBlockSource, day: string): string {

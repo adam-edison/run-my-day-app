@@ -1,4 +1,9 @@
-import type { ChosenOneBlockDay, OneBlockDay, OneBlockPage } from '@run-my-day/core/plan-view';
+import type {
+  ChosenOneBlockDay,
+  OneBlockDay,
+  OneBlockPage,
+  OneBlockRow,
+} from '@run-my-day/core/plan-view';
 
 import { pageListHeaderHeight } from '../navigation/page-list.domain';
 import { planRowHeight } from '../task-view-plan/plan-items.helpers';
@@ -7,14 +12,15 @@ import type { OneBlockItem } from './one-block-plan.domain';
 
 export const startLineHeight = 44;
 
-export const dayRowHeight = 36;
+const dayRowHeight = 36;
+
+export const noFitLineHeight = 16;
 
 const lineHeight = 1;
 
 const itemHeights = {
   heading: pageListHeaderHeight,
   start: rowMinHeight,
-  row: planRowHeight,
   noStart: planRowHeight,
 };
 
@@ -25,13 +31,26 @@ export function toOneBlockItems({ content }: OneBlockPage): OneBlockItem[] {
 }
 
 export function toOneBlockItemHeight(item: OneBlockItem): number {
-  return item.type === 'day' ? toOneBlockDayHeight(item.day) : itemHeights[item.type];
+  if (item.type === 'day') {
+    return toOneBlockDayHeight(item.day);
+  }
+
+  return item.type === 'row' ? planRowHeight + toNoFitHeight(item.row) : itemHeights[item.type];
+}
+
+export function toDayRowHeight(row: OneBlockRow): number {
+  return dayRowHeight + toNoFitHeight(row);
 }
 
 export function toOneBlockDayHeight({ starts }: OneBlockDay): number {
-  const rowCount = starts.reduce((count, { rows }) => count + rows.length, 0);
+  const rowHeights = starts.flatMap(({ rows }) => rows.map(toDayRowHeight));
+  const rowsHeight = rowHeights.reduce((total, height) => total + height, 0);
   const lineCount = Math.max(1, starts.length);
-  return lineCount * startLineHeight + rowCount * dayRowHeight + lineHeight;
+  return lineCount * startLineHeight + rowsHeight + lineHeight;
+}
+
+function toNoFitHeight({ doesFit }: OneBlockRow): number {
+  return doesFit ? 0 : noFitLineHeight;
 }
 
 function toChosenDayItems({ date, title, emptyText, starts }: ChosenOneBlockDay): OneBlockItem[] {

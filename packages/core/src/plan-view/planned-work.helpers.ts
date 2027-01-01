@@ -23,6 +23,7 @@ export function toPlannedWork(
 ): PlannedWork {
   const firstPass = toPassAhead({ plan, progress }, moment);
   const steps: PlannedStep[] = [];
+  let stepsNotReached: PlannedStep[] = [];
   let pass = firstPass;
   let isWholePass = isPassStart(progress);
   let leftSeconds = roomSeconds;
@@ -31,6 +32,7 @@ export function toPlannedWork(
     const planned = planPass(pass, leftSeconds);
     const isStuck = isWholePass && planned.leftSeconds === leftSeconds;
     steps.push(...planned.steps);
+    stepsNotReached = planned.stepsNotReached;
     leftSeconds = planned.leftSeconds;
 
     if (!plan.isRepeating || leftSeconds === 0 || isStuck) {
@@ -41,7 +43,7 @@ export function toPlannedWork(
     isWholePass = true;
   }
 
-  return { steps, passSteps: firstPass.steps.map(({ step }) => step) };
+  return { steps, passSteps: firstPass.steps.map(({ step }) => step), stepsNotReached };
 }
 
 export function toPlannedSeconds(steps: PlannedStep[]): number {
@@ -71,6 +73,16 @@ export function toPlannedRows(steps: PlannedStep[]): PlannedRow[] {
   return rows;
 }
 
+export function toRowsNotReached(
+  steps: PlannedStep[],
+  stepsNotReached: PlannedStep[]
+): PlannedRow[] {
+  const rows = toPlannedRows([...steps, ...stepsNotReached]);
+  return rows.filter(
+    ({ plannedSeconds, neededSeconds }) => plannedSeconds === 0 && neededSeconds > 0
+  );
+}
+
 function toRowName({ routines, taskId, taskTitle }: RunStep): PlannedRowName {
   const [routine] = routines;
   return routine === undefined
@@ -97,13 +109,26 @@ function planPass(pass: PassAhead, roomSeconds: number): PlannedPass {
 
     const plannedSeconds = Math.min(neededSeconds, leftSeconds);
     const isFinished = plannedSeconds === neededSeconds && !isStoppedByView(step);
-    const [routine] = step.routines;
-    const itemSeconds = routineSeconds.get(routine?.key ?? '') ?? toWorkSeconds(openSteps);
+    const itemSeconds = toItemSeconds({ step, openSteps }, routineSeconds);
     steps.push({ step, itemSeconds, plannedSeconds, isFinished });
     leftSeconds -= plannedSeconds;
   }
 
-  return { steps, leftSeconds };
+  const stepsNotReached = pass.steps.slice(steps.length).map(stepAhead => ({
+    step: stepAhead.step,
+    itemSeconds: toItemSeconds(stepAhead, routineSeconds),
+    plannedSeconds: 0,
+    isFinished: false,
+  }));
+  return { steps, stepsNotReached, leftSeconds };
+}
+
+function toItemSeconds(
+  { step, openSteps }: PassAhead['steps'][number],
+  routineSeconds: ReadonlyMap<string, number>
+): number {
+  const [routine] = step.routines;
+  return routineSeconds.get(routine?.key ?? '') ?? toWorkSeconds(openSteps);
 }
 
 function toRoutineSeconds({ steps }: PassAhead): ReadonlyMap<string, number> {
