@@ -382,7 +382,7 @@ const dialogLayer = () => {
 function calendar(month, chosen, isShaded, action) {
   const first = day(month + '-01'), lead = (first.getDay() - MON_FIRST[state.firstDay === 'Monday' ? 0 : 6] + 7) % 7, start = addDays(month + '-01', -lead);
   const order = state.firstDay === 'Monday' ? 'MTWTFSS' : 'SMTWTFS';
-  return `<div class="r" style="padding-left:3px;height:38px"><b class="g" style="font-weight:600;font-size:15px">${MONTHS[first.getMonth()]} ${first.getFullYear()}</b>${button('left', 'Show the previous month', 'month', -1, 'style="height:38px"')}<button class="b" style="height:38px" aria-label="Show this month" title="Show this month" ${act('month', 0)}>${icon('circle', 15)}</button>${button('right', 'Show the next month', 'month', 1, 'style="height:38px"')}</div><div class="cal">${[...order].map((name) => `<span class="m">${name}</span>`).join('')}${Array.from({ length: 42 }, (_, n) => { const date = addDays(start, n); return `<button class="${(Array.isArray(chosen) ? chosen.includes(date) : date === chosen) ? 'chosen' : isShaded(date) ? 'again' : ''} ${date === TODAY ? 'today' : ''}" style="${date.slice(0, 7) === month ? '' : `color:${SOFT}`}" ${act(action, date)}>${day(date).getDate()}</button>`; }).join('')}</div>`;
+  return `<div class="r" style="padding-left:3px;height:38px"><button class="r" style="gap:5px;height:38px;font-weight:600;font-size:15px" aria-label="${MONTHS[first.getMonth()]} ${first.getFullYear()}, choose a year and a month" ${act('pickYear')}>${MONTHS[first.getMonth()]} ${first.getFullYear()}${icon('down', 15, SOFT)}</button><span class="g"></span>${button('left', 'Show the previous month', 'month', -1, 'style="height:38px"')}<button class="b" style="height:38px" aria-label="Show this month" title="Show this month" ${act('month', 0)}>${icon('circle', 15)}</button>${button('right', 'Show the next month', 'month', 1, 'style="height:38px"')}</div><div class="cal">${[...order].map((name) => `<span class="m">${name}</span>`).join('')}${Array.from({ length: 42 }, (_, n) => { const date = addDays(start, n); return `<button class="${(Array.isArray(chosen) ? chosen.includes(date) : date === chosen) ? 'chosen' : isShaded(date) ? 'again' : ''} ${date === TODAY ? 'today' : ''}" style="${date.slice(0, 7) === month ? '' : `color:${SOFT}`}" ${act(action, date)}>${day(date).getDate()}</button>`; }).join('')}</div>`;
 }
 const step = (n, t, extra = {}) => ({ n, t, ...extra });
 const due = (date, time = '', zone = '') => ({ date, time, zone });
@@ -903,6 +903,14 @@ const DUE_ACTIONS = {
   dueDay: (date) => { state.due.date = date; state.due.month = date.slice(0, 7); state.due.error = null; },
   dueClear: () => { Object.assign(state.due, { date: '', time: '', zone: '', repeat: null, ends: { type: 'never' }, error: null }); },
   pickDueZone: (_, node) => { const here = hereZone(), others = ZONES.filter((zone) => zone !== here && !zone.startsWith('Automatic')); openPick(node, 'Time zone', [{ v: '', label: 'Automatic' }, here, ...others], state.due.zone, (zone) => { state.due.zone = zone; }); state.pick.search = 'Search time zones'; },
+  pickYear: (_, node) => {
+    const target = state.dialog?.type === 'calendar' ? state.dialog : state.due, [shownYear, shownMonth] = target.month.split('-').map(Number);
+    openPick(node, 'Choose a year', Array.from({ length: 11 }, (_, n) => ({ v: shownYear - 5 + n, label: String(shownYear - 5 + n) })), shownYear, (year) => {
+      openPick(node, `Choose a month in ${year}`, MONTHS.map((label, index) => ({ v: index + 1, label })), year === shownYear ? shownMonth : null, (month) => { target.month = `${year}-${String(month).padStart(2, '0')}`; });
+      state.pick.short = true;
+    });
+    state.pick.short = true;
+  },
   month: (n) => { const target = state.dialog?.type === 'calendar' ? state.dialog : state.due; target.month = Number(n) ? addMonths(target.month + '-01', Number(n)).slice(0, 7) : TODAY.slice(0, 7); },
   openClock: () => { state.dialog = { type: 'clock', title: 'Choose the due time', time: state.due.time.includes(':') ? state.due.time : ':', mode: 'h' }; },
   clockMode: (mode) => { state.dialog.mode = mode; },

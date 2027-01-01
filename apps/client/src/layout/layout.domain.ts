@@ -58,6 +58,7 @@ export type DrawerProps = PropsWithChildren<
 >;
 
 export type SheetProps = DrawerProps & {
+  onShow?: () => void;
   header?: ReactNode;
   isTall?: boolean;
   hasList?: boolean;

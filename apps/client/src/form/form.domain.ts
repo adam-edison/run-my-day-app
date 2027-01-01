@@ -143,6 +143,7 @@ export interface ChoiceOptionProps {
   choice: Choice;
   isSelected: boolean;
   isOneLine?: boolean;
+  optionRef?: Ref<ViewElement>;
   onChoose: (value: string) => void;
 }
 

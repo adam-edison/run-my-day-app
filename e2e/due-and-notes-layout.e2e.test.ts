@@ -1,4 +1,5 @@
 import { isAbove, isInsideScreen, readBox } from './_fixtures/boxes';
+import { checkEndDateMonths } from './_fixtures/calendar-months';
 import {
   chooseCustom,
   chooseInField,
@@ -35,6 +36,8 @@ import { checkScreen } from './_fixtures/screen-fit';
 import { chooseStatus, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
+test.use({ timezoneId: 'UTC' });
+
 const noScroll = {
   isMiddleScrolling: false,
   isTopShadowShown: false,
@@ -70,6 +73,7 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
     await page.getByRole('menuitem', { name: 'End by a date' }).click();
     await expect(endDateDialog(page)).toBeVisible();
   });
+  await checkEndDateMonths(page);
   await page.keyboard.press('Escape');
 
   await checkScreen(page, 'the window for the number of times', async () => {

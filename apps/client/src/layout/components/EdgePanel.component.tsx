@@ -18,6 +18,7 @@ export function EdgePanel({
   scrimStyle,
   style,
   hasList = false,
+  onShow,
   onDismiss,
   onClose,
   children,
@@ -32,6 +33,7 @@ export function EdgePanel({
       transparent
       animationType="none"
       visible={isOpen}
+      onShow={onShow}
       onDismiss={returnFocus}
       onRequestClose={onRequestClose}
     >
