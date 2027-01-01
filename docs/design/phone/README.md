@@ -136,6 +136,9 @@ mockup are samples.
   the music bar is above the bar of the running step.
   - The image is a music note until #915.
   - Pressing the image, the title, or the artist opens Track details of the track that plays.
+  - While the app speaks, every button that plays, pauses, or changes the music is gray and does
+    nothing. This includes the slider, and the play buttons on the Music pages. With "Pause the
+    music", the music bar then shows the play button.
   - Only the pictures of Home, the Music pages, and the run screen show this music bar. The other
     pictures still show an older bar of the running step, with a music icon.
 - A track in the Library has a + button on its left, which adds it to a playlist, and a play button on
