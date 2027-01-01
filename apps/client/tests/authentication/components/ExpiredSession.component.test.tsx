@@ -52,7 +52,10 @@ describe('an expired session', () => {
     await user.press(screen.getByRole('button', { name: 'Sign in' }));
     await act(async () => session.publish('signed-in'));
 
-    expect(await openAddWindow(user)).toHaveDisplayValue('');
+    await user.press(await screen.findByRole('button', { name: 'Add' }));
+    await user.press(screen.getByRole('tab', { name: 'Task' }));
+
+    expect(screen.getByLabelText('Task title')).toHaveDisplayValue('');
   });
 
   it('returns to History with its rows after signing in again', async () => {

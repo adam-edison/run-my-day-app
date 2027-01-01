@@ -1,4 +1,5 @@
 import { activityLogContract } from './activity-log.contract';
+import { announcementSettingsContract } from './announcement-settings.contract';
 import { blockContract } from './block.contract';
 import { calendarContract } from './calendar.contract';
 import { dayAndTimeContract } from './day-and-time.contract';
@@ -36,6 +37,7 @@ export const contract = {
   activityLog: activityLogContract,
   runningDevice: runningDeviceContract,
   dayAndTime: dayAndTimeContract,
+  announcementSettings: announcementSettingsContract,
   defaultSound: defaultSoundContract,
   ownSounds: ownSoundContract,
   deviceSync: deviceSyncContract,

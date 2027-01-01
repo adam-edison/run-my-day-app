@@ -15,7 +15,7 @@ import {
 import { cardPadding } from '../layout.domain';
 import { DetailRowValue } from './DetailRowValue.component';
 
-const arrows = { menu: ChevronDown, dialog: ChevronRight };
+const arrows = { menu: ChevronDown, dialog: ChevronRight, page: ChevronRight };
 
 export function DetailRowContents({
   label,

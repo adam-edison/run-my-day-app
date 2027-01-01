@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import type { TaskRowSideProps } from '../task.domain';
+import type { TaskRowSideProps } from '../task-list.domain';
 import { OverduePill } from './OverduePill.component';
 
 export function TaskRowSide({ dueText, dueStatus, status, timeText }: TaskRowSideProps) {

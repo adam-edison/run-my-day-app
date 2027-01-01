@@ -1,4 +1,4 @@
-import type { Block, BlockApiInterface } from '../block/block.domain';
+import type { Block, BlockAnnouncements, BlockApiInterface } from '../block/block.domain';
 import type { BlockEntryContent, BlockEntryDraft } from '../block-editor/block-editor.domain';
 import type { CalendarEventsRead } from '../calendar/calendar.domain';
 import type {
@@ -47,7 +47,7 @@ export interface BlockOutlook {
   overMinutes: number;
 }
 
-export type PlannedBlock = Omit<Block, 'id' | 'createdAt'>;
+export type PlannedBlock = Omit<Block, 'id' | 'createdAt' | keyof BlockAnnouncements>;
 
 export type RoutineDraft = Extract<BlockEntryDraft, { routineId: string }>;
 

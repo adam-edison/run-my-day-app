@@ -5,7 +5,13 @@ import type { RoutineListRowProps } from '../routine.domain';
 import { toRoutineRowLabel, toRoutineRowText } from '../routine.messages';
 import { RoutineRunButton } from './RoutineRunButton.component';
 
-export function RoutineListRow({ routine, runPhase, isStriped, onOpenRun }: RoutineListRowProps) {
+export function RoutineListRow({
+  routine,
+  runPhase,
+  isStriped,
+  isHighlighted,
+  onOpenRun,
+}: RoutineListRowProps) {
   const styles = useStyles();
   const { id, name } = routine;
   const text = toRoutineRowText(routine, runPhase);
@@ -19,6 +25,7 @@ export function RoutineListRow({ routine, runPhase, isStriped, onOpenRun }: Rout
       text={text}
       textStyle={runPhase === 'running' && styles.running}
       isStriped={isStriped}
+      isHighlighted={isHighlighted}
       style={styles.row}
     >
       <RoutineRunButton name={name} runPhase={runPhase} onPress={() => onOpenRun(id)} />

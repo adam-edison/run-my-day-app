@@ -29,6 +29,7 @@ export function CaptureDialog({
   onChooseKind,
   onClose,
   onCaptured,
+  onStepAdded,
   onUnconfirmed,
 }: CaptureDialogProps) {
   const added = useAddedName(isOpen);
@@ -49,7 +50,7 @@ export function CaptureDialog({
     onCaptured: item => onCaptured('block', item),
     onUnconfirmed,
   });
-  const newStep = useNewStepDraft({ isOpen, added, stepAdder, onClose });
+  const newStep = useNewStepDraft({ isOpen, added, stepAdder, onAdded: onStepAdded, onClose });
   const kinds = toCaptureKinds(stepAdder);
   const kind = kinds.find(candidate => candidate === chosenKind) ?? kinds[0] ?? 'task';
   const isSaving = task.isSaving || routine.isSaving || block.isSaving;

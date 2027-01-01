@@ -3,6 +3,7 @@ import { FlatList } from 'react-native';
 
 import { FailingPlaylistListApiFake } from '../../_fakes/playlist/failing-playlist-list-api.fake';
 import { PlaylistApiFake } from '../../_fakes/playlist/playlist-api.fake';
+import { giveListItsHeight } from '../../_fixtures/measured-list';
 import { openMusicScreens } from '../../_fixtures/playlist/playlist-routes';
 import { readPlaylistNames, toPlaylist, toTrack } from '../../_fixtures/playlist/test-playlist';
 
@@ -119,7 +120,9 @@ describe('playlists page', () => {
     await openMusicScreens('/playlists', { playlistApi });
     const user = userEvent.setup();
 
-    await user.press(await screen.findByRole('button', { name: 'New playlist' }));
+    await screen.findByRole('link', { name: 'Gym, 0 tracks' });
+    await giveListItsHeight('Playlists');
+    await user.press(screen.getByRole('button', { name: 'New playlist' }));
     await user.type(screen.getByLabelText('Playlist name'), 'Focus', { submitEditing: true });
 
     const added = await screen.findByRole('link', { name: 'Focus, 0 tracks' });

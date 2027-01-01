@@ -8,6 +8,7 @@ import {
   toLongerRowCount,
   toMoreLoad,
   toQueriedContext,
+  toRevealedContext,
 } from './task-list-load.helpers';
 import {
   initialTaskScreenContext,
@@ -22,13 +23,17 @@ export function createTaskScreenMachine(taskListApi: TaskListApiInterface) {
     guards: { hasMoreTasks },
     actions: {
       recordQuery: assign(toQueriedContext),
+      recordRevealedRow: assign(toRevealedContext),
       recordLoadedTasks: assign(toLoadedContext),
       recordLongerRowCount: assign(toLongerRowCount),
     },
   }).createMachine({
     context: initialTaskScreenContext,
     initial: 'waiting',
-    on: { queried: { target: '.loading', reenter: true, actions: 'recordQuery' } },
+    on: {
+      queried: { target: '.loading', reenter: true, actions: 'recordQuery' },
+      rowRevealed: { target: '.loading', reenter: true, actions: 'recordRevealedRow' },
+    },
     states: {
       waiting: {},
       loading: {

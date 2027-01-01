@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
+import { AddedItemContext } from '../added-item.context';
 import { BottomBarContext } from '../bottom-bar.context';
 import { CaptureContext } from '../capture.context';
 import { CapturedCountContext } from '../captured-count.context';
@@ -22,7 +23,7 @@ export function AppNavigation({ isShown, isExpired = false, children }: AppNavig
   const isPhone = useScreenSizeName() === 'phone';
   const isSidebarShown = isShown && !isPhone;
   const isBottomBarShown = isShown && isPhone && !isBottomBarHidden;
-  const capture = useCapture(isShown, isPhone, isExpired);
+  const capture = useCapture({ isShown, isPhone, isExpired });
 
   return (
     <CaptureContext value={capture.open}>
@@ -31,11 +32,13 @@ export function AppNavigation({ isShown, isExpired = false, children }: AppNavig
           {isSidebarShown && <Sidebar currentArea={currentArea} />}
           <View style={styles.content}>
             <CapturedCountContext value={capture.capturedCount}>
-              <BottomBarContext value={setIsBottomBarHidden}>
-                <ViewValuesContext value={capture.shareViewValues}>
-                  <StepAdderContext value={capture.shareStepAdder}>{children}</StepAdderContext>
-                </ViewValuesContext>
-              </BottomBarContext>
+              <AddedItemContext value={capture.revealedItem}>
+                <BottomBarContext value={setIsBottomBarHidden}>
+                  <ViewValuesContext value={capture.shareViewValues}>
+                    <StepAdderContext value={capture.shareStepAdder}>{children}</StepAdderContext>
+                  </ViewValuesContext>
+                </BottomBarContext>
+              </AddedItemContext>
             </CapturedCountContext>
           </View>
           {isBottomBarShown && <BottomBar currentArea={currentArea} />}
@@ -50,6 +53,7 @@ export function AppNavigation({ isShown, isExpired = false, children }: AppNavig
           stepAdder={capture.stepAdder}
           onClose={capture.close}
           onCaptured={capture.finish}
+          onStepAdded={capture.forgetAdded}
           onUnconfirmed={capture.refreshLists}
         />
       )}

@@ -16,6 +16,11 @@ export class BlockRepositoryFake implements BlockRepositoryInterface {
       isArchived: false,
       bufferMinutes: 0,
       isRepeating: false,
+      announcesStart: true,
+      announcesOverbooked: true,
+      announcesWarning: true,
+      announcesEnd: true,
+      warningSeconds: 300,
       entries: [],
     };
     const blocks = this.blocksByUser.get(userId) ?? [];

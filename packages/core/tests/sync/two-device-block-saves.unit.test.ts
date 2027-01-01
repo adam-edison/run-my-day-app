@@ -30,6 +30,21 @@ describe('saves of one block from two devices', () => {
     });
   });
 
+  it('keeps the switch that the laptop turned off and the warning length that the phone sends later', () => {
+    const morning = toTestBlock('Morning');
+
+    const laptop = applyBlockSave({ id: morning.id, announcesEnd: false }, [morning]);
+    const both = applyBlockSave(
+      { id: morning.id, warningSeconds: 90 },
+      laptop.type === 'changed' ? [laptop.block] : []
+    );
+
+    expect(both).toMatchObject({
+      type: 'changed',
+      block: { announcesEnd: false, warningSeconds: 90, announcesStart: true },
+    });
+  });
+
   it('keeps the added view of a refused save when a newer name is accepted', () => {
     const blockId = '5a2b3c4d-0000-4000-8000-000000000001';
     const added = [

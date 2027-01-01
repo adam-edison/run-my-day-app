@@ -16,7 +16,7 @@ describe('space of the announcements', () => {
     const speechTextApi = new SpeechTextApiFake(['Dishes', 'Shower']);
     await openSettings(createAppClientsFake({ voice, speechTextApi }), '/settings/announcements');
 
-    expect(await screen.findByText('2 announcements, under 1 MB')).toBeOnTheScreen();
+    expect(await screen.findByText('3 announcements, under 1 MB')).toBeOnTheScreen();
     expect(screen.getByText('Ready, 500 MB')).toBeOnTheScreen();
     expect(screen.getByText('500 MB')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Space limit, 600 MB' })).toBeOnTheScreen();
@@ -90,7 +90,7 @@ describe('space of the announcements', () => {
     const clients = createAppClientsFake({ voice, speechTextApi, spaceLimit });
     await openSettings(clients, '/settings/announcements');
     const user = userEvent.setup();
-    expect(await screen.findByText('2 of 3, under 1 MB')).toBeOnTheScreen();
+    expect(await screen.findByText('2 of 4, under 1 MB')).toBeOnTheScreen();
     expect(screen.getByText(FULL_NOTE)).toBeOnTheScreen();
     expect(screen.queryByLabelText('Prepared announcements')).not.toBeOnTheScreen();
 
@@ -98,7 +98,7 @@ describe('space of the announcements', () => {
     await user.press(screen.getByRole('button', { name: '100 MB more' }));
     await user.press(screen.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByText('3 announcements, under 1 MB')).toBeOnTheScreen();
+    expect(await screen.findByText('4 announcements, under 1 MB')).toBeOnTheScreen();
     expect(screen.queryByText(FULL_NOTE)).not.toBeOnTheScreen();
   });
 });

@@ -218,6 +218,7 @@ describe('device run on SQLite', () => {
       labels: [],
       ownSounds: [],
       history: [],
+      announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct' },
       loadedAt: '2026-12-16T06:00:00.000Z',
     });
