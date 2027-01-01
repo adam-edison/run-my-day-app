@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toSecondsAfterVoice } from '../../src/music-player/music-player';
+import { savedRunSchema } from '../../src/routine-run/saved-run.domain';
 import { toMusicMoment, toRewindMilliseconds } from '../../src/run-music/run-music';
 import { startAnnouncedRun, toTaskWithSteps } from '../_fixtures/announcement/announced-run';
 import { BackgroundListener } from '../_fixtures/announcement/background-listener';
@@ -8,6 +9,7 @@ import { followAt, toOneStepRun } from '../_fixtures/announcement/one-step-run';
 import { toQueues } from '../_fixtures/announcement/played-queues';
 import { toRoutine } from '../_fixtures/routine-editor/ready-routine-editor';
 import { startRoutine } from '../_fixtures/routine-run/background-run';
+import { reopenKeptRun, startKeptRunOf, toRunStore } from '../_fixtures/routine-run/routine-run';
 import { openMusicRun, toMusicRoutine, toMusicTask } from '../_fixtures/run-music/music-run';
 
 const noMusicChange = { musicChangesAt: Number.POSITIVE_INFINITY };
@@ -178,5 +180,52 @@ describe('the routine that decides what the music does', () => {
 
     expect(levelPercent).toBe(40);
     expect(voice).toMatchObject({ announcementMusic: 'lower', rewindsMusic: false });
+  });
+});
+
+describe('a run that already started', () => {
+  it('keeps the settings of the routine after a reload', async () => {
+    const shower = toTaskWithSteps('Shower', [{ title: 'Shower', estimateSeconds: 60 }]);
+    const settings = {
+      announcementMusic: 'pause' as const,
+      loweredMusicPercent: 25,
+      rewindsMusic: true,
+    };
+    const cleaning = { ...toRoutine('Cleaning', [shower]), ...settings };
+    const runStore = toRunStore();
+    const { actor } = startKeptRunOf(toRoutine('Morning routine', [cleaning]), runStore);
+    await vi.advanceTimersByTimeAsync(1000);
+    actor.stop();
+    const [saved] = runStore.saveRun.mock.calls.at(-1) ?? [];
+
+    const { actor: reopened } = reopenKeptRun(runStore);
+    await vi.advanceTimersByTimeAsync(0);
+    const listener = new BackgroundListener(reopened);
+
+    expect(savedRunSchema.safeParse(saved).success).toBe(true);
+    expect(listener.readSettings('Cleaning complete')).toMatchObject(settings);
+    expect(listener.readSettings('Morning routine complete')).toMatchObject({
+      announcementMusic: undefined,
+    });
+  });
+
+  it('keeps the old choice when you change it during the run, and the next run uses the new one', async () => {
+    const vacuum = toMusicTask('Vacuum', [
+      ['Vacuum', 1],
+      ['Dust', 1],
+    ]);
+    const housework = { ...toMusicRoutine('Housework', 'Calm', [vacuum]), ...silentEnds };
+    const routines = [{ ...housework, announcementMusic: 'lower' as 'lower' | 'pause' }];
+    const actor = await openMusicRun(routines);
+    const listener = new BackgroundListener(actor);
+    await startRoutine(actor, 'Housework');
+
+    routines[0]!.announcementMusic = 'pause';
+    const duringRun = listener.readAnnouncementMusic();
+    await vi.advanceTimersByTimeAsync(3 * 60_000);
+    await startRoutine(actor, 'Housework');
+
+    expect(duringRun).toEqual(['Vacuum: lower', 'Dust: lower']);
+    expect(listener.readAnnouncementMusic()).toContain('Dust: pause');
   });
 });

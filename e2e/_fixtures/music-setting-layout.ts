@@ -37,13 +37,15 @@ async function checkRoutineMusicScreens(page: Page, routineId: string): Promise<
   await checkScreen(page, 'the music of a routine that pauses it', async () => {
     await page.getByRole('button', { name: 'Close' }).click();
     await page.getByRole('button', { name: 'During announcements, Lower the music' }).click();
-    await page.getByRole('menuitemradio', { name: 'Pause the music' }).click();
+    await page.getByRole('menuitem', { name: 'Pause the music' }).click();
     await expect(
       page.getByRole('button', { name: 'During announcements, Pause the music' })
     ).toBeVisible();
   });
 
   await checkScreen(page, 'the choice of music for a routine with 20 playlists', async () => {
+    await page.getByRole('button', { name: 'During announcements, Pause the music' }).click();
+    await page.getByRole('menuitem', { name: 'Lower the music' }).click();
     await music.click();
     await expect(page.getByRole('button', { name: 'No music' })).toBeVisible();
   });

@@ -43,9 +43,18 @@ export class BackgroundListener {
     return this.planned.map(toLine);
   }
 
+  readSettings(text: string) {
+    return this.listAnnouncements().find(announcement => announcement.text === text);
+  }
+
   readAnnouncementMusic(): string[] {
-    const announcements = [...this.queues.values()].flatMap(queue => queue.announcements);
-    return announcements.map(({ text, announcementMusic }) => `${text}: ${announcementMusic}`);
+    return this.listAnnouncements().map(
+      ({ text, announcementMusic }) => `${text}: ${announcementMusic}`
+    );
+  }
+
+  private listAnnouncements() {
+    return [...this.queues.values()].flatMap(queue => queue.announcements);
   }
 
   private follow(): void {
