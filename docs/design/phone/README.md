@@ -67,6 +67,8 @@ mockup are samples.
     the same step, at the place where you left it.
   - When you press the one that you are already in, you see the list that you came from. For example, you
     open a task in Tasks, and then a step. When you press Plan there, you see Tasks.
+  - Back on the phone or in the browser does the same. You are on a step, and you open Sounds. When you go
+    Back, you see the step again.
   - Settings is never remembered. When you press Plan in Settings, you see the last page of Plan.
   - When you close or reload the app, the other pages are forgotten.
   - The arrow at the top left still goes to the page before, such as from a step to its task.
