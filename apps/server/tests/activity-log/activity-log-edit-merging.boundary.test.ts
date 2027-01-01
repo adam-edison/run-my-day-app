@@ -16,7 +16,7 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
     const path = '/api/tasks/' + create.body.id;
     const steps = toStepRequests(create.body.steps);
     const longer = [
-      { ...steps[0], estimateSeconds: 600, loopCount: 1, waitForDone: false, groupId: null },
+      { ...steps[0], estimateSeconds: 600, loopCount: 1, waitForDone: true, groupId: null },
     ];
 
     const first = await client.patch(path).send({
