@@ -1,3 +1,4 @@
+import type { StepMusic } from '../run-music/music-setting.domain';
 import type { StepTreeItem } from '../task/step-group.domain';
 import type { StepProgress } from '../task/step-loops.domain';
 
@@ -8,6 +9,7 @@ export interface StepDraft extends StepProgress {
   loopCount: number;
   waitForDone: boolean;
   announcesStart?: boolean | undefined;
+  music?: StepMusic | undefined;
   runsInBackground?: boolean;
   groupId: string | null;
 }

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import type { Playlist, PlaylistIdRequest, PlaylistUpdate } from '@run-my-day/core/playlist';
+import type { NamedPlaylist } from '@run-my-day/core/run-music';
 
 import type {
   NewPlaylist,
@@ -26,6 +27,11 @@ export class PlaylistRepositoryFake implements PlaylistRepositoryInterface {
 
   async getPlaylist({ id }: PlaylistIdRequest, userId: string): Promise<Playlist> {
     return structuredClone(this.requirePlaylist(id, userId));
+  }
+
+  async findPlaylistNames(ids: string[], userId: string): Promise<NamedPlaylist[]> {
+    const playlists = this.playlistsByUser.get(userId) ?? [];
+    return playlists.filter(({ id }) => ids.includes(id)).map(({ id, name }) => ({ id, name }));
   }
 
   async lockPlaylist(): Promise<void> {}

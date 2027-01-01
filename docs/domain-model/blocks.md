@@ -42,7 +42,7 @@ The Sleep block has no list and no settings, so the list of blocks does not show
 add the block "sleep"  -> refused: You already have a block named Sleep
 ```
 
-A run that is going pauses when Sleep starts, and it waits until you resume it. A pause with a length then waits for you too. Your music also pauses, and it stays paused until you press play.
+A run that is going pauses when Sleep starts, and it waits until you resume it. A pause with a length then waits for you too. The music that you started yourself also pauses, and it stays paused until you press play. This is also true when a routine had already stopped it. The music of a routine pauses with the routine, and it goes on when you resume the routine.
 
 ```text
 "Sleep" 23:00-07:00
@@ -323,7 +323,7 @@ Morning block 07:00-07:30, buffer 5 min
 07:30  Morning ends
 ```
 
-The plan view and the overbooked check use the block's length minus its buffer.
+The plan view and the overbooked check use the block's length minus its buffer. For one block, every page shows the same number of minutes that it is overbooked by. That number assumes that you do the work that fits in the blocks before it.
 
 A step that runs when the block ends is interrupted, and it keeps its elapsed time. The next run of the step continues from there. The same happens when another block or an appointment starts: the run pauses, and the step keeps its elapsed time.
 

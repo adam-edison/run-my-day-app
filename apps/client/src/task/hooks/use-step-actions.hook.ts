@@ -1,8 +1,10 @@
+import type { StepMusic } from '@run-my-day/core/run-music';
 import {
   addStepItem,
   changeStepAnnouncesStartDraft,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
+  changeStepMusicDraft,
   changeStepRunsInBackgroundDraft,
   changeStepWaitForDoneDraft,
   pasteItems,
@@ -73,6 +75,11 @@ export function useStepActions(actor: TaskEditorActor, onDropRefused: () => void
     changeStepAnnouncesStart(key: string, announcesStart: boolean): void {
       const steps = readSteps(actor);
       const changed = changeStepAnnouncesStartDraft(steps, key, announcesStart);
+      changeSteps(actor, changed, 'tapped');
+    },
+    changeStepMusic(key: string, music: StepMusic): void {
+      const steps = readSteps(actor);
+      const changed = changeStepMusicDraft(steps, key, music);
       changeSteps(actor, changed, 'tapped');
     },
     changeStepRunsInBackground(key: string, runsInBackground: boolean): void {

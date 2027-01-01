@@ -63,6 +63,7 @@ function toLoopRunSteps(
     groups,
     announcesStart: step.announcesStart,
     announcesResuming: task.announcesResuming,
+    music: step.music,
   }));
 }
 

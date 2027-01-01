@@ -9,7 +9,8 @@ import type {
 
 import type { ItemEditLogServiceInterface } from '../activity-log/activity-log.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
-import type { OpenTaskLockServiceInterface, TaskRepositoryInterface } from '../task/task.domain';
+import type { OpenTaskLockServiceInterface } from '../task/open-task-lock.domain';
+import type { TaskRepositoryInterface } from '../task/task.domain';
 import type {
   CommentChangeRecord,
   TaskCommentRepositoryInterface,

@@ -30,12 +30,9 @@ export function toNameChange({ context, event }: RoutineEditorPieceInput): Routi
   return { type: 'draftChanged', draft, timing: 'typed', recorded };
 }
 
-export function toAnnouncementsChange({
-  context,
-  event,
-}: RoutineEditorPieceInput): RoutineEditorEvent {
-  assertEvent(event, 'announcementsChanged');
-  const draft = { ...context.draft, ...event.announcements };
+export function toSettingsChange({ context, event }: RoutineEditorPieceInput): RoutineEditorEvent {
+  assertEvent(event, 'settingsChanged');
+  const draft = { ...context.draft, ...event.settings };
   const recorded = { previous: context.draft, createdTask: null };
   return { type: 'draftChanged', draft, timing: 'tapped', recorded };
 }

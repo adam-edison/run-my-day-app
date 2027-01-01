@@ -1,22 +1,30 @@
+import type { PlaylistTrack } from '@run-my-day/core/playlist';
 import { optionalRepeatSchema, type Step, type StepGroup, type Task } from '@run-my-day/core/task';
 
+import { toStepMusic } from '../music-setting/music-setting.schema';
 import type { step } from './step.schema';
 import type { stepGroup } from './step-group.schema';
 import type { stepColumns, stepGroupColumns, taskColumns } from './task-columns.schema';
 import type { task } from './task.schema';
 
-export function toStep(row: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
+export function toStep(
+  row: Pick<typeof step.$inferSelect, keyof typeof stepColumns>,
+  track: PlaylistTrack | null
+): Step {
   const {
     taskId: _taskId,
     position: _position,
     elapsedSeconds,
     finishedOuterRounds,
+    musicType,
+    musicPlaylistId,
     ...fields
   } = row;
   return {
     ...fields,
     ...(elapsedSeconds === null ? {} : { elapsedSeconds }),
     ...(finishedOuterRounds === 0 ? {} : { finishedOuterRounds }),
+    ...toStepMusic({ musicType, musicPlaylistId }, track),
   };
 }
 

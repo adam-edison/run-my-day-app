@@ -5,10 +5,7 @@ import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
 } from '../day-and-time/day-and-time.domain';
-import type {
-  CalendarEventsApiInterface,
-  TimelineEvent,
-} from '../day-timeline/day-timeline.domain';
+import type { CalendarEventsApiInterface } from '../day-timeline/day-timeline.domain';
 import type { Label, LabelApiInterface } from '../label/label.domain';
 import type { Routine } from '../routine/routine.domain';
 import type { RoutineEditorApiInterface } from '../routine-editor/routine-editor.domain';
@@ -41,8 +38,6 @@ export interface BlockScreenMoment extends BlockScreenLists {
   deviceTimeZone: string;
   now: string;
 }
-
-export type EventTimes = Pick<TimelineEvent, 'title' | 'startsAt' | 'endsAt'>;
 
 export interface BlockOutlook {
   nextText: string | null;

@@ -65,9 +65,9 @@ export function createRoutineEditorMachine(
         type: 'parallel',
         on: {
           nameChanged: { guard: not('isArchived'), actions: 'raiseNameChange' },
-          announcementsChanged: {
+          settingsChanged: {
             guard: not('isArchived'),
-            actions: 'raiseAnnouncementsChange',
+            actions: 'raiseSettingsChange',
           },
           draftRestored: { guard: not('isArchived'), actions: ['clearHistory', 'raiseRestored'] },
         },

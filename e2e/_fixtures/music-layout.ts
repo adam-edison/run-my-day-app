@@ -70,7 +70,9 @@ export async function checkMusicDuringRunScreens(page: Page): Promise<void> {
   await checkScreen(page, 'the music bar, the bar of the run, and a message', async () => {
     await page.getByRole('tab', { name: 'Playlists' }).click();
     await page.getByRole('button', { name: 'Play Playlist 1', exact: true }).click();
-    await expect(page.getByText('This playlist has no tracks.')).toBeVisible();
+    await expect(
+      page.getByText("You can't play music from the library while a routine is running.")
+    ).toBeVisible();
     await expect(findMusicBar(page)).toBeVisible();
   });
   await page.getByRole('tab', { name: 'Library' }).click();

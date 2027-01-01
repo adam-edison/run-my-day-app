@@ -1,3 +1,4 @@
+import type { StepMusic } from '../run-music/music-setting.domain';
 import { hasProgress, toStepProgress } from '../task/step-loops.helpers';
 import type { IdentifiedStepRequest } from '../task/step-changes.domain';
 import type { StepGroupRequest } from '../task/step-request.domain';
@@ -50,6 +51,14 @@ export function changeStepAnnouncesStartDraft(
   return steps.map(step => (step.key === key ? { ...step, announcesStart } : step));
 }
 
+export function changeStepMusicDraft(
+  steps: StepDraft[],
+  key: string,
+  music: StepMusic
+): StepDraft[] {
+  return steps.map(step => (step.key === key ? { ...step, music } : step));
+}
+
 export function changeStepRunsInBackgroundDraft(
   steps: StepDraft[],
   key: string,
@@ -61,8 +70,8 @@ export function changeStepRunsInBackgroundDraft(
 export function toStepRequests(steps: StepDraft[]): IdentifiedStepRequest[] {
   return steps.map(step => {
     const { key, title, estimateSeconds, loopCount, groupId } = step;
-    const { waitForDone, runsInBackground, announcesStart } = step;
-    const flags = { waitForDone, runsInBackground, announcesStart };
+    const { waitForDone, runsInBackground, announcesStart, music } = step;
+    const flags = { waitForDone, runsInBackground, announcesStart, music };
     const progress = hasProgress(step) ? { progress: toStepProgress(step) } : {};
     return { id: key, title, estimateSeconds, loopCount, ...flags, groupId, ...progress };
   });

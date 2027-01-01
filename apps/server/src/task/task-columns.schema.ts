@@ -44,6 +44,8 @@ export const stepColumns = {
   waitForDone: step.waitForDone,
   announcesStart: step.announcesStart,
   runsInBackground: step.runsInBackground,
+  musicType: step.musicType,
+  musicPlaylistId: step.musicPlaylistId,
   status: step.status,
   timeSpentSeconds: step.timeSpentSeconds,
   elapsedSeconds: step.elapsedSeconds,

@@ -203,7 +203,11 @@ previous at 0:10  -> Second Cup from the start
 previous at 0:02  -> Sunday Socks from the start
 ```
 
-The music keeps playing while you move between pages. Starting, stopping, or finishing a run does not change music that you started yourself. Pausing a run pauses the music. Resuming the run resumes the music only when the pause of the run had paused it. You can start music yourself while a run is paused.
+The music keeps playing while you move between pages. When you start a routine that has its own music or "No music", the music that you started yourself stops. After the routine, it goes on from where it stopped. The rules for the music of a run are in [Routines](routines.md).
+
+Pausing a run pauses the music. Resuming the run resumes the music only when the pause of the run had paused it.
+
+You cannot start music yourself while a routine runs. When you press a play button in the library or in a playlist, a message says so, and the music does not change. The pause button of the track that plays still works. You can start music yourself while the run is paused. When you resume the run, you hear the music of the run again.
 
 ```text
 music plays, you pause the run, you resume the run       -> the music plays again

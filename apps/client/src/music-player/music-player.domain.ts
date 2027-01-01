@@ -3,12 +3,15 @@ import type {
   MusicFile,
   MusicPlayerEvent,
   MusicPlayerState,
+  MusicSoundInterface,
   PlaylistPlace,
   QueuedTrack,
 } from '@run-my-day/core/music-player';
+import type { MusicLevel } from '@run-my-day/core/run-music';
 import type { PropsWithChildren } from 'react';
 
 import type { DeviceDataInterface } from '../device-data/device-data.domain';
+import type { SoundStreamInterface } from '../sound-stream/sound-stream.domain';
 
 export interface MusicStoreClientInput {
   deviceData: DeviceDataInterface;
@@ -21,8 +24,15 @@ export interface MusicFilesInterface {
   openFile(file: MusicFile): Promise<OpenedMusicFile>;
 }
 
+export interface LeveledSoundInterface extends MusicSoundInterface {
+  readonly isSounding: boolean;
+  setLevel(level: MusicLevel): void;
+  followSounding(onChange: () => void): void;
+}
+
 export interface MusicSoundClientInput {
   musicFiles: MusicFilesInterface;
+  soundStream: SoundStreamInterface;
   createElement?: () => HTMLAudioElement;
 }
 

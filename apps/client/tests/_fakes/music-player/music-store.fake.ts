@@ -1,4 +1,9 @@
-import type { MusicPlace, MusicStoreInterface, SavedMusic } from '@run-my-day/core/music-player';
+import type {
+  MusicPlace,
+  MusicStoreInterface,
+  QueuedMusic,
+  SavedMusic,
+} from '@run-my-day/core/music-player';
 
 export class MusicStoreFake implements MusicStoreInterface {
   saved: SavedMusic[];
@@ -11,16 +16,24 @@ export class MusicStoreFake implements MusicStoreInterface {
     return this.saved;
   }
 
-  async saveTracks({ source, tracks }: Pick<SavedMusic, 'source' | 'tracks'>): Promise<void> {
+  async saveTracks(music: QueuedMusic): Promise<void> {
     const nothingHeard = { seconds: 0, heardSeconds: 0, isPlayRecorded: false };
-    this.saved = [{ source, tracks, index: 0, ...nothingHeard, heldByRun: null }];
+    const place = { index: 0, ...nothingHeard, heldByRun: null, isWanted: false };
+    const others = this.saved.filter(({ layerKey }) => layerKey !== music.layerKey);
+    this.saved = [...others, { ...music, ...place }];
   }
 
   async savePlace(place: MusicPlace): Promise<void> {
-    this.saved = this.saved.map(music => ({ ...music, ...place }));
+    this.saved = this.saved.map(music =>
+      music.layerKey === place.layerKey ? { ...music, ...place } : music
+    );
   }
 
-  async removeMusic(): Promise<void> {
+  async removeMusic(layerKey: string | null): Promise<void> {
+    this.saved = this.saved.filter(music => music.layerKey !== layerKey);
+  }
+
+  async clearMusic(): Promise<void> {
     this.saved = [];
   }
 }

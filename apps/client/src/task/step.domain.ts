@@ -1,3 +1,4 @@
+import type { StepMusic } from '@run-my-day/core/run-music';
 import type {
   StepDraft,
   StepGroupDraft,
@@ -51,6 +52,7 @@ interface StepActions {
   changeStepLoopCount: (key: string, loopCount: number) => void;
   changeStepWaitForDone: (key: string, waitForDone: boolean) => void;
   changeStepAnnouncesStart: (key: string, announcesStart: boolean) => void;
+  changeStepMusic: (key: string, music: StepMusic) => void;
   changeStepRunsInBackground: (key: string, runsInBackground: boolean) => void;
   moveItem: (key: string, place: StepPlace) => void;
   startDrag: () => void;

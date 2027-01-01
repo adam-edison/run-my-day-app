@@ -23,6 +23,8 @@ const announcedPhases = new Set<RoutineRunPhase>(['running', 'paused', 'waiting'
 
 const kindsInOrder: AnnouncementKind[] = ['end', 'start', 'resuming', 'step'];
 
+export const START_KEY = 'start:';
+
 export function isRunAnnounced({ phase }: Pick<AnnouncedRun, 'phase'>): boolean {
   return announcedPhases.has(phase);
 }
@@ -121,7 +123,7 @@ function toStarts(routines: RunRoutine[], dueAt: number): PlannedAnnouncement[] 
   const announced = routines.filter(({ announcesStart }) => isAnnouncementOn(announcesStart));
   return announced.map(({ key, name }) => ({
     kind: 'start',
-    key: `start:${key}`,
+    key: `${START_KEY}${key}`,
     text: toRoutineStartText(name),
     dueAt,
   }));
