@@ -66,11 +66,11 @@ export async function holdRowOver(
   const target = page.getByLabel(`Move ${to}`, { exact: true });
   await target.evaluate(element => element.scrollIntoView({ block: 'center' }));
   const start = await readSettledBox(page, handle);
-  const end = await readBox(target);
   const x = start.x + start.width / 2;
   await page.mouse.move(x, start.y + start.height / 2);
   await page.mouse.down();
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(600);
+  const end = await readBox(target);
   await page.mouse.move(x, end.y + end.height * part, { steps: 15 });
   await page.waitForTimeout(400);
 }

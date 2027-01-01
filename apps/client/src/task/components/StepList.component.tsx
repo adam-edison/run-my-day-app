@@ -77,7 +77,7 @@ export function StepList({
     selectedKeys,
     openGroupKeys,
     freshKey,
-    dropGroupKey: null,
+    dragged: null,
     stepActions,
     onOpenItem,
     onOpenTimeSpent: setDoneStepKey,

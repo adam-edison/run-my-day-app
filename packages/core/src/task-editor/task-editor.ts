@@ -29,8 +29,8 @@ export type {
   NewStepItem,
   StepDraft,
   StepGroupDraft,
-  StepGroupDrop,
   StepItem,
+  StepLanding,
   StepPlace,
   StepPastePosition,
 } from './step-draft.domain';
@@ -90,8 +90,7 @@ export { toItemKey, toItemSteps, toStepItems } from './step-items.helpers';
 export {
   isMoveAllowed,
   moveDraftItem,
-  toDropPlace,
-  toGroupDropPlace,
+  toLandingPlace,
   toGroupEndKey,
   toMovePlaces,
 } from './step-moves.helpers';

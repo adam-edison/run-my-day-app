@@ -1,34 +1,43 @@
-import { type SortStrategyFactory, useCommonValuesContext } from 'react-native-sortables';
+import type { SortStrategyFactory } from 'react-native-sortables';
+import { scheduleOnRN } from 'react-native-worklets';
 
-import type { StepSortValues } from './step-drop.domain';
-import { toDropSpot } from './step-drop.helpers';
+import { followFinger } from './step-drag.animations';
+import type { DropSpot, RowDragValues } from './step-drop.domain';
+import { toOrderedKeys } from './step-drop.helpers';
 
-export function createStepSortStrategy({
-  groupKeyByRow,
-  dropGroupKey,
-}: StepSortValues): SortStrategyFactory {
+export function createStepSortStrategy(
+  values: RowDragValues,
+  onSpotChange: (spot: DropSpot) => void
+): SortStrategyFactory {
   return function useStepSortStrategy() {
-    const { indexToKey, itemHeights } = useCommonValuesContext();
-
-    return ({ activeIndex, activeKey, dimensions, position }) => {
+    return ({ activeIndex, dimensions, position }) => {
       'worklet';
-      const heights = itemHeights.get();
-      const groupKeys = groupKeyByRow.get();
-      const otherKeys = indexToKey.get().filter(key => key !== activeKey);
-      const others = otherKeys.map(key => ({
-        height: (typeof heights === 'number' ? heights : heights?.[key]) ?? 0,
-        groupKey: groupKeys[key] ?? null,
-      }));
-      const dragged = { index: activeIndex, height: dimensions.height, center: position.y };
-      const spot = toDropSpot(dragged, others);
+      const { drag, spot, heldTop } = values;
+      const previous = spot.get();
+      heldTop.set(position.y - dimensions.height / 2);
+      const next = followFinger(values);
+      const dragged = drag.get();
 
-      if (dropGroupKey.get() !== spot.groupKey) {
-        dropGroupKey.set(spot.groupKey);
+      if (next === null || dragged === null) {
+        return undefined;
       }
 
-      return spot.index === activeIndex
-        ? undefined
-        : [...otherKeys.slice(0, spot.index), activeKey, ...otherKeys.slice(spot.index)];
+      if (!isSameSpot(previous, next)) {
+        scheduleOnRN(onSpotChange, next);
+      }
+
+      const index = next.group.isAllowed ? next.index : dragged.startIndex;
+      return index === activeIndex ? undefined : toOrderedKeys(dragged, index);
     };
   };
+}
+
+function isSameSpot(first: DropSpot | null, second: DropSpot): boolean {
+  'worklet';
+  return (
+    first !== null &&
+    first.index === second.index &&
+    first.top === second.top &&
+    first.group.groupKey === second.group.groupKey
+  );
 }

@@ -5,11 +5,10 @@ import {
   isMoveAllowed,
   moveDraftItem,
   renameGroupDraft,
-  type StepGroupDrop,
+  type StepLanding,
   type StepPlace,
   type TaskEditorActor,
-  toDropPlace,
-  toGroupDropPlace,
+  toLandingPlace,
   ungroupDrafts,
 } from '@run-my-day/core/task-editor';
 
@@ -35,14 +34,11 @@ export function useGroupActions(actor: TaskEditorActor, onDropRefused: () => voi
       const moved = moveDraftItem(draft, key, place);
       changeDraft(actor, moved, 'tapped');
     },
-    dropItem(key: string, rowKeys: string[], groupDrop: StepGroupDrop | null): boolean {
+    dropItem(key: string, landing: StepLanding | null): boolean {
       const draft = readDraft(actor);
-      const place =
-        groupDrop === null
-          ? toDropPlace(draft, key, rowKeys)
-          : toGroupDropPlace(draft, key, groupDrop);
+      const place = landing === null ? null : toLandingPlace(draft, key, landing);
 
-      if (!isMoveAllowed(draft, key, place)) {
+      if (place === null || !isMoveAllowed(draft, key, place)) {
         onDropRefused();
         return false;
       }

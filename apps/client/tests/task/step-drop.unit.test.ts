@@ -1,88 +1,128 @@
 import { describe, expect, it } from 'vitest';
 
-import { toDropSpot } from '../../src/task/step-drop.helpers';
+import { toPlaceAt, toPlacesOnTheWay, toStep } from '../_fixtures/task/drop-places';
 
-describe('where a dragged step goes', () => {
-  it('stays in its place while it is less than half over the next step', () => {
-    const others = [
-      { height: 50, groupKey: null },
-      { height: 50, groupKey: null },
-    ];
+const set = { key: 'Set', name: 'Set', loopCount: 3, position: 1 };
+const round = { key: 'Round', name: 'Round', loopCount: 8, position: 1, parentGroupId: 'Set' };
+const coolDown = { key: 'Cool down', name: 'Cool down', loopCount: 1, position: 4 };
 
-    expect(toDropSpot({ index: 0, height: 50, center: 25 }, others)).toEqual({
-      index: 0,
-      groupKey: null,
-    });
-    expect(toDropSpot({ index: 0, height: 50, center: 54 }, others)).toEqual({
-      index: 0,
-      groupKey: null,
-    });
+const training = {
+  groups: [set, round, coolDown],
+  steps: [
+    toStep('Warm up', null),
+    toStep('Work', 'Round'),
+    toStep('Rest', 'Round'),
+    toStep('Set break', 'Set'),
+    toStep('Walk slowly', 'Cool down'),
+    toStep('Stretch', 'Cool down'),
+  ],
+  openGroupKeys: ['Set', 'Round', 'Cool down'],
+};
+
+describe('where a dragged step lands', () => {
+  it('changes places with a step when its middle passes the middle of that step, down and up', () => {
+    const steps = [toStep('Sweep', null), toStep('Dishes', null), toStep('Floor', null)];
+    const dragged = { steps, groups: [], openGroupKeys: [], key: 'Dishes' };
+
+    expect(toPlaceAt(dragged, 42)).toBe('below Sweep, in no group');
+    expect(toPlaceAt(dragged, 43)).toBe('below Floor, in no group');
+    expect(toPlaceAt(dragged, -42)).toBe('below Sweep, in no group');
+    expect(toPlaceAt(dragged, -43)).toBe('below nothing, in no group');
   });
 
-  it('changes places with the steps that it passes on the way down and on the way up', () => {
-    const others = [
-      { height: 50, groupKey: null },
-      { height: 50, groupKey: null },
-    ];
+  it('visits every place of every group when you drag the first step all the way down', () => {
+    const places = toPlacesOnTheWay({ ...training, key: 'Warm up' }, 500);
 
-    expect(toDropSpot({ index: 0, height: 50, center: 60 }, others)).toEqual({
-      index: 1,
-      groupKey: null,
-    });
-    expect(toDropSpot({ index: 0, height: 50, center: 125 }, others)).toEqual({
-      index: 2,
-      groupKey: null,
-    });
-    expect(toDropSpot({ index: 2, height: 50, center: 25 }, others)).toEqual({
-      index: 0,
-      groupKey: null,
-    });
-  });
-
-  it('goes into the group from the first three quarters of its row on the way down', () => {
-    const others = [
-      { height: 50, groupKey: 'circuit' },
-      { height: 50, groupKey: null },
-    ];
-
-    expect(
-      [51, 70, 87].map(center => toDropSpot({ index: 0, height: 50, center }, others))
-    ).toEqual([
-      { index: 0, groupKey: 'circuit' },
-      { index: 0, groupKey: 'circuit' },
-      { index: 0, groupKey: 'circuit' },
+    expect(places.map(({ place }) => place)).toEqual([
+      'below nothing, in no group',
+      'below Set, in Set',
+      'below Round, in Round',
+      'below Work, in Round',
+      'below Rest, in Round',
+      'below Round:end, in Set',
+      'below Set break, in Set',
+      'below Set:end, in no group',
+      'below Cool down, in Cool down',
+      'below Walk slowly, in Cool down',
+      'below Stretch, in Cool down',
+      'below Cool down:end, in no group',
     ]);
-    expect(toDropSpot({ index: 0, height: 50, center: 90 }, others)).toEqual({
-      index: 1,
-      groupKey: null,
-    });
   });
 
-  it('goes into the group from the last three quarters of its row on the way up', () => {
-    const others = [
-      { height: 50, groupKey: null },
-      { height: 50, groupKey: 'circuit' },
-    ];
+  it('visits every place of every group when you drag the last step all the way up', () => {
+    const places = toPlacesOnTheWay({ ...training, key: 'Stretch' }, -500);
 
-    expect(
-      [99, 80, 63].map(center => toDropSpot({ index: 2, height: 50, center }, others))
-    ).toEqual([
-      { index: 2, groupKey: 'circuit' },
-      { index: 2, groupKey: 'circuit' },
-      { index: 2, groupKey: 'circuit' },
+    expect(places.map(({ place }) => place)).toEqual([
+      'below Walk slowly, in Cool down',
+      'below Cool down, in Cool down',
+      'below Set:end, in no group',
+      'below Set break, in Set',
+      'below Round:end, in Set',
+      'below Rest, in Round',
+      'below Work, in Round',
+      'below Round, in Round',
+      'below Set, in Set',
+      'below Warm up, in no group',
+      'below nothing, in no group',
     ]);
-    expect(toDropSpot({ index: 2, height: 50, center: 60 }, others)).toEqual({
-      index: 1,
-      groupKey: null,
-    });
   });
 
-  it('goes to the end when it is dragged below every row', () => {
-    const others = [{ height: 50, groupKey: 'circuit' }];
+  it('gives every place at least 20 pixels of the way, down and up', () => {
+    const down = toPlacesOnTheWay({ ...training, key: 'Warm up' }, 500);
+    const up = toPlacesOnTheWay({ ...training, key: 'Stretch' }, -500);
 
-    expect(toDropSpot({ index: 0, height: 50, center: 400 }, others)).toEqual({
-      index: 1,
-      groupKey: null,
-    });
+    expect(Math.min(...down.map(({ pixels }) => pixels))).toBeGreaterThanOrEqual(20);
+    expect(Math.min(...up.map(({ pixels }) => pixels))).toBeGreaterThanOrEqual(20);
+  });
+
+  it('goes last into a closed group, and between two closed groups', () => {
+    const places = toPlacesOnTheWay({ ...training, openGroupKeys: [], key: 'Warm up' }, 200);
+
+    expect(places.map(({ place }) => place)).toEqual([
+      'below nothing, in no group',
+      'last, in Set',
+      'below Set, in no group',
+      'last, in Cool down',
+      'below Cool down, in no group',
+    ]);
+    expect(Math.min(...places.map(({ pixels }) => pixels))).toBeGreaterThanOrEqual(20);
+  });
+
+  it('goes into an empty open group, and past it', () => {
+    const steps = [toStep('Warm up', null)];
+    const groups = [{ key: 'Set', name: 'Set', loopCount: 1, position: 1 }];
+    const places = toPlacesOnTheWay({ steps, groups, openGroupKeys: ['Set'], key: 'Warm up' }, 200);
+
+    expect(places.map(({ place }) => place)).toEqual([
+      'below nothing, in no group',
+      'below Set, in Set',
+      'below Set:end, in no group',
+    ]);
+  });
+});
+
+describe('where a dragged group lands', () => {
+  it('goes into another group, and never into the inner group of that group', () => {
+    const places = toPlacesOnTheWay({ ...training, key: 'Cool down' }, -400);
+
+    expect(places.map(({ place }) => place)).toEqual([
+      'below Set:end, in no group',
+      'below Set break, in Set',
+      'below Round:end, in Set',
+      'not allowed',
+      'below Set, in Set',
+      'below Warm up, in no group',
+      'below nothing, in no group',
+    ]);
+  });
+
+  it('goes past another group, and never into it, when it has a group inside', () => {
+    const places = toPlacesOnTheWay({ ...training, key: 'Set' }, 300);
+
+    expect(places.map(({ place }) => place)).toEqual([
+      'below Warm up, in no group',
+      'not allowed',
+      'below Cool down:end, in no group',
+    ]);
   });
 });

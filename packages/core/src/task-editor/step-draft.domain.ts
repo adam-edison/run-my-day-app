@@ -36,9 +36,10 @@ export interface StepPlace {
   index: number;
 }
 
-export interface StepGroupDrop {
-  groupKey: string;
-  isOpen: boolean;
+export interface StepLanding {
+  groupKey: string | null;
+  aboveKeys: string[];
+  isLast: boolean;
 }
 
 export interface StepMove {
