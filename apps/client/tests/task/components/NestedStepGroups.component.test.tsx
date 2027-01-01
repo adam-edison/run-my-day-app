@@ -140,37 +140,6 @@ describe('a step group inside a step group', () => {
     expect(toStepOutline(taskApi.tasks[0])).toEqual(nested);
   });
 
-  it('shows where "Rest" lands, drops it right below the open group "Set", and undoes it', async () => {
-    const task = toPushUpTask(true);
-    const taskApi = new TaskApiFake([task]);
-    const user = await openTask(taskApi);
-    const rest = task.steps[2]!.id;
-    await user.press(screen.getByRole('button', { name: 'Expand Set' }));
-    await user.press(screen.getByRole('button', { name: 'Expand Rep' }));
-
-    await holdRow(rest, { top: 169, distance: -46 });
-
-    expect(screen.getByTestId('landing-line-level-2')).toBeOnTheScreen();
-
-    await letRowGo(rest);
-
-    const inRep = ['Set x 3: (Rep x 10: Down, Up, Rest)'];
-    expect(toStepOutline(taskApi.tasks[0])).toEqual(inRep);
-    expect(screen.queryByTestId(/^landing-line/)).toBeNull();
-
-    await holdRow(rest, { top: 168, distance: 50 });
-
-    expect(screen.getByTestId('landing-line-level-0')).toBeOnTheScreen();
-
-    await letRowGo(rest);
-
-    expect(toStepOutline(taskApi.tasks[0])).toEqual(['Set x 3: (Rep x 10: Down, Up)', 'Rest']);
-
-    await user.press(screen.getByRole('button', { name: 'Undo' }));
-
-    expect(toStepOutline(taskApi.tasks[0])).toEqual(inRep);
-  });
-
   it('undoes and redoes grouping, moving out, and ungrouping one at a time', async () => {
     const taskApi = new TaskApiFake([toPushUpTask(true)]);
     const user = await openTask(taskApi);

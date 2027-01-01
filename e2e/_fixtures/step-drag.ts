@@ -31,8 +31,5 @@ export async function dragRowThroughEdge(
     expect(box.y + box.height).toBeLessThan(edges.bottom + 10);
   }).toPass({ timeout: 15_000, intervals: [100] });
   await page.waitForTimeout(500);
-  const end = await readBox(targetHandle);
-  await page.mouse.move(x, end.y + (edge === 'top' ? 2 : end.height - 2), { steps: 10 });
-  await page.waitForTimeout(500);
   await page.mouse.up();
 }

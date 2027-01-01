@@ -1,8 +1,8 @@
-import type { StepRowFrameProps, StepRowLook } from './step-list-row.domain';
+import type { StepRowFrameProps, StepRowLook, StepRowsContext } from './step-list-row.domain';
 
 export function toRowLook(
-  { key, outerGroupKeys }: StepRowFrameProps['row'],
-  { dragged }: StepRowFrameProps['list']
+  { key, outerGroupKeys }: Pick<StepRowFrameProps['row'], 'key' | 'outerGroupKeys'>,
+  { dragged }: Pick<StepRowsContext, 'dragged'>
 ): StepRowLook {
   const target = dragged?.target ?? null;
 
