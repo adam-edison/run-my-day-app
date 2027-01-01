@@ -191,6 +191,7 @@ mockup are samples.
   view stopped, with the time that it has left (#705). "Did not play" lists each skipped step (#940).
 - "Skipped" is a built-in view (#972). Each row shows the reason in the place of the date: "Skipped by
   you", "The view's time was up", or "The block ended". You never put a task in it or take one out.
+  The filter and the sort of every view offer "Skipped", which is the date of the skip or the stop.
 - Steps move by dragging. They have no up and down buttons.
 - A step dropped anywhere on a group goes into the group. The group has an outline during the drag.
 - A row of the step list only shows its step. Pressing the row opens the step editor, which is a page

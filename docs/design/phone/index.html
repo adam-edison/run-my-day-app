@@ -526,7 +526,7 @@ const FIELDS = {
   tasks: {
     title: ['Title', 'text', (task) => task.title], status: ['Status', 'option', (task) => task.status, statusNames], priority: ['Priority', 'option', (task) => PRIORITY_NAMES[task.p], PRIORITY_NAMES], tags: ['Tags', 'text', (task) => (task.tags ?? []).join(' ')],
     due: ['Due', 'date', (task) => task.due?.date ?? ''], repeats: ['Repeats', 'bool', (task) => Boolean(task.repeat)], estimate: ['Estimate', 'number', (task) => taskTime(task) / 60, 'Minutes'], steps: ['Steps', 'number', (task) => allSteps(task).length],
-    created: ['Created', 'date', (task) => task.added], routine: ['In a routine', 'bool', (task) => routines.some((routine) => routine.entries.some((entry) => entry.task === task.id || (entry.view && viewTasks(entry.view).includes(task))))], task: ['Task', 'ids', (task) => task.title, () => tasks.map((task) => task.title)],
+    created: ['Created', 'date', (task) => task.added], skipped: ['Skipped', 'date', (task) => (SKIPPED[task.title] ? TODAY : '')], routine: ['In a routine', 'bool', (task) => routines.some((routine) => routine.entries.some((entry) => entry.task === task.id || (entry.view && viewTasks(entry.view).includes(task))))], task: ['Task', 'ids', (task) => task.title, () => tasks.map((task) => task.title)],
   },
   tracks: {
     missing: ['Missing metadata', 'missing', (track) => track, ['Artist', 'Album', 'Genre', 'Mood', 'Year']], title: ['Title', 'text', (track) => track[0]], artist: ['Artist', 'names', (track) => track[1], () => trackValues(1)], album: ['Album', 'names', (track) => track[5], () => trackValues(5)], genre: ['Genre', 'names', (track) => track[6], () => trackValues(6)],
