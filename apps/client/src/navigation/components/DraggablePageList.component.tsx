@@ -5,6 +5,7 @@ import Animated from 'react-native-reanimated';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { useEndReached } from '../hooks/use-end-reached.hook';
 import { usePageListDrag } from '../hooks/use-page-list-drag.hook';
+import { useRevealedRow } from '../hooks/use-revealed-row.hook';
 import type { DraggablePageListProps } from '../page-list-drag.domain';
 import { pageListWindow } from '../page-list.helpers';
 import { DraggableRow } from './DraggableRow.component';
@@ -15,6 +16,7 @@ export function DraggablePageList<Item>({
   data,
   header = null,
   headerHeight = 0,
+  revealedKey = null,
   drag,
   onEndReached,
   keyExtractor,
@@ -24,6 +26,8 @@ export function DraggablePageList<Item>({
     usePageListDrag({ data, headerHeight, itemHeight, drag, keyExtractor });
   const endReached = useEndReached(onEndReached);
   const styles = useStyles();
+  const revealedIndex = data.findIndex(item => keyExtractor(item) === revealedKey);
+  useRevealedRow(list, revealedIndex);
 
   return (
     <GestureDetector gesture={gesture} touchAction="pan-y" userSelect="auto">

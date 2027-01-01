@@ -66,6 +66,7 @@ export interface RoutineListRowProps {
   routine: Routine;
   runPhase: StartedRunPhase;
   isStriped: boolean;
+  isHighlighted: boolean;
   onOpenRun: (id: string) => void;
 }
 

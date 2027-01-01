@@ -27,6 +27,7 @@ export interface BlockRowProps {
   block: Block;
   outlooks: ReadonlyMap<string, BlockOutlook>;
   isStriped: boolean;
+  isHighlighted?: boolean;
 }
 
 export interface OverTextProps {

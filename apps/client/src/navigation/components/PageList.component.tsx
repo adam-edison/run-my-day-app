@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { FlatList, StyleSheet, type ViewStyle } from 'react-native';
 
 import { useEndReached } from '../hooks/use-end-reached.hook';
+import { useRevealedRow } from '../hooks/use-revealed-row.hook';
 import type { PageListProps } from '../page-list.domain';
 import {
   pageListWindow,
@@ -40,12 +41,7 @@ export function PageList<Item>({
   }, [scrollResetKey]);
 
   const revealedIndex = data.findIndex(item => keyExtractor(item) === revealedKey);
-
-  useEffect(() => {
-    if (revealedIndex >= 0) {
-      list.current?.scrollToIndex({ index: revealedIndex, viewPosition: 0.5, animated: false });
-    }
-  }, [revealedIndex]);
+  useRevealedRow(list, revealedIndex);
 
   return (
     <FlatList

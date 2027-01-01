@@ -1,9 +1,10 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, rowMinHeight } from '../../theme/theme.domain';
 import type { ItemRowProps } from '../navigation.domain';
+import { HighlightOutline } from './HighlightOutline.component';
 import { RowLink } from './RowLink.component';
 
 export function ItemRow({
@@ -34,9 +35,7 @@ export function ItemRow({
         )}
       </RowLink>
       {children}
-      {isHighlighted && (
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.outline]} />
-      )}
+      {isHighlighted && <HighlightOutline />}
     </View>
   );
 }
@@ -52,7 +51,6 @@ const useStyles = themedStyles(colors => ({
   },
   striped: { backgroundColor: colors.stripe },
   highlighted: { backgroundColor: colors.now },
-  outline: { borderWidth: 2, borderColor: colors.primary },
   link: {
     flex: 1,
     minWidth: 0,

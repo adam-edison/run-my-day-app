@@ -3,7 +3,18 @@ import type { NewTaskValues } from '@run-my-day/core/task-view-picker';
 
 import type { StepAdder, StepKind } from '../task/step-adder.domain';
 
-type SavedKind = 'task' | 'routine' | 'block';
+export type SavedKind = 'task' | 'routine' | 'block';
+
+export interface AddedItem {
+  kind: SavedKind;
+  id: string;
+}
+
+export interface CaptureInput {
+  isShown: boolean;
+  isPhone: boolean;
+  isExpired: boolean;
+}
 
 export type CaptureKind = StepKind | SavedKind;
 
@@ -15,6 +26,7 @@ export interface CaptureDialogProps {
   onChooseKind: (kind: CaptureKind) => void;
   onClose: () => void;
   onCaptured: (kind: SavedKind, item: CapturedItem) => void;
+  onStepAdded: () => void;
   onUnconfirmed: () => void;
 }
 

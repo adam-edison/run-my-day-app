@@ -204,6 +204,7 @@ export interface TaskListProps {
   fittingLimit: TaskViewLimit | null;
   onRaiseLimit: (limit: TaskViewLimit) => void;
   moveTask: TaskMoveHandler | null;
+  highlightedId: string | null;
   onEndReached: () => void;
   onHoldTask: (task: TaskListItem) => void;
 }
@@ -216,6 +217,7 @@ export interface TaskListRowProps {
   task: TaskListItem;
   timeText: string | null;
   isStriped: boolean;
+  isHighlighted: boolean;
   onMove: ((offset: number) => void) | null;
   onHold: () => void;
 }

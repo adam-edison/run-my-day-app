@@ -117,6 +117,7 @@ export type TaskScreenEvent =
   | { type: 'queried'; query: TaskListQuery }
   | { type: 'refreshed' }
   | { type: 'moreRequested' }
+  | { type: 'rowRevealed'; query: TaskListQuery; index: number }
   | { type: 'loaded'; page: TaskListPage }
   | { type: 'moreLoaded'; page: TaskListPage }
   | { type: 'loadFailed' };

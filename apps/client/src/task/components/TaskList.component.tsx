@@ -22,6 +22,7 @@ export function TaskList({
   fittingLimit,
   onRaiseLimit,
   moveTask,
+  highlightedId,
   onEndReached,
   onHoldTask,
 }: TaskListProps) {
@@ -33,6 +34,7 @@ export function TaskList({
     label: 'Tasks',
     itemHeight: rowMinHeight,
     data: entries,
+    revealedKey: highlightedId,
     onEndReached,
     keyExtractor: toEntryKey,
     renderItem(entry: TaskListEntry) {
@@ -65,6 +67,7 @@ export function TaskList({
           task={task}
           timeText={toTaskTimeText(task, limit)}
           isStriped={isStriped}
+          isHighlighted={task.id === highlightedId}
           onHold={() => onHoldTask(task)}
           onMove={
             moveTask === null

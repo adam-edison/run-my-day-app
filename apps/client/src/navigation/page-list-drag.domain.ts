@@ -25,7 +25,14 @@ interface PageListDrag<Item> {
 
 export interface DraggablePageListProps<Item> extends Pick<
   PageListProps<Item>,
-  'label' | 'data' | 'header' | 'headerHeight' | 'onEndReached' | 'keyExtractor' | 'renderItem'
+  | 'label'
+  | 'data'
+  | 'header'
+  | 'headerHeight'
+  | 'revealedKey'
+  | 'onEndReached'
+  | 'keyExtractor'
+  | 'renderItem'
 > {
   itemHeight: number;
   drag: PageListDrag<Item>;

@@ -19,8 +19,6 @@ export interface PlaylistApiClientInput {
 
 export type PlaylistServerInterface = Omit<PlaylistApiInterface, 'listPlaylists' | 'getPlaylist'>;
 
-export const highlightMilliseconds = 5000;
-
 export const playlistTrackHeight = 48;
 
 export interface NewPlaylistInput {

@@ -61,6 +61,11 @@ export function useTaskScreen(viewQuery: Omit<TaskListQuery, 'areDoneAndCanceled
     limitUse,
     areDoneAndCanceledShown,
     refreshTasks,
+    revealRow: useCallback(
+      (revealedQuery: TaskListQuery, index: number) =>
+        send({ type: 'rowRevealed', query: revealedQuery, index }),
+      [send]
+    ),
     loadMoreTasks: useCallback(() => send({ type: 'moreRequested' }), [send]),
     showDoneAndCanceled: setDoneAndCanceledShown,
   };

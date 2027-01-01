@@ -16,6 +16,7 @@ import { TaskViewQueryLine } from '../../task-view/components/TaskViewQueryLine.
 import { useOpenPlan } from '../../task-view/hooks/use-open-plan.hook';
 import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.hook';
 import { useTaskViews } from '../../task-view/hooks/use-task-views.hook';
+import { useAddedTask } from '../hooks/use-added-task.hook';
 import { useTaskMenu } from '../hooks/use-task-menu.hook';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
 import type { TaskListView, TasksScreenProps } from '../task.domain';
@@ -30,6 +31,9 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
   const { state, areDoneAndCanceledShown, refreshTasks, showDoneAndCanceled } = list;
   useLabelChange(taskViews.labelList, refreshTasks);
   const picker = useTaskViewPicker(taskViews, { page: state.page, query: list.query });
+  const { send, actorRef } = taskViews;
+  const { query, revealRow } = list;
+  const addedId = useAddedTask({ send, actorRef, query, onRevealRow: revealRow });
   const menu = useTaskMenu(state.page, refreshTasks);
   useScreenToast(<ClosableToast {...menu.toastProps} />);
   const openPlan = useOpenPlan(taskViews, menu.forgetChanges);
@@ -75,6 +79,7 @@ export function TasksScreen({ openedViewId }: TasksScreenProps) {
           fittingLimit={state.page?.fittingLimit ?? null}
           onRaiseLimit={viewLimitProps.onChange}
           moveTask={picker.moveTask}
+          highlightedId={addedId}
           onEndReached={list.loadMoreTasks}
           onHoldTask={menu.open}
         />

@@ -9,6 +9,10 @@ export function toRunStepsPath(source: RunSource): Href {
   return `${toSourcePath(source)}/run/steps`;
 }
 
+export function isRunPath(pathname: string): boolean {
+  return pathname.endsWith('/run') || pathname.endsWith('/run/steps');
+}
+
 export function toStepPath({ taskId, stepId }: Pick<RunStep, 'taskId' | 'stepId'>): Href {
   return toSourcePath({ type: 'step', taskId, id: stepId });
 }
