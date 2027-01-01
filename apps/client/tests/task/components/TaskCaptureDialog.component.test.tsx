@@ -10,7 +10,7 @@ import { openTasks } from '../../_fixtures/task/task-routes';
 import { goBackFromAddWindow, openAddWindow } from '../../_fixtures/task/add-window';
 
 describe('task capture dialog', () => {
-  it('adds a task from History with the Add button, and keeps the window open for the next task', async () => {
+  it('adds a task from History with the Add button, and keeps the window open for the next task until you close it', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }), '/history');
     const user = userEvent.setup();
@@ -27,7 +27,7 @@ describe('task capture dialog', () => {
     await user.press(screen.getByRole('button', { name: 'Close' }));
 
     expect(screen.queryByLabelText('Add a task')).toBeNull();
-    expect(screen.getByRole('tab', { name: 'History' })).toBeSelected();
+    expect(await screen.findByRole('tab', { name: 'Tasks' })).toBeSelected();
     expect(taskApi.tasks.map(task => task.title)).toEqual(['Call the dentist', 'Pay rent']);
   });
 

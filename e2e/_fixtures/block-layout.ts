@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
-import { addBlock } from './blocks';
+import { checkAddedItems, expectHighlight } from './added-item-layout';
+import { addBlock, addEmptyBlock } from './blocks';
 import type { BlockPagesSetup, CalendarBlockSetup } from './blocks.domain';
 import { keptRunControls } from './kept-run';
 import { createManualView } from './manual-views';
@@ -30,6 +31,21 @@ export async function checkBlockPages(
     await expect(page.getByRole('link', { name: /^Evening/ })).toBeVisible();
   });
 
+  await checkAddedItems(page, { field: 'Block name', shortName: 'Lunch' });
+
+  await checkScreen(page, 'a new block in the middle of a long list, added from Home', async () => {
+    for (let number = 1; number <= 30; number += 1) {
+      await addEmptyBlock(page, number <= 15 ? `Early ${number}` : `Late ${number}`);
+    }
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Add a block' }).click();
+    await page.getByLabel('Block name', { exact: true }).fill('Garden');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Added "Garden".')).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+    await expectHighlight(page.getByRole('link', { name: 'Garden' }));
+  });
+
   await checkScreen(page, 'a block with a short name and one item', async () => {
     await page.goto(`/blocks/${shortId}`);
     await expect(list.getByRole('listitem')).toHaveCount(1);
@@ -39,6 +55,20 @@ export async function checkBlockPages(
     await page.goto(`/blocks/${longId}`);
     await expect(list.getByRole('listitem')).toHaveCount(20);
   });
+
+  await checkScreen(page, 'the announcements of a block with a long name', async () => {
+    await page.getByRole('button', { name: 'Announces, 4 of 4 announcements' }).click();
+    await expect(page.getByRole('switch', { name: 'When it ends' })).toBeChecked();
+  });
+
+  await checkScreen(page, 'the window for the warning with a refused length', async () => {
+    await page.getByRole('button', { name: 'How long before, 5 min' }).click();
+    await page.keyboard.press('0');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Enter at least 1 second.')).toBeVisible();
+  });
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Back to the block' }).click();
 
   await checkScreen(page, 'the sheet of a long routine in a block', async () => {
     await list

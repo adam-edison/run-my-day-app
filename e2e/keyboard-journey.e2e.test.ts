@@ -6,6 +6,7 @@ import {
 } from './_fixtures/calendar';
 import { setRepeatButton } from './_fixtures/custom-repeat';
 import { dueRow, repeatRow } from './_fixtures/detail-rows';
+import { chooseMonthByKeyboard } from './_fixtures/calendar-months';
 import { dueDateDialog } from './_fixtures/due';
 import { keptRunControls } from './_fixtures/kept-run';
 import { useLibraryByKeyboard } from './_fixtures/library-keyboard';
@@ -123,6 +124,7 @@ calendarTest(
       await dueRow(page).focus();
       await page.keyboard.press('Enter');
       await dialog.getByLabel('Date', { exact: true }).fill('2099-01-15');
+      await chooseMonthByKeyboard(page, dialog);
       await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).focus();
       await page.keyboard.press('Enter');
       await expect(page.getByRole('menuitem', { name: "Doesn't repeat" })).toBeFocused();

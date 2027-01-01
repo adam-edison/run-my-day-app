@@ -17,6 +17,8 @@ export interface PageLineTitleProps {
 
 export const cardPadding = 15;
 
+export const highlightMilliseconds = 5000;
+
 export const pageColumn = {
   flexGrow: 1,
   width: '100%',
@@ -56,6 +58,7 @@ export type DrawerProps = PropsWithChildren<
 >;
 
 export type SheetProps = DrawerProps & {
+  onShow?: () => void;
   header?: ReactNode;
   isTall?: boolean;
   hasList?: boolean;

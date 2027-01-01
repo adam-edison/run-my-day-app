@@ -135,7 +135,7 @@ describe('adding tasks in the routine editor', () => {
     });
   });
 
-  it('offers a routine that was just added with + from the open editor', async () => {
+  it('offers a routine that you just added with + from the editor, after you open the editor again', async () => {
     const routineApi = new RoutineApiFake([toRoutine('morning', 'Morning routine', [])]);
     await withPhoneScreen(async () => {
       await openTasks(createAppClientsFake({ routineApi }), '/routines/morning');
@@ -148,6 +148,8 @@ describe('adding tasks in the routine editor', () => {
       await user.press(screen.getByRole('button', { name: 'Add routine' }));
       await screen.findByText('Added "Gym".');
       await user.press(screen.getByRole('button', { name: 'Close' }));
+      await user.press(await screen.findByRole('link', { name: 'Morning routine' }));
+      await screen.findByDisplayValue('Morning routine');
       await openAddPicker(user);
 
       const gym = await screen.findByRole('option', { name: 'Add Gym' });

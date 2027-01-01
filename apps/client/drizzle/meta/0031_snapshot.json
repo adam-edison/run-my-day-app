@@ -1,9 +1,33 @@
 {
-  "id": "776a18df-cb8c-462b-b5e7-21597cb64c3a",
-  "prevId": "3d96a7dd-08c4-404a-b7ed-b085bb5f7bb0",
   "version": "6",
   "dialect": "sqlite",
+  "id": "6c0024b9-eeb0-4137-8517-97cb8d2c98ef",
+  "prevId": "3d96a7dd-08c4-404a-b7ed-b085bb5f7bb0",
   "tables": {
+    "announcement_settings": {
+      "name": "announcement_settings",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "settings": {
+          "name": "settings",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "announcement_volume": {
       "name": "announcement_volume",
       "columns": {
@@ -1137,15 +1161,15 @@
         "catalog_tracks_folder_id_music_folders_id_fk": {
           "name": "catalog_tracks_folder_id_music_folders_id_fk",
           "tableFrom": "catalog_tracks",
+          "tableTo": "music_folders",
           "columnsFrom": [
             "folder_id"
           ],
-          "tableTo": "music_folders",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1273,15 +1297,15 @@
         "scanned_files_folder_id_music_folders_id_fk": {
           "name": "scanned_files_folder_id_music_folders_id_fk",
           "tableFrom": "scanned_files",
+          "tableTo": "music_folders",
           "columnsFrom": [
             "folder_id"
           ],
-          "tableTo": "music_folders",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1364,15 +1388,15 @@
         "tracks_before_scan_folder_id_music_folders_id_fk": {
           "name": "tracks_before_scan_folder_id_music_folders_id_fk",
           "tableFrom": "tracks_before_scan",
+          "tableTo": "music_folders",
           "columnsFrom": [
             "folder_id"
           ],
-          "tableTo": "music_folders",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1417,15 +1441,15 @@
         "unadded_files_folder_id_music_folders_id_fk": {
           "name": "unadded_files_folder_id_music_folders_id_fk",
           "tableFrom": "unadded_files",
+          "tableTo": "music_folders",
           "columnsFrom": [
             "folder_id"
           ],
-          "tableTo": "music_folders",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1552,9 +1576,9 @@
   "views": {},
   "enums": {},
   "_meta": {
-    "columns": {},
     "schemas": {},
-    "tables": {}
+    "tables": {},
+    "columns": {}
   },
   "internal": {
     "indexes": {}

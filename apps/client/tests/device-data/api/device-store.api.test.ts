@@ -27,6 +27,7 @@ describe('device store on SQLite', () => {
       labels: [],
       ownSounds: [],
       history: [],
+      announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct' } as const,
       loadedAt,
     });
@@ -54,6 +55,7 @@ describe('device store on SQLite', () => {
       labels: [],
       ownSounds: [],
       history: [],
+      announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct' } as const,
       loadedAt,
     });
@@ -96,6 +98,7 @@ describe('device store on SQLite', () => {
       labels: [],
       ownSounds: [],
       history: [],
+      announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct' } as const,
       loadedAt,
     };
@@ -120,6 +123,7 @@ describe('device store on SQLite', () => {
       labels: [],
       ownSounds: [],
       history: [],
+      announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct' } as const,
       loadedAt,
     };
@@ -150,6 +154,7 @@ describe('device store on SQLite', () => {
       labels: [],
       ownSounds: [],
       history: [],
+      announcementSettings: { announcesFreeTime: true },
       defaultSound: { sound: 'correct' } as const,
       loadedAt,
     });

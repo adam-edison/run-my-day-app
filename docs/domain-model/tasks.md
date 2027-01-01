@@ -363,6 +363,17 @@ At 4:00 your Friday starts.
 Fri, December 25            Today            Today (Fri 25th)
 ```
 
+Every calendar where you choose a date lets you go to any month. You choose a year, and then you choose a month of that year. The list of years has the year that the calendar shows, the 5 years before it, and the 5 years after it. The calendar goes to another month only after you choose the month. The chosen date stays the same until you choose a day. This works the same way for a due date, for the end date of a repeat, and for the dates of a repeat by specific dates.
+
+```text
+The due date is April 10, 2025, and the calendar shows April 2025.
+
+you open the list of years   -> 2020 to 2030
+you choose 2027              -> the months of 2027; the calendar still shows April 2025
+you choose June              -> the calendar shows June 2027; the due date is still April 10, 2025
+you open the list again      -> 2022 to 2032
+```
+
 A "first day of the week" setting, Monday by default, sets where each week starts for every weekly rule, such as a weekly window or a week-over-week report.
 
 A change to "day starts at" takes effect at once: today ends at the new time. Past days keep the boundaries they had.
@@ -607,6 +618,22 @@ Every new task starts with the Ready status and can run right away. This include
 Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Ready status. The routine keeps going while you capture.
 
 You can add several items in a row. You type a name and press Enter. The app adds the item, and the window stays open with an empty field. You then type the next name. The "Add" button does the same for a task, a routine, a block, a step, and a step group. For a playlist, a category, and a tag, the button adds the item and closes the window. You can always close the window with the X, or press outside it. The X also drops the name that you typed. When you press outside, the app keeps a name that you typed for a task, a routine, a block, a step, or a step group. This works the same in the windows that add tasks, routines, steps, step groups, playlists, categories, and tags. The next item starts without the values that you chose for the item before. For example, you add the step "Work" with a length of 20 seconds, and the next step starts at 5 minutes again. When you press "Add and open", the window closes, and you see the page of the new item.
+
+The + button opens a window where you choose Task, Routine, or Block. On Home and on the Blocks page, Block is already chosen. On the Routines page, Routine is already chosen. On every other page, Task is already chosen. The page of one task is different: you choose a step, a step group, or a task there, and Step is already chosen.
+
+You add one or more items with the + button, and then you close the window. The app opens the list with the last item that you added. The list scrolls to that item and highlights it for 5 seconds. A search in that list is cleared. When you added nothing, you stay on the same page. You also stay when the last thing that you added is a step or a step group. When a routine runs, it keeps running while you see the list.
+
+When the last item is a task, the Tasks page decides where you see it. When the task matches the open view, the view stays open, and you see the task there. Otherwise the page changes to "All tasks". A filter that you did not save stays, also when it hides the new task.
+
+```text
+The view "Due today" is open
+  you add "Water the herbs" for today        -> "Due today" stays open, with "Water the herbs" highlighted
+  you add "Pack for the trip" for tomorrow   -> "All tasks" opens, with "Pack for the trip" highlighted
+
+"All tasks" is open, with an unsaved filter for titles that contain "call"
+  you add "Call the plumber"                 -> the filter stays, and "Call the plumber" is highlighted
+  you add "Buy oat milk"                     -> the filter stays, and you do not see "Buy oat milk"
+```
 
 When you choose the tags of a task, you can add a new tag there too. You type its name and press Create. The app adds the tag to the task, and the list of tags stays open with an empty search field.
 

@@ -37,6 +37,7 @@ export const CHANGED_AREAS: Partial<Record<keyof typeof contract, ChangedArea>> 
   labels: 'copy',
   ownSounds: 'copy',
   dayAndTime: 'copy',
+  announcementSettings: 'copy',
   defaultSound: 'copy',
   activityLog: 'copy',
   taskComments: 'comments',

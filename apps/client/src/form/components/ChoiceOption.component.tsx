@@ -5,13 +5,20 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize } from '../../theme/theme.domain';
 import type { ChoiceOptionProps } from '../form.domain';
 
-export function ChoiceOption({ choice, isSelected, isOneLine, onChoose }: ChoiceOptionProps) {
+export function ChoiceOption({
+  choice,
+  isSelected,
+  isOneLine,
+  optionRef,
+  onChoose,
+}: ChoiceOptionProps) {
   const styles = useStyles();
   const isDisabled = choice.isDisabled === true;
   const lineLimit = isOneLine === true && !isDisabled ? 1 : undefined;
 
   return (
     <Pressable
+      ref={optionRef}
       role="radio"
       aria-checked={isSelected}
       disabled={isDisabled}

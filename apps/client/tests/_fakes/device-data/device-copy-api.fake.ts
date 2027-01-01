@@ -1,4 +1,4 @@
-import type { DefaultSoundSettings } from '@run-my-day/core/announcement';
+import type { AnnouncementSettings, DefaultSoundSettings } from '@run-my-day/core/announcement';
 import type { BlockApiInterface } from '@run-my-day/core/block';
 import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { LabelApiInterface } from '@run-my-day/core/label';
@@ -19,6 +19,9 @@ interface ListApis extends Omit<
   playlistApi: PlaylistApiInterface;
   blockApi: BlockApiInterface;
   trackPlayApi: DeviceServerApis['trackPlayApi'] & { listPlayedTracks(): Promise<PlayedTrack[]> };
+  announcementSettingsApi: DeviceServerApis['announcementSettingsApi'] & {
+    readAnnouncementSettings(): Promise<AnnouncementSettings>;
+  };
   defaultSoundApi: DeviceServerApis['defaultSoundApi'] & {
     readDefaultSound(): Promise<DefaultSoundSettings>;
   };
@@ -62,7 +65,10 @@ export class DeviceCopyApiFake implements DeviceCopyApiInterface {
       this.listApis.ownSoundApi.listOwnSounds(),
     ]);
     const lists = { tasks, routines, taskViews, playlists, playedTracks, blocks, labels, history };
+    const { announcementSettingsApi } = this.listApis;
+    const announcementSettings = await announcementSettingsApi.readAnnouncementSettings();
     const { stored: runningDevice } = this.runningDeviceApi;
-    return { ...lists, ownSounds, defaultSound: sound, runningDevice };
+    const settings = { announcementSettings, defaultSound: sound };
+    return { ...lists, ...settings, ownSounds, runningDevice };
   }
 }

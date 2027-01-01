@@ -1,9 +1,10 @@
 import type { RunListSnapshot } from '../routine-run/run-list.domain';
-import { listRunStates } from '../routine-run/run-list-state.helpers';
+import { isGoingPhase, listRunStates } from '../routine-run/run-list-state.helpers';
 import type { AddedSound } from '../task/start-sound.domain';
 import { isSpoken } from '../task/start-sound.helpers';
 import { withLaterStart } from './announcement-play.helpers';
 import type {
+  AnnouncedRun,
   AnnouncementMoment,
   AnnouncementPlay,
   AnnouncementQueue,
@@ -20,27 +21,40 @@ import {
   toFreeAt,
 } from './announcement-queue.helpers';
 import { listPausedRun, followBackgroundTask } from './background-queue.helpers';
+import type { AnnouncedDay } from './day-announcements.domain';
+import { followDayAnnouncements } from './day-announcements.helpers';
 import { START_KEY, toPlannedAnnouncements } from './run-announcements.helpers';
 
 const NEXT_PER_RUN = 10;
+const DAY_ID = 'day';
 
-export function toFollowedRuns(snapshot: RunListSnapshot): FollowedRuns {
+export function toFollowedRuns(
+  snapshot: RunListSnapshot,
+  { blockStarts, freeTime }: AnnouncedDay
+): FollowedRuns {
   const { background, elsewhere } = snapshot.context;
-  return { runs: listRunStates(snapshot), background, isElsewhere: elsewhere !== null };
+  return {
+    runs: listRunStates(snapshot),
+    background,
+    isElsewhere: elsewhere !== null,
+    dayAnnouncements: [...blockStarts, ...freeTime],
+  };
 }
 
 export function followRuns(
   queues: RunQueues,
-  { runs, background, isElsewhere }: FollowedRuns,
+  { runs, background, dayAnnouncements, isElsewhere }: FollowedRuns,
   { openedAt, now, sounds, leadMilliseconds }: AnnouncementMoment & { openedAt: number }
 ): RunQueues {
   if (isElsewhere) {
     return new Map();
   }
 
+  const isDaySilent = dayAnnouncements.length === 0 && !queues.has(DAY_ID);
   const listed = [
-    ...runs.map(run => ({ id: run.runId, run })),
+    ...toEndedFirst(runs, now).map(run => ({ id: run.runId, run })),
     ...background.map(task => ({ id: task.id, task })),
+    ...(isDaySilent ? [] : [{ id: DAY_ID, dayAnnouncements }]),
   ];
   const listedIds = listed.map(({ id }) => id);
   const left = [...queues]
@@ -55,11 +69,17 @@ export function followRuns(
     const queue = queues.get(id) ?? openAnnouncementQueue(isContinued ? now : openedAt);
     const othersFreeAt = toOthersFreeAt({ id, queues, followed }, now);
     const moment = { now, sounds, leadMilliseconds, freeAt: Math.max(now, othersFreeAt) };
-    const next =
-      'run' in source
-        ? followRun(queue, source.run.state, moment)
-        : followBackgroundTask(queue, { task: source.task, runs }, moment);
-    followed.set(id, next);
+
+    if ('run' in source) {
+      const next = followRun(queue, source.run.state, moment);
+      followed.set(id, next);
+    } else if ('task' in source) {
+      const next = followBackgroundTask(queue, { task: source.task, runs }, moment);
+      followed.set(id, next);
+    } else {
+      const next = followDayAnnouncements(queue, source.dayAnnouncements, moment);
+      followed.set(id, next);
+    }
   }
 
   return withoutOverlaps(followed, now);
@@ -108,6 +128,27 @@ export function isSoundAhead({ runs, background }: FollowedRuns): boolean {
   const phases = runs.map(({ state }) => state.phase);
   const isPlaying = phases.includes('running') || phases.includes('waiting');
   return isPlaying || (background.length > 0 && listPausedRun(runs).length === 0);
+}
+
+function toEndedFirst(runs: FollowedRuns['runs'], now: number): FollowedRuns['runs'] {
+  const current = runs.map(run => ({ ...run, state: toStateAtBlockEnd(run.state, now) }));
+  const ended = current.filter(({ state }) => !isGoingPhase(state.phase));
+  const going = current.filter(({ state }) => isGoingPhase(state.phase));
+  return [...ended, ...going];
+}
+
+function toStateAtBlockEnd(run: AnnouncedRun, now: number): AnnouncedRun {
+  const { phase, steps, blockEndsAt } = run;
+  return phase === 'paused' && blockEndsAt !== null && blockEndsAt <= now
+    ? {
+        ...run,
+        phase: 'complete',
+        currentIndex: steps.length,
+        currentStartedAt: blockEndsAt,
+        pausedAt: null,
+        pauseSeconds: null,
+      }
+    : run;
 }
 
 function toOthersFreeAt(

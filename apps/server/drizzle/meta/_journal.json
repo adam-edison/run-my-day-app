@@ -444,10 +444,17 @@
       "breakpoints": true
     },
     {
-      "idx": 68,
+      "idx": 64,
       "version": "7",
       "when": 1799005000000,
-      "tag": "0068_blocks_calendars",
+      "tag": "0068_block_announcements",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1799006000000,
+      "tag": "0069_blocks_calendars",
       "breakpoints": true
     }
   ]

@@ -77,6 +77,12 @@ mockup are samples.
   - A search shows only the matching steps of a run, with the rows around them.
 - The + button adds a task, a routine, or a block from any page. When you close the window, the app
   opens the list with the last item that you added, and highlights that item.
+  - The window starts with Block on Home and on the Blocks page, and with Routine on the Routines
+    page. On every other page it starts with Task, except on the page of one task.
+  - The highlight goes away after 5 seconds. A search in that list is cleared.
+  - A new task that matches the open view shows in that view. Any other new task shows in "All tasks".
+  - A filter that you did not save stays, also when it hides the new task.
+  - Home has the button "Add a block" on a day with nothing planned.
   - On the page of one task, it adds a step, a step group, or a task.
 - In a window that adds an item, Enter adds it and keeps the window open. The field is then empty and
   has the cursor, and a line says what was added last. The X closes the window and drops what you
@@ -102,7 +108,8 @@ mockup are samples.
   - From 1,000 MB, every size on the page is in GB, such as "1.2 GB".
   - When the space is full, "Prepared" shows a count such as "5,000 of 5,310, 250 MB", without a
     progress bar. A note below the rows says which announcements the app keeps.
-  - Below these rows is the default sound, which plays when the voice is unavailable. Its slider sets the volume,
+  - Below these rows is the switch "When free time starts".
+  - Below that is the default sound, which plays when the voice is unavailable. Its slider sets the volume,
     from 0% to 100%.
   - Then come the "Built-in sounds". Pressing a name picks that sound, and a check mark shows it.
     The play button only plays the sound.
@@ -217,6 +224,15 @@ mockup are samples.
   - Its nested tags are hidden during the drag, and move with it.
 - A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
   no handles.
+- Every calendar that chooses a date has a small arrow after its month and year, such as "December 2026".
+  Pressing the month and year opens "Choose a year", a sheet with the year of the calendar, the 5 years
+  before it, and the 5 years after it. Pressing a year opens its months, and pressing a month shows that
+  month in the calendar.
+  - The year of the calendar has a check mark. Its month has one only in the list of that year. You see
+    every year and every month without scrolling.
+  - Closing either sheet leaves the calendar as it was. The chosen date never changes here.
+  - Only the pictures of the due date and of these two sheets show the arrow. The other pictures of a
+    calendar are older.
 - The three-dot menu of a block has Plan, which opens the plan of that block. It looks like the
   plan of a task view, with the name of the block at the top.
   - It has Week and Month, and opens on Week. It has no Year, because the calendar is read at most 90

@@ -222,8 +222,15 @@
     {
       "idx": 31,
       "version": "6",
-      "when": 1798816042974,
-      "tag": "0031_blocks_calendar_reads",
+      "when": 1798814746285,
+      "tag": "0031_announcement_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1798821112606,
+      "tag": "0032_blocks_calendar_reads",
       "breakpoints": true
     }
   ]

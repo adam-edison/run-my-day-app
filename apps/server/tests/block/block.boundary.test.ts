@@ -14,7 +14,7 @@ const homeView = {
 };
 
 describe('blocks with PostgreSQL', () => {
-  it('saves a routine and two views, and reads them back in a new order', async () => {
+  it('saves the settings, a routine, and two views, and reads them back in a new order', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.190');
     const routine = await client.post('/api/routines').send({ name: 'Weekday cleaning' });
@@ -38,6 +38,8 @@ describe('blocks with PostgreSQL', () => {
     await client.patch(path).send({
       bufferMinutes: 10,
       isRepeating: true,
+      announcesOverbooked: false,
+      warningSeconds: 90,
       entryChanges: { added: [cleaning, home, garden], deletedIds: [] },
     });
     const reordered = await client.patch(path).send({
@@ -58,6 +60,11 @@ describe('blocks with PostgreSQL', () => {
         isArchived: false,
         bufferMinutes: 10,
         isRepeating: true,
+        announcesStart: true,
+        announcesOverbooked: false,
+        announcesWarning: true,
+        announcesEnd: true,
+        warningSeconds: 90,
         entries: [garden, cleaning, home],
       },
     ]);

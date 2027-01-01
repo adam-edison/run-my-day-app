@@ -10,6 +10,7 @@ import type { AddedSound } from '@run-my-day/core/task';
 import type { PropsWithChildren } from 'react';
 
 import type { ClockClientInterface } from '../clock/clock.domain';
+import type { SettingSwitchProps } from '../form/form.domain';
 import type { LeveledSoundInterface } from '../music-player/music-player.domain';
 import type { SoundStreamInterface } from '../sound-stream/sound-stream.domain';
 import type { SoundFileStoreInterface } from '../own-sound/own-sound.domain';
@@ -47,6 +48,10 @@ export interface VoiceStateProps extends PreparedStateProps {
   onTryAgain: () => void;
 }
 
+export interface AnnouncementSwitchProps extends Omit<SettingSwitchProps, 'note'> {
+  words: string;
+}
+
 export interface VoiceProblem {
   text: string;
   retryLabel: string;
@@ -73,6 +78,7 @@ export interface RunFollowerInput {
   musicSound: LeveledSoundInterface;
   runList: RunListActor;
   speech: SpeechPreparationActor;
+  readAnnouncesFreeTime: () => boolean;
   readFiles: () => RunSoundFiles;
 }
 

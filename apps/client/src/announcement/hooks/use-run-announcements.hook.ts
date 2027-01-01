@@ -1,4 +1,7 @@
 import {
+  type AnnouncedDay,
+  openingDay,
+  followDay,
   followRuns,
   isSoundAhead,
   listNextSounds,
@@ -14,9 +17,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useAppClients } from '../../app.context';
 import type { Notice } from '../../layout/screen.domain';
 import { isLookingUpFiles } from '../../own-sound/start-sound-files.helpers';
-import type { FollowedSounds, RunFollowerInput } from '../announcement.domain';
 import { useRunListActor } from '../../routine-run/hooks/use-routine-run.hook';
 import { toChosenSound } from '../default-sound.helpers';
+import type { FollowedSounds, RunFollowerInput } from '../announcement.domain';
+import { useAnnouncementSettings } from './use-announcement-settings.hook';
 import { useAnnouncementVolumes } from './use-announcement-volumes.hook';
 import { useDefaultSound } from './use-default-sound.hook';
 import { useRunSoundFiles } from './use-run-sound-files.hook';
@@ -29,6 +33,8 @@ export function useRunAnnouncements(
   const runList = useRunListActor();
   const [followed, setFollowed] = useState<FollowedSounds | null>(null);
   const defaultSound = useDefaultSound();
+  const settings = useAnnouncementSettings();
+  const announcesFreeTimeRef = useRef(true);
   const volumes = useAnnouncementVolumes();
   const files = useRunSoundFiles(runList, notice);
   const filesRef = useRef(files);
@@ -36,7 +42,13 @@ export function useRunAnnouncements(
 
   useEffect(() => {
     const sources = { runList, speech, readFiles: () => filesRef.current };
-    const input = { announcementPlayer, clock, musicSound, ...sources };
+    const input = {
+      announcementPlayer,
+      clock,
+      musicSound,
+      ...sources,
+      readAnnouncesFreeTime: () => announcesFreeTimeRef.current,
+    };
     const follow = createRunFollower(input, setFollowed);
     const runs = runList.subscribe(follow);
     const speeches = speech.subscribe(follow);
@@ -59,6 +71,10 @@ export function useRunAnnouncements(
   }, [defaultSound, announcementPlayer]);
 
   useEffect(() => {
+    announcesFreeTimeRef.current = settings?.announcesFreeTime ?? true;
+  }, [settings]);
+
+  useEffect(() => {
     if (volumes !== null) {
       announcementPlayer.changeVolumes(volumes);
     }
@@ -73,16 +89,27 @@ export function useRunAnnouncements(
 }
 
 function createRunFollower(
-  { announcementPlayer, clock, musicSound, runList, speech, readFiles }: RunFollowerInput,
+  {
+    announcementPlayer,
+    clock,
+    musicSound,
+    runList,
+    speech,
+    readFiles,
+    readAnnouncesFreeTime,
+  }: RunFollowerInput,
   onFollowed: (followed: FollowedSounds) => void
 ): () => void {
   const openedAt = clock.now().getTime();
+  let day: AnnouncedDay = openingDay;
   let queues: RunQueues = new Map();
 
   return () => {
     const now = clock.now().getTime();
     const snapshot = runList.getSnapshot();
-    const followed = toFollowedRuns(snapshot);
+    const announcesFreeTime = readAnnouncesFreeTime();
+    day = followDay(day, snapshot, { now, announcesFreeTime });
+    const followed = toFollowedRuns(snapshot, day);
     const { fileMilliseconds, ...lookedUp } = readFiles();
 
     if (isLookingUpFiles(followed, lookedUp)) {

@@ -20,6 +20,7 @@ import {
 import type { PreparedStateProps, VoiceStateProps } from '../announcement.domain';
 import { useSpeechPreparation } from '../hooks/use-speech-preparation.hook';
 import { DefaultSoundSettings } from './DefaultSoundSettings.component';
+import { FreeTimeSwitch } from './FreeTimeSwitch.component';
 import { SpaceLimitRow } from './SpaceLimitRow.component';
 import { VoiceVolume } from './VoiceVolume.component';
 
@@ -39,6 +40,7 @@ export function AnnouncementsScreen() {
           The space is full. The app keeps the announcements that you need first.
         </PageNote>
       )}
+      <FreeTimeSwitch />
       <DefaultSoundSettings />
     </ScrollView>
   );

@@ -2,7 +2,7 @@ import { dragHandleWidth } from '../../form/row-controls.domain';
 import { DraggablePageList } from '../../navigation/components/DraggablePageList.component';
 import { PageList } from '../../navigation/components/PageList.component';
 import { rowMinHeight } from '../../theme/theme.domain';
-import type { TaskListEntry, TaskListProps } from '../task.domain';
+import type { TaskListEntry, TaskListProps } from '../task-list.domain';
 import {
   AFTER_LIMIT_TITLE,
   NOT_DUE_TITLE,
@@ -22,6 +22,7 @@ export function TaskList({
   fittingLimit,
   onRaiseLimit,
   moveTask,
+  highlightedId,
   onEndReached,
   onHoldTask,
 }: TaskListProps) {
@@ -33,6 +34,7 @@ export function TaskList({
     label: 'Tasks',
     itemHeight: rowMinHeight,
     data: entries,
+    revealedKey: highlightedId,
     onEndReached,
     keyExtractor: toEntryKey,
     renderItem(entry: TaskListEntry) {
@@ -65,6 +67,7 @@ export function TaskList({
           task={task}
           timeText={toTaskTimeText(task, limit)}
           isStriped={isStriped}
+          isHighlighted={task.id === highlightedId}
           onHold={() => onHoldTask(task)}
           onMove={
             moveTask === null

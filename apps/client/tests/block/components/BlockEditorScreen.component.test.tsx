@@ -6,7 +6,7 @@ import { toRoutine, toTask } from '../../_fixtures/routine/routine-editor';
 import { toTaskView } from '../../_fixtures/task-view/task-view';
 
 describe('page of a block', () => {
-  it('shows its event name, next event, planned time, buffer, repeat, and list', async () => {
+  it('shows its event name, next event, planned time, buffer, repeat, announcements, and list', async () => {
     const stretch = toTask('stretch', 'Stretch', [45]);
     const morningRoutine = toRoutine('morning-routine', 'Morning routine', [stretch]);
     const morning = toBlock('Morning', {
@@ -30,6 +30,7 @@ describe('page of a block', () => {
     expect(screen.getByLabelText('Planned, 45 min of 30 min, over by 15 min')).toBeOnTheScreen();
     expect(screen.getByLabelText('Buffer, 0 min')).toBeOnTheScreen();
     expect(screen.getByLabelText('Repeat, Plays its list once')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Announces, 4 of 4 announcements')).toBeOnTheScreen();
     expect(screen.getByText('2 items')).toBeOnTheScreen();
     expect(readBlockEntries()).toEqual(['Morning routine, 45 min', 'Errands, 45 min']);
   });

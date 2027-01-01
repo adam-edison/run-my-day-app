@@ -52,6 +52,8 @@ export function toOneStepRun({ routineName, stepTitle, startedAt }: OneStepRun):
     pausedAt: null,
     pauseSeconds: null,
     blockEndsAt: null,
+    blockAnnouncements: null,
+    isBlockRepeating: false,
     nextBlock: null,
   };
 }
@@ -80,7 +82,7 @@ function follow(
   const listed = runs.map(run => ({ ...run, isContinued: false }));
   return followRuns(
     queues,
-    { runs: listed, background: [], isElsewhere: false },
+    { runs: listed, background: [], isElsewhere: false, dayAnnouncements: [] },
     { openedAt: 0, sounds, ...moment }
   );
 }

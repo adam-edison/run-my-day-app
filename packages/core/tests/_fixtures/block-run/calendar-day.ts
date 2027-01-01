@@ -33,9 +33,11 @@ export class CalendarDay {
   readonly ends: LoggedRunEnd[] = [];
   taskListReads = 0;
   private actor: RunListActor | null = null;
+  private readonly deviceTimeZone: string;
 
-  constructor(lists: Partial<BlockScreenLists>) {
+  constructor(lists: Partial<BlockScreenLists>, deviceTimeZone = 'America/New_York') {
     this.lists = { ...emptyLists, ...lists };
+    this.deviceTimeZone = deviceTimeZone;
   }
 
   async openAt(time: string): Promise<void> {
@@ -44,7 +46,7 @@ export class CalendarDay {
   }
 
   async open(): Promise<void> {
-    this.actor = openRunActor({
+    const apis: RoutineRunApis = {
       routineApi: { getRoutine: ({ id }) => this.loadRoutine(id) },
       taskApi: this.toTaskApi(),
       blockApis: toBlockApis(
@@ -58,7 +60,8 @@ export class CalendarDay {
       },
       runStore: this.runStore,
       ids: { createId: () => crypto.randomUUID() },
-    });
+    };
+    this.actor = openRunActor(apis, this.deviceTimeZone);
     await this.settle();
   }
 
@@ -96,8 +99,8 @@ export class CalendarDay {
     await this.change({ calendarRead: { ...this.lists.calendarRead, events } });
   }
 
-  listen(): BackgroundListener {
-    return new BackgroundListener(this.requireActor());
+  listen({ announcesFreeTime } = { announcesFreeTime: false }): BackgroundListener {
+    return new BackgroundListener(this.requireActor(), announcesFreeTime);
   }
 
   get now(): string {

@@ -44,7 +44,8 @@ describe('the Tags page', () => {
 
   it('adds two tags in a row with Enter, and then says why it refuses the third', async () => {
     const { user } = await openWithLabels({}, '/settings/tags');
-    await user.press(await screen.findByRole('button', { name: 'New tag' }));
+    expect(await screen.findByText('No tags yet.')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'New tag' }));
     const name = screen.getByLabelText('Name');
 
     await user.type(name, 'Home', { submitEditing: true });

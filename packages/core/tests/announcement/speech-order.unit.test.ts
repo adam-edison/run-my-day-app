@@ -63,10 +63,16 @@ describe('the announcements that you need first', () => {
       'Training',
       'Squats',
       'Training complete',
+      'Work',
       'Report',
+      'Work ends in 5 minutes',
+      'Work ended',
+      'Sleep',
       'Evening',
       'Stretch',
       'Evening complete',
+      'Sleep ends in 5 minutes',
+      'Sleep ended',
       'Rent',
       'Resuming Rent',
     ]);
@@ -95,7 +101,21 @@ describe('the announcements that you need first', () => {
 
     const texts = listSpeechTexts(day, ['Windows', 'Trash']);
 
-    expect(texts).toEqual(['Dishes', 'Laundry', 'Vacuum', 'Read', 'Windows', 'Trash']);
+    expect(texts).toEqual([
+      'Chores',
+      'Chores is overbooked by 20 minutes',
+      'Dishes',
+      'Laundry',
+      'Vacuum',
+      'Chores ends in 5 minutes',
+      'Chores ended',
+      'Study',
+      'Read',
+      'Study ends in 5 minutes',
+      'Study ended',
+      'Windows',
+      'Trash',
+    ]);
     day.close();
   });
 
@@ -116,9 +136,12 @@ describe('the announcements that you need first', () => {
 
     expect(before).toEqual(['Rent', 'Weekly', 'Plants', 'Weekly complete']);
     expect(listSpeechTexts(day, runnableTexts)).toEqual([
+      'Garden',
       'Weekly',
       'Plants',
       'Weekly complete',
+      'Garden ends in 5 minutes',
+      'Garden ended',
       'Rent',
     ]);
     day.close();

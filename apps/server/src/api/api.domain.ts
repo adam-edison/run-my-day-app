@@ -5,6 +5,7 @@ import { CLIENT_ID_HEADER, contract, RPC_PATH } from '@run-my-day/core/contract'
 import type { AwilixContainer } from 'awilix';
 
 import type { ActivityLogServiceInterface } from '../activity-log/activity-log.domain';
+import type { AnnouncementSettingsServiceInterface } from '../announcement-settings/announcement-settings.domain';
 import type { AppliedChangeServiceInterface } from '../applied-change/applied-change.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { BlockServiceInterface } from '../block/block.domain';
@@ -55,6 +56,7 @@ interface ApiServices {
   activityLogService: ActivityLogServiceInterface;
   runningDeviceService: RunningDeviceServiceInterface;
   dayAndTimeService: DayAndTimeServiceInterface;
+  announcementSettingsService: AnnouncementSettingsServiceInterface;
   defaultSoundService: DefaultSoundServiceInterface;
   calendarService: CalendarServiceInterface;
   calendarSettingsService: CalendarSettingsServiceInterface;
@@ -81,6 +83,9 @@ export interface ApiRouterInput {
   activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };
   runningDeviceController: { routes: Router<typeof contract.runningDevice, ApiContext> };
   dayAndTimeController: { routes: Router<typeof contract.dayAndTime, ApiContext> };
+  announcementSettingsController: {
+    routes: Router<typeof contract.announcementSettings, ApiContext>;
+  };
   defaultSoundController: { routes: Router<typeof contract.defaultSound, ApiContext> };
   deviceSyncController: { routes: Router<typeof contract.deviceSync, ApiContext> };
   calendarController: { routes: Router<typeof contract.calendar, ApiContext> };

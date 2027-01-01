@@ -8,11 +8,23 @@ import {
 
 const momentSchema = z.int();
 
+const runBlockAnnouncementsSchema = z.strictObject({
+  startedAt: momentSchema,
+  endSetAt: momentSchema,
+  overbookedMinutes: z.int().nonnegative(),
+  announcesStart: z.boolean(),
+  announcesOverbooked: z.boolean(),
+  announcesWarning: z.boolean(),
+  announcesEnd: z.boolean(),
+  warningSeconds: z.int().positive(),
+});
+
 export const runBlockSchema = z.strictObject({
   eventId: z.string().nullable(),
   endsAt: momentSchema.nullable(),
   bufferMinutes: z.int().nonnegative(),
   isRestart: z.boolean(),
+  announcements: runBlockAnnouncementsSchema.optional(),
   plan: blockPlanSchema,
   progress: blockProgressSchema,
   opened: blockProgressSchema,
@@ -20,7 +32,9 @@ export const runBlockSchema = z.strictObject({
 
 export const nextBlockSchema = z.strictObject({ name: z.string(), startsAt: momentSchema });
 
-type RunBlock = z.infer<typeof runBlockSchema>;
+export type RunBlock = z.infer<typeof runBlockSchema>;
+
+export type RunBlockAnnouncements = z.infer<typeof runBlockAnnouncementsSchema>;
 
 export type NextBlock = z.infer<typeof nextBlockSchema>;
 

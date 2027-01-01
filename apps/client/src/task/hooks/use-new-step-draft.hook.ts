@@ -13,7 +13,7 @@ const emptyStepDraft: NewStepDraft = {
   loopCount: defaultStepLoopCount,
 };
 
-export function useNewStepDraft({ isOpen, added, stepAdder, onClose }: NewStepInput) {
+export function useNewStepDraft({ isOpen, added, stepAdder, onAdded, onClose }: NewStepInput) {
   const kept = useKeptInput<NewStepDraft>(NEW_STEP_KEY);
   const [draft, setDraft] = useState(kept ?? emptyStepDraft);
   const [addError, setAddError] = useState<string | null>(null);
@@ -45,6 +45,7 @@ export function useNewStepDraft({ isOpen, added, stepAdder, onClose }: NewStepIn
 
       const addedTitle = draft.title.trim();
       setDraft(emptyStepDraft);
+      onAdded();
 
       if (afterAdd === 'stay') {
         added.show(addedTitle);

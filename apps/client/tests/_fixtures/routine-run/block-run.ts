@@ -4,6 +4,7 @@ import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 import { act } from '@testing-library/react-native';
 
+import type { AppClients } from '../../../src/app.domain';
 import { ClockClient } from '../../../src/clock/api/clock.client';
 import { DeviceCalendarClient } from '../../../src/device-data/api/device-calendar.client';
 import type { DeviceDatabase } from '../../../src/device-data/device-data.domain';
@@ -52,12 +53,13 @@ export async function openBlockApp(
     server,
     calendar,
     database,
-  }: { server: DeviceServerFake; calendar: CalendarApiFake; database: DeviceDatabase }
+  }: { server: DeviceServerFake; calendar: CalendarApiFake; database: DeviceDatabase },
+  fakes: Partial<AppClients> = {}
 ): Promise<void> {
   const clients = createDeviceAppClients(database, server, new ClockClient());
   const { deviceData } = clients;
   const calendarApi = new DeviceCalendarClient({ deviceData, serverApi: calendar });
-  await openSignedInScreens({ ...clients, calendarApi }, address);
+  await openSignedInScreens({ ...clients, calendarApi, ...fakes }, address);
   await passSeconds(2);
 }
 
@@ -70,7 +72,7 @@ export async function noticeCalendarChange(
   await passSeconds(1);
 }
 
-function toMorningBlock(routine: Routine): Block {
+export function toMorningBlock(routine: Routine): Block {
   const entries = [{ id: '7f2a3b4c-5d6e-4f7a-9b8c-0d1e2f3a4b5c', routineId: routine.id }];
   return toBlock('Morning', { id: morningBlockId, entries });
 }
