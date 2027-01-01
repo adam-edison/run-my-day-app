@@ -5,6 +5,7 @@ import type { BlockScreenLists } from '../../../src/block-screen/block-screen';
 import type { CalendarEvent } from '../../../src/calendar/calendar';
 import type { Routine } from '../../../src/routine/routine';
 import {
+  listBlocksOnNow,
   listGoingStepRuns,
   type LoggedRunEnd,
   type LoggedRunStart,
@@ -20,6 +21,7 @@ import { BackgroundListener } from '../announcement/background-listener';
 import { openRunActor, toRunStore } from '../routine-run/routine-run';
 import { toTestView } from '../task-view/test-view';
 import { emptyLists, toBlockApis } from './block-apis';
+import { withSavedTasks } from './saved-routine';
 import { toMoment } from './timed-events';
 
 type TaskApi = RoutineRunApis['taskApi'];
@@ -113,6 +115,10 @@ export class CalendarDay {
     return listGoingStepRuns(this.requireActor().getSnapshot());
   }
 
+  get blocksOnNow() {
+    return listBlocksOnNow(this.requireActor().getSnapshot(), Date.now());
+  }
+
   get message() {
     return toRunListState(this.requireActor().getSnapshot()).message;
   }
@@ -151,17 +157,8 @@ export class CalendarDay {
     return Promise.resolve(
       routine === undefined
         ? { type: 'rejected' as const, rejection: 'notFound' as const }
-        : { type: 'loaded' as const, routine: this.withSavedTasks(routine) }
+        : { type: 'loaded' as const, routine: withSavedTasks(routine, this.lists.tasks) }
     );
-  }
-
-  private withSavedTasks(routine: Routine): Routine {
-    const entries = routine.entries.map(entry =>
-      'task' in entry
-        ? { ...entry, task: this.lists.tasks.find(({ id }) => id === entry.task.id) ?? entry.task }
-        : entry
-    );
-    return { ...routine, entries };
   }
 
   private toTaskApi(): TaskApi {

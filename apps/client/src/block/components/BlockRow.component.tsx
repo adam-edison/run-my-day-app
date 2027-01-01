@@ -1,4 +1,3 @@
-import { toBlockOutlook } from '@run-my-day/core/block-screen';
 import { StyleSheet } from 'react-native';
 
 import { ItemRow } from '../../navigation/components/ItemRow.component';
@@ -6,16 +5,17 @@ import type { BlockRowProps } from '../block.domain';
 import { toBlockRowLabel } from '../block.messages';
 import { OverText } from './OverText.component';
 
-export function BlockRow({ block, moment, isStriped }: BlockRowProps) {
+export function BlockRow({ block, outlooks, isStriped }: BlockRowProps) {
   const { id, name } = block;
-  const outlook = toBlockOutlook(block, moment);
-  const { nextText, overMinutes } = outlook;
+  const outlook = outlooks.get(id);
+  const nextText = outlook?.nextText ?? null;
+  const overMinutes = outlook?.overMinutes ?? 0;
 
   return (
     <ItemRow
       pathname="/blocks/[id]"
       id={id}
-      label={toBlockRowLabel(name, outlook)}
+      label={toBlockRowLabel(name, { nextText, overMinutes })}
       name={name}
       text={nextText ?? ''}
       badge={overMinutes > 0 ? <OverText minutes={overMinutes} /> : undefined}

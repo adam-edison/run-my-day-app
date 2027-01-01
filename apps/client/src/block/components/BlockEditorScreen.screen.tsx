@@ -38,7 +38,7 @@ export function BlockEditorScreen({ id, onDone }: BlockEditorScreenProps) {
         onClose={onDone}
       />
       {isLoaded && moment !== null ? (
-        <BlockEditorForm editor={editor} moment={moment} />
+        <BlockEditorForm id={id} editor={editor} moment={moment} />
       ) : (
         <BlockEditorMessage
           hasFailed={hasFailed || phase === 'loadFailed'}
