@@ -1,3 +1,4 @@
+import { toBlockAnnouncements } from '../block/block-announcements.helpers';
 import { toOverbookedMinutes } from '../block-run/block-room.helpers';
 import { listFirstSaves } from '../block-run/block-saves.helpers';
 import { listStepsAhead, toEndedProgress, toNextStep } from '../block-run/block-steps.helpers';
@@ -46,8 +47,11 @@ export function toStartedBlock(
   }
 
   const startedAt = toRunStart(start, moment.now);
+  const heardAt = event.startsAt < moment.openedAt ? moment.now : startedAt;
   const steps = listStepsAhead({ plan, progress: next.progress }, blockMoment);
   const block = moment.lists.blocks.find(({ id }) => id === event.blockId);
+  const bufferMinutes = block?.bufferMinutes ?? 0;
+  const overbookedMinutes = hasRun ? 0 : toOverbookedMinutes(steps, { ...event, bufferMinutes });
   const run: SavedRun = {
     runId,
     source: { type: 'block', id: event.blockId },
@@ -62,8 +66,14 @@ export function toStartedBlock(
     block: {
       eventId: event.eventId,
       endsAt: event.endsAt,
-      bufferMinutes: block?.bufferMinutes ?? 0,
+      bufferMinutes,
       isRestart: hasRun,
+      announcements: {
+        startedAt: heardAt,
+        endSetAt: heardAt,
+        overbookedMinutes,
+        ...toBlockAnnouncements(block ?? {}),
+      },
       plan,
       progress: play.progress,
       opened: next.progress,
@@ -78,17 +88,10 @@ export function toStartedBlock(
   return { start, runId, startedRuns: [run], play };
 }
 
-export function listOverbookedMessages({
-  start,
-  runId,
-  startedRuns,
-}: StartedBlock): BlockMessage[] {
-  const { startsAt, endsAt, blockName: name } = start.event;
-  return startedRuns.flatMap(({ steps, block }): BlockMessage[] => {
-    const bufferMinutes = block?.bufferMinutes ?? 0;
-    const overMinutes = toOverbookedMinutes(steps, { startsAt, endsAt, bufferMinutes });
-    const isTold = start.hasRun || overMinutes === 0;
-    return isTold ? [] : [{ type: 'overbooked', runId, name, overMinutes }];
+export function listOverbookedMessages({ runId, startedRuns }: StartedBlock): BlockMessage[] {
+  return startedRuns.flatMap(({ name, block }): BlockMessage[] => {
+    const overMinutes = block?.announcements?.overbookedMinutes ?? 0;
+    return overMinutes === 0 ? [] : [{ type: 'overbooked', runId, name, overMinutes }];
   });
 }
 

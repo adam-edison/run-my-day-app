@@ -45,6 +45,8 @@ const noScroll = {
   isScrollArrowShown: false,
 };
 
+test.use({ timezoneId: 'Etc/UTC' });
+
 test('nothing in the dialogs for due dates and repeats or on the Notes page is cut off, overlaps, or lies under a bar', async ({
   page,
 }) => {
@@ -75,7 +77,7 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
   await page.keyboard.press('Escape');
 
   await checkScreen(page, 'the window for the number of times', async () => {
-    await chooseRepeatEnds(page, 'On May 30 2083', 'End by a repeat count');
+    await chooseRepeatEnds(page, 'On May 30 2038', 'End by a repeat count');
     await expect(repeatCountDialog(page)).toBeVisible();
   });
   await page.keyboard.press('Escape');

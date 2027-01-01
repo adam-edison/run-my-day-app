@@ -37,6 +37,7 @@ export interface NewStepInput {
   isOpen: boolean;
   added: AddedName;
   stepAdder: StepAdder | null;
+  onAdded: () => void;
   onClose: () => void;
 }
 

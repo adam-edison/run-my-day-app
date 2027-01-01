@@ -30,18 +30,18 @@ export async function checkEndDateMonths(page: Page): Promise<void> {
   const calendar = endDateDialog(page);
 
   await checkScreen(page, 'the years of the end date calendar', async () => {
-    await calendarTitle(calendar, 'May 2083').click();
+    await calendarTitle(calendar, 'May 2038').click();
     await expectEveryChoiceInView(calendarList(page, 'Choose a year'), 11);
   });
 
   await checkScreen(page, 'the months of the end date calendar', async () => {
-    await page.getByRole('radio', { name: '2084' }).click();
-    await expectEveryChoiceInView(calendarList(page, 'Choose a month in 2084'), 12);
+    await page.getByRole('radio', { name: '2039' }).click();
+    await expectEveryChoiceInView(calendarList(page, 'Choose a month in 2039'), 12);
   });
 
   await checkScreen(page, 'the end date calendar with its longest title', async () => {
     await page.getByRole('radio', { name: 'September' }).click();
-    await expect(calendarTitle(calendar, 'September 2084')).toBeVisible();
+    await expect(calendarTitle(calendar, 'September 2039')).toBeVisible();
   });
 }
 

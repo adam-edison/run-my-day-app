@@ -21,6 +21,7 @@ export async function openDeviceBlocks(blocks: Block[] = [], taskViews: TaskView
     labels: [],
     ownSounds: [],
     history: [],
+    announcementSettings: { announcesFreeTime: true },
     defaultSound: { sound: 'correct' } as const,
     loadedAt,
   };

@@ -1,4 +1,5 @@
 import { screen, userEvent, within } from '@testing-library/react-native';
+import { FlatList } from 'react-native';
 
 import { SessionFake } from '../../_fakes/authentication/session.fake';
 import { BlockApiFake } from '../../_fakes/block/block-api.fake';
@@ -6,6 +7,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { openBlockPages, readBlockRows, toBlock } from '../../_fixtures/block/block-pages';
 import { timed } from '../../_fixtures/day-timeline/day-pages';
+import { giveListItsHeight } from '../../_fixtures/measured-list';
 import { toTask } from '../../_fixtures/routine/routine-editor';
 import { toTaskView } from '../../_fixtures/task-view/task-view';
 
@@ -58,6 +60,29 @@ describe('blocks page', () => {
 
     await user.type(screen.getByLabelText('Search blocks'), 'x');
     expect(screen.getByText('No blocks match.')).toBeOnTheScreen();
+  });
+
+  it('clears the search after an add, and highlights the new block', async () => {
+    const scrollToIndex = jest.spyOn(FlatList.prototype, 'scrollToIndex');
+    await openBlockPages('/blocks', { blocks: [toBlock('Morning'), toBlock('Afternoon')] });
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'Search blocks' }));
+    await user.type(screen.getByLabelText('Search blocks'), 'mor');
+
+    await user.press(screen.getByRole('button', { name: 'Add' }));
+    await user.type(screen.getByLabelText('Block name'), 'Evening', { submitEditing: true });
+    await screen.findByText('Added "Evening".');
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+
+    expect(screen.getByLabelText('Search blocks')).toHaveDisplayValue('');
+    expect(readBlockRows()).toEqual(['Afternoon', 'Evening', 'Morning']);
+    const added = screen.getByRole('link', { name: 'Evening' });
+    const other = screen.getByRole('link', { name: 'Morning' });
+    expect(added.parent).toHaveStyle({ backgroundColor: '#FBEEDB' });
+    expect(other.parent).not.toHaveStyle({ backgroundColor: '#FBEEDB' });
+    await giveListItsHeight('Blocks');
+    expect(scrollToIndex).toHaveBeenLastCalledWith(expect.objectContaining({ index: 1 }));
+    scrollToIndex.mockRestore();
   });
 
   it('refuses the name of another block in the add window, and then adds and opens "Evening"', async () => {

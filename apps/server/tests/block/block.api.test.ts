@@ -95,6 +95,23 @@ describe('block API', () => {
     expect([buffer.status, emptyItem.status]).toEqual([400, 400]);
   });
 
+  it('refuses a warning of 0 seconds and one of 95 years, and keeps the warning at 5 minutes', async () => {
+    const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
+    const created = await client.post('/rpc/blocks/create').send({ json: { name: 'Morning' } });
+    const { id } = created.body.json;
+
+    const refused = await client
+      .post('/rpc/blocks/update')
+      .send({ json: { id, warningSeconds: 0 } });
+    const tooLong = await client
+      .post('/rpc/blocks/update')
+      .send({ json: { id, warningSeconds: 3_000_000_000 } });
+    const list = await client.post('/rpc/blocks/list').send({ json: {} });
+
+    expect([refused.status, tooLong.status]).toEqual([400, 400]);
+    expect(list.body.json).toMatchObject([{ announcesWarning: true, warningSeconds: 300 }]);
+  });
+
   it('says that an unknown block is not found', async () => {
     const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
     const id = '7c2e9a41-3b6d-4f8e-a1c5-9d0b2e4f6a83';

@@ -5,7 +5,7 @@ import type { CalendarEvent } from '@run-my-day/core/calendar';
 import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
-import { screen, within } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 
 import { SessionFake } from '../../_fakes/authentication/session.fake';
 import { BlockApiFake } from '../../_fakes/block/block-api.fake';
@@ -68,4 +68,9 @@ export function readBlockEntries(): string[] {
   return list
     .getAllByRole('button', { name: /^(?!Move )/ })
     .map(row => row.props.accessibilityLabel as string);
+}
+
+export async function pressKey(key: string): Promise<void> {
+  const field = screen.getByPlaceholderText('00h 00m 00s');
+  await fireEvent(field, 'keyPress', { nativeEvent: { key }, preventDefault: () => undefined });
 }

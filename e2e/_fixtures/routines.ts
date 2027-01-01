@@ -3,7 +3,6 @@ import { expect, type Locator, type Page } from '@playwright/test';
 export async function openRoutineAddWindow(page: Page): Promise<Locator> {
   const dialog = page.getByRole('dialog', { name: 'Add a routine' });
   await page.getByRole('button', { name: 'Add', exact: true }).click();
-  await page.getByRole('tab', { name: 'Routine', exact: true }).click();
   await expect(dialog.getByLabel('Routine name')).toBeFocused();
   return dialog;
 }

@@ -1,6 +1,7 @@
 import { toOverText } from '@run-my-day/core/block-screen';
 import Calendar from 'lucide-react-native/icons/calendar';
 import Gauge from 'lucide-react-native/icons/gauge';
+import StickyNote from 'lucide-react-native/icons/sticky-note';
 import Timer from 'lucide-react-native/icons/timer';
 import { StyleSheet, View } from 'react-native';
 
@@ -20,7 +21,9 @@ export function BlockDetails({
   outlook,
   bufferMinutes,
   isRepeating,
+  announcementsText,
   canEdit,
+  onOpenAnnouncements,
   onChangeBuffer,
   onChangeRepeat,
 }: BlockDetailsProps) {
@@ -60,6 +63,14 @@ export function BlockDetails({
         onChangeBuffer={onChangeBuffer}
       />
       <BlockRepeatRow isRepeating={isRepeating} canEdit={canEdit} onChangeRepeat={onChangeRepeat} />
+      <DetailRow
+        label="Announces"
+        value={announcementsText}
+        icon={<DetailIcon icon={StickyNote} />}
+        arrow="page"
+        canPress
+        onPress={onOpenAnnouncements}
+      />
     </View>
   );
 }

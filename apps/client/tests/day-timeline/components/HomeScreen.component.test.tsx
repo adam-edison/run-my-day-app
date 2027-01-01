@@ -44,10 +44,24 @@ describe('Home', () => {
     expect(screen.queryByText('Next')).toBeNull();
   });
 
-  it('says that nothing is planned on a day with no events', async () => {
+  it('says that nothing is planned on a day with no events, and offers to add a block', async () => {
     await openDayPage('/', '2026-12-23T08:00', []);
+    const user = userEvent.setup();
 
     expect(await screen.findByText('Nothing is planned today.')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Add a block' }));
+
+    expect(screen.getByRole('tab', { name: 'Block' })).toBeSelected();
+    expect(screen.getByLabelText('Block name')).toBeOnTheScreen();
+  });
+
+  it('does not offer to add a block on a day with an event', async () => {
+    await openDayPage('/', '2026-12-23T08:00', [
+      timed('Work', '2026-12-23T09:00', '2026-12-23T17:00'),
+    ]);
+
+    expect(await screen.findByText('Work')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Add a block' })).toBeNull();
   });
 
   it('says that the day could not be loaded, and shows it after Try again', async () => {

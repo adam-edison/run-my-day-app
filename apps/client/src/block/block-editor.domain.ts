@@ -6,4 +6,5 @@ export interface BlockEditorFormProps {
   id: string;
   editor: ReturnType<typeof useBlockEditor>;
   moment: PlanViewMoment;
+  onOpenAnnouncements: () => void;
 }

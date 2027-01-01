@@ -1,4 +1,10 @@
-import type { Block, BlockEntry, UpdateBlockRequest } from '../block/block.domain';
+import { toBlockAnnouncements } from '../block/block-announcements.helpers';
+import type {
+  Block,
+  BlockAnnouncements,
+  BlockEntry,
+  UpdateBlockRequest,
+} from '../block/block.domain';
 import { toChangedFields } from '../change/item-changes.helpers';
 import { rebaseDrafts } from '../editor/draft-rebase.helpers';
 import type { EditorDrafts } from '../editor/editor.domain';
@@ -9,24 +15,25 @@ import {
   toListDraftChange,
   toListSaveRequest,
 } from '../editor/list-draft-changes.helpers';
-import type { BlockDraft, BlockDraftChange, BlockEntryDraft } from './block-editor.domain';
+import type {
+  BlockDraft,
+  BlockDraftChange,
+  BlockEntryDraft,
+  BlockSettings,
+} from './block-editor.domain';
 
-export function toBlockDraft({ name, bufferMinutes, isRepeating, entries }: Block): BlockDraft {
-  const drafts = entries.map(({ id, ...content }) => ({ key: id, ...content }));
-  return { name, bufferMinutes, isRepeating, entries: drafts };
+export function toBlockDraft(block: Block): BlockDraft {
+  const drafts = block.entries.map(({ id, ...content }) => ({ key: id, ...content }));
+  return { name: block.name, ...toSettings(block), entries: drafts };
 }
 
 export function toBlockDraftChange(before: BlockDraft, after: BlockDraft): BlockDraftChange {
   const listChange = toListDraftChange(before, after);
-  const settingsBefore = toSettings(before);
-  const settingsAfter = toSettings(after);
-  const settings = toChangedFields(settingsBefore, settingsAfter);
-  return { ...listChange, ...settings };
+  return { ...listChange, ...toSettingsChange(before, after) };
 }
 
 export function applyBlockDraftChange(draft: BlockDraft, change: BlockDraftChange): BlockDraft {
-  const { bufferMinutes = draft.bufferMinutes, isRepeating = draft.isRepeating } = change;
-  return { ...applyListDraftChange(draft, change), bufferMinutes, isRepeating };
+  return { ...applyListDraftChange(draft, change), ...toSettings({ ...draft, ...change }) };
 }
 
 export function mergeBlockDrafts(
@@ -52,8 +59,8 @@ export function hasUnsentBlockChange({
   draft,
 }: EditorDrafts<BlockDraft>): boolean {
   const change = toBlockDraftChange(savedDraft, draft);
-  const { bufferMinutes, isRepeating } = change;
-  const hasSettings = bufferMinutes !== undefined || isRepeating !== undefined;
+  const settings = toSettingsChange(savedDraft, draft);
+  const hasSettings = Object.keys(settings).length > 0;
   return sentDraft !== null || hasListDraftChange(change) || hasSettings;
 }
 
@@ -62,16 +69,24 @@ export function toBlockSaveRequest(
   drafts: EditorDrafts<BlockDraft>
 ): UpdateBlockRequest {
   const { savedDraft, sentDraft, draft } = drafts;
-  const { bufferMinutes, isRepeating } = toBlockDraftChange(savedDraft, sentDraft ?? draft);
   return {
     ...toListSaveRequest(id, drafts, toBlockEntry),
-    ...(bufferMinutes === undefined ? {} : { bufferMinutes }),
-    ...(isRepeating === undefined ? {} : { isRepeating }),
+    ...toSettingsChange(savedDraft, sentDraft ?? draft),
   };
 }
 
-function toSettings({ bufferMinutes, isRepeating }: BlockDraft) {
-  return { bufferMinutes, isRepeating };
+function toSettingsChange(before: BlockDraft, after: BlockDraft): Partial<BlockSettings> {
+  const settingsBefore = toSettings(before);
+  const settingsAfter = toSettings(after);
+  return toChangedFields(settingsBefore, settingsAfter);
+}
+
+function toSettings({
+  bufferMinutes,
+  isRepeating,
+  ...announcements
+}: Pick<Block, 'bufferMinutes' | 'isRepeating'> & BlockAnnouncements): BlockSettings {
+  return { bufferMinutes, isRepeating, ...toBlockAnnouncements(announcements) };
 }
 
 function toBlockEntry({ key, ...content }: BlockEntryDraft): BlockEntry {

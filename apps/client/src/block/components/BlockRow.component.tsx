@@ -5,7 +5,7 @@ import type { BlockRowProps } from '../block.domain';
 import { toBlockRowLabel } from '../block.messages';
 import { OverText } from './OverText.component';
 
-export function BlockRow({ block, outlooks, isStriped }: BlockRowProps) {
+export function BlockRow({ block, outlooks, isStriped, isHighlighted = false }: BlockRowProps) {
   const { id, name } = block;
   const outlook = outlooks.get(id);
   const nextText = outlook?.nextText ?? null;
@@ -20,6 +20,7 @@ export function BlockRow({ block, outlooks, isStriped }: BlockRowProps) {
       text={nextText ?? ''}
       badge={overMinutes > 0 ? <OverText minutes={overMinutes} /> : undefined}
       isStriped={isStriped}
+      isHighlighted={isHighlighted}
       style={styles.row}
     />
   );
