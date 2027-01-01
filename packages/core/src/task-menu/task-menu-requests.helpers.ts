@@ -1,24 +1,23 @@
 import { fromCallback } from 'xstate';
 
+import { toLatestStepSplit, toStepSplitUndo } from '../task-editor/step-split-changes.helpers';
 import type { TaskEditorRefusal } from '../task-editor/task-editor-api.domain';
 import type {
-  TaskMenuApiInterface,
   TaskMenuEntry,
   TaskMenuEvent,
   TaskMenuRequest,
+  TaskMenuSplit,
+  TaskMenuTools,
 } from './task-menu.domain';
+import { toMenuCompletion } from './task-menu.helpers';
 
 export function createTaskMenuRequest<Input>(
-  taskApi: TaskMenuApiInterface,
-  attempt: (
-    taskApi: TaskMenuApiInterface,
-    input: Input,
-    signal: AbortSignal
-  ) => Promise<TaskMenuEvent>
+  tools: TaskMenuTools,
+  attempt: (tools: TaskMenuTools, input: Input, signal: AbortSignal) => Promise<TaskMenuEvent>
 ) {
   return fromCallback<TaskMenuEvent, Input>(({ input, sendBack }) => {
     const controller = new AbortController();
-    const answer = attempt(taskApi, input, controller.signal);
+    const answer = attempt(tools, input, controller.signal);
     void answer.catch(() => ({ type: 'failed' as const })).then(sendBack);
 
     return () => controller.abort();
@@ -26,21 +25,26 @@ export function createTaskMenuRequest<Input>(
 }
 
 export async function sendMenuChange(
-  taskApi: TaskMenuApiInterface,
-  { task: before, changeId, change }: TaskMenuRequest,
+  tools: TaskMenuTools,
+  request: TaskMenuRequest,
   signal: AbortSignal
 ): Promise<TaskMenuEvent> {
+  const { task: before, changeId, change } = request;
   const { id } = before;
 
   if (change.type === 'nextDate') {
-    const result = await taskApi.moveToNextDate({ id, changeId }, signal);
+    const result = await tools.taskApi.moveToNextDate({ id, changeId }, signal);
     return result.type === 'moved'
       ? { type: 'changed', before, task: result.task }
       : toRefusal(result);
   }
 
-  const request = { id, ...change.fields, editEventId: null, changeId };
-  const result = await taskApi.saveTask(request, signal);
+  if (change.type === 'split') {
+    return sendSplit(tools, { ...request, ...change }, signal);
+  }
+
+  const save = { id, ...change.fields, editEventId: null, changeId };
+  const result = await tools.taskApi.saveTask(save, signal);
 
   return result.type === 'saved'
     ? { type: 'changed', before, task: result.savedTask.task }
@@ -48,24 +52,78 @@ export async function sendMenuChange(
 }
 
 export async function sendMenuUndo(
-  taskApi: TaskMenuApiInterface,
-  { request: { task, changeId }, completion }: TaskMenuEntry,
+  tools: TaskMenuTools,
+  entry: TaskMenuEntry,
   signal: AbortSignal
 ): Promise<TaskMenuEvent> {
-  const undo = { id: task.id, completionId: changeId, completion };
-  const result = await taskApi.undoCompletion(undo, signal);
+  const { task, changeId, change } = entry.request;
+
+  if (change.type === 'split') {
+    return sendSplitUndo(tools, { ...entry, stepId: change.stepId }, signal);
+  }
+
+  const undo = { id: task.id, completionId: changeId, completion: toMenuCompletion(entry) };
+  const result = await tools.taskApi.undoCompletion(undo, signal);
   return result.type === 'restored' ? { type: 'undone' } : toRefusal(result);
 }
 
 export async function sendMenuRedo(
-  taskApi: TaskMenuApiInterface,
+  tools: TaskMenuTools,
   request: TaskMenuRequest,
   signal: AbortSignal
 ): Promise<TaskMenuEvent> {
-  const result = await taskApi.getTask({ id: request.task.id }, signal);
+  const result = await tools.taskApi.getTask({ id: request.task.id }, signal);
   return result.type === 'loaded'
-    ? sendMenuChange(taskApi, { ...request, task: result.task }, signal)
+    ? sendMenuChange(tools, { ...request, task: result.task }, signal)
     : toRefusal(result);
+}
+
+async function sendSplit(
+  { taskApi, createId }: TaskMenuTools,
+  { task, changeId, stepId, parts }: TaskMenuRequest & TaskMenuSplit,
+  signal: AbortSignal
+): Promise<TaskMenuEvent> {
+  const loaded = await taskApi.getTask({ id: task.id }, signal);
+
+  if (loaded.type !== 'loaded') {
+    return toRefusal(loaded);
+  }
+
+  const { task: before } = loaded;
+  const split = toLatestStepSplit(before, { key: stepId, parts, toKey: createId });
+
+  if (split.type === 'refused') {
+    return { type: 'refused', rejection: split.refusal };
+  }
+
+  const save = { id: task.id, stepChanges: split.stepChanges, editEventId: null, changeId };
+  const result = await taskApi.saveTask(save, signal);
+  return result.type === 'saved'
+    ? { type: 'changed', before, task: result.savedTask.task }
+    : toRefusal(result);
+}
+
+async function sendSplitUndo(
+  { taskApi, createId }: TaskMenuTools,
+  split: TaskMenuEntry & { stepId: string },
+  signal: AbortSignal
+): Promise<TaskMenuEvent> {
+  const { id } = split.before;
+  const loaded = await taskApi.getTask({ id }, signal);
+
+  if (loaded.type !== 'loaded') {
+    return toRefusal(loaded);
+  }
+
+  const undo = toStepSplitUndo(loaded.task, split);
+
+  if (undo.type === 'refused') {
+    return { type: 'refused', rejection: undo.refusal };
+  }
+
+  const save = { id, stepChanges: undo.stepChanges, editEventId: null, changeId: createId() };
+  const result = await taskApi.saveTask(save, signal);
+  return result.type === 'saved' ? { type: 'undone' } : toRefusal(result);
 }
 
 function toRefusal({ rejection }: TaskEditorRefusal): TaskMenuEvent {

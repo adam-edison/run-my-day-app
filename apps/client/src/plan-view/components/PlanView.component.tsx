@@ -20,7 +20,7 @@ export function PlanView({ moment }: PlanViewProps) {
   const [place, setPlace] = useState<PlanViewPlace>({ span: 'day', move: 0 });
   const { span } = place;
   const page = usePlanViewPage(moment, place);
-  const { title, move, days, readUntilText } = page;
+  const { title, move, emptyText, readUntilText } = page;
   const items = toPlanViewItems(page, span);
 
   return (
@@ -39,9 +39,7 @@ export function PlanView({ moment }: PlanViewProps) {
         itemHeight={toPlanViewItemHeight}
         data={items}
         isSticky={isDayItem}
-        header={
-          items.length === 0 && <PageMessage kind="empty" message={days[0]?.emptyText ?? ''} />
-        }
+        header={items.length === 0 && <PageMessage kind="empty" message={emptyText} />}
         footer={
           readUntilText !== null && (
             <ThemedText variant="muted" style={styles.readUntil}>

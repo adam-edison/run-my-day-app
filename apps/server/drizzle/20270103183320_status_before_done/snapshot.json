@@ -1,0 +1,101 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ad1e752c-73ee-4696-b8b3-cbc870541445",
+  "prevIds": [
+    "427b86bf-8a9f-4063-8be2-42af8f5ce262"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "task",
+        "status_before_done"
+      ],
+      "writes": [
+        "s|col|public.task.status_before_done",
+        "n|col|public.task.status_before_done",
+        "e|col|public.task.status_before_done"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_status_before_done_is_known",
+        "n|ck|public.task.task_status_before_done_is_known",
+        "e|ck|public.task.task_status_before_done_is_known",
+        "n|con|public.task.task_status_before_done_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.status_before_done"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_status_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.status",
+        "e|col|public.step.status"
+      ],
+      "sqlHash": "22c5b24622766727"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "status_before_done",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "task_status_before_done_is_known",
+        "value": "\"task\".\"status_before_done\" in ('inbox', 'ready', 'started', 'done', 'canceled', 'archived')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"step\",\"step_status_is_known\"]",
+      "set": {
+        "value": "\"step\".\"status\" in ('ready', 'current', 'background', 'interrupted', 'done')"
+      }
+    }
+  ]
+}

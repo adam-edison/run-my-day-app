@@ -1,0 +1,99 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ece5e867-44fb-4c1a-91bc-2281d62a72ee",
+  "prevIds": [
+    "56fd4885-0afc-424a-8a0f-7466a51cf870"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "step_group",
+        "step_group_task_id_index"
+      ],
+      "writes": [
+        "s|idx|public.step_group_task_id_index",
+        "n|idx|public.step_group_task_id_index",
+        "e|idx|public.step_group_task_id_index",
+        "n|rel|public.step_group_task_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.step_group",
+        "n|sch|public",
+        "n|col|public.step_group.task_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "step",
+        "step_group_id_index"
+      ],
+      "writes": [
+        "s|idx|public.step_group_id_index",
+        "n|idx|public.step_group_id_index",
+        "e|idx|public.step_group_id_index",
+        "n|rel|public.step_group_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.group_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_group",
+        "name": "step_group_task_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "task_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "step_group_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "group_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

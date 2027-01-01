@@ -1,5 +1,4 @@
 import { drizzle } from 'drizzle-orm/expo-sqlite';
-import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
 import { openDatabaseAsync } from 'expo-sqlite';
 
 import deviceMigrations from '../../../drizzle/migrations';
@@ -10,6 +9,7 @@ import type {
   DeviceUserInterface,
 } from '../device-data.domain';
 import type { DeviceDataEvent, DeviceDataListener } from '../device-data-event.domain';
+import { updateDeviceDatabase } from '../device-database.helpers';
 import { DeviceOutboxClient } from './device-outbox.client';
 import { DeviceRunStoreClient } from './device-run-store.client';
 import { DeviceStoreClient } from './device-store.client';
@@ -82,7 +82,7 @@ async function openDeviceStores(
   const sqlite = await openDatabaseAsync(`run-my-day-${userId}.db`);
   await sqlite.execAsync(KEEP_LONG_RUN_IN_MEMORY);
   const database = drizzle(sqlite);
-  await migrate(database, deviceMigrations);
+  await updateDeviceDatabase(database, deviceMigrations);
   const outbox = new DeviceOutboxClient(database);
   outbox.startVersion(appVersion);
   const store = new DeviceStoreClient(database, momentSource);

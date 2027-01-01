@@ -1,0 +1,1040 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "07ab993f-02e1-4701-8043-e1cfd05b7374",
+  "prevIds": [
+    "964f0e17-c758-455c-b0e3-aaa836aea470"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "block_entry"
+      ],
+      "writes": [
+        "s|tbl|public.block_entry",
+        "n|tbl|public.block_entry",
+        "e|tbl|public.block_entry",
+        "n|rel|public.block_entry",
+        "n|type|public.block_entry",
+        "n|rel|public.block_entry_pkey",
+        "n|rel|public.block_entry_block_id_position_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "block"
+      ],
+      "writes": [
+        "s|tbl|public.block",
+        "n|tbl|public.block",
+        "e|tbl|public.block",
+        "n|rel|public.block",
+        "n|type|public.block",
+        "n|rel|public.block_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "running_device",
+        "event_memory"
+      ],
+      "writes": [
+        "s|col|public.running_device.event_memory",
+        "n|col|public.running_device.event_memory",
+        "e|col|public.running_device.event_memory"
+      ],
+      "reads": [
+        "n|tbl|public.running_device",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "step",
+        "elapsed_seconds"
+      ],
+      "writes": [
+        "s|col|public.step.elapsed_seconds",
+        "n|col|public.step.elapsed_seconds",
+        "e|col|public.step.elapsed_seconds"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "block_entry",
+        "block_entry_routine_id_index"
+      ],
+      "writes": [
+        "s|idx|public.block_entry_routine_id_index",
+        "n|idx|public.block_entry_routine_id_index",
+        "e|idx|public.block_entry_routine_id_index",
+        "n|rel|public.block_entry_routine_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.block_entry",
+        "n|sch|public",
+        "n|col|public.block_entry.routine_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "block_entry",
+        "block_entry_task_view_id_index"
+      ],
+      "writes": [
+        "s|idx|public.block_entry_task_view_id_index",
+        "n|idx|public.block_entry_task_view_id_index",
+        "e|idx|public.block_entry_task_view_id_index",
+        "n|rel|public.block_entry_task_view_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.block_entry",
+        "n|sch|public",
+        "n|col|public.block_entry.task_view_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "block_entry",
+        "block_entry_user_id_index"
+      ],
+      "writes": [
+        "s|idx|public.block_entry_user_id_index",
+        "n|idx|public.block_entry_user_id_index",
+        "e|idx|public.block_entry_user_id_index",
+        "n|rel|public.block_entry_user_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.block_entry",
+        "n|sch|public",
+        "n|col|public.block_entry.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "block",
+        "block_user_id_name_index"
+      ],
+      "writes": [
+        "s|idx|public.block_user_id_name_index",
+        "n|idx|public.block_user_id_name_index",
+        "e|idx|public.block_user_id_name_index",
+        "n|rel|public.block_user_id_name_index"
+      ],
+      "reads": [
+        "n|tbl|public.block",
+        "n|sch|public",
+        "n|col|public.block.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "block",
+        "block_user_id_created_at_sequence_index"
+      ],
+      "writes": [
+        "s|idx|public.block_user_id_created_at_sequence_index",
+        "n|idx|public.block_user_id_created_at_sequence_index",
+        "e|idx|public.block_user_id_created_at_sequence_index",
+        "n|rel|public.block_user_id_created_at_sequence_index"
+      ],
+      "reads": [
+        "n|tbl|public.block",
+        "n|sch|public",
+        "n|col|public.block.user_id",
+        "n|col|public.block.created_at",
+        "n|col|public.block.sequence"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "block_entry"
+      ],
+      "writes": [
+        "s|fk|public.block_entry.block_entry_user_id_user_id_fk",
+        "n|fk|public.block_entry.block_entry_user_id_user_id_fk",
+        "e|fk|public.block_entry.block_entry_user_id_user_id_fk",
+        "n|con|public.block_entry.block_entry_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.block_entry",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.block_entry.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "block_entry"
+      ],
+      "writes": [
+        "s|fk|public.block_entry.block_entry_block_id_block_id_fk",
+        "n|fk|public.block_entry.block_entry_block_id_block_id_fk",
+        "e|fk|public.block_entry.block_entry_block_id_block_id_fk",
+        "n|con|public.block_entry.block_entry_block_id_block_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.block_entry",
+        "n|sch|public",
+        "n|tbl|public.block",
+        "n|sch|public",
+        "n|col|public.block_entry.block_id",
+        "n|col|public.block.id",
+        "e|uniqueness|public.block.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "block_entry"
+      ],
+      "writes": [
+        "s|fk|public.block_entry.block_entry_routine_id_routine_id_fk",
+        "n|fk|public.block_entry.block_entry_routine_id_routine_id_fk",
+        "e|fk|public.block_entry.block_entry_routine_id_routine_id_fk",
+        "n|con|public.block_entry.block_entry_routine_id_routine_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.block_entry",
+        "n|sch|public",
+        "n|tbl|public.routine",
+        "n|sch|public",
+        "n|col|public.block_entry.routine_id",
+        "n|col|public.routine.id",
+        "e|uniqueness|public.routine.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "block_entry"
+      ],
+      "writes": [
+        "s|fk|public.block_entry.block_entry_task_view_id_task_view_id_fk",
+        "n|fk|public.block_entry.block_entry_task_view_id_task_view_id_fk",
+        "e|fk|public.block_entry.block_entry_task_view_id_task_view_id_fk",
+        "n|con|public.block_entry.block_entry_task_view_id_task_view_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.block_entry",
+        "n|sch|public",
+        "n|tbl|public.task_view",
+        "n|sch|public",
+        "n|col|public.block_entry.task_view_id",
+        "n|col|public.task_view.id",
+        "e|uniqueness|public.task_view.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "block"
+      ],
+      "writes": [
+        "s|fk|public.block.block_user_id_user_id_fk",
+        "n|fk|public.block.block_user_id_user_id_fk",
+        "e|fk|public.block.block_user_id_user_id_fk",
+        "n|con|public.block.block_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.block",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.block.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_elapsed_is_not_negative",
+        "n|ck|public.step.step_elapsed_is_not_negative",
+        "e|ck|public.step.step_elapsed_is_not_negative",
+        "n|con|public.step.step_elapsed_is_not_negative"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.elapsed_seconds"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "block_entry"
+      ],
+      "writes": [
+        "s|pol|public.block_entry.row_of_signed_in_user",
+        "n|pol|public.block_entry.row_of_signed_in_user",
+        "e|pol|public.block_entry.row_of_signed_in_user"
+      ],
+      "reads": [
+        "n|tbl|public.block_entry",
+        "n|sch|public",
+        "e|rls|public.block_entry"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "block"
+      ],
+      "writes": [
+        "s|pol|public.block.row_of_signed_in_user",
+        "n|pol|public.block.row_of_signed_in_user",
+        "e|pol|public.block.row_of_signed_in_user"
+      ],
+      "reads": [
+        "n|tbl|public.block",
+        "n|sch|public",
+        "e|rls|public.block"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "block_entry",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "block",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "block_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "routine_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "task_view_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "is_archived",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "sequence",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "name": "block_sequence_seq",
+          "type": "always",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "increment": "1",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "buffer_minutes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "is_repeating",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "running_device",
+        "name": "event_memory",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{\"blocks\":[],\"toldEventIds\":[]}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "elapsed_seconds",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "block_entry_routine_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "routine_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "block_entry_task_view_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "task_view_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "block_entry_user_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "block_user_id_name_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "lower(\"name\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "not \"block\".\"is_archived\"",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "block_user_id_created_at_sequence_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "sequence",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "block_entry_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "block_entry_block_id_block_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "block_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "block",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "block_entry_routine_id_routine_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "routine_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "routine",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "block_entry_task_view_id_task_view_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "task_view_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "task_view",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "block_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "block_entry_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "block_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "block_entry_block_id_position_unique",
+        "nameExplicit": false,
+        "columns": [
+          "block_id",
+          "position"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "block_entry_is_routine_or_view",
+        "value": "num_nonnulls(\"block_entry\".\"routine_id\", \"block_entry\".\"task_view_id\") = 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "block_name_is_nonblank",
+        "value": "\"block\".\"name\" <> ''",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "block_buffer_minutes_is_in_range",
+        "value": "\"block\".\"buffer_minutes\" between 0 and 240",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "step_elapsed_is_not_negative",
+        "value": "\"step\".\"elapsed_seconds\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block_entry",
+        "name": "row_of_signed_in_user",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "public"
+        ],
+        "using": "\"block_entry\".\"user_id\" = signed_in_user_id()",
+        "withCheck": "\"block_entry\".\"user_id\" = signed_in_user_id()",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "block",
+        "name": "row_of_signed_in_user",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "public"
+        ],
+        "using": "\"block\".\"user_id\" = signed_in_user_id()",
+        "withCheck": "\"block\".\"user_id\" = signed_in_user_id()",
+        "entityType": "policies"
+      }
+    }
+  ]
+}

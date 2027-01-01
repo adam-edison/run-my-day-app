@@ -12,7 +12,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('routine announcement music migration', () => {
   it('lowers the music of each old routine to 40%, and refuses 101%', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0070_routine_announcement_music');
+    await migrateBefore(settings, '20270103195322_routine_announcement_music');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });

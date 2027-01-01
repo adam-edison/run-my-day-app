@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-import { taskTooLongMessage } from '../task/step-limits.domain';
+import { groupTooLongMessage, taskTooLongMessage } from '../task/step-limits.domain';
 import { isTaskTooLong } from '../task/task-estimate.helpers';
 import { type Due, type DueDraft } from '../task/task.domain';
 import { taskDraftSchema } from '../task/task-request.domain';
@@ -50,6 +50,14 @@ export function toStepAddErrors(draft: TaskDraft): string[] {
   const errors = stepsError === null ? [] : [stepsError];
   const groups = toEstimatedGroups(draft.groups);
   return isTaskTooLong(draft.steps, groups) ? [...errors, taskTooLongMessage] : errors;
+}
+
+export function toLengthErrors(draft: TaskDraft): string[] {
+  const issues = parseTaskChanges(draft).error?.issues ?? [];
+  const messages = issues.map(({ message }) => message);
+  const groupErrors = messages.filter(message => message === groupTooLongMessage);
+  const groups = toEstimatedGroups(draft.groups);
+  return isTaskTooLong(draft.steps, groups) ? [...groupErrors, taskTooLongMessage] : groupErrors;
 }
 
 function isDueIssue({ path }: z.core.$ZodIssue, field: keyof DueDraft): boolean {

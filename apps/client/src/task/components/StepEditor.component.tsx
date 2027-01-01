@@ -19,6 +19,7 @@ export function StepEditor({
   onOpenSounds,
   onBack,
   onOpenMusic,
+  onOpenTask,
 }: StepEditorProps) {
   const [isUngrouped, setIsUngrouped] = useState(false);
 
@@ -39,6 +40,7 @@ export function StepEditor({
           saveStatus={saveStatus}
           onOpenSounds={onOpenSounds}
           onOpenMusic={onOpenMusic}
+          onOpenTask={onOpenTask}
         />
       </View>
     );

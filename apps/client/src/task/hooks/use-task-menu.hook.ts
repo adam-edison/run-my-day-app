@@ -9,13 +9,17 @@ import {
   toPickedDateChange,
   toTaskMenuChoices,
 } from '@run-my-day/core/task-menu';
-import { toDueDraft } from '@run-my-day/core/task-editor';
+import {
+  type StepPart,
+  toDueDraft,
+  toStepSplitErrors,
+  toTaskDraft,
+} from '@run-my-day/core/task-editor';
 import type { TaskListPage } from '@run-my-day/core/task-screen';
 import { useMachine } from '@xstate/react';
 import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import { toTaskMenuNoticeText } from '../task.messages';
 import { useDueDialog } from './use-due-dialog.hook';
 
 const closedTask = { title: '', status: 'archived' as const, due: null, repeat: null };
@@ -48,8 +52,25 @@ export function useTaskMenu(page: TaskListPage | null, refreshTasks: () => void)
     },
   });
 
+  const undoControls = {
+    canUndo: isIdle && hasUndo(snapshot),
+    canRedo: isIdle && hasRedo(snapshot),
+    onUndo: () => send({ type: 'undoPressed' }),
+    onRedo: () => send({ type: 'redoPressed' }),
+  };
+
   return {
     open: (held: Task) => send({ type: 'opened', task: held }),
+    splitStep(splitTask: Task, stepId: string, parts: StepPart[]): string[] {
+      const draft = toTaskDraft(splitTask);
+      const errors = toStepSplitErrors(draft, { key: stepId, parts, toKey: () => ids.createId() });
+
+      if (errors.length === 0) {
+        send({ type: 'splitChosen', task: splitTask, split: { type: 'split', stepId, parts } });
+      }
+
+      return errors;
+    },
     forgetChanges: () => send({ type: 'pageLeft' }),
     menuProps: {
       title: shownTask.title,
@@ -63,15 +84,12 @@ export function useTaskMenu(page: TaskListPage | null, refreshTasks: () => void)
       onClose: () => send({ type: 'closed' }),
     },
     toastProps: {
-      message: notice === null ? null : toTaskMenuNoticeText(notice, calendarSettings),
+      notice,
+      calendarSettings,
+      undoControls,
       onClose: () => send({ type: 'noticeClosed' }),
     },
-    undoControls: {
-      canUndo: isIdle && hasUndo(snapshot),
-      canRedo: isIdle && hasRedo(snapshot),
-      onUndo: () => send({ type: 'undoPressed' }),
-      onRedo: () => send({ type: 'redoPressed' }),
-    },
+    undoControls,
     dueDialogProps: dueDialog.isOpen ? dueDialog.dialogProps : null,
   };
 }

@@ -3,7 +3,7 @@ import { index, pgTable, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 import { track } from '../playlist/track.schema';
 
-export const trackPlay = pgTable(
+export const trackPlay = pgTable.withRLS(
   'track_play',
   {
     ...createSharedColumns(),
@@ -17,4 +17,4 @@ export const trackPlay = pgTable(
     index('track_play_user_id_index').on(table.userId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

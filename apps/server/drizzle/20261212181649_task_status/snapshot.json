@@ -1,0 +1,247 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "13ba7142-09f3-40b3-a97b-9dd7cdb57809",
+  "prevIds": [
+    "696a2ce1-c175-4d54-bb8d-3e7867dfc964"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "day_and_time_settings"
+      ],
+      "writes": [
+        "s|ck|public.day_and_time_settings.day_and_time_settings_time_zone_mode_is_known",
+        "n|ck|public.day_and_time_settings.day_and_time_settings_time_zone_mode_is_known",
+        "e|ck|public.day_and_time_settings.day_and_time_settings_time_zone_mode_is_known",
+        "n|con|public.day_and_time_settings.day_and_time_settings_time_zone_mode_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.day_and_time_settings",
+        "n|sch|public",
+        "e|col|public.day_and_time_settings.time_zone_mode"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "step",
+        "status"
+      ],
+      "writes": [
+        "s|col|public.step.status",
+        "n|col|public.step.status",
+        "e|col|public.step.status"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "step",
+        "time_spent_seconds"
+      ],
+      "writes": [
+        "s|col|public.step.time_spent_seconds",
+        "n|col|public.step.time_spent_seconds",
+        "e|col|public.step.time_spent_seconds"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "task",
+        "status"
+      ],
+      "writes": [
+        "s|col|public.task.status",
+        "n|col|public.task.status",
+        "e|col|public.task.status"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "day_and_time_settings",
+        "time_zone_mode"
+      ],
+      "writes": [
+        "s|col|public.day_and_time_settings.time_zone_mode",
+        "n|col|public.day_and_time_settings.time_zone_mode",
+        "e|col|public.day_and_time_settings.time_zone_mode"
+      ],
+      "reads": [
+        "n|tbl|public.day_and_time_settings",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_status_is_known",
+        "n|ck|public.step.step_status_is_known",
+        "e|ck|public.step.step_status_is_known",
+        "n|con|public.step.step_status_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.status"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "step"
+      ],
+      "writes": [
+        "s|ck|public.step.step_time_spent_is_positive",
+        "n|ck|public.step.step_time_spent_is_positive",
+        "e|ck|public.step.step_time_spent_is_positive",
+        "n|con|public.step.step_time_spent_is_positive"
+      ],
+      "reads": [
+        "n|tbl|public.step",
+        "n|sch|public",
+        "n|col|public.step.time_spent_seconds"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_status_is_known",
+        "n|ck|public.task.task_status_is_known",
+        "e|ck|public.task.task_status_is_known",
+        "n|con|public.task.task_status_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.status"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "time_spent_seconds",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "step_status_is_known",
+        "value": "\"step\".\"status\" in ('ready', 'current', 'background', 'interrupted', 'done', 'skipped')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step",
+        "name": "step_time_spent_is_positive",
+        "value": "\"step\".\"time_spent_seconds\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "task_status_is_known",
+        "value": "\"task\".\"status\" in ('inbox', 'backlog', 'ready', 'started', 'done', 'canceled')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"day_and_time_settings\",\"time_zone_mode\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"day_and_time_settings\",\"day_and_time_settings_time_zone_mode_is_known\"]"
+    }
+  ]
+}

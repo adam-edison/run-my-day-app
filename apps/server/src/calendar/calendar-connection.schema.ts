@@ -3,7 +3,7 @@ import { check, pgTable, text, uniqueIndex } from 'drizzle-orm/pg-core';
 
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 
-export const googleCalendarConnection = pgTable(
+export const googleCalendarConnection = pgTable.withRLS(
   'google_calendar_connection',
   {
     ...createSharedColumns(),
@@ -17,4 +17,4 @@ export const googleCalendarConnection = pgTable(
     uniqueIndex('google_calendar_connection_user_id_index').on(table.userId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

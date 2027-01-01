@@ -89,7 +89,7 @@ describe('Calendar event reads with PostgreSQL and a fake Google service, part 2
       events: [],
       lastReadAt: null,
       blocksCalendarReads: [],
-      daysAhead: 2,
+      daysAhead: 14,
     });
   });
 

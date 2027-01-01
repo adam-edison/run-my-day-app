@@ -1,0 +1,111 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "696a2ce1-c175-4d54-bb8d-3e7867dfc964",
+  "prevIds": [
+    "1db5255e-546b-46b3-8645-6f1ee0c2cdbb"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "task",
+        "due_date"
+      ],
+      "writes": [
+        "s|col|public.task.due_date",
+        "n|col|public.task.due_date",
+        "e|col|public.task.due_date"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "task",
+        "due_time"
+      ],
+      "writes": [
+        "s|col|public.task.due_time",
+        "n|col|public.task.due_time",
+        "e|col|public.task.due_time"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_due_time_has_a_due_date",
+        "n|ck|public.task.task_due_time_has_a_due_date",
+        "e|ck|public.task.task_due_time_has_a_due_date",
+        "n|con|public.task.task_due_time_has_a_due_date"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.due_time",
+        "n|col|public.task.due_date"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "due_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "due_time",
+        "type": "time(0)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "task_due_time_has_a_due_date",
+        "value": "\"task\".\"due_time\" is null or \"task\".\"due_date\" is not null",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

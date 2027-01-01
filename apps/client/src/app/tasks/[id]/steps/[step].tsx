@@ -15,6 +15,7 @@ export default function StepEditor() {
           router.push({ pathname: '/tasks/[id]/steps/[step]/sounds', params: { id, step } })
         }
         onBack={() => goBackOr({ pathname: '/tasks/[id]', params: { id } })}
+        onOpenTask={() => router.dismissTo({ pathname: '/tasks/[id]', params: { id } })}
         onOpenMusic={() =>
           router.push({ pathname: '/tasks/[id]/steps/[step]/music', params: { id, step } })
         }

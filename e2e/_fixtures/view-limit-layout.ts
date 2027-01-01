@@ -36,6 +36,7 @@ export async function checkLimitOfOpenView(page: Page, viewName: string): Promis
       await chooseView(page, viewName);
       await expect(page.getByRole('heading', { name: 'Longer than the limit' })).toBeVisible();
       await expect(page.getByRole('button', { name: /^Raise limit to / })).toBeVisible();
+      await expect(page.getByRole('button', { name: /^Split / })).toBeVisible();
     }
   );
 

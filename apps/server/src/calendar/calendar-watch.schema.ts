@@ -3,7 +3,7 @@ import { check, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-cor
 
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 
-export const calendarWatch = pgTable(
+export const calendarWatch = pgTable.withRLS(
   'calendar_watch',
   {
     ...createSharedColumns(),
@@ -21,4 +21,4 @@ export const calendarWatch = pgTable(
     uniqueIndex('calendar_watch_user_id_calendar_id_index').on(table.userId, table.calendarId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

@@ -3,7 +3,7 @@ import { check, index, pgTable, text } from 'drizzle-orm/pg-core';
 
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 
-export const ownSound = pgTable(
+export const ownSound = pgTable.withRLS(
   'own_sound',
   {
     ...createSharedColumns(),
@@ -14,4 +14,4 @@ export const ownSound = pgTable(
     index('own_sound_user_id_index').on(table.userId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

@@ -1,0 +1,264 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c1f2a3b4-5d6e-4f70-8a9b-0c1d2e3f4a5b",
+  "prevIds": [
+    "6d09fbaa-ddd2-43ac-ab15-3e682cdcb272"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "google_calendar_connection"
+      ],
+      "writes": [
+        "s|tbl|public.google_calendar_connection",
+        "n|tbl|public.google_calendar_connection",
+        "e|tbl|public.google_calendar_connection",
+        "n|rel|public.google_calendar_connection",
+        "n|type|public.google_calendar_connection",
+        "n|rel|public.google_calendar_connection_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "google_calendar_connection",
+        "google_calendar_connection_user_id_index"
+      ],
+      "writes": [
+        "s|idx|public.google_calendar_connection_user_id_index",
+        "n|idx|public.google_calendar_connection_user_id_index",
+        "e|idx|public.google_calendar_connection_user_id_index",
+        "n|rel|public.google_calendar_connection_user_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.google_calendar_connection",
+        "n|sch|public",
+        "n|col|public.google_calendar_connection.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "google_calendar_connection"
+      ],
+      "writes": [
+        "s|fk|public.google_calendar_connection.google_calendar_connection_user_id_user_id_fk",
+        "n|fk|public.google_calendar_connection.google_calendar_connection_user_id_user_id_fk",
+        "e|fk|public.google_calendar_connection.google_calendar_connection_user_id_user_id_fk",
+        "n|con|public.google_calendar_connection.google_calendar_connection_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.google_calendar_connection",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.google_calendar_connection.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "google_calendar_connection"
+      ],
+      "writes": [
+        "s|pol|public.google_calendar_connection.row_of_signed_in_user",
+        "n|pol|public.google_calendar_connection.row_of_signed_in_user",
+        "e|pol|public.google_calendar_connection.row_of_signed_in_user"
+      ],
+      "reads": [
+        "n|tbl|public.google_calendar_connection",
+        "n|sch|public",
+        "e|rls|public.google_calendar_connection"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "google_calendar_connection",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "google_calendar_connection",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "google_calendar_connection",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "google_calendar_connection",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "google_calendar_connection",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "google_calendar_connection",
+        "name": "encrypted_refresh_token",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "google_calendar_connection",
+        "name": "google_calendar_connection_user_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "google_calendar_connection",
+        "name": "google_calendar_connection_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "google_calendar_connection",
+        "name": "google_calendar_connection_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "google_calendar_connection",
+        "name": "google_calendar_connection_encrypted_refresh_token_is_nonblank",
+        "value": "\"google_calendar_connection\".\"encrypted_refresh_token\" <> ''",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "google_calendar_connection",
+        "name": "row_of_signed_in_user",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "public"
+        ],
+        "using": "\"google_calendar_connection\".\"user_id\" = signed_in_user_id()",
+        "withCheck": "\"google_calendar_connection\".\"user_id\" = signed_in_user_id()",
+        "entityType": "policies"
+      }
+    }
+  ]
+}

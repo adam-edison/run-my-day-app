@@ -7,7 +7,7 @@
   "ignore": [
     "**/node_modules/**",
     "**/dist/**",
-    "**/drizzle/meta/**",
+    "**/drizzle/*/snapshot.json",
     "docs/design/**",
     "**/*.test.ts",
     "**/*.test.tsx"

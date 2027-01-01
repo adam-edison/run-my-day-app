@@ -3,7 +3,7 @@ import { check, doublePrecision, index, pgTable, text } from 'drizzle-orm/pg-cor
 
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 
-export const track = pgTable(
+export const track = pgTable.withRLS(
   'track',
   {
     ...createSharedColumns(),
@@ -18,7 +18,7 @@ export const track = pgTable(
     index('track_user_id_index').on(table.userId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);
 
 export const trackColumns = {
   fileName: track.fileName,

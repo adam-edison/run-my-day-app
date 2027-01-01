@@ -11,27 +11,31 @@ import { PLAN_VIEW_ARROW_LABELS } from '../plan-view.messages';
 
 export function PlanViewLine({ page, span, onMove }: PlanViewLineProps) {
   const { title, canMoveBack, canMoveForward } = page;
-  const { back, forward } = PLAN_VIEW_ARROW_LABELS[span];
+  const arrows = PLAN_VIEW_ARROW_LABELS[span];
 
   return (
     <PageLine>
       <ThemedText role="heading" aria-level={2} numberOfLines={1} style={styles.title}>
         {title}
       </ThemedText>
-      <IconButton
-        label={back}
-        icon={ChevronLeft}
-        isInBar
-        disabled={!canMoveBack}
-        onPress={() => onMove(-1)}
-      />
-      <IconButton
-        label={forward}
-        icon={ChevronRight}
-        isInBar
-        disabled={!canMoveForward}
-        onPress={() => onMove(1)}
-      />
+      {arrows !== null && (
+        <>
+          <IconButton
+            label={arrows.back}
+            icon={ChevronLeft}
+            isInBar
+            disabled={!canMoveBack}
+            onPress={() => onMove(-1)}
+          />
+          <IconButton
+            label={arrows.forward}
+            icon={ChevronRight}
+            isInBar
+            disabled={!canMoveForward}
+            onPress={() => onMove(1)}
+          />
+        </>
+      )}
     </PageLine>
   );
 }
