@@ -43,7 +43,7 @@ export async function checkOneBlockPlan(
     await page.getByRole('button', { name: 'More', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Plan' }).click();
     await expect(page.getByRole('radio', { name: 'Week' })).toBeChecked();
-    await expect(page.getByRole('link', { name: 'Calls, 5 min' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Calls, 5 min' }).first()).toBeVisible();
     await expect(readUntil).toBeVisible();
   });
 
