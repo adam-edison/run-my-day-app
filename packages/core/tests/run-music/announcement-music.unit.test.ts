@@ -56,7 +56,7 @@ describe('the level of the music while the app speaks', () => {
     expect(toMusicMoment({ queues, ...noMusicChange }, 1000).levelPercent).toBe(percent);
   });
 
-  it('stays low between two announcements that are half a second apart', () => {
+  it('comes back between two announcements that lower it half a second apart', () => {
     const queues = toQueues([
       { sound: 'speech', startsAt: 1000, endsAt: 2000 },
       { sound: 'speech', startsAt: 2500, endsAt: 3000 },
@@ -65,7 +65,7 @@ describe('the level of the music while the app speaks', () => {
 
     const levels = [1000, 2000, 2425, 3000].map(at => toMusicMoment(input, at).levelPercent);
 
-    expect(levels).toEqual([40, 40, 40, 100]);
+    expect(levels).toEqual([40, 100, 40, 100]);
   });
 });
 

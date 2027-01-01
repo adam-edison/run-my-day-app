@@ -21,11 +21,14 @@ describe('the moments when the app speaks', () => {
     });
   });
 
-  it('goes straight from a name to the next one that follows half a second later', () => {
-    const queues = toQueues([
-      { sound: 'speech', startsAt: 0, endsAt: 600 },
-      { sound: 'default', startsAt: 1100, endsAt: 1600 },
-    ]);
+  it('goes straight to a name that pauses the music and follows half a second later', () => {
+    const queues = toQueues(
+      [
+        { sound: 'speech', startsAt: 0, endsAt: 600 },
+        { sound: 'default', startsAt: 1100, endsAt: 1600 },
+      ],
+      { announcementMusic: 'pause' }
+    );
 
     expect(toVoiceMoment(queues, { now: 0, leadMilliseconds: 0 })).toEqual({
       voice: expect.objectContaining({ startsAt: 0, endsAt: 600 }),
@@ -41,17 +44,26 @@ describe('the moments when the app speaks', () => {
     });
   });
 
-  it('is silent between two names that are more than half a second apart', () => {
-    const queues = toQueues([
-      { sound: 'speech', startsAt: 0, endsAt: 600 },
-      { sound: 'speech', startsAt: 1101, endsAt: 1600 },
-    ]);
+  it.each([
+    { announcementMusic: 'lower' as const, startsAt: 1100 },
+    { announcementMusic: 'pause' as const, startsAt: 1101 },
+  ])(
+    'is silent before a name at $startsAt with $announcementMusic, when the last one ended at 600',
+    ({ announcementMusic, startsAt }) => {
+      const queues = toQueues(
+        [
+          { sound: 'speech', startsAt: 0, endsAt: 600 },
+          { sound: 'speech', startsAt, endsAt: 1600 },
+        ],
+        { announcementMusic }
+      );
 
-    expect(toVoiceMoment(queues, { now: 600, leadMilliseconds: 75 })).toEqual({
-      voice: null,
-      changesAt: 1026,
-    });
-  });
+      expect(toVoiceMoment(queues, { now: 600, leadMilliseconds: 75 })).toEqual({
+        voice: null,
+        changesAt: startsAt - 75,
+      });
+    }
+  );
 
   it('speaks from the first sound of a list until the end of its last sound', () => {
     const whistle = { id: 'whistle', type: 'builtInSound' as const, name: 'magic' as const };

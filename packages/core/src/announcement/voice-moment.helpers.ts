@@ -19,7 +19,8 @@ export function toVoiceMoment(
   const endsJustBefore = voices
     .map(({ endsAt }) => endsAt)
     .filter(at => at <= first.startsAt && first.startsAt - at <= ANNOUNCEMENT_GAP_MILLISECONDS);
-  const speaksFrom = Math.min(first.startsAt - leadMilliseconds, ...endsJustBefore);
+  const pausesFrom = first.announcementMusic === 'pause' ? endsJustBefore : [];
+  const speaksFrom = Math.min(first.startsAt - leadMilliseconds, ...pausesFrom);
   return speaksFrom > now
     ? { voice: null, changesAt: speaksFrom }
     : { voice: first, changesAt: first.endsAt };
