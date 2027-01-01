@@ -149,7 +149,7 @@ textarea.input{border:1px solid var(--edge)!important}
 .grip{width:22px;height:42px;display:inline-flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;flex:none}.grip.tall{height:50px}
 .steprow .tickbox{margin:0 3px 0 6px}
 .len{height:34px;min-width:46px;text-align:right}
-.making-room{transition:transform .15s}.held{z-index:4;background:var(--now)!important;box-shadow:0 6px 16px -6px rgba(42,33,22,.45)}@media(prefers-reduced-motion:reduce){.making-room{transition:none}}.labelrow{position:relative;height:46px;padding:0 0 0 2px}.drawer .labelrow{font-size:15px;height:44px}.labelrow .guide{margin:0 5px 0 11px}.dragged{opacity:.5}.droptarget{box-shadow:inset 0 0 0 2px var(--honey)}
+.making-room{transition:transform .15s}.held{z-index:4;background:var(--now)!important;box-shadow:0 6px 16px -6px rgba(42,33,22,.45)}@media(prefers-reduced-motion:reduce){.making-room{transition:none}}.labelrow{position:relative;height:46px;padding:0 0 0 2px}.drawer .labelrow{font-size:15px;height:44px}.labelrow .guide{margin:0 5px 0 11px}.landing{position:absolute;right:0;height:3px;margin-top:-2px;background:var(--honey);z-index:5;pointer-events:none}.groupend{height:24px;padding-left:30px;gap:5px;background:var(--surface)}.dragged{opacity:.5}.droptarget{box-shadow:inset 0 0 0 2px var(--honey)}
 .setrow{min-height:50px;padding:6px 15px;gap:10px;border-bottom:1px solid var(--line)}.setname{display:block;font-size:15px;line-height:20px;white-space:normal}.setnote{display:block;font-size:13.5px;line-height:18px;white-space:normal;margin-top:1px}.setinfo{margin:0;padding:13px 15px;font-size:14px;line-height:20px;white-space:normal}
 .planday{display:flex;border-bottom:1px solid var(--line)}.planwhen{width:80px;flex:none;padding:13px 0 0 15px;font-size:14px;line-height:18px;display:flex;flex-direction:column;align-self:flex-start}.planwhen b{font-weight:600}.planwhen>.m{font-size:12px;line-height:15px;padding-bottom:8px}.plantask{min-height:44px;padding:0 15px 0 8px;gap:10px;font-size:15px}.plangrid{display:grid;border-bottom:1px solid var(--line)}.plangrid.days{grid-template-columns:repeat(7,1fr)}.plangrid.months{grid-template-columns:repeat(3,1fr)}.plangrid>span{text-align:center;font-size:12px;padding:6px 0 3px}.plancell{display:flex;flex-direction:column;align-items:center;gap:4px;height:50px;padding:5px 0 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;line-height:16px;white-space:nowrap}.plancell b{font-size:12.5px;font-weight:600;letter-spacing:-.2px}.plancell:disabled{opacity:.4}.plancell.on{box-shadow:inset 0 0 0 2px var(--ink)}.planside{display:flex;flex-direction:column;align-items:flex-end;gap:2px;line-height:18px}.planline{padding:7px 15px 7px 67px;font-size:14px;gap:10px;border-bottom:1px solid var(--line)}.notice{padding:9px 4px 9px 15px;gap:10px;border-bottom:1px solid var(--line);background:var(--now);font-size:14px;line-height:19px;white-space:normal}.notice .g{white-space:normal}
 .statepage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:100%;padding:24px;text-align:center;font-size:15.5px;line-height:22px;white-space:normal}.spin.big{width:26px;height:26px}
@@ -735,7 +735,7 @@ function stepRows(task, off) {
   const paint = (item, id, deep, isLastInList) => {
     if (!item.c) number += 1;
     const isPicked = picked?.includes(id), isFixed = off || item.done || picked || state.inserting;
-    const lead = picked ? `<span class="tickbox ${isPicked ? 'on' : ''}">${isPicked ? icon('tick', 14, ON, 3) : ''}</span>` : `<span class="grip m" ${off ? '' : `data-grip="${id}"`} title="Drag to move">${icon('grip', 15)}</span>`;
+    const lead = picked ? `<span class="tickbox ${isPicked ? 'on' : ''}">${isPicked ? icon('tick', 14, ON, 3) : ''}</span>` : `<span class="grip m" ${off ? '' : `data-carry="${id}"`} title="Drag to move">${icon('grip', 15)}</span>`;
     const kind = item.c ? `<button class="fold" aria-label="${item.open ? 'Collapse' : 'Expand'} ${esc(item.n)}" title="${item.open ? 'Collapse' : 'Expand'}" ${act('fold', id)}>${icon(item.open ? 'down' : 'right', 16)}</button>` : `<button class="fold" aria-label="Mark ${esc(stepName(item, task))} done" title="${item.done ? 'Done' : 'Mark done'}" ${item.done || off || picked || state.inserting ? 'disabled' : act('check', id)}>${icon(item.done ? 'doneCircle' : 'circle', 19, item.done ? DEEP : SOFT)}</button>`;
     const total = item.c ? itemTime(item) : item.t;
     const loops = item.loops > 1 ? (item.loopsDone ? `${item.loopsDone} of ${item.loops}` : `${item.loops}`) : '';
@@ -788,19 +788,7 @@ function finish(task, keepsOpenSteps) {
 const completeAsk = (task) => ask('Complete this task?', '', [['Complete all steps', 'fill', () => change(task, () => finish(task))], ['Complete task', '', () => change(task, () => finish(task, true))], cancelButton]);
 const removeItem = (task, item) => { const id = idOf(item, task); homeOf(id, task).splice(pathOf(id).at(-1), 1); };
 const insertAt = (task, id, items) => homeOf(id, task).splice(pathOf(id).at(-1), 0, ...items);
-function dropOn(from, to) {
-  if (here() === 'Routine') { const { entries } = current(); const [moved] = entries.splice(from, 1); entries.splice(to, 0, moved); return Number(to); }
-  const task = currentTask(), item = findStep(from), target = findStep(to);
-  if (item === target || holds(item, target)) return from;
-  const isInside = Boolean(target.c) && homeOf(from, task) !== target.c;
-  if (!fits(isInside ? to + '.0' : to, [item])) { pastOf(task).undo.pop(); toast('A group inside a group cannot hold another group.'); return from; }
-  if (isInside) { removeItem(task, item); if (target.open) target.c.unshift(item); else target.c.push(item); return idOf(item, task); }
-  const isDown = String(from).localeCompare(String(to), undefined, { numeric: true }) < 0;
-  removeItem(task, item);
-  const home = homeOf(idOf(target, task), task);
-  home.splice(home.indexOf(target) + (isDown ? 1 : 0), 0, item);
-  return idOf(item, task);
-}
+function dropOn(from, to) { const { entries } = current(); const [moved] = entries.splice(from, 1); entries.splice(to, 0, moved); return Number(to); }
 const leadsBack = (name, inside, seen = []) => name === inside || (!seen.includes(name) && routineNamed(name).entries.some((entry) => entry.routine && leadsBack(entry.routine, inside, [...seen, name])));
 const pickerPage = () => {
   const routine = current(), find = state.overlay.find ?? '', fits = (name) => name.toLowerCase().includes(find.toLowerCase());
@@ -2448,6 +2436,69 @@ document.addEventListener('keydown', (event) => {
   if (event.target.matches('#phone [data-a]:not(button)')) event.target.click();
 });
 document.addEventListener('input', (event) => { const { bind, v } = event.target.dataset; if (!bind) return; BINDS[bind](event.target.value, v); render(); });
+let carried = null;
+const STEP_ROW = 42, GROUP_END = 24;
+const heightOf = (marks) => marks.reduce((sum, mark) => sum + mark.height, 0);
+const stepMarks = (items, held, depth = 0) => items.flatMap((item) => item === held ? [] : [{ item, depth, height: STEP_ROW }, ...(item.c && item.open ? [...stepMarks(item.c, held, depth + 1), { end: item, depth, height: GROUP_END }] : [])]);
+const stepSpot = ({ marks, start, center, item }) => {
+  const canHold = ({ item: group, depth }) => Boolean(group?.c) && depth + 1 + levels(item) <= 2;
+  const limit = (mark, isDown) => (mark.end || (isDown && canHold(mark) && mark.item.open) ? 0 : canHold(mark) ? STEP_ROW / 2 : 5);
+  const spotAt = (index) => { const next = marks[index], depth = next ? next.depth + (next.end ? 1 : 0) : 0; return depth + levels(item) > 2 ? null : { index, depth, group: next?.end ?? marks.slice(0, index).reverse().find((mark) => mark.item?.c && mark.item.open && mark.depth < depth)?.item }; };
+  const spotIn = (index) => ({ index: index + 1, depth: marks[index].depth + 1, group: marks[index].item, isInto: true });
+  let index = start, edge = heightOf(marks.slice(0, start));
+  if (center > edge + STEP_ROW / 2) {
+    for (const mark of marks.slice(start)) { const top = edge + STEP_ROW; if (center <= top + limit(mark, true)) return center > top && canHold(mark) ? spotIn(index) : spotAt(index); edge += mark.height; index += 1; }
+    return spotAt(index);
+  }
+  for (const mark of marks.slice(0, start).reverse()) { if (center >= edge - limit(mark)) return center < edge && canHold(mark) ? spotIn(index - 1) : spotAt(index); edge -= mark.height; index -= 1; }
+  return spotAt(index);
+};
+const showStepSpot = () => {
+  const { marks, nodes, held, line, start, spot, dy, top } = carried, index = spot?.index ?? start, edge = heightOf(marks.slice(0, index));
+  nodes.forEach((node, at) => { node.style.transform = `translateY(${at < start && index <= at ? STEP_ROW : at >= start && index > at ? -STEP_ROW : 0}px)`; node.classList.toggle('droptarget', Boolean(spot?.group) && marks[at].item === spot.group); });
+  held.classList.toggle('making-room', Boolean(spot));
+  held.style.transform = `translateY(${spot ? edge - heightOf(marks.slice(0, start)) : dy}px)`;
+  held.querySelectorAll('.guide').forEach((node) => node.remove());
+  held.querySelector('.grip').insertAdjacentHTML('afterend', '<i class="guide"></i>'.repeat(spot?.depth ?? 0));
+  line.style.display = spot ? '' : 'none';
+  line.style.top = top + edge + 'px';
+  line.style.left = (spot?.depth ? 20 + spot.depth * 17 : 0) + 'px';
+};
+const moveStep = (task, item, { marks, spot }) => {
+  const next = marks[spot.index], { group } = spot;
+  removeItem(task, item);
+  if (spot.isInto && group.open) group.c.unshift(item);
+  else if (spot.isInto || next?.end) group.c.push(item);
+  else if (next) insertAt(task, idOf(next.item, task), [item]);
+  else task.steps.push(item);
+};
+document.addEventListener('pointerdown', (event) => {
+  const grip = event.target.closest('[data-carry]');
+  if (!grip || state.inserting) return;
+  event.preventDefault();
+  grip.releasePointerCapture?.(event.pointerId);
+  const held = grip.closest('[data-row]'), box = held.parentElement, item = findStep(held.dataset.row), marks = stepMarks(currentTask().steps, item), rowOf = (one) => $(`[data-row="${idOf(one)}"]`), heldTop = held.getBoundingClientRect().top;
+  box.querySelectorAll('[data-row]').forEach((row) => { if (holds(item, findStep(row.dataset.row))) row.style.display = 'none'; });
+  const nodes = marks.map((mark) => {
+    if (!mark.end) return rowOf(mark.item);
+    const inside = everyItem(mark.end.c).map(({ item: one }) => rowOf(one)).filter(Boolean), node = document.createElement('div');
+    node.className = 'r groupend';
+    node.innerHTML = '<i class="guide"></i>'.repeat(mark.depth + 1);
+    let after = inside.at(-1) ?? rowOf(mark.end);
+    while (after.nextElementSibling?.classList.contains('groupend')) after = after.nextElementSibling;
+    after.after(node);
+    return node;
+  });
+  const shown = [...box.children], start = nodes.filter((node) => shown.indexOf(node) < shown.indexOf(held)).length, line = document.createElement('i');
+  line.className = 'landing';
+  box.append(line);
+  box.style.position = held.style.position = 'relative';
+  held.classList.add('held');
+  box.scrollTop += held.getBoundingClientRect().top - heldTop;
+  carried = { marks, nodes, held, item, line, start, y: event.clientY, dy: 0, top: held.offsetTop - heightOf(marks.slice(0, start)) };
+});
+document.addEventListener('pointermove', (event) => { if (!carried) return; const { marks, start, y } = carried; carried.dy = event.clientY - y; carried.center = heightOf(marks.slice(0, start)) + STEP_ROW / 2 + carried.dy; carried.spot = stepSpot(carried); showStepSpot(); });
+document.addEventListener('pointerup', () => { if (!carried) return; const done = carried; carried = null; if (done.spot) change(currentTask(), (task) => moveStep(task, done.item, done)); else if (done.spot === null) toast('A group inside a group cannot hold another group.'); render(); });
 let dragged = null;
 document.addEventListener('pointerdown', (event) => { const grip = event.target.closest('[data-grip]'); if (!grip) return; event.preventDefault(); grip.releasePointerCapture?.(event.pointerId); dragged = { from: grip.dataset.grip, to: null }; grip.closest('[data-row]').classList.add('dragged'); });
 document.addEventListener('pointermove', (event) => { if (!dragged) return; const row = document.elementFromPoint(event.clientX, event.clientY)?.closest('#phone [data-row]'); $$('.droptarget').forEach((node) => node.classList.remove('droptarget')); dragged.to = row?.dataset.row ?? null; if (row && dragged.to !== dragged.from) row.classList.add('droptarget'); });
