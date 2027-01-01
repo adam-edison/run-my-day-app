@@ -6,7 +6,7 @@ import type { MusicPlayerProviderProps } from '../music-player.domain';
 
 export function MusicPlayerProvider({ isShown, children }: MusicPlayerProviderProps) {
   const actor = useMusicPlayerActor(isShown);
-  useMusicLevel();
+  useMusicLevel(actor);
   useRunMusic(actor);
   return <MusicPlayerContext value={actor}>{children}</MusicPlayerContext>;
 }

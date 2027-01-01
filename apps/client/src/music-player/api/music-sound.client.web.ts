@@ -1,5 +1,4 @@
 import type { SoundReport, SoundRequest, StartedSound } from '@run-my-day/core/music-player';
-import type { MusicLevel } from '@run-my-day/core/run-music';
 
 import { followGestures } from '../../sound-stream/page-gestures';
 import { FileSound } from '../file-sound';
@@ -42,8 +41,8 @@ export class MusicSoundClient implements LeveledSoundInterface {
     return sound;
   }
 
-  setLevel(level: MusicLevel): void {
-    this.outputs.forEach(({ volume }) => volume.setLevel(level));
+  setLevel(percent: number): void {
+    this.outputs.forEach(({ volume }) => volume.setLevel(percent));
   }
 
   followSounding(onChange: () => void): void {

@@ -14,8 +14,10 @@ export function useRoutineMusic() {
   return {
     name,
     music,
+    settings: state,
     isLoaded,
     canEdit: phase === 'ready' && !isArchived,
+    changeSettings,
     changeMusic: (changed: RoutineMusic) => changeSettings({ music: changed }),
   };
 }

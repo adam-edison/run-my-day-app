@@ -7,6 +7,7 @@ import {
   followRun,
   openAnnouncementQueue,
   type QueuedAnnouncement,
+  type RunQueues,
 } from '../../../src/announcement/announcement';
 import type { Routine } from '../../../src/routine/routine';
 import { type RunListActor, toRoutineRunState } from '../../../src/routine-run/routine-run';
@@ -80,6 +81,10 @@ export class RunListener {
 
   readPlanned(): string[] {
     return this.queue.announcements.map(toSoundLine);
+  }
+
+  readQueues(): RunQueues {
+    return new Map([['run', this.queue]]);
   }
 
   readPlayed(): string[] {

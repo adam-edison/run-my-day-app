@@ -1,0 +1,173 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0d4e2d0c-6afd-4208-bcc6-c26bf7cfe387",
+  "prevIds": [
+    "8bec62b0-7195-46fe-9a48-eb8695754344"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "routine",
+        "announcement_music"
+      ],
+      "writes": [
+        "s|col|public.routine.announcement_music",
+        "n|col|public.routine.announcement_music",
+        "e|col|public.routine.announcement_music"
+      ],
+      "reads": [
+        "n|tbl|public.routine",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "routine",
+        "lowered_music_percent"
+      ],
+      "writes": [
+        "s|col|public.routine.lowered_music_percent",
+        "n|col|public.routine.lowered_music_percent",
+        "e|col|public.routine.lowered_music_percent"
+      ],
+      "reads": [
+        "n|tbl|public.routine",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "routine",
+        "rewinds_music"
+      ],
+      "writes": [
+        "s|col|public.routine.rewinds_music",
+        "n|col|public.routine.rewinds_music",
+        "e|col|public.routine.rewinds_music"
+      ],
+      "reads": [
+        "n|tbl|public.routine",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine"
+      ],
+      "writes": [
+        "s|ck|public.routine.routine_announcement_music_is_known",
+        "n|ck|public.routine.routine_announcement_music_is_known",
+        "e|ck|public.routine.routine_announcement_music_is_known",
+        "n|con|public.routine.routine_announcement_music_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.routine",
+        "n|sch|public",
+        "n|col|public.routine.announcement_music"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "routine"
+      ],
+      "writes": [
+        "s|ck|public.routine.routine_lowered_music_percent_is_in_range",
+        "n|ck|public.routine.routine_lowered_music_percent_is_in_range",
+        "e|ck|public.routine.routine_lowered_music_percent_is_in_range",
+        "n|con|public.routine.routine_lowered_music_percent_is_in_range"
+      ],
+      "reads": [
+        "n|tbl|public.routine",
+        "n|sch|public",
+        "n|col|public.routine.lowered_music_percent"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "announcement_music",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'lower'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "lowered_music_percent",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "40",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "rewinds_music",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "routine_announcement_music_is_known",
+        "value": "\"announcement_music\" in ('lower', 'pause')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "routine",
+        "name": "routine_lowered_music_percent_is_in_range",
+        "value": "\"lowered_music_percent\" BETWEEN 0 AND 100",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

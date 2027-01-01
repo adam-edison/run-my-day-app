@@ -53,6 +53,7 @@ export function TrackRow({
         label={`${isPlaying ? 'Pause' : 'Play'} ${shownTitle}${isMissing ? ', file missing' : ''}`}
         icon={isPlaying ? Pause : Play}
         isInBar
+        disabled={player.isAppSpeaking}
         onPress={() => player.toggleTrack(track)}
       />
     </RowListItem>

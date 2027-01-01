@@ -21,12 +21,8 @@ import {
   toFileMissingMessage,
   writeMusic,
 } from './music-player-requests.helpers';
-import type {
-  MusicPlayerContext,
-  MusicPlayerMachineTypes,
-  MusicPlayerPorts,
-} from './music-player.domain';
-import { emptyMusic, withOwnMusic, withOwnMusicOff } from './run-music-change.helpers';
+import type { MusicPlayerMachineTypes, MusicPlayerPorts } from './music-player.domain';
+import { emptyMusic, noMusic, withOwnMusic, withOwnMusicOff } from './run-music-change.helpers';
 import {
   createMusicSaves,
   readRunMusicChange,
@@ -35,20 +31,6 @@ import {
 } from './run-music-setup.helpers';
 
 const SAVE_EVERY_SECONDS = 5;
-
-export const noMusic: MusicPlayerContext = {
-  ...emptyMusic,
-  layerKey: null,
-  parked: [],
-  run: null,
-  nextRun: null,
-  topKey: null,
-  isAudible: true,
-  pausedBy: null,
-  wasPlaying: false,
-  request: null,
-  message: null,
-};
 
 export function createMusicPlayerSetup(ports: MusicPlayerPorts) {
   const { catalog, store, trackPlays, random } = ports;
@@ -158,6 +140,29 @@ export function createMusicPlayerSetup(ports: MusicPlayerPorts) {
       seekSound: sendTo('sound', ({ event }) => {
         assertEvent(event, 'seekRequested');
         return { type: 'seek', seconds: event.seconds };
+      }),
+      recordVoice: assign(({ event }) => {
+        assertEvent(event, 'voiceStarted');
+        return { voice: event.music };
+      }),
+      forgetVoice: assign({ voice: null }),
+      holdSound: enqueueActions(({ context, enqueue }) => {
+        if (context.voice === 'pause') {
+          enqueue.sendTo('sound', { type: 'hold' });
+        }
+      }),
+      releaseSound: enqueueActions(({ context, event, enqueue }) => {
+        assertEvent(event, 'voiceEnded');
+        const { rewindSeconds } = event;
+
+        if (context.voice === 'pause' || rewindSeconds > 0) {
+          enqueue.sendTo('sound', { type: 'release', rewindSeconds });
+        }
+      }),
+      releasePausedSound: enqueueActions(({ context, enqueue }) => {
+        if (context.voice === 'pause') {
+          enqueue.sendTo('sound', { type: 'release', rewindSeconds: 0 });
+        }
       }),
       recordSavedTracks: assign(({ context }) => ({ savedTracks: context.queue.tracks })),
       showEmptyPlaylist: assign({ message: 'emptyPlaylist' }),

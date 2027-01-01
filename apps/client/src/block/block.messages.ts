@@ -1,4 +1,4 @@
-import { type BlockRejection, maxBufferMinutes, toNameTakenMessage } from '@run-my-day/core/block';
+import { type BlockRejection, toNameTakenMessage } from '@run-my-day/core/block';
 import type {
   BlockArchiveChange,
   BlockEditorState,
@@ -108,5 +108,3 @@ export function toNextEventText({ nextText, daysRead }: BlockOutlook): string {
 export function toPlannedText({ workText, lengthText }: BlockOutlook): string {
   return lengthText === null ? workText : `${workText} of ${lengthText}`;
 }
-
-export const BUFFER_ERROR = `Use a number from 0 to ${maxBufferMinutes}.`;
