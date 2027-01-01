@@ -1996,13 +1996,13 @@ PAGES.Schedule = () => {
   const bodies = {
     Day: () => fullDay(start).map((block) => blockRow(block) + block.items.map(([name, time]) => `<div class="r planline"><span class="g e">${esc(name)}</span><span class="m">${time}</span></div>`).join('')).join(''),
     Week: () => week.map((date) => `<h3>${title(date)}</h3>${fullDay(date).map(blockRow).join('')}`).join(''),
-    'Too full': () => week.map((date) => [date, state.mode === 'empty' ? [] : fullDay(date).filter(({ over }) => over)]).filter(([, found]) => found.length).map(([date, found]) => `<h3>${title(date)}</h3>${found.map(blockRow).join('')}`).join('') || `<div class="statepage" style="min-height:0;padding:40px 24px">${state.shortRead ? 'No block has too much work.' : 'No block has too much work in the next 7 days.'}</div>`,
+    Overbooked: () => week.map((date) => [date, state.mode === 'empty' ? [] : fullDay(date).filter(({ over }) => over)]).filter(([, found]) => found.length).map(([date, found]) => `<h3>${title(date)}</h3>${found.map(blockRow).join('')}`).join('') || `<div class="statepage" style="min-height:0;padding:40px 24px">${state.shortRead ? 'No block has too much work.' : 'No block has too much work in the next 7 days.'}</div>`,
     Unscheduled: () => UNSCHEDULED.map(([reason, found]) => `<h3>${reason}</h3>${found.map(([task, due, block]) => `<div class="r row plain"><span class="g e"><span class="t" style="margin:0">${esc(task)}</span>${block ? `<span class="m" style="font-size:13.5px">&ensp;${block}</span>` : ''}</span><span class="m side">${due}</span></div>`).join('')}`).join(''),
   };
-  const name = isWeek ? `Week of ${shortDay(start)}` : span === 'Day' ? title(start) : span === 'Too full' ? 'Blocks with too much work' : 'Tasks that no block reaches';
+  const name = isWeek ? `Week of ${shortDay(start)}` : span === 'Day' ? title(start) : span === 'Overbooked' ? 'Blocks with too much work' : 'Tasks that no block reaches';
   const arrows = isDated ? button('left', 'Back', 'scheduleMove', -1, move ? 'style="width:38px"' : 'disabled style="width:38px;opacity:.35"') + button('right', 'Forward', 'scheduleMove', 1, isLast ? 'disabled style="width:38px;opacity:.35"' : 'style="width:38px"') : '';
   const readEnd = span !== 'Unscheduled' && isLast ? empty(`Your calendar has been read until ${title(readLast)} at 8:00.`) : '';
-  return tabBar() + `<div class="r view"><span class="r g vname"><b class="e">${name}</b></span>${arrows}</div><div class="r view" style="padding:0 12px"><span class="g">${segment(['Day', 'Week', 'Too full', 'Unscheduled'], span, 'scheduleSpan')}</span></div>` + list(bodies[span]() + readEnd);
+  return tabBar() + `<div class="r view"><span class="r g vname"><b class="e">${name}</b></span>${arrows}</div><div class="r view" style="padding:0 12px"><span class="g">${segment(['Day', 'Week', 'Overbooked', 'Unscheduled'], span, 'scheduleSpan')}</span></div>` + list(bodies[span]() + readEnd);
 };
 const planDates = (task, last) => {
   if (!task.due) return [];
