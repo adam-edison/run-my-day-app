@@ -902,7 +902,7 @@ const DUE_ACTIONS = {
   draftDue: () => { const draft = draftOf(state.adding); openDueFor(draft, (values) => { Object.assign(draft, values); }); state.due.back = { kind: 'add' }; },
   dueDay: (date) => { state.due.date = date; state.due.month = date.slice(0, 7); state.due.error = null; },
   dueClear: () => { Object.assign(state.due, { date: '', time: '', zone: '', repeat: null, ends: { type: 'never' }, error: null }); },
-  dueTimeClear: () => { state.due.time = ''; },
+  dueTimeClear: () => { Object.assign(state.due, { time: '', error: null }); },
   pickDueZone: (_, node) => { const here = hereZone(), others = ZONES.filter((zone) => zone !== here && !zone.startsWith('Automatic')); openPick(node, 'Time zone', [{ v: '', label: 'Automatic' }, here, ...others], state.due.zone, (zone) => { state.due.zone = zone; }); state.pick.search = 'Search time zones'; },
   pickYear: (_, node) => {
     const target = state.dialog?.type === 'calendar' ? state.dialog : state.due, [shownYear, shownMonth] = target.month.split('-').map(Number);

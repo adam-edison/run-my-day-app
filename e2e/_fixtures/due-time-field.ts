@@ -5,7 +5,7 @@ import { dueDateDialog } from './due';
 import { checkTimeZoneInDueDialog } from './due-time-zone';
 import { checkScreen } from './screen-fit';
 
-export async function checkTimeInDueDialog(page: Page): Promise<void> {
+export async function checkTimeZoneAndTimeErrorInDueDialog(page: Page): Promise<void> {
   const dialog = dueDateDialog(page);
   const field = dialog.getByLabel('Time', { exact: true });
 
