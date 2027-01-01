@@ -61,6 +61,12 @@ export function readPlanDay(input: PlanDaysInput, move = 0): string[] {
   ]);
 }
 
+export function readOverbooked({ days }: PlanViewPage): string[] {
+  return days.flatMap(({ title, blocks }) =>
+    blocks.map(({ time, name, overMinutes }) => `${title} | ${time} ${name} | ${overMinutes}`)
+  );
+}
+
 export function readRunningPlan({ lists, blocksOnNow }: CalendarDay, now: string): string[] {
   return readPlanDay({ ...lists, now, events: lists.calendarRead.events, blocksOnNow });
 }

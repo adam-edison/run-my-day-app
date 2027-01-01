@@ -7,7 +7,7 @@ import type { PlanViewItem } from './plan-view.domain';
 export const planViewTaskHeight = 32;
 
 export function toPlanViewItems({ days }: PlanViewPage, span: PlanViewSpan): PlanViewItem[] {
-  return days.flatMap(span === 'week' ? toWeekDayItems : toDayItems);
+  return days.flatMap(span === 'day' ? toDayItems : toWeekDayItems);
 }
 
 export function toPlanViewItemHeight({ type }: PlanViewItem): number {

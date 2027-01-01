@@ -93,6 +93,21 @@ export async function checkBlockPages(
   });
 }
 
+export async function checkEmptyOverbooked(page: Page): Promise<void> {
+  await page.request.put('/api/settings/calendar/read-ahead', {
+    data: { daysAhead: 2 },
+    headers: { 'x-csrf-token': 'orpc' },
+    failOnStatusCode: true,
+  });
+
+  await checkScreen(page, 'Overbooked in Schedule without blocks', async () => {
+    await page.goto('/schedule');
+    await page.getByRole('radio', { name: 'Overbooked' }).click();
+    await expect(page.getByText('No block has too much work.')).toBeVisible();
+    await expect(page.getByText(/^Your calendar has been read until/)).toBeVisible();
+  });
+}
+
 export async function checkSchedulePage(
   page: Page,
   { google, longName }: CalendarBlockSetup
@@ -116,6 +131,13 @@ export async function checkSchedulePage(
     await page.getByRole('radio', { name: 'Week' }).click();
     const evening = list.getByRole('link', { name: /Evening, 5 min of 30 min$/ });
     await expect(evening.first()).toBeVisible();
+  });
+
+  await checkScreen(page, 'Overbooked in Schedule with a long name', async () => {
+    await page.getByRole('radio', { name: 'Overbooked' }).click();
+    const overbooked = page.getByRole('list', { name: 'Blocks with too much work' });
+    await expect(overbooked.getByRole('link', { name: longName }).first()).toBeVisible();
+    await expect(overbooked.getByRole('link', { name: /Evening/ })).toBeHidden();
   });
 
   await checkScreen(page, 'the last day that was read in Schedule', async () => {

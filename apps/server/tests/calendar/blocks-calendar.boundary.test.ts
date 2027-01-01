@@ -33,7 +33,7 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
 
     expect(status.body).toEqual({
       state: 'connected',
-      daysAhead: 2,
+      daysAhead: 14,
       calendars: [
         { id: 'ada@example.com', name: 'ada@example.com' },
         { id: 'errands-id', name: 'Errands' },
@@ -64,7 +64,7 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
     expect(choice.status).toBe(200);
     expect(status.body).toEqual({
       state: 'connected',
-      daysAhead: 2,
+      daysAhead: 14,
       calendars: [
         { id: 'ada@example.com', name: 'ada@example.com' },
         { id: 'workouts-id', name: 'Workouts' },
@@ -117,7 +117,7 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
 
     expect(status.body).toEqual({
       state: 'connected',
-      daysAhead: 2,
+      daysAhead: 14,
       calendars: [{ id: 'ada@example.com', name: 'ada@example.com' }],
       blocksCalendars: [{ id: 'workouts-id', name: 'Workouts', lastReadAt: expect.any(String) }],
     });
@@ -144,11 +144,11 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
     await connectCalendar(agent);
     const reconnected = await agent.get('/api/settings/calendar');
 
-    expect(rejected.body).toEqual({ state: 'reconnectNeeded', daysAhead: 2 });
-    expect(choiceWhileRejected.body).toEqual({ state: 'reconnectNeeded', daysAhead: 2 });
+    expect(rejected.body).toEqual({ state: 'reconnectNeeded', daysAhead: 14 });
+    expect(choiceWhileRejected.body).toEqual({ state: 'reconnectNeeded', daysAhead: 14 });
     expect(reconnected.body).toMatchObject({
       state: 'connected',
-      daysAhead: 2,
+      daysAhead: 14,
       blocksCalendars: [{ id: 'workouts-id', name: 'Workouts' }],
     });
   });
@@ -165,8 +165,8 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
       .put('/api/settings/calendar/blocks-calendars')
       .send({ calendarIds: ['ada@example.com'] });
 
-    expect(status.body).toEqual({ state: 'calendarsUnavailable', daysAhead: 2 });
-    expect(choice.body).toEqual({ state: 'calendarsUnavailable', daysAhead: 2 });
+    expect(status.body).toEqual({ state: 'calendarsUnavailable', daysAhead: 14 });
+    expect(choice.body).toEqual({ state: 'calendarsUnavailable', daysAhead: 14 });
   });
 
   it('deletes the blocks calendar choice on disconnect', async () => {
@@ -184,7 +184,7 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
 
     expect(status.body).toMatchObject({
       state: 'connected',
-      daysAhead: 2,
+      daysAhead: 14,
       blocksCalendars: [],
     });
   });
@@ -206,6 +206,6 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
       .get('/api/settings/calendar')
       .set({ 'X-CSRF-Token': 'orpc', Cookie: cookie });
 
-    expect(status.body).toEqual({ state: 'reconnectNeeded', daysAhead: 2 });
+    expect(status.body).toEqual({ state: 'reconnectNeeded', daysAhead: 14 });
   });
 });

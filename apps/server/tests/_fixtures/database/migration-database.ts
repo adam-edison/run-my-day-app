@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
@@ -11,11 +11,11 @@ import { LoggerClientFake } from '../../_fakes/logging/logger-client.fake';
 import { TestDatabaseRepository } from '../../_repositories/test-database.repository';
 import { toDatabaseTestConfig } from '../server-config';
 import { createFolderWithFiles } from '../temp-folder';
-import type { DatabaseTestSettings, MigrationJournal } from './database.domain';
+import type { DatabaseTestSettings } from './database.domain';
 import { changeAsOwner } from './owner-database';
 
 const MIGRATIONS_FOLDER = resolve(import.meta.dirname, '../../../drizzle');
-const JOURNAL_PATH = 'meta/_journal.json';
+export const MIGRATION_NAMES = readdirSync(MIGRATIONS_FOLDER).sort();
 
 export async function createEmptyTestDatabase(): Promise<DatabaseTestSettings> {
   const sharedSettings = inject('databaseSettings');
@@ -31,23 +31,23 @@ export async function createEmptyTestDatabase(): Promise<DatabaseTestSettings> {
 
 export async function migrateBefore(
   settings: DatabaseTestSettings,
-  firstSkippedTag: string
+  firstSkippedName: string
 ): Promise<void> {
-  const journalText = readFileSync(join(MIGRATIONS_FOLDER, JOURNAL_PATH), 'utf8');
-  const journal = JSON.parse(journalText) as MigrationJournal;
-  const firstSkippedIndex = journal.entries.findIndex(entry => entry.tag === firstSkippedTag);
-  const entries = journal.entries.slice(0, firstSkippedIndex);
-  const migrationFiles = entries.map(entry => {
-    const fileName = `${entry.tag}.sql`;
-    const content = readFileSync(join(MIGRATIONS_FOLDER, fileName), 'utf8');
-    return [fileName, content];
-  });
-  const folder = createFolderWithFiles({
-    [JOURNAL_PATH]: JSON.stringify({ ...journal, entries }),
-    ...Object.fromEntries(migrationFiles),
-  });
+  const firstSkippedIndex = MIGRATION_NAMES.indexOf(firstSkippedName);
+
+  if (firstSkippedIndex === -1) {
+    throw new Error(`No migration is named ${firstSkippedName}`);
+  }
+
+  const names = MIGRATION_NAMES.slice(0, firstSkippedIndex);
+  const folder = createFolderWithFiles(Object.fromEntries(names.map(readMigration)));
 
   await migrateFromFolder(settings, folder);
+}
+
+function readMigration(name: string): [string, string] {
+  const path = join(name, 'migration.sql');
+  return [path, readFileSync(join(MIGRATIONS_FOLDER, path), 'utf8')];
 }
 
 async function migrateFromFolder(settings: DatabaseTestSettings, folder: string): Promise<void> {

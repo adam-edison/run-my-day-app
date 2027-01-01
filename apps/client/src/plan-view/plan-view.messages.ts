@@ -6,11 +6,16 @@ import type { SegmentChoice } from '../form/segment.domain';
 export const PLAN_VIEW_SPAN_CHOICES: SegmentChoice<PlanViewSpan>[] = [
   { value: 'day', label: 'Day' },
   { value: 'week', label: 'Week' },
+  { value: 'overbooked', label: 'Overbooked' },
 ];
 
-export const PLAN_VIEW_ARROW_LABELS: Record<PlanViewSpan, { back: string; forward: string }> = {
+export const PLAN_VIEW_ARROW_LABELS: Record<
+  PlanViewSpan,
+  { back: string; forward: string } | null
+> = {
   day: { back: 'Previous day', forward: 'Next day' },
   week: { back: 'Previous week', forward: 'Next week' },
+  overbooked: null,
 };
 
 export const SCHEDULE_LOADING_MESSAGE = 'Loading your schedule…';

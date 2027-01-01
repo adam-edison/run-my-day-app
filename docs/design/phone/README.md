@@ -61,6 +61,19 @@ mockup are samples.
 ### Where things are
 
 - The bottom bar has Home, Plan, the + button, Progress, and Music.
+- Home, Plan, Progress, and Music each remember the page that you left. When you press one of them in the
+  bottom bar, you see that page again.
+  - For example, you are on a step. You press Music, add a sound in Sounds, and press Plan. You then see
+    the same step, at the place where you left it.
+  - Back on the phone or in the browser also works. You are on a step, and you open Sounds. When you go
+    Back, you see the step again.
+  - When you press the one that you are already in, you see the list that you came from. For example, you
+    open a task in Tasks, and then a step. When you press Plan there, you see Tasks.
+  - Settings is never remembered. When you press Plan in Settings, you see the last page of Plan.
+  - The app still remembers these pages after you reload it, or close it and open it again. For example,
+    you close the app on a step. The next day, you open it on Home. You press Plan, and you see the step.
+  - The arrow at the top left still goes one level up, such as from a step to its task. It also does
+    this when you came back to the step from Music.
 - Plan has Schedule, Routines, Blocks, Tasks, and Notes. Only the pictures of Schedule and Blocks show
   Schedule in the upper bar. The other pictures are older.
 - Progress has Progress, Reports, Trophies, History, and Metrics.
@@ -232,8 +245,12 @@ mockup are samples.
   - The year of the calendar has a check mark. Its month has one only in the list of that year. You see
     every year and every month without scrolling.
   - Closing either sheet leaves the calendar as it was. The chosen date never changes here.
-  - Only the pictures of the due date and of these two sheets show the arrow. The other pictures of a
-    calendar are older.
+  - Only the pictures of the due date, of its time zone, and of these two sheets show the arrow. The
+    other pictures of a calendar are older.
+- On the Due page, the date field and the time field each have an X that clears the field. An empty field
+  has no X. In the time field, the X is on the left of the clock icon, which opens the
+  clock. The clock icon never moves, so you do not press the X by mistake.
+  - The clock icon looks like a button, with a filled background and a border. The X has neither.
 - The three-dot menu of a block has Plan, which opens the plan of that block. It looks like the
   plan of a task view, with the name of the block at the top.
   - It has Week and Month, and opens on Week. It has no Year, because the calendar is read at most 90
@@ -260,9 +277,13 @@ mockup are samples.
     is in the next block that plays it.
   - A block that has ended is not listed. The block that runs now has the color of what runs now.
   - Under the last day, a line says until when the calendar has been read.
-  - "Too full" lists only the overbooked blocks, under their days.
+  - "Overbooked" lists only the overbooked blocks, under their days.
+    - It shows today and the 6 days after it. A day without an overbooked block is not listed.
+    - Without an overbooked block, a message says "No block has too much work in the next 7 days."
+    - When the calendar has been read for fewer days, the line under the last day says until when. The
+      message is then "No block has too much work."
   - "Unscheduled" lists the tasks that no block reaches before their due date, under the reason.
-  - "Too full", "Unscheduled", and the plan of one block each have their own ticket.
+  - "Overbooked", "Unscheduled", and the plan of one block each have their own ticket.
 - The three-dot menu of a view that you made has Plan, which opens the plan of that view (#961). The
   other views do not have it.
   - The plan shows whether the tasks of the view work together as a schedule. It has Week, Month, and

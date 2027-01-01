@@ -1,0 +1,76 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2f751e20-b48d-46a0-b080-c94044062e1a",
+  "prevIds": [
+    "880af7fd-7586-4547-af4c-7020d6f27d7a"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "playlist",
+        "order"
+      ],
+      "writes": [
+        "s|col|public.playlist.order",
+        "n|col|public.playlist.order",
+        "e|col|public.playlist.order"
+      ],
+      "reads": [
+        "n|tbl|public.playlist",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "playlist"
+      ],
+      "writes": [
+        "s|ck|public.playlist.playlist_order_is_known",
+        "n|ck|public.playlist.playlist_order_is_known",
+        "e|ck|public.playlist.playlist_order_is_known",
+        "n|con|public.playlist.playlist_order_is_known"
+      ],
+      "reads": [
+        "n|tbl|public.playlist",
+        "n|sch|public",
+        "n|col|public.playlist.order"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "playlist",
+        "name": "order",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'inOrder'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "playlist",
+        "name": "playlist_order_is_known",
+        "value": "\"playlist\".\"order\" in ('inOrder', 'shuffle')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

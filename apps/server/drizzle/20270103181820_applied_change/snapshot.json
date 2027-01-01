@@ -1,0 +1,743 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3e7bd58b-e6ce-4899-9972-31f25cb0b2e2",
+  "prevIds": [
+    "7b1e4c52-9a3d-4f68-b0e7-2c5d8a91f346"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "calendar_event"
+      ],
+      "writes": [
+        "s|tbl|public.calendar_event",
+        "n|tbl|public.calendar_event",
+        "e|tbl|public.calendar_event",
+        "n|rel|public.calendar_event",
+        "n|type|public.calendar_event",
+        "n|rel|public.calendar_event_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "applied_change"
+      ],
+      "writes": [
+        "s|tbl|public.applied_change",
+        "n|tbl|public.applied_change",
+        "e|tbl|public.applied_change",
+        "n|rel|public.applied_change",
+        "n|type|public.applied_change",
+        "n|rel|public.applied_change_pkey",
+        "n|rel|public.applied_change_user_id_change_id_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "task",
+        "is_due_optional"
+      ],
+      "writes": [
+        "s|col|public.task.is_due_optional",
+        "n|col|public.task.is_due_optional",
+        "e|col|public.task.is_due_optional"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "google_calendar_connection",
+        "last_read_at"
+      ],
+      "writes": [
+        "s|col|public.google_calendar_connection.last_read_at",
+        "n|col|public.google_calendar_connection.last_read_at",
+        "e|col|public.google_calendar_connection.last_read_at"
+      ],
+      "reads": [
+        "n|tbl|public.google_calendar_connection",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "calendar_event",
+        "calendar_event_user_id_google_event_id_index"
+      ],
+      "writes": [
+        "s|idx|public.calendar_event_user_id_google_event_id_index",
+        "n|idx|public.calendar_event_user_id_google_event_id_index",
+        "e|idx|public.calendar_event_user_id_google_event_id_index",
+        "n|rel|public.calendar_event_user_id_google_event_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_event",
+        "n|sch|public",
+        "n|col|public.calendar_event.user_id",
+        "n|col|public.calendar_event.google_event_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "calendar_event",
+        "calendar_event_user_id_index"
+      ],
+      "writes": [
+        "s|idx|public.calendar_event_user_id_index",
+        "n|idx|public.calendar_event_user_id_index",
+        "e|idx|public.calendar_event_user_id_index",
+        "n|rel|public.calendar_event_user_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_event",
+        "n|sch|public",
+        "n|col|public.calendar_event.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "calendar_event"
+      ],
+      "writes": [
+        "s|fk|public.calendar_event.calendar_event_user_id_user_id_fk",
+        "n|fk|public.calendar_event.calendar_event_user_id_user_id_fk",
+        "e|fk|public.calendar_event.calendar_event_user_id_user_id_fk",
+        "n|con|public.calendar_event.calendar_event_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_event",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.calendar_event.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "applied_change"
+      ],
+      "writes": [
+        "s|fk|public.applied_change.applied_change_user_id_user_id_fk",
+        "n|fk|public.applied_change.applied_change_user_id_user_id_fk",
+        "e|fk|public.applied_change.applied_change_user_id_user_id_fk",
+        "n|con|public.applied_change.applied_change_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.applied_change",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.applied_change.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_optional_due_has_a_due_date",
+        "n|ck|public.task.task_optional_due_has_a_due_date",
+        "e|ck|public.task.task_optional_due_has_a_due_date",
+        "n|con|public.task.task_optional_due_has_a_due_date"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.is_due_optional",
+        "n|col|public.task.due_date"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "calendar_event"
+      ],
+      "writes": [
+        "s|pol|public.calendar_event.row_of_signed_in_user",
+        "n|pol|public.calendar_event.row_of_signed_in_user",
+        "e|pol|public.calendar_event.row_of_signed_in_user"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_event",
+        "n|sch|public",
+        "e|rls|public.calendar_event"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "applied_change"
+      ],
+      "writes": [
+        "s|pol|public.applied_change.row_of_signed_in_user",
+        "n|pol|public.applied_change.row_of_signed_in_user",
+        "e|pol|public.applied_change.row_of_signed_in_user"
+      ],
+      "reads": [
+        "n|tbl|public.applied_change",
+        "n|sch|public",
+        "e|rls|public.applied_change"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "calendar_event",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "applied_change",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "is_due_optional",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "google_calendar_connection",
+        "name": "last_read_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "google_event_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "starts_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "ends_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "start_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "end_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "applied_change",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "applied_change",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "applied_change",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "applied_change",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "applied_change",
+        "name": "change_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "calendar_event_user_id_google_event_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "google_event_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "calendar_event_user_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "calendar_event_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "applied_change",
+        "name": "applied_change_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "calendar_event_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "applied_change",
+        "name": "applied_change_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "applied_change",
+        "name": "applied_change_user_id_change_id_unique",
+        "nameExplicit": false,
+        "columns": [
+          "user_id",
+          "change_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "task_optional_due_has_a_due_date",
+        "value": "not \"task\".\"is_due_optional\" or \"task\".\"due_date\" is not null",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "calendar_event_google_event_id_is_nonblank",
+        "value": "\"calendar_event\".\"google_event_id\" <> ''",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "calendar_event_kind_is_known",
+        "value": "\"calendar_event\".\"kind\" in ('timed', 'allDay')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "calendar_event_times_match_kind",
+        "value": "case\n        when \"calendar_event\".\"kind\" = 'timed' then \"calendar_event\".\"starts_at\" is not null and \"calendar_event\".\"ends_at\" is not null and \"calendar_event\".\"start_date\" is null and \"calendar_event\".\"end_date\" is null\n        when \"calendar_event\".\"kind\" = 'allDay' then \"calendar_event\".\"start_date\" is not null and \"calendar_event\".\"end_date\" is not null and \"calendar_event\".\"starts_at\" is null and \"calendar_event\".\"ends_at\" is null\n        else false\n      end",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_event",
+        "name": "row_of_signed_in_user",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "public"
+        ],
+        "using": "\"calendar_event\".\"user_id\" = signed_in_user_id()",
+        "withCheck": "\"calendar_event\".\"user_id\" = signed_in_user_id()",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "applied_change",
+        "name": "row_of_signed_in_user",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "public"
+        ],
+        "using": "\"applied_change\".\"user_id\" = signed_in_user_id()",
+        "withCheck": "\"applied_change\".\"user_id\" = signed_in_user_id()",
+        "entityType": "policies"
+      }
+    }
+  ]
+}

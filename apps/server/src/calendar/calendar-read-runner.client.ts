@@ -29,7 +29,7 @@ export class CalendarReadRunnerClient implements CalendarReadRunnerInterface {
   }
 
   async isReadUser(userId: string): Promise<boolean> {
-    const result = await this.databaseClient.database.execute(
+    const result = await this.databaseClient.database.execute<{ user_id: string }>(
       sql`select user_id from list_calendar_read_user_ids() where user_id = ${userId}`
     );
     return result.rows.length > 0;

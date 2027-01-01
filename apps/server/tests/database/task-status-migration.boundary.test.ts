@@ -12,7 +12,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('task status migration', () => {
   it('gives a task created before the migration and its step the Ready status', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0010_task_status');
+    await migrateBefore(settings, '20261212181649_task_status');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });

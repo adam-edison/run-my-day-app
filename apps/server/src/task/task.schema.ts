@@ -29,7 +29,7 @@ import {
 } from '../database/user-data-table.schema';
 import { category } from '../label/label.schema';
 
-export const task = pgTable(
+export const task = pgTable.withRLS(
   'task',
   {
     ...createSharedColumns(),
@@ -87,4 +87,4 @@ export const task = pgTable(
     unique('task_user_id_operation_id_unique').on(table.userId, table.operationId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);

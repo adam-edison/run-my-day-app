@@ -18,7 +18,7 @@ import {
   createSignedInUserPolicy,
 } from '../database/user-data-table.schema';
 
-export const category = pgTable(
+export const category = pgTable.withRLS(
   'category',
   { ...createSharedColumns(), ...createLabelColumns() },
   table => [
@@ -27,9 +27,9 @@ export const category = pgTable(
     index('category_user_id_position_index').on(table.userId, table.position),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);
 
-export const tag = pgTable(
+export const tag = pgTable.withRLS(
   'tag',
   {
     ...createSharedColumns(),
@@ -44,9 +44,9 @@ export const tag = pgTable(
     index('tag_parent_id_index').on(table.parentId),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);
 
-export const joinedLabel = pgTable(
+export const joinedLabel = pgTable.withRLS(
   'joined_label',
   {
     userId: uuid('user_id')
@@ -59,7 +59,7 @@ export const joinedLabel = pgTable(
     primaryKey({ columns: [table.userId, table.id] }),
     createSignedInUserPolicy(table.userId),
   ]
-).enableRLS();
+);
 
 function createLabelColumns() {
   return {

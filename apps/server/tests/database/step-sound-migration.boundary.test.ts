@@ -12,7 +12,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('step sound migration', () => {
   it('gives a step saved before it only its announcement', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0066_step_sound');
+    await migrateBefore(settings, '20270103192140_step_sound');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });

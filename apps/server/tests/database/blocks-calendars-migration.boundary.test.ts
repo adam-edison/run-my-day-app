@@ -12,7 +12,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('blocks calendars migration', () => {
   it('keeps the blocks calendar of each user with its events and its last read', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0069_blocks_calendars');
+    await migrateBefore(settings, '20270103195320_blocks_calendars');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });

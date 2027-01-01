@@ -1,0 +1,77 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2907b98b-056d-4df1-b086-f2ed860a2cc9",
+  "prevIds": [
+    "13ba7142-09f3-40b3-a97b-9dd7cdb57809"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "task",
+        "repeat"
+      ],
+      "writes": [
+        "s|col|public.task.repeat",
+        "n|col|public.task.repeat",
+        "e|col|public.task.repeat"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "task"
+      ],
+      "writes": [
+        "s|ck|public.task.task_repeat_has_a_due_date",
+        "n|ck|public.task.task_repeat_has_a_due_date",
+        "e|ck|public.task.task_repeat_has_a_due_date",
+        "n|con|public.task.task_repeat_has_a_due_date"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|col|public.task.repeat",
+        "n|col|public.task.due_date"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "repeat",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "task",
+        "name": "task_repeat_has_a_due_date",
+        "value": "\"task\".\"repeat\" is null or \"task\".\"due_date\" is not null",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

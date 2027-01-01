@@ -20,15 +20,6 @@ export type RoleSettings = Omit<
   'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME'
 >;
 
-interface MigrationJournalEntry {
-  idx: number;
-  tag: string;
-}
-
-export interface MigrationJournal {
-  entries: MigrationJournalEntry[];
-}
-
 export interface QueryHook {
   hook: () => Promise<void>;
   hasRun: boolean;
