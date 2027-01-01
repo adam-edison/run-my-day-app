@@ -6,6 +6,7 @@ import { readBlockRows, writeBlocks } from './device-block-rows.helpers';
 import { writeDefaultSoundSettings } from './device-default-sound-rows.helpers';
 import { readLabels, writeLabels } from './device-label-rows.helpers';
 import { writeLoad } from './device-load-rows.helpers';
+import { readOwnSounds, writeOwnSounds } from './device-own-sound-rows.helpers';
 import { readPlayedTracks, writePlayedTracks } from './device-played-track-rows.helpers';
 import {
   readPlaylistRows,
@@ -57,6 +58,7 @@ function readDeviceCopy(transaction: DeviceTransaction): DeviceCopy {
     blocks: blockRows.map(row => row.block),
     playedTracks: readPlayedTracks(transaction),
     labels: readLabels(transaction),
+    ownSounds: readOwnSounds(transaction),
   };
 }
 
@@ -89,6 +91,10 @@ function writeDeviceCopy(
 
   if (!isSameContent(before.labels, after.labels)) {
     writeLabels(transaction, after.labels);
+  }
+
+  if (!isSameContent(before.ownSounds, after.ownSounds)) {
+    writeOwnSounds(transaction, after.ownSounds);
   }
 }
 

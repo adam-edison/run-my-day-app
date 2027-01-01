@@ -6,7 +6,7 @@ import type {
 } from '../../../src/announcement/default-sound.domain';
 
 export class DefaultSoundServerFake implements DefaultSoundServerInterface {
-  settings: DefaultSoundSettings = { sound: 'correct', volume: 100 };
+  settings: DefaultSoundSettings = { sound: 'correct' };
 
   async saveDefaultSound(request: SaveDefaultSoundRequest): Promise<SaveDefaultSoundResult> {
     this.settings = { ...this.settings, ...request };

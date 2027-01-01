@@ -11,11 +11,7 @@ import type {
   MusicCatalogInterface,
   MusicFolderAccessInterface,
 } from '@run-my-day/core/music-library-screen';
-import type {
-  MusicSoundInterface,
-  MusicStoreInterface,
-  PlayableLibraryInterface,
-} from '@run-my-day/core/music-player';
+import type { MusicStoreInterface, PlayableLibraryInterface } from '@run-my-day/core/music-player';
 import type { LabelApiInterface } from '@run-my-day/core/label';
 import type { PlaylistApiInterface } from '@run-my-day/core/playlist';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
@@ -40,6 +36,7 @@ import type {
   SpeechLibraryInterface,
   SpeechTextApiInterface,
 } from './announcement/announcement.domain';
+import type { AnnouncementVolumeApiInterface } from './announcement/announcement-volume.domain';
 import type {
   DefaultSoundApiInterface,
   SoundPickerInterface,
@@ -63,7 +60,10 @@ import type { DeviceDataInterface } from './device-data/device-data.domain';
 import type { PageReturnInterface } from './device-data/page-return.domain';
 import type { TabLockInterface } from './device-data/tab-lock.domain';
 import type { IdClientInterface } from './id/id.domain';
+import type { LeveledSoundInterface } from './music-player/music-player.domain';
 import type { ScreenWakeLockInterface } from './screen-wake-lock/screen-wake-lock.domain';
+import type { OwnSoundApiInterface } from './own-sound/own-sound.domain';
+import type { StepTrackFilesInterface } from './own-sound/step-track.domain';
 import type { CopiedStepsInterface } from './task/step.domain';
 import type { ImagePickerInterface } from './task-image/task-image.domain';
 import type { TracksPerPageInterface } from './music-library/music-library.domain';
@@ -94,7 +94,7 @@ export interface AppClients {
   trackPlays: TrackPlayRecorderInterface & FilePlaysInterface;
   tracksPerPage: TracksPerPageInterface;
   musicFolderAccess: MusicFolderAccessInterface;
-  musicSound: MusicSoundInterface;
+  musicSound: LeveledSoundInterface;
   musicStore: MusicStoreInterface;
   calendarApi: CalendarApiInterface & CalendarEventsApiInterface;
   authorizationPage: AuthorizationPageInterface;
@@ -123,5 +123,8 @@ export interface AppClients {
   speechTextApi: SpeechTextApiInterface;
   announcementPlayer: AnnouncementPlayerInterface;
   defaultSoundApi: DefaultSoundApiInterface;
+  announcementVolumeApi: AnnouncementVolumeApiInterface;
+  ownSoundApi: OwnSoundApiInterface;
+  stepTracks: StepTrackFilesInterface;
   soundPicker: SoundPickerInterface;
 }

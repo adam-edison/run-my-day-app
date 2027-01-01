@@ -1,4 +1,3 @@
-import { isAnnouncementOn } from './announcement-setting.helpers';
 import { isKeepingDone } from './completion-record.helpers';
 import { toNextDue } from './next-due.helpers';
 import {
@@ -131,7 +130,7 @@ export function restartRecurringTask(task: Task, moment: CompletionMoment): Task
 
 const newStepSettings: Pick<
   StepRequest,
-  'loopCount' | 'waitForDone' | 'runsInBackground' | 'announcesStart'
+  'loopCount' | 'waitForDone' | 'runsInBackground' | 'announcesStart' | 'startSounds' | 'music'
 > & { loopCount: number; waitForDone: boolean } = {
   loopCount: defaultStepLoopCount,
   waitForDone: defaultStepWaitForDone,
@@ -149,7 +148,10 @@ export function keepStepSettings(savedSteps: Step[], stepRequests: StepRequest[]
     const waitForDone = stepRequest.waitForDone ?? saved.waitForDone;
     const runsInBackground = stepRequest.runsInBackground ?? saved.runsInBackground;
     const announcesStart = stepRequest.announcesStart ?? saved.announcesStart;
-    return { ...stepRequest, loopCount, waitForDone, runsInBackground, announcesStart };
+    const startSounds = stepRequest.startSounds ?? saved.startSounds;
+    const music = stepRequest.music ?? saved.music;
+    const flags = { waitForDone, runsInBackground, announcesStart };
+    return { ...stepRequest, loopCount, ...flags, startSounds, music };
   });
 }
 
@@ -174,23 +176,6 @@ export function keepStepProgress(
       isSameOuterGroup: hasSameOuterGroup(placeBefore, { groupId: stepEdit.groupId, groups }),
     });
     return { ...stepEdit, ...kept };
-  });
-}
-
-export function isDoneStepChanged(savedSteps: Step[], stepEdits: StepEdit[]): boolean {
-  const doneSteps = savedSteps.filter(step => step.status === 'done');
-  return doneSteps.some(doneStep => {
-    const requested = stepEdits.find(stepEdit => stepEdit.id === doneStep.id);
-    const isSame =
-      requested === undefined ||
-      (requested.title === doneStep.title &&
-        requested.estimateSeconds === doneStep.estimateSeconds &&
-        requested.loopCount === doneStep.loopCount &&
-        requested.waitForDone === doneStep.waitForDone &&
-        (requested.runsInBackground ?? defaultStepRunsInBackground) ===
-          (doneStep.runsInBackground ?? defaultStepRunsInBackground) &&
-        isAnnouncementOn(requested.announcesStart) === isAnnouncementOn(doneStep.announcesStart));
-    return !isSame;
   });
 }
 

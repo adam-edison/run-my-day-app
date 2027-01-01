@@ -1,43 +1,19 @@
 import { createMusicPlayerSetup, noMusic } from './music-player-setup.helpers';
-import { toPlaylistRequest, toSoundRequest } from './music-player-requests.helpers';
+import { toSoundRequest } from './music-player-requests.helpers';
+import {
+  pausedChoices,
+  pausedSound,
+  pauses,
+  playingSound,
+  refused,
+  refusedChoices,
+  requestState,
+  saved,
+  soundEnds,
+  switched,
+  trackChoices,
+} from './music-player-transitions.helpers';
 import type { MusicPlayerPorts } from './music-player.domain';
-
-const silenced = { target: 'silent', actions: ['clearQueue', 'removeMusic'] } as const;
-
-const fileGone = ['forgetFile', 'showFileMissing'] as const;
-
-const saved = ['saveTracks', 'recordSavedTracks', 'savePlace'] as const;
-
-const trackChoices = {
-  nextRequested: [
-    {
-      guard: 'hasNext',
-      target: 'sounding',
-      reenter: true,
-      actions: ['releaseFromRun', 'goToNext'],
-    },
-    silenced,
-  ],
-  previousRequested: {
-    target: 'sounding',
-    reenter: true,
-    actions: ['releaseFromRun', 'goToPrevious'],
-  },
-} as const;
-
-const pauses = {
-  pauseRequested: { target: 'paused', actions: ['pauseSound', 'releaseFromRun', ...saved] },
-  runPaused: { target: 'paused', actions: ['holdForRun', 'pauseSound', ...saved] },
-} as const;
-
-const runEnded = { guard: 'isHeldByRun', actions: ['releaseFromRun', ...saved] } as const;
-
-const playingSound = {
-  target: 'playing',
-  actions: ['recordPlaying', 'restoreFile', ...saved],
-} as const;
-
-const pausedSound = { target: 'paused', actions: saved } as const;
 
 export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
   return createMusicPlayerSetup(ports).createMachine({
@@ -45,7 +21,7 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
     context: noMusic,
     initial: 'closed',
     states: {
-      closed: { on: { opened: 'open' } },
+      closed: { on: { opened: 'open', runMusicChanged: { actions: 'keepRunMusic' } } },
       open: {
         type: 'parallel',
         on: {
@@ -56,19 +32,38 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
           music: {
             initial: 'restoring',
             on: {
-              tracksRequested: {
-                target: '.sounding',
-                actions: 'recordLibraryTracks',
-              },
-              queueReady: { target: '.sounding', actions: 'recordPlaylistTracks' },
+              tracksRequested: [
+                { guard: 'isRunPlaying', actions: 'showRunPlaying' },
+                { target: '.sounding', actions: 'recordLibraryTracks' },
+              ],
+              queueReady: [
+                {
+                  guard: 'isLoadedSilently',
+                  target: '.held',
+                  actions: ['recordPlaylistTracks', ...saved],
+                },
+                { target: '.sounding', actions: 'recordPlaylistTracks' },
+              ],
+              runMusicChanged: [
+                { guard: 'isSwitchedToSound', target: '.sounding', actions: switched },
+                { guard: 'isSwitchedToHeld', target: '.held', actions: switched },
+                { guard: 'isSwitched', target: '.silent', actions: switched },
+                { actions: 'followRunMusic' },
+              ],
             },
             states: {
               restoring: {
+                id: 'restoring',
                 invoke: { src: 'readMusic' },
                 on: {
+                  runMusicChanged: { actions: 'keepRunMusic' },
                   musicRead: [
-                    { guard: 'hasSavedTrack', target: 'held', actions: 'restoreMusic' },
-                    { target: 'silent' },
+                    {
+                      guard: 'hasSavedTrack',
+                      target: 'held',
+                      actions: ['restoreMusic', 'raiseKeptRunMusic'],
+                    },
+                    { target: 'silent', actions: ['restoreMusic', 'raiseKeptRunMusic'] },
                   ],
                 },
               },
@@ -76,13 +71,12 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
               held: {
                 id: 'held',
                 on: {
-                  ...trackChoices,
-                  runEnded,
-                  playRequested: { target: 'sounding', actions: 'releaseFromRun' },
-                  runResumed: {
-                    guard: 'isHeldByRun',
+                  ...refusedChoices,
+                  playRequested: [refused, { target: 'sounding', actions: 'recordPlayWish' }],
+                  runMusicChanged: {
+                    guard: 'isMusicStarted',
                     target: 'sounding',
-                    actions: 'releaseFromRun',
+                    actions: ['followRunMusic', 'releaseFromRun'],
                   },
                   seekRequested: { actions: ['recordMove', ...saved] },
                 },
@@ -96,7 +90,6 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
                 initial: 'starting',
                 on: {
                   ...trackChoices,
-                  runEnded,
                   soundMoved: [
                     {
                       guard: 'isPlayDue',
@@ -107,35 +100,13 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
                   ],
                   soundJumped: { actions: 'recordMove' },
                   seekRequested: { actions: ['seekSound', 'recordMove', ...saved] },
-                  soundEnded: [
-                    {
-                      guard: 'hasNext',
-                      target: 'sounding',
-                      reenter: true,
-                      actions: ['recordPlayAtEnd', 'goToNext'],
-                    },
-                    { ...silenced, actions: ['recordPlayAtEnd', ...silenced.actions] },
-                  ],
-                  fileUnplayable: [
-                    { guard: 'hasNext', target: 'sounding', reenter: true, actions: 'dropTrack' },
-                    {
-                      guard: 'hasNothingPlayed',
-                      target: 'silent',
-                      actions: ['showNothingPlays', 'clearQueue', 'removeMusic'],
-                    },
-                    silenced,
-                  ],
-                  fileGone: [
-                    {
-                      guard: 'hasNext',
-                      target: 'sounding',
-                      reenter: true,
-                      actions: [...fileGone, 'dropTrack'],
-                    },
-                    { ...silenced, actions: [...fileGone, ...silenced.actions] },
-                  ],
+                  ...soundEnds,
                   accessRefused: [
-                    { guard: 'isKept', target: 'held', actions: ['showNoAccess', ...saved] },
+                    {
+                      guard: 'isKept',
+                      target: 'held',
+                      actions: ['showNoAccess', 'recordPauseWish', ...saved],
+                    },
                     { target: 'silent', actions: ['showNoAccess', 'clearQueue', 'removeMusic'] },
                   ],
                   pageHidden: { actions: saved },
@@ -147,58 +118,12 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
                   playing: {
                     on: { ...pauses, soundPlaying: playingSound, soundPaused: pausedSound },
                   },
-                  paused: {
-                    on: {
-                      soundPlaying: playingSound,
-                      soundEnded: {},
-                      fileUnplayable: {
-                        guard: 'hasNext',
-                        target: '#held',
-                        actions: ['dropTrack', ...saved],
-                      },
-                      fileGone: {
-                        guard: 'hasNext',
-                        target: '#held',
-                        actions: [...fileGone, 'dropTrack', ...saved],
-                      },
-                      playRequested: {
-                        target: 'starting',
-                        actions: ['releaseFromRun', 'resumeSound'],
-                      },
-                      runResumed: {
-                        guard: 'isHeldByRun',
-                        target: 'starting',
-                        actions: ['releaseFromRun', 'resumeSound'],
-                      },
-                    },
-                  },
+                  paused: { on: pausedChoices },
                 },
               },
             },
           },
-          request: {
-            initial: 'idle',
-            on: {
-              playlistRequested: [
-                { guard: 'hasNoPlaces', target: '.idle', actions: 'showEmptyPlaylist' },
-                { target: '.matching', actions: 'recordRequest' },
-              ],
-              tracksRequested: '.idle',
-            },
-            states: {
-              idle: {},
-              matching: {
-                invoke: {
-                  src: 'matchPlaylist',
-                  input: ({ context }) => toPlaylistRequest(context),
-                },
-                on: {
-                  queueReady: 'idle',
-                  matchFailed: { target: 'idle', actions: 'showMatchMessage' },
-                },
-              },
-            },
-          },
+          request: requestState,
         },
       },
     },

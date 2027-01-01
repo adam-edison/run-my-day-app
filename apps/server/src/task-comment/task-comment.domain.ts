@@ -12,7 +12,8 @@ import type { api } from '../api/api.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
-import type { OpenTaskLockServiceInterface, TaskRepositoryInterface } from '../task/task.domain';
+import type { OpenTaskLockServiceInterface } from '../task/open-task-lock.domain';
+import type { TaskRepositoryInterface } from '../task/task.domain';
 
 export interface NewTaskComment extends Omit<AddTaskCommentRequest, 'editEventId'> {
   userId: string;

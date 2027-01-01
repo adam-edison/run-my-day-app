@@ -18,13 +18,13 @@ describe('the default sound', () => {
     ]);
   });
 
-  it('is Correct at 100% until you change it', () => {
-    expect(toDefaultSoundSettings(undefined)).toEqual({ sound: 'correct', volume: 100 });
+  it('is Correct until you change it', () => {
+    expect(toDefaultSoundSettings(undefined)).toEqual({ sound: 'correct' });
   });
 
-  it('is Correct when the app no longer has the saved sound, and keeps the volume', () => {
-    const settings = toDefaultSoundSettings({ sound: 'whistle', volume: 30 });
+  it('is Correct when the app no longer has the saved sound', () => {
+    const settings = toDefaultSoundSettings({ sound: 'whistle' });
 
-    expect(settings).toEqual({ sound: 'correct', volume: 30 });
+    expect(settings).toEqual({ sound: 'correct' });
   });
 });

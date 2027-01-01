@@ -1,12 +1,14 @@
 import { compareMilestones } from '../github/build-order.domain';
 import type { ProjectTicket } from '../github/github.domain';
 import { moveToMilestone, readBuildOrder, setTicketsInProgress } from './build-order';
+import { saveNewBuild } from './build-store';
 import { removeLeftoverContainers } from './containers';
 import { removeHandTest } from './hand-tests/hand-test-store';
 import { removeTicketScreenshots } from './hand-tests/screenshot-files';
 import {
   describeTicket,
   findCurrentMilestone,
+  listAreaLabels,
   listStreamChoices,
   parseStreamNumber,
   pickNextTicket,
@@ -59,7 +61,9 @@ export async function holdNextTicket(
 
       if (next.kind === 'picked' && !isAfterMilestone(next.ticket, milestone)) {
         const { stream, ticket } = next;
-        holdTicket(database, { stream, ticketNumber: ticket.number, ticketTitle: ticket.title });
+        const ticketNumber = ticket.number;
+        holdTicket(database, { stream, ticketNumber, ticketTitle: ticket.title });
+        saveNewBuild(database, { ticketNumber, areas: listAreaLabels(ticket), state: 'planning' });
       }
 
       return next;

@@ -22,9 +22,9 @@ export async function openDeviceLabels({
   const { store, outbox } = await deviceData.whenOpen();
   const loadedAt = '2026-12-28T08:00:00.000Z';
   const music = { playlists: [], playedTracks: [] };
-  const defaultSound = { sound: 'correct', volume: 100 } as const;
+  const defaultSound = { sound: 'correct' } as const;
   const others = { ...music, routines: [], blocks: [], history: [], defaultSound, loadedAt };
-  store.replaceWithServerCopy({ ...others, tasks, taskViews, labels });
+  store.replaceWithServerCopy({ ...others, tasks, taskViews, labels, ownSounds: [] });
   const queueChange = vi.fn();
   const deviceLoader = createOpenDeviceLoader(deviceData, queueChange);
   const clock = { now: () => new Date('2026-12-28T08:00:00.000Z') };

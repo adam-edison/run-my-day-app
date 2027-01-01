@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { PageMessage } from '../../layout/components/PageMessage.component';
 import type { StepEditorProps } from '../task.domain';
+import { STEP_NOT_FOUND } from '../task.messages';
 import { StepGroupSettings } from './StepGroupSettings.component';
 import { StepSettings } from './StepSettings.component';
 
@@ -15,7 +16,9 @@ export function StepEditor({
   isTaskOpen,
   statusAccess,
   saveStatus,
+  onOpenSounds,
   onBack,
+  onOpenMusic,
 }: StepEditorProps) {
   const [isUngrouped, setIsUngrouped] = useState(false);
 
@@ -34,6 +37,8 @@ export function StepEditor({
           canEdit={isTaskOpen && step.status !== 'done'}
           statusAccess={statusAccess}
           saveStatus={saveStatus}
+          onOpenSounds={onOpenSounds}
+          onOpenMusic={onOpenMusic}
         />
       </View>
     );
@@ -57,5 +62,5 @@ export function StepEditor({
     );
   }
 
-  return <PageMessage kind="empty" message="This step is no longer in the task." />;
+  return <PageMessage kind="empty" message={STEP_NOT_FOUND} />;
 }

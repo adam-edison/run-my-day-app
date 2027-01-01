@@ -22,8 +22,8 @@ export function toKeptCopy(
   const keptBlocks = withRefusedItemsKept(server.blocks, device.blocks, refusedItemIds);
   const viewIds = taskViews.map(view => view.id);
   const blocks = keptBlocks.map(block => withKnownViews(block, viewIds));
-  const { playedTracks, labels } = server;
-  return { tasks, routines, taskViews, playlists, playedTracks, blocks, labels };
+  const { playedTracks, labels, ownSounds } = server;
+  return { tasks, routines, taskViews, playlists, playedTracks, blocks, labels, ownSounds };
 }
 
 function isFittingRoutine(routine: SavedRoutine, serverEntries: SavedEntries<TaskView>): boolean {

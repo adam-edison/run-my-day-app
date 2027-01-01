@@ -61,9 +61,11 @@ mockup are samples.
 ### Where things are
 
 - The bottom bar has Home, Plan, the + button, Progress, and Music.
-- Plan has Routines, Blocks, Tasks, and Notes.
+- Plan has Schedule, Routines, Blocks, Tasks, and Notes. Only the pictures of Schedule and Blocks show
+  Schedule in the upper bar. The other pictures are older.
 - Progress has Progress, Reports, Trophies, History, and Metrics.
-- Music has Library and Playlists. Library shows tracks, artists, albums, or genres.
+- Music has Library, Playlists, and Sounds. Library shows tracks, artists, albums, or genres. Sounds
+  shows your own sound files, which never show in Library.
 - History shows each run as one row, with an arrow after its name. Pressing the row opens or closes it.
   - A run says "Complete", "Stopped", or "In progress". A skipped step or task says "Skipped".
   - A block is one row too, with its routines and tasks inside. It says "Ended" or "In progress". A
@@ -90,6 +92,8 @@ mockup are samples.
 - Settings has the page "Announcements". It shows the download of the voice, and how many
   announcements are prepared, with the same progress bar as the scan of the music library. It always
   shows both, also when no announcement is prepared yet.
+  - Between "Voice" and "Prepared" is "Voice volume". Its slider goes from 0% to 100%. The play
+    button next to it says a short sentence at that volume, also before the voice is downloaded.
   - "Voice" and "Prepared" also show how much space each of them uses.
   - Below them, "Space used" shows how much space the voice and the announcements use together.
   - "Space limit" opens a dialog with the limit. The limit includes the voice. The minus and plus
@@ -100,7 +104,7 @@ mockup are samples.
     progress bar. A note below the rows says which announcements the app keeps.
   - Below these rows is the default sound, which plays when the voice is unavailable. Its slider sets the volume,
     from 0% to 100%.
-  - Then come the ten sounds of the app. Pressing a name picks that sound, and a check mark shows it.
+  - Then come the "Built-in sounds". Pressing a name picks that sound, and a check mark shows it.
     The play button only plays the sound.
   - The last part is "Your own sound, only on this device". "Choose a file" opens the files of the
     device. The chosen file then has a row like the other sounds, and is picked.
@@ -113,6 +117,15 @@ mockup are samples.
   - Below this row, each chosen calendar has its own row with the time when it was last read.
   - A chosen calendar that is gone from Google stays in the sheet, last, with "No longer in Google",
     until you remove it. A note at the top of the page says so too.
+- The page of a step has the row "Sounds and vibrations" below "When it starts". It shows what plays, in
+  its order, and opens a page with the list. The row is hidden while "When it starts" is off.
+  - Each row of the list moves by dragging, and has an X that removes it. A sound also has a play button.
+  - "Add a sound" opens a window with your own sounds, a row that opens a search of the tracks in the
+    Library, and the "Built-in sounds".
+  - The row "Announcement" is the spoken name of the step. "Add the announcement" shows only while the
+    list has no announcement.
+- Each row on the Sounds page has a play button and a menu with "Rename", "Choose another file", and
+  "Remove". A sound whose file is not on this device shows "Not on this device" and "Choose a file".
 - A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
   every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.
@@ -126,13 +139,22 @@ mockup are samples.
     music bar. The other pictures still show an older bar of the running step, with a music icon.
 - A track in the Library has a + button on its left, which adds it to a playlist, and a play button on
   its right. While the track plays, the play button is a pause button.
+  - While a routine runs, pressing a play button in the Library, in a list in it, or in a playlist
+    plays nothing. A message at the bottom says: "You can't play music from the library while a
+    routine is running." While the routine is paused, the play buttons work again.
+  - The track that plays now still has its pause button.
+- A step and a routine always have a music setting. It is "What is already playing" at first. You can
+  change it to "No music" or a playlist, and on a step also to one track.
+  - A step with a playlist shows "Start" and "When the playlist ends". A step with one track shows
+    only "When the track ends".
+  - The Music page of a routine without a playlist shows only this setting.
 - Pressing a track in the Library opens Track details. Holding it or right-clicking it does the same.
   - Until #761, Track details only shows the values, as text without boxes and without Save. It also
     shows the album artist, the disc number, the track number, the length, and the date added.
   - Track details also shows how many times the track has played, and the day it last played. These two
     values are always text.
 - A track has a red warning icon on the left of its length when its file is missing on this device.
-  A playlist and the Library both show it. The title keeps its normal color.
+  A playlist, the Library, and the list of sounds of a step show it. The title keeps its normal color.
 - A task view in a routine is one row, with the time of its tasks up to the limit of the view.
   Pressing the row opens the Tasks page with that view chosen (#705). The plan of a view waits for its
   own design (#961).
@@ -195,6 +217,30 @@ mockup are samples.
   - Its nested tags are hidden during the drag, and move with it.
 - A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
   no handles.
+- The three-dot menu of a block has Plan, which opens the plan of that block. It looks like the
+  plan of a task view, with the name of the block at the top.
+  - It has Week and Month, and opens on Week. It has no Year, because the calendar is read at most 90
+    days ahead.
+  - Week shows when the block starts on each day, and its routines and tasks with their times. Month
+    shows the time that its work takes on each day. Pressing a day shows its routines and tasks below.
+  - A day shows the time that the work takes and the time that the block has, such as "1 h 42 min of
+    1 h 50 min". An overbooked day also shows "over by 12 min" above that, and its time in Month is red.
+  - A task that the block starts but does not finish shows both times, such as "3 min of 15 min".
+  - A day without the block says "Not on this day". Today says "Ended" after the block has ended.
+  - Under the last day, a line says until when the calendar has been read.
+- Schedule shows the blocks ahead, with the work expected in each (#637). Its sample day has a block
+  every half hour.
+  - It has Day and Week, and opens on today in Day. Day lists the routines and tasks under each block.
+    Week shows only the blocks. Pressing a block opens its page.
+  - A block shows the time that its work takes and the time that it has, such as "24 min of 30 min". An
+    overbooked block shows "over by 7 min" in its place.
+  - A task that a block starts but does not finish shows both times, such as "3 min of 15 min". The rest
+    is in the next block that plays it.
+  - A block that has ended is not listed. The block that runs now has the color of what runs now.
+  - Under the last day, a line says until when the calendar has been read.
+  - "Too full" lists only the overbooked blocks, under their days.
+  - "Unscheduled" lists the tasks that no block reaches before their due date, under the reason.
+  - "Too full", "Unscheduled", and the plan of one block each have their own ticket.
 - The three-dot menu of a view that you made has Plan, which opens the plan of that view (#961). The
   other views do not have it.
   - The plan shows whether the tasks of the view work together as a schedule. It has Week, Month, and

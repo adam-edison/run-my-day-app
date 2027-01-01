@@ -29,8 +29,9 @@ describe('server copy in the device store on SQLite', () => {
       blocks: [],
       playedTracks: [],
       labels: [],
+      ownSounds: [],
       history: [],
-      defaultSound: { sound: 'correct', volume: 100 } as const,
+      defaultSound: { sound: 'correct' } as const,
       loadedAt,
     });
 
@@ -52,8 +53,9 @@ describe('server copy in the device store on SQLite', () => {
       blocks: [],
       playedTracks: [],
       labels: [],
+      ownSounds: [],
       history: [],
-      defaultSound: { sound: 'correct', volume: 100 } as const,
+      defaultSound: { sound: 'correct' } as const,
       loadedAt,
     };
     store.replaceWithServerCopy({ ...rest, tasks });
@@ -79,8 +81,9 @@ describe('server copy in the device store on SQLite', () => {
       blocks: [],
       playedTracks: [],
       labels: [],
+      ownSounds: [],
       history: [],
-      defaultSound: { sound: 'correct', volume: 100 } as const,
+      defaultSound: { sound: 'correct' } as const,
       loadedAt,
     };
     const vitamins = toDeviceTask(vitaminsId, 'Vitamins');

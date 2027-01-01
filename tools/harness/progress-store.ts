@@ -67,6 +67,15 @@ const CREATE_FINISHED_TICKETS = `
   )
 `;
 
+const CREATE_TICKET_BUILDS = `
+  CREATE TABLE IF NOT EXISTS ticket_builds (
+    ticket_number INTEGER PRIMARY KEY,
+    areas TEXT NOT NULL,
+    state TEXT NOT NULL,
+    asked_at TEXT
+  )
+`;
+
 const CREATE_READ_TEST_RUNS = `
   CREATE TABLE IF NOT EXISTS read_test_runs (
     run_id INTEGER NOT NULL,
@@ -128,6 +137,7 @@ export function openProgressStore(databasePath: string): DatabaseSync {
   database.exec(CREATE_STREAM_PLACES);
   database.exec(CREATE_USED_COMPUTERS);
   database.exec(CREATE_FINISHED_TICKETS);
+  database.exec(CREATE_TICKET_BUILDS);
   database.exec(CREATE_READ_TEST_RUNS);
   database.exec(CREATE_FLAKY_TEST_TICKETS);
   database.exec(CREATE_HAND_TEST_TABLES);
@@ -203,6 +213,8 @@ export function freeStream(database: DatabaseSync, stream: number): HeldTicket |
   removePostTimes.run(row.ticket_number);
   const removeFinish = database.prepare('DELETE FROM finished_tickets WHERE ticket_number = ?');
   removeFinish.run(row.ticket_number);
+  const removeBuild = database.prepare('DELETE FROM ticket_builds WHERE ticket_number = ?');
+  removeBuild.run(row.ticket_number);
   return toHeldTicket(row);
 }
 

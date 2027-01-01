@@ -23,6 +23,7 @@ export default function RoutineEditor() {
           onOpenSettings={() =>
             router.push({ pathname: '/routines/[id]/settings', params: { id } })
           }
+          onOpenMusic={() => router.push({ pathname: '/routines/[id]/music', params: { id } })}
         />
       </TrailContext>
     </ScreenLayout>

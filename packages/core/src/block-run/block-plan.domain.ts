@@ -120,6 +120,17 @@ export type NextStep =
   | { type: 'step'; step: RunStep; progress: BlockProgress }
   | { type: 'over'; progress: BlockProgress };
 
+export interface StepAhead {
+  step: RunStep;
+  openSteps: RunStep[];
+}
+
+export interface PassAhead {
+  steps: StepAhead[];
+  progress: BlockProgress;
+  moment: BlockMoment;
+}
+
 export interface PlayedStep {
   outcome: 'done' | 'skipped';
   playedSeconds: number;

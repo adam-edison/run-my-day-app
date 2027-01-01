@@ -5,6 +5,7 @@ import type { StreamNumbers } from './stream-place.domain';
 import type { SessionOptions } from './stream-session.domain';
 
 const AREA_LABEL_PREFIX = 'area: ';
+const MOST_TICKETS_IN_AN_AREA = 2;
 
 export interface OutsideProgram {
   path: string;
@@ -92,9 +93,17 @@ export function pickNextTicket<Ticket extends BuildOrderTicket>(
   }
 
   const heldNumbers = new Set(heldTickets.map(held => held.ticketNumber));
-  const unfinishedAreas = collectUnfinishedAreas(buildOrder, heldNumbers);
+  const unfinished = buildOrder.filter(
+    ticket => heldNumbers.has(ticket.number) || isStartedAndBlocked(ticket)
+  );
+  const held = buildOrder.filter(ticket => heldNumbers.has(ticket.number));
+  const unfinishedAreas = new Set(unfinished.flatMap(listAreaLabels));
   const startable = buildOrder.filter(
-    ticket => !heldNumbers.has(ticket.number) && !isBlocked(ticket) && isWaitingForStream(ticket)
+    ticket =>
+      !heldNumbers.has(ticket.number) &&
+      !isBlocked(ticket) &&
+      isWaitingForStream(ticket) &&
+      hasRoomInAreas(ticket, held)
   );
   const byOverlap = startable.sort(
     (first, second) =>
@@ -132,6 +141,14 @@ export function describeStreamCount(count: number): string {
   return count === 1 ? '1 stream' : `${count} streams`;
 }
 
+export function listAreaLabels({ labels }: Pick<BuildOrderTicket, 'labels'>): string[] {
+  return labels.filter(label => label.startsWith(AREA_LABEL_PREFIX));
+}
+
+export function hasSharedArea(first: string[], second: string[]): boolean {
+  return first.length === 0 || second.length === 0 || first.some(area => second.includes(area));
+}
+
 function describeFullStreams(count: number): string {
   return count === 1 ? 'The only stream holds a ticket.' : `All ${count} streams hold a ticket.`;
 }
@@ -141,15 +158,13 @@ function findFreeStream(heldTickets: HeldTicket[], streams: number[]): number | 
   return streams.find(stream => !busyStreams.has(stream));
 }
 
-function collectUnfinishedAreas(
-  buildOrder: BuildOrderTicket[],
-  heldNumbers: Set<number>
-): Set<string> {
-  const unfinished = buildOrder.filter(
-    ticket => heldNumbers.has(ticket.number) || isStartedAndBlocked(ticket)
-  );
-  const areas = unfinished.flatMap(listAreaLabels);
-  return new Set(areas);
+function hasRoomInAreas(ticket: BuildOrderTicket, held: BuildOrderTicket[]): boolean {
+  const ownAreas = listAreaLabels(ticket);
+  const areas = ownAreas.length === 0 ? held.flatMap(listAreaLabels) : ownAreas;
+  return areas.every(area => {
+    const inArea = held.filter(other => hasSharedArea([area], listAreaLabels(other)));
+    return inArea.length < MOST_TICKETS_IN_AN_AREA;
+  });
 }
 
 function isStartedAndBlocked(ticket: BuildOrderTicket): boolean {
@@ -169,10 +184,6 @@ function countSharedAreas(ticket: BuildOrderTicket, unfinishedAreas: Set<string>
   return areas.length === 0
     ? unfinishedAreas.size
     : areas.filter(area => unfinishedAreas.has(area)).length;
-}
-
-function listAreaLabels(ticket: BuildOrderTicket): string[] {
-  return ticket.labels.filter(label => label.startsWith(AREA_LABEL_PREFIX));
 }
 
 function describeNoStart(buildOrder: BuildOrderTicket[], heldNumbers: Set<number>): string {

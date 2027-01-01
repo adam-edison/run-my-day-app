@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+
+import { toVoiceMoment } from '../../src/announcement/announcement';
+import { toQueues } from '../_fixtures/announcement/played-queues';
+
+describe('the moments when the app speaks', () => {
+  it('speaks during an announcement, and is silent before and after it', () => {
+    const queues = toQueues([{ sound: 'speech', startsAt: 1000, endsAt: 1600 }]);
+
+    expect(toVoiceMoment(queues, { now: 400, leadMilliseconds: 0 })).toEqual({
+      isSpeaking: false,
+      changesAt: 1000,
+    });
+    expect(toVoiceMoment(queues, { now: 1000, leadMilliseconds: 0 })).toEqual({
+      isSpeaking: true,
+      changesAt: 1600,
+    });
+    expect(toVoiceMoment(queues, { now: 1600, leadMilliseconds: 0 })).toEqual({
+      isSpeaking: false,
+      changesAt: null,
+    });
+  });
+
+  it('is silent in the half second between two names', () => {
+    const queues = toQueues([
+      { sound: 'speech', startsAt: 0, endsAt: 600 },
+      { sound: 'default', startsAt: 1100, endsAt: 1600 },
+    ]);
+
+    expect(toVoiceMoment(queues, { now: 0, leadMilliseconds: 0 })).toEqual({
+      isSpeaking: true,
+      changesAt: 600,
+    });
+    expect(toVoiceMoment(queues, { now: 600, leadMilliseconds: 0 })).toEqual({
+      isSpeaking: false,
+      changesAt: 1100,
+    });
+    expect(toVoiceMoment(queues, { now: 1100, leadMilliseconds: 0 })).toEqual({
+      isSpeaking: true,
+      changesAt: 1600,
+    });
+  });
+
+  it('speaks from the first sound of a list until the end of its last sound', () => {
+    const whistle = { id: 'whistle', type: 'builtInSound' as const, name: 'magic' as const };
+    const sounds = [
+      { sound: whistle, startsAt: 1000, endsAt: 1800 },
+      { sound: { type: 'speech' as const, text: 'Shower' }, startsAt: 1800, endsAt: 2400 },
+    ];
+    const queues = toQueues([{ startsAt: 1000, endsAt: 2400, sounds }]);
+
+    expect(toVoiceMoment(queues, { now: 1000, leadMilliseconds: 0 })).toEqual({
+      isSpeaking: true,
+      changesAt: 2400,
+    });
+    expect(toVoiceMoment(queues, { now: 1800, leadMilliseconds: 0 })).toEqual({
+      isSpeaking: true,
+      changesAt: 2400,
+    });
+  });
+
+  it('never speaks for a list that plays nothing', () => {
+    const queues = toQueues([{ startsAt: 1000, endsAt: 1000, sounds: [] }]);
+
+    expect(toVoiceMoment(queues, { now: 950, leadMilliseconds: 75 })).toEqual({
+      isSpeaking: false,
+      changesAt: null,
+    });
+  });
+
+  it('never speaks when no announcement has a time', () => {
+    expect(toVoiceMoment(toQueues([null]), { now: 0, leadMilliseconds: 0 })).toEqual({
+      isSpeaking: false,
+      changesAt: null,
+    });
+  });
+});

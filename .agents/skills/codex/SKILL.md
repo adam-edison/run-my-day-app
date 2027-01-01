@@ -28,7 +28,7 @@ codex exec -c model_reasoning_effort=medium -s workspace-write -C <worktree> "<t
 ```
 
 - Codex writes the code and runs the static checks. Claude runs the tests with section 1 of the `verify-ticket` skill, because the sandbox of Codex blocks Docker and Chromium.
-- Codex does step 4 of the `build-ticket` skill. Claude does the rest of that skill, because the sandbox cannot write to git, and then follows the `verify-ticket` and `open-pull-request` skills.
+- Codex does step 5 of the `build-ticket` skill. Claude does the rest of that skill, because the sandbox cannot write to git, and then follows the `verify-ticket` and `open-pull-request` skills.
 
 ## Usage limit
 

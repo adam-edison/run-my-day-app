@@ -1,3 +1,4 @@
+import { toCopiedStartSounds } from '../task/start-sound.helpers';
 import type { StepItem, StepPasteInput, StepPastePosition, StepPlace } from './step-draft.domain';
 import {
   isPlaceAllowed,
@@ -66,7 +67,8 @@ function toPastedItem(item: StepItem, groupKey: string | null, toKey: () => stri
 
   if (item.type === 'step') {
     const step = toFreshStep(item.step, key);
-    return { type: 'step', step: { ...step, groupId: groupKey } };
+    const copied = toCopiedStartSounds(item.step, key, toKey);
+    return { type: 'step', step: { ...step, ...copied, groupId: groupKey } };
   }
 
   const group = { ...item.group, key, parentGroupId: groupKey ?? undefined };

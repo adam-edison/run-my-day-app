@@ -1,5 +1,5 @@
 import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
-import { checkBlockRun } from './_fixtures/block-layout';
+import { checkBlockRun, checkSchedulePage } from './_fixtures/block-layout';
 import { readBox } from './_fixtures/boxes';
 import { blocksCalendarMenu, calendarTest, readAheadDialog } from './_fixtures/calendar';
 import { checkLabelPages } from './_fixtures/label-layout';
@@ -11,9 +11,9 @@ calendarTest.use({ timezoneId: 'Etc/GMT+11' });
 
 calendarTest(
   'nothing on the account pages, on the Settings pages, in their menus and dialogs, ' +
-    'or in the run of a calendar block is cut off, overlaps, or lies under a bar',
+    'in the run of a calendar block, or in Schedule is cut off, overlaps, or lies under a bar',
   async ({ page, google }) => {
-    calendarTest.setTimeout(150_000);
+    calendarTest.setTimeout(210_000);
     const account = {
       name: 'Ada',
       email: 'settings-layout@example.com',
@@ -89,6 +89,11 @@ calendarTest(
       expect((await readBox(again)).height).toBeGreaterThanOrEqual(44);
       const volume = page.getByRole('slider', { name: 'Volume of the default sound' });
       expect((await readBox(volume)).height).toBeGreaterThanOrEqual(44);
+      const voice = page.getByRole('slider', { name: 'Voice volume' });
+      await expect(voice).toBeInViewport({ ratio: 1 });
+      expect((await readBox(voice)).height).toBeGreaterThanOrEqual(44);
+      const playVoice = page.getByRole('button', { name: 'Play the voice' });
+      expect((await readBox(playVoice)).height).toBeGreaterThanOrEqual(44);
       const play = page.getByRole('button', { name: 'Play Magic' });
       expect((await readBox(play)).height).toBeGreaterThanOrEqual(44);
     });
@@ -166,6 +171,8 @@ calendarTest(
     });
 
     await checkBlockRun(page, { google, longName });
+    await waitForRequestsLeft(page, 110);
+    await checkSchedulePage(page, { google, longName });
     await waitForRequestsLeft(page, 110);
 
     await checkScreen(page, 'the window for days to read ahead, with an error', async () => {

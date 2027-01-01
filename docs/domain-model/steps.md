@@ -177,9 +177,27 @@ Thursday  the app reads a block with the routine, on Saturday
 Saturday  the block starts, and you hear "Water the plants"
 ```
 
-You pick the default sound from ten sounds: Correct, Toast, Success, Phone, Wine glass, Game chime, Chime, Swift gesture, Emergence, and Magic. The default sound is Correct until you pick another one. You also set its volume, from 0% to 100%. The volume is 100% until you change it. It never changes how loud the speech and the music are.
+You pick the default sound from ten sounds: Correct, Toast, Success, Phone, Wine glass, Game chime, Chime, Swift gesture, Emergence, and Magic. The default sound is Correct until you pick another one. The picked sound is the same on all your devices.
 
-The picked sound and the volume are the same on all your devices. They are two separate settings: when one device changes the sound and another device changes the volume, both changes are kept.
+You set two volumes, from 0% to 100%: the volume of the voice, and the volume of the default sound. Each one is 100% until you change it. The volume of the voice changes only the speech, and the volume of the default sound changes only the default sound. Neither one changes how loud the music is.
+
+Each device has its own two volumes. When you change a volume on one device, your other devices keep theirs.
+
+```text
+You set the voice to 60% on the phone          -> the phone speaks at 60%, the laptop at 100%
+You set the default sound to 30% on the phone  -> the phone plays it at 30%, the laptop at 100%
+You pick "Toast" on the phone                  -> the phone and the laptop play "Toast"
+```
+
+When the app creates speech, it makes each sentence as loud as possible without crackling. At 100%, you hear the speech as loud as the app created it.
+
+```text
+The loudest moment of a sentence is at 45% of the highest level   -> the app raises it to 95%
+The loudest moment of a sentence is at 120% of the highest level  -> the app lowers it to 95%
+A sentence is silent                                              -> it stays silent
+```
+
+In the settings, you can play a test sentence, "This is how loud the voice is.", at the volume of the voice.
 
 You can also choose a sound file of your own as the default sound. The device keeps a copy of it, and only that device plays it. Your other devices keep the sound that you picked from the ten. Each device has at most one sound of your own, and a new file replaces it. When you pick one of the ten sounds again, your own sound stays in the list. When a device loses its copy of your own sound, it plays the sound that you picked from the ten.
 
@@ -196,9 +214,9 @@ You pick "Phone" on the phone          -> the phone and the laptop play "Phone"
 5 s to 6 s  it fades out
 ```
 
-You can change the sound and the volume during a run. You hear the change the next time the default sound plays.
+You can change the sound and the volumes during a run. You hear another sound the next time the default sound plays. You hear another volume right away, also in the middle of an announcement.
 
-You can try out each sound in the settings, also while a run is paused. The run then stays paused. A sound that you try out never overlaps an announcement: it starts half a second after the announcement ends, and an announcement that falls due waits until half a second after the sound ends. When you try out another sound, the first one stops.
+You can try out the test sentence and each default sound in the settings, also while a run is paused. The run then stays paused. A sound that you try out never overlaps an announcement: it starts half a second after the announcement ends, and an announcement that falls due waits until half a second after the sound ends. When you try out another sound, the first one stops.
 
 Every announcement's text is a template you can edit. A template is limited to 200 characters, so an announcement lasts under about 15 seconds of speech. Each announcement has its own variables:
 
@@ -252,7 +270,7 @@ Breathing task
 13 s  "In"
 ```
 
-Each of a step's announcements plays an ordered list that you build on that step: any number of sounds, the announcement's speech, and vibrations, in any order. Each item starts when the one before it ends. The first item plays on the announcement's mark. A sound is a sound file. Run My Day ships a set of sounds to choose from. You can also pick your own sound file from a device's folders. Each device finds its own file for your sound in the same way as for a track of a playlist, as the music library describes. It skips a sound when it has no file for it. These lists are separate from background music.
+Each of a step's announcements plays an ordered list that you build on that step: any number of sounds, the announcement's speech, and vibrations, in any order. The first item plays on the announcement's mark. Each next item starts when the one before it ends. The app calls the speech in this list "Announcement". The list holds it at most once. You can remove it, and add it again. A new step plays only the announcement when it starts. A step with an empty list plays nothing when it starts. These lists are separate from background music.
 
 ```text
 Step "Plank", step start announcement
@@ -260,6 +278,34 @@ Step "Plank", step start announcement
 0.8 s  "Plank"
 2.1 s  sound "ticking clock"
 ```
+
+A sound in the list is one of these:
+
+- one of the ten built-in sounds, which are the same ten that you pick the default sound from
+- a sound of your own, from the tab "Sounds" in Music, as the music library describes
+- a music track from your library
+
+A sound of your own and a music track stop after 6 seconds, in the same way as your own default sound. A device skips a sound when it has no file for it, and the next item plays at once. In the list, a track without a file has a red warning icon, as in a playlist. A sound of your own without a file shows "Not on this device". The volume of the voice changes how loud the announcement in the list is. The sounds in the list always play at full loudness.
+
+A vibration is one short buzz of half a second. You feel it on an Android phone while the app is on the screen. Another device skips it, and the next item plays at once.
+
+An announcement that falls due while a list plays starts half a second after the whole list ends. When the speech is not ready at the moment the list starts, the default sound plays in the place of the speech.
+
+```text
+Step "Plank" plays: sound "whistle", its announcement, sound "ticking clock"
+
+This device has no file for "whistle"  -> 0.0 s  "Plank"
+                                          1.3 s  sound "ticking clock"
+The speech is not ready                -> 0.0 s  sound "whistle"
+                                          0.8 s  the default sound
+                                          then   sound "ticking clock"
+```
+
+A pause stops the list. When you resume, the list plays again from its first item. The list plays again in each loop of the step. A change to the list during a run applies from the next run.
+
+When you turn off the step start announcement, nothing in the list plays. The step keeps its list for when you turn the announcement on again. You cannot change the list of a done step, or of a step in a Done, Canceled, or Archived task.
+
+Background music goes on while the list plays, in the way that routines.md describes for an announcement. An empty list does not change the music. A music track that plays in a list is not in the music bar, and it does not count as a play.
 
 A new block starts with block start, overbooked, and block end on, and with the block-end warning on, 5 minutes before the end. The free time announcement is on by default. A new routine starts with routine start and routine complete on. A new task starts with resuming on. A new step starts with its step start announcement on.
 

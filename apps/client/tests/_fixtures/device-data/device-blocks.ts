@@ -19,8 +19,9 @@ export async function openDeviceBlocks(blocks: Block[] = [], taskViews: TaskView
     playlists: [],
     playedTracks: [],
     labels: [],
+    ownSounds: [],
     history: [],
-    defaultSound: { sound: 'correct', volume: 100 } as const,
+    defaultSound: { sound: 'correct' } as const,
     loadedAt,
   };
   const serverCopy = { ...otherLists, taskViews, blocks };

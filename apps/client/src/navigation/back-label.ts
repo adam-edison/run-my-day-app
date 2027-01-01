@@ -3,6 +3,7 @@ import type { BackLabelInput, NavigationScreens, PreviousScreen } from './naviga
 export const ROUTINE_PAGE = 'routines/[id]/(editor)';
 
 const placeNames: Partial<Record<string, string>> = {
+  schedule: 'the schedule',
   'routines/index': 'routines',
   'routines/[id]/run': 'the run',
   'blocks/index': 'blocks',
@@ -15,6 +16,7 @@ const placeNames: Partial<Record<string, string>> = {
   'library/index': 'the library',
   'playlists/index': 'playlists',
   'playlists/archived': 'the archived playlists',
+  sounds: 'sounds',
   'settings/index': 'settings',
 };
 

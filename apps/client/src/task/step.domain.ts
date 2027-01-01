@@ -1,3 +1,4 @@
+import type { StepMusic } from '@run-my-day/core/run-music';
 import type {
   StepDraft,
   StepGroupDraft,
@@ -7,6 +8,7 @@ import type {
   StepPastePosition,
   StepPlace,
 } from '@run-my-day/core/task-editor';
+import type { StartSound } from '@run-my-day/core/task';
 
 import type { UndoControls } from '../form/editor.domain';
 import type { NewStep, StepAddResult } from './step-adder.domain';
@@ -43,6 +45,8 @@ export interface StepDoneCheckboxProps {
   onPress: () => void;
 }
 
+export type StartSoundsChange = (startSounds: StartSound[]) => StartSound[];
+
 interface StepActions {
   copiedItems: StepItem[];
   addStep: (step: NewStep, place: StepPlace | null) => StepAddResult;
@@ -51,9 +55,12 @@ interface StepActions {
   changeStepLoopCount: (key: string, loopCount: number) => void;
   changeStepWaitForDone: (key: string, waitForDone: boolean) => void;
   changeStepAnnouncesStart: (key: string, announcesStart: boolean) => void;
+  changeStepStartSounds: (key: string, change: StartSoundsChange) => void;
+  changeStepMusic: (key: string, music: StepMusic) => void;
   changeStepRunsInBackground: (key: string, runsInBackground: boolean) => void;
   moveItem: (key: string, place: StepPlace) => void;
   startDrag: () => void;
+  stopDrag: () => void;
   endDrag: (key: string, rowKeys: string[], groupDrop: StepGroupDrop | null) => boolean;
   startSelecting: () => void;
   stopSelecting: () => void;

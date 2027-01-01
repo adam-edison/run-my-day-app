@@ -1,4 +1,5 @@
 import type { ComponentType, PropsWithChildren } from 'react';
+import type { GestureResponderEvent } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
 
@@ -7,11 +8,26 @@ export type SettingRowProps = PropsWithChildren<{
   note?: string;
 }>;
 
+export interface SettingValueRowProps {
+  label: string;
+  value: string;
+  canEdit: boolean;
+  popup?: 'dialog' | 'menu';
+  arrow?: ComponentType<IconProps>;
+  onPress: (event: GestureResponderEvent) => void;
+}
+
 export type IconSettingRowProps = PropsWithChildren<{
   icon: ComponentType<IconProps>;
   label: string;
   value?: string;
 }>;
+
+export interface OpenRowProps {
+  label: string;
+  value?: string;
+  onPress: () => void;
+}
 
 export interface ProgressRowProps {
   icon?: ComponentType<IconProps>;

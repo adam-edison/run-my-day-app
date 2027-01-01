@@ -3,7 +3,9 @@ export class AudioContextFake extends EventTarget {
   readonly destination = {};
   readonly played: string[] = [];
   readonly states: string[] = [];
-  readonly outputs: { gain: { value: number }; connect: () => void }[] = [];
+  readonly connected: unknown[] = [];
+  readonly outputs: { gain: { value: number } }[] = [];
+  readonly sampleRate = 44_100;
   state = 'suspended';
   stalledSeconds = 0;
 
@@ -37,8 +39,28 @@ export class AudioContextFake extends EventTarget {
     return { name, duration: Number(duration) };
   }
 
+  createBuffer(_channels: number, length: number, sampleRate: number) {
+    return { name: 'still', duration: length / sampleRate };
+  }
+
+  createMediaElementSource(element: unknown) {
+    return {
+      connect: (output: unknown) => {
+        if (output === this.destination) {
+          this.connected.push(element);
+        }
+      },
+    };
+  }
+
   createGain() {
-    const output = { gain: { value: 1 }, connect: () => undefined };
+    const gain = {
+      value: 1,
+      setTargetAtTime(value: number): void {
+        gain.value = value;
+      },
+    };
+    const output = { gain, context: this, connect: () => undefined };
     this.outputs.push(output);
     return output;
   }

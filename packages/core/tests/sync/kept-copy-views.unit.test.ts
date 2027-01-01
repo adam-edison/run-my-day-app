@@ -8,7 +8,14 @@ describe('server copy with a refused routine that has a task view', () => {
     const chores = toView('Chores');
     const morning = toSavedRoutine('Morning routine', []);
     const deviceMorning = { ...morning, entries: toSavedRoutine('', [chores]).entries };
-    const noOthers = { labels: [], tasks: [], playlists: [], playedTracks: [], blocks: [] };
+    const noOthers = {
+      labels: [],
+      ownSounds: [],
+      tasks: [],
+      playlists: [],
+      playedTracks: [],
+      blocks: [],
+    };
     const device = { ...noOthers, routines: [deviceMorning], taskViews: [chores] };
     const server = { ...noOthers, routines: [morning], taskViews: [chores] };
     const serverWithoutView = { ...server, taskViews: [] };

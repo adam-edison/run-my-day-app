@@ -35,23 +35,49 @@ export class SoundQueueClient {
     }
   }
 
+  readListStart({ planned }: QueuedSound): number {
+    const inList = this.listSounds().filter(({ listKey }) => listKey === planned.listKey);
+    const starts = inList.map(sound => sound.planned.startsAt);
+    return Math.min(...starts);
+  }
+
+  restoreSkipped(now: number): void {
+    for (const queued of this.queue.values()) {
+      queued.isSkipped &&= queued.planned.startsAt <= now;
+    }
+  }
+
   dropBefore(earliest: number): void {
     const late = this.listWaiting().filter(({ planned }) => planned.startsAt < earliest);
     late.forEach(({ planned }) => this.queue.delete(planned.key));
   }
 
   isAhead({ now, currentTime }: AudioMoment): boolean {
-    return this.listSounds().some(({ planned, source, endsAt }) =>
-      source === null ? planned.startsAt + LATEST_SOUND_MILLISECONDS > now : endsAt > currentTime
+    const isPlaying = this.listSounds().some(
+      ({ source, endsAt }) => source !== null && endsAt > currentTime
     );
+    const isNext = this.listWaiting().some(
+      ({ planned }) => planned.startsAt + LATEST_SOUND_MILLISECONDS > now
+    );
+    return isPlaying || isNext;
   }
 
   listSounds(): QueuedSound[] {
     return [...this.queue.values()];
   }
 
+  listNext(currentTime: number, latest: number): PlannedSound[] {
+    const next = this.listSounds().filter(
+      ({ planned, source, startsAt }) =>
+        planned.startsAt <= latest && (source === null || startsAt > currentTime)
+    );
+    return next.map(({ planned }) => planned);
+  }
+
   listWaiting(): QueuedSound[] {
-    const waiting = this.listSounds().filter(({ source }) => source === null);
+    const waiting = this.listSounds().filter(
+      ({ source, isSkipped }) => source === null && !isSkipped
+    );
     return waiting.sort((one, other) => one.planned.startsAt - other.planned.startsAt);
   }
 }

@@ -29,15 +29,18 @@ import {
   checkMusicDuringRunScreens,
   checkShortMusicScreens,
 } from './_fixtures/music-layout';
+import { checkMusicSettingScreens } from './_fixtures/music-setting-layout';
 import { checkPlayedTrackScreen } from './_fixtures/played-track-layout';
 import { checkEmptyPlaylistScreens, checkFullPlaylistScreens } from './_fixtures/playlist-layout';
 import { checkEmptyRangeScreen, checkLongRangesScreen } from './_fixtures/range-layout';
+import { waitForRequestsLeft } from './_fixtures/request-limit';
 import {
   checkClearLibraryScreens,
   checkScanOfManyFolders,
   checkScanScreens,
 } from './_fixtures/scan-layout';
 import { checkScreen } from './_fixtures/screen-fit';
+import { checkSoundScreens } from './_fixtures/sounds-layout';
 import { closeSheet, openFilters, openSorts } from './_fixtures/task-view-tools';
 import { expect, test } from './_fixtures/test-with-server';
 import {
@@ -46,10 +49,10 @@ import {
   checkTrackDetailsScreens,
 } from './_fixtures/track-details-layout';
 
-test('nothing in the Library, in its filters and sorts, in the playlists, or on the pages for music folders is cut off, overlaps, or lies under a bar', async ({
+test('nothing in the Library, in its filters and sorts, in the playlists, in the sounds, or on the pages for music folders is cut off, overlaps, or lies under a bar', async ({
   page,
 }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(300_000);
   const longName = 'Workout mixes from the summer of 2019 with every spin class playlist';
   const longAlbum = 'averylongalbumnamewithoutanyspaces'.repeat(4);
   const longFile = `${'averylongfilenamewithoutanyspaces'.repeat(4)}.flac`;
@@ -79,11 +82,14 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
   await checkLongMusicScreens(page);
   await checkTrackDetailsScreens(page);
   await checkPlayedTrackScreen(page, longAlbum);
+  await checkSoundScreens(page);
+  await waitForRequestsLeft(page, 110);
   await checkLibraryListScreens(page);
   await checkSortedRowsScreen(page);
   await checkEmptyPlaylistScreens(page);
   await checkOneChangedTrackScreen(page);
   await checkFullPlaylistScreens(page);
+  await checkMusicSettingScreens(page);
 
   await checkScreen(page, 'the menu of the Library', async () => {
     await page.getByRole('button', { name: 'More', exact: true }).click();

@@ -1,3 +1,5 @@
+import type { Playlist } from '@run-my-day/core/playlist';
+import type { RoutineMusic } from '@run-my-day/core/run-music';
 import type {
   CreateRoutineRequest,
   Routine,
@@ -78,6 +80,26 @@ export interface RoutineEditorScreenProps {
   id: string;
   onDone: () => void;
   onOpenSettings: () => void;
+  onOpenMusic: () => void;
+}
+
+export interface RoutineMusicRowProps {
+  music: RoutineMusic | undefined;
+  canEdit: boolean;
+  onPress: () => void;
+}
+
+export interface RoutineMusicScreenProps {
+  onBack: () => void;
+  onOpenChoice: () => void;
+}
+
+export interface RoutinePlaylistProps {
+  id: string;
+  name: string;
+  playlist: Playlist | undefined;
+  canEdit: boolean;
+  onRemove: () => void;
 }
 
 export interface RoutineSettingsScreenProps {

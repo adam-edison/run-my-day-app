@@ -31,6 +31,7 @@ const moment = { history: [newYorkVersion] as [typeof newYorkVersion], now };
 const engineMoment = {
   dayAndTimeHistory: [newYorkVersion],
   labels: queriedLabels,
+  ownSounds: [],
   deviceTimeZone: 'America/New_York',
   now,
 };
@@ -90,8 +91,9 @@ describe('task list from SQL and from the task view engine', () => {
           blocks: [],
           playedTracks: [],
           labels: queriedLabels,
+          ownSounds: [],
           history: [newYorkVersion],
-          defaultSound: { sound: 'correct', volume: 100 },
+          defaultSound: { sound: 'correct' },
           loadedAt: now,
         });
         const { signal } = new AbortController();
