@@ -1,5 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
-import { isEachInside } from './_fixtures/boxes';
+import { isAbove, isEachInside } from './_fixtures/boxes';
 import { clickBeforeCharacter, moveCaret } from './_fixtures/notes-cursor';
 import {
   isSectionBarLaidOut,
@@ -53,11 +53,12 @@ test.describe('task notes layout', () => {
     await addAndOpenTask(page, 'Fix the sink');
     await openNotesPage(page);
 
-    await field.fill('Buy a washer');
+    await field.fill('Buy a washer\nCheck the trap');
     expect(await readNotesLayout(page, field)).toEqual(laidOut);
     await field.press('Escape');
     await expect(notes.getByText('Buy a washer')).toBeVisible();
     expect(await readNotesLayout(page, notes)).toEqual(laidOut);
+    expect(await isAbove(notes.getByText(/^Buy a washer$/), notes.getByText(/^Check/))).toBe(true);
 
     await notes.click({ position: { x: 4, y: 4 } });
     await field.fill(longNotes);
@@ -71,6 +72,7 @@ test.describe('task notes layout', () => {
     await field.press('Escape');
     await expect(notes.getByText(/^WX-0/)).toBeVisible();
     expect(await readNotesLayout(page, notes)).toEqual(laidOut);
+    expect(await isAbove(notes.getByText(/^WX-0/), notes.getByText(/^WX-1/))).toBe(true);
     expect(await isEachInside(notes.getByRole('link'), notes)).toBe(true);
     expect(await isEachInside(notes.getByRole('button'), notes)).toBe(true);
     expect(await readNoteHeadersLayout(notes)).toEqual(headersLaidOut);
