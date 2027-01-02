@@ -1,4 +1,5 @@
 import { assertEvent } from 'xstate';
+import type { z } from 'zod';
 
 import {
   toDayAndTimeHistory,
@@ -14,16 +15,17 @@ import { toRepeatPatternLabel } from '../task/task-details-text.helpers';
 import { keepCompletions, toCompletedCount } from '../task/repeat-completions.helpers';
 import { toShadedDates } from '../task/repeat-shading.helpers';
 import { type DueDraft, dueDateSchema, dueDraftSchema } from '../task/task.domain';
-import type {
-  DialogDueInput,
-  DueCalendarSettings,
-  DueCalendarSettingsInput,
-  DueDialogEffects,
-  DueDialogPieceInput,
-  ShadedDialogDatesInput,
-  ShownEndsInput,
-  ShownMissedInput,
-  ShownPresetInput,
+import {
+  type DialogDueInput,
+  type DueCalendarSettings,
+  type DueCalendarSettingsInput,
+  type DueDialogEffects,
+  type DueDialogPieceInput,
+  type ShadedDialogDatesInput,
+  type ShownEndsInput,
+  type ShownMissedInput,
+  type ShownPresetInput,
+  unreadTimeNote,
 } from './due-dialog.domain';
 import { toCustomRepeat } from './custom-repeat.helpers';
 import {
@@ -33,6 +35,7 @@ import {
   toEditedEnds,
   withDraftEnds,
 } from './due-dialog-ends.helpers';
+import { toFullTime } from './typed-time.helpers';
 
 export function toDueCalendarSettings({
   dayAndTimeHistory,
@@ -116,7 +119,10 @@ export function toDraftErrorContents({ context }: DueDialogPieceInput) {
   const issues = readDraftIssues(context);
   const dateIssue = issues.find(({ path }) => path[0] === 'date');
   const timeIssue = issues.find(({ path }) => path[0] === 'time');
-  return { error: dateIssue?.message ?? null, timeError: timeIssue?.message ?? null };
+  return {
+    error: dateIssue?.message ?? null,
+    timeError: timeIssue === undefined ? null : toTimeError(timeIssue),
+  };
 }
 
 export function toDraftRepeat(input: ShownEndsInput): RepeatChange {
@@ -156,14 +162,15 @@ function toShownKind(context: ShownPresetInput): DueKind {
 
 function toDialogDue(input: DialogDueInput): DueDraft {
   const { openedDate, draft, timeDraft, timeZone, isOptional } = input;
+  const time = toFullTime(timeDraft);
 
   if (draft.trim() !== '') {
-    const isZoneKept = timeZone !== null && timeDraft.trim() !== '';
+    const isZoneKept = timeZone !== null && time.trim() !== '';
     const zoneFields = isZoneKept ? { timeZone } : {};
-    return { date: draft, time: timeDraft, ...zoneFields, isOptional };
+    return { date: draft, time, ...zoneFields, isOptional };
   }
 
-  return { date: '', time: openedDate === '' ? timeDraft : '', isOptional: false };
+  return { date: '', time: openedDate === '' ? time : '', isOptional: false };
 }
 
 function toDialogRepeat({ context, event }: DueDialogPieceInput, due: DueDraft) {
@@ -173,6 +180,10 @@ function toDialogRepeat({ context, event }: DueDialogPieceInput, due: DueDraft) 
 
 function withIfMissed(repeat: Repeat | null, ifMissed: IfMissed) {
   return repeat?.type === 'dueDates' ? { ...repeat, ifMissed } : repeat;
+}
+
+function toTimeError({ code, message }: z.core.$ZodIssue): string {
+  return code === 'invalid_format' ? unreadTimeNote : message;
 }
 
 function readDraftIssues(input: DialogDueInput) {

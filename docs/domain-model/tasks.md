@@ -347,6 +347,19 @@ Day starts at 4:00. It is 1:00 on calendar Friday, and you are still up from Thu
 "due Fri 02:00"   (time)     -> due in 1 hour, by the clock
 ```
 
+You can type a due time in a short form. One or two digits are an hour, and three or four digits are an hour and minutes. The colon is optional. After the digits, you can type "a", "am", "p", or "pm", in upper or lower case. With one of them, the hour is from 1 to 12. Without one, the time is on the 24-hour clock, and the hour is from 0 to 23. The short form becomes the full time when you leave the field, press Enter, press "Set date", or open the clock. Text that is not a time stays as you typed it, and the app refuses to save it.
+
+```text
+you type                             you see
+930, 0930, 9:30                   -> 09:30
+130                               -> 01:30; for 13:30, you type 130p or 1330
+134p, 134pm, 1:34p, 1:34 PM       -> 13:34
+8, 8a, 8 AM                       -> 08:00
+12a                               -> 00:00
+12p                               -> 12:00
+2570, 24, 960, 13p, 0a, lunch     -> refused; the text stays
+```
+
 The words "Today" and "Tomorrow" for a due date follow your day too, so they change when your day starts, not at midnight. Where you add or edit a task, they name their date. A task in a list or in a routine shows only the word. There, a due time before "day starts at" shows its weekday instead of the word, because "Tomorrow 02:00" could be only an hour away.
 
 ```text
@@ -714,6 +727,23 @@ delete Town   -> status is Ready
 ```
 
 A task has notes: one Markdown text with the current facts. Notes can have headers, links, and embedded images. A task also has comments: a dated log of Markdown entries, each of which can have headers, links, and embedded images, like notes. You can add, edit, or delete a comment. The activity log records each comment add, and each comment edit and deletion with the old text. Each comment event records its task.
+
+A single line break in notes or a comment starts a new line. This also works inside a header, a list item, and a quote. Inside inline code, a line break shows as a space. A line right below a list item, without a mark of its own, belongs to that item. An empty line starts a new paragraph, with more space above it than a new line has. A line break next to an image adds no empty line. This changes only how the app shows the text, never the Markdown.
+
+```text
+The notes on "Fix sink":
+  Turn off the water.
+  Put a bucket under the pipe.
+
+  Call the plumber if it still drips.
+  - Washer
+  the small one
+  - Wrench
+
+you open the task  -> "Turn off the water." and "Put a bucket under the pipe." are two lines of one paragraph
+                   -> "Call the plumber if it still drips." is a new paragraph
+                   -> "Washer" and "the small one" are two lines of one list item, and "Wrench" is the next item
+```
 
 Every header in notes and comments can collapse. A collapsed header hides everything up to the next header of the same or a higher level, so it also hides the smaller headers under it. Text above the first header always shows. A header inside a list item or a quote hides only the text inside that item or quote. A header with nothing under it does not collapse. HTML in notes and comments, such as the `details` and `summary` tags, shows as plain text.
 

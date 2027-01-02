@@ -264,6 +264,8 @@ mockup are samples.
   has no X. In the time field, the X is on the left of the clock icon, which opens the
   clock. The clock icon never moves, so you do not press the X by mistake.
   - The clock icon looks like a button, with a filled background and a border. The X has neither.
+  - You can type a time in a short form, such as 930, 134p, or 8a. When you leave the field, it shows the
+    full time, such as 09:30, 13:34, or 08:00.
 - The three-dot menu of a block has Plan, which opens the plan of that block. It looks like the
   plan of a task view, with the name of the block at the top.
   - It has Week and Month, and opens on Week. It has no Year, because the calendar is read at most 90

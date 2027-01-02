@@ -19,6 +19,7 @@ export function DueTimeField({
   clockMode,
   canEdit,
   onChange,
+  onLeave,
   onOpenClock,
   onChooseHour,
   onChooseMinute,
@@ -43,6 +44,7 @@ export function DueTimeField({
         editable={canEdit}
         enterKeyHint="done"
         onChangeText={onChange}
+        onBlur={onLeave}
         {...enterProps}
         trailing={
           <View style={styles.buttons}>

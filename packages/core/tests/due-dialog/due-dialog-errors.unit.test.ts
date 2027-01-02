@@ -42,7 +42,7 @@ describe('due dialog errors', () => {
 
     expect(actor.getSnapshot()).toMatchObject({
       value: { open: 'date' },
-      context: { error: null, timeError: 'Enter the time as hours:minutes, such as 17:00.' },
+      context: { error: null, timeError: 'Enter a time, such as 17:00, 1700, 5 PM, or 5p.' },
     });
     expect(effects.setDue).not.toHaveBeenCalled();
   });
@@ -78,7 +78,7 @@ describe('due dialog errors', () => {
       today: '2026-12-13',
       repeat: null,
     });
-    actor.send({ type: 'timeChanged', time: '8' });
+    actor.send({ type: 'timeChanged', time: '2570' });
     actor.send({
       type: 'setPressed',
       repeat: null,
