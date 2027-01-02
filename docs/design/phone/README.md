@@ -133,8 +133,8 @@ mockup are samples.
   - A message says when the file is not a sound. The sound that was picked before stays.
 - The page "Music library" in Settings starts with the slider "Music volume". It always shows the same
   volume as the slider of the music bar. It is gray too while the app speaks.
-  - Below it is "Lower the music to". It is the part of the music volume that you hear while the app
-    speaks, in every routine with "Lower the music". It is 40% at first.
+  - Below it is "Music during announcements". It is the part of the music volume that you hear while the app
+    speaks, in every routine with "Lower the music". It shows "40 % of normal" at first.
 - "Blocks calendars" in the Calendar settings opens a sheet with all your Google calendars. Each one has
   a checkbox, and pressing it saves at once. The sheet stays open until you close it.
   - The row shows the name of the calendar when you chose one, a count such as "2 calendars" when you

@@ -1850,7 +1850,7 @@ PAGES.MusicChoice = () => {
   return subHeader('Music', isAdding ? 'Add a playlist' : 'Choose the music') + `<div class="r view" style="padding-left:15px">${icon('search', 17, SOFT)}<span style="width:8px"></span>${field('musicfind', state.musicFind ?? '', 'Search playlists and tracks', 'musicFind', `class="g bare" placeholder="${isRoutine ? 'Search playlists' : 'Search playlists and tracks'}"`)}</div>` + list(`${isAdding || find ? '' : row([PLAYING, '']) + row(['No music', ''])}${lists.length ? '<h3>Playlists</h3>' + lists.map(row).join('') : ''}${found.length ? '<h3>Tracks</h3>' + found.map(row).join('') : ''}${lists.length + found.length ? '' : empty('No music matches.')}`);
 };
 const musicOf = (routine) => (routine.music ??= routine.name === 'Morning routine' ? ['Calm mornings', 'Focus'] : []);
-const loweredMusic = () => { countRow('music/duck', 'Lower the music to', '%', 40, 0, 100); return setting('volume', 'Lower the music to', `${pref('music/duck', 40)} %`, 'down', act('prefCount', 'music/duck')); };
+const loweredMusic = () => { countRow('music/duck', 'Music during announcements', '%', 40, 0, 100); return setting('volume', 'Music during announcements', `${pref('music/duck', 40)} % of normal`, 'down', act('prefCount', 'music/duck')); };
 const saidRows = (key) => `${pickRow(key + '/talk', 'During announcements', ['Lower the music', 'Pause the music'])}${flipRow(key + '/rewind', 'Rewind after announcements')}`;
 PAGES.RoutineMusic = () => {
   const routine = routines[top().id], key = 'routine/' + routine.id, mine = musicOf(routine);
