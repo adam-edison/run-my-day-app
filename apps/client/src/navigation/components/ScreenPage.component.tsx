@@ -14,10 +14,10 @@ export function ScreenPage({ hasList, isWide, isOnPageColor, children }: ScreenP
 
   return (
     <View style={pageStyle}>
-      <PageScrollProvider scrollRef={scrollRef}>
-        {hasList ? (
-          <View style={[styles.page, columnStyle]}>{children}</View>
-        ) : (
+      {hasList ? (
+        <View style={[styles.page, columnStyle]}>{children}</View>
+      ) : (
+        <PageScrollProvider scrollRef={scrollRef}>
           <Animated.ScrollView
             ref={scrollRef}
             style={pageStyle}
@@ -26,8 +26,8 @@ export function ScreenPage({ hasList, isWide, isOnPageColor, children }: ScreenP
           >
             <View style={columnStyle}>{children}</View>
           </Animated.ScrollView>
-        )}
-      </PageScrollProvider>
+        </PageScrollProvider>
+      )}
     </View>
   );
 }
