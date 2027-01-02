@@ -104,7 +104,7 @@ test('tasks, steps, groups, the entries of a routine, tags, and the hand of the 
     await expect.poll(() => readStepTitles(page)).toEqual(['Round']);
     await page.getByRole('button', { name: 'Expand Round' }).click();
     await expect.poll(() => readStepTitles(page)).toEqual(['Round', 'Work', 'Rest', 'Set break']);
-    await dragRow(page, { name: 'Set break', to: 'Round', offset: -20 });
+    await dragRow(page, { name: 'Set break', to: 'Round', offset: -25 });
     await expect.poll(() => readStepTitles(page)).toEqual(['Set break', 'Round', 'Work', 'Rest']);
     await holdRowOver(page, { name: 'Set break', to: 'Round', part: 0.6 });
     await page.mouse.up();
@@ -116,10 +116,18 @@ test('tasks, steps, groups, the entries of a routine, tags, and the hand of the 
       await flickDragHandle(page, name);
       await expect.poll(() => readStepTitles(page)).toEqual(['Round', 'Set break', 'Work', 'Rest']);
     }
-    await dragRow(page, { name: 'Rest', to: 'Work', offset: 0 });
+    await dragRow(page, { name: 'Rest', to: 'Work', offset: -5 });
     await expect
       .poll(() => readOutline(page, tabata))
       .toEqual(['Round x 8: Set break, Rest, Work']);
+  });
+
+  await test.step('the last step of an open group goes right below the group', async () => {
+    await dragRow(page, { name: 'Work', to: 'Work', offset: 30 });
+    await expect
+      .poll(() => readOutline(page, tabata))
+      .toEqual(['Round x 8: Set break, Rest', 'Work']);
+    await expect(page.getByRole('button', { name: 'Collapse Round' })).toBeVisible();
   });
 
   await test.step('taps and drags change a routine', () => useRoutineByTouch(page));

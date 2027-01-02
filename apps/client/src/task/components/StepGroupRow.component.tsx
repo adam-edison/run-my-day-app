@@ -8,6 +8,7 @@ import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth } from '../../theme/theme.domain';
 import { stepRowHeight, type StepGroupRowProps } from '../step-list-row.domain';
+import { NotAllowedSign } from './NotAllowedSign.component';
 import { RowTitle } from './RowTitle.component';
 import { StepRowFrame } from './StepRowFrame.component';
 import { StepRowMarks } from './StepRowMarks.component';
@@ -21,6 +22,7 @@ export function StepGroupRow({ row, list }: StepGroupRowProps) {
   const rowName = list.mode === 'selecting' ? `group ${name}` : name;
   const groups = toEstimatedGroups(list.groups);
   const estimateSeconds = toGroupEstimateSeconds(list.steps, groups, { id: key, loopCount });
+  const isRefused = list.dragged?.key === key && list.dragged.target === null;
   const Arrow = isOpen ? ChevronDown : ChevronRight;
 
   return (
@@ -35,6 +37,7 @@ export function StepGroupRow({ row, list }: StepGroupRowProps) {
         <Arrow size={16} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
       </Pressable>
       <RowTitle label="Group name" placeholder="Group name" value={group.name} isStrong />
+      {isRefused && <NotAllowedSign />}
       <StepRowMarks
         columns={list.columns}
         loopsText={loopCount > 1 ? String(loopCount) : ''}

@@ -3,8 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   moveDraftItem,
-  toDropPlace,
-  toGroupDropPlace,
+  toLandingPlace,
   toMovePlaces,
 } from '../../src/task-editor/step-moves.helpers';
 import { toGroupedStep } from '../_fixtures/task-editor/grouped-step';
@@ -62,58 +61,64 @@ describe('moving steps across the edges of a group', () => {
 });
 
 describe('dropping a dragged row', () => {
-  it('puts "Set break" inside "Round" when it is dropped between the group and its end', () => {
+  it('puts "Set break" in "Round" below "Work", the row above it', () => {
+    const steps = [
+      toGroupedStep('Work', 'round'),
+      toGroupedStep('Rest', 'round'),
+      toGroupedStep('Set break', null),
+    ];
+    const draft = toTaskDraft(steps, [round]);
+
+    const place = toLandingPlace(draft, 'Set break', {
+      groupKey: 'round',
+      aboveKeys: ['round', 'Work'],
+      isLast: false,
+    });
+
+    expect(toOutline(moveDraftItem(draft, 'Set break', place))).toEqual([
+      'Round: Work',
+      'Round: Set break',
+      'Round: Rest',
+    ]);
+  });
+
+  it('puts "Work" outside "Round", right below the group', () => {
     const steps = [toGroupedStep('Work', 'round'), toGroupedStep('Set break', null)];
     const draft = toTaskDraft(steps, [round]);
-    const rowKeys = ['round', 'Work', 'Set break', 'round:end'];
 
-    expect(toDropPlace(draft, 'Set break', rowKeys)).toEqual({ groupKey: 'round', index: 1 });
+    const place = toLandingPlace(draft, 'Work', {
+      groupKey: null,
+      aboveKeys: ['round', 'round:end'],
+      isLast: false,
+    });
+
+    expect(place).toEqual({ groupKey: null, index: 1 });
   });
 
-  it('puts "Warm up" inside the empty group "Round" when it is dropped between the group and its end', () => {
-    const steps = [toGroupedStep('Squats', null), toGroupedStep('Warm up', null)];
-    const draft = toTaskDraft(steps, [{ ...round, position: 2 }]);
-    const rowKeys = ['Squats', 'round', 'Warm up', 'round:end'];
+  it('puts "Warm up" in the empty group "Round" below it', () => {
+    const draft = toTaskDraft([toGroupedStep('Warm up', null)], [{ ...round, position: 1 }]);
 
-    const place = toDropPlace(draft, 'Warm up', rowKeys);
+    const place = toLandingPlace(draft, 'Warm up', {
+      groupKey: 'round',
+      aboveKeys: ['round'],
+      isLast: false,
+    });
 
-    expect(toOutline(moveDraftItem(draft, 'Warm up', place))).toEqual(['Squats', 'Round: Warm up']);
+    expect(toOutline(moveDraftItem(draft, 'Warm up', place))).toEqual(['Round: Warm up']);
   });
 
-  it('puts "Work" outside "Round" when it is dropped below the end of the group', () => {
-    const steps = [toGroupedStep('Work', 'round'), toGroupedStep('Set break', null)];
-    const draft = toTaskDraft(steps, [round]);
-    const rowKeys = ['round', 'round:end', 'Work', 'Set break'];
-
-    expect(toDropPlace(draft, 'Work', rowKeys)).toEqual({ groupKey: null, index: 1 });
-  });
-
-  it('puts a dragged group inside the group it is dropped in', () => {
+  it('puts a dragged group inside another group', () => {
     const steps = [toGroupedStep('Work', 'round'), toGroupedStep('Plank', 'core')];
     const core = { key: 'core', name: 'Core', loopCount: 1, position: 1 };
     const draft = toTaskDraft(steps, [round, core]);
-    const rowKeys = ['Work', 'round:end', 'core', 'Plank', 'round', 'core:end'];
 
-    expect(toDropPlace(draft, 'round', rowKeys)).toEqual({ groupKey: 'core', index: 1 });
-  });
+    const place = toLandingPlace(draft, 'round', {
+      groupKey: 'core',
+      aboveKeys: ['core', 'Plank'],
+      isLast: false,
+    });
 
-  it('puts "Sweep" after "Dishes" when the row between them was deleted during the drag', () => {
-    const steps = [toGroupedStep('Sweep', null), toGroupedStep('Dishes', null)];
-    const draft = toTaskDraft(steps, []);
-    const rowKeys = ['Dishes', 'Floor', 'Sweep'];
-
-    expect(toDropPlace(draft, 'Sweep', rowKeys)).toEqual({ groupKey: null, index: 1 });
-  });
-});
-
-describe('dropping a step onto a group', () => {
-  it('leaves "Set break" in its place when "Round" was deleted during the drag', () => {
-    const steps = [toGroupedStep('Work', null), toGroupedStep('Set break', null)];
-    const draft = toTaskDraft(steps, []);
-
-    const place = toGroupDropPlace(draft, 'Set break', { groupKey: 'round', isOpen: false });
-
-    expect(toOutline(moveDraftItem(draft, 'Set break', place))).toEqual(['Work', 'Set break']);
+    expect(place).toEqual({ groupKey: 'core', index: 1 });
   });
 
   it('puts "Set break" last in the collapsed group "Round"', () => {
@@ -124,7 +129,11 @@ describe('dropping a step onto a group', () => {
     ];
     const draft = toTaskDraft(steps, [round]);
 
-    const place = toGroupDropPlace(draft, 'Set break', { groupKey: 'round', isOpen: false });
+    const place = toLandingPlace(draft, 'Set break', {
+      groupKey: 'round',
+      aboveKeys: ['round'],
+      isLast: true,
+    });
 
     expect(toOutline(moveDraftItem(draft, 'Set break', place))).toEqual([
       'Round: Work',
@@ -133,24 +142,30 @@ describe('dropping a step onto a group', () => {
     ]);
   });
 
-  it('puts "Set break" first in the open group "Round", next to the row it is dropped on', () => {
-    const steps = [toGroupedStep('Work', 'round'), toGroupedStep('Set break', null)];
-    const draft = toTaskDraft(steps, [round]);
+  it('puts "Sweep" after "Dishes" when the row between them was deleted during the drag', () => {
+    const steps = [toGroupedStep('Sweep', null), toGroupedStep('Dishes', null)];
+    const draft = toTaskDraft(steps, []);
 
-    const place = toGroupDropPlace(draft, 'Set break', { groupKey: 'round', isOpen: true });
+    const place = toLandingPlace(draft, 'Sweep', {
+      groupKey: null,
+      aboveKeys: ['Dishes', 'Floor'],
+      isLast: false,
+    });
 
-    expect(toOutline(moveDraftItem(draft, 'Set break', place))).toEqual([
-      'Round: Set break',
-      'Round: Work',
-    ]);
+    expect(place).toEqual({ groupKey: null, index: 1 });
   });
 
-  it('puts "Warm up" in the empty group "Round" below it', () => {
-    const draft = toTaskDraft([toGroupedStep('Warm up', null)], [{ ...round, position: 1 }]);
+  it('leaves "Set break" in its place when "Round" was deleted during the drag', () => {
+    const steps = [toGroupedStep('Work', null), toGroupedStep('Set break', null)];
+    const draft = toTaskDraft(steps, []);
 
-    const place = toGroupDropPlace(draft, 'Warm up', { groupKey: 'round', isOpen: true });
+    const place = toLandingPlace(draft, 'Set break', {
+      groupKey: 'round',
+      aboveKeys: ['round'],
+      isLast: true,
+    });
 
-    expect(toOutline(moveDraftItem(draft, 'Warm up', place))).toEqual(['Round: Warm up']);
+    expect(toOutline(moveDraftItem(draft, 'Set break', place))).toEqual(['Work', 'Set break']);
   });
 });
 

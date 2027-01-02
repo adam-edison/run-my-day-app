@@ -1,7 +1,7 @@
 import { act, screen } from '@testing-library/react-native';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
-import { dropRow } from '../../_fixtures/task/drop-row';
+import { dropRow, holdRow, letRowGo } from '../../_fixtures/task/drop-row';
 import { openGroupedTask as openTask } from '../../_fixtures/task/grouped-task';
 import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { moveRow } from '../../_fixtures/form/move-row';
@@ -119,18 +119,22 @@ describe('a step group inside a step group', () => {
     const taskApi = new TaskApiFake([{ ...task, groups }]);
     const user = await openTask(taskApi);
     const [set, rep] = task.groups.map(group => group.id);
-    const rest = task.steps[2]!.id;
     await user.press(screen.getByRole('button', { name: 'Expand Set' }));
     await user.press(screen.getByRole('button', { name: 'Expand Core' }));
 
-    await dropRow(rep!, [set!, rep!, rest, `${set}:end`, core.id, `${core.id}:end`]);
+    await dropRow(rep!, { top: 0, distance: 42 });
 
     const nested = ['Set x 3: (Rep x 10: Down, Up), Rest', 'Core x 2: '];
     expect(toStepOutline(taskApi.tasks[0])).toEqual(nested);
 
-    const setRows = [set!, rep!, rest, `${set}:end`];
-    await dropRow(set!, [core.id, ...setRows, `${core.id}:end`]);
+    await holdRow(set!, { top: 0, distance: 42 });
 
+    expect(screen.getByLabelText('Not allowed here')).toBeOnTheScreen();
+    expect(screen.queryByTestId(/^landing-line/)).toBeNull();
+
+    await letRowGo(set!);
+
+    expect(screen.queryByLabelText('Not allowed here')).toBeNull();
     expect(screen.getByText('A group inside a group cannot hold another group.')).toBeOnTheScreen();
     expect(readRowTitles()).toEqual(['Set', 'Rep', 'Rest', 'Core']);
     expect(toStepOutline(taskApi.tasks[0])).toEqual(nested);

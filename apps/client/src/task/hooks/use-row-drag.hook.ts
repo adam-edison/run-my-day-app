@@ -1,39 +1,69 @@
 import type { StepListRow } from '@run-my-day/core/task-editor';
-import { useRef, useState } from 'react';
+import { useContext, useLayoutEffect, useRef, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
-import { useAnimatedReaction, useSharedValue } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import { useSharedValue } from 'react-native-reanimated';
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
-import type { DragEnd, StepRowsContext } from '../step-list-row.domain';
+import { PageScrollOffsetContext } from '../../layout/page-scroll.context';
+import { followFinger } from '../step-drag.animations';
+import { toRowDrag } from '../step-drag-rows.helpers';
+import type { DraggedRow, DropSpot, RowDrag } from '../step-drop.domain';
+import { toDropSpot, toSpaceAbove } from '../step-drop.helpers';
+import type { StepRowsContext } from '../step-list-row.domain';
 import { createStepSortStrategy } from '../step-sort-strategy';
+import { usePageSlide } from './use-page-slide.hook';
 
-export function useRowDrag(
-  rows: StepListRow[],
-  { openGroupKeys, stepActions: { startDrag, endDrag } }: StepRowsContext
-) {
-  const [draggedKey, setDraggedKey] = useState<string | null>(null);
-  const [shownDropGroupKey, setShownDropGroupKey] = useState<string | null>(null);
-  const [heldHeight, setHeldHeight] = useState(0);
+export function useRowDrag(rows: StepListRow[], list: StepRowsContext) {
+  const { startDrag, stopDrag, endDrag } = list.stepActions;
+  const [shownDrag, setShownDrag] = useState<RowDrag | null>(null);
+  const [shownSpot, setShownSpot] = useState<DropSpot | null>(null);
   const [refusedDropCount, setRefusedDropCount] = useState(0);
-  const listHeight = useRef(0);
+  const [listHeight, setListHeight] = useState(0);
   const hasStarted = useRef(false);
   const hasEndedBeforeStart = useRef(false);
-  const groupKeyByRow = useSharedValue<Record<string, string>>({});
-  const dropGroupKey = useSharedValue<string | null>(null);
-  const [strategy] = useState(() => createStepSortStrategy({ groupKeyByRow, dropGroupKey }));
-  useAnimatedReaction(
-    () => dropGroupKey.get(),
-    key => scheduleOnRN(setShownDropGroupKey, key)
+  const landedSpace = useRef(0);
+  const [heldHeight, setHeldHeight] = useState(0);
+  const pageOffset = useContext(PageScrollOffsetContext);
+  const { slide, pageTarget, isSliding, slidePage } = usePageSlide();
+  const isHeightHeld = shownDrag !== null || isSliding;
+  const drag = useSharedValue<RowDrag | null>(null);
+  const spot = useSharedValue<DropSpot | null>(null);
+  const heldTop = useSharedValue<number | null>(null);
+  const offset = useSharedValue(0);
+  const pageStart = useSharedValue<number | null>(null);
+  const [values] = useState(() => ({ drag, spot, heldTop, offset, pageTarget, pageStart }));
+  const [strategy] = useState(() =>
+    createStepSortStrategy({ values, pageOffset, onSpotChange: setShownSpot })
   );
+
+  useLayoutEffect(() => {
+    if (shownDrag === null) {
+      return undefined;
+    }
+
+    const space = toSpaceAbove(shownDrag.others, shownDrag.startIndex);
+    landedSpace.current = space;
+    slidePage(space);
+    scheduleOnUI(() => {
+      'worklet';
+      values.drag.set(shownDrag);
+      const followed = followFinger(values);
+      scheduleOnRN(setShownSpot, followed);
+    });
+    return () => slidePage(-landedSpace.current);
+  }, [shownDrag, slidePage, values]);
 
   return {
     strategy,
-    draggedKey,
-    dropGroupKey: draggedKey === null ? null : shownDropGroupKey,
-    heldHeight,
+    dragged: toDraggedRow(shownDrag, shownSpot),
+    hiddenKeys: shownDrag?.hiddenKeys ?? [],
+    motion: { offset, slide },
+    minHeight: isHeightHeld ? heldHeight : 0,
     refusedDropCount,
     measureList(event: LayoutChangeEvent): void {
-      listHeight.current = event.nativeEvent.layout.height;
+      if (!isHeightHeld) {
+        setListHeight(event.nativeEvent.layout.height);
+      }
     },
     startRowDrag({ key }: { key: string }): void {
       if (hasEndedBeforeStart.current) {
@@ -42,39 +72,45 @@ export function useRowDrag(
       }
 
       hasStarted.current = true;
-      const groupKeys = toGroupKeyByRow(rows, key);
-      groupKeyByRow.set(groupKeys);
-      setHeldHeight(listHeight.current);
-      setDraggedKey(key);
+      const started = toRowDrag(rows, list, key);
+      const firstSpot = toDropSpot(started, 0);
+      setHeldHeight(listHeight + toSpaceAbove(started.others, started.others.length));
+      setShownDrag(started);
+      setShownSpot(firstSpot);
       startDrag();
     },
-    endRowDrag({ key, indexToKey }: DragEnd): void {
-      const groupKey = dropGroupKey.get();
-      const isOpen = groupKey !== null && openGroupKeys.includes(groupKey);
+    endRowDrag({ key }: { key: string }): void {
+      const landed = values.spot.get();
+      const { others } = values.drag.get() ?? { others: [] };
       hasEndedBeforeStart.current = !hasStarted.current;
       hasStarted.current = false;
-      dropGroupKey.set(null);
-      setHeldHeight(0);
-      setDraggedKey(null);
-      const groupDrop = groupKey === null ? null : { groupKey, isOpen };
+      values.drag.set(null);
+      values.spot.set(null);
+      values.heldTop.set(null);
+      values.offset.set(0);
+      setShownDrag(null);
+      setShownSpot(null);
 
-      if (!endDrag(key, indexToKey, groupDrop)) {
+      if (landed === null) {
+        stopDrag();
+        return;
+      }
+
+      const { index, group, isLast } = landed;
+      const aboveKeys = others.slice(0, index).map(row => row.key);
+      const landing = group.isAllowed ? { groupKey: group.groupKey, aboveKeys, isLast } : null;
+
+      if (endDrag(key, landing)) {
+        landedSpace.current = toSpaceAbove(others, index);
+      } else {
         setRefusedDropCount(count => count + 1);
       }
     },
   };
 }
 
-function toGroupKeyByRow(rows: StepListRow[], draggedKey: string): Record<string, string> {
-  const otherRows = rows.filter(row => !row.outerGroupKeys.includes(draggedKey));
-  const entries = otherRows.flatMap((row): [string, string][] => {
-    if (row.type === 'group') {
-      return [[row.key, row.key]];
-    }
-
-    return row.type === 'groupEnd' && row.isGroupEmpty && row.groupKey !== draggedKey
-      ? [[row.key, row.groupKey]]
-      : [];
-  });
-  return Object.fromEntries(entries);
+function toDraggedRow(drag: RowDrag | null, spot: DropSpot | null): DraggedRow | null {
+  return drag === null || spot === null
+    ? null
+    : { key: drag.key, target: spot.group.isAllowed ? spot.group : null };
 }

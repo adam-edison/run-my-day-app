@@ -1,52 +1,48 @@
-import type { DraggedRow, DropSpot, OtherRow } from './step-drop.domain';
+import type { DropRow, DropSpot, DropStart } from './step-drop.domain';
+import { toSpotBetween, toSpotInside } from './step-drop-groups.helpers';
+import { stepRowHeight } from './step-list-row.domain';
 
-const groupShare = 0.75;
-
-const extraSwapDistance = 5;
-
-export function toLowerSpot(
-  { index: start, top: startTop, height, center }: DraggedRow,
-  others: OtherRow[]
-): DropSpot {
+export function toLowerSpot(others: DropRow[], start: DropStart, center: number): DropSpot {
   'worklet';
-  let index = start;
-  let top = startTop;
+  let { index, top } = start;
 
-  for (const row of others.slice(start)) {
-    const rowTop = top + height;
-    const swapDistance = (row.height - height) / 2 + Math.min(extraSwapDistance, row.height / 2);
-    const bound = rowTop + (row.groupKey === null ? swapDistance : row.height * groupShare);
+  for (const row of others.slice(index)) {
+    const rowTop = top + stepRowHeight;
 
-    if (center <= bound) {
-      return { index, groupKey: center > rowTop ? row.groupKey : null };
+    if (center <= rowTop + row.passDistance) {
+      break;
+    }
+
+    if (row.inside !== null && center <= rowTop + stepRowHeight) {
+      return toSpotInside(row.inside, { index, top });
     }
 
     top += row.height;
     index += 1;
   }
 
-  return { index, groupKey: null };
+  return toSpotBetween(others, { index, top });
 }
 
-export function toUpperSpot(
-  { index: start, top: startTop, height, center }: DraggedRow,
-  others: OtherRow[]
-): DropSpot {
+export function toUpperSpot(others: DropRow[], start: DropStart, center: number): DropSpot {
   'worklet';
-  let index = start;
-  let bottom = startTop;
+  let { index, top } = start;
 
-  for (const row of others.slice(0, start).reverse()) {
-    const swapDistance = (row.height - height) / 2 + Math.min(extraSwapDistance, row.height / 2);
-    const bound = bottom - (row.groupKey === null ? swapDistance : row.height * groupShare);
+  for (const row of others.slice(0, index).reverse()) {
+    const rowTop = top - row.height;
+    const passDistance = row.inside === null ? row.passDistance : stepRowHeight;
 
-    if (center >= bound) {
-      return { index, groupKey: center < bottom ? row.groupKey : null };
+    if (center >= rowTop + passDistance) {
+      break;
     }
 
-    bottom -= row.height;
     index -= 1;
+    top = rowTop;
+
+    if (row.inside !== null && center >= rowTop) {
+      return toSpotInside(row.inside, { index, top });
+    }
   }
 
-  return { index, groupKey: null };
+  return toSpotBetween(others, { index, top });
 }

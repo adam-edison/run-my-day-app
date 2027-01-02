@@ -220,7 +220,19 @@ mockup are samples.
 - "Skipped" is a built-in view (#972). Each row shows the reason in the place of the date: "Skipped by
   you", "The view's time was up", or "The block ended". You never put a task in it or take one out.
 - Steps move by dragging. They have no up and down buttons.
-- A step dropped anywhere on a group goes into the group. The group has an outline during the drag.
+- While you drag a step or a group, its row sits exactly where it will land. The other rows make room.
+  - A yellow line is on the top edge of the row. The line and the row start at the indentation of the
+    place. A line that starts at the left edge of the screen means outside of every group.
+  - The group that the row will be in has a yellow outline. For a place in an inner group, only the
+    inner group has it.
+  - A step dropped anywhere on a group goes into the group. It is the first item of an open group, and the
+    last item of a closed group.
+  - During the drag, each group has a space of 24 pixels below it. A row dropped there is right below the
+    group, and outside of it. So you drag a step further down to take it out of an open group.
+  - Every place has at least 20 pixels of the finger's path.
+  - A place that is not allowed has no line and no outline. The row follows the finger, and has a red
+    "not allowed" sign to the right of its name. When you let go there, the row goes back, and a message
+    says why.
 - A row of the step list only shows its step. Pressing the row opens the step editor, which is a page
   of its own. A step group has the same kind of page.
 - The form of the + button has no boxes. Each value is an icon with text, two on a line, and "Add" is

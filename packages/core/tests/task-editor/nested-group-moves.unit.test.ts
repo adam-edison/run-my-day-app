@@ -4,8 +4,7 @@ import { toStepInsertRows, toStepListRows } from '../../src/task-editor/step-lis
 import {
   isMoveAllowed,
   moveDraftItem,
-  toDropPlace,
-  toGroupDropPlace,
+  toLandingPlace,
   toMovePlaces,
 } from '../../src/task-editor/step-moves.helpers';
 import { toGroupedStep } from '../_fixtures/task-editor/grouped-step';
@@ -105,21 +104,17 @@ describe('moving a group into and out of a group', () => {
     expect(down).toEqual({ groupKey: null, index: 1 });
   });
 
-  it('drops a row at the level of the rows around it', () => {
+  it('drops a row in the inner group or in the outer group', () => {
     const draft = toPushUpDraft();
-    const inRep = ['Set', 'Rep', 'Down', 'Stretch', 'Up', 'Rep:end', 'Rest', 'Set:end'];
-    const inSet = ['Set', 'Rep', 'Down', 'Up', 'Rep:end', 'Stretch', 'Rest', 'Set:end'];
+    const inRep = { groupKey: 'Rep', aboveKeys: ['Set', 'Rep', 'Down'], isLast: false };
+    const inSet = {
+      groupKey: 'Set',
+      aboveKeys: ['Set', 'Rep', 'Down', 'Up', 'Rep:end'],
+      isLast: false,
+    };
 
-    expect(toDropPlace(draft, 'Stretch', inRep)).toEqual({ groupKey: 'Rep', index: 1 });
-    expect(toDropPlace(draft, 'Stretch', inSet)).toEqual({ groupKey: 'Set', index: 1 });
-    expect(toGroupDropPlace(draft, 'Stretch', { groupKey: 'Rep', isOpen: true })).toEqual({
-      groupKey: 'Rep',
-      index: 0,
-    });
-    expect(toGroupDropPlace(draft, 'Stretch', { groupKey: 'Rep', isOpen: false })).toEqual({
-      groupKey: 'Rep',
-      index: 2,
-    });
+    expect(toLandingPlace(draft, 'Stretch', inRep)).toEqual({ groupKey: 'Rep', index: 1 });
+    expect(toLandingPlace(draft, 'Stretch', inSet)).toEqual({ groupKey: 'Set', index: 1 });
   });
 });
 

@@ -10,7 +10,7 @@ import {
   type StepGroupEndProps,
 } from '../step-list-row.domain';
 
-export function StepGroupEnd({ row, mode, height }: StepGroupEndProps) {
+export function StepGroupEnd({ row, mode, height, isTaken }: StepGroupEndProps) {
   const styles = useStyles();
   const { groupKey, isGroupEmpty, isStriped, outerGroupKeys } = row;
 
@@ -26,7 +26,7 @@ export function StepGroupEnd({ row, mode, height }: StepGroupEndProps) {
       {[...outerGroupKeys, groupKey].map(key => (
         <View key={key} style={styles.guide} />
       ))}
-      {isGroupEmpty && (
+      {isGroupEmpty && !isTaken && (
         <ThemedText variant="muted" style={styles.text}>
           Empty group
         </ThemedText>

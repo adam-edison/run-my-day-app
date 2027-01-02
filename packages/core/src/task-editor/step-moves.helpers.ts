@@ -1,6 +1,6 @@
 import type {
-  StepGroupDrop,
   StepItem,
+  StepLanding,
   StepMove,
   StepMovePlaces,
   StepPlace,
@@ -62,31 +62,17 @@ export function toMovePlaces(
   return { up, down };
 }
 
-export function toDropPlace(
+export function toLandingPlace(
   draft: Pick<TaskDraft, 'groups' | 'steps'>,
   key: string,
-  rowKeys: string[]
+  { groupKey, aboveKeys, isLast }: StepLanding
 ): StepPlace {
   const allItems = toStepItems(draft);
   const items = withoutKeys(allItems, [key]);
-  const dropIndex = rowKeys.indexOf(key);
-  const before = rowKeys.slice(0, dropIndex);
-  const after = rowKeys.slice(dropIndex + 1);
-  const groupKey = toGroupKeysAround(items, before, after).at(-1) ?? null;
   const siblings = toItemsInGroup(items, groupKey);
   const siblingKeys = siblings.map(toItemKey);
-  const index = siblingKeys.filter(siblingKey => before.includes(siblingKey)).length;
-  return { groupKey, index };
-}
-
-export function toGroupDropPlace(
-  draft: Pick<TaskDraft, 'groups' | 'steps'>,
-  key: string,
-  { groupKey, isOpen }: StepGroupDrop
-): StepPlace {
-  const allItems = toStepItems(draft);
-  const items = withoutKeys(allItems, [key]);
-  return { groupKey, index: isOpen ? 0 : toItemsInGroup(items, groupKey).length };
+  const above = siblingKeys.filter(siblingKey => aboveKeys.includes(siblingKey));
+  return { groupKey, index: isLast ? siblings.length : above.length };
 }
 
 function toPlacesAbove(items: StepItem[], move: StepMove): StepPlace[] {
@@ -127,17 +113,6 @@ function isEntered(
   const moving = toTopmostItems(items, [key]);
   const isOpen = neighbor.type === 'group' && openGroupKeys.includes(neighborKey);
   return isOpen && isPlaceAllowed(items, moving, neighborKey);
-}
-
-function toGroupKeysAround(items: StepItem[], before: string[], after: string[]): string[] {
-  return items.flatMap(item => {
-    const itemKey = toItemKey(item);
-    const endKey = toGroupEndKey(itemKey);
-    const innerItems = toInnerItems(item);
-    return before.includes(itemKey) && after.includes(endKey)
-      ? [itemKey, ...toGroupKeysAround(innerItems, before, after)]
-      : [];
-  });
 }
 
 function toItemsInGroup(items: StepItem[], groupKey: string | null): StepItem[] {

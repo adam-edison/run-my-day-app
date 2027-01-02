@@ -2,7 +2,7 @@ import type { StepMusic } from '@run-my-day/core/run-music';
 import type {
   StepDraft,
   StepGroupDraft,
-  StepGroupDrop,
+  StepLanding,
   StepItem,
   StepMode,
   StepPart,
@@ -62,7 +62,7 @@ interface StepActions {
   moveItem: (key: string, place: StepPlace) => void;
   startDrag: () => void;
   stopDrag: () => void;
-  endDrag: (key: string, rowKeys: string[], groupDrop: StepGroupDrop | null) => boolean;
+  endDrag: (key: string, landing: StepLanding | null) => boolean;
   startSelecting: () => void;
   stopSelecting: () => void;
   startInserting: () => void;

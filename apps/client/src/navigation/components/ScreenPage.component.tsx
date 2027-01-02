@@ -1,8 +1,8 @@
 import { View } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 
+import { PageScrollProvider } from '../../layout/components/PageScrollProvider.component';
 import { pageColumn } from '../../layout/layout.domain';
-import { PageScrollContext } from '../../layout/page-scroll.context';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import type { ScreenPageProps } from '../navigation.domain';
 
@@ -14,10 +14,10 @@ export function ScreenPage({ hasList, isWide, isOnPageColor, children }: ScreenP
 
   return (
     <View style={pageStyle}>
-      <PageScrollContext value={scrollRef}>
-        {hasList ? (
-          <View style={[styles.page, columnStyle]}>{children}</View>
-        ) : (
+      {hasList ? (
+        <View style={[styles.page, columnStyle]}>{children}</View>
+      ) : (
+        <PageScrollProvider scrollRef={scrollRef}>
           <Animated.ScrollView
             ref={scrollRef}
             style={pageStyle}
@@ -26,8 +26,8 @@ export function ScreenPage({ hasList, isWide, isOnPageColor, children }: ScreenP
           >
             <View style={columnStyle}>{children}</View>
           </Animated.ScrollView>
-        )}
-      </PageScrollContext>
+        </PageScrollProvider>
+      )}
     </View>
   );
 }

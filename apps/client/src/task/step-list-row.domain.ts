@@ -8,6 +8,7 @@ import type {
 import type { ReactNode } from 'react';
 
 import type { StepListProps } from './step.domain';
+import type { DraggableRowMotion, DraggedRow } from './step-drop.domain';
 
 type StepRowMode = 'editing' | 'selecting' | 'inserting' | 'readOnly';
 
@@ -23,6 +24,8 @@ export interface StepRowColumns {
   hasWaitMark: boolean;
 }
 
+export type StepListDraft = Pick<StepListProps, 'groups' | 'steps'>;
+
 export interface StepRowsContext extends Pick<StepListProps, 'groups' | 'steps' | 'stepActions'> {
   mode: StepRowMode;
   canMarkDone: boolean;
@@ -30,7 +33,7 @@ export interface StepRowsContext extends Pick<StepListProps, 'groups' | 'steps' 
   selectedKeys: string[];
   openGroupKeys: string[];
   freshKey: string | null;
-  dropGroupKey: string | null;
+  dragged: DraggedRow | null;
   onOpenItem: (key: string) => void;
   onOpenTimeSpent: (key: string) => void;
   onToggleGroupOpen: (key: string) => void;
@@ -44,7 +47,15 @@ export interface StepRowsProps {
 export interface StepListRowViewProps {
   row: StepListRow;
   list: StepRowsContext;
-  isDragging?: boolean;
+}
+
+export interface DraggableStepRowProps extends StepListRowViewProps {
+  motion: DraggableRowMotion;
+  isHidden: boolean;
+}
+
+export interface LandingLineProps {
+  level: number;
 }
 
 export interface StepRowProps {
@@ -61,6 +72,7 @@ export interface StepGroupEndProps {
   row: StepListGroupEndRow;
   mode: StepRowMode;
   height: number;
+  isTaken: boolean;
 }
 
 export interface StepRowFrameProps {
@@ -69,6 +81,13 @@ export interface StepRowFrameProps {
   name: string;
   isDone: boolean;
   children: ReactNode;
+}
+
+export interface StepRowLook {
+  isHeld: boolean;
+  isTarget: boolean;
+  level: number;
+  landingLevel: number | null;
 }
 
 export interface StepRowLeadProps extends Pick<StepRowFrameProps, 'list' | 'name' | 'isDone'> {
@@ -88,11 +107,6 @@ export interface RowTitleProps {
   isStrong?: boolean;
 }
 
-export interface DragEnd {
-  key: string;
-  indexToKey: string[];
-}
-
 export interface MoveHandlers {
   onMoveUp: (() => void) | null;
   onMoveDown: (() => void) | null;
@@ -106,7 +120,7 @@ export const guideWidth = 2;
 
 export const emptyGroupHeight = 36;
 
-export const groupEndHeights = { idle: 1, dragging: 16, inserting: 32 };
+export const groupEndHeights = { idle: 1, dragging: 24, inserting: 32 };
 
 const loopsIconWidth = 15;
 

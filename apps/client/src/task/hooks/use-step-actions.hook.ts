@@ -14,7 +14,7 @@ import {
   type SaveTiming,
   type StepDraft,
   splitStepDraft,
-  type StepGroupDrop,
+  type StepLanding,
   type StepPart,
   type StepPastePosition,
   type StepPlace,
@@ -129,9 +129,9 @@ export function useStepActions(
     stopDrag(): void {
       actor.send({ type: 'dragEnded' });
     },
-    endDrag(key: string, rowKeys: string[], groupDrop: StepGroupDrop | null): boolean {
+    endDrag(key: string, landing: StepLanding | null): boolean {
       actor.send({ type: 'dragEnded' });
-      return groupActions.dropItem(key, rowKeys, groupDrop);
+      return groupActions.dropItem(key, landing);
     },
     startSelecting(): void {
       actor.send({ type: 'selectStarted' });
