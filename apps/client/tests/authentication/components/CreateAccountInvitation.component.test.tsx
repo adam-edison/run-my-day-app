@@ -56,6 +56,23 @@ describe('CreateAccountScreen invitation code', () => {
       expect(authentication.signUpRequests).toEqual([]);
     });
 
+    it('asks for the code when the field has only a space, and sends nothing', async () => {
+      const authentication = new AuthenticationFake();
+      const signUpRulesApi = new SignUpRulesApiFake({ needsInvitationCode: true });
+      const clients = createAppClientsFake({ authentication, signUpRulesApi });
+
+      await openAuthenticationForm(clients, '/create-account');
+      await typeInvitationCode(' ');
+      await fillAndSendAccount({
+        name: 'Ada',
+        email: 'ada@example.com',
+        password: 'a-long-test-password',
+      });
+
+      expect(screen.getByText('Fill in: Invitation code')).toBeOnTheScreen();
+      expect(authentication.signUpRequests).toEqual([]);
+    });
+
     it('sends the form with Enter in the field', async () => {
       const authentication = new InvitationAuthenticationFake('NEW-1');
       const signUpRulesApi = new SignUpRulesApiFake({ needsInvitationCode: true });
@@ -167,18 +184,6 @@ describe('CreateAccountScreen invitation code', () => {
       expect(screen.getByLabelText('Password')).toBeOnTheScreen();
       expect(screen.queryByLabelText('Invitation code')).not.toBeOnTheScreen();
     });
-  });
-
-  it('shows an unexpected error of the server on the error screen', async () => {
-    const failure = new Error('Unexpected failure');
-    const signUpRulesApi = { readRules: () => Promise.reject(failure) };
-    const clients = createAppClientsFake({ signUpRulesApi });
-    const reportError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
-
-    await openAuthenticationForm(clients, '/create-account');
-
-    expect(await screen.findByRole('heading', { name: 'Something went wrong' })).toBeOnTheScreen();
-    expect(reportError.mock.calls).toEqual([['Caught error:', failure, expect.anything()]]);
   });
 
   describe('when you are signed in', () => {

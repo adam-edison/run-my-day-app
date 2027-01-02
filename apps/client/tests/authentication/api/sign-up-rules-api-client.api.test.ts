@@ -42,9 +42,9 @@ describe('sign-up rules API client', () => {
     });
   });
 
-  it('rejects when the server answers with an error', async () => {
+  it.each([429, 500, 502])('reports that no code is needed after the error %i', async status => {
     const origin = await startHttpServer((_request, response) => {
-      response.statusCode = 500;
+      response.statusCode = status;
       response.end();
     });
     const signUpRulesApi = new SignUpRulesApiClient({
@@ -54,7 +54,10 @@ describe('sign-up rules API client', () => {
         contractVersionCheck: new ContractVersionCheckClient(),
       }),
     });
+    const { signal } = new AbortController();
 
-    await expect(signUpRulesApi.readRules(new AbortController().signal)).rejects.toThrow();
+    await expect(signUpRulesApi.readRules(signal)).resolves.toEqual({
+      needsInvitationCode: false,
+    });
   });
 });

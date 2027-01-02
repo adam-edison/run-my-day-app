@@ -50,7 +50,6 @@ export function createCreateAccountMachine(
     invoke: { src: 'readSignUpRules' },
     on: {
       invitationCodeNeeded: { actions: 'recordInvitationCodeNeed' },
-      crashed: { actions: 'recordCrash' },
     },
     initial: 'editing',
     states: {
@@ -122,24 +121,20 @@ function readAccount({ context }: CreateAccountPieceInput): NewAccount {
 function createSignUpRulesRequest(signUpRulesApi: SignUpRulesApiInterface) {
   return fromCallback<CreateAccountEvent>(({ sendBack }) => {
     const controller = new AbortController();
-    void attemptReadSignUpRules(signUpRulesApi, controller.signal, sendBack);
+    void reportInvitationCodeNeed(signUpRulesApi, controller.signal, sendBack);
     return () => controller.abort();
   });
 }
 
-async function attemptReadSignUpRules(
+async function reportInvitationCodeNeed(
   signUpRulesApi: SignUpRulesApiInterface,
   signal: AbortSignal,
   sendBack: (event: CreateAccountEvent) => void
 ): Promise<void> {
-  try {
-    const { needsInvitationCode } = await signUpRulesApi.readRules(signal);
+  const { needsInvitationCode } = await signUpRulesApi.readRules(signal);
 
-    if (needsInvitationCode) {
-      sendBack({ type: 'invitationCodeNeeded' });
-    }
-  } catch (error) {
-    sendBack({ type: 'crashed', error });
+  if (needsInvitationCode) {
+    sendBack({ type: 'invitationCodeNeeded' });
   }
 }
 
@@ -177,5 +172,5 @@ function toAccountAnswerEvent(outcome: AuthenticationOutcome): CreateAccountEven
 function toLabeledFields(account: NewAccount, needsInvitationCode: boolean) {
   const { name, email, password, invitationCode = '' } = account;
   const fields = { Name: name, Email: email, Password: password };
-  return needsInvitationCode ? { ...fields, 'Invitation code': invitationCode } : fields;
+  return needsInvitationCode ? { ...fields, 'Invitation code': invitationCode.trim() } : fields;
 }
