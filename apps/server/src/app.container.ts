@@ -47,6 +47,9 @@ import { HealthController } from './health/health.controller';
 import type { ImageStorageClientInterface } from './image-storage/image-storage.domain';
 import type { HealthReaderInterface } from './health/health.domain';
 import { HealthService } from './health/health.service';
+import { SignUpRulesController } from './sign-up-rules/sign-up-rules.controller';
+import type { SignUpRulesReaderInterface } from './sign-up-rules/sign-up-rules.domain';
+import { SignUpRulesService } from './sign-up-rules/sign-up-rules.service';
 import type { LogDestination, LoggerClientInterface } from './logging/logging.domain';
 import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
@@ -93,6 +96,7 @@ interface AppServices extends CalendarServices, ItemServices, DeviceSyncServices
   backupStatusRepository: BackupStatusRepository;
   backupMonitorService: BackupMonitorService;
   healthService: HealthReaderInterface;
+  signUpRulesService: SignUpRulesReaderInterface;
   apiRouter: ApiRouter;
   orpcClient: OrpcClient;
   appRouter: AppRouter;
@@ -111,6 +115,7 @@ interface AppServices extends CalendarServices, ItemServices, DeviceSyncServices
   signedInUser: SignedInUser;
   databaseTransaction: DatabaseTransaction;
   healthController: HealthController;
+  signUpRulesController: SignUpRulesController;
   taskController: TaskController;
   appliedChangeService: AppliedChangeServiceInterface;
   appliedChangeRepository: AppliedChangeRepositoryInterface;
@@ -172,6 +177,8 @@ function addServices(container: AppContainer): void {
     backupMonitorService: asClass(BackupMonitorService).singleton(),
     healthService: asClass(HealthService).singleton(),
     healthController: asClass(HealthController).singleton(),
+    signUpRulesService: asClass(SignUpRulesService).singleton(),
+    signUpRulesController: asClass(SignUpRulesController).singleton(),
     taskController: asClass(TaskController).singleton(),
     taskImageController: asClass(TaskImageController).singleton(),
     routineController: asClass(RoutineController).singleton(),

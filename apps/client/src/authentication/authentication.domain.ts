@@ -61,6 +61,10 @@ export interface BetterAuthClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
+export interface SignUpRulesApiClientInput {
+  serverConnection: ServerConnectionInterface;
+}
+
 export interface BetterAuthRequestResult {
   error: { code?: string } | null;
 }

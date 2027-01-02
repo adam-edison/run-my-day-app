@@ -15,6 +15,7 @@ import { KeptInputClient } from './authentication/api/kept-input.client';
 import { PasswordStrengthClient } from './authentication/api/password-strength.client';
 import { SessionStateClient } from './authentication/api/session-state.client';
 import { SignInReloadClient } from './authentication/api/sign-in-reload.client';
+import { SignUpRulesApiClient } from './authentication/api/sign-up-rules-api.client';
 import { RememberedSessionStateClient } from './authentication/api/remembered-session-state.client';
 import { RememberedSignInClient } from './authentication/api/remembered-sign-in.client';
 import { AuthorizationPageClient } from './calendar/api/authorization-page.client';
@@ -131,6 +132,7 @@ export function createAppClients(): AppClients {
     runLogApi: deviceRun,
     runStore: deviceRun,
     healthApi: new HealthApiClient({ serverConnection }),
+    signUpRulesApi: new SignUpRulesApiClient({ serverConnection }),
     connectionEvents: new ConnectionEventsClient(),
     dayAndTimeApi: new DeviceDayAndTimeClient({
       deviceData,

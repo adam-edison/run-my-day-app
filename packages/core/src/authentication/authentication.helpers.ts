@@ -17,6 +17,10 @@ export function checkPasswordLength(password: string): PasswordLength {
   return 'allowed';
 }
 
+export function toComparableInvitationCode(code: string): string {
+  return code.trim().toLowerCase();
+}
+
 export function hasEmptyFields(fields: Record<string, string>): boolean {
   const values = Object.values(fields);
   return values.includes('');

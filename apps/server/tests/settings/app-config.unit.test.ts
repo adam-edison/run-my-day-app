@@ -45,6 +45,7 @@ describe('app config', () => {
           baseUrl: 'http://localhost:3100',
           trustedOrigins: [],
           signUpsPerHour: 10,
+          isInvitationCodeRequired: false,
         },
         imageStorage: {
           endpoint: 'http://localhost:5610',

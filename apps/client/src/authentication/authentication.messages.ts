@@ -21,9 +21,13 @@ const PASSWORD_REFUSAL_MESSAGES: Record<PasswordRefusalReason, string> = {
   passwordTooLong: 'This password is too long. Use a shorter password.',
 };
 
+const INVITATION_CODE_MESSAGE =
+  'This invitation code does not work. ' + 'Ask the person who invited you for a new one.';
+
 const REFUSAL_MESSAGES: Record<RefusalReason, string> = {
   wrongCredentials: 'The email or password is wrong.',
   accountExists: 'An account with this email already exists.',
+  invitationCodeRefused: INVITATION_CODE_MESSAGE,
   ...PASSWORD_REFUSAL_MESSAGES,
   other: 'The server could not complete the request.',
 };

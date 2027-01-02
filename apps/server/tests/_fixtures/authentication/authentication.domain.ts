@@ -4,6 +4,7 @@ export interface SignUp {
   name: string;
   email: string;
   password: string;
+  invitationCode?: string;
 }
 
 export interface SignUpRequest {

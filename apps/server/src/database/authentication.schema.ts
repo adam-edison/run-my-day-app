@@ -1,16 +1,45 @@
-import { boolean, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  check,
+  index,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 import { createCreatedAtColumn, createUpdatedAtColumn } from './timestamp-columns.schema';
 
-export const user = pgTable.withRLS('user', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  name: text('name').notNull(),
-  email: text('email').notNull().unique(),
-  emailVerified: boolean('email_verified').notNull().default(false),
-  image: text('image'),
-  createdAt: createCreatedAtColumn(),
-  updatedAt: createUpdatedAtColumn(),
-});
+export const invitationCode = pgTable.withRLS(
+  'invitation_code',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    code: text('code').notNull(),
+    isValid: boolean('is_valid').notNull().default(true),
+    createdAt: createCreatedAtColumn(),
+  },
+  table => [
+    uniqueIndex('invitation_code_ignores_capital_letters').on(sql`lower(${table.code})`),
+    check('invitation_code_fits_in_a_link', sql`${table.code} ~ '^[A-Za-z0-9-]+$'`),
+  ]
+);
+
+export const user = pgTable.withRLS(
+  'user',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    email: text('email').notNull().unique(),
+    emailVerified: boolean('email_verified').notNull().default(false),
+    image: text('image'),
+    createdAt: createCreatedAtColumn(),
+    updatedAt: createUpdatedAtColumn(),
+    invitationCodeId: uuid('invitation_code_id').references(() => invitationCode.id),
+  },
+  table => [index('user_invitation_code_id_index').on(table.invitationCodeId)]
+);
 
 export const session = pgTable.withRLS(
   'session',

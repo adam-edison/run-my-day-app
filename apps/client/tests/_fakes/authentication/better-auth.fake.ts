@@ -72,6 +72,7 @@ export class BetterAuthFake implements BetterAuthInterface {
 const REFUSAL_CODES = {
   wrongCredentials: 'INVALID_EMAIL_OR_PASSWORD',
   accountExists: 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL',
+  invitationCodeRefused: 'INVITATION_CODE_REFUSED',
   passwordTooShort: 'PASSWORD_TOO_SHORT',
   passwordTooLong: 'PASSWORD_TOO_LONG',
   other: undefined,

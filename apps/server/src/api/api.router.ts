@@ -6,6 +6,7 @@ export class ApiRouter {
 
   constructor({
     healthController,
+    signUpRulesController,
     taskController,
     taskCommentController,
     taskImageController,
@@ -26,6 +27,7 @@ export class ApiRouter {
   }: ApiRouterInput) {
     this.router = api.router({
       health: healthController.route,
+      signUpRules: signUpRulesController.route,
       tasks: taskController.routes,
       taskComments: taskCommentController.routes,
       taskImages: taskImageController.routes,

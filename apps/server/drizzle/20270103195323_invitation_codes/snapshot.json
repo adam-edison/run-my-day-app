@@ -1,0 +1,290 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "fe7f88fb-d1bc-4310-af8e-4eda245981be",
+  "prevIds": [
+    "0d4e2d0c-6afd-4208-bcc6-c26bf7cfe387"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "invitation_code"
+      ],
+      "writes": [
+        "s|tbl|public.invitation_code",
+        "n|tbl|public.invitation_code",
+        "e|tbl|public.invitation_code",
+        "n|rel|public.invitation_code",
+        "n|type|public.invitation_code",
+        "n|rel|public.invitation_code_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user",
+        "invitation_code_id"
+      ],
+      "writes": [
+        "s|col|public.user.invitation_code_id",
+        "n|col|public.user.invitation_code_id",
+        "e|col|public.user.invitation_code_id"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invitation_code",
+        "invitation_code_ignores_capital_letters"
+      ],
+      "writes": [
+        "s|idx|public.invitation_code_ignores_capital_letters",
+        "n|idx|public.invitation_code_ignores_capital_letters",
+        "e|idx|public.invitation_code_ignores_capital_letters",
+        "n|rel|public.invitation_code_ignores_capital_letters"
+      ],
+      "reads": [
+        "n|tbl|public.invitation_code",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "user",
+        "user_invitation_code_id_index"
+      ],
+      "writes": [
+        "s|idx|public.user_invitation_code_id_index",
+        "n|idx|public.user_invitation_code_id_index",
+        "e|idx|public.user_invitation_code_id_index",
+        "n|rel|public.user_invitation_code_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.user.invitation_code_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "user"
+      ],
+      "writes": [
+        "s|fk|public.user.user_invitation_code_id_invitation_code_id_fkey",
+        "n|fk|public.user.user_invitation_code_id_invitation_code_id_fkey",
+        "e|fk|public.user.user_invitation_code_id_invitation_code_id_fkey",
+        "n|con|public.user.user_invitation_code_id_invitation_code_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|tbl|public.invitation_code",
+        "n|sch|public",
+        "n|col|public.user.invitation_code_id",
+        "n|col|public.invitation_code.id",
+        "e|uniqueness|public.invitation_code.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "invitation_code",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitation_code",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitation_code",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitation_code",
+        "name": "is_valid",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitation_code",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user",
+        "name": "invitation_code_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitation_code",
+        "name": "invitation_code_ignores_capital_letters",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "lower(\"code\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user",
+        "name": "user_invitation_code_id_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "invitation_code_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user",
+        "name": "user_invitation_code_id_invitation_code_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "invitation_code_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "invitation_code",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitation_code",
+        "name": "invitation_code_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitation_code",
+        "name": "invitation_code_fits_in_a_link",
+        "value": "\"code\" ~ '^[A-Za-z0-9-]+$'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

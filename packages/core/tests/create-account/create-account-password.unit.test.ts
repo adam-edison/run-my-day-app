@@ -14,7 +14,9 @@ describe('create account with a short password', () => {
       },
       signOut: () => Promise.resolve({ type: 'succeeded' as const }),
     };
-    const machine = createCreateAccountMachine(authentication, { afterSignIn: () => undefined });
+    const signUpRulesApi = { readRules: () => Promise.resolve({ needsInvitationCode: false }) };
+    const effects = { afterSignIn: () => undefined };
+    const machine = createCreateAccountMachine(authentication, signUpRulesApi, effects);
     const actor = createActor(machine).start();
 
     actor.send({
