@@ -23,6 +23,7 @@ import type { OwnSoundServiceInterface } from '../own-sound/own-sound.domain';
 import type { PlaylistServiceInterface } from '../playlist/playlist.domain';
 import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type { RunningDeviceServiceInterface } from '../running-device/running-device.domain';
+import type { SignUpRulesReaderInterface } from '../sign-up-rules/sign-up-rules.domain';
 import type {
   CompletionUndoServiceInterface,
   TaskProgressServiceInterface,
@@ -40,6 +41,7 @@ interface ApiServices {
   databaseClient: DatabaseClientInterface;
   databaseTransaction: DatabaseTransaction;
   healthService: HealthReaderInterface;
+  signUpRulesService: SignUpRulesReaderInterface;
   taskService: TaskServiceInterface;
   taskProgressService: TaskProgressServiceInterface;
   completionUndoService: CompletionUndoServiceInterface;
@@ -70,6 +72,7 @@ export interface ApiContext {
 
 export interface ApiRouterInput {
   healthController: { route: Router<typeof contract.health, ApiContext> };
+  signUpRulesController: { route: Router<typeof contract.signUpRules, ApiContext> };
   taskController: { routes: Router<typeof contract.tasks, ApiContext> };
   taskCommentController: { routes: Router<typeof contract.taskComments, ApiContext> };
   taskImageController: { routes: Router<typeof contract.taskImages, ApiContext> };

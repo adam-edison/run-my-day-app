@@ -47,6 +47,16 @@ export function createAppWithSignUpLimit(signUpsPerHour: number): Express {
   return createAuthenticationApp({ authentication });
 }
 
+export function createAppThatNeedsInvitationCode(signUpsPerHour = 10): Express {
+  const databaseConfig = toDatabaseTestConfig(inject('databaseSettings'));
+  const authentication = {
+    ...databaseConfig.authentication,
+    signUpsPerHour,
+    isInvitationCodeRequired: true,
+  };
+  return createAuthenticationApp({ authentication });
+}
+
 export function createAppWithTrustedOrigin(trustedOrigin: string): Express {
   const databaseConfig = toDatabaseTestConfig(inject('databaseSettings'));
   const authentication = { ...databaseConfig.authentication, trustedOrigins: [trustedOrigin] };
@@ -63,6 +73,14 @@ export function sendSignUp({ app, headers }: SignUpRequest, signUp: SignUp = cre
     .post(SIGN_UP_PATH)
     .set({ Origin: SERVER_ORIGIN, ...headers })
     .send(signUp);
+}
+
+export async function signUpWithCode(
+  signUpRequest: SignUpRequest,
+  invitationCode: string
+): Promise<number> {
+  const response = await sendSignUp(signUpRequest, { ...createSignUp(), invitationCode });
+  return response.status;
 }
 
 export async function signUpAgent(app: Express, address: string) {

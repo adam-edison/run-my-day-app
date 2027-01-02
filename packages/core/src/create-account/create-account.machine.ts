@@ -18,20 +18,26 @@ import {
   type CreateAccountEvent,
   type CreateAccountMachineTypes,
   type CreateAccountPieceInput,
+  type SignUpRulesApiInterface,
 } from './create-account.domain';
 
 export function createCreateAccountMachine(
   authentication: AuthenticationInterface,
+  signUpRulesApi: SignUpRulesApiInterface,
   effects: SignInEffects
 ) {
   return setup({
     types: {} as CreateAccountMachineTypes,
-    actors: { signUp: createCreateAccountRequest(authentication) },
+    actors: {
+      readSignUpRules: createSignUpRulesRequest(signUpRulesApi),
+      signUp: createCreateAccountRequest(authentication),
+    },
     guards: {
       accountEmpty: hasEmptySubmittedAccount,
       passwordRefused: hasSubmittedPasswordProblem,
     },
     actions: {
+      recordInvitationCodeNeed: assign({ needsInvitationCode: true }),
       recordEmptyAccount: assign(toEmptyAccountContents),
       recordPasswordProblem: assign({ failure: { type: 'passwordProblem' } }),
       recordAccount: assign(toAccountContents),
@@ -41,6 +47,10 @@ export function createCreateAccountMachine(
     },
   }).createMachine({
     context: initialCreateAccountContents,
+    invoke: { src: 'readSignUpRules' },
+    on: {
+      invitationCodeNeeded: { actions: 'recordInvitationCodeNeed' },
+    },
     initial: 'editing',
     states: {
       editing: {
@@ -65,15 +75,15 @@ export function createCreateAccountMachine(
   });
 }
 
-function hasEmptySubmittedAccount({ event }: CreateAccountPieceInput): boolean {
+function hasEmptySubmittedAccount({ context, event }: CreateAccountPieceInput): boolean {
   assertEvent(event, 'submitted');
-  const fields = toLabeledFields(event.account);
+  const fields = toLabeledFields(event.account, context.needsInvitationCode);
   return hasEmptyFields(fields);
 }
 
-function toEmptyAccountContents({ event }: CreateAccountPieceInput) {
+function toEmptyAccountContents({ context, event }: CreateAccountPieceInput) {
   assertEvent(event, 'submitted');
-  const fields = toLabeledFields(event.account);
+  const fields = toLabeledFields(event.account, context.needsInvitationCode);
   const failure = toEmptyFieldsFailure(fields);
 
   return { failure };
@@ -89,9 +99,14 @@ function toAccountContents({ event }: CreateAccountPieceInput) {
   return { account: event.account, failure: null, unexpectedError: null };
 }
 
-function toRefusalContents({ event }: CreateAccountPieceInput) {
+function toRefusalContents({ context, event }: CreateAccountPieceInput) {
   assertEvent(event, 'refused');
-  return toFailureContents(event.rejection);
+  const needsInvitationCode = context.needsInvitationCode || isCodeRefusal(event.rejection);
+  return { ...toFailureContents(event.rejection), needsInvitationCode };
+}
+
+function isCodeRefusal(outcome: AuthenticationOutcome): boolean {
+  return outcome.type === 'refused' && outcome.reason === 'invitationCodeRefused';
 }
 
 function toCrashContents({ event }: CreateAccountPieceInput) {
@@ -101,6 +116,26 @@ function toCrashContents({ event }: CreateAccountPieceInput) {
 
 function readAccount({ context }: CreateAccountPieceInput): NewAccount {
   return context.account;
+}
+
+function createSignUpRulesRequest(signUpRulesApi: SignUpRulesApiInterface) {
+  return fromCallback<CreateAccountEvent>(({ sendBack }) => {
+    const controller = new AbortController();
+    void reportInvitationCodeNeed(signUpRulesApi, controller.signal, sendBack);
+    return () => controller.abort();
+  });
+}
+
+async function reportInvitationCodeNeed(
+  signUpRulesApi: SignUpRulesApiInterface,
+  signal: AbortSignal,
+  sendBack: (event: CreateAccountEvent) => void
+): Promise<void> {
+  const { needsInvitationCode } = await signUpRulesApi.readRules(signal);
+
+  if (needsInvitationCode) {
+    sendBack({ type: 'invitationCodeNeeded' });
+  }
 }
 
 function createCreateAccountRequest(authentication: AuthenticationInterface) {
@@ -134,6 +169,8 @@ function toAccountAnswerEvent(outcome: AuthenticationOutcome): CreateAccountEven
   return { type: 'refused', rejection: outcome };
 }
 
-function toLabeledFields({ name, email, password }: NewAccount) {
-  return { Name: name, Email: email, Password: password };
+function toLabeledFields(account: NewAccount, needsInvitationCode: boolean) {
+  const { name, email, password, invitationCode = '' } = account;
+  const fields = { Name: name, Email: email, Password: password };
+  return needsInvitationCode ? { ...fields, 'Invitation code': invitationCode.trim() } : fields;
 }

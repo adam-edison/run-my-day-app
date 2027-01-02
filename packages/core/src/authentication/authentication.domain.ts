@@ -7,7 +7,10 @@ export type PasswordLength = PasswordProblem | 'allowed';
 
 export type PasswordRefusalReason = 'passwordTooShort' | 'passwordTooLong';
 
-export type RefusalReason = 'wrongCredentials' | 'accountExists' | PasswordRefusalReason | 'other';
+export const INVITATION_CODE_REFUSED = 'INVITATION_CODE_REFUSED';
+
+export type RefusalReason =
+  'wrongCredentials' | 'accountExists' | 'invitationCodeRefused' | PasswordRefusalReason | 'other';
 
 type AuthenticationRejection =
   { type: 'refused'; reason: RefusalReason } | { type: 'serverUnreachable' };
@@ -21,6 +24,7 @@ export interface SignInCredentials {
 
 export interface NewAccount extends SignInCredentials {
   name: string;
+  invitationCode?: string;
 }
 
 export interface AuthenticationInterface {

@@ -1,9 +1,10 @@
-import type {
-  AuthenticationInterface,
-  AuthenticationOutcome,
-  NewAccount,
-  RefusalReason,
-  SignInCredentials,
+import {
+  INVITATION_CODE_REFUSED,
+  type AuthenticationInterface,
+  type AuthenticationOutcome,
+  type NewAccount,
+  type RefusalReason,
+  type SignInCredentials,
 } from '@run-my-day/core/authentication';
 
 import { ServerRequestError } from '../../server-connection/server-connection.error';
@@ -17,6 +18,7 @@ import type {
 const REFUSAL_BY_CODE = new Map<string, RefusalReason>([
   ['INVALID_EMAIL_OR_PASSWORD' satisfies BetterAuthErrorCode, 'wrongCredentials'],
   ['USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL' satisfies BetterAuthErrorCode, 'accountExists'],
+  [INVITATION_CODE_REFUSED, 'invitationCodeRefused'],
   ['PASSWORD_TOO_SHORT' satisfies BetterAuthErrorCode, 'passwordTooShort'],
   ['PASSWORD_TOO_LONG' satisfies BetterAuthErrorCode, 'passwordTooLong'],
 ]);

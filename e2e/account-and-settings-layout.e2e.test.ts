@@ -2,6 +2,7 @@ import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/a
 import { checkBlockRun, checkEmptyOverbooked, checkSchedulePage } from './_fixtures/block-layout';
 import { readBox } from './_fixtures/boxes';
 import { blocksCalendarsSheet, calendarTest, readAheadDialog } from './_fixtures/calendar';
+import { checkInvitationCode } from './_fixtures/invitation-layout';
 import { checkLabelPages } from './_fixtures/label-layout';
 import { waitForRequestsLeft } from './_fixtures/request-limit';
 import { checkScreen } from './_fixtures/screen-fit';
@@ -44,7 +45,11 @@ calendarTest(
       expect(await readBox(password)).toEqual(emptyField);
     });
 
+    await checkInvitationCode(page, account);
+
     await checkScreen(page, 'the account menu', async () => {
+      await page.goto('/create-account');
+      await fillNewAccount(page, account);
       await newAccount.getByRole('button', { name: 'Create account' }).click();
       await page.getByRole('button', { name: 'Account', exact: true }).click();
       await expect(page.getByRole('menu', { name: 'Account' })).toBeVisible();

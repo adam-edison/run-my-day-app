@@ -1,2 +1,2 @@
-export type { CreateAccountFailure } from './create-account.domain';
+export type { CreateAccountFailure, SignUpRulesApiInterface } from './create-account.domain';
 export { createCreateAccountMachine } from './create-account.machine';

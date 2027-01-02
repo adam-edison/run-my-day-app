@@ -12,7 +12,11 @@ export function CreateAccountScreen() {
   return (
     <AuthenticationLayout
       title="Create an account"
-      alternateRoute={{ prompt: 'Already have an account?', href: '/sign-in', label: 'Sign in' }}
+      alternateRoute={{
+        prompt: 'Already have an account?',
+        pathname: '/sign-in',
+        label: 'Sign in',
+      }}
       isSending={form.isSending}
       isLong
     >
@@ -33,6 +37,18 @@ export function CreateAccountScreen() {
         hint={form.passwordHint}
         aboveInput={<PasswordStrengthMeter score={form.passwordScore} />}
       />
+      {form.needsInvitationCode && (
+        <FormField
+          label="Invitation code"
+          isCompact
+          value={form.account.invitationCode ?? ''}
+          onChangeText={form.changeInvitationCode}
+          autoCapitalize="characters"
+          autoComplete="off"
+          autoCorrect={false}
+          onSubmitEditing={form.submit}
+        />
+      )}
       <AuthenticationSubmit
         title="Create account"
         busyTitle="Creating your account..."

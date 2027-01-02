@@ -129,6 +129,13 @@ export type CoercedEnvSchema = {
   AUTHENTICATION_SIGN_UPS_PER_HOUR?: number;
   
   /**
+   * **INVITATION_CODE_REQUIRED**  
+   * Whether a person needs a valid invitation code to create an account: true or false.  
+   * The codes are in the table invitation_code of the database. See docs/invitation-codes.md.  
+   */
+  INVITATION_CODE_REQUIRED?: boolean;
+  
+  /**
    * **CALENDAR_CHECK_MINUTES**  
    * Minutes between backup calendar reads on the server. Each round reads the calendar of every signed-in user who chose a blocks calendar.  
    */
@@ -243,11 +250,11 @@ export type CoercedEnvSchema = {
   
 };
 
-type _CoercedEnvSchema_a7a17013 = CoercedEnvSchema;
+type _CoercedEnvSchema_2459914c = CoercedEnvSchema;
 
 declare module 'varlock/env' {
-  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_a7a17013> {}
-  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_a7a17013, 'APP_ENV' | 'WORKTREE' | 'RUN_MY_DAY_SERVICE' | 'PORT' | 'TAILSCALE_HOST' | 'TAILSCALE_HTTPS_PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'BETTER_AUTH_URL' | 'AUTHENTICATION_SIGN_UPS_PER_HOUR' | 'CALENDAR_CHECK_MINUTES' | 'GOOGLE_CLIENT_ID' | 'CALENDAR_PUSH_ADDRESS' | 'BACKUP_DIRECTORY' | 'BACKUP_PUBLIC_KEY' | 'IMAGE_STORAGE_PORT' | 'IMAGE_STORAGE_ENDPOINT' | 'IMAGE_STORAGE_REGION' | 'IMAGE_STORAGE_BUCKET' | 'LOG_FORMAT' | 'LOG_LEVEL' | 'WEB_DIRECTORY'>> {}
+  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_2459914c> {}
+  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_2459914c, 'APP_ENV' | 'WORKTREE' | 'RUN_MY_DAY_SERVICE' | 'PORT' | 'TAILSCALE_HOST' | 'TAILSCALE_HTTPS_PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'BETTER_AUTH_URL' | 'AUTHENTICATION_SIGN_UPS_PER_HOUR' | 'INVITATION_CODE_REQUIRED' | 'CALENDAR_CHECK_MINUTES' | 'GOOGLE_CLIENT_ID' | 'CALENDAR_PUSH_ADDRESS' | 'BACKUP_DIRECTORY' | 'BACKUP_PUBLIC_KEY' | 'IMAGE_STORAGE_PORT' | 'IMAGE_STORAGE_ENDPOINT' | 'IMAGE_STORAGE_REGION' | 'IMAGE_STORAGE_BUCKET' | 'LOG_FORMAT' | 'LOG_LEVEL' | 'WEB_DIRECTORY'>> {}
 }
 
 
@@ -257,4 +264,4 @@ export type EnvSchemaAsStrings = {
       : (NonNullable<CoercedEnvSchema[Property]> extends boolean ? ('true' | 'false') : string)
 };
 
-type _EnvSchemaAsStrings_a7a17013 = EnvSchemaAsStrings;
+type _EnvSchemaAsStrings_2459914c = EnvSchemaAsStrings;

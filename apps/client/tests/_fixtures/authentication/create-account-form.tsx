@@ -5,9 +5,12 @@ import { openAuthenticationForm } from './app-routes';
 import type { NewAccount } from '@run-my-day/core/authentication';
 
 export async function submitNewAccount(clients: AppClients, newAccount: NewAccount): Promise<void> {
-  const user = userEvent.setup();
-
   await openAuthenticationForm(clients, '/create-account');
+  await fillAndSendAccount(newAccount);
+}
+
+export async function fillAndSendAccount(newAccount: NewAccount): Promise<void> {
+  const user = userEvent.setup();
 
   const nameField = screen.getByLabelText('Name');
   await user.type(nameField, newAccount.name);
@@ -19,6 +22,13 @@ export async function submitNewAccount(clients: AppClients, newAccount: NewAccou
   await user.type(passwordField, newAccount.password);
 
   await tapCreateAccount();
+}
+
+export async function typeInvitationCode(code: string): Promise<void> {
+  const user = userEvent.setup();
+  const codeField = await screen.findByLabelText('Invitation code');
+  await user.clear(codeField);
+  await user.type(codeField, code);
 }
 
 export async function typePassword(password: string): Promise<void> {

@@ -45,6 +45,7 @@ describe('app config', () => {
           baseUrl: 'http://localhost:3100',
           trustedOrigins: [],
           signUpsPerHour: 10,
+          isInvitationCodeRequired: false,
         },
         imageStorage: {
           endpoint: 'http://localhost:5610',
@@ -85,6 +86,35 @@ describe('app config', () => {
       });
 
       expect(config.sentry.dsn).toBe('https://key@sentry.example.com/1');
+    });
+  });
+
+  describe('with required invitation codes', () => {
+    it('requires an invitation code', () => {
+      const config = toAppConfig({
+        PORT: 3100,
+        DATABASE_HOST: 'localhost',
+        DATABASE_PORT: 5512,
+        DATABASE_NAME: 'run_my_day',
+        DATABASE_APP_USER: 'run_my_day_app',
+        DATABASE_APP_PASSWORD: 'app-password',
+        DATABASE_AUTH_USER: 'run_my_day_auth',
+        DATABASE_AUTH_PASSWORD: 'auth-password',
+        BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',
+        BETTER_AUTH_URL: 'http://localhost:3100',
+        AUTHENTICATION_SIGN_UPS_PER_HOUR: 10,
+        CALENDAR_CHECK_MINUTES: 5,
+        LOG_FORMAT: 'json',
+        LOG_LEVEL: 'info',
+        IMAGE_STORAGE_ENDPOINT: 'http://localhost:5610',
+        IMAGE_STORAGE_REGION: 'garage',
+        IMAGE_STORAGE_BUCKET: 'run-my-day-images',
+        IMAGE_STORAGE_ACCESS_KEY_ID: 'GK0123456789abcdef01234567',
+        IMAGE_STORAGE_SECRET_ACCESS_KEY: 'image-storage-secret',
+        INVITATION_CODE_REQUIRED: true,
+      });
+
+      expect(config.authentication.isInvitationCodeRequired).toBe(true);
     });
   });
 

@@ -1,6 +1,7 @@
 import type { AuthenticationInterface } from '@run-my-day/core/authentication';
 import type { BlockApiInterface } from '@run-my-day/core/block';
 import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
+import type { SignUpRulesApiInterface } from '@run-my-day/core/create-account';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { CalendarEventsApiInterface } from '@run-my-day/core/day-timeline';
 import type { ChangedTrackListInterface } from '@run-my-day/core/changed-tracks-screen';
@@ -110,6 +111,7 @@ export interface AppClients {
   screenWakeLock: ScreenWakeLockInterface;
   ids: IdClientInterface;
   authentication: AuthenticationInterface;
+  signUpRulesApi: SignUpRulesApiInterface;
   authenticationEffects: SignInEffects & SignOutEffects;
   sessionState: SessionStateInterface;
   rememberedSignIn: RememberedSignInInterface;

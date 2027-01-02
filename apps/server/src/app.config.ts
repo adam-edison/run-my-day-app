@@ -60,6 +60,7 @@ export function toAppConfig(settings: AppSettings): AppConfig {
       baseUrl: settings.BETTER_AUTH_URL,
       trustedOrigins: toTailscaleOrigins(settings),
       signUpsPerHour: settings.AUTHENTICATION_SIGN_UPS_PER_HOUR,
+      isInvitationCodeRequired: settings.INVITATION_CODE_REQUIRED === true,
     },
     imageStorage: toImageStorageConfig(settings),
     googleCalendar: toGoogleCalendarConfig(settings),

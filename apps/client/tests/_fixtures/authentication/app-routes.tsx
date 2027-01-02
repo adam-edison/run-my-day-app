@@ -10,7 +10,7 @@ import { renderAppRoutes } from '../app-router';
 
 export async function openAuthenticationForm(
   clients: AppClients,
-  initialUrl: '/sign-in' | '/create-account'
+  initialUrl: '/sign-in' | '/create-account' | `/create-account?${string}`
 ): Promise<void> {
   const Wrapper = createAppClientsWrapper(clients);
 

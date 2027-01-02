@@ -1,4 +1,3 @@
-import type { AuthenticationInterface } from '@run-my-day/core/authentication';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
@@ -11,18 +10,15 @@ import type { AppClients } from '../../src/app.domain';
 import { CopiedStepsClient } from '../../src/task/api/copied-steps.client';
 import { PageReturnClient } from '../../src/device-data/api/page-return.client';
 import { TabLockClient } from '../../src/device-data/api/tab-lock.client';
-import type {
-  PasswordStrengthInterface,
-  RememberedSignInInterface,
-  SessionStateInterface,
-  SignInReloadInterface,
-} from '../../src/authentication/authentication.domain';
 import type { AuthorizationPageInterface } from '../../src/calendar/calendar.domain';
 import type { ConnectionEventsInterface } from '../../src/connection/connection.domain';
 import type { ClockClientInterface } from '../../src/clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../../src/day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../../src/id/id.domain';
-import { createAuthenticationClientsFake } from './authentication/authentication-clients.fake';
+import {
+  type AuthenticationClientFakes,
+  createAuthenticationClientsFake,
+} from './authentication/authentication-clients.fake';
 import {
   type AnnouncementClients,
   createAnnouncementClientsFake,
@@ -63,7 +59,7 @@ import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
 import { ThemeChoiceFake } from '../_fakes/theme/theme-choice.fake';
 import { ContractVersionCheckClient } from '../../src/app-update/api/contract-version-check.client';
 
-interface AppClientFakes extends Partial<AnnouncementClients> {
+interface AppClientFakes extends Partial<AnnouncementClients>, AuthenticationClientFakes {
   taskApi?: AppClients['taskApi'];
   taskListApi?: AppClients['taskListApi'];
   taskViewApi?: TaskViewApiInterface;
@@ -92,13 +88,8 @@ interface AppClientFakes extends Partial<AnnouncementClients> {
   clipboard?: AppClients['clipboard'];
   screenWakeLock?: AppClients['screenWakeLock'];
   ids?: IdClientInterface;
-  authentication?: AuthenticationInterface;
-  session?: SessionStateInterface;
-  rememberedSignIn?: RememberedSignInInterface;
-  signInReload?: SignInReloadInterface;
   contractVersionCheck?: AppClients['contractVersionCheck'];
   appUpdate?: AppClients['appUpdate'];
-  passwordStrength?: PasswordStrengthInterface;
   themeChoice?: AppClients['themeChoice'];
   changeStream?: AppClients['changeStream'];
 }

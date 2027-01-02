@@ -38,6 +38,10 @@ Run Run My Day on your own computer with Docker Compose. Open the web app from a
 
 Use a backup folder on another disk or copy the encrypted backups off this computer. A disk failure can destroy the database and any backups on that disk.
 
+## Invitation codes
+
+Anyone who can open your server can create an account. To let in only people who have a code, follow [Invitation codes](invitation-codes.md).
+
 ## Google Calendar
 
 Run My Day reads Google Calendar through your own Google Cloud project. Without these settings, the app runs without a calendar.

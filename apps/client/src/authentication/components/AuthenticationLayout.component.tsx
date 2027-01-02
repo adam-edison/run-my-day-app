@@ -6,6 +6,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, spacing } from '../../theme/theme.domain';
+import { useLinkedInvitationCode } from '../hooks/use-linked-invitation-code.hook';
 import type { AuthenticationLayoutProps } from './authentication-layout.domain';
 
 export function AuthenticationLayout({
@@ -17,6 +18,8 @@ export function AuthenticationLayout({
 }: AuthenticationLayoutProps) {
   const styles = useStyles();
   const colors = useThemeColors();
+  const code = useLinkedInvitationCode();
+  const alternateHref = { pathname: alternateRoute.pathname, params: { code } };
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
@@ -41,7 +44,7 @@ export function AuthenticationLayout({
               {alternateRoute.label}
             </ThemedText>
           ) : (
-            <Link href={alternateRoute.href} style={styles.link}>
+            <Link href={alternateHref} style={styles.link}>
               {alternateRoute.label}
             </Link>
           )}

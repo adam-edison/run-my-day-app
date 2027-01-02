@@ -25,6 +25,7 @@ export type AppSettings = Required<
 > &
   Pick<
     TypedEnvSchema,
+    | 'INVITATION_CODE_REQUIRED'
     | 'SENTRY_DSN'
     | 'WEB_DIRECTORY'
     | 'TAILSCALE_HOST'
@@ -94,6 +95,7 @@ interface AuthenticationConfig {
   baseUrl: string;
   trustedOrigins: string[];
   signUpsPerHour: number;
+  isInvitationCodeRequired: boolean;
 }
 
 export interface ImageStorageConfig {

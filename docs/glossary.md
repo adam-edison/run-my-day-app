@@ -280,6 +280,12 @@ An interruption stops a running step before it ends.
 
 Example: The Work block ends 12 minutes into the 30-minute step "Draft", and on Tuesday Draft resumes at 12 minutes.
 
+### Invitation code
+
+An invitation code is a short text that a person needs to create an account on a server that requires one. Several people can use the same code.
+
+Example: You send a link with the code "ABC123" to three friends, and each of them creates an account with it.
+
 ### Keep it overdue
 
 Keep it overdue is the default choice of If you miss it. A missed task stays overdue until you complete it.
